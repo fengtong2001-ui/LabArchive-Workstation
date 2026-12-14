@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WB 灰度分析 · 实验档案交互样稿</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#17253c;background:#f1f4f9}
+body{margin:0}
+#desk{width:100%;position:relative}
+svg{display:block;max-width:100%;height:auto;user-select:none;-webkit-user-select:none}
+[data-act]{cursor:pointer;outline:none;touch-action:manipulation}
+.hit{fill:transparent;stroke:transparent;stroke-width:2}
+[data-act]:hover .hit{fill:#2764ed;fill-opacity:.07}
+[data-act]:focus-visible .hit{stroke:#184cc2;stroke-dasharray:4 2}
+[data-act="canvas"]{cursor:crosshair;touch-action:none}
+[data-act^="drag-"]{cursor:grab}
+[data-act^="drag-"]:hover .hit{fill-opacity:.035}
+[data-act="canvas"]:hover .hit{fill-opacity:0}
+#desk{touch-action:pan-y}
+#message{position:fixed;bottom:42px;left:50%;transform:translateX(-50%);padding:11px 20px;background:#172942;color:white;border-radius:10px;box-shadow:0 6px 24px #152a4726;pointer-events:none;width:max-content;max-width:90%;line-height:1.6}
+dialog{margin:0 0 0 auto;width:min(405px,100%);max-width:100%;height:100dvh;max-height:100dvh;border:0;padding:24px;color:inherit;box-shadow:-8px 0 50px #10295816;line-height:1.6}
+dialog::backdrop{background:rgba(23,40,65,.16)}
+h2{font-size:21px;margin:4px 0 23px}h3{font-size:16px;margin:24px 0 6px}
+p{margin:6px 0;color:#50627b;font-size:14px}
+button{border:1px solid #dbe2ee;background:white;color:inherit;text-align:left;font:inherit;padding:11px 14px;border-radius:9px;cursor:pointer;margin:8px 0;width:100%}
+button:hover{border-color:#2362ef;background:#eef4ff}
+button small{display:block;color:#576b87;margin-top:7px}
+#close{float:right;border:0;width:auto;font:26px/28px Arial;background:#f0f3f8;text-align:center;padding:2px 9px;margin:0}
+.primary{color:white;background:#225de6;border-color:#225de6}
+.primary:hover{background:#184cc2}
+dl{display:grid;grid-template-columns:auto auto;gap:10px;padding:16px;background:#f4f7fc;border-radius:12px;font-variant-numeric:tabular-nums}
+dt{color:#526882}dd{text-align:right;margin:0}
+</style>
+<main id="desk" aria-label="实验档案并排工作台"></main>
+<div id="message" role="status" hidden></div>
+<dialog id="panel" aria-labelledby="heading">
+<button id="close" aria-label="关闭面板">×</button>
+<h2 id="heading"></h2><div id="detail"></div>
+</dialog>
+<noscript>请用启用 JavaScript 的浏览器打开交互样稿。</noscript>
+<script>
+// 确定性灰阶夹具。视图、灰度剖面和测量共享同一块 8 位数据。
+const BW=480,BH=144,clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+const pad2=i=>String(i).padStart(2,'0'), file=i=>'WB-'+pad2(i+1);
+const methods=['wb','ij','xl','pr'], names={wb:'WB 条带',ij:'ImageJ',xl:'Excel',pr:'Prism'};
+const colors={wb:'#45618c',ij:'#245fe8',xl:'#137e57',pr:'#7452d6'};
+const bg={wb:'#edf2fa',ij:'#eaf1ff',xl:'#e3f6ec',pr:'#f1edff'};
+function strip(index,values){
+  let seed=57245+index*89;
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)-.5;
+  const pix=new Uint8Array(BW*BH);
+  const canvas=document.createElement('canvas');canvas.width=BW;canvas.height=BH;
+  const ctx=canvas.getContext('2d'),img=ctx.createImageData(BW,BH);
+  const bands=values.map((v,j)=>[v,48+j*96+rand()*6,72+rand()*9,29+rand()*6,12+rand()*5,rand()*.145]);
+  for(let x=0;x<BW;x++){
+    const streak=rand()*4+2*Math.sin(.09*x+index);
+    for(let y=0;y<BH;y++){
+      const i=y*BW+x;
+      let z=219+6*Math.sin(x/62+y/88+index)+4*Math.cos(y/16+index)+streak+10*rand()+9*rand()+4*rand();
+      for(const [strength,bx,by,a,b,k] of bands){
+        const u=x-bx,v=y-by-k*u+1.3*Math.sin(.13*x+index)+.6*Math.sin(.34*x);
+        const warp=1+.055*Math.sin(x*.3+y*.12)+.035*Math.sin(y*.65);
+        z-=strength*(.84*Math.exp(-(((u*warp/a)**4+(v/b)**2)*.78))+.16*Math.exp(-((u/40)**2+(v/24)**2)));
+      }
+      pix[i]=clamp(Math.round(z),0,255);
+      img.data[4*i]=img.data[4*i+1]=img.data[4*i+2]=pix[i];img.data[4*i+3]=255;
+    }
+  }
+  ctx.putImageData(img,0,0);
+  let url=canvas.toDataURL('image/png');
+  // 拖选时反复重绘，只复用四个短地址，不反复解析长字符串。
+  if(typeof URL!=='undefined'&&URL.createObjectURL){
+    const bytes=Uint8Array.from(atob(url.split(',')[1]),c=>c.charCodeAt(0));
+    url=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));
+  }
+  return {pix,url};
+}
+const images=[[112,185,132,193,99],[174,109,198,150,185],[85,165,116,84,155],[185,93,161,199,121]].map((v,i)=>strip(i,v));
+function mean(i,r){
+  let sum=0;
+  for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)sum+=images[i].pix[y*BW+x];
+  return sum/(r.w*r.h);
+}
+const rect=j=>({x:12+96*j,y:47,w:72,h:50});
+const same=(a,b)=>['x','y','w','h'].every(k=>a[k]===b[k]);
+const initial=['wb','ij','xl'], analysis=['ij','xl','pr'];
+let panes=initial.slice(),image=1,roi=rect(2),rows=[],redo=[],first=0,labels=true,metric='mean',active=-1;
+let pageSize=5,area=null,slots=[],focusMode='',saved=false;
+function append(){
+  const found=rows.findIndex(a=>a.i===image&&same(a.r,roi));
+  if(found>=0){active=found;first=Math.max(0,active-3);return false}
+  const n=rows.filter(a=>a.i===image).length+1;
+  rows.push({i:image,n,r:{...roi},mean:mean(image,roi)});
+  active=rows.length-1;redo=[];first=Infinity;return true;
+}
+function reset(){
+  rows=[];redo=[];panes=initial.slice();labels=true;metric='mean';focusMode='';
+  for(image=0;image<2;image++)for(let j=0;j<(image?2:5);j++){roi=rect(j);append()}
+  image=1;roi=rect(2);active=-1;first=0;
+}
+reset();
+function groups(){
+  return images.map((_,i)=>{
+    const v=rows.filter(a=>a.i===i).map(a=>a.mean),n=v.length;
+    const avg=n?v.reduce((a,b)=>a+b)/n:0;
+    const sd=n>1?Math.sqrt(v.reduce((s,b)=>s+(b-avg)**2,0)/(n-1)):null;
+    return {i,v,n,avg,sd};
+  }).filter(g=>g.n);
+}
+const storageKey='labarchive.wb.demo.1';
+function persist(){
+  try{
+    localStorage.setItem(storageKey,JSON.stringify({rows,redo,image,roi,panes,active,labels,metric}));
+    saved=true;
+  }catch{saved=false}
+}
+function restore(){
+  try{
+    const d=JSON.parse(localStorage.getItem(storageKey));
+    const valid=r=>r&&['x','y','w','h'].every(k=>Number.isInteger(r[k]))&&r.x>=0&&r.y>=0&&r.w>=1&&r.h>=1&&r.x+r.w<=BW&&r.y+r.h<=BH;
+    const imageOk=i=>Number.isInteger(i)&&!!images[i];
+    if(!d||!valid(d.roi)||!imageOk(d.image)||!Array.isArray(d.panes)||!d.panes.every(k=>methods.includes(k))||
+       d.panes.length!==new Set(d.panes).size||!Array.isArray(d.rows)||!Array.isArray(d.redo))return;
+    const recover=a=>{
+      if(!imageOk(a.i)||!valid(a.r)||!Number.isSafeInteger(a.n)||a.n<=0)throw Error('示例行损坏');
+      return {i:a.i,n:a.n,r:a.r,mean:mean(a.i,a.r)};
+    };
+    const list=d.rows.map(recover),pending=d.redo.map(recover);
+    panes=d.panes;rows=list;redo=pending;image=d.image;roi=d.roi;labels=d.labels!==false;
+    metric=d.metric==='sd'?'sd':'mean';active=Number.isInteger(d.active)&&rows[d.active]?d.active:-1;
+    first=active<0?Infinity:Math.max(0,active-3);saved=true;
+  }catch{/* 浏览器禁用本地存储时保留内存会话。 */}
+}
+restore();
+
+// SVG 和交互热区共用几何参数。静态附图也取自这个视图。
+const rounded=n=>(Math.round((n+Number.EPSILON*n)*100)/100).toFixed(2);
+const ink='#18253b',muted='#5c6d85',quiet='#73839b',line='#dce3ee',paper='#ffffff',
+  blue='#225fea',sky='#eaf1ff',teal='#008c80',mint='#e4f7f3',accent=[blue,teal];
+const font="Arial, PingFang SC, Microsoft YaHei, sans-serif";
+const paths={
+ folder:'M3 6Q3 4 5 4H10L12 7H19Q21 7 21 9V18Q21 20 19 20H5Q3 20 3 18Z M3 10H21',
+ grid:'M5 3H19Q21 3 21 5V19Q21 21 19 21H5Q3 21 3 19V5Q3 3 5 3Z M3 9H21 M3 15H21 M9 9V21 M15 9V21',
+ chart:'M4 3V20H22 M9 15V10 M14 15V5 M19 15V8',
+ file:'M6 2.5H14L20 8.5V20Q20 21.5 18.5 21.5H6Q4 21.5 4 20V4Q4 2.5 6 2.5Z M14 2.5V9H20 M8 13H16 M8 17H14',
+ both:'M4 4H20Q22 4 22 6V18Q22 20 20 20H4Q2 20 2 18V6Q2 4 4 4 M11 4V20 M11 12H22',
+ undo:'M8 4L3 9L8 14 M3 9H14C23 9 23 20 14 20H10',
+ redo:'M16 4L21 9L16 14 M21 9H10C1 9 1 20 10 20H14',
+ reset:'M4 10A8.5 8.5 0 1 1 5 17 M4 4V10H10',
+ save:'M4 3H16L21 8V19Q21 21 19 21H5Q3 21 3 19V4Z M8 3V9H16V3 M8 21V14H16V21',
+ chain:'M10 13.8A4.5 4.5 0 0 0 16.5 13.8L20 10.3A4.5 4.5 0 0 0 13.6 3.9L11.4 6.1 M14 10.2A4.5 4.5 0 0 0 7.5 10.2L4 13.7A4.5 4.5 0 0 0 10.4 20.1L12.6 17.9',
+ lock:'M6 10H18Q20 10 20 12V19Q20 21 18 21H6Q4 21 4 19V12Q4 10 6 10 M7 10V7A5 5 0 0 1 17 7V10 M12 14V17',
+ down:'M6 9L12 15L18 9',next:'M9 6L15 12L9 18',arrow:'M4 12H20 M14 6L20 12L14 18',
+ trace:'M3 4H9V10H3Z M15 14H21V20H15Z M6 10V15Q6 17 8 17H15 M15 4H21V10H15Z M9 7H15',
+ history:'M3.5 10A8.5 8.5 0 1 1 4 16 M3 4V10H9 M12 7V12L15 14',
+ check:'M5 12L10 17L20 7',info:'M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12 M12 11V16 M12 7.5V8',
+ edit:'M5 15L16 4L20 8L9 19L4 20Z M13 7L17 11',
+ enter:'M20 5V14H5 M10 9L5 14L10 19',
+ close:'M6 6L18 18 M18 6L6 18',
+ pic:'M4 3H20Q21 3 21 5V19Q21 21 19 21H5Q3 21 3 19V5Q3 3 4 3 M3 17L9 11L13 15L16 12L21 17 M16 8A1.25 1.25 0 1 1 13.5 8A1.25 1.25 0 1 1 16 8',
+ roi:'M9 4H15 M20 9V15 M15 20H9 M4 15V9 M2 2H6V6H2Z M18 2H22V6H18Z M2 18H6V22H2Z M18 18H22V22H18Z',
+ prism:'M2 20L12 3L22 20Z M12 3L15 20 M9 9L14 15L19 15',
+ plus:'M5 12H19 M12 5V19', prev:'M15 6L9 12L15 18',
+ download:'M12 3V15 M7 10L12 15L17 10 M4 16V20H20V16',
+ eye:'M2 12Q12 -3 22 12Q12 27 2 12 M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12',
+ move:'M12 3V21 M3 12H21 M9 6L12 3L15 6 M9 18L12 21L15 18 M6 9L3 12L6 15 M18 9L21 12L18 15',
+ expand:'M4 9V4H9 M15 4H20V9 M4 15V20H9 M15 20H20V15'
+};
+function render(w,h){
+ const visible=focusMode?[focusMode]:panes;
+ const compact=w<1240,short=h<800,pad=compact?14:21,gap=compact?12:16;
+ const top=compact?62:70,y=top+gap,H=h-y-(short?40:48),head=short?50:58;
+ area=null;slots=[];
+ let out=[`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="${font}" fill="${ink}">
+ <defs>
+ <linearGradient id="logo" x2="0" y2="1"><stop stop-color="#558dff"/><stop offset="1" stop-color="#184de3"/></linearGradient>
+ <linearGradient id="bar0" x2="0" y2="1"><stop stop-color="#8ab1ff"/><stop offset="1" stop-color="#e1ecff"/></linearGradient>
+ <linearGradient id="bar1" x2="0" y2="1"><stop stop-color="#69d4c3"/><stop offset="1" stop-color="#d8f5f0"/></linearGradient>
+ </defs>`];
+ const add=s=>out.push(s);
+ const box=(x,y,w,h,c,r=0,stroke='none',sw=1)=>add(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" stroke="${stroke}" stroke-width="${sw}"/>`);
+ const rule=(x,y,X,Y,c=line,sw=1,dash='')=>add(`<path d="M${x} ${y}L${X} ${Y}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-dasharray="${dash||'none'}"/>`);
+ const dot=(x,y,r,c,s='none',sw=1)=>add(`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${s}" stroke-width="${sw}"/>`);
+ const txt=(x,y,str,size=15,c=ink,bold=400,anchor='start',extra='')=>add(`<text x="${x}" y="${y+size*.35}" fill="${c}" font-weight="${bold}" font-size="${size}" text-anchor="${anchor}" ${extra}>${String(str).replaceAll('&','&amp;').replaceAll('<','&lt;')}</text>`);
+ const center=(x,y,str,s,c,b,extra)=>txt(x,y,str,s,c,b,'middle',extra);
+ const end=(x,y,str,s,c,b)=>txt(x,y,str,s,c,b,'end');
+ const icon=(name,x,y,s=18,c=muted,thick=1.8)=>add(`<path transform="translate(${x-s/2} ${y-s/2}) scale(${s/24})" d="${paths[name]}" stroke="${c}" stroke-width="${thick}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`);
+ const hit=(id,label,x,y,w,h,pressed=null)=>add(`<g role="button" tabindex="0" data-act="${id}" aria-label="${label}"${pressed===null?'':' aria-pressed="'+pressed+'"'}><title>${label}</title><rect class="hit" fill="transparent" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/></g>`);
+ const pane=(x,y,W,H)=>{box(x,y+3,W,H,'#e7ebf3',14);box(x,y,W,H,paper,14,'#d8e0ec')};
+ // 工具栏
+ box(0,0,w,h,'#f1f4f9');box(0,0,w,top,paper);rule(0,top,w,top);
+ const cy=top/2;
+ box(pad,cy-17,34,34,'url(#logo)',9);
+ add(`<g transform="translate(${pad} ${cy-17})"><path d="M6 12L17 6L28 12L17 18Z" fill="white"/><path d="M7 17L17 22.5L27 17 M7 22L17 27.5L27 22" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`);
+ txt(pad+45,cy,'实验档案',19,ink,700);
+ rule(pad+138,cy-11,pad+138,cy+11);
+ txt(pad+155,cy,'WB 灰度分析',16,ink,550);
+ icon('down',pad+263,cy,15);
+ hit('project','工作区布局、快捷键与示例重置',pad+146,cy-18,132,36);
+ const iw=compact?89:104,icons={wb:'pic',ij:'roi',xl:'grid',pr:'prism'};
+ methods.forEach((k,j)=>{
+   const x=w/2-2*iw+iw*j+3,on=panes.includes(k);
+   box(x,cy-18,iw-6,36,on?bg[k]:paper,9,on?bg[k]:line);
+   const a=x+(iw-6)/2;
+   icon(on?icons[k]:'plus',(k==='wb'?a-29:a-24),cy,17,on?colors[k]:muted,2);
+   center(a+13,cy,names[k],compact?13:14,on?colors[k]:muted,600);
+   hit('toggle-'+k,(on?'关闭':'打开')+names[k],x,cy-18,iw-6,36,on);
+ });
+ const rx=w-pad;
+ icon('undo',rx-197,cy,19,rows.length?ink:'#bcc5d3');
+ icon('redo',rx-158,cy,19,redo.length?ink:'#bcc5d3');
+ if(rows.length)hit('undo','撤销测量 ⌘Z',rx-214,cy-17,34,34);
+ if(redo.length)hit('redo','重做测量 ⇧⌘Z',rx-175,cy-17,34,34);
+ rule(rx-130,cy-11,rx-130,cy+11);
+ box(rx-112,cy-18,112,36,blue,9);
+ icon('download',rx-91,cy,17,paper);txt(rx-75,cy,'导出表格',14,paper,600);
+ hit('export','下载当前 Excel 工作簿',rx-112,cy-18,112,36);
+ const bh=y+H, ty=y+head,mid=y+head/2;
+ const weight={wb:.217,ij:.415,xl:.368,pr:.393};
+ const sum=visible.reduce((s,k)=>s+weight[k],0);
+ let x=pad;
+ for(const k of visible){
+   const W=Math.round((w-pad*2-gap*(visible.length-1))*weight[k]/sum);
+   const X=x+W,small=W<405,tight=W<300,m=W<340?12:18,l=x+m,r=X-m,cx=(l+r)/2,A=r-l;
+   slots.push({k,x,X});
+   pane(x,y,W,H);
+   box(l,mid-15,30,30,bg[k],8);icon(icons[k],l+15,mid,19,colors[k],2);
+   txt(l+39,mid,names[k],small?16:18,ink,650);
+   const alt={wb:'4 张',ij:file(image)+'.tif',xl:'灰度记录.xlsx',pr:'分组比较'};
+   if(W>288&&k!=='wb')txt(l+(k==='ij'?122:105),mid,alt[k],13,muted);
+   if(k==='wb'&&W>249)txt(l+118,mid,alt[k],13,muted);
+   hit('drag-'+k,'拖动调序，或按回车打开窗格菜单',x+5,y+4,W-80,head-8);
+   icon(focusMode?'both':'expand',X-57,mid,16,muted);
+   hit('max-'+k,focusMode?'恢复并排':'放大 '+names[k],X-72,mid-15,30,30);
+   icon('close',X-24,mid,18,muted);
+   hit('close-'+k,'关闭 '+names[k]+' 窗格',X-39,mid-15,30,30);
+   rule(x,ty,X,ty);
+   if(k==='wb'){
+     const foot=bh-(short?52:66),dy=(foot-ty-14)/4;
+     images.forEach((img,i)=>{
+       const u=ty+8+i*dy,v=u+dy-8,on=i===image,count=rows.filter(a=>a.i===i).length;
+       if(on)box(x+9,u,W-18,dy-7,'#eef4ff',10,blue,1.6);
+       else if(i<3&&i+1!==image)rule(l,v+4,r,v+4);
+       const sx=x+20,sy=u+(short?18:23);
+       txt(sx,sy,file(i)+(W>223?'.tif':''),tight?14:15,on?blue:ink,600);
+       if(count&&W>232)icon('check',X-79,sy,15,teal,2.5);
+       end(X-20,sy,count?'已测 '+count+' 项':'未测量',tight?12:13,count?teal:quiet,500);
+       const iw=Math.min(W-40,(dy-(short?46:56))*BW/BH),ih=iw*BH/BW;
+       add(`<image x="${cx-iw/2}" y="${(sy+v+3-ih)/2}" width="${iw}" height="${ih}" xlink:href="${img.url}"/>`);
+       hit('img-'+i,'在 ImageJ 中打开 '+file(i),x+10,u,W-20,dy-7,on);
+     });
+     rule(x,foot,X,foot);
+     const fy=(foot+bh)/2;
+     center(cx,fy,(image+1)+'  /  4',14,muted,550);
+     for(const d of [-1,1]){
+       const xx=cx+d*Math.min(82,A*.36);
+       box(xx-17,fy-15,34,30,paper,7,line);
+       icon(d<0?'prev':'next',xx,fy,17,ink);
+       hit(d<0?'prev':'next',d<0?'上一张':'下一张',xx-18,fy-16,36,32);
+     }
+   }
+   if(k==='ij'){
+     const bar=ty+(short?44:52), ay=(bar+ty)/2;
+     icon('roi',l+9,ay,17,blue);txt(l+26,ay,'矩形选区',14,blue,600);
+     icon('eye',r-79,ay,17,labels?ink:muted);end(r,ay,labels?'隐藏标记':'显示标记',14,muted,500);
+     hit('labels','切换已测选区标记',r-97,ay-16,106,32,labels);
+     const floor=bh-(short?65:82),stageH=Math.round((floor-bar)*.5),sy=bar+stageH;
+     const iw=Math.min(W-36,(stageH-75)*BW/BH),ih=iw*BH/BW;
+     const left=cx-iw/2,iy=bar+stageH/2-ih/2+4;
+     const u=iw/BW,yellow='#ffdb42';
+     area={x:left,y:iy,u};
+     box(x+1,bar,W-2,stageH,'#212938');
+     add(`<image x="${left}" y="${iy}" width="${iw}" height="${ih}" xlink:href="${images[image].url}"/>`);
+     const matches=rows.filter(a=>a.i===image);
+     const cur=matches.find(a=>same(a.r,roi));
+     const mark=(a,on)=>{
+       const aa=left+a.r.x*u,b=iy+a.r.y*u,ww=a.r.w*u,hh=a.r.h*u;
+       if(on){
+         box(aa,b,ww,hh,'none',0,'#473a14',3.5);box(aa,b,ww,hh,'none',0,yellow,2.1);
+         for(const dx of [0,ww])for(const dy of [0,hh])box(aa+dx-3,b+dy-3,6,6,yellow,1,'#463d15');
+       }else{
+         add(`<rect x="${aa}" y="${b}" width="${ww}" height="${hh}" fill="none" stroke="#1460cf" stroke-width="1.65" stroke-dasharray="4 3"/>`);
+       }
+       const tx=clamp(aa+ww/2,left+13,left+iw-13),tw=a.n>99?34:26;
+       box(tx-tw/2,iy-30,tw,20,on?yellow:'#425879',5);
+       center(tx,iy-20,pad2(a.n),12,on?ink:'#fff',700);
+     };
+     if(labels)matches.filter(a=>!same(a.r,roi)).forEach(a=>mark(a,false));
+     mark(cur||{n:matches.length+1,r:roi},true);
+     hit('canvas','拖动框选，拖动框内移动，方向键微调',left,iy,iw,ih);
+     txt(l,sy-18,'480 × 144 px   ·   8 bit',12,'#bfcbde');
+     end(r,sy-18,cur?'已记录  '+pad2(cur.n):'选区  '+pad2(matches.length+1),13,yellow,550);
+     const statsH=Math.round((floor-sy)*.39),div=sy+statsH;
+     const vals=[['平均灰度',rounded(mean(image,roi))],['面积 (px²)',roi.w*roi.h],['宽 × 高 (px)',roi.w+' × '+roi.h]];
+     vals.forEach(([name,v],j)=>{
+       const a=l+A/3*j;
+       if(j>0)rule(a-9,sy+statsH*.25,a-9,div-statsH*.25);
+       txt(a+3,sy+statsH*.31,name,small?12:13,muted);
+       txt(a+3,sy+statsH*.66,v,small?18:W<475?21:24,j===0?blue:ink,650);
+     });
+     rule(l,div,r,div);
+     const title=div+(short?19:25),g0=title+(short?21:25),g1=floor-(short?17:23),gl=l+36;
+     txt(l,title,'灰度剖面',14,ink,600);end(r,title,'选区水平中线',13,muted);
+     [0,128,255].forEach(v=>{
+       const b=g1-(g1-g0)*v/255;
+       end(gl-9,b,v,11,muted);rule(gl,b,r,b,line,1,'3 4');
+     });
+     const points=[];
+     for(let i=0;i<BW;i+=2){
+       const v=images[image].pix[(roi.y+Math.floor(roi.h/2))*BW+i];
+       points.push((gl+(r-gl)*i/(BW-2)).toFixed(2)+' '+(g1-(g1-g0)*v/255).toFixed(2));
+     }
+     box(gl+(r-gl)*roi.x/BW,g0-3,(r-gl)*roi.w/BW,g1-g0+3,'#dce9ff',2);
+     add(`<path d="M${points.join('L')} L${r} ${g1}H${gl}Z" fill="#377aff" fill-opacity=".09"/><path d="M${points.join('L')}" fill="none" stroke="#3d7bec" stroke-linejoin="round" stroke-width="1.7"/>`);
+     rule(x,floor,X,floor);
+     const bottom=(floor+bh)/2,btn=Math.min(194,A*.56);
+     const size=small?13:15;
+     box(l,bottom-20,btn,40,cur?sky:blue,8);
+     const bc=cur?blue:paper;
+     if(!small)icon(cur?'grid':'plus',l+20,bottom,18,bc,2.2);
+     center(l+btn/2-(small?14:5),bottom,cur?'定位表格行':'测量并追加',size,bc,650);
+     box(l+btn-33,bottom-11,22,22,cur?'#d7e7ff':'#5084f5',5);
+     center(l+btn-22,bottom,'M',12,bc,700);
+     hit('measure',cur?'该选区已记录，定位到表格':'测量并追加至灰度记录.xlsx (M)',l,bottom-20,btn,40);
+     end(r-20,bottom,'下一张',size,ink,550);icon('arrow',r-6,bottom,17,ink);
+     hit('advance','切换下一张，保留已测数据',r-83,bottom-19,90,38);
+   }
+
+   if(k==='xl'){
+     const gh=short?30:35, sh=short?41:49,form=ty+sh,footer=bh-(short?65:82),gy=form+gh;
+     const idx=active>=0?active:rows.length-1;
+     const rownum=small?30:37, sw=W-rownum-2, baseX=x+1+rownum;
+     const cols=[.245,.19,.303,.262],starts=cols.map((_,j)=>baseX+sw*cols.slice(0,j).reduce((a,b)=>a+b,0));
+     const count=Math.max(5,Math.floor((footer-gy-(short?33:40))/(short?35:44))-1);
+     const rh=(footer-gy-(short?33:40))/(count+1);
+     first=clamp(first,0,Math.max(0,rows.length-count));
+     const fy=(ty+form)/2;
+     center(x+30,fy,rows.length?'C'+(idx+2):'C2',14,blue,600);
+     rule(x+59,ty+10,x+59,form-10);center(x+79,fy,'fx',16,muted,400,'font-family="Georgia,serif" font-style="italic"');
+     txt(x+101,fy,rows.length?rounded(rows[idx].mean):'—',15,ink,500);
+     dot(r-69,fy,4,teal);end(r,fy,'自动追加',14,teal,500);
+     box(x+1,form,W-2,gh+rh,'#f5f7fb');
+     box(starts[2],form,sw*cols[2],gh,sky);
+     box(x+1,form,rownum,footer-form-(short?33:40),'#f5f7fb');
+     rule(x,form,X,form);rule(x,gy,X,gy);
+     const size=W<318?12:small?13:14;
+     for(let j=0;j<4;j++){
+       const centerX=starts[j]+sw*cols[j]/2;
+       center(centerX,form+gh/2,'ABCD'[j],13,j===2?blue:muted,550);
+       center(centerX,gy+rh/2,['图像','选区','平均灰度',small?'面积':'面积 (px²)'][j],size,ink,600);
+     }
+     center(x+rownum/2,gy+rh/2,1,13,muted);
+     for(let j=0;j<count;j++){
+       const i=first+j,a=rows[i],b=gy+(j+1)*rh,sy=b+rh/2;
+       if(a&&idx===i)box(x+1,b,W-2,rh,'#f0f6ff');
+       rule(x,b,X,b);
+       center(x+rownum/2,sy,i+2,12,i===idx?blue:muted);
+       if(a){
+         const values=[file(a.i),pad2(a.n),rounded(a.mean),a.r.w*a.r.h];
+         values.forEach((v,d)=>{
+           const hot=i===idx&&d===2;
+           if(hot)box(starts[d]+1,b+1,sw*cols[d]-2,rh-2,sky,1,blue,2);
+           center(starts[d]+sw*cols[d]/2,sy,v,d===2?size+1:size,hot?blue:ink,d===2?600:400);
+         });
+         hit('row-'+i,'定位 '+file(a.i)+' 选区 '+a.n,x+2,b+1,W-4,rh-2);
+       }else if(i===rows.length){
+         center(starts[2]+sw*cols[2]/2,sy,'待追加',size-1,quiet);
+       }
+     }
+     const gyEnd=gy+(count+1)*rh;
+     starts.forEach(v=>rule(v,form,v,gyEnd));
+     rule(x,gyEnd,X,gyEnd);rule(x,footer,X,footer);
+     const feet=(gyEnd+footer)/2,by=(footer+bh)/2;
+     txt(l,feet,'灰度记录',13,colors.xl,600);
+     rule(l,footer-1,l+52,footer-1,colors.xl,2.5);
+     txt(l+70,feet,rows.length+' 行',13,muted);
+     if(rows.length>count){
+       for(const d of [-1,1]){
+         const b=r-(d===-1?43:8);
+         icon(d<0?'prev':'next',b,feet,17,ink);
+         hit(d<0?'pageup':'pagedown',d<0?'上一页':'下一页',b-15,feet-15,30,30);
+       }
+       pageSize=count;
+     }
+     const pr=panes.includes('pr')&&!focusMode;
+     box(l,by-20,A,40,pr?'#f4f7fb':bg.pr,8);
+     icon(pr?'chain':'prism',cx-66,by,18,pr?teal:colors.pr,2);
+     center(cx+2,by,pr?'Prism 已同步':'在 Prism 中分析',14,pr?teal:colors.pr,600);
+     icon(pr?'check':'arrow',cx+68,by,16,pr?teal:colors.pr);
+     hit('analyze',pr?'放大 Prism':'用 Prism 读取这张表',l,by-20,A,40);
+   }
+   if(k==='pr'){
+     const data=groups(),cap=ty+(short?44:54),bottom=bh-(short?51:65);
+     icon('chain',l+9,(ty+cap)/2,17,teal);
+     txt(l+26,(ty+cap)/2,'灰度记录.xlsx',14,ink,500);
+     end(r,(ty+cap)/2,'已关联 '+rows.length+' 行',13,teal,550);
+     hit('findsheet','回到关联表格',l,ty+4,A,cap-ty-8);
+     rule(x,cap,X,cap);
+     const b=cap+(short?28:35),rh=short?29:36;
+     txt(l,b,'平均灰度',small?15:17,ink,650);
+     const bw=small?64:78;
+     box(r-2*bw-6,b-17,2*bw+6,34,'#f1f3f8',8);
+     ['mean','sd'].forEach((v,i)=>{
+       const u=r-(2-i)*bw-3,on=v===metric;
+       if(on)box(u,b-14,bw,28,paper,7,line);
+       center(u+bw/2,b,i?'均值 ± SD':'散点',small?12:13,on?colors.pr:muted,on?600:400);
+       hit(v,i?'显示均值和样本标准差':'显示各选区和均值',u,b-14,bw,28,on);
+     });
+     const baseY=bottom-(Math.max(2,data.length)+1)*rh-8;
+     const gTop=b+(short?31:40), gBottom=baseY-(short?39:51);
+     const gl=l+(small?27:34),gw=r-gl;
+     const peak=Math.max(0,...data.map(g=>metric==='sd'?g.avg+(g.sd||0):Math.max(...g.v)));
+     const max=Math.max(50,Math.ceil((peak+5)/50)*50);
+     const min=metric==='sd'&&data.some(g=>g.avg<(g.sd||0))?-Math.ceil(Math.max(...data.map(g=>(g.sd||0)-g.avg))/50)*50:0;
+     const gy=v=>gBottom-(gBottom-gTop)*(v-min)/(max-min);
+     const tone=[blue,teal,'#8357ce','#cd6a25'];
+     const ticks=(max-min)>200?100:50;
+     for(let v=min;v<=max;v+=ticks){
+       end(gl-7,gy(v),v,11,muted);rule(gl,gy(v),r,gy(v),line,1,v===0?'':'3 4');
+     }
+     const tx=[l+3,l+A*.41,l+A*.66,r-5];
+     rule(x,baseY,X,baseY);
+     ['图像','n','均值','SD'].forEach((v,i)=>txt(tx[i],baseY+rh/2,v,13,muted,500,i?'end':'start'));
+     if(!data.length)center(cx,(gTop+gBottom)/2,'在 ImageJ 里测量第一个选区',14,muted);
+     data.forEach((g,j)=>{
+       const a=gl+gw*(j+.5)/data.length,d=Math.min(gw/data.length*.54,84),c=tone[g.i];
+       const m=gy(g.avg),by=baseY+(j+1.5)*rh;
+       if(metric==='sd'){
+         box(a-d/2,m,d,gy(0)-m,bg[['ij','xl','pr','wb'][g.i]],3,c,1.5);
+         if(g.sd!==null){
+           rule(a,gy(g.avg-g.sd),a,gy(g.avg+g.sd),c,2);
+           for(const s of [-1,1])rule(a-8,gy(g.avg+s*g.sd),a+8,gy(g.avg+s*g.sd),c,2);
+         }
+       }else{
+         g.v.forEach((v,i)=>dot(a+((i%5)-Math.min(4,g.n-1)/2)*Math.min(9,d/6),gy(v),4.2,paper,c,2));
+         rule(a-d/2,m,a+d/2,m,c,3.3);
+       }
+       center(a,gBottom+17,file(g.i),small&&data.length>3?10:12,ink,550);
+       rule(l,by-rh/2,r,by-rh/2,line);
+       dot(l+6,by,4,c);txt(l+17,by,file(g.i),13,ink,500);
+       [g.n,rounded(g.avg),g.sd==null?'—':rounded(g.sd)].forEach((v,i)=>end(tx[i+1],by,v,13,ink,500));
+       hit('group-'+g.i,'回到 '+file(g.i)+' 的测量记录',l,by-rh/2,A,rh);
+     });
+     rule(x,bottom,X,bottom);
+     center(cx,(bottom+bh)/2,metric==='mean'?'圆点为选区，横线为均值':'误差线为样本标准差，n = 1 时留空',small?12:13,muted);
+   }
+   x=X+gap;
+ }
+ if(!visible.length){
+   center(w/2,h/2-40,'从顶部打开一个窗格',21,ink,600);
+   box(w/2-80,h/2,160,40,blue,9);center(w/2,h/2+20,'恢复测量布局',15,paper,550);
+   hit('default','恢复测量布局',w/2-80,h/2,160,40);
+ }
+ const by=(bh+h)/2;
+ icon('chain',pad+10,by,18,teal,2);
+ txt(pad+27,by,'ImageJ    →    灰度记录.xlsx'+(panes.includes('pr')?'    →    Prism':''),13,muted,500);
+ const info='合成样例   ·   '+(saved?'已保存在本机':'当前会话');
+ end(rx-110,by,info,13,muted);
+ icon('info',rx-74,by,15,muted);end(rx,by,'使用说明',13,muted);
+ hit('help','使用说明、清空及恢复示例',rx-88,by-15,96,30);
+ add('</svg>');return out.join('');
+}
+// 浏览器交互
+const desk=document.getElementById('desk'),dlg=document.getElementById('panel'),detail=document.getElementById('detail');
+let drag=null,timer,paintFrame;
+function draw(){
+  const screen=window.innerWidth;
+  const min=!focusMode&&panes.length===4?1270:980;
+  const w=Math.min(2048,Math.max(min,screen)),h=Math.min(1150,Math.max(700,Math.round(window.innerHeight*w/screen)));
+  const key=document.activeElement?.getAttribute('data-act');
+  desk.innerHTML=render(w,h);
+  desk.style.maxWidth=w+'px';desk.style.margin='auto';
+  if(key)desk.querySelector('[data-act="'+key+'"]')?.focus({preventScroll:true});
+}
+function flash(s){
+  const box=document.getElementById('message');clearTimeout(timer);
+  box.textContent=s;box.hidden=false;timer=setTimeout(()=>box.hidden=true,2100);
+}
+function panel(title,body){
+  document.getElementById('heading').textContent=title;
+  detail.innerHTML=body;
+  if(!dlg.open)dlg.showModal();
+}
+function help(){
+  panel('WB 灰度分析',`
+    <p>这是本地交互样稿。四张条带均为合成图。窗格用于演示常用操作，不启动外部软件。</p>
+    <h3>连续测量</h3>
+    <p>在图上拖出黄框，拖框内移动，拖角调整大小。点击其他位置能平移同尺寸的框。方向键微调，按住 Shift 每次移动 10 像素。按 M 测量，按 N 换图。</p>
+    <p>平均灰度取自框内的原始像素，范围 0–255。蓝框为已测区域，选中同一区域再次测量只定位到原行。</p>
+    <h3>切换工作区</h3>
+    <p>顶部按钮开关窗格。拖动标题换位，点击标题也能调序。关闭窗格保留数据。点击表格行可找回原图和选框。</p>
+    <button data-cmd="default">测量布局<small>WB 条带　/　ImageJ　/　Excel</small></button>
+    <button data-cmd="analysis">分析布局<small>ImageJ　/　Excel　/　Prism</small></button>
+    <h3>示例记录</h3>
+    <p>Prism 按图片汇总各选区的平均灰度。n 是选区数，SD 为样本标准差。这些值仅描述合成图的像素。</p>
+    <p>可用 ⌘Z 或 Ctrl+Z 撤销测量。仅在浏览器允许时记住当前样稿，导出可另存为 Excel 文件。</p>
+    <button data-cmd="clean">从空表开始</button><button data-cmd="start">恢复初始示例</button>`);
+}
+function showPane(k,front=false){
+  focusMode='';
+  if(!panes.includes(k))front?panes.unshift(k):panes.push(k);
+}
+function reorder(k,idx){
+  const from=panes.indexOf(k);
+  if(from<0)return;
+  panes.splice(from,1);panes.splice(clamp(idx,0,panes.length),0,k);
+}
+function choose(i){
+  image=i;active=rows.findIndex(a=>a.i===image&&same(a.r,roi));
+  if(active>=0)first=Math.max(0,active-3);
+}
+function trace(i){
+  const a=rows[i];if(!a)return;
+  image=a.i;roi={...a.r};active=i;
+  if(i<first||i>=first+pageSize)first=Math.max(0,i-3);
+  showPane('ij',true);
+}
+function act(id){
+  const [cmd,arg]=id.split('-');
+  if(cmd==='project'||cmd==='help')return help();
+  if(cmd==='drag'){
+    const i=panes.indexOf(arg);
+    return panel(names[arg],'<p>拖动窗格标题可直接换位。</p>'+
+      (i>0?'<button data-cmd="left-'+arg+'">向左移动</button>':'')+
+      (i<panes.length-1?'<button data-cmd="right-'+arg+'">向右移动</button>':'')+
+      '<button data-cmd="max-'+arg+'">'+(focusMode?'恢复并排':'单独查看')+'</button><button data-cmd="close-'+arg+'">关闭窗格</button>');
+  }
+  if(cmd==='start'||cmd==='clean'){
+    return panel(cmd==='start'?'恢复示例并替换当前记录？':'清空样例表格？','<p>此操作会清除样稿中现有的测量与撤销记录。需要保留时请先导出。</p><button data-cmd="export">导出当前表格</button><button data-cmd="yes-'+cmd+'" class="primary">确认'+(cmd==='start'?'恢复':'清空')+'</button><button data-cmd="cancel">取消</button>');
+  }
+  if(cmd==='export')return download();
+  if(dlg.open)dlg.close();
+  switch(cmd){
+    case 'yes': reset();if(arg==='clean'){rows=[];image=0;roi=rect(0)}break;
+    case 'default': case 'analysis': panes=(cmd==='default'?initial:analysis).slice();focusMode='';break;
+    case 'left':case 'right':reorder(arg,panes.indexOf(arg)+(cmd==='left'?-1:1));focusMode='';break;
+    case 'max':focusMode=focusMode?'':arg;break;
+    case 'toggle':case 'close':
+      if(cmd==='toggle'&&!panes.includes(arg))showPane(arg,arg==='wb');
+      else{panes=panes.filter(k=>k!==arg);focusMode=''}
+      break;
+    case 'img':choose(+arg);showPane('ij');break;
+    case 'next':case 'prev':case 'advance':
+      choose((image+(cmd==='prev'?3:1))%images.length);
+      if(cmd!=='advance')showPane('ij');
+      break;
+    case 'labels':labels=!labels;break;
+    case 'measure':{
+      const added=append();
+      if(!panes.includes('xl')||!added)showPane('xl');
+      flash(added?'已追加到灰度记录第 '+(active+2)+' 行':'该选区已在第 '+(active+2)+' 行，未重复追加');
+      break;
+    }
+    case 'undo':if(rows.length){
+      const old=rows.pop();redo.push(old);image=old.i;roi={...old.r};active=-1;first=Infinity;flash('已撤销一行测量');
+    }break;
+    case 'redo':if(redo.length){const a=redo.pop();rows.push(a);image=a.i;roi={...a.r};active=rows.length-1;first=Infinity;flash('已恢复测量')}break;
+    case 'row':trace(+arg);break;
+    case 'group':showPane('xl');trace(rows.findIndex(a=>a.i===+arg));break;
+    case 'findsheet':showPane('xl');break;
+    case 'analyze':
+      if(panes.includes('pr')&&!focusMode)focusMode='pr';
+      else showPane('pr');
+      break;
+    case 'mean':case 'sd':metric=cmd;break;
+    case 'pageup':first-=pageSize;break;
+    case 'pagedown':first+=pageSize;break;
+    default:return;
+  }
+  persist();draw();
+}
+function point(e){
+  const svg=desk.firstElementChild,z=svg.getBoundingClientRect();
+  const scale=Number(svg.getAttribute('width'))/z.width;
+  return {x:(e.clientX-z.left)*scale,y:(e.clientY-z.top)*scale};
+}
+const pixel=p=>({x:clamp(Math.round((p.x-area.x)/area.u),0,BW),y:clamp(Math.round((p.y-area.y)/area.u),0,BH)});
+function moved(r,dx,dy){
+  return {...r,x:clamp(r.x+dx,0,BW-r.w),y:clamp(r.y+dy,0,BH-r.h)};
+}
+function pick(start,end){
+  const x=Math.min(BW-1,Math.min(start.x,end.x)),y=Math.min(BH-1,Math.min(start.y,end.y));
+  return {x,y,w:Math.max(1,Math.abs(start.x-end.x)),h:Math.max(1,Math.abs(start.y-end.y))};
+}
+function update(p){
+  const a=drag.start,b=pixel(p),r=drag.r;
+  if(drag.corner)roi=pick(drag.corner,b);
+  else if(drag.inside)roi=moved(r,b.x-a.x,b.y-a.y);
+  else roi=pick(a,b);
+  active=rows.findIndex(a=>a.i===image&&same(a.r,roi));
+}
+desk.addEventListener('pointerdown',e=>{
+  const id=e.target.closest?.('[data-act]')?.dataset.act;
+  if(!id||e.button!==0||!e.isPrimary||drag)return;
+  if(id!=='canvas'&&!id.startsWith('drag-'))return;
+  e.preventDefault();
+  const p=point(e);
+  drag={p,id,pointer:e.pointerId,r:{...roi},active};
+  desk.setPointerCapture(e.pointerId);
+  if(id==='canvas'){
+    const r=roi,a=pixel(p);
+    drag.start=a;
+    drag.inside=a.x>=r.x&&a.x<=r.x+r.w&&a.y>=r.y&&a.y<=r.y+r.h;
+    for(const dx of [0,r.w])for(const dy of [0,r.h]){
+      if(Math.hypot(a.x-r.x-dx,a.y-r.y-dy)*area.u<9)
+        drag.corner={x:r.x+r.w-dx,y:r.y+r.h-dy};
+    }
+  }
+});
+desk.addEventListener('pointermove',e=>{
+  if(!drag||drag.pointer!==e.pointerId)return;
+  const p=point(e);
+  if(Math.hypot(p.x-drag.p.x,p.y-drag.p.y)<3&&!drag.changed)return;
+  drag.changed=true;
+  if(drag.id==='canvas'){
+    update(p);
+    if(!paintFrame)paintFrame=requestAnimationFrame(()=>{paintFrame=null;draw()});
+  }else{
+    desk.querySelectorAll('[data-act^="drag-"] rect').forEach((n,j)=>{
+      n.style.fill=slots[j].x<p.x&&slots[j].X>p.x?'#dae8ff':'transparent';n.style.fillOpacity='.55';
+    });
+  }
+});
+function abort(){
+  if(!drag)return;
+  roi=drag.r;active=drag.active;drag=null;draw();
+}
+desk.addEventListener('pointercancel',abort);
+desk.addEventListener('lostpointercapture',abort);
+desk.addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.pointer)return;
+  const p=point(e),d=drag;
+  if(d.id==='canvas'){
+    if(d.changed)update(p);
+    else if(!d.inside){
+      const a=rows.findLastIndex(a=>a.i===image&&d.start.x>=a.r.x&&d.start.x<a.r.x+a.r.w&&d.start.y>=a.r.y&&d.start.y<a.r.y+a.r.h);
+      if(a>=0&&labels){roi={...rows[a].r};choose(image)}
+      else{roi=moved(roi,Math.round(d.start.x-roi.x-roi.w/2),Math.round(d.start.y-roi.y-roi.h/2));choose(image)}
+    }
+  }else if(!d.changed){drag=null;act(d.id);return}
+  else if(!focusMode){
+    const k=d.id.split('-')[1],dest=slots.findIndex(s=>p.x<s.X);
+    reorder(k,dest<0?panes.length-1:dest);
+  }
+  drag=null;persist();draw();
+});
+desk.addEventListener('click',e=>{
+  const id=e.target.closest?.('[data-act]')?.dataset.act;
+  if(id&&id!=='canvas'&&!id.startsWith('drag-'))act(id);
+});
+document.getElementById('close').onclick=()=>dlg.close();
+detail.onclick=e=>{const cmd=e.target.closest?.('button')?.dataset.cmd;if(cmd)act(cmd)};
+document.addEventListener('keydown',e=>{
+  if(e.isComposing||dlg.open)return;
+  if(e.key==='Escape'){if(drag)abort();else if(focusMode){focusMode='';draw()}return}
+  if(drag)return;
+  const id=e.target.closest?.('[data-act]')?.dataset.act;
+  const key=e.key.toLowerCase();
+  if((e.metaKey||e.ctrlKey)&&key==='z'){e.preventDefault();act(e.shiftKey?'redo':'undo');return}
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(id&&(key==='enter'||key===' ')){e.preventDefault();if(!e.repeat)act(id==='canvas'?'measure':id);return}
+  if(!area)return;
+  if(key==='m'||key==='n'){e.preventDefault();if(!e.repeat)act(key==='m'?'measure':'advance');return}
+  const dir={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]}[key];
+  if(dir){
+    e.preventDefault();const n=e.shiftKey?10:1;
+    roi=moved(roi,dir[0]*n,dir[1]*n);choose(image);persist();draw();
+  }
+});
+window.addEventListener('resize',()=>{abort();draw()});
+
+// 只新建 XLSX，写出数值、原图编号和从左上角起算的像素坐标。
+function workbook(){
+  const ns='http://schemas.openxmlformats.org/',rel=ns+'officeDocument/2006/relationships';
+  const main=ns+'spreadsheetml/2006/main',types='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  const cells=[['图像','选区','平均灰度','面积 (px²)','X (px)','Y (px)','宽 (px)','高 (px)'],
+    ...rows.map(a=>[file(a.i),pad2(a.n),a.mean,a.r.w*a.r.h,a.r.x,a.r.y,a.r.w,a.r.h])];
+  const xml=cells.map((row,i)=>'<row r="'+(i+1)+'">'+row.map((v,j)=>{
+    const c='<c r="'+'ABCDEFGH'[j]+(i+1)+'"';
+    return typeof v==='number'?c+'><v>'+v+'</v></c>':c+' t="inlineStr"><is><t>'+v+'</t></is></c>';
+  }).join('')+'</row>').join('');
+  const link=(type,path)=>`<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${rel}/${type}" Target="${path}"/></Relationships>`;
+  const files={
+    '[Content_Types].xml':`<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${types}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${types}worksheet+xml"/></Types>`,
+    '_rels/.rels':link('officeDocument','xl/workbook.xml'),
+    'xl/workbook.xml':`<workbook xmlns="${main}" xmlns:r="${rel}"><sheets><sheet name="灰度记录" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels':link('worksheet','worksheets/sheet1.xml'),
+    'xl/worksheets/sheet1.xml':`<worksheet xmlns="${main}"><cols><col min="1" max="8" width="17" customWidth="1"/></cols><sheetData>${xml}</sheetData></worksheet>`
+  };
+  // Store-only ZIP，五个固定成员，无外部脚本或网络请求。
+  const bytes=new TextEncoder(),blocks=[],directory=[];
+  const parts=(...fields)=>new Uint8Array(fields.flat());
+  const u16=n=>[n&255,(n>>>8)&255],u32=n=>[...u16(n),...u16(n>>>16)];
+  let offset=0,ds=0;
+  for(const [path,src] of Object.entries(files)){
+    const data=bytes.encode(src),name=bytes.encode(path);
+    let crc=-1;
+    for(const b of data){crc^=b;for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
+    const meta=[...u16(20),...u16(0),...u16(0),...u16(0),...u16(33),...u32(~crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0)];
+    const header=parts(u32(0x04034b50),meta,[...name]);
+    const entry=parts(u32(0x02014b50),u16(20),meta,u16(0),u16(0),u16(0),u32(0),u32(offset),[...name]);
+    blocks.push(header,data);directory.push(entry);offset+=header.length+data.length;ds+=entry.length;
+  }
+  const end=parts(u32(0x06054b50),u32(0),u16(directory.length),u16(directory.length),u32(ds),u32(offset),u16(0));
+  return new Blob([...blocks,...directory,end],{type:types+'sheet'});
+}
+function download(){
+  const a=document.createElement('a');a.href=URL.createObjectURL(workbook());a.download='灰度记录.xlsx';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+draw();
+</script>
+</html>

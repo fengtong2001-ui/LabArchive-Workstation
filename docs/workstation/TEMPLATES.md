@@ -55,10 +55,10 @@ case_id	profile	ref_version	platform	build	fixture_sha256	function	interaction	v
 
 ## 6. 更新阅读版
 
-日常进度只维护任务原表和交接，无需修改 PDF。1.0 导出脚本按 34 节、两张示意图和静态目录编排，改章节数、任务统计与插图时同步修改脚本。Mac 上准备 ReportLab 4 与系统华文黑体，向一个尚不存在的新文件导出。
+日常进度只维护任务原表和交接，无需修改 PDF。1.1 导出脚本按 34 节、四张附图和静态目录编排。第 33 节的三个小标题各对应一页横版图和说明。改章节数、任务统计与插图时同步修改脚本。Mac 上准备 ReportLab 4 与系统华文黑体，向一个尚不存在的新文件导出。
 
 ```sh
 python3 docs/workstation/export_pdf.py /tmp/LabArchive-Plan-Review.pdf
 ```
 
-核对各页排版、书签、链接、页码、字形和边界报告，确认后再替换版本。Markdown 使用的两张附图需和 PDF 同步。交接包独立解压后可运行 check.py。可选 --baseline 需要同时具备对应项目源码。
+核对各页排版、书签、链接、页码、字形和边界报告，确认后再替换版本。Markdown 使用的四张附图需和 PDF 同步。交接包独立解压后可运行 check.py。可选 --baseline 需要同时具备对应项目源码。

@@ -1,4 +1,4 @@
-"""Build the edition 1.0 reading copy on macOS with Python 3 and ReportLab 4.
+"""Build the edition 1.1 reading copy on macOS with Python 3 and ReportLab 4.
 Run python3 docs/workstation/export_pdf.py <new-file.pdf>. No network required.
 """
 from pathlib import Path
@@ -6,7 +6,7 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.pdfbase import pdfmetrics as fm
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.colors import HexColor
-from reportlab.lib.pagesizes import A4
+from reportlab.lib.pagesizes import A4, landscape
 from functools import lru_cache
 import re
 import sys
@@ -100,8 +100,8 @@ def lines(s,limit,size,font='Body'):
 
 def footer(n):
     bar(L,791,D,0.65,line)
-    label(L,811,'实验档案    /    科研工作站    　规划版 1.0',8.8,'Body',slate)
-    label(W-L,811,f'{n:02d}    /    36',9.2,'Strong',teal,'right')
+    label(L,811,'实验档案    /    科研工作站    　规划版 1.1',8.8,'Body',slate)
+    label(W-L,811,f'{n:02d}    /    38',9.2,'Strong',teal,'right')
 
 
 def cover():
@@ -127,7 +127,7 @@ def cover():
     label(L,638,'合成样例与预期值见第 04 节，当前阶段尚未接通。',10,'Body','#B9D3D3')
     bar(L,729,D,.7,'#477074')
     label(L,765,'11 组模块      /      32 张工程任务卡      /      104 条起始用例',12,'Strong',white)
-    label(L,797,'版本 1.0    　立项基线与开发交接',10,'Body',green)
+    label(L,797,'版本 1.1    　立项基线与开发交接',10,'Body',green)
     c.showPage()
 
 
@@ -148,7 +148,7 @@ def toc():
             label(x,y,f'{idx+1:02d}',9.5,'Strong',teal)
             caption=titles[idx].replace('\u3000','  ')
             label(x+25,y,caption, min(10.5,184/max(width(caption,10.5,'Body'),1)*10.5),'Body')
-            label(x+241,y,f'{idx+3:02d}',9.4,'Body',slate,'right')
+            label(x+241,y,f'{idx+3+(2 if idx==33 else 0):02d}',9.4,'Body',slate,'right')
             link(idx+1,x,y-17,242,23)
     bar(L,619,236,130,subtle)
     label(L+13,645,'第一次接手',12,'Strong',teal)
@@ -231,101 +231,43 @@ def table(y,rows,size,idx,scale):
 
 
 def diagram(idx, y):
-    if not draw:
-        return y + 300
-    def box(x,z,w,h,fill):
-        bar(L+x,y+z,w,h,fill)
+    assert idx == 34
+    if draw:
+        c.drawImage(str(BASE / "figures/boundary.png"), L, H-y-289, D, 289,
+                    preserveAspectRatio=True)
+    return y + 301
 
-    def text(x,z,s,sz=9,font="Body",color=ink,align='left'):
-        label(L+x,y+z,s,sz,font,color,align)
 
-    def centered(x,z,s,sz=9,ft='Body',col=ink):
-        text(x-width(s,sz,ft)/2,z,s,sz,ft,col)
-
-    def arrow(x,z):
-        box(x-.6,z,1.2,10,teal)
-        c.setFillColor(HexColor(teal))
-        a=c.beginPath()
-        a.moveTo(L+x-3,H-y-z-8)
-        a.lineTo(L+x,H-y-z-13)
-        a.lineTo(L+x+3,H-y-z-8)
-        a.close()
-        c.drawPath(a,stroke=0,fill=1)
-
-    box(0,0,D,288,'#DFE9EA')
-    if idx==33:
-        blue='#215992'
-        box(0,0,D,24,ink)
-        text(10,16,'实验档案     /     示例项目 S1',10,'Strong',white)
-        text(498,16,'项目草稿      未写回原件',8.6,'Body',green,'right')
-        box(1,24,D-2,23,'#F2F6F7')
-        text(10,39,'文件       编辑       插入       公式       数据       分析       视图',9,'Strong')
-        text(498,39,'分屏       追溯       保存当前',9,'Strong',teal,'right')
-        box(1,48,79,218,'#F5F9FA')
-        text(9,66,'项目文件',9.5,'Strong')
-        for j,t in enumerate(['G1.xlsx','    Raw','分析 01','    结果','    均值图','报告.docx']):
-            if j==1:
-                box(3,95,75,19,'#DDEDFD')
-            text(9,87+j*20,t,8.8,'Strong' if j==1 else 'Body',blue if j==1 else ink)
-        box(82,48,176,218,white)
-        box(82,48,176,22,blue)
-        text(90,63,'G1.xlsx    /    Raw',9.5,'Strong',white)
-        text(91,86,'B4       fx        6',9.3,'Strong',blue)
-        for j,vals in enumerate([['','A','B','C'],['1','样本','组 B','组 C'],['2','01','1','4'],['3','02','2','5'],['4','03','6','6']]):
-            for k,v in enumerate(vals):
-                x=[87,109,161,207][k]
-                ww=[21,51,45,44][k]
-                hot=j==4 and k==2
-                fill=blue if hot else ('#E9EFF4' if not j or not k else '#F7F9FC')
-                box(x,96+j*22,ww,21,fill)
-                centered(x+ww/2,110+j*22,v,9,'Strong' if hot else 'Body',white if hot else ink)
-        text(91,226,'Raw',9.8,'Strong',blue)
-        box(89,231,25,1.8,blue)
-        text(91,253,'B4  已从 3 改为 6',9.3,'Strong',teal)
-        for z,h,t in [(48,103,'分析 01    /    两组均值'),(153,113,'报告.docx    /    结果段')]:
-            box(260,z,149,h,white)
-            box(260,z,149,21,'#EAF3F3')
-            text(267,z+14,t,9.2,'Strong',ink)
-        for j,(k,n) in enumerate([('B',3),('C',5)]):
-            text(270,89+22*j,k,9,'Strong')
-            box(284,80+22*j,n*19,10,teal if not j else blue)
-            text(288+n*19,89+22*j,str(n),9.3,'Strong')
-        text(269,138,'df = 4     P = 0.28786',9.5,'Strong',teal)
-        text(269,191,'两组的平均值为 3 和 5。',9.3)
-        box(267,200,134,20,subtle)
-        text(271,214,'动态    P = 0.28786',9.2,'Strong',teal)
-        text(271,238,'冻结    P = 0.02131',9.2,'Body',slate)
-        box(411,48,D-412,218,'#F5F9FA')
-        for j,t in enumerate(['选区来源','Raw!B4','输入版本 r8','受影响项','分析 01','均值图','报告字段','上次确认','版本 r7']):
-            text(418,65+j*21,t,8.6,'Strong' if j in (0,3,7) else 'Body',teal if j in (0,3,7) else ink)
-        text(9,280,'当前焦点    表格 B4',8.6,'Strong',blue)
-        text(499,280,'动态结果已刷新      /      冻结项未变',8.3,'Strong',teal,'right')
-    else:
-        box(0,0,D,288,'#EFF5F5')
-        for j,(t,u) in enumerate([('表格编辑器','选择与录入'),('分析编辑器','参数与结果'),('文档及演示','引用与排版')]):
-            x=12+j*165
-            box(x,12,156,42,white)
-            centered(x+78,30,t,10.7,'Strong')
-            centered(x+78,45,u,8.7,'Body',slate)
-            arrow(x+78,54)
-        box(12,68,486,36,ink)
-        centered(255,83,'公开契约    /    命令、对象引用、变更事件、结构化结果',10.3,'Strong',white)
-        centered(255,97,'版本检查、能力协商和错误语义',8.2,'Body',green)
-        arrow(255,104)
-        box(12,118,486,47,teal)
-        centered(255,137,'项目核心    /    会话与版本、引用关系、重算与提交',11,'Strong',white)
-        centered(255,154,'每次修改只有一个数据写入方，所有结果带输入版本',9,'Body',white)
-        for j,(t,u,v) in enumerate([('文件与格式端口','办公适配器','解析和保真导出'),('计算端口','统计与图像进程','只读输入与结果'),('持久化端口','项目库与文件服务','日志、备份和恢复')]):
-            x=12+j*165
-            arrow(x+78,165)
-            box(x,179,156,26,'#CFE6E1')
-            centered(x+78,196,t,9.7,'Strong',teal)
-            arrow(x+78,205)
-            box(x,219,156,43,white)
-            centered(x+78,236,u,10,'Strong')
-            centered(x+78,252,v,8.6,'Body',slate)
-        centered(255,279,'桌面宿主负责注册与替换实现，项目核心不导入具体 SDK。',9,'Body',slate)
-    return y+300
+def gallery(section):
+    """One landscape page per design, also used by Markdown."""
+    global W, H
+    cards = re.findall(r'^### (.+)\n\n> (.+)\n\n!\[.*?\]\((figures/[^)]+)\)', section, re.M)
+    assert len(cards) == 3
+    W, H = landscape(A4)
+    c.setPageSize((W, H))
+    for i, (heading, note, image) in enumerate(cards):
+        if i:
+            c.bookmarkPage('view'+str(i))
+            c.addOutlineEntry(heading,'view'+str(i),level=1)
+        label(31,27,'33    /    工作台设计      '+str(i+1)+' / 3',10,'Strong',teal)
+        label(W-31,27,'返回目录    /    1.1',9,'Body',slate,'right')
+        c.linkRect('', 'contents', (W-124,H-38,W-24,H-10), relative=0,thickness=0)
+        label(31,56,heading,20,'Strong')
+        label(W-31,55,'合成样例    /    设计示意',10,'Body',slate,'right')
+        note = re.sub(r'\[([^]]+)\]\([^)]+\)', r'\1', note)
+        ll = lines(note,W-62,11)
+        assert len(ll)<=2
+        for j,t in enumerate(ll):
+            label(31,77+j*15,t,11,'Body',slate)
+        top=89+15*(len(ll)-1)
+        height=H-top-33
+        width=height*1.6
+        c.drawImage(str(BASE / image),(W-width)/2,33,width,height,preserveAspectRatio=True)
+        label(31,H-13,'实验档案    /    科研工作站    1.1',8.8,'Body',slate)
+        label(W-31,H-13,f'{35+i}    /    38',9.2,'Strong',teal,'right')
+        c.showPage()
+    W,H=A4
+    c.setPageSize(A4)
 
 
 def layout(blocks,idx,scale):
@@ -366,10 +308,13 @@ toc()
 for idx,section in enumerate(sections,1):
     c.bookmarkPage('s'+str(idx))
     c.addOutlineEntry(section.splitlines()[0], 's'+str(idx))
+    if idx == 33:
+        gallery(section)
+        continue
     group=next(g for n,g in [(4,'项目目标与基线'),(12,'架构与工程规范'),(14,'开发计划'),
                              (25,'专业编辑器'),(32,'质量与交接'),(34,'工作台与模块示意')] if idx<=n)
     label(L,41,'实验档案    /    '+group,9.4,'Strong',teal)
-    label(W-L,41,'返回目录    /    1.0',9,'Body',slate,'right')
+    label(W-L,41,'返回目录    /    1.1',9,'Body',slate,'right')
     c.linkRect('','contents',(W-L-94,H-46,W-L,H-24),relative=0,thickness=0)
     bar(L,53,D,.8,line)
     label(L,90,f'{idx:02d}',19,'Strong',teal)
@@ -384,7 +329,7 @@ for idx,section in enumerate(sections,1):
     draw=True
     height=layout(blocks,idx,ss/100)
     print(idx,ss,round(height))
-    footer(idx+2)
+    footer(c.getPageNumber())
     c.showPage()
 c.save()
 print("Missing glyphs",bad,"Bounds",bounds)

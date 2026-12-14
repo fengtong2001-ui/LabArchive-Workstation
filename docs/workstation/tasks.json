@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "current": "BASE-01",
   "handoff": "HANDOFF.md",
   "tasks": [
@@ -133,11 +133,11 @@
       "role": "宿主",
       "scope": "shell/、hosts/",
       "accept": "模拟器完成 T01、T06 的焦点与撤销子集，保存仅作用于当前会话",
-      "resume": "先用两份同名夹具和两个模拟编辑器",
+      "resume": "先用两份同名夹具和两个模拟编辑器，另见第 33 节关窗补位与换序",
       "state": "TODO",
       "owner": "",
       "blocker": "",
-      "evidence": [],
+      "evidence": ["evidence/UI-WB/README.md"],
       "reviewer": ""
     },
     {
@@ -383,7 +383,7 @@
       "role": "集成",
       "scope": "S2、S4 引文段与办公回归",
       "accept": "完成 S2、S4 引文段及办公配置切换，S1 重跑通过",
-      "resume": "复用样例测量并更新演示",
+      "resume": "复用样例测量并更新演示，补测 WB 换图后向同一表追加及 Prism 读取",
       "state": "TODO",
       "owner": "",
       "blocker": "",
