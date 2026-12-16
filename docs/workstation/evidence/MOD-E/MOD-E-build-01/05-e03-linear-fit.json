@@ -1,0 +1,1094 @@
+{
+  "task": "MOD-E",
+  "scenario": "E03 deterministic linear fit (x=0,1,2 y=1,3,5 -> slope 2 intercept 1 residual 0), style isolation, weighted/range/missing exclusions residual table, errors and snapshot reopen",
+  "result": {
+    "fixture": {
+      "x": [
+        0,
+        1,
+        2
+      ],
+      "y": [
+        1,
+        3,
+        5
+      ],
+      "values": {
+        "slope": 2.0,
+        "intercept": 1.0,
+        "rSquared": 1.0,
+        "sse": 0.0,
+        "n": 3,
+        "df": 1,
+        "xMean": 1.0,
+        "yMean": 3.0
+      },
+      "residuals": [
+        {
+          "index": 0,
+          "x": 0.0,
+          "y": 1.0,
+          "fitted": 1.0,
+          "residual": 0.0,
+          "weight": 1.0,
+          "weightedSquaredResidual": 0.0
+        },
+        {
+          "index": 1,
+          "x": 1.0,
+          "y": 3.0,
+          "fitted": 3.0,
+          "residual": 0.0,
+          "weight": 1.0,
+          "weightedSquaredResidual": 0.0
+        },
+        {
+          "index": 2,
+          "x": 2.0,
+          "y": 5.0,
+          "fitted": 5.0,
+          "residual": 0.0,
+          "weight": 1.0,
+          "weightedSquaredResidual": 0.0
+        }
+      ],
+      "fit": {
+        "fitId": "fit-0001",
+        "fitCurveId": "fit-curve-0002",
+        "curveId": "curve-0001",
+        "fieldXId": "field-0001",
+        "fieldYId": "field-0002",
+        "parameters": {
+          "method": "linear_least_squares",
+          "weighted": false,
+          "xRange": null,
+          "inclusive": true,
+          "minPoints": 2,
+          "fitModel": "y = slope*x + intercept"
+        },
+        "inputDigest": "sha256:f950f64ead4aecc4745a2ea7b5a2cf0199adf6dc247e7e5b14692c879f1a97ab",
+        "plotVersion": "r6",
+        "method": "linear_least_squares",
+        "methodLabel": "ordinary linear least squares",
+        "engine": {
+          "name": "labarchive.workers.plots.linear_fit",
+          "version": "1.0.0"
+        },
+        "precision": {
+          "numericFormat": "IEEE-754 float64 (Python float)",
+          "rounding": "unrounded; display formatting belongs to consumers",
+          "toleranceRule": "abs(actual-reference) <= 1e-10 + 1e-8*abs(reference)",
+          "residualDefinition": "residual = y - (slope*x + intercept)"
+        }
+      },
+      "fitRecord": {
+        "curveId": "curve-0001",
+        "fieldX": "field-0001",
+        "fieldY": "field-0002",
+        "inputRange": {
+          "startIndex": 0,
+          "endIndex": 2,
+          "xRange": null
+        },
+        "parameters": {
+          "method": "linear_least_squares",
+          "weighted": false,
+          "xRange": null,
+          "inclusive": true,
+          "minPoints": 2,
+          "fitModel": "y = slope*x + intercept"
+        },
+        "pointsUsed": [
+          0,
+          1,
+          2
+        ],
+        "pointCount": 3,
+        "excludedCount": 0,
+        "exclusions": []
+      },
+      "fitCurveSeries": {
+        "kind": "fit",
+        "x": [
+          0.0,
+          2.0
+        ],
+        "y": [
+          1.0,
+          5.0
+        ],
+        "slope": 2.0,
+        "intercept": 1.0,
+        "style": {
+          "color": "#D9534F",
+          "lineStyle": "dash",
+          "lineWidth": 1.5,
+          "symbol": "none",
+          "symbolSize": 6.0,
+          "errorBars": false
+        }
+      },
+      "rawFields": [
+        {
+          "fieldId": "field-0001",
+          "name": "x",
+          "unit": "s",
+          "role": "x",
+          "roleMeaning": "X coordinate field",
+          "values": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "valueCount": 3
+        },
+        {
+          "fieldId": "field-0002",
+          "name": "y",
+          "unit": "V",
+          "role": "y",
+          "roleMeaning": "Y value field",
+          "values": [
+            1.0,
+            3.0,
+            5.0
+          ],
+          "valueCount": 3
+        },
+        {
+          "fieldId": "field-0003",
+          "name": "err",
+          "unit": "V",
+          "role": "error",
+          "roleMeaning": "Y error-bar magnitude field (non-negative)",
+          "values": [
+            0.1,
+            0.2,
+            0.3
+          ],
+          "valueCount": 3
+        }
+      ]
+    },
+    "capabilities": null,
+    "isolation": {
+      "engineCalls": 1,
+      "fitRecord": {
+        "fitId": "fit-0001",
+        "kind": "linear",
+        "method": "linear_least_squares",
+        "methodLabel": "ordinary linear least squares",
+        "curveId": "curve-0001",
+        "layerId": "layer-0001",
+        "fieldXId": "field-0001",
+        "fieldYId": "field-0002",
+        "inputRange": {
+          "startIndex": 0,
+          "endIndex": 2,
+          "xRange": null
+        },
+        "parameters": {
+          "method": "linear_least_squares",
+          "weighted": false,
+          "xRange": null,
+          "inclusive": true,
+          "minPoints": 2,
+          "fitModel": "y = slope*x + intercept"
+        },
+        "values": {
+          "slope": 2.0,
+          "intercept": 1.0,
+          "rSquared": 1.0,
+          "sse": 0.0,
+          "n": 3,
+          "df": 1,
+          "xMean": 1.0,
+          "yMean": 3.0
+        },
+        "residuals": [
+          {
+            "index": 0,
+            "x": 0.0,
+            "y": 1.0,
+            "fitted": 1.0,
+            "residual": 0.0,
+            "weight": 1.0,
+            "weightedSquaredResidual": 0.0
+          },
+          {
+            "index": 1,
+            "x": 1.0,
+            "y": 3.0,
+            "fitted": 3.0,
+            "residual": 0.0,
+            "weight": 1.0,
+            "weightedSquaredResidual": 0.0
+          },
+          {
+            "index": 2,
+            "x": 2.0,
+            "y": 5.0,
+            "fitted": 5.0,
+            "residual": 0.0,
+            "weight": 1.0,
+            "weightedSquaredResidual": 0.0
+          }
+        ],
+        "exclusions": [],
+        "pointsUsed": [
+          0,
+          1,
+          2
+        ],
+        "fitRecord": {
+          "curveId": "curve-0001",
+          "fieldX": "field-0001",
+          "fieldY": "field-0002",
+          "inputRange": {
+            "startIndex": 0,
+            "endIndex": 2,
+            "xRange": null
+          },
+          "parameters": {
+            "method": "linear_least_squares",
+            "weighted": false,
+            "xRange": null,
+            "inclusive": true,
+            "minPoints": 2,
+            "fitModel": "y = slope*x + intercept"
+          },
+          "pointsUsed": [
+            0,
+            1,
+            2
+          ],
+          "pointCount": 3,
+          "excludedCount": 0,
+          "exclusions": []
+        },
+        "inputDigest": "sha256:f950f64ead4aecc4745a2ea7b5a2cf0199adf6dc247e7e5b14692c879f1a97ab",
+        "engine": {
+          "name": "labarchive.workers.plots.linear_fit",
+          "version": "1.0.0"
+        },
+        "precision": {
+          "numericFormat": "IEEE-754 float64 (Python float)",
+          "rounding": "unrounded; display formatting belongs to consumers",
+          "toleranceRule": "abs(actual-reference) <= 1e-10 + 1e-8*abs(reference)",
+          "residualDefinition": "residual = y - (slope*x + intercept)"
+        },
+        "inputs": {
+          "x": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "y": [
+            1.0,
+            3.0,
+            5.0
+          ],
+          "weights": null
+        },
+        "fitCurveId": "fit-curve-0003",
+        "plotVersion": "r11"
+      },
+      "fitCurveAfter": {
+        "style": {
+          "color": "#00AA00",
+          "lineStyle": "dot",
+          "lineWidth": 3.0,
+          "symbol": "none",
+          "symbolSize": 6.0,
+          "errorBars": false
+        },
+        "legend": {
+          "visible": true,
+          "label": "Linear fit styled"
+        },
+        "x": [
+          0.0,
+          2.0
+        ],
+        "y": [
+          1.0,
+          5.0
+        ],
+        "slope": 2.0,
+        "intercept": 1.0
+      },
+      "otherLayerUnchanged": true,
+      "layer1AxisAfter": {
+        "axisId": "x-axis-0001",
+        "kind": "x",
+        "position": "bottom",
+        "title": "X",
+        "unit": "",
+        "min": -1.0,
+        "max": 3.0,
+        "tickMajor": 2.0,
+        "tickMinor": 1.0,
+        "visible": true,
+        "scale": "linear"
+      },
+      "otherAxes": [
+        {
+          "axisId": "x-axis-0002",
+          "kind": "x",
+          "position": "bottom",
+          "title": "shared?",
+          "unit": "",
+          "min": -5.0,
+          "max": 5.0,
+          "tickMajor": 1.0,
+          "tickMinor": 1.0,
+          "visible": true,
+          "scale": "linear"
+        },
+        {
+          "axisId": "y-axis-0003",
+          "kind": "y",
+          "position": "left",
+          "title": "other Y",
+          "unit": "",
+          "min": 10.0,
+          "max": 30.0,
+          "tickMajor": 5.0,
+          "tickMinor": 1.0,
+          "visible": true,
+          "scale": "linear"
+        }
+      ],
+      "undoSequenceStyles": [
+        {
+          "color": "#00AA00",
+          "lineStyle": "dot",
+          "lineWidth": 3.0,
+          "symbol": "none",
+          "symbolSize": 6.0,
+          "errorBars": false
+        },
+        {
+          "color": "#00AA00",
+          "lineStyle": "dot",
+          "lineWidth": 3.0,
+          "symbol": "none",
+          "symbolSize": 6.0,
+          "errorBars": false
+        },
+        {
+          "color": "#D9534F",
+          "lineStyle": "dash",
+          "lineWidth": 1.5,
+          "symbol": "none",
+          "symbolSize": 6.0,
+          "errorBars": false
+        }
+      ]
+    },
+    "weighted": {
+      "unweighted": {
+        "values": {
+          "slope": 1.5,
+          "intercept": 0.8333333333333335,
+          "rSquared": 0.9642857142857143,
+          "sse": 0.16666666666666669,
+          "n": 3,
+          "df": 1,
+          "xMean": 1.0,
+          "yMean": 2.3333333333333335
+        },
+        "parameters": {
+          "method": "linear_least_squares",
+          "weighted": false,
+          "xRange": null,
+          "inclusive": true,
+          "minPoints": 2,
+          "fitModel": "y = slope*x + intercept"
+        },
+        "residuals": [
+          {
+            "index": 0,
+            "x": 0.0,
+            "y": 1.0,
+            "fitted": 0.8333333333333335,
+            "residual": 0.16666666666666652,
+            "weight": 1.0,
+            "weightedSquaredResidual": 0.027777777777777728
+          },
+          {
+            "index": 1,
+            "x": 1.0,
+            "y": 2.0,
+            "fitted": 2.3333333333333335,
+            "residual": -0.3333333333333335,
+            "weight": 1.0,
+            "weightedSquaredResidual": 0.11111111111111122
+          },
+          {
+            "index": 2,
+            "x": 2.0,
+            "y": 4.0,
+            "fitted": 3.8333333333333335,
+            "residual": 0.16666666666666652,
+            "weight": 1.0,
+            "weightedSquaredResidual": 0.027777777777777728
+          }
+        ],
+        "inputDigest": "sha256:2c2b6e723368f2bef6f8bac49a34cd99003a8294677679b3a116b8c0694b5270"
+      },
+      "weighted": {
+        "values": {
+          "slope": 1.5714285714285714,
+          "intercept": 0.8095238095238093,
+          "rSquared": 0.9784366576819408,
+          "sse": 0.1904761904761903,
+          "n": 3,
+          "df": 1,
+          "xMean": 1.5,
+          "yMean": 3.1666666666666665
+        },
+        "parameters": {
+          "method": "linear_least_squares",
+          "weighted": true,
+          "xRange": null,
+          "inclusive": true,
+          "minPoints": 2,
+          "fitModel": "y = slope*x + intercept"
+        },
+        "residuals": [
+          {
+            "index": 0,
+            "x": 0.0,
+            "y": 1.0,
+            "fitted": 0.8095238095238093,
+            "residual": 0.1904761904761907,
+            "weight": 1.0,
+            "weightedSquaredResidual": 0.03628117913832207
+          },
+          {
+            "index": 1,
+            "x": 1.0,
+            "y": 2.0,
+            "fitted": 2.3809523809523805,
+            "residual": -0.3809523809523805,
+            "weight": 1.0,
+            "weightedSquaredResidual": 0.14512471655328762
+          },
+          {
+            "index": 2,
+            "x": 2.0,
+            "y": 4.0,
+            "fitted": 3.952380952380952,
+            "residual": 0.047619047619047894,
+            "weight": 4.0,
+            "weightedSquaredResidual": 0.009070294784580603
+          }
+        ],
+        "inputDigest": "sha256:73eccd6431921360d4858da43315225cfc5bda4fb2141cd7fd9bf47c280a00c1",
+        "fitRecord": {
+          "curveId": "curve-0001",
+          "fieldX": "field-0001",
+          "fieldY": "field-0002",
+          "inputRange": {
+            "startIndex": 0,
+            "endIndex": 2,
+            "xRange": null
+          },
+          "parameters": {
+            "method": "linear_least_squares",
+            "weighted": true,
+            "xRange": null,
+            "inclusive": true,
+            "minPoints": 2,
+            "fitModel": "y = slope*x + intercept"
+          },
+          "pointsUsed": [
+            0,
+            1,
+            2
+          ],
+          "pointCount": 3,
+          "excludedCount": 0,
+          "exclusions": []
+        }
+      }
+    },
+    "controls": {
+      "rangeWeighted": {
+        "values": {
+          "slope": 2.0,
+          "intercept": 1.0,
+          "rSquared": 1.0,
+          "sse": 0.0,
+          "n": 3,
+          "df": 1,
+          "xMean": 1.3333333333333333,
+          "yMean": 3.6666666666666665
+        },
+        "parameters": {
+          "method": "linear_least_squares",
+          "weighted": true,
+          "xRange": {
+            "min": 0.0,
+            "max": 3.0
+          },
+          "inclusive": true,
+          "minPoints": 2,
+          "fitModel": "y = slope*x + intercept"
+        },
+        "inputRange": {
+          "startIndex": 0,
+          "endIndex": 4,
+          "xRange": {
+            "min": 0.0,
+            "max": 3.0
+          }
+        },
+        "residuals": [
+          {
+            "index": 0,
+            "x": 0.0,
+            "y": 1.0,
+            "fitted": 1.0,
+            "residual": 0.0,
+            "weight": 1.0,
+            "weightedSquaredResidual": 0.0
+          },
+          {
+            "index": 1,
+            "x": 1.0,
+            "y": 3.0,
+            "fitted": 3.0,
+            "residual": 0.0,
+            "weight": 1.0,
+            "weightedSquaredResidual": 0.0
+          },
+          {
+            "index": 3,
+            "x": 3.0,
+            "y": 7.0,
+            "fitted": 7.0,
+            "residual": 0.0,
+            "weight": 1.0,
+            "weightedSquaredResidual": 0.0
+          }
+        ],
+        "exclusions": [
+          {
+            "index": 2,
+            "x": 2.0,
+            "y": 5.0,
+            "weight": 0,
+            "reason": "invalid_weight"
+          },
+          {
+            "index": 4,
+            "x": 4.0,
+            "y": 100.0,
+            "weight": 1.0,
+            "reason": "out_of_range"
+          }
+        ],
+        "inputDigest": "sha256:b918fc9f2f1bceea702646d49df117f9b7dcad02ebd3756b0273e98edfc69416",
+        "fitRecord": {
+          "curveId": "curve-0001",
+          "fieldX": "field-0001",
+          "fieldY": "field-0002",
+          "inputRange": {
+            "startIndex": 0,
+            "endIndex": 4,
+            "xRange": {
+              "min": 0.0,
+              "max": 3.0
+            }
+          },
+          "parameters": {
+            "method": "linear_least_squares",
+            "weighted": true,
+            "xRange": {
+              "min": 0.0,
+              "max": 3.0
+            },
+            "inclusive": true,
+            "minPoints": 2,
+            "fitModel": "y = slope*x + intercept"
+          },
+          "pointsUsed": [
+            0,
+            1,
+            3
+          ],
+          "pointCount": 3,
+          "excludedCount": 2,
+          "exclusions": [
+            {
+              "index": 2,
+              "x": 2.0,
+              "y": 5.0,
+              "weight": 0,
+              "reason": "invalid_weight"
+            },
+            {
+              "index": 4,
+              "x": 4.0,
+              "y": 100.0,
+              "weight": 1.0,
+              "reason": "out_of_range"
+            }
+          ]
+        }
+      },
+      "missingValue": {
+        "values": {
+          "slope": 2.0,
+          "intercept": 1.0,
+          "rSquared": 1.0,
+          "sse": 0.0,
+          "n": 4,
+          "df": 2,
+          "xMean": 2.0,
+          "yMean": 5.0
+        },
+        "parameters": {
+          "method": "linear_least_squares",
+          "weighted": false,
+          "xRange": null,
+          "inclusive": true,
+          "minPoints": 2,
+          "fitModel": "y = slope*x + intercept"
+        },
+        "residuals": [
+          {
+            "index": 0,
+            "x": 0.0,
+            "y": 1.0,
+            "fitted": 1.0,
+            "residual": 0.0,
+            "weight": 1.0,
+            "weightedSquaredResidual": 0.0
+          },
+          {
+            "index": 1,
+            "x": 1.0,
+            "y": 3.0,
+            "fitted": 3.0,
+            "residual": 0.0,
+            "weight": 1.0,
+            "weightedSquaredResidual": 0.0
+          },
+          {
+            "index": 3,
+            "x": 3.0,
+            "y": 7.0,
+            "fitted": 7.0,
+            "residual": 0.0,
+            "weight": 1.0,
+            "weightedSquaredResidual": 0.0
+          },
+          {
+            "index": 4,
+            "x": 4.0,
+            "y": 9.0,
+            "fitted": 9.0,
+            "residual": 0.0,
+            "weight": 1.0,
+            "weightedSquaredResidual": 0.0
+          }
+        ],
+        "exclusions": [
+          {
+            "index": 2,
+            "x": null,
+            "y": 5.0,
+            "reason": "missing_value"
+          }
+        ],
+        "inputDigest": "sha256:b682b5b07c4577db0f75eea44e292da51c1b0f253b46f503bbf74d52a00e0183",
+        "fitRecord": {
+          "curveId": "curve-0003",
+          "fieldX": "field-0003",
+          "fieldY": "field-0004",
+          "inputRange": {
+            "startIndex": 0,
+            "endIndex": 4,
+            "xRange": null
+          },
+          "parameters": {
+            "method": "linear_least_squares",
+            "weighted": false,
+            "xRange": null,
+            "inclusive": true,
+            "minPoints": 2,
+            "fitModel": "y = slope*x + intercept"
+          },
+          "pointsUsed": [
+            0,
+            1,
+            3,
+            4
+          ],
+          "pointCount": 4,
+          "excludedCount": 1,
+          "exclusions": [
+            {
+              "index": 2,
+              "x": null,
+              "y": 5.0,
+              "reason": "missing_value"
+            }
+          ]
+        }
+      }
+    },
+    "errors": {
+      "reasons": [
+        [
+          "invalid_request",
+          "no_fit_engine"
+        ],
+        [
+          "not_found",
+          "curve_not_found"
+        ],
+        [
+          "invalid_request",
+          "fit_requires_data_curve"
+        ],
+        [
+          "validation_failed",
+          "invalid_range"
+        ],
+        [
+          "validation_failed",
+          "insufficient_points"
+        ],
+        [
+          "validation_failed",
+          "duplicate_fit_id"
+        ],
+        [
+          "validation_failed",
+          "length_mismatch"
+        ],
+        [
+          "validation_failed",
+          "zero_x_variance"
+        ]
+      ],
+      "schemaValid": true,
+      "errorSessionSummary": {
+        "schema": "plots.session.v1",
+        "sessionId": "plots-e03-errors",
+        "plotId": "plot-s1",
+        "title": "Untitled Plot",
+        "documentVersion": "r5",
+        "fieldCount": 2,
+        "axisCount": 2,
+        "layerCount": 1,
+        "curveCount": 2,
+        "dataCurveCount": 1,
+        "fitCurveCount": 1,
+        "fitCount": 1,
+        "fieldOrder": [
+          "field-0001",
+          "field-0002"
+        ],
+        "axisOrder": [
+          "x-axis-0001",
+          "y-axis-0001"
+        ],
+        "layerOrder": [
+          "layer-0001"
+        ],
+        "curveOrder": [
+          "curve-0001",
+          "fit-curve-0002"
+        ],
+        "fitOrder": [
+          "fit-9000"
+        ],
+        "undoDepth": 2,
+        "redoDepth": 0
+      },
+      "zeroVarianceSummary": {
+        "schema": "plots.session.v1",
+        "sessionId": "plots-e03-zero",
+        "plotId": "plot-s1",
+        "title": "Untitled Plot",
+        "documentVersion": "r4",
+        "fieldCount": 2,
+        "axisCount": 2,
+        "layerCount": 1,
+        "curveCount": 1,
+        "dataCurveCount": 1,
+        "fitCurveCount": 0,
+        "fitCount": 0,
+        "fieldOrder": [
+          "field-0001",
+          "field-0002"
+        ],
+        "axisOrder": [
+          "x-axis-0001",
+          "y-axis-0001"
+        ],
+        "layerOrder": [
+          "layer-0001"
+        ],
+        "curveOrder": [
+          "curve-0001"
+        ],
+        "fitOrder": [],
+        "undoDepth": 1,
+        "redoDepth": 0
+      }
+    },
+    "snapshot": {
+      "snapshotReopenEqual": true,
+      "fitRecord": {
+        "fitId": "fit-0001",
+        "kind": "linear",
+        "method": "linear_least_squares",
+        "methodLabel": "weighted linear least squares",
+        "curveId": "curve-0001",
+        "layerId": "layer-0001",
+        "fieldXId": "field-0001",
+        "fieldYId": "field-0002",
+        "inputRange": {
+          "startIndex": 0,
+          "endIndex": 2,
+          "xRange": {
+            "min": 0.0,
+            "max": 2.0
+          }
+        },
+        "parameters": {
+          "method": "linear_least_squares",
+          "weighted": true,
+          "xRange": {
+            "min": 0.0,
+            "max": 2.0
+          },
+          "inclusive": true,
+          "minPoints": 2,
+          "fitModel": "y = slope*x + intercept"
+        },
+        "values": {
+          "slope": 2.0,
+          "intercept": 1.0,
+          "rSquared": 1.0,
+          "sse": 0.0,
+          "n": 3,
+          "df": 1,
+          "xMean": 1.0,
+          "yMean": 3.0
+        },
+        "residuals": [
+          {
+            "index": 0,
+            "x": 0.0,
+            "y": 1.0,
+            "fitted": 1.0,
+            "residual": 0.0,
+            "weight": 1.0,
+            "weightedSquaredResidual": 0.0
+          },
+          {
+            "index": 1,
+            "x": 1.0,
+            "y": 3.0,
+            "fitted": 3.0,
+            "residual": 0.0,
+            "weight": 2.0,
+            "weightedSquaredResidual": 0.0
+          },
+          {
+            "index": 2,
+            "x": 2.0,
+            "y": 5.0,
+            "fitted": 5.0,
+            "residual": 0.0,
+            "weight": 1.0,
+            "weightedSquaredResidual": 0.0
+          }
+        ],
+        "exclusions": [],
+        "pointsUsed": [
+          0,
+          1,
+          2
+        ],
+        "fitRecord": {
+          "curveId": "curve-0001",
+          "fieldX": "field-0001",
+          "fieldY": "field-0002",
+          "inputRange": {
+            "startIndex": 0,
+            "endIndex": 2,
+            "xRange": {
+              "min": 0.0,
+              "max": 2.0
+            }
+          },
+          "parameters": {
+            "method": "linear_least_squares",
+            "weighted": true,
+            "xRange": {
+              "min": 0.0,
+              "max": 2.0
+            },
+            "inclusive": true,
+            "minPoints": 2,
+            "fitModel": "y = slope*x + intercept"
+          },
+          "pointsUsed": [
+            0,
+            1,
+            2
+          ],
+          "pointCount": 3,
+          "excludedCount": 0,
+          "exclusions": []
+        },
+        "inputDigest": "sha256:44f466af1584557930c64e1456433bc1dd7d760edcdedc11493f29e065a2f7ba",
+        "engine": {
+          "name": "labarchive.workers.plots.linear_fit",
+          "version": "1.0.0"
+        },
+        "precision": {
+          "numericFormat": "IEEE-754 float64 (Python float)",
+          "rounding": "unrounded; display formatting belongs to consumers",
+          "toleranceRule": "abs(actual-reference) <= 1e-10 + 1e-8*abs(reference)",
+          "residualDefinition": "residual = y - (slope*x + intercept)"
+        },
+        "inputs": {
+          "x": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "y": [
+            1.0,
+            3.0,
+            5.0
+          ],
+          "weights": [
+            1,
+            2,
+            1
+          ]
+        },
+        "fitCurveId": "fit-curve-0002",
+        "plotVersion": "r6"
+      },
+      "fitCurveAfter": {
+        "style": {
+          "color": "#123456",
+          "lineStyle": "dashdot",
+          "lineWidth": 1.5,
+          "symbol": "none",
+          "symbolSize": 6.0,
+          "errorBars": false
+        },
+        "legend": {
+          "visible": true,
+          "label": "Chosen fit"
+        },
+        "x": [
+          0.0,
+          2.0
+        ],
+        "y": [
+          1.0,
+          5.0
+        ],
+        "slope": 2.0,
+        "intercept": 1.0
+      },
+      "oldVersion": "r8",
+      "newVersion": "r10",
+      "nextFitId": "fit-0002",
+      "nextFitCurveId": "fit-curve-0003",
+      "engineCalls": 1
+    },
+    "workerPort": {
+      "values": {
+        "slope": 2.0,
+        "intercept": 1.0,
+        "rSquared": 1.0,
+        "sse": 0.0,
+        "n": 3,
+        "df": 1,
+        "xMean": 1.0,
+        "yMean": 3.0
+      },
+      "engine": {
+        "name": "labarchive.workers.plots.linear_fit",
+        "version": "1.0.0"
+      },
+      "inputDigest": "sha256:48ed2fb1e7ec4c40ff29cedc07fdfdaefae826872d5d56ac62b2a20977bcad49",
+      "paramsDigest": "sha256:556a2dad320fd0c26819dedd693296868e0d192f5afa61b865ed9c0a6ec22a2f",
+      "residuals": [
+        {
+          "index": 0,
+          "x": 0.0,
+          "y": 1.0,
+          "fitted": 1.0,
+          "residual": 0.0,
+          "weight": 1.0,
+          "weightedSquaredResidual": 0.0
+        },
+        {
+          "index": 1,
+          "x": 1.0,
+          "y": 3.0,
+          "fitted": 3.0,
+          "residual": 0.0,
+          "weight": 1.0,
+          "weightedSquaredResidual": 0.0
+        },
+        {
+          "index": 2,
+          "x": 2.0,
+          "y": 5.0,
+          "fitted": 5.0,
+          "residual": 0.0,
+          "weight": 1.0,
+          "weightedSquaredResidual": 0.0
+        }
+      ],
+      "fitRecord": {
+        "curveId": "curve-0001",
+        "fieldX": "field-0001",
+        "fieldY": "field-0002",
+        "inputRange": {
+          "startIndex": 0,
+          "endIndex": 2,
+          "xRange": null
+        },
+        "parameters": {
+          "method": "linear_least_squares",
+          "weighted": false,
+          "xRange": null,
+          "inclusive": true,
+          "minPoints": 2,
+          "fitModel": "y = slope*x + intercept"
+        },
+        "pointsUsed": [
+          0,
+          1,
+          2
+        ],
+        "pointCount": 3,
+        "excludedCount": 0,
+        "exclusions": []
+      },
+      "errorCodes": [
+        "unsupported_version",
+        "unsupported_operation",
+        "invalid_request"
+      ],
+      "schemaValid": true
+    }
+  }
+}

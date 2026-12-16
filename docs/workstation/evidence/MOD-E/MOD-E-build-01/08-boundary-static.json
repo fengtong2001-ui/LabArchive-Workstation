@@ -1,0 +1,138 @@
+{
+  "task": "MOD-E",
+  "boundaryChecks": [
+    {
+      "id": "B01_contract_version_and_frozen_contracts_56",
+      "ok": true,
+      "detail": "{\"contractVersion\": \"1.0.0\"}"
+    },
+    {
+      "id": "B02_frozen_contracts_unchanged_56_files",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B03_prestate_protected_old_files_and_reference_fixtures_unchanged",
+      "ok": true,
+      "detail": "{\"protectedFiles\": 1255, \"changedCount\": 0, \"changedSample\": [], \"referenceCompared\": 7, \"referenceDiffs\": []}"
+    },
+    {
+      "id": "B04_editor_imports_stdlib_and_same_package_only_no_storage_gui_tokens",
+      "ok": true,
+      "detail": "{\"editorFiles\": [\"__init__.py\", \"envelope.py\", \"model.py\", \"profiles.py\", \"session.py\"], \"badEditorImports\": [], \"badTokens\": []}"
+    },
+    {
+      "id": "B05_worker_imports_stdlib_and_self_only_no_third_party_io",
+      "ok": true,
+      "detail": "{\"workerFiles\": [\"__init__.py\", \"envelope.py\", \"linear_fit.py\"], \"badWorkerImports\": [], \"badTokens\": []}"
+    },
+    {
+      "id": "B06_thin_wrapper_stdlib_only_and_readme_exists",
+      "ok": true,
+      "detail": "{\"wrapperImports\": [\"__future__\", \"os\", \"subprocess\", \"sys\", \"pathlib\"], \"wrapperBad\": []}"
+    },
+    {
+      "id": "B07_error_envelopes_pact_schema_valid_and_engine_not_imported_by_editor",
+      "ok": true,
+      "detail": "{\"valid\": [true, true, true, true], \"reasons\": [\"no_fit_engine\", \"invalid_role\", \"invalid_axis_range\", \"invalid_line_width\"], \"codes\": [\"invalid_request\", \"validation_failed\", \"validation_failed\", \"validation_failed\"]}"
+    }
+  ],
+  "summary": {
+    "plotsPass": 22,
+    "plotsFail": 0,
+    "assertions": 22,
+    "ABEqualWithoutRanAt": true,
+    "scenarioEqual": true
+  },
+  "prestate": {
+    "protectedFiles": 1255,
+    "protectedDiffs": [],
+    "referenceCompared": 7,
+    "referenceDiffs": [],
+    "contracts": "compared 56 diffs []"
+  },
+  "env01Mismatch": [],
+  "arch": {
+    "rc": 0,
+    "lines": [
+      "files scanned: 209 (python=117, js/ts=1), imports checked: 514, resolved edges: 141",
+      "layer file counts: adapters=28, contracts=51, core=11, editors=47, hosts=10, shell=7, tests=45, workers=10",
+      "violations: 0 {}",
+      "RESULT: ARCH CHECK PASS"
+    ]
+  },
+  "regressions": {
+    "m1": {
+      "rc": 0,
+      "tail": "  [PASS] arch (arch) exit=0 pass=20 fail=0 3560ms log=_logs/arch.log\nENVIRONMENT ISSUES (reported separately from test failures): none\nTEST FAILURES: none\nRESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0"
+    },
+    "existing": {
+      "document": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0"
+      },
+      "grid": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0"
+      },
+      "slides": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0"
+      },
+      "image": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0"
+      },
+      "wps": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0"
+      },
+      "references": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0"
+      },
+      "demo01": {
+        "rc": 0,
+        "summary": "SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0"
+      },
+      "demo02": {
+        "rc": 0,
+        "summary": "SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0"
+      }
+    }
+  },
+  "checks": {
+    "check.py --sync": {
+      "rc": 0,
+      "out": "OK 34 tasks, 104 cases, current MOD-E"
+    },
+    "check.py": {
+      "rc": 0,
+      "out": "OK 34 tasks, 104 cases, current MOD-E"
+    },
+    "check.py --baseline": {
+      "rc": 0,
+      "out": "OK 34 tasks, 104 cases, current MOD-E\nBASELINE MATCH 122 listed files (additions not checked)"
+    },
+    "git diff --cached --stat": {
+      "rc": 0,
+      "out": ""
+    },
+    "git rev-parse HEAD": {
+      "rc": 0,
+      "out": "c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0"
+    },
+    "git branch --show-current": {
+      "rc": 0,
+      "out": "main"
+    },
+    "task/evidence check": {
+      "rc": 0,
+      "out": "MOD-E REVIEW 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-E-build-01，2026-12-16） 14 ''\nevidenceAllExist True\ncurrent MOD-E tasks 34\n[('IO-01', 'DONE'), ('MOD-F', 'DONE'), ('MOD-D', 'DONE'), ('MOD-G', 'DONE'), ('MOD-B', 'DONE'), ('MOD-J', 'DONE'), ('DEMO-02', 'DONE'), ('MOD-E', 'REVIEW')]"
+    }
+  },
+  "scan": {
+    "leftover": [],
+    "bad": []
+  }
+}

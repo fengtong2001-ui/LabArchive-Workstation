@@ -1,0 +1,171 @@
+{
+  "task": "MOD-E",
+  "scenario": "E02 axis range/ticks/unit edit, curve style/legend edit independent undo, multi-layer/multi-axis basic isolation",
+  "result": {
+    "axisEdited": {
+      "axisId": "x-axis-0001",
+      "kind": "x",
+      "position": "top",
+      "title": "Time",
+      "unit": "s",
+      "min": -0.5,
+      "max": 2.5,
+      "tickMajor": 0.5,
+      "tickMinor": 0.25,
+      "visible": true,
+      "scale": "linear"
+    },
+    "axisDefault": {
+      "axisId": "x-axis-0001",
+      "kind": "x",
+      "position": "bottom",
+      "title": "X",
+      "unit": "",
+      "min": 0.0,
+      "max": 10.0,
+      "tickMajor": 2.0,
+      "tickMinor": 1.0,
+      "visible": true,
+      "scale": "linear"
+    },
+    "curveStyled": {
+      "curveId": "curve-0001",
+      "kind": "data",
+      "layerId": "layer-0001",
+      "xFieldId": "field-0001",
+      "yFieldId": "field-0002",
+      "yerrFieldId": "field-0003",
+      "name": "Signal",
+      "legend": {
+        "visible": false,
+        "label": "Signal (styled)"
+      },
+      "style": {
+        "color": "#00AA00",
+        "lineStyle": "dash",
+        "lineWidth": 2.0,
+        "symbol": "triangle",
+        "symbolSize": 9.0,
+        "errorBars": true
+      }
+    },
+    "undoCurve": {
+      "curveId": "curve-0001",
+      "kind": "data",
+      "layerId": "layer-0001",
+      "xFieldId": "field-0001",
+      "yFieldId": "field-0002",
+      "yerrFieldId": "field-0003",
+      "name": "Signal",
+      "legend": {
+        "visible": true,
+        "label": "Signal"
+      },
+      "style": {
+        "color": "#195BBD",
+        "lineStyle": "solid",
+        "lineWidth": 1.5,
+        "symbol": "circle",
+        "symbolSize": 6.0,
+        "errorBars": true
+      }
+    },
+    "axisAfterCurveUndo": {
+      "axisId": "x-axis-0001",
+      "kind": "x",
+      "position": "top",
+      "title": "Time",
+      "unit": "s",
+      "min": -0.5,
+      "max": 2.5,
+      "tickMajor": 0.5,
+      "tickMinor": 0.25,
+      "visible": true,
+      "scale": "linear"
+    },
+    "multiLayer": {
+      "axisOrder": [
+        "x-axis-0001",
+        "y-axis-0001",
+        "x-axis-0002",
+        "y-axis-0003"
+      ],
+      "layerOrder": [
+        "layer-0001",
+        "layer-0002"
+      ],
+      "curveOrder": [
+        "curve-0001",
+        "curve-0002"
+      ],
+      "layer2AxisX": {
+        "axisId": "x-axis-0002",
+        "kind": "x",
+        "position": "bottom",
+        "title": "X2",
+        "unit": "ms",
+        "min": -5.0,
+        "max": 25.0,
+        "tickMajor": 5.0,
+        "tickMinor": 1.0,
+        "visible": true,
+        "scale": "linear"
+      },
+      "layer2AxisY": {
+        "axisId": "y-axis-0003",
+        "kind": "y",
+        "position": "left",
+        "title": "Y2",
+        "unit": "mV",
+        "min": 0.0,
+        "max": 50.0,
+        "tickMajor": 10.0,
+        "tickMinor": 2.0,
+        "visible": true,
+        "scale": "linear"
+      },
+      "layer1AxisAfter": {
+        "axisId": "x-axis-0001",
+        "kind": "x",
+        "position": "bottom",
+        "title": "X",
+        "unit": "",
+        "min": -2.0,
+        "max": 4.0,
+        "tickMajor": 2.0,
+        "tickMinor": 1.0,
+        "visible": true,
+        "scale": "linear"
+      },
+      "layer2Curve": {
+        "curveId": "curve-0002",
+        "kind": "data",
+        "layerId": "layer-0002",
+        "xFieldId": "field-0004",
+        "yFieldId": "field-0005",
+        "yerrFieldId": null,
+        "name": "Second layer curve",
+        "legend": {
+          "visible": true,
+          "label": "Layer2 Series"
+        },
+        "style": {
+          "color": "#7B5EA7",
+          "lineStyle": "dot",
+          "lineWidth": 1.5,
+          "symbol": "diamond",
+          "symbolSize": 6.0,
+          "errorBars": true
+        }
+      },
+      "layer2Updated": {
+        "name": "Secondary",
+        "visible": false
+      },
+      "layer2Restored": {
+        "name": "Layer 2",
+        "visible": true
+      }
+    }
+  }
+}

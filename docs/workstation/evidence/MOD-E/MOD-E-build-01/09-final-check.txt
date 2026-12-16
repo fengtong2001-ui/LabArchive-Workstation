@@ -1,0 +1,162 @@
+# MOD-E-build-01 最终检查（09-final-check）
+
+日期：2026-12-16T23:49:46+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-E-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6
+
+## 1. tests/plots final runs (fresh workdir/out-dir A/B)
+command: python3 tests/plots/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+A rc=0; B rc=0
+A tail:
+PASS C01_capability_diff_roles_declared_and_counts | {"profile": {"profileId": "origin-style", "label": "Origin 风格科学绘图（内部参考配置）", "referenceKind": "internal-reference-profile", "desktopSoftware": "Origin/OriginPro not installed/downloaded/launched; not a real Origin acceptance", "roles": {"x": "X coordinate field bound by stable field ID", "y": "Y value field bound by sta
+PASS C02_external_unverified_report_origin_no_launch_native_unverified | {"report": {"verified": false, "profileId": "origin-style", "policy": "headless boundary: no Origin/OriginPro/GUI launch; no download/install; no user Origin project/data/config read or write; native .opj/.opju parsing/writing not implemented", "softwareStatement": "Origin/OriginPro desktop software not installed/downl
+SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0
+B tail:
+PASS C01_capability_diff_roles_declared_and_counts | {"profile": {"profileId": "origin-style", "label": "Origin 风格科学绘图（内部参考配置）", "referenceKind": "internal-reference-profile", "desktopSoftware": "Origin/OriginPro not installed/downloaded/launched; not a real Origin acceptance", "roles": {"x": "X coordinate field bound by stable field ID", "y": "Y value field bound by sta
+PASS C02_external_unverified_report_origin_no_launch_native_unverified | {"report": {"verified": false, "profileId": "origin-style", "policy": "headless boundary: no Origin/OriginPro/GUI launch; no download/install; no user Origin project/data/config read or write; native .opj/.opju parsing/writing not implemented", "softwareStatement": "Origin/OriginPro desktop software not installed/downl
+SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0
+02-plots-tests A/B equal after removing ranAt = True
+03-07 scenario JSON A/B equal = True
+pass=22 fail=0 assertions=22
+
+## 2. QA-01 M1 regression (6 steps unchanged)
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 50ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 76ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1089ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 64ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3560ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 3. existing module regressions (unchanged tests)
+tests/document rc=0 SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0
+tests/grid rc=0 SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0
+tests/slides rc=0 SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0
+tests/image rc=0 SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0
+tests/wps rc=0 SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0
+tests/references rc=0 SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0
+tests/demo01 rc=0 SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0
+tests/demo02 rc=0 SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0
+
+## 4. ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 209 (python=117, js/ts=1), imports checked: 514, resolved edges: 141
+layer file counts: adapters=28, contracts=51, core=11, editors=47, hosts=10, shell=7, tests=45, workers=10
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## 5. check.py, git, task/evidence, pycache/process checks
+### check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 34 tasks, 104 cases, current MOD-E
+
+### check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 34 tasks, 104 cases, current MOD-E
+
+### check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 34 tasks, 104 cases, current MOD-E
+BASELINE MATCH 122 listed files (additions not checked)
+
+### git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? demo/
+?? docs/
+?? editors/
+?? experiments/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+?? workers/
+
+### git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+### git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+### git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+### pycache check (new dirs; must be empty)
+$ find editors/plots workers/plots tests/plots tools/plots docs/workstation/evidence/MOD-E -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+### external process check (ImageJHelper/Origin/Office/GUI must be empty)
+$ pgrep -f '[I]mageJHelper' || true; ps -axo comm= | grep -Ei 'Origin\.app/Contents/MacOS/|OriginPro\.app/Contents/MacOS/|EndNote\.app/Contents/MacOS/|Zotero\.app/Contents/MacOS/|/soffice$|powerpnt|Microsoft PowerPoint|OnlyOffice|/Contents/MacOS/wpsoffice$|/ImageJ\.app/Contents/MacOS/|/Fiji\.app/Contents/MacOS/|/Prism\.app/Contents/MacOS/|/ipython$' || true
+rc=0
+(no output)
+
+### task/evidence check
+$ python3 -c "import json,os; d=json.load(open('docs/workstation/tasks.json')); t=[x for x in d['tasks'] if x['id']=='MOD-E'][0]; print('MOD-E',t['state'],t.get('owner'),len(t.get('evidence',[])),repr(t.get('reviewer'))); print('evidenceAllExist',all(os.path.isfile('docs/workstation/'+p) for p in t.get('evidence',[]))); print('current',d['current'],'tasks',len(d['tasks'])); print([(x['id'],x['state']) for x in d['tasks'] if x['id'] in ('MOD-E','DEMO-02','MOD-J','MOD-G','MOD-D','MOD-B','MOD-F','IO-01')])"
+rc=0
+MOD-E REVIEW 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-E-build-01，2026-12-16） 14 ''
+evidenceAllExist True
+current MOD-E tasks 34
+[('IO-01', 'DONE'), ('MOD-F', 'DONE'), ('MOD-D', 'DONE'), ('MOD-G', 'DONE'), ('MOD-B', 'DONE'), ('MOD-J', 'DONE'), ('DEMO-02', 'DONE'), ('MOD-E', 'REVIEW')]
+
+## 6. frozen contracts 56 files
+rc=0
+compared 56 diffs []
+
+## 7. MOD-E prestate protected files / reference fixtures / new dirs
+protected compared=1255 diffs=[]
+reference compared=7 diffs=[]
+protected count = 1255; reference count = 7
+new dirs exist now={'editors/plots': True, 'workers/plots': True, 'tests/plots': True, 'tools/plots': True, 'docs/workstation/evidence/MOD-E/MOD-E-build-01': True}
+
+## 8. 01-env-and-files.txt hash consistency
+mismatched: none
+
+## 9. repository leftover state / sanitization / pycache scan
+leftover .labarchive_txn/.labarchive_backups: none
+token/pycache hits (before writing this file): none
+
+## 10. evidence files (14 total; self-hash omitted for 09-final-check.txt)
+4651d0e808b4a607b69902528036e3e9be3fcb7536230445d34b193a485a3877  00-pre-state.json  175609 bytes
+4c8b141e7f6867a90f7ded489f8d07d9bda0ab1566682deb06e9a66b3c691894  01-env-and-files.txt  3124 bytes
+8f325bac97b0c6e123d70bfe6192349a31c4de4b093d72cb9168edcd6861eda2  02-plots-tests.json  22225 bytes
+c4c77c1dfc60cb3577ddb458be20dde9a72e0f3363f22686a89f9f4dc34a49df  02-plots-tests.txt  7135 bytes
+0b18615053cada4315851ac71d718af211380a8a33bba0e643824409fa372692  03-e01-column-roles.json  2693 bytes
+0d00286beaf227a34902baf3f253b6e3dcf69ad6f2bf72391630dd9daaa211f7  04-e02-layer-axis-editing.json  3963 bytes
+3e082b4216343679fb17521c5c193a5d37ea6ea0e3b59ef19ef63a1ba093b3f9  05-e03-linear-fit.json  27192 bytes
+f6b06e03d138db76ecb54b9e4ce23184ffa4c16370fc10ed66ced3a4a604d498  06-capabilities-fit-controls.json  8227 bytes
+905345558f952eec275d81fdd9b3b75c4f5f24791bc73d26eafde0be71618664  07-external-unverified.json  949 bytes
+09d243bcaf273f3fd7499807a0a81b4a38a8810e96280df536159a2fd5f9e028  08-boundary-static.json  4676 bytes
+(this file)  09-final-check.txt
+9c054a81fdec47796ebd137ef8dd34e0e99761e1935726a393f1558df3748014  ADR-08-plots-linear-fit.md  15169 bytes
+535218268fa592b2565d59b92f53e451085564e0d33d0db8f6ecdea1ccc44377  README.md  12607 bytes
+20365828fde31ee5eaf3e8408931b0c25189e6ffdec9af357e636d80f95fbf28  WORKLOG.md  11513 bytes
+
+## scope / boundary confirmation
+- Route: added pure-stdlib headless Origin-style scientific plotting module editors/plots (PlotSession: E01 stable field IDs/roles X-Y-error-ignore + field reorder preserving curve bindings using real MOD-A GridSession public cell reads; E02 axis range/ticks/unit/title and curve style/legend/layer edits independently undoable with raw data untouched, basic multi-axis/multi-layer containers; E03 deterministic linear fit via injected fit_engine port, immutable fit records/field IDs/range/parameters/residuals/inputDigest and fit curve, style/axis edits do not refit or alter fit records/other layer axes, snapshot reopen preserving fits/counters) + independent pure-stdlib fit computation package workers/plots (LinearFitEngine linear_least_squares: unweighted/positive-weighted OLS, inclusive xRange, explicit exclusions missing_value/invalid_weight/out_of_range, full residual table; no numpy/scipy). No new storage layer; no filesystem/network/GUI/Origin imports or launch.
+- Existing-module gaps/limitations reported, NOT modified: MOD-A has no direct plot-field adapter in editors layer (integration/tests wrap real GridSession public cell_value; MOD-A unchanged); MOD-C numeric foundation reused as port-injection pattern, not imported by editors/plots; MOD-F has no native citation anchors (unchanged from MOD-J); Origin native OPJ/OPJU and E04-E08 not implemented (explicit capability diff: supported=3 E01/E02/E03, limited_degradation=1 E06 linear subset, unsupported=4 E04/E05/E07/E08, unverified_external=1 real Origin desktop/native exchange); external unverified report verified=false, no Origin launch/install/download/user files.
+- Untouched: contracts/ (56 files 0 diffs), core/, shell/, hosts/, existing editors/adapters/workers, demo/s1/, demo/s2/, tests/demo01/, tests/demo02/, old evidence, formal app source, fixtures; prestate 1255 protected files 0 diffs, reference fixtures 7 files 0 diffs; git index empty; no commit/push/publish; no downloads/installs/new dependencies; no GUI/Origin/Tk/Qt/Tkinter/Office/WPS/Java processes or user data read/written; no __pycache__/repository leftover state dirs; tests wrote only fresh temp workdir/out-dir.
+- Task state: MOD-E REVIEW owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-E-build-01，2026-12-16）, evidence=14 files, reviewer empty (DONE not claimed), current=MOD-E; DEMO-02/MOD-J/MOD-G/MOD-D/MOD-B/MOD-F/IO-01 remain DONE.
+- Limitations/unverified: real Origin/OriginPro desktop reopen/export/templates/3D/native .opj/.opju round-trip unverified; GUI/IME/recording, Windows/Linux, concurrency/large-file/PLAN 26-30 performance gates unverified; E04 shared-axis sync/multi-plot overlay, E05 matrix heatmap/contour, E07 templates/batch graphs, E08 3D/native exchange unimplemented and declared unsupported; E06 limited to linear least squares weights/range/exclusions/residuals; editors/plots requires injected fit_engine (no_fit_engine error otherwise); snapshot JSON persistence left to existing STORE/caller (no new storage layer).
+- Final results: tests/plots A rc=0 B rc=0 (22 PASS / 0 FAIL; A/B equal after removing ranAt=True; 03-07 equal=True); M1 rc=0 (6/6, 215 assertions); existing regressions: document rc=0 (SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0); grid rc=0 (SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0); slides rc=0 (SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0); image rc=0 (SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0); wps rc=0 (SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0); references rc=0 (SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0); demo01 rc=0 (SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0); demo02 rc=0 (SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0); arch rc=0 (0 violations); check.py 3 modes exit 0 (34 tasks, 104 cases, current MOD-E; BASELINE MATCH 122); protected 1255 diffs=[]; reference 7 diffs=[]; contracts 56 diffs=compared 56 diffs []; env01 mismatched=[]; leftover=[]; scan hits=[].

@@ -1,0 +1,122 @@
+{
+  "task": "MOD-E",
+  "contractVersion": "1.0.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-16T23:49:46+0800",
+  "pass": 22,
+  "fail": 0,
+  "scope": "headless Origin-style plots: E01 roles/stable field mapping, E02 axis/layer/curve editing isolation, E03 deterministic linear fit + weighted/range/exclusions/residual table; no GUI/Origin/native OPJ",
+  "results": [
+    {
+      "id": "B01_contract_version_and_frozen_contracts_56",
+      "ok": true,
+      "detail": "{\"contractVersion\": \"1.0.0\"}"
+    },
+    {
+      "id": "B02_frozen_contracts_unchanged_56_files",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B03_prestate_protected_old_files_and_reference_fixtures_unchanged",
+      "ok": true,
+      "detail": "{\"protectedFiles\": 1255, \"changedCount\": 0, \"changedSample\": [], \"referenceCompared\": 7, \"referenceDiffs\": []}"
+    },
+    {
+      "id": "B04_editor_imports_stdlib_and_same_package_only_no_storage_gui_tokens",
+      "ok": true,
+      "detail": "{\"editorFiles\": [\"__init__.py\", \"envelope.py\", \"model.py\", \"profiles.py\", \"session.py\"], \"badEditorImports\": [], \"badTokens\": []}"
+    },
+    {
+      "id": "B05_worker_imports_stdlib_and_self_only_no_third_party_io",
+      "ok": true,
+      "detail": "{\"workerFiles\": [\"__init__.py\", \"envelope.py\", \"linear_fit.py\"], \"badWorkerImports\": [], \"badTokens\": []}"
+    },
+    {
+      "id": "B06_thin_wrapper_stdlib_only_and_readme_exists",
+      "ok": true,
+      "detail": "{\"wrapperImports\": [\"__future__\", \"os\", \"subprocess\", \"sys\", \"pathlib\"], \"wrapperBad\": []}"
+    },
+    {
+      "id": "B07_error_envelopes_pact_schema_valid_and_engine_not_imported_by_editor",
+      "ok": true,
+      "detail": "{\"valid\": [true, true, true, true], \"reasons\": [\"no_fit_engine\", \"invalid_role\", \"invalid_axis_range\", \"invalid_line_width\"], \"codes\": [\"invalid_request\", \"validation_failed\", \"validation_failed\", \"validation_failed\"]}"
+    },
+    {
+      "id": "E01_01_mod_a_columns_to_stable_field_ids_roles_and_curve_binding",
+      "ok": true,
+      "detail": "{\"gridHeaders\": [\"Time\", \"Signal\", \"Err\"], \"gridColumnsRead\": {\"Time\": [0, 1, 2], \"Signal\": [1, 3, 5], \"Err\": [0.1, 0.2, 0.3]}, \"gridUnchanged\": true, \"fields\": [{\"fieldId\": \"field-0001\", \"name\": \"Time\", \"unit\": \"s\", \"role\": \"x\", \"roleMeaning\": \"X coordinate field\", \"values\": [0.0, 1.0, 2.0], \"valueCount\": 3}, {\"fieldId\": \"field-0002\", \"name\": \"Signal\", \"unit\": \"V\", \"role\": \"y\", \"roleMeaning\": \"Y value field\", \"values\": [1.0, 3.0, 5.0], \"valueCount\": 3}, {\"fieldId\": \"field-0003\", \"name\": \"Err\", \"unit\": \"V\", \"role\": \"error\", \"roleMeaning\": \"Y error-bar magnitude field (non-negative)\", \"values\": [0.1, 0.2, 0.3], \"valueCount\": 3}], \"curve\": {\"curveId\": \"curve-0001\", \"kind\": \"data\", \"layerId\": \"layer-0001\", \"xFieldId\": \"field-0001\", \"yFieldId\": \"field-0002\", \"yerrFieldId\": \"field-0003\", \"name\": \"Signal curve\", \"legend\": {\"visible\": true, \"label\": \"Signal curve\"}, \"style\": {\"color\": \"#195BBD\", \"lineStyle\": \"solid\", \"lineWidth\": 1.5, \"symbol\": \"circle\", \"symbolSize\": 6.0, \"errorBars\": true}}, \"series\": {\"kind\": \"data\", \"xFieldId\": \"field-0001\", \"yFieldId\": \"field-0002\", \"yerrFieldId\": \"field-0003\", \"x\": [0.0, 1.0, 2.0], \"y\": [1.0, 3.0, 5.0], \"yerr\": [0.1, 0.2, 0.3], \"points\": [{\"index\": 0, \"x\": 0.0, \"y\": 1.0, \"yerr\": 0.1}, {\"index\": 1, \"x\": 1.0, \"y\": 3.0, \"yerr\": 0.2}, {\"index\": 2, \"x\": 2.0, \"y\": 5.0, \"yerr\": 0.3}]}, \"summary\": {\"schema\": \"plots.session.v1\", \"sessionId\": \"plots-e01\",..."
+    },
+    {
+      "id": "E01_02_field_reorder_and_snapshot_keep_curve_mapping_and_data",
+      "ok": true,
+      "detail": "{\"reorderedOrder\": [\"field-0003\", \"field-0002\", \"field-0001\"], \"movedOrder\": [\"field-0002\", \"field-0003\", \"field-0001\"], \"seriesAfterMove\": {\"x\": [0.0, 1.0, 2.0], \"y\": [1.0, 3.0, 5.0], \"yerr\": [0.1, 0.2, 0.3], \"xFieldId\": \"field-0001\", \"yFieldId\": \"field-0002\", \"yerrFieldId\": \"field-0003\"}, \"roleGuard\": {\"ok\": false, \"contractVersion\": \"1.0.0\", \"error\": {\"code\": \"validation_failed\", \"message\": \"field role is used by bound curves\", \"scope\": {\"summary\": \"field role is used by bound curves\", \"reason\": \"role_in_use\"}, \"recoverable\": false, \"actions\": [\"none\"], \"traceId\": \"plots-0001\", \"reason\": \"role_in_use\", \"details\": {\"fieldId\": \"field-0001\", \"currentRole\": \"x\", \"requestedRole\": \"y\", \"requiredRoles\": [\"x\"], \"reason\": \"role_in_use\"}}}, \"snapshotReopenEqual\": true, \"reopenFieldOrder\": [\"field-0002\", \"field-0003\", \"field-0001\"], \"reopenSeries\": {\"x\": [0.0, 1.0, 2.0], \"y\": [1.0, 3.0, 5.0], \"yerr\": [0.1, 0.2, 0.3]}, \"nextFieldId\": \"field-0004\"}"
+    },
+    {
+      "id": "E01_03_role_duplicate_length_order_errors_and_no_partial_state",
+      "ok": true,
+      "detail": "{\"errors\": [{\"code\": \"validation_failed\", \"reason\": \"invalid_role\"}, {\"code\": \"validation_failed\", \"reason\": \"duplicate_field_id\"}, {\"code\": \"validation_failed\", \"reason\": \"invalid_error_values\"}, {\"code\": \"not_found\", \"reason\": \"field_not_found\"}, {\"code\": \"validation_failed\", \"reason\": \"role_mismatch\"}, {\"code\": \"validation_failed\", \"reason\": \"role_mismatch\"}, {\"code\": \"validation_failed\", \"reason\": \"length_mismatch\"}, {\"code\": \"validation_failed\", \"reason\": \"invalid_field_order\"}, {\"code\": \"validation_failed\", \"reason\": \"invalid_role\"}], \"schemaValid\": true, \"summary\": {\"schema\": \"plots.session.v1\", \"sessionId\": \"plots-e01-errors\", \"plotId\": \"plot-s1\", \"title\": \"Untitled Plot\", \"documentVersion\": \"r5\", \"fieldCount\": 4, \"axisCount\": 2, \"layerCount\": 1, \"curveCount\": 0, \"dataCurveCount\": 0, \"fitCurveCount\": 0, \"fitCount\": 0, \"fieldOrder\": [\"field-0001\", \"field-0002\", \"field-0003\", \"field-0004\"], \"axisOrder\": [\"x-axis-0001\", \"y-axis-0001\"], \"layerOrder\": [\"layer-0001\"], \"curveOrder\": [], \"fitOrder\": [], \"undoDepth\": 0, \"redoDepth\": 0}}"
+    },
+    {
+      "id": "E02_01_axis_and_curve_style_edit_independently_undoable_data_raw_untouched",
+      "ok": true,
+      "detail": "{\"axisEdited\": {\"axisId\": \"x-axis-0001\", \"kind\": \"x\", \"position\": \"top\", \"title\": \"Time\", \"unit\": \"s\", \"min\": -0.5, \"max\": 2.5, \"tickMajor\": 0.5, \"tickMinor\": 0.25, \"visible\": true, \"scale\": \"linear\"}, \"axisDefault\": {\"axisId\": \"x-axis-0001\", \"kind\": \"x\", \"position\": \"bottom\", \"title\": \"X\", \"unit\": \"\", \"min\": 0.0, \"max\": 10.0, \"tickMajor\": 2.0, \"tickMinor\": 1.0, \"visible\": true, \"scale\": \"linear\"}, \"yAxisUnchanged\": true, \"curveStyled\": {\"style\": {\"color\": \"#00AA00\", \"lineStyle\": \"dash\", \"lineWidth\": 2.0, \"symbol\": \"triangle\", \"symbolSize\": 9.0, \"errorBars\": true}, \"legend\": {\"visible\": false, \"label\": \"Signal (styled)\"}}, \"curveUnstyled\": {\"style\": {\"color\": \"#195BBD\", \"lineStyle\": \"solid\", \"lineWidth\": 1.5, \"symbol\": \"circle\", \"symbolSize\": 6.0, \"errorBars\": true}, \"legend\": {\"visible\": true, \"label\": \"Signal\"}}, \"axisAfterCurveUndo\": {\"axisId\": \"x-axis-0001\", \"kind\": \"x\", \"position\": \"top\", \"title\": \"Time\", \"unit\": \"s\", \"min\": -0.5, \"max\": 2.5, \"tickMajor\": 0.5, \"tickMinor\": 0.25, \"visible\": true, \"scale\": \"linear\"}, \"axisFullyUndone\": true, \"rawFieldsEqual\": true, \"seriesEqual\": true}"
+    },
+    {
+      "id": "E02_02_axis_curve_layer_validation_errors_leave_state_unchanged",
+      "ok": true,
+      "detail": "{\"reasons\": [\"invalid_axis_range\", \"invalid_tick_spacing\", \"invalid_tick_spacing\", \"invalid_axis_property\", \"axis_not_found\", \"invalid_color\", \"invalid_line_style\", \"invalid_line_width\", \"invalid_symbol\", \"invalid_error_bars\", \"invalid_legend\", \"invalid_legend\", \"empty_patch\", \"invalid_layer_property\", \"invalid_layer_flag\", \"layer_not_found\"], \"schemaValid\": true, \"stateUnchanged\": true}"
+    },
+    {
+      "id": "E02_03_multi_layer_multi_axis_basic_isolation_and_layer_properties",
+      "ok": true,
+      "detail": "{\"axisOrder\": [\"x-axis-0001\", \"y-axis-0001\", \"x-axis-0002\", \"y-axis-0003\"], \"layerOrder\": [\"layer-0001\", \"layer-0002\"], \"curveOrder\": [\"curve-0001\", \"curve-0002\"], \"layer2AxisX\": {\"axisId\": \"x-axis-0002\", \"kind\": \"x\", \"position\": \"bottom\", \"title\": \"X2\", \"unit\": \"ms\", \"min\": -5.0, \"max\": 25.0, \"tickMajor\": 5.0, \"tickMinor\": 1.0, \"visible\": true, \"scale\": \"linear\"}, \"layer2AxisY\": {\"axisId\": \"y-axis-0003\", \"kind\": \"y\", \"position\": \"left\", \"title\": \"Y2\", \"unit\": \"mV\", \"min\": 0.0, \"max\": 50.0, \"tickMajor\": 10.0, \"tickMinor\": 2.0, \"visible\": true, \"scale\": \"linear\"}, \"layer1AxisAfter\": {\"axisId\": \"x-axis-0001\", \"kind\": \"x\", \"position\": \"bottom\", \"title\": \"X\", \"unit\": \"\", \"min\": -2.0, \"max\": 4.0, \"tickMajor\": 2.0, \"tickMinor\": 1.0, \"visible\": true, \"scale\": \"linear\"}, \"layer2Curve\": {\"curveId\": \"curve-0002\", \"kind\": \"data\", \"layerId\": \"layer-0002\", \"xFieldId\": \"field-0004\", \"yFieldId\": \"field-0005\", \"yerrFieldId\": null, \"name\": \"Second layer curve\", \"legend\": {\"visible\": true, \"label\": \"Layer2 Series\"}, \"style\": {\"color\": \"#7B5EA7\", \"lineStyle\": \"dot\", \"lineWidth\": 1.5, \"symbol\": \"diamond\", \"symbolSize\": 6.0, \"errorBars\": true}}, \"layer2Updated\": {\"name\": \"Secondary\", \"visible\": false, \"legendVisible\": false}, \"layer2RestoredAfterUndo\": {\"name\": \"Layer 2\", \"visible\": true, \"legendVisible\": true}, \"layer2AxisIsolation\": true, \"layer2CurveIsolation\": true, \"layer1CurveAfterAll\": {\"col..."
+    },
+    {
+      "id": "E03_01_fixture_slope2_intercept1_residuals_zero_fit_record_and_fit_curve",
+      "ok": true,
+      "detail": "{\"fit\": {\"fitId\": \"fit-0001\", \"fitCurveId\": \"fit-curve-0002\", \"curveId\": \"curve-0001\", \"fieldXId\": \"field-0001\", \"fieldYId\": \"field-0002\", \"values\": {\"slope\": 2.0, \"intercept\": 1.0, \"rSquared\": 1.0, \"sse\": 0.0, \"n\": 3, \"df\": 1, \"xMean\": 1.0, \"yMean\": 3.0}, \"parameters\": {\"method\": \"linear_least_squares\", \"weighted\": false, \"xRange\": null, \"inclusive\": true, \"minPoints\": 2, \"fitModel\": \"y = slope*x + intercept\"}, \"inputDigest\": \"sha256:f950f64ead4aecc4745a2ea7b5a2cf0199adf6dc247e7e5b14692c879f1a97ab\", \"plotVersion\": \"r6\", \"method\": \"linear_least_squares\", \"methodLabel\": \"ordinary linear least squares\", \"engine\": {\"name\": \"labarchive.workers.plots.linear_fit\", \"version\": \"1.0.0\"}}, \"residuals\": [{\"index\": 0, \"x\": 0.0, \"y\": 1.0, \"fitted\": 1.0, \"residual\": 0.0, \"weight\": 1.0, \"weightedSquaredResidual\": 0.0}, {\"index\": 1, \"x\": 1.0, \"y\": 3.0, \"fitted\": 3.0, \"residual\": 0.0, \"weight\": 1.0, \"weightedSquaredResidual\": 0.0}, {\"index\": 2, \"x\": 2.0, \"y\": 5.0, \"fitted\": 5.0, \"residual\": 0.0, \"weight\": 1.0, \"weightedSquaredResidual\": 0.0}], \"fitRecord\": {\"curveId\": \"curve-0001\", \"fieldX\": \"field-0001\", \"fieldY\": \"field-0002\", \"inputRange\": {\"startIndex\": 0, \"endIndex\": 2, \"xRange\": null}, \"parameters\": {\"method\": \"linear_least_squares\", \"weighted\": false, \"xRange\": null, \"inclusive\": true, \"minPoints\": 2, \"fitModel\": \"y = slope*x + intercept\"}, \"pointsUsed\": [0, 1, 2], \"pointCount\": 3, \"excl..."
+    },
+    {
+      "id": "E03_02_style_axis_edits_do_not_refit_or_change_fit_record_and_other_layer",
+      "ok": true,
+      "detail": "{\"engineCalls\": 1, \"styleEditOk\": true, \"fitRecordBefore\": {\"slope\": 2.0, \"intercept\": 1.0, \"rSquared\": 1.0, \"sse\": 0.0, \"n\": 3, \"df\": 1, \"xMean\": 1.0, \"yMean\": 3.0}, \"fitRecordAfter\": {\"slope\": 2.0, \"intercept\": 1.0, \"rSquared\": 1.0, \"sse\": 0.0, \"n\": 3, \"df\": 1, \"xMean\": 1.0, \"yMean\": 3.0}, \"fitCurveStyled\": {\"style\": {\"color\": \"#00AA00\", \"lineStyle\": \"dot\", \"lineWidth\": 3.0, \"symbol\": \"none\", \"symbolSize\": 6.0, \"errorBars\": false}, \"legend\": {\"visible\": true, \"label\": \"Linear fit styled\"}, \"x\": [0.0, 2.0], \"y\": [1.0, 5.0], \"slope\": 2.0, \"intercept\": 1.0}, \"otherLayerUnchanged\": true, \"layer1AxisAfter\": {\"axisId\": \"x-axis-0001\", \"kind\": \"x\", \"position\": \"bottom\", \"title\": \"X\", \"unit\": \"\", \"min\": -1.0, \"max\": 3.0, \"tickMajor\": 2.0, \"tickMinor\": 1.0, \"visible\": true, \"scale\": \"linear\"}, \"otherAxes\": [{\"axisId\": \"x-axis-0002\", \"kind\": \"x\", \"position\": \"bottom\", \"title\": \"shared?\", \"unit\": \"\", \"min\": -5.0, \"max\": 5.0, \"tickMajor\": 1.0, \"tickMinor\": 1.0, \"visible\": true, \"scale\": \"linear\"}, {\"axisId\": \"y-axis-0003\", \"kind\": \"y\", \"position\": \"left\", \"title\": \"other Y\", \"unit\": \"\", \"min\": 10.0, \"max\": 30.0, \"tickMajor\": 5.0, \"tickMinor\": 1.0, \"visible\": true, \"scale\": \"linear\"}], \"undoSequenceStyles\": [{\"color\": \"#00AA00\", \"lineStyle\": \"dot\", \"lineWidth\": 3.0, \"symbol\": \"none\", \"symbolSize\": 6.0, \"errorBars\": false}, {\"color\": \"#00AA00\", \"lineStyle\": \"dot\", \"lineWidth\": 3.0, \"symbol\"..."
+    },
+    {
+      "id": "E03_03_weighted_unweighted_noisy_fit_hand_checked_tolerance",
+      "ok": true,
+      "detail": "{\"unweighted\": {\"values\": {\"slope\": 1.5, \"intercept\": 0.8333333333333335, \"rSquared\": 0.9642857142857143, \"sse\": 0.16666666666666669, \"n\": 3, \"df\": 1, \"xMean\": 1.0, \"yMean\": 2.3333333333333335}, \"residuals\": [{\"index\": 0, \"x\": 0.0, \"y\": 1.0, \"fitted\": 0.8333333333333335, \"residual\": 0.16666666666666652, \"weight\": 1.0, \"weightedSquaredResidual\": 0.027777777777777728}, {\"index\": 1, \"x\": 1.0, \"y\": 2.0, \"fitted\": 2.3333333333333335, \"residual\": -0.3333333333333335, \"weight\": 1.0, \"weightedSquaredResidual\": 0.11111111111111122}, {\"index\": 2, \"x\": 2.0, \"y\": 4.0, \"fitted\": 3.8333333333333335, \"residual\": 0.16666666666666652, \"weight\": 1.0, \"weightedSquaredResidual\": 0.027777777777777728}]}, \"weighted\": {\"values\": {\"slope\": 1.5714285714285714, \"intercept\": 0.8095238095238093, \"rSquared\": 0.9784366576819408, \"sse\": 0.1904761904761903, \"n\": 3, \"df\": 1, \"xMean\": 1.5, \"yMean\": 3.1666666666666665}, \"residuals\": [{\"index\": 0, \"x\": 0.0, \"y\": 1.0, \"fitted\": 0.8095238095238093, \"residual\": 0.1904761904761907, \"weight\": 1.0, \"weightedSquaredResidual\": 0.03628117913832207}, {\"index\": 1, \"x\": 1.0, \"y\": 2.0, \"fitted\": 2.3809523809523805, \"residual\": -0.3809523809523805, \"weight\": 1.0, \"weightedSquaredResidual\": 0.14512471655328762}, {\"index\": 2, \"x\": 2.0, \"y\": 4.0, \"fitted\": 3.952380952380952, \"residual\": 0.047619047619047894, \"weight\": 4.0, \"weightedSquaredResidual\": 0.009070294784580603}], \"param..."
+    },
+    {
+      "id": "E03_04_weights_range_missing_value_exclusions_and_residual_table",
+      "ok": true,
+      "detail": "{\"rangeWeighted\": {\"values\": {\"slope\": 2.0, \"intercept\": 1.0, \"rSquared\": 1.0, \"sse\": 0.0, \"n\": 3, \"df\": 1, \"xMean\": 1.3333333333333333, \"yMean\": 3.6666666666666665}, \"parameters\": {\"method\": \"linear_least_squares\", \"weighted\": true, \"xRange\": {\"min\": 0.0, \"max\": 3.0}, \"inclusive\": true, \"minPoints\": 2, \"fitModel\": \"y = slope*x + intercept\"}, \"inputRange\": {\"startIndex\": 0, \"endIndex\": 4, \"xRange\": {\"min\": 0.0, \"max\": 3.0}}, \"residuals\": [{\"index\": 0, \"x\": 0.0, \"y\": 1.0, \"fitted\": 1.0, \"residual\": 0.0, \"weight\": 1.0, \"weightedSquaredResidual\": 0.0}, {\"index\": 1, \"x\": 1.0, \"y\": 3.0, \"fitted\": 3.0, \"residual\": 0.0, \"weight\": 1.0, \"weightedSquaredResidual\": 0.0}, {\"index\": 3, \"x\": 3.0, \"y\": 7.0, \"fitted\": 7.0, \"residual\": 0.0, \"weight\": 1.0, \"weightedSquaredResidual\": 0.0}], \"exclusions\": [{\"index\": 2, \"x\": 2.0, \"y\": 5.0, \"weight\": 0, \"reason\": \"invalid_weight\"}, {\"index\": 4, \"x\": 4.0, \"y\": 100.0, \"weight\": 1.0, \"reason\": \"out_of_range\"}], \"inputDigest\": \"sha256:b918fc9f2f1bceea702646d49df117f9b7dcad02ebd3756b0273e98edfc69416\"}, \"missingValue\": {\"values\": {\"slope\": 2.0, \"intercept\": 1.0, \"rSquared\": 1.0, \"sse\": 0.0, \"n\": 4, \"df\": 2, \"xMean\": 2.0, \"yMean\": 5.0}, \"parameters\": {\"method\": \"linear_least_squares\", \"weighted\": false, \"xRange\": null, \"inclusive\": true, \"minPoints\": 2, \"fitModel\": \"y = slope*x + intercept\"}, \"residuals\": [{\"index\": 0, \"x\": 0.0, \"y\": 1.0, \"fitted\": 1.0, \"r..."
+    },
+    {
+      "id": "E03_05_fit_errors_pact_schema_no_partial_records_or_curve_mutation",
+      "ok": true,
+      "detail": "{\"reasons\": [[\"invalid_request\", \"no_fit_engine\"], [\"not_found\", \"curve_not_found\"], [\"invalid_request\", \"fit_requires_data_curve\"], [\"validation_failed\", \"invalid_range\"], [\"validation_failed\", \"insufficient_points\"], [\"validation_failed\", \"duplicate_fit_id\"], [\"validation_failed\", \"length_mismatch\"], [\"validation_failed\", \"zero_x_variance\"]], \"schemaValid\": true, \"errorSessionFitCount\": 1, \"zeroVarianceFitCount\": 0, \"zeroVarianceCurves\": 1, \"noEngineFitCount\": 0}"
+    },
+    {
+      "id": "E03_06_snapshot_reopen_preserves_fit_records_curves_and_counters",
+      "ok": true,
+      "detail": "{\"snapshotReopenEqual\": true, \"fitRecordEqual\": true, \"fitCurveAfter\": {\"style\": {\"color\": \"#123456\", \"lineStyle\": \"dashdot\", \"lineWidth\": 1.5, \"symbol\": \"none\", \"symbolSize\": 6.0, \"errorBars\": false}, \"legend\": {\"visible\": true, \"label\": \"Chosen fit\"}, \"x\": [0.0, 2.0], \"y\": [1.0, 5.0], \"slope\": 2.0, \"intercept\": 1.0}, \"documentVersion\": [\"r8\", \"r10\"], \"nextFitId\": \"fit-0002\", \"nextFitCurveId\": \"fit-curve-0003\", \"engineCallsAfterReopen\": 1, \"reopenSummary\": {\"schema\": \"plots.session.v1\", \"sessionId\": \"plots-e03-reopen\", \"plotId\": \"plot-s1\", \"title\": \"Untitled Plot\", \"documentVersion\": \"r10\", \"fieldCount\": 3, \"axisCount\": 2, \"layerCount\": 1, \"curveCount\": 3, \"dataCurveCount\": 1, \"fitCurveCount\": 2, \"fitCount\": 2, \"fieldOrder\": [\"field-0001\", \"field-0002\", \"field-0003\"], \"axisOrder\": [\"x-axis-0001\", \"y-axis-0001\"], \"layerOrder\": [\"layer-0001\"], \"curveOrder\": [\"curve-0001\", \"fit-curve-0002\", \"fit-curve-0003\"], \"fitOrder\": [\"fit-0001\", \"fit-0002\"], \"undoDepth\": 2, \"redoDepth\": 0}}"
+    },
+    {
+      "id": "P01_linear_fit_engine_port_request_digest_outputs_and_errors",
+      "ok": true,
+      "detail": "{\"values\": {\"slope\": 2.0, \"intercept\": 1.0, \"rSquared\": 1.0, \"sse\": 0.0, \"n\": 3, \"df\": 1, \"xMean\": 1.0, \"yMean\": 3.0}, \"inputDigest\": \"sha256:48ed2fb1e7ec4c40ff29cedc07fdfdaefae826872d5d56ac62b2a20977bcad49\", \"expectedDigest\": \"sha256:48ed2fb1e7ec4c40ff29cedc07fdfdaefae826872d5d56ac62b2a20977bcad49\", \"engine\": {\"name\": \"labarchive.workers.plots.linear_fit\", \"version\": \"1.0.0\"}, \"paramsDigest\": \"sha256:556a2dad320fd0c26819dedd693296868e0d192f5afa61b865ed9c0a6ec22a2f\", \"errors\": [[\"unsupported_version\", \"unsupported_version\"], [\"unsupported_operation\", \"unsupported_method\"], [\"invalid_request\", \"invalid_input_snapshot\"]], \"schemaValid\": true, \"callCount\": 1}"
+    },
+    {
+      "id": "C01_capability_diff_roles_declared_and_counts",
+      "ok": true,
+      "detail": "{\"profile\": {\"profileId\": \"origin-style\", \"label\": \"Origin 风格科学绘图（内部参考配置）\", \"referenceKind\": \"internal-reference-profile\", \"desktopSoftware\": \"Origin/OriginPro not installed/downloaded/launched; not a real Origin acceptance\", \"roles\": {\"x\": \"X coordinate field bound by stable field ID\", \"y\": \"Y value field bound by stable field ID\", \"error\": \"Y error-bar magnitude field (non-negative, bound by stable field ID)\", \"ignore\": \"retained data column not bound to curves\"}, \"nativeFormats\": [\".opj\", \".opju\"], \"publicCapabilities\": [\"E01\", \"E02\", \"E03\", \"linear-fit subset of E06\"]}, \"roles\": {\"x\": \"X coordinate field bound by stable field ID\", \"y\": \"Y value field bound by stable field ID\", \"error\": \"Y error-bar magnitude field (non-negative, bound by stable field ID)\", \"ignore\": \"retained data column not bound to curves\"}, \"summary\": {\"supported\": 3, \"limited_degradation\": 1, \"unsupported\": 4, \"unverified_external\": 1}, \"total\": 9, \"statuses\": {\"E01_column_roles\": \"supported\", \"E02_layer_axis_editing\": \"supported\", \"E03_linear_least_squares_fit\": \"supported\", \"E06_fit_controls_weighted_range_residuals\": \"limited_degradation\", \"E04_multiplot_overlay_shared_axis_sync\": \"unsupported\", \"E05_matrix_heatmap_contour\": \"unsupported\", \"E07_templates_batch_graphs\": \"unsupported\", \"E08_3d_surface_and_native_origin_exchange\": \"unsupported\", \"origin_desktop_native_opj_opju_exchange\": \"unverified_ext..."
+    },
+    {
+      "id": "C02_external_unverified_report_origin_no_launch_native_unverified",
+      "ok": true,
+      "detail": "{\"report\": {\"verified\": false, \"profileId\": \"origin-style\", \"policy\": \"headless boundary: no Origin/OriginPro/GUI launch; no download/install; no user Origin project/data/config read or write; native .opj/.opju parsing/writing not implemented\", \"softwareStatement\": \"Origin/OriginPro desktop software not installed/downloaded/launched by this card; native projects and user files not accessed\", \"nativeFormats\": [\".opj\", \".opju\"], \"features\": {\"desktopReopen\": false, \"nativeProjectRoundTrip\": false, \"nativeGraphExport\": false, \"batchGraphTemplates\": false, \"matrixHeatmapContour\": false}, \"requiredForVerification\": \"owner-approved isolated Origin environment or documented offline fixtures; native OPJ/OPJU round-trip evidence must be recorded separately\"}}"
+    }
+  ]
+}

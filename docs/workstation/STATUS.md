@@ -2,21 +2,21 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-16。工程任务已验收 23/34。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-16。工程任务已验收 24/34。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
-## 当前 M4 / MOD-E　Origin 科学绘图
+## 当前 M4 / MOD-H　FlowJo 数据工作区
 
-状态 TODO　职责 绘图　负责人 待领取
+状态 TODO　职责 事件数据　负责人 待领取
 
-下一步　先实现确定性线性拟合样例
+下一步　先用固定事件表验证父子选择
 
-范围　editors/plots、拟合计算包
+范围　editors/events、格式适配器
 
-通过条件　E01–E03 通过，字段交换不影响图层映射
+通过条件　H01–H03 及 Q03 通过，逐个比对成员身份
 
-其他可推进项　STAB-01、MOD-H、MOD-I、MOD-K
+其他可推进项　STAB-01、MOD-I、MOD-K
 
 直接后续项（仍需核对全部依赖）　DEMO-03
 
@@ -48,7 +48,7 @@
 | M3 | MOD-B | WPS 操作配置 | MOD-G, MOD-A, MOD-F | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-B-build-01，2026-12-16） |
 | M3 | MOD-J | EndNote 与 Zotero | DEMO-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-J-build-01，2026-12-16） |
 | M3 | DEMO-02 | 图像至汇报与引文 | MOD-B, MOD-D, MOD-G, MOD-J | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 DEMO-02-build-01，2026-12-16） |
-| M4 | MOD-E | Origin 科学绘图 | DEMO-02 | TODO | 绘图 |
+| M4 | MOD-E | Origin 科学绘图 | DEMO-02 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-E-build-01，2026-12-16） |
 | M4 | MOD-H | FlowJo 数据工作区 | DEMO-02 | TODO | 事件数据 |
 | M4 | MOD-I | SPSS 统计工作区 | DEMO-02 | TODO | 统计 |
 | M4 | MOD-K | Illustrator 科研组版 | DEMO-02 | TODO | 矢量 |
@@ -303,9 +303,11 @@ J01–J03 两个参考配置均通过，S4 引文路径可追溯
 
 E01–E03 通过，字段交换不影响图层映射
 
-接续动作　先实现确定性线性拟合样例
+接续动作　已复核通过并关闭（DONE，2026-12-16 复核：肥鱼新 workdir/out-dir A/B 复跑 tests/plots/run_tests.py 两次 exit 0、22 PASS / 0 FAIL，02–07 去 ranAt 与证据一致且 A/B 一致；tests/m1 6/6、215 断言；既有回归 document 47/0、grid 56/0、slides 57/0、image 30/0、wps 44/0、references 46/0、demo01 35/0、demo02 43/0；tools/arch/check_deps.py 0 违规；check.py/--baseline 均 0；抽查 README/WORKLOG/ADR-08/03–09，prestate 1255 个受保护旧文件、参考夹具 7 文件（含 复制预览.pptx 散列 404febf3…）0 变化，editors/plots 仅标准库+同目录导入、workers/plots 仅标准库+同目录，无新存储层/文件系统/GUI/Origin/第三方依赖，无残留进程；未验与 E04–E08 未实现登记属实）。交付：新增纯 Python 3.9 标准库无头 editors/plots（Origin 风格 PlotSession，只导入标准库与同目录模块，不导入 workers/其他编辑器/核心/适配器，不读写文件系统/数据库/GUI/网络）：envelope.py、model.py（角色 x/y/error/ignore、误差非负/数值有限校验、曲线样式 color/lineStyle/lineWidth/symbol/symbolSize/errorBars、轴补丁 title/unit/min/max/tickMajor/tickMinor/position/visible 校验与默认轴/层）、profiles.py（origin-style 内部参考配置、角色声明、9 项能力差异 supported=3 E01/E02/E03、limited_degradation=1 E06 线性子集、unsupported=4 E04/E05/E07/E08、unverified_external=1 真实 Origin 桌面/原生 .opj/.opju；unverified_external_report verified=false）、session.py（PlotSession schema plots.session.v1：字段稳定 ID field-0001…/角色/重排/role_in_use 守卫；默认 x/y 轴与 layer-0001；add_axis/update_axis/set_axis_range/ticks/unit/title、add_layer/update_layer、add_curve 只绑定 xFieldId/yFieldId/yerrFieldId、update_curve 独立样式/图例/name、curve_series 按稳定字段 ID 解析数据/误差/拟合线；linear_fit 经注入 fit_engine 端口计算、保存不可变拟合记录（fieldXId/fieldYId/inputRange/parameters/values/residuals/exclusions/pointsUsed/fitRecord/inputDigest/engine/precision/inputs/fitCurveId/plotVersion）并自动添加 kind=fit 曲线；get_fit/list_fits；undo/redo 仅恢复轴/层/曲线模型（字段原始值与拟合记录不变，样式/轴编辑不重拟合不改他层轴范围）；summary/to_snapshot/snapshot_json/from_snapshot 恢复字段/顺序/轴/层/曲线/拟合记录与计数器防 ID 冲突/版本回退）；__init__.py、README.md。新增独立计算包 workers/plots（仅标准库 copy/hashlib/json/math+同目录）：envelope.py、linear_fit.py（linear_least_squares 与 LinearFitEngine.fit/analyze：普通/正权重 OLS、闭区间 xRange、逐点排除 missing_value/non_finite/invalid_weight/out_of_range、残差表 index/x/y/fitted/residual/weight/weightedSquaredResidual、拟合记录、inputDigest=sha256(canonical plots.fit-input.v1)、paramsDigest、6 outputs、引擎名/版本/精度、稳定错误）、__init__.py、README.md。新增 tests/plots/run_tests.py 薄入口（仅标准库无第一方导入）+ README；tools/plots/run_plots_tests.py 22 断言：B01–B07（契约1.0.0/冻结 contracts56/prestate1255 受保护旧文件与参考夹具7 0 变化/模块仅标准库白名单+同目录/无 IO·GUI·Origin token/薄入口/ErrorResponse Schema）；E01_01–03（真实 MOD-A GridSession 公开 cell_value 读 Time/Signal/Err 三列注入、角色 X/Y/误差、稳定 ID field-0001/2/3、曲线只绑定字段 ID、reorder_fields/move_field 后映射与 curve_series 数据/误差保持、快照重开去 sessionId 一致且下一字段 field-0004、绑定字段改不兼容角色 role_in_use、9 类非法输入 PACT 错误且无部分状态）；E02_01–03（轴范围/刻度/单位/标题/位置编辑、曲线样式/图例编辑独立 undo/redo、字段数据不变；16 类轴/曲线/图层校验错误且状态不变；多轴/多图层基础容器 4 轴/2 层/2 曲线，图层1 编辑不改图层2 轴范围/曲线样式，图层2 属性更新可撤销且图层1 保留；E04 共享轴联动未实现登记）；E03_01–06（夹具 x=[0,1,2]/y=[1,3,5] → slope2/intercept1/R²1/SSE0/df1/残差0、拟合记录含字段 ID/使用点/无排除/参数/inputDigest 71 字符/引擎/拟合曲线与版本、fit 曲线 [0,2]→[1,5]、字段不变；CountingFitEngine 样式/图例/轴编辑与三次 undo/redo 期间调用恒1、拟合记录逐字段相等、第二图层轴/曲线不变；加权噪声手算未加权 1.5/5/6/SSE1/6、权重[1,1,4] 11/7、17/21、SSE4/21、残差[4/21,-8/21,1/21]；weights[2]=0+xRange[0,3] 排除 invalid_weight/out_of_range、缺失排除 missing_value、残差表/使用点/区间参数正确；无引擎/未知曲线/拟合曲线再拟合/非法区间/不足点/重复 fitId/权重长度/零 x 方差 8 类 PACT 错误且不新增拟合记录；含拟合/样式/多轴快照重开内容一致、版本 r8→r10 单调、新拟合 fit-0002/fit-curve-0003）；P01（LinearFitEngine 直调 inputDigest 与 canonical JSON SHA-256 一致、outputs/残差/拟合记录、契约版本2 unsupported_version/未知方法 unsupported_operation/坏输入 invalid_request、ErrorResponse Schema、失败不增成功调用）；C01–C02（能力差异 9 项计数、角色声明/深拷贝隔离；外部报告 verified=false 不启动/不下载/不安装 Origin、不读写用户工程数据、原生 .opj/.opju 未解析/写回）。ADR-08、README/WORKLOG 与证据14项在 docs/workstation/evidence/MOD-E/MOD-E-build-01/。验证：tests/plots 22/0 exit0（A/B 新目录去 ranAt 一致、03–07 场景 JSON 一致）；tests/m1 6/6、215 断言；既有回归 document 47/0、grid 56/0、slides 57/0、image 30/0、wps 44/0、references 46/0、demo01 35/0、demo02 43/0 均 exit0；tools/arch/check_deps.py 0 违规（209 文件/117 py/1 JS-TS/514 imports/141 edges；layers adapters28/contracts51/core11/editors47/hosts10/shell7/tests45/workers10）；check.py 三模式0（OK 34 tasks,104 cases,current MOD-E；BASELINE MATCH 122）；冻结 contracts56/prestate1255受保护旧文件/参考夹具7 0 变化；git index空、未提交/推送；无 __pycache__/残留状态/脱敏命中；无 GUI/Origin/Office/WPS/Java 残留进程。既有模块缺口/限制：editors/plots 不导入 workers/其他编辑器；MOD-A 数据经测试/集成层公开 GridSession 读取列后中立注入（未改 MOD-A）；拟合经注入 fit_engine 端口调用，未注入时 invalid_request/no_fit_engine；不新建存储层，快照 JSON 由调用方/既有 STORE 保存；E04/E05/E07/E08 未实现显式 unsupported，E06 仅线性子集 limited_degradation；真实 Origin 桌面/原生工程未验。
 
 范围　editors/plots、拟合计算包
+
+[evidence/MOD-E/MOD-E-build-01/00-pre-state.json](evidence/MOD-E/MOD-E-build-01/00-pre-state.json)　[evidence/MOD-E/MOD-E-build-01/01-env-and-files.txt](evidence/MOD-E/MOD-E-build-01/01-env-and-files.txt)　[evidence/MOD-E/MOD-E-build-01/02-plots-tests.json](evidence/MOD-E/MOD-E-build-01/02-plots-tests.json)　[evidence/MOD-E/MOD-E-build-01/02-plots-tests.txt](evidence/MOD-E/MOD-E-build-01/02-plots-tests.txt)　[evidence/MOD-E/MOD-E-build-01/03-e01-column-roles.json](evidence/MOD-E/MOD-E-build-01/03-e01-column-roles.json)　[evidence/MOD-E/MOD-E-build-01/04-e02-layer-axis-editing.json](evidence/MOD-E/MOD-E-build-01/04-e02-layer-axis-editing.json)　[evidence/MOD-E/MOD-E-build-01/05-e03-linear-fit.json](evidence/MOD-E/MOD-E-build-01/05-e03-linear-fit.json)　[evidence/MOD-E/MOD-E-build-01/06-capabilities-fit-controls.json](evidence/MOD-E/MOD-E-build-01/06-capabilities-fit-controls.json)　[evidence/MOD-E/MOD-E-build-01/07-external-unverified.json](evidence/MOD-E/MOD-E-build-01/07-external-unverified.json)　[evidence/MOD-E/MOD-E-build-01/08-boundary-static.json](evidence/MOD-E/MOD-E-build-01/08-boundary-static.json)　[evidence/MOD-E/MOD-E-build-01/09-final-check.txt](evidence/MOD-E/MOD-E-build-01/09-final-check.txt)　[evidence/MOD-E/MOD-E-build-01/ADR-08-plots-linear-fit.md](evidence/MOD-E/MOD-E-build-01/ADR-08-plots-linear-fit.md)　[evidence/MOD-E/MOD-E-build-01/README.md](evidence/MOD-E/MOD-E-build-01/README.md)　[evidence/MOD-E/MOD-E-build-01/WORKLOG.md](evidence/MOD-E/MOD-E-build-01/WORKLOG.md)
 
 ### MOD-H　FlowJo 数据工作区
 

@@ -1,0 +1,22 @@
+{
+  "task": "MOD-E",
+  "scenario": "Origin desktop/native OPJ/OPJU/GUI external unverified report",
+  "result": {
+    "verified": false,
+    "profileId": "origin-style",
+    "policy": "headless boundary: no Origin/OriginPro/GUI launch; no download/install; no user Origin project/data/config read or write; native .opj/.opju parsing/writing not implemented",
+    "softwareStatement": "Origin/OriginPro desktop software not installed/downloaded/launched by this card; native projects and user files not accessed",
+    "nativeFormats": [
+      ".opj",
+      ".opju"
+    ],
+    "features": {
+      "desktopReopen": false,
+      "nativeProjectRoundTrip": false,
+      "nativeGraphExport": false,
+      "batchGraphTemplates": false,
+      "matrixHeatmapContour": false
+    },
+    "requiredForVerification": "owner-approved isolated Origin environment or documented offline fixtures; native OPJ/OPJU round-trip evidence must be recorded separately"
+  }
+}

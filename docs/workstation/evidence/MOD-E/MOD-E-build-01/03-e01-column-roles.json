@@ -1,0 +1,135 @@
+{
+  "task": "MOD-E",
+  "scenario": "E01 column roles X/Y/error, MOD-A worksheet wrapper, stable field IDs and reorder mapping",
+  "result": {
+    "worksheetColumns": {
+      "Time": [
+        0,
+        1,
+        2
+      ],
+      "Signal": [
+        1,
+        3,
+        5
+      ],
+      "Err": [
+        0.1,
+        0.2,
+        0.3
+      ]
+    },
+    "fieldIds": [
+      "field-0001",
+      "field-0002",
+      "field-0003"
+    ],
+    "curve": {
+      "curveId": "curve-0001",
+      "kind": "data",
+      "layerId": "layer-0001",
+      "xFieldId": "field-0001",
+      "yFieldId": "field-0002",
+      "yerrFieldId": "field-0003",
+      "name": "Signal curve",
+      "legend": {
+        "visible": true,
+        "label": "Signal curve"
+      },
+      "style": {
+        "color": "#195BBD",
+        "lineStyle": "solid",
+        "lineWidth": 1.5,
+        "symbol": "circle",
+        "symbolSize": 6.0,
+        "errorBars": true
+      }
+    },
+    "series": {
+      "x": [
+        0.0,
+        1.0,
+        2.0
+      ],
+      "y": [
+        1.0,
+        3.0,
+        5.0
+      ],
+      "yerr": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "points": [
+        {
+          "index": 0,
+          "x": 0.0,
+          "y": 1.0,
+          "yerr": 0.1
+        },
+        {
+          "index": 1,
+          "x": 1.0,
+          "y": 3.0,
+          "yerr": 0.2
+        },
+        {
+          "index": 2,
+          "x": 2.0,
+          "y": 5.0,
+          "yerr": 0.3
+        }
+      ],
+      "xFieldId": "field-0001",
+      "yFieldId": "field-0002",
+      "yerrFieldId": "field-0003"
+    },
+    "gridUnchanged": true,
+    "errors": {
+      "reasons": [
+        "invalid_role",
+        "duplicate_field_id",
+        "invalid_error_values",
+        "field_not_found",
+        "role_mismatch",
+        "role_mismatch",
+        "length_mismatch",
+        "invalid_field_order",
+        "invalid_role"
+      ],
+      "schemaValid": true,
+      "summary": {
+        "schema": "plots.session.v1",
+        "sessionId": "plots-e01-errors",
+        "plotId": "plot-s1",
+        "title": "Untitled Plot",
+        "documentVersion": "r5",
+        "fieldCount": 4,
+        "axisCount": 2,
+        "layerCount": 1,
+        "curveCount": 0,
+        "dataCurveCount": 0,
+        "fitCurveCount": 0,
+        "fitCount": 0,
+        "fieldOrder": [
+          "field-0001",
+          "field-0002",
+          "field-0003",
+          "field-0004"
+        ],
+        "axisOrder": [
+          "x-axis-0001",
+          "y-axis-0001"
+        ],
+        "layerOrder": [
+          "layer-0001"
+        ],
+        "curveOrder": [],
+        "fitOrder": [],
+        "undoDepth": 0,
+        "redoDepth": 0
+      }
+    }
+  }
+}

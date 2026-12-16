@@ -1,0 +1,35 @@
+# MOD-E 环境与文件清单（01-env-and-files）
+
+时间：2026-12-16T23:49:46+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无网络；无新依赖下载/安装；无 numpy/scipy/matplotlib/Tk/Qt；未启动 GUI/Origin/Office/WPS/EndNote/Zotero/LibreOffice 窗口或进程；未读写用户 Origin 工程/数据/配置）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：editors/plots/、workers/plots/、tests/plots/、tools/plots/；交接资料 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；证据目录 docs/workstation/evidence/MOD-E/MOD-E-build-01/。
+说明：绘图/拟合均为纯标准库无头实现；无外部资产、无下载/安装；测试只写 --workdir/--out-dir 全新临时目录；未修改既有 contracts/core/shell/hosts/editors/adapters/workers/demo/s1/demo/s2/tests/demo01/tests/demo02/旧证据/正式应用/夹具；未提交/推送。
+
+## files in editors/plots
+0c50b5fd7f83bba53b4f091f3c3f86d3a62bdb7ed0ce5466b5685baea290cd52      5077  editors/plots/README.md
+05c2a363ae7a0a087548cdae648a1d73986e1b38328594caaa7f68e93cbf8ffe      1032  editors/plots/__init__.py
+87b8c2f66b9c8330b9dcf01db5a07dc86964ff86a4f44793e5dbeb4ca5c47488      1151  editors/plots/envelope.py
+1c22044d171a8b780e539f2918b5bdd55d6505e5442ddd424709d1d98c2f9dc2      9903  editors/plots/model.py
+de52f8f37b2c723b5bf5ff11a6604d543a17291ae6130b114bd3b88bb87ae3d8      6246  editors/plots/profiles.py
+565357dbb724d6e936d7d6f1e02db156b03a0ef4ddfad8a58cbeaf8b57ceeb0f     44409  editors/plots/session.py
+
+## files in workers/plots
+f9440947bec53c2aab89239f416f098923adca9180262f6154c750742afd88cf      2374  workers/plots/README.md
+4e609af74b254cb7a258f50db73a28790b50b572f301b74bce999d9885646d49       565  workers/plots/__init__.py
+425d9071002f3912781f2032a33c06e0d9dd0d7f85042ca99c1b397434a7e006      1243  workers/plots/envelope.py
+0c09f0258cad2de177f54bb3cdaa6f8f624e4ddd7162cca568690174bde69eac     14589  workers/plots/linear_fit.py
+
+## files in tests/plots
+ca462fe17462b72047b7a5195a83034acfb48ec5afff781fbc2c441faae5af22      5628  tests/plots/README.md
+d8590e572bd33ed16551cb809ce9b0c548ce80002f1d080edcd0f8bb3cb3e6d3       826  tests/plots/run_tests.py
+
+## files in tools/plots
+62f08858ad440eb40a4776fd15916bf79d15eaade0b17198b999b183928da9fb     62562  tools/plots/run_plots_tests.py
+
+## 说明
+- 新增代码均为纯 Python 3.9 标准库；editors/plots 只导入标准库白名单与同目录模块（不导入 workers/其他编辑器/核心/适配器）；workers/plots 只导入标准库与同目录模块；不读写文件系统/数据库/GUI/网络。
+- 拟合通过注入的 fit_engine 端口调用，PlotSession 持有图形/字段/拟合记录状态；不新建存储层。
+- E04/E05/E07/E08 未实现、E06 仅线性最小二乘子集（权重/闭区间/排除原因/残差表）在能力差异显式登记；真实 Origin 桌面/原生 .opj/.opju 未验（07-external-unverified.json）。
+- 01 不列自身/证据散列；09 统一列证据散列；00-pre-state.json、ADR-08、README/WORKLOG、02–08 见本目录。
+
