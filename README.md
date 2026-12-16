@@ -4,16 +4,16 @@
 
 [阅读规划书](docs/workstation/PLAN.md)　[查看开发进度](docs/workstation/STATUS.md)　[Agent 接手入口](AGENTS.md)
 
-## 试用 v1.1 工作台
+## 全新 UI 方案与设计规范（V1）
 
-[下载交互样稿](docs/workstation/工作台.html?raw=true)，保存后用桌面浏览器打开。样稿使用合成图片，可离线操作。ImageJ、Excel 和 Prism 窗格用来演示操作流程，尚未接入这三款软件。
+原规划中的界面设计已全部废弃，重做后的全新 UI 方案与设计规范见：
 
-1. 在中间的 ImageJ 窗格框选 WB 条带，按 `M` 追加测量结果。按 `N` 换图，再按 `M`，两次结果会保存在右侧同一张表里。
-2. 关闭左侧条带窗格，点顶部的 Prism，查看按图片分组的统计结果。点击表格行可找回原图和选框，也可将记录导出为 `.xlsx`。
+- [UI 方案（双轨档案台 · Archival Bench）](docs/workstation/ui/UI-PROPOSAL.md)
+- [工程设计规范](docs/workstation/ui/DESIGN-SPEC.md) · [设计 Token（JSON）](docs/workstation/ui/design-tokens.json)
+- [离线交互原型](docs/workstation/ui/prototype/index.html)（克隆或下载仓库后，用桌面浏览器直接打开 `docs/workstation/ui/prototype/index.html`；零外链、合成数据）
+- [交付索引与旧设计废弃声明](docs/workstation/ui/README.md)
 
-![切换 WB 条带，在 ImageJ 中框选并向同一张表追加测量结果](docs/workstation/figures/layout.png)
-
-[查看 Prism 分析布局](docs/workstation/figures/prism.png) · [试用步骤与复验记录](docs/workstation/evidence/UI-WB/README.md)
+原 v1.1 交互样稿 `docs/workstation/工作台.html`、`docs/workstation/figures/` 与 `docs/workstation/evidence/UI-WB/` 中的旧界面设计仅作历史记录保留，已被新方案取代。
 
 ## 下载与查阅
 

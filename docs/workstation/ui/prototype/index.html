@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-contrast="normal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>实验档案科研工作站 · 双轨档案台（离线交互原型 V1）</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="la-shell" id="app-shell">
+    <!-- L1 顶层命令栏 -->
+    <header class="la-topbar" role="banner">
+      <div class="la-topbar-left">
+        <button class="la-btn la-btn-ghost la-btn-icon" id="btn-toggle-nav" title="切换左侧导航抽屉 (⌘B)" aria-label="切换左侧导航抽屉">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M6 2.5v11"/></svg>
+        </button>
+        <div class="la-brand-mark">
+          <span class="la-brand-glyph" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4.5h10M3 8h6M3 11.5h10M11 6.5l2 1.5-2 1.5"/></svg>
+          </span>
+          <span>实验档案</span>
+        </div>
+        <div class="la-project-badge" title="本地离线项目，原件写入受三阶段事务保护">
+          <span class="la-offline-dot" aria-hidden="true"></span>
+          <span>PRJ-2026-WB · 离线本地</span>
+        </div>
+      </div>
+
+      <div class="la-topbar-center">
+        <div class="la-segmented" role="tablist" aria-label="核心场景切换">
+          <button class="la-seg-btn is-active" role="tab" aria-selected="true" data-scenario="s1">S1 表格→统计→论文</button>
+          <button class="la-seg-btn" role="tab" aria-selected="false" data-scenario="s2">S2 图像→表格→Prism</button>
+          <button class="la-seg-btn" role="tab" aria-selected="false" data-scenario="s4">S4 文献引文→论文</button>
+        </div>
+        <button class="la-cmd-trigger" id="btn-cmd-palette" aria-label="打开命令面板">
+          <span>搜索文件、命令、对象 ID...</span>
+          <span class="la-kbd">⌘K</span>
+        </button>
+      </div>
+
+      <div class="la-topbar-right">
+        <button class="la-btn la-btn-icon" id="btn-undo" title="撤销当前聚焦会话 (⌘Z)" aria-label="撤销当前聚焦会话">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5.5 4L2.5 7l3 3"/><path d="M3 7h6.5a3.5 3.5 0 1 1 0 7H7"/></svg>
+        </button>
+        <button class="la-btn la-btn-icon" id="btn-redo" title="重做当前聚焦会话 (⇧⌘Z)" aria-label="重做当前聚焦会话">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.5 4l3 3-3 3"/><path d="M13 7H6.5a3.5 3.5 0 1 0 0 7H9"/></svg>
+        </button>
+        <button class="la-save-pill" id="btn-save-pill" data-stage="clean" title="查看草稿、确认项目版本或更新磁盘原件">
+          <span id="save-pill-text">原件已同步</span>
+        </button>
+        <button class="la-btn la-btn-sm" id="btn-theme" title="切换浅色宣纸 / 深色暗室主题" aria-label="切换明暗主题">暗室</button>
+        <button class="la-btn la-btn-sm" id="btn-contrast" title="切换高对比度无障碍模式" aria-label="切换高对比度">高对比</button>
+        <button class="la-btn la-btn-ghost la-btn-icon" id="btn-toggle-inspector" title="切换右侧溯源与检查器 (⌥⌘I)" aria-label="切换右侧溯源检查器">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M10 2.5v11"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 中段主体：L2a 活动条 + L2b 导航抽屉 + L3 递归分屏区 + L4 溯源检查器 -->
+    <div class="la-body">
+      <!-- L2a 左侧活动条 -->
+      <nav class="la-activity-strip" aria-label="工作台导航视图">
+        <button class="la-activity-btn is-active" data-nav="files" title="项目档案与同名消歧" aria-label="项目档案">
+          <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 5a1.5 1.5 0 0 1 1.5-1.5h3.5L9 5.5h5A1.5 1.5 0 0 1 15.5 7v6.5A1.5 1.5 0 0 1 14 15H4a1.5 1.5 0 0 1-1.5-1.5V5Z"/></svg>
+        </button>
+        <button class="la-activity-btn" data-nav="lineage" title="数据血缘与依赖图谱" aria-label="依赖图谱">
+          <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="4.5" height="4.5" rx="1"/><rect x="11.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="11.5" y="11" width="4.5" height="4.5" rx="1"/><path d="M6.5 5.2h5M4.2 7.5v5.7h7.3"/></svg>
+        </button>
+        <button class="la-activity-btn" data-nav="states" title="异常与边界状态演练器（空态/加载/冲突/过期/断链/IME）" aria-label="状态演练">
+          <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2.5l6.5 11.5H2.5L9 2.5Z"/><path d="M9 7v3.2M9 12.2v.3"/></svg>
+        </button>
+        <button class="la-activity-btn" data-nav="workers" title="后台计算任务队列与取消控制" aria-label="任务队列">
+          <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="9" r="6.5"/><path d="M9 5.5v3.8l2.5 1.5"/></svg>
+          <span class="la-activity-badge" id="worker-badge" hidden>1</span>
+        </button>
+      </nav>
+
+      <!-- L2b 可收折左导航抽屉 -->
+      <aside class="la-nav-drawer" id="nav-drawer" aria-label="左侧项目抽屉">
+        <div class="la-drawer-head">
+          <span id="nav-drawer-title">项目档案</span>
+          <button class="la-btn la-btn-ghost la-btn-icon la-btn-sm" id="btn-close-nav" title="折叠导航抽屉" aria-label="折叠导航抽屉">×</button>
+        </div>
+        <div class="la-drawer-scroll" id="nav-drawer-body"></div>
+      </aside>
+
+      <!-- L3 中央多窗格工作区 -->
+      <main class="la-workspace" id="workspace" data-layout="s1" aria-label="多窗格科研编辑工作区"></main>
+
+      <!-- L4 右侧溯源与检查器抽屉 -->
+      <aside class="la-inspector" id="inspector-drawer" aria-label="属性与数据溯源检查器">
+        <div class="la-inspector-tabs" role="tablist">
+          <button class="la-inspector-tab" role="tab" data-insp="props">属性</button>
+          <button class="la-inspector-tab is-active" role="tab" data-insp="lineage">溯源</button>
+          <button class="la-inspector-tab" role="tab" data-insp="history">历史</button>
+        </div>
+        <div class="la-inspector-body" id="inspector-body"></div>
+      </aside>
+    </div>
+
+    <!-- L5 底部遥测与状态栏 -->
+    <footer class="la-statusbar" role="contentinfo">
+      <div class="la-status-group">
+        <span id="status-focus">聚焦: 实验组/G1.xlsx [Excel 模式]</span>
+        <span class="la-divider-v"></span>
+        <span class="la-tabular" id="status-selection">选区 Raw!B4 · 均值 2.00 · n=3</span>
+      </div>
+      <div class="la-status-group">
+        <span id="status-ticker" class="la-mono">tx16 · r7 已同步</span>
+        <span id="status-ime" class="la-pill la-pill-draft" hidden>输入法组合中 · 快捷键暂停</span>
+        <span class="la-divider-v"></span>
+        <span id="status-viewport" class="la-mono">1440×900</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 命令面板 (⌘K) -->
+  <div class="la-backdrop" id="palette-backdrop" hidden>
+    <div class="la-palette" role="dialog" aria-modal="true" aria-label="命令面板">
+      <input class="la-palette-input" id="palette-input" type="text" placeholder="输入命令、场景、状态或文件名（按 Enter 执行，Esc 关闭）..." autocomplete="off">
+      <div class="la-palette-list" id="palette-list"></div>
+    </div>
+  </div>
+
+  <!-- 三阶段保存提交与冲突处理模态框 -->
+  <div class="la-backdrop" id="commit-backdrop" hidden>
+    <div class="la-modal" role="dialog" aria-modal="true" aria-labelledby="commit-title">
+      <div class="la-modal-head">
+        <span id="commit-title">提交草稿与原件写入确认</span>
+        <button class="la-btn la-btn-ghost la-btn-icon la-btn-sm" id="btn-close-commit" aria-label="关闭对话框">×</button>
+      </div>
+      <div class="la-modal-body" id="commit-body"></div>
+      <div class="la-modal-foot" id="commit-foot"></div>
+    </div>
+  </div>
+
+  <!-- 右键上下文菜单 -->
+  <div class="la-context-menu" id="context-menu" role="menu" hidden></div>
+
+  <!-- 通知队列 -->
+  <div class="la-toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <noscript>请使用支持 JavaScript 的本地桌面浏览器打开本离线原型。</noscript>
+  <script src="./app.js"></script>
+</body>
+</html>
