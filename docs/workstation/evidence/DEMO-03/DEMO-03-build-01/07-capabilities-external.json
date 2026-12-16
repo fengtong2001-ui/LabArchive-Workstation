@@ -1,0 +1,507 @@
+{
+  "task": "DEMO-03",
+  "scenario": "integration capability matrix, module capability summaries and external-unverified reports (no external desktop launch)",
+  "result": {
+    "integrationCapabilityDiff": {
+      "profile": {
+        "profileId": "demo03-m4-integration",
+        "label": "M4 专业分析与组版联动（内部集成参考）",
+        "referenceKind": "internal-integration-profile",
+        "desktopSoftware": "FlowJo/SPSS/Illustrator/EndNote/Zotero/Office/ImageJ desktop not installed/downloaded/launched; not a real external acceptance",
+        "modulesComposed": [
+          "adapters.flow_formats",
+          "editors.events",
+          "workers.statistics",
+          "editors.statistics",
+          "editors.vector",
+          "adapters.vector_render",
+          "editors.references",
+          "editors.document",
+          "demo.s2.citations"
+        ]
+      },
+      "capabilities": [
+        {
+          "id": "S3_events_subset_to_statistics_pipeline",
+          "title": "S3 合成事件表→门控子集→统计表/频数与描述输出→组版图框",
+          "status": "supported",
+          "publicApi": "demo.s3.workflow.S3Workflow",
+          "note": "Synthetic FCS/workspace -> EventSession parent/child gates -> stable event subset -> StatisticsSession variable dictionary with value labels/user missing/units registry -> descriptive/frequency output IDs -> MOD-K linked data frames; event IDs/row IDs/variable IDs/output IDs traceable."
+        },
+        {
+          "id": "S3_stale_upstream_change_and_explicit_refresh",
+          "title": "S3 上游门控变更标记 stale 与显式 refresh 重算",
+          "status": "supported",
+          "publicApi": "S3Workflow.update_upstream_parent/refresh/current_summary/stale_view/render_layout/sync_layout_from_statistics",
+          "note": "Upstream parent gate change marks EventSession statistics stale and integration summaries/layout as stale/current=false; stale reads refuse with invalid_command/statistics_stale; refresh recomputes events, stats filters/outputs and linked frames; standardized fields/units metadata unchanged."
+        },
+        {
+          "id": "S3_layout_isolation_and_snapshot",
+          "title": "S3 版式操作不触发统计重算、第二文档独立与快照重开",
+          "status": "supported",
+          "publicApi": "S3Workflow.make_layout_document/render_layout; LinkedLayoutBoard",
+          "note": "Artboard/layer layout operations do not call the stats/recalc port and do not modify event/statistics snapshots or outputs; same figure data in a second document keeps independent page positions; workflow snapshot reopens event/stats/layout state and continues refresh."
+        },
+        {
+          "id": "S4_citation_chain_both_profiles",
+          "title": "S4 文献导入/重复合并撤销/引文样式切换/双向追溯/快照重开（endnote+zotero）",
+          "status": "supported",
+          "publicApi": "demo.s3.citations.run_s4_citations (composes demo.s2.citations.S4CitationWorkflow over MOD-J/MOD-F)",
+          "note": "RIS+BibTeX import, duplicate merge with undo/redo and old citation redirection, numeric/author-year switch affecting only citation display paragraphs and bibliography, locate citation/entry/attachments in both directions, snapshot reopen and switch-again for endnote and zotero profiles."
+        },
+        {
+          "id": "S4_same_figure_layout_update",
+          "title": "S4 组版同图更新只替换图内内容并保留排版坐标/其他图框/其他文档",
+          "status": "supported",
+          "publicApi": "LinkedLayoutBoard.update_frame_a/update_frame_b/make_second_document/render_artboard; MOD-K update_frame_data/vector_render.render_svg",
+          "note": "Two independent linked frames A/B on one artboard across layers plus second artboard; updating one frame changes only its content/binding, keeps panel labels/outer geometry/style/layer order/other frame/second document unchanged; layout ops trigger zero recalc notifications; frozen/locked/mismatch/missing errors retain old values."
+        },
+        {
+          "id": "limited_synthetic_formats_and_basic_stats",
+          "title": "有限降级：合成 FCS 子集/合成工作区、基础统计与 SVG 子集",
+          "status": "limited_degradation",
+          "publicApi": "adapters.flow_formats/FCS subset; workers.statistics basic frequency/descriptive; adapters.vector_render SVG subset",
+          "note": "FCS only list-mode FLOAT32 FCS2.0/3.0 subset and internal flowjo.workspace.v1 (not .wsp); statistics limited to frequency/basic descriptive with discrete/range user missing; rendering limited to deterministic SVG rect/ellipse/bars/points (no PDF/raster/full SVG/fonts/colour management)."
+        },
+        {
+          "id": "unsupported_advanced_modules_and_native_exchange",
+          "title": "未实现：I04–I08/K04–K08 及 FlowJo/SPSS/Illustrator/Office 原生文件交换",
+          "status": "unsupported",
+          "publicApi": null,
+          "note": "No crosstabs/regression/syntax replay/complex designs/SAV-ZSAV/SPV, no native WSP, no paths/bezier/typography/PDF/raster/color management/.ai roundtrip, no Office/ImageJ/EndNote/Zotero native library migration; external desktop software is not launched or verified."
+        },
+        {
+          "id": "external_desktop_apps_unverified",
+          "title": "真实 FlowJo/SPSS/Illustrator/EndNote/Zotero/Office/ImageJ 桌面软件未验",
+          "status": "unverified_external",
+          "publicApi": null,
+          "note": "No external desktop application, native document, GUI, font or user library/data/config was downloaded, installed, launched or read; external verification requires owner-approved isolated environment."
+        }
+      ],
+      "summary": {
+        "supported": 5,
+        "limited_degradation": 1,
+        "unsupported": 1,
+        "unverified_external": 1
+      },
+      "total": 8,
+      "unsupportedCodes": {
+        "unsupported_advanced_modules_and_native_exchange": "unsupported_capability",
+        "external_desktop_apps_unverified": "unverified_external"
+      }
+    },
+    "moduleCapabilitySummaries": {
+      "events": {
+        "profile": {
+          "profileId": "flowjo-style",
+          "label": "FlowJo 风格事件数据工作区（内部参考配置）",
+          "referenceKind": "internal-reference-profile",
+          "desktopSoftware": "FlowJo desktop not installed/downloaded/launched; not a real FlowJo acceptance",
+          "boundaryRule": "inclusive",
+          "eventIdScheme": "event-000001… stable per session; sample-sampleId stable from manifest/workspace",
+          "gateIdScheme": "gate-0001…; rectangle/polygon closed-boundary inclusive",
+          "statisticsDenominators": [
+            "parentCount (total events for root gates)",
+            "totalCount (sample event count)"
+          ],
+          "nativeFormats": [
+            ".wsp",
+            ".fcs (full format unsupported; read-only subset only)"
+          ]
+        },
+        "summary": {
+          "supported": 3,
+          "limited_degradation": 1,
+          "unsupported": 5,
+          "unverified_external": 1
+        },
+        "capabilities": [
+          {
+            "id": "H01_sample_import_identity_missing_refs",
+            "title": "样本导入、同名身份区分与缺失引用报告",
+            "status": "supported",
+            "publicApi": "adapters.flow_formats.resolve_workspace_samples + EventSession.import_workspace/list_samples/get_sample/workspace_report",
+            "note": "Samples identified by sampleId + locator + optional SHA-256 (never basename); same-name samples in different directories remain distinct; missing sample files/references returned in explicit missing list; caller-provided bytes only, original hashes unchanged; snapshot reopen preserves identities/missing/data."
+          },
+          {
+            "id": "H02_scatter_rectangle_polygon_gates",
+            "title": "图窗散点、矩形/多边形门与逐个成员身份",
+            "status": "supported",
+            "publicApi": "EventSession.scatter/create_rectangle_gate/create_polygon_gate/gate_members",
+            "note": "Closed boundary rule (points on rectangle/polygon edges and vertices included); members are returned as sorted stable event IDs, not just counts; invalid bounds/vertices/self-intersection/out-of-bounds/empty gates fail explicitly with PACT ErrorResponse."
+          },
+          {
+            "id": "H03_parent_child_hierarchy_statistics",
+            "title": "父子门层级、子集约束与同步统计",
+            "status": "supported",
+            "publicApi": "EventSession.create_*_gate(parent_gate_id=...)/update_gate/set_gate_parent/refresh_statistics/get_gate_statistics/gate_tree",
+            "note": "Child members are computed as geometry members intersected with immediate parent members (therefore subset of parent, verified event-by-event); counts and percentOfParent/percentOfTotal denominators recomputed on refresh_statistics; Q03 fixture gives parent=4, child=2, 50% of parent, 40% of total; snapshot reopen preserves hierarchy/members/stats."
+          },
+          {
+            "id": "fcs_readonly_subset_parser",
+            "title": "只读 FCS 2.0/3.0 列表模式子集与合成工作区清单",
+            "status": "limited_degradation",
+            "publicApi": "adapters.flow_formats.parse_fcs/parse_workspace_manifest/resolve_workspace_samples",
+            "note": "Only FCS 2.0/3.0 list mode ($MODE=L), FLOAT32 or unsigned INTEGER 16/32-bit, ascending/descending byte order, TEXT+HEADER+DATA read-only subset and internal synthetic flowjo.workspace.v1 manifest; ANALYSIS/compensation/$SPILLOVER/$NEXTDATA/non-L/other datatypes are rejected explicitly; native FlowJo WSP not parsed/written."
+          },
+          {
+            "id": "H04_coordinate_transforms",
+            "title": "线性/对数/双指数坐标变换",
+            "status": "unsupported",
+            "publicApi": null,
+            "note": "Only raw channel values and scatter coordinates are exposed; no linear/log/biexponential transform pipeline or inverse lookup is implemented."
+          },
+          {
+            "id": "H05_templates_batch_processing",
+            "title": "分组模板与批量处理",
+            "status": "unsupported",
+            "publicApi": null,
+            "note": "No gate/statistics templates, batch application across workspace samples, or mismatch pausing workflow is implemented."
+          },
+          {
+            "id": "H06_compensation_matrices",
+            "title": "补偿矩阵/通道顺序与补偿后基准",
+            "status": "unsupported",
+            "publicApi": null,
+            "note": "FCS $SPILLOVER/$COMP keys are explicitly rejected by the parser; no compensation matrix application or compensated benchmark is supported."
+          },
+          {
+            "id": "H07_workspace_move_exchange",
+            "title": "工作区移动、路径重连与原生交换",
+            "status": "unsupported",
+            "publicApi": null,
+            "note": "Internal manifest resolution supports missing-reference reporting only; no native WSP exchange, moved-directory relink workflow, or cross-application exchange is implemented."
+          },
+          {
+            "id": "H08_layout_extensions",
+            "title": "多图窗布局与固定扩展",
+            "status": "unsupported",
+            "publicApi": null,
+            "note": "No graph-window layout, plugin/extension snapshot replay, or UI workspace layout is implemented."
+          },
+          {
+            "id": "flowjo_desktop_native_wsp_external",
+            "title": "真实 FlowJo 桌面软件与原生 WSP 交换",
+            "status": "unverified_external",
+            "publicApi": null,
+            "note": "FlowJo desktop software and native .wsp workspaces were not installed/downloaded/launched/accessed by this card; external verification needs an owner-approved isolated environment and separate evidence."
+          }
+        ]
+      },
+      "statistics": {
+        "profile": {
+          "profileId": "spss-style",
+          "label": "SPSS 风格统计工作区（内部参考配置）",
+          "referenceKind": "internal-reference-profile",
+          "desktopSoftware": "IBM SPSS Statistics desktop not installed/downloaded/launched; not a real SPSS acceptance",
+          "dictionarySchema": "statistics.dictionary.v1",
+          "sessionSchema": "statistics.session.v1",
+          "idSchemes": {
+            "dictionaryId": "dict-0001 (stable per session)",
+            "variableId": "var-0001... stable per variable; never reused after undo/redo",
+            "rowId": "row-0001... stable per underlying row; filtering hides but never deletes",
+            "outputId": "out-0001... stable per output node",
+            "filterId": "filter-0001... stable per applied filter"
+          },
+          "missingSemantics": {
+            "systemMissing": "raw value null (JSON null); always counted as missing",
+            "userMissingRules": [
+              "discrete values (numeric or string)",
+              "numeric range (open or closed bounds)"
+            ],
+            "missingN": "userMissingN + systemMissingN",
+            "meanDenominator": "validN only (system and user missing excluded)",
+            "percentages": "stored as 0..1 ratios; 0.5 = 50%"
+          },
+          "valueLabelSemantics": "labelDisplay is a view preference; switching it changes display text only, never raw row values or variable metadata",
+          "publicCapabilities": [
+            "I01 variable dictionary/value labels/user missing",
+            "I02 view filter and recode to new variable",
+            "I03 frequency and descriptive output via injected engine"
+          ]
+        },
+        "summary": {
+          "supported": 3,
+          "limited_degradation": 1,
+          "unsupported": 5,
+          "unverified_external": 1
+        },
+        "capabilities": [
+          {
+            "id": "I01_variable_dictionary",
+            "title": "变量字典：名称/类型/测量尺度/小数位/宽度、值标签、用户缺失规则",
+            "status": "supported",
+            "publicApi": "StatisticsSession.add_variable/get_variable/list_variables/variable_view/update_variable/set_value_labels/set_user_missing/set_value_label_display",
+            "note": "Stable variableId/dictionaryId; metadata and raw values stored separately; switching value-label display changes only display text; invalid metadata/labels/missing rules return PACT ErrorResponse with no partial mutation."
+          },
+          {
+            "id": "I02_data_preparation_filter_recode",
+            "title": "数据准备：视图条件筛选（隐藏不删行）与重编码到新变量（来源/映射可追溯）",
+            "status": "supported",
+            "publicApi": "StatisticsSession.apply_filter/clear_filter/recode_to_new_variable/recode_history",
+            "note": "Filter hides row IDs and clear restores all original rows; recode creates a new variable with sourceVariableId/mapping/elseRule/parametersDigest while preserving original variable and values; filter/recode participate in undo/redo and snapshot reopen."
+          },
+          {
+            "id": "I03_frequency_descriptive_output",
+            "title": "频数表与描述统计输出（输出树节点可反查变量与参数）",
+            "status": "supported",
+            "publicApi": "StatisticsSession.run_frequency/run_descriptive/get_output/output_tree/list_outputs/locate_output with injected workers.statistics engine",
+            "note": "Deterministic engine call via injected port; output nodes carry outputId/variableId/parameters/validN/missingN/mean/counts/engine/runId/inputDigest; Q04 fixed fixture and label display reproducible."
+          },
+          {
+            "id": "stats_basic_subset_and_missing_rules",
+            "title": "统计计算包有限降级：仅基础描述统计与离散/范围用户缺失",
+            "status": "limited_degradation",
+            "publicApi": "workers.statistics.StatisticsEngine.frequency/descriptive/run",
+            "note": "Only frequency counts plus mean/sum/min/max/median/sample variance/sample stdDev (numeric only); user missing rules limited to discrete values and numeric ranges; no weights, percentiles, confidence intervals, standard error, skewness/kurtosis, split-file layers or streaming; no SAV/ZSAV/SPV writer or syntax replay."
+          },
+          {
+            "id": "I04_crosstabs",
+            "title": "交叉表与卡方/Fisher 检验",
+            "status": "unsupported",
+            "publicApi": null,
+            "note": "No crosstab, row/column totals, expected counts, chi-square/Fisher tests or layer tables are implemented; no silent approximation is claimed."
+          },
+          {
+            "id": "I05_regression_models",
+            "title": "线性与逻辑回归模型",
+            "status": "unsupported",
+            "publicApi": null,
+            "note": "No linear/logistic regression, coefficients, standard errors, intervals or warnings are implemented."
+          },
+          {
+            "id": "I06_syntax_replay",
+            "title": "SPSS 语法生成与重放",
+            "status": "unsupported",
+            "publicApi": null,
+            "note": "No SPSS syntax generation, parser, replay session or unsupported-syntax diagnostics are implemented."
+          },
+          {
+            "id": "I07_complex_designs",
+            "title": "权重、分组、重复测量等复杂设计",
+            "status": "unsupported",
+            "publicApi": null,
+            "note": "No case weights, split-file grouping, repeated-measures design or denominator diagnostics are implemented."
+          },
+          {
+            "id": "I08_sav_zsav_output_exchange",
+            "title": "SAV/ZSAV/SPV 原生文件与输出格式交换",
+            "status": "unsupported",
+            "publicApi": null,
+            "note": "No SAV/ZSAV dataset reader/writer, SPV output viewer file or Office/PDF output export is implemented; only JSON snapshots held by caller."
+          },
+          {
+            "id": "spss_desktop_native_files_output_viewer_external",
+            "title": "真实 IBM SPSS Statistics 桌面软件、原生文件与输出查看器",
+            "status": "unverified_external",
+            "publicApi": null,
+            "note": "IBM SPSS Statistics desktop software and native .sav/.zsav/.spv files were not installed/downloaded/launched/accessed by this card; external verification requires owner-approved isolated environment and separate evidence."
+          }
+        ]
+      },
+      "vector": {
+        "profile": {
+          "profileId": "illustrator-style",
+          "label": "Illustrator 风格科研矢量组版（内部参考配置）",
+          "referenceKind": "internal-reference-profile",
+          "desktopSoftware": "Adobe Illustrator desktop not installed/downloaded/launched; not a real Illustrator acceptance",
+          "documentSchema": "vector.document.v1",
+          "svgSchema": "vector.svg.v1",
+          "idSchemes": {
+            "artboardId": "artboard-0001... stable per artboard",
+            "layerId": "layer-0001... stable per layer",
+            "shapeId": "shape-0001... stable per basic shape object",
+            "frameId": "frame-0001... stable per linked data frame object",
+            "linkId": "link-0001... stable per frame data binding link",
+            "version": "r1, r2, ... monotonic document versions"
+          },
+          "coordinateSemantics": {
+            "artboard": "page position (x,y) plus width/height; objects use artboard-local coordinates",
+            "shape": "axis-aligned bounding box x,y,width,height with top-left origin; positive finite sizes",
+            "frame": "outer box geometry/style/panel label fixed across data refresh; only content/binding change on data update"
+          },
+          "layerAndExportOrder": "artboardOrder -> artboard.layerOrder (back-to-front) -> layer.objectOrder (back-to-front); locked visible objects are exported with locked markers; invisible layers/objects are skipped",
+          "marqueeBoundaryRule": "closed_intersect (closed rectangle intersection: touching edges count as hit)",
+          "lockSemantics": "locked objects and objects on locked layers are skipped by selection transforms/move/delete/align/distribute; direct mutation returns invalid_command/object_locked or layer_locked",
+          "recalcIsolation": "move_artboard/reorder_layer/reorder_object/selection/transform never call the injected recalc port; only update_frame_data notifies frame data update"
+        },
+        "summary": {
+          "supported": 3,
+          "limited_degradation": 1,
+          "unsupported": 5,
+          "unverified_external": 1
+        },
+        "capabilities": [
+          {
+            "id": "K01_selection_and_transform",
+            "title": "框选、移动、按约束缩放与精确尺寸输入（可撤销重做）",
+            "status": "supported",
+            "publicApi": "VectorSession.marquee_select/select_object/move_selection/resize_selection/set_object_geometry/undo/redo",
+            "note": "Marquee uses closed rectangle intersection with exact hit object IDs including locked visible objects; move/unconstrained or aspect-locked resize and exact geometry input validate finite numbers/positive sizes/aspect consistency; invalid input returns PACT ErrorResponse with unchanged snapshot; each transform participates in undo/redo."
+          },
+          {
+            "id": "K02_artboards_layers_zorder_lock_align",
+            "title": "多画板/多图层、对象 z-order、锁定/解锁、跨画板图层移动、对齐与均匀分布",
+            "status": "supported",
+            "publicApi": "VectorSession.add_artboard/add_layer/reorder_layer/move_artboard/move_object/reorder_object/delete_object/set_object_locked/set_layer_locked/align_selection/distribute_selection/undo/redo",
+            "note": "At least 2 artboards and multiple layers per artboard; layerOrder/objectOrder define paint order and SVG export order; locked objects/layers stay unchanged under transform/move/delete/align/distribute; artboard/layer layout operations trigger zero recalc notifications; undo/redo snapshots restore hierarchy."
+          },
+          {
+            "id": "K03_linked_data_frames_layout",
+            "title": "同一画板两个独立链接图框：独立刷新、版本来源可追溯、更新图不改版面",
+            "status": "supported",
+            "publicApi": "VectorSession.add_data_frame/update_frame_data/refresh_frame/set_frame_frozen/get_frame_binding/frame_provenance",
+            "note": "Each frame carries stable frameId/linkId, panel label, fixed outer geometry/style, and binding sourceId/sourceVersion/bindingVersion/contentDigest/frozen. Updating one frame changes only its content/binding; the other frame, panel labels, outer frame geometry/style, artboard/layer order and layout remain unchanged; source mismatch/missing/invalid data/frozen/locked errors are explicit PACT ErrorResponse keeping old value; same data referenced by two documents has independent layout state."
+          },
+          {
+            "id": "svg_render_subset",
+            "title": "有限降级：确定性 SVG 序列化子集（矩形/椭圆/柱/点数据图框）",
+            "status": "limited_degradation",
+            "publicApi": "adapters.vector_render.render_svg/render_document/capabilities",
+            "note": "Only deterministic SVG text/bytes for rect/ellipse shapes and bars/points data frames; layer/object order, locked/invisible rules, panel labels and basic geometry/style included; generic sans-serif text only with no external fonts; no PDF/PNG rasterization, paths/bezier/boolean, typography/subscript, colour management/masks/clipping, or native AI output."
+          },
+          {
+            "id": "K04_paths_anchors_bezier_boolean",
+            "title": "路径编辑、锚点/控制柄、贝塞尔与布尔运算",
+            "status": "unsupported",
+            "publicApi": null,
+            "note": "No editable paths, anchor/handle editing, curves/bezier booleans, fill rules or clipping are implemented; basic rect/ellipse boxes only."
+          },
+          {
+            "id": "K05_typography_fonts_subscript",
+            "title": "排字、字体替换、上下标与特殊字符",
+            "status": "unsupported",
+            "publicApi": null,
+            "note": "No rich typography, font matching/substitution, superscript/subscript or missing-glyph diagnostics; panel labels are plain escaped text rendered with generic sans-serif only."
+          },
+          {
+            "id": "K06_pdf_raster_full_scientific_svg_export",
+            "title": "PDF/位图导出与完整科学 SVG 输出",
+            "status": "unsupported",
+            "publicApi": null,
+            "note": "No PDF, PNG/JPEG/TIFF rasterization, embedded bitmaps, DPI/resolution export, filters/gradients or full Illustrator-compatible SVG feature set; only deterministic basic SVG text/bytes."
+          },
+          {
+            "id": "K07_color_management_masks_clipping",
+            "title": "色彩配置、透明度、蒙版与裁切",
+            "status": "unsupported",
+            "publicApi": null,
+            "note": "No ICC/CMYK colour management, opacity/blend modes, masks or clipping paths; colours are plain #RRGGBB strings on basic SVG attributes."
+          },
+          {
+            "id": "K08_adobe_illustrator_ai_native_roundtrip",
+            "title": "Adobe Illustrator .ai 原生往返与可编辑性核验",
+            "status": "unsupported",
+            "publicApi": null,
+            "note": "No .ai/.ait/.pdf-compatible native reader/writer or native layer round-trip; native format is not simulated."
+          },
+          {
+            "id": "illustrator_desktop_native_ai_external",
+            "title": "真实 Adobe Illustrator 桌面软件与原生 .ai 文件",
+            "status": "unverified_external",
+            "publicApi": null,
+            "note": "Adobe Illustrator desktop software and native .ai documents were not installed/downloaded/launched/accessed by this card; external verification requires owner-approved isolated environment and separate evidence."
+          }
+        ]
+      }
+    },
+    "externalReports": {
+      "demo03_integration": {
+        "verified": false,
+        "profileId": "demo03-m4-integration",
+        "policy": "headless integration boundary: no FlowJo/SPSS/Illustrator/EndNote/Zotero/Office/ImageJ/SPSS/Origin or GUI launch; no download/install; no user data/library/project/font/config read or write; native formats not implemented",
+        "softwareStatement": "FlowJo, IBM SPSS Statistics, Adobe Illustrator, EndNote, Zotero, Office/WPS and ImageJ desktop software not installed/downloaded/launched by DEMO-03; only existing isolated headless assets used by regression tests",
+        "nativeFormats": [
+          ".wsp",
+          ".sav",
+          ".zsav",
+          ".spv",
+          ".ai",
+          ".ait",
+          ".pdf",
+          ".enl",
+          ".rdf",
+          ".sqlite",
+          ".docx",
+          ".pptx",
+          ".xlsx"
+        ],
+        "features": {
+          "desktopReopen": false,
+          "nativeExchange": false,
+          "guiKeyboardRecording": false,
+          "externalFontRendering": false,
+          "realStatisticsEngines": false
+        },
+        "requiredForVerification": "Owner-approved isolated environment with genuine external applications and synthetic native fixtures; never downloaded/installed/launched by this card.",
+        "noLaunchStatement": "DEMO-03 did not launch, install, download or connect to any external desktop application, GUI toolkit or user library/data file."
+      },
+      "events": {
+        "verified": false,
+        "profileId": "flowjo-style",
+        "policy": "headless boundary: no FlowJo/Origin/Office/GUI launch; no download/install; no user FlowJo workspace/sample/config read or write; native .wsp and full FCS formats not supported",
+        "softwareStatement": "FlowJo desktop software not installed/downloaded/launched by this card; native workspaces and user samples not accessed",
+        "nativeFormats": [
+          ".wsp",
+          ".fcs (full format)"
+        ],
+        "features": {
+          "desktopReopen": false,
+          "nativeWorkspaceRoundTrip": false,
+          "compensation": false,
+          "coordinateTransforms": false,
+          "batchTemplates": false,
+          "extensionPlayback": false
+        },
+        "requiredForVerification": "owner-approved isolated FlowJo environment or documented offline native workspace/sample fixtures; native WSP/FCS round-trip evidence must be recorded separately"
+      },
+      "statistics": {
+        "verified": false,
+        "profileId": "spss-style",
+        "policy": "headless boundary: no IBM SPSS Statistics/SPSS desktop or GUI launch; no download/install; no user SPSS data/syntax/output/config read or write; native .sav/.zsav/.spv parsing/writing not implemented",
+        "softwareStatement": "IBM SPSS Statistics desktop software not installed/downloaded/launched by this card; native files and user data not accessed",
+        "nativeFormats": [
+          ".sav",
+          ".zsav",
+          ".spv"
+        ],
+        "features": {
+          "desktopReopen": false,
+          "nativeSavRoundTrip": false,
+          "nativeZsavRoundTrip": false,
+          "spvOutputViewer": false,
+          "crosstabsTests": false,
+          "regressionModels": false,
+          "syntaxReplay": false,
+          "complexDesigns": false,
+          "outputExport": false
+        },
+        "requiredForVerification": "Owner-approved isolated machine with genuine IBM SPSS Statistics desktop and synthetic native .sav/.zsav/.spv fixtures; never download/install/launch from this card or read user workspaces.",
+        "noLaunchStatement": "This card did not launch, install, download or connect to IBM SPSS Statistics, any GUI toolkit or any user dataset/output file."
+      },
+      "vector": {
+        "verified": false,
+        "profileId": "illustrator-style",
+        "policy": "headless boundary: no Adobe Illustrator/Illustrator desktop or GUI launch; no download/install; no user Illustrator project/font/config read or write; native .ai/.ait/.pdf parsing/writing not implemented",
+        "softwareStatement": "Adobe Illustrator desktop software not installed/downloaded/launched by this card; native files, fonts and user data not accessed",
+        "nativeFormats": [
+          ".ai",
+          ".ait",
+          ".pdf"
+        ],
+        "features": {
+          "desktopReopen": false,
+          "nativeAiRoundTrip": false,
+          "editableNativeLayers": false,
+          "pdfExport": false,
+          "rasterExport": false,
+          "fontSubstitution": false,
+          "cmykColorManagement": false,
+          "maskClipping": false
+        },
+        "requiredForVerification": "Owner-approved isolated machine with genuine Adobe Illustrator desktop and synthetic native .ai fixtures; never download/install/launch from this card or read user projects.",
+        "noLaunchStatement": "This card did not launch, install, download or connect to Adobe Illustrator, any GUI toolkit or any user project/font/config file."
+      }
+    }
+  }
+}

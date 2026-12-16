@@ -1,0 +1,168 @@
+# DEMO-03-build-01 最终检查（09-final-check）
+
+日期：2026-12-17T01:13:29+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 DEMO-03-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6
+
+## 1. tests/demo03 final runs (fresh workdir/out-dir A/B)
+command: python3 tests/demo03/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+A rc=0; B rc=0
+A tail:
+PASS C01_integration_capability_matrix_counts_deep_copy_and_module_summaries | {"profile": {"profileId": "demo03-m4-integration", "label": "M4 专业分析与组版联动（内部集成参考）", "referenceKind": "internal-integration-profile", "desktopSoftware": "FlowJo/SPSS/Illustrator/EndNote/Zotero/Office/ImageJ desktop not installed/downloaded/launched; not a real external acceptance", "modulesComposed": ["adapters.flow_formats", "editors.events", "workers.statis
+PASS C02_external_unverified_reports_no_launch_and_native_formats_not_verified | {"reports": {"demo03_integration": {"verified": false, "profileId": "demo03-m4-integration", "policy": "headless integration boundary: no FlowJo/SPSS/Illustrator/EndNote/Zotero/Office/ImageJ/SPSS/Origin or GUI launch; no download/install; no user data/library/project/font/config read or write; native formats not implemented", "softwareStatement": "FlowJo, IB
+SUMMARY DEMO-03 pass=16 fail=0 contractVersion=1.0.0
+B tail:
+PASS C01_integration_capability_matrix_counts_deep_copy_and_module_summaries | {"profile": {"profileId": "demo03-m4-integration", "label": "M4 专业分析与组版联动（内部集成参考）", "referenceKind": "internal-integration-profile", "desktopSoftware": "FlowJo/SPSS/Illustrator/EndNote/Zotero/Office/ImageJ desktop not installed/downloaded/launched; not a real external acceptance", "modulesComposed": ["adapters.flow_formats", "editors.events", "workers.statis
+PASS C02_external_unverified_reports_no_launch_and_native_formats_not_verified | {"reports": {"demo03_integration": {"verified": false, "profileId": "demo03-m4-integration", "policy": "headless integration boundary: no FlowJo/SPSS/Illustrator/EndNote/Zotero/Office/ImageJ/SPSS/Origin or GUI launch; no download/install; no user data/library/project/font/config read or write; native formats not implemented", "softwareStatement": "FlowJo, IB
+SUMMARY DEMO-03 pass=16 fail=0 contractVersion=1.0.0
+02-demo03-tests A/B equal after removing ranAt = True
+03-07 scenario JSON A/B equal = True
+pass=16 fail=0 assertions=16
+
+## 2. QA-01 M1 regression (6 steps unchanged)
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 50ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 74ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1083ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 64ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3625ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 3. S1/S2 and existing module regressions (unchanged tests)
+tests/demo01 rc=0 SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0
+tests/demo02 rc=0 SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0
+tests/document rc=0 SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0
+tests/grid rc=0 SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0
+tests/slides rc=0 SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0
+tests/image rc=0 SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0
+tests/wps rc=0 SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0
+tests/references rc=0 SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0
+tests/plots rc=0 SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0
+tests/events rc=0 SUMMARY MOD-H pass=22 fail=0 contractVersion=1.0.0
+tests/statistics rc=0 SUMMARY MOD-I pass=24 fail=0 contractVersion=1.0.0
+tests/vector rc=0 SUMMARY MOD-K pass=22 fail=0 contractVersion=1.0.0
+
+## 4. ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 246 (python=144, js/ts=1), imports checked: 620, resolved edges: 170
+layer file counts: adapters=37, contracts=51, core=11, editors=63, hosts=10, shell=7, tests=53, workers=14
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## 5. check.py, git, task/evidence, pycache/process checks
+### check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 34 tasks, 104 cases, current DEMO-03
+
+### check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 34 tasks, 104 cases, current DEMO-03
+
+### check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 34 tasks, 104 cases, current DEMO-03
+BASELINE MATCH 122 listed files (additions not checked)
+
+### git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? demo/
+?? docs/
+?? editors/
+?? experiments/
+?? h01/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+?? workers/
+
+### git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+### git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+### git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+### pycache check (new dirs; must be empty)
+$ find demo/s3 tests/demo03 tools/demo03 docs/workstation/evidence/DEMO-03 -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+### external process check (Office/external desktop/GUI/ImageJHelper must be empty)
+$ pgrep -f '[I]mageJHelper' || true; ps -axo comm= | grep -Ei 'Adobe Illustrator|IBM SPSS|SPSSStatistics|spssengine|FlowJo\\.app/Contents/MacOS/|Origin\\.app/Contents/MacOS/|OriginPro\\.app/Contents/MacOS/|EndNote\\.app/Contents/MacOS/|Zotero\\.app/Contents/MacOS/|/soffice$|powerpnt|Microsoft PowerPoint|OnlyOffice|/Contents/MacOS/wpsoffice$|/ImageJ\\.app/Contents/MacOS/|/Fiji\\.app/Contents/MacOS/|/Prism\\.app/Contents/MacOS/|/winword$' || true
+rc=0
+(no output)
+
+### task/evidence check
+$ python3 -c "import json,os; d=json.load(open('docs/workstation/tasks.json')); t=[x for x in d['tasks'] if x['id']=='DEMO-03'][0]; print('DEMO-03',t['state'],t.get('owner'),len(t.get('evidence',[])),repr(t.get('reviewer'))); print('evidenceAllExist',all(os.path.isfile('docs/workstation/'+p) for p in t.get('evidence',[]))); print('current',d['current'],'tasks',len(d['tasks'])); print([(x['id'],x['state']) for x in d['tasks'] if x['id'] in ('DEMO-03','MOD-K','MOD-I','MOD-H','DEMO-02','MOD-E','MOD-J','MOD-D','IO-01')])"
+rc=0
+DEMO-03 REVIEW 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 DEMO-03-build-01，2026-12-17） 14 ''
+evidenceAllExist True
+current DEMO-03 tasks 34
+[('IO-01', 'DONE'), ('MOD-D', 'DONE'), ('MOD-J', 'DONE'), ('DEMO-02', 'DONE'), ('MOD-E', 'DONE'), ('MOD-H', 'DONE'), ('MOD-I', 'DONE'), ('MOD-K', 'DONE'), ('DEMO-03', 'REVIEW')]
+
+## 6. frozen contracts 56 files
+rc=0
+compared 56 diffs []
+
+## 7. DEMO-03 prestate protected files / reference fixtures / new dirs
+protected compared=1364 diffs=[]
+reference compared=7 diffs=[]
+protected count = 1364; reference count = 7
+new dirs exist now={'demo/s3': True, 'tests/demo03': True, 'tools/demo03': True, 'docs/workstation/evidence/DEMO-03/DEMO-03-build-01': True}
+
+## 8. 01-env-and-files.txt hash consistency
+mismatched: none
+
+## 9. repository leftover state / sanitization / pycache scan
+leftover .labarchive_txn/.labarchive_backups: none
+token/pycache hits (before writing this file): none
+
+## 10. evidence files (14 total; self-hash omitted for 09-final-check.txt)
+1a4c326972e4b47c2a5149b73c988f3362f93afc13357a745fdd936617f5c078  00-pre-state.json  189212 bytes
+5aa2afe43a6177b04382d3b1ddfa983c342fbf2bf73c30fbc76065865c9ef1c5  01-env-and-files.txt  4927 bytes
+a8c3f61bcbdf6b12510e4ed401e8c44c52413b3552e8fd2cea3fde4311e20c39  02-demo03-tests.json  20565 bytes
+676ea257619c23849bf0930cc4c1d1ebe78de0fbb059664bd3d4bd00c1c8a736  02-demo03-tests.txt  5555 bytes
+cef037ff489cee70b422c5e717d7dd784402cde072e0962485d55a9d466ddb05  03-s3-events-statistics.json  16347 bytes
+711353e45dca28413d918119b2e51b43cbad59709ffcd14ccfd04d3db8874ed9  04-s3-stale-refresh-isolation.json  33792 bytes
+e841030e2c47ff90fc5d9d5425f2141231163497f76f8dc90459517d4e5bdb44  05-s4-citations.json  75815 bytes
+5fc053c5d57aafb5fb164d9768966b972913309ad1687ad505484666588e3b84  06-s4-layout-same-figure.json  11914 bytes
+3c91aea32cb52ee3d201e33e8085ace68326f0a89a48988695a086f271051612  07-capabilities-external.json  31610 bytes
+70ea93184e0e73aabb74066f9c53999866bd87a59838775fe97522896c764f2f  08-boundary-static.json  5827 bytes
+(this file)  09-final-check.txt
+84ee16833bd6a743afb29842e7a58b3cf92632058c6b5e4c8597fcc03ba357c9  ADR-12-m4-integration-s3-s4.md  12924 bytes
+cf18b4d94d17b549a8960c37c6976c661ed9f2798b80f73510b2e1c69544096c  README.md  15027 bytes
+186dae1362c21741fbe827317c6a7cc233e0f5cfe5422191875c8bb8b3d53876  WORKLOG.md  14406 bytes
+
+## scope / boundary confirmation
+- Route: added DEMO-03 integration layer demo/s3 (public-port composition only): artifacts.py deterministic 8-event x 4-channel synthetic FCS3.0/flowjo.workspace.v1 fixture in fresh workdir; workflow.py S3Workflow events (EventSession parent gate-0001 x>=1 7/8, child gate-0002 x>=3 parent=gate-0001 5/8 5/7) -> StatisticsSession var-0001..0004 (score user missing 99, group value labels 1=对照/2=处理, standardized field/unit registry field-0001..0004 a.u./a.u./a.u./code digest sha256:c51686d0...) -> out-0001 descriptive (valid4/missing1/mean5.5/sum22/median5.5/variance 5/3/std sqrt(5/3)), out-0002 group frequency (对照1/处理4), out-0003 score frequency (4/5/6/7 each1 + user missing 99 count1), inputRows row-0004..0008 mapping event-000004..000008, locate_output provenance -> LinkedLayoutBoard linked frames; update_upstream_parent(5,10,-10,10) marks EventSession and integration stale/current=false (current_summary/render_layout/sync_layout_from_statistics return invalid_command/statistics_stale, stale_view current=false) with probe 0 and old frame contents not silently updated, metadata/unit digest/raw rows unchanged; refresh() yields out-0004 (valid2/missing1/mean6.5/sum13/median6.5/variance0.5/std sqrt(0.5)), out-0005 (对照1/处理2), out-0006 (6/7 each1 + user missing 99 count1), old outputs superseded, frames A [2,1,6.5]/B [1,2] sourceVersion/bindingVersion 2 keeping geometry/style/panel labels/layers/artboards unchanged with exactly 2 recalc notifications; layout ops move_artboard/reorder_layer zero recalc and unchanged stats/events snapshots, second document (same source/version, frames y=370) independent, snapshot reopen exact and continues refresh; error paths invalid_gate_bounds/gate_out_of_bounds/stale guards/missing variable/invalid variable property/unsupported crosstab/unsupported PDF render/missing field/source_data_missing/source_id_mismatch/frame_not_found all PACT ErrorResponse schema valid and snapshot unchanged). citations.py run_s4_citations reuses demo.s2.citations.S4CitationWorkflow public composition over MOD-J/MOD-F for endnote (numeric default) and zotero (author-year default): RIS/BibTeX imports, duplicate ref-0001/ref-0003 merge with ISBN/PMID fill, att-0002 migration, alias ref-0003->ref-0001, old citation redirect, undo/redo, numeric<->author-year switch only changing citation displays/bibliography while library snapshot/prose/comments/header/blocks=8 unchanged, bidirectional locate citation/entry/attachments/bibliography, snapshot reopen and style switch after reopen, synthetic attachment file hash unchanged and distinct per profile. layout.py LinkedLayoutBoard two independent linked frames A/B across layers + second artboard with vector_render: updating frame-0001 to source v2/binding v2 changes only frame A content/binding/digest while frame B object and entire SVG group unchanged, A/B outer rect and panel-label lines unchanged, export order/panel labels/artboards unchanged, second document unchanged, layout ops no probe calls, frozen/locked/mismatch/missing/unknown-frame errors retain old values with unchanged snapshots, deterministic render and snapshot reopen continuing update to source v3/binding v3. capabilities.py integration 8 capabilities supported=5/limited_degradation=1/unsupported=1/unverified_external=1 + module summaries events/statistics/vector each 3/1/5/1 + external reports all verified=false no external desktop/GUI launch/download/install/user data access.
+- Existing-module gaps reported NOT modified: no existing M4 integration chain existed; demo/s3 only public-port composition; FCS only synthetic FCS3.0 FLOAT32 list-mode subset and internal flowjo.workspace.v1 (not .wsp); statistics only basic frequency/descriptive (user missing discrete/range); S3 maps its synthetic parent/child rectangle x_min gates to statistics x>= threshold filter conditions; vector only rect/ellipse + bars/points data frames and basic deterministic SVG subset; demo/s2, MOD-J, MOD-F, MOD-E/MOD-H/MOD-I/MOD-K all untouched.
+- Capability/unverified: integration 8 capabilities supported=5 (S3 events->statistics->layout pipeline, S3 stale/refresh, S3 layout isolation+second doc+snapshot, S4 citation chain both profiles, S4 same-figure layout update), limited_degradation=1 (synthetic FCS/workspace + basic stats + SVG subset), unsupported=1 (I04-I08/K04-K08/native exchanges), unverified_external=1 (real FlowJo/SPSS/Illustrator/EndNote/Zotero/Office/ImageJ desktop software); module summaries 3/1/5/1 each; external reports verified=false, no launch/download/install/user data/library/project/font/config read/write.
+- Untouched: contracts/ (56 files 0 diffs), core/, shell/, hosts/, existing editors/adapters/workers, demo/s1/, demo/s2/, tests/demo01/, tests/demo02/, existing tests, old evidence, formal app source, fixtures; prestate 1364 protected files 0 diffs, reference fixtures 7 files 0 diffs; git index empty; no commit/push/publish; no downloads/installs/new dependencies (no numpy/pandas/scipy/pillow/cairo); no GUI/Office/FlowJo/SPSS/Illustrator/EndNote/Zotero/Origin/ImageJHelper/Java processes or user data read/written; no __pycache__/repository leftover state dirs; tests wrote only fresh temp workdir/out-dir (synthetic FCS/workspace/attachments in workdir).
+- Task state: DEMO-03 REVIEW owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 DEMO-03-build-01，2026-12-17）, evidence=14 files, reviewer empty (DONE not claimed), current=DEMO-03; MOD-K/MOD-I/MOD-H/DEMO-02/MOD-E/MOD-J/MOD-D/IO-01 remain DONE.
+- Limitations/unverified: real FlowJo/IBM SPSS Statistics/Adobe Illustrator/EndNote/Zotero/Office-WPS/ImageJ desktop software and native .wsp/.sav/.zsav/.spv/.ai/.ait/.pdf/.enl/.rdf/.sqlite/.docx/.pptx/.xlsx exchange unverified; I04-I08/K04-K08 unimplemented unsupported; GUI/IME/recording, Windows/Linux, concurrency/performance gates (PLAN 26-30) unverified; S3 rectangle x_min mapping only, statistics table retains all 8 raw rows with subset expressed as view filter, old outputs leave history status stale/superseded and integration guards refuse stale current reads/rendering; refresh creates new output IDs; SVG numbers 6 decimals; no new storage layer.
+- Final results: tests/demo03 A rc=0 B rc=0 (16 PASS / 0 FAIL; A/B equal after removing ranAt=True; 03-07 equal=True); M1 rc=0 (6/6, 215 assertions); regressions: demo01 rc=0 (SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0); demo02 rc=0 (SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0); document rc=0 (SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0); grid rc=0 (SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0); slides rc=0 (SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0); image rc=0 (SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0); wps rc=0 (SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0); references rc=0 (SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0); plots rc=0 (SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0); events rc=0 (SUMMARY MOD-H pass=22 fail=0 contractVersion=1.0.0); statistics rc=0 (SUMMARY MOD-I pass=24 fail=0 contractVersion=1.0.0); vector rc=0 (SUMMARY MOD-K pass=22 fail=0 contractVersion=1.0.0); arch rc=0 (0 violations); check.py 3 modes exit 0 (34 tasks, 104 cases, current DEMO-03; BASELINE MATCH 122); protected 1364 diffs=[]; reference 7 diffs=[]; contracts 56=compared 56 diffs []; env01 mismatched=[]; leftover=[]; scan hits=[].

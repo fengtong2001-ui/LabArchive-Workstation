@@ -2,23 +2,23 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-17。工程任务已验收 27/34。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-17。工程任务已验收 28/34。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
-## 当前 M4 / DEMO-03　专业分析与组版联动
+## 当前 M5 / MIG-01　旧库导入与回退
 
-状态 TODO　职责 集成　负责人 待领取
+状态 TODO　职责 迁移　负责人 待领取
 
-下一步　从事件子集进入统计表，再置入图版
+下一步　先只读清点并输出差异清单
 
-范围　S3、S4、专业模块回归
+范围　迁移工具与隔离副本
 
-通过条件　完成 S3、S4，S1 与 S2 无回归
+通过条件　第 09 节五步完成，同名文件、离线引用和重复导入均验证
 
-其他可推进项　STAB-01
+其他可推进项　STAB-01、WIN-01、GAP-01
 
-直接后续项（仍需核对全部依赖）　MIG-01、WIN-01、GAP-01
+直接后续项（仍需核对全部依赖）　REL-01
 
 ## 全部任务
 
@@ -52,7 +52,7 @@
 | M4 | MOD-H | FlowJo 数据工作区 | DEMO-02 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-H-build-01，2026-12-17） |
 | M4 | MOD-I | SPSS 统计工作区 | DEMO-02 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-I-build-01，2026-12-17） |
 | M4 | MOD-K | Illustrator 科研组版 | DEMO-02 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-K-build-01，2026-12-17） |
-| M4 | DEMO-03 | 专业分析与组版联动 | MOD-E, MOD-H, MOD-I, MOD-K | TODO | 集成 |
+| M4 | DEMO-03 | 专业分析与组版联动 | MOD-E, MOD-H, MOD-I, MOD-K | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 DEMO-03-build-01，2026-12-17） |
 | M5 | MIG-01 | 旧库导入与回退 | DEMO-03 | TODO | 迁移 |
 | M5 | WIN-01 | Windows 宿主与实机 | DEMO-03 | TODO | 平台 |
 | M5 | GAP-01 | 登记全模块剩余差距 | DEMO-03 | TODO | 质量 |
@@ -343,9 +343,11 @@ K01–K03 通过，更新图不改变版面
 
 完成 S3、S4，S1 与 S2 无回归
 
-接续动作　从事件子集进入统计表，再置入图版
+接续动作　已复核通过并关闭（DONE，2026-12-17 复核：肥鱼新 workdir/out-dir A/B 复跑 tests/demo03/run_tests.py 两次 exit 0、16 PASS / 0 FAIL，02–07 去 ranAt 与证据一致且 A/B 一致；tests/demo01 35/0、tests/demo02 43/0；tests/m1 6/6、215 断言；既有回归 document 47/0、grid 56/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0；tools/arch/check_deps.py 0 违规；check.py/--baseline 均 0；抽查 README/WORKLOG/ADR-12/03–09，prestate 1364 个受保护旧文件、参考夹具 7 文件（含 复制预览.pptx 散列 404febf3…）0 变化，demo/s3 仅标准库+既有层公开端口导入、无新存储层/文件系统/GUI，无残留进程；未验与既有缺口登记属实）。交付：新增纯标准库无头集成层 demo/s3/（只公开端口编排/不复制业务逻辑/不新建存储层/不改既有模块）：artifacts.py（workdir 合成 8 事件×4 通道 x,y,score,group FCS3.0 FLOAT32 与内部 flowjo.workspace.v1 清单，事件 (0,0,1,1),(1,1,2,1),(2,1,3,1),(3,2,4,2),(4,0,5,2),(5,2,99,1),(6,1,6,2),(7,3,7,2)）、layout.py LinkedLayoutBoard（MOD-K VectorSession + adapters.vector_render：artboard-0001 标题形状+面板 A frame-0001/link-0001 与面板 B frame-0002/link-0002 独立链接图框、artboard-0002 图例；update_frame_a/update_frame_b 只改内容/绑定；make_second_document 同源同版本 y 偏移 300 的独立文档；render_artboard/render_document/layout_info/snapshot/from_snapshot）、workflow.py S3Workflow（全新空 workdir 写夹具→只读解析/resolve→EventSession.import_workspace；父矩形门 gate-0001 x∈[1,10] 7/8、子矩形门 gate-0002 x∈[3,10] parent=gate-0001 5/8 占父 5/7、占全集 5/8；StatisticsSession 注入 StatisticsEngine 变量 var-0001..0004：score 信号强度 numeric/scale/decimals1/userMissing[99]、group 处理组 nominal/decimals0/valueLabels 1=对照,2=处理；字段/单位注册表 field-0001..0004 unit a.u./a.u./a.u./code digest sha256:c51686d0… 与 standardized_fields/locate_field；初始统计 filter-0001（父子矩形 x_min 条件 and）→ out-0001 描述有效4/缺失1（用户1）/均值5.5/和22/中位5.5/最小4/最大7/样本方差5/3/标准差 √(5/3)、out-0002 group 对照1/处理4、out-0003 score 4/5/6/7 各1+用户缺失99计1；inputRowIds row-0004..0008 与 event-000004..000008 逐行映射；locate_output 反查变量/参数/引擎/runId/inputDigest；stale 语义：update_upstream_parent(5,10,-10,10) 调 EventSession.update_gate 后 gate_members(child) 返回 invalid_command/statistics_stale，集成 stale/current=false，current_summary()/render_layout()/sync_layout_from_statistics() 均返回 invalid_command/statistics_stale，stale_view() current=false/valuesAreCurrent=false/旧输出 stale/帧绑定 current=false，probe 0，旧帧不静默更新，变量/字段/原始行摘要不变；refresh() 调 EventSession.refresh_statistics→stats.apply_filter（filter-0002）→新输出 out-0004（有效2/缺失1/均值6.5/和13/中位6.5/方差0.5/标准差 √0.5/最小6/最大7/缺失规则仍[99]）、out-0005（对照1/处理2）、out-0006（6/7 各1+用户缺失99计1），旧输出 superseded，子集 event-000006..8（3/3，占父1.0，占全集3/8，inputRows row-0006..8），图框 A 内容 [2,1,6.5]、B 内容 [1,2] sourceVersion/bindingVersion 2，几何/样式/面板字母/图层/画板不变，probe 仅两次 frame 通知，元数据/字段/原始行不变；no-op refresh 0 通知；布局操作 move_artboard/reorder_layer 不改统计/事件快照/摘要/帧几何内容、probe 0、frameDataUpdateCount 0；第二文档独立；to_snapshot/from_snapshot（schema demo03.s3.workflow.v1）重开 exact 相等、摘要/版式/SVG SHA 一致并可继续 update_upstream_parent+refresh 且原工作流不变；错误路径 invalid_gate_bounds/gate_out_of_bounds/statistics_stale/missing var/invalid property/unsupported crosstab/unsupported PDF render/missing field/source_data_missing/source_id_mismatch/frame_not_found 均 PACT ErrorResponse Schema 合法且快照不变）、citations.py run_s4_citations(profile,root) 复用 demo/s2/citations.py 公开 S4CitationWorkflow 跑 endnote（默认 numeric）与 zotero（默认 author-year）：RIS/BibTeX 导入（2+2，1 重复 smith2020duplicate）、duplicate 组 ref-0001/ref-0003、4 条带页码引文（p.20/pp.10-12/p.5/p.3）、合并 ref-0003→ref-0001（填补 ISBN/PMID、迁移 att-0002、别名 ref-0003→ref-0001、旧引文重定向/重新编号）、undo 精确恢复/redo 重新应用、numeric↔author-year 切换只改引文显示段落与书目（文献库快照/正文/批注/页眉/块数8不变、切回复原）、正文↔条目↔附件↔书目双向定位（att-0001 metadata+att-0002 sandbox-ref mergedFromEntryId ref-0003）、三快照重开一致且重开后再切换、合成附件散列 endnote 1178efa1… 与 zotero 2db991b1… 各自不变且不同；capabilities.py demo03-m4-integration 集成 8 项能力 supported=5（S3 事件→统计→组版管线、S3 stale/refresh、S3 隔离/第二文档/快照、S4 引文链两配置、S4 同图组版）、limited_degradation=1（合成 FCS/工作区+基础统计+SVG 子集）、unsupported=1（I04–I08/K04–K08/原生交换）、unverified_external=1（真实外部桌面软件）；module_capability_summaries events/statistics/vector 各 3/1/5/1；unverified_external_reports 全部 verified=false 不启动/下载/安装外部桌面/GUI、不读写用户数据/库/工程/字体/配置；__init__.py、README.md。新增 tests/demo03/run_tests.py 薄入口（仅标准库 __future__/os/subprocess/sys/pathlib，无第一方导入）+ README；tools/demo03/run_demo03_tests.py 16 断言：B01–B07（契约1.0.0/冻结 contracts56/prestate1364 受保护旧文件与参考夹具7 0 变化/demo/s3 仅标准库+既有层导入无 GUI·网络·第三方 token/薄入口与 README/PACT ErrorResponse Schema/合成夹具 workdir 解析 8 事件×4 通道原件散列不变且无 numpy·PIL·cairo·tkinter·PyQt·PySide 加载）、S3_01–04（初始事件/门控/统计变量字段单位/输出值与行映射/locate_output/初始图框渲染；父门更新 stale 守卫/refresh 新值/元数据保持/图框与 SVG 外框保持/probe；布局操作 0 重算/第二文档/快照重开继续；错误路径）、S4_01–03（endnote/zotero 引文全链；同图组版更新只改 A 内容/绑定、B 对象与 SVG 组不变、外框/面板字母行不变、导出顺序/画板/第二文档不变、布局操作 probe 不增、冻结/锁定/source 不匹配/缺失/未知帧错误快照不变、渲染确定性、快照重开继续更新 source v3/binding v3）、C01–C02（集成能力计数/深拷贝/模块摘要、外部未验全部 verified=false 不启动/不读写用户数据/原生格式未实现）。ADR-12、README/WORKLOG 与证据14项在 docs/workstation/evidence/DEMO-03/DEMO-03-build-01/。验证：tests/demo03 16/0 exit0（A/B 新目录去 ranAt 一致、03–07 场景 JSON 一致）；tests/demo01 S1 35/0 exit0；tests/demo02 S2 43/0 exit0；tests/m1 6/6、215 断言；既有回归 document 47/0、grid 56/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0 均 exit0；tools/arch/check_deps.py 0 违规（246 文件/144 py/1 JS-TS/620 imports/170 解析边；layers adapters37/contracts51/core11/editors63/hosts10/shell7/tests53/workers14）；check.py 三模式0（OK 34 tasks,104 cases,current DEMO-03；BASELINE MATCH 122）；冻结 contracts56/prestate1364受保护旧文件/参考夹具7 0 变化；git index空、未提交/推送；无 __pycache__/残留状态/脱敏命中；无 GUI/Office/FlowJo/SPSS/Illustrator/EndNote/Zotero/Origin/ImageJHelper/Java 残留进程。既有模块缺口/限制：仓库无既有 M4 联调层，新增独立 demo/s3 只公开端口编排；FCS 仅合成 FCS3.0 FLOAT32 列表模式子集+内部工作区清单（非 .wsp）；统计仅基础频数/描述；S3 仅把合成矩形 x_min 父/子门映射为统计 x>=阈值 filter（其它门形状/通道未实现），统计表保留全部 8 原始行、子集用视图筛选；stale 旧输出留历史但集成守卫拒绝作为当前摘要/版式；refresh 新输出 ID 递增旧标 superseded；SVG 仅 rect/ellipse/bars/points 子集；demo/s3/citations.py 复用 demo/s2 公开类；I04–I08/K04–K08/原生交换未实现 unsupported；真实 FlowJo/SPSS/Illustrator/EndNote/Zotero/Office/ImageJ 桌面未验 unverified_external。
 
 范围　S3、S4、专业模块回归
+
+[evidence/DEMO-03/DEMO-03-build-01/00-pre-state.json](evidence/DEMO-03/DEMO-03-build-01/00-pre-state.json)　[evidence/DEMO-03/DEMO-03-build-01/01-env-and-files.txt](evidence/DEMO-03/DEMO-03-build-01/01-env-and-files.txt)　[evidence/DEMO-03/DEMO-03-build-01/02-demo03-tests.json](evidence/DEMO-03/DEMO-03-build-01/02-demo03-tests.json)　[evidence/DEMO-03/DEMO-03-build-01/02-demo03-tests.txt](evidence/DEMO-03/DEMO-03-build-01/02-demo03-tests.txt)　[evidence/DEMO-03/DEMO-03-build-01/03-s3-events-statistics.json](evidence/DEMO-03/DEMO-03-build-01/03-s3-events-statistics.json)　[evidence/DEMO-03/DEMO-03-build-01/04-s3-stale-refresh-isolation.json](evidence/DEMO-03/DEMO-03-build-01/04-s3-stale-refresh-isolation.json)　[evidence/DEMO-03/DEMO-03-build-01/05-s4-citations.json](evidence/DEMO-03/DEMO-03-build-01/05-s4-citations.json)　[evidence/DEMO-03/DEMO-03-build-01/06-s4-layout-same-figure.json](evidence/DEMO-03/DEMO-03-build-01/06-s4-layout-same-figure.json)　[evidence/DEMO-03/DEMO-03-build-01/07-capabilities-external.json](evidence/DEMO-03/DEMO-03-build-01/07-capabilities-external.json)　[evidence/DEMO-03/DEMO-03-build-01/08-boundary-static.json](evidence/DEMO-03/DEMO-03-build-01/08-boundary-static.json)　[evidence/DEMO-03/DEMO-03-build-01/09-final-check.txt](evidence/DEMO-03/DEMO-03-build-01/09-final-check.txt)　[evidence/DEMO-03/DEMO-03-build-01/ADR-12-m4-integration-s3-s4.md](evidence/DEMO-03/DEMO-03-build-01/ADR-12-m4-integration-s3-s4.md)　[evidence/DEMO-03/DEMO-03-build-01/README.md](evidence/DEMO-03/DEMO-03-build-01/README.md)　[evidence/DEMO-03/DEMO-03-build-01/WORKLOG.md](evidence/DEMO-03/DEMO-03-build-01/WORKLOG.md)
 
 ### MIG-01　旧库导入与回退
 

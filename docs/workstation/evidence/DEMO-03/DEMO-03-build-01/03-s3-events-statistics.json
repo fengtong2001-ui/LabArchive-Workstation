@@ -1,0 +1,633 @@
+{
+  "task": "DEMO-03",
+  "scenario": "S3 synthetic event table, parent/child gates, variable dictionary with value labels/user missing/units, frequency/descriptive outputs and linked layout frames",
+  "result": {
+    "events": {
+      "totalEvents": 8,
+      "parentGateId": "gate-0001",
+      "childGateId": "gate-0002",
+      "parentMemberIds": [
+        "event-000002",
+        "event-000003",
+        "event-000004",
+        "event-000005",
+        "event-000006",
+        "event-000007",
+        "event-000008"
+      ],
+      "childMemberIds": [
+        "event-000004",
+        "event-000005",
+        "event-000006",
+        "event-000007",
+        "event-000008"
+      ],
+      "childStatistics": {
+        "gateId": "gate-0002",
+        "sampleId": "sample-0001",
+        "gateKind": "rectangle",
+        "gateName": "Child x>=3",
+        "parentGateId": "gate-0001",
+        "count": 5,
+        "memberCount": 5,
+        "parentCount": 7,
+        "totalCount": 8,
+        "percentOfParent": 0.7142857142857143,
+        "percentOfTotal": 0.625,
+        "boundaryRule": "inclusive"
+      },
+      "eventIds": [
+        "event-000001",
+        "event-000002",
+        "event-000003",
+        "event-000004",
+        "event-000005",
+        "event-000006",
+        "event-000007",
+        "event-000008"
+      ],
+      "channels": {
+        "x": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0
+        ],
+        "score": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          99.0,
+          6.0,
+          7.0
+        ],
+        "group": [
+          1.0,
+          1.0,
+          1.0,
+          2.0,
+          2.0,
+          1.0,
+          2.0,
+          2.0
+        ]
+      }
+    },
+    "fields": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "profileId": "demo03-m4-integration",
+      "count": 4,
+      "digest": "sha256:c51686d0fa4942848a8f5cd1391a62abd0be85d9e5de979ff6f77b49771a2e56",
+      "fields": [
+        {
+          "fieldId": "field-0001",
+          "name": "x",
+          "sourceChannel": "x",
+          "dataType": "numeric",
+          "measure": "scale",
+          "decimals": 1,
+          "width": 8,
+          "label": "X 通道",
+          "unit": "a.u.",
+          "valueLabels": [],
+          "userMissing": [],
+          "variableId": "var-0001",
+          "sourceSampleId": "sample-0001"
+        },
+        {
+          "fieldId": "field-0002",
+          "name": "y",
+          "sourceChannel": "y",
+          "dataType": "numeric",
+          "measure": "scale",
+          "decimals": 1,
+          "width": 8,
+          "label": "Y 通道",
+          "unit": "a.u.",
+          "valueLabels": [],
+          "userMissing": [],
+          "variableId": "var-0002",
+          "sourceSampleId": "sample-0001"
+        },
+        {
+          "fieldId": "field-0003",
+          "name": "score",
+          "sourceChannel": "score",
+          "dataType": "numeric",
+          "measure": "scale",
+          "decimals": 1,
+          "width": 8,
+          "label": "信号强度",
+          "unit": "a.u.",
+          "valueLabels": [],
+          "userMissing": [
+            {
+              "kind": "discrete",
+              "values": [
+                99
+              ]
+            }
+          ],
+          "variableId": "var-0003",
+          "sourceSampleId": "sample-0001"
+        },
+        {
+          "fieldId": "field-0004",
+          "name": "group",
+          "sourceChannel": "group",
+          "dataType": "numeric",
+          "measure": "nominal",
+          "decimals": 0,
+          "width": 8,
+          "label": "处理组",
+          "unit": "code",
+          "valueLabels": [
+            {
+              "value": 1,
+              "label": "对照"
+            },
+            {
+              "value": 2,
+              "label": "处理"
+            }
+          ],
+          "userMissing": [],
+          "variableId": "var-0004",
+          "sourceSampleId": "sample-0001"
+        }
+      ],
+      "preserved": true
+    },
+    "summary": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "operation": "current_summary",
+      "status": "current",
+      "stale": false,
+      "refreshCount": 0,
+      "subset": {
+        "sampleId": "sample-0001",
+        "parentGateId": "gate-0001",
+        "childGateId": "gate-0002",
+        "parentEventIds": [
+          "event-000002",
+          "event-000003",
+          "event-000004",
+          "event-000005",
+          "event-000006",
+          "event-000007",
+          "event-000008"
+        ],
+        "parentCount": 7,
+        "childEventIds": [
+          "event-000004",
+          "event-000005",
+          "event-000006",
+          "event-000007",
+          "event-000008"
+        ],
+        "childCount": 5,
+        "childPercentOfParent": 0.7142857142857143,
+        "childPercentOfTotal": 0.625,
+        "statsFilterId": "filter-0001",
+        "statsFilterCondition": {
+          "op": "and",
+          "conditions": [
+            {
+              "variableId": "var-0001",
+              "operator": "ge",
+              "value": 1.0
+            },
+            {
+              "variableId": "var-0001",
+              "operator": "ge",
+              "value": 3.0
+            }
+          ]
+        },
+        "statsInputRowIds": [
+          "row-0004",
+          "row-0005",
+          "row-0006",
+          "row-0007",
+          "row-0008"
+        ],
+        "eventRowMapping": [
+          {
+            "eventId": "event-000004",
+            "rowId": "row-0004"
+          },
+          {
+            "eventId": "event-000005",
+            "rowId": "row-0005"
+          },
+          {
+            "eventId": "event-000006",
+            "rowId": "row-0006"
+          },
+          {
+            "eventId": "event-000007",
+            "rowId": "row-0007"
+          },
+          {
+            "eventId": "event-000008",
+            "rowId": "row-0008"
+          }
+        ],
+        "mappingMatches": true
+      },
+      "descriptiveScore": {
+        "outputId": "out-0001",
+        "variableId": "var-0003",
+        "variableName": "score",
+        "validN": 4,
+        "missingN": 1,
+        "userMissingN": 1,
+        "systemMissingN": 0,
+        "totalN": 5,
+        "mean": 5.5,
+        "sum": 22.0,
+        "median": 5.5,
+        "variance": 1.6666666666666667,
+        "stdDev": 1.2909944487358056,
+        "min": 4.0,
+        "max": 7.0,
+        "engine": {
+          "name": "workers.statistics",
+          "version": "1.0.0"
+        },
+        "runId": "stats-run-6a64e87d0ac0",
+        "inputDigest": "sha256:76ded4847bb03e9b019dbf479f2f9ee224b85b45f7186ca561b73e45c1d8343d",
+        "missingRules": [
+          {
+            "kind": "discrete",
+            "values": [
+              99
+            ]
+          }
+        ],
+        "labelDisplay": false
+      },
+      "frequencyGroup": {
+        "outputId": "out-0002",
+        "variableId": "var-0004",
+        "variableName": "group",
+        "validN": 5,
+        "missingN": 0,
+        "userMissingN": 0,
+        "systemMissingN": 0,
+        "validCategories": [
+          {
+            "value": 1.0,
+            "label": "对照",
+            "display": "1",
+            "count": 1,
+            "percentOfValid": 0.2,
+            "percentOfTotal": 0.2
+          },
+          {
+            "value": 2.0,
+            "label": "处理",
+            "display": "2",
+            "count": 4,
+            "percentOfValid": 0.8,
+            "percentOfTotal": 0.8
+          }
+        ],
+        "missingCategories": [],
+        "systemMissingCount": 0,
+        "labelDisplay": false,
+        "runId": "stats-run-085cd8ae1073",
+        "inputDigest": "sha256:d168de6aa9905eb96ee929599a427381a78135b197db68cf6ec17611a7ea0935"
+      },
+      "frequencyScore": {
+        "outputId": "out-0003",
+        "variableId": "var-0003",
+        "variableName": "score",
+        "validN": 4,
+        "missingN": 1,
+        "userMissingN": 1,
+        "systemMissingN": 0,
+        "validCategories": [
+          {
+            "value": 4.0,
+            "label": null,
+            "display": "4",
+            "count": 1,
+            "percentOfValid": 0.25,
+            "percentOfTotal": 0.2
+          },
+          {
+            "value": 5.0,
+            "label": null,
+            "display": "5",
+            "count": 1,
+            "percentOfValid": 0.25,
+            "percentOfTotal": 0.2
+          },
+          {
+            "value": 6.0,
+            "label": null,
+            "display": "6",
+            "count": 1,
+            "percentOfValid": 0.25,
+            "percentOfTotal": 0.2
+          },
+          {
+            "value": 7.0,
+            "label": null,
+            "display": "7",
+            "count": 1,
+            "percentOfValid": 0.25,
+            "percentOfTotal": 0.2
+          }
+        ],
+        "missingCategories": [
+          {
+            "value": 99.0,
+            "label": null,
+            "display": "99",
+            "count": 1,
+            "missingKind": "user",
+            "percentOfTotal": 0.2
+          }
+        ],
+        "systemMissingCount": 0,
+        "labelDisplay": false,
+        "runId": "stats-run-ebccf5a1b130",
+        "inputDigest": "sha256:0b008cf26beba4707b018be73d2012de1e3f8393dc9998063a759539563f91e4"
+      },
+      "standardizedFields": {
+        "fieldCount": 4,
+        "digest": "sha256:c51686d0fa4942848a8f5cd1391a62abd0be85d9e5de979ff6f77b49771a2e56",
+        "fields": [
+          {
+            "fieldId": "field-0001",
+            "name": "x",
+            "sourceChannel": "x",
+            "dataType": "numeric",
+            "measure": "scale",
+            "decimals": 1,
+            "width": 8,
+            "label": "X 通道",
+            "unit": "a.u.",
+            "valueLabels": [],
+            "userMissing": [],
+            "variableId": "var-0001",
+            "sourceSampleId": "sample-0001"
+          },
+          {
+            "fieldId": "field-0002",
+            "name": "y",
+            "sourceChannel": "y",
+            "dataType": "numeric",
+            "measure": "scale",
+            "decimals": 1,
+            "width": 8,
+            "label": "Y 通道",
+            "unit": "a.u.",
+            "valueLabels": [],
+            "userMissing": [],
+            "variableId": "var-0002",
+            "sourceSampleId": "sample-0001"
+          },
+          {
+            "fieldId": "field-0003",
+            "name": "score",
+            "sourceChannel": "score",
+            "dataType": "numeric",
+            "measure": "scale",
+            "decimals": 1,
+            "width": 8,
+            "label": "信号强度",
+            "unit": "a.u.",
+            "valueLabels": [],
+            "userMissing": [
+              {
+                "kind": "discrete",
+                "values": [
+                  99
+                ]
+              }
+            ],
+            "variableId": "var-0003",
+            "sourceSampleId": "sample-0001"
+          },
+          {
+            "fieldId": "field-0004",
+            "name": "group",
+            "sourceChannel": "group",
+            "dataType": "numeric",
+            "measure": "nominal",
+            "decimals": 0,
+            "width": 8,
+            "label": "处理组",
+            "unit": "code",
+            "valueLabels": [
+              {
+                "value": 1,
+                "label": "对照"
+              },
+              {
+                "value": 2,
+                "label": "处理"
+              }
+            ],
+            "userMissing": [],
+            "variableId": "var-0004",
+            "sourceSampleId": "sample-0001"
+          }
+        ]
+      }
+    },
+    "layout": {
+      "frameBindings": {
+        "A": {
+          "frameId": "frame-0001",
+          "linkId": "link-0001",
+          "sourceId": "s3-score-summary",
+          "sourceVersion": 1,
+          "bindingVersion": 1,
+          "contentDigest": "sha256:03e10f2a125b07423c7490a0fa7e0e701621e1b5605aeeca1a555f0a7e8d9594",
+          "panelLabel": "A",
+          "geometry": {
+            "x": 40.0,
+            "y": 70.0,
+            "width": 320.0,
+            "height": 240.0
+          },
+          "style": {
+            "fill": "#FFFFFF",
+            "stroke": "#222222",
+            "strokeWidth": 1.0
+          },
+          "frozen": false,
+          "stale": false,
+          "current": true
+        },
+        "B": {
+          "frameId": "frame-0002",
+          "linkId": "link-0002",
+          "sourceId": "s3-group-frequency",
+          "sourceVersion": 1,
+          "bindingVersion": 1,
+          "contentDigest": "sha256:2f1ac85e133a896dca3f7f1a01824e19ccd67dfeda9c991b0a562320f44e1d59",
+          "panelLabel": "B",
+          "geometry": {
+            "x": 420.0,
+            "y": 70.0,
+            "width": 320.0,
+            "height": 240.0
+          },
+          "style": {
+            "fill": "#FFFFFF",
+            "stroke": "#111111",
+            "strokeWidth": 1.5
+          },
+          "frozen": false,
+          "stale": false,
+          "current": true
+        }
+      },
+      "paintOrder": [
+        "shape-0001",
+        "frame-0001",
+        "frame-0002",
+        "shape-0002"
+      ],
+      "svgBytes": 2681,
+      "svgSha256": "e38aa8236cd42c38662c62b5b356581c9ac746f7b9df59b1c80601b800da87b2"
+    },
+    "signal": {
+      "statsVariables": [
+        {
+          "variableId": "var-0001",
+          "dictionaryId": "dict-0001",
+          "name": "x",
+          "dataType": "numeric",
+          "measure": "scale",
+          "decimals": 1,
+          "width": 8,
+          "label": "X 通道",
+          "valueLabels": [],
+          "userMissing": [],
+          "provenance": {
+            "kind": "source",
+            "affectedRows": 8
+          }
+        },
+        {
+          "variableId": "var-0002",
+          "dictionaryId": "dict-0001",
+          "name": "y",
+          "dataType": "numeric",
+          "measure": "scale",
+          "decimals": 1,
+          "width": 8,
+          "label": "Y 通道",
+          "valueLabels": [],
+          "userMissing": [],
+          "provenance": {
+            "kind": "source",
+            "affectedRows": 8
+          }
+        },
+        {
+          "variableId": "var-0003",
+          "dictionaryId": "dict-0001",
+          "name": "score",
+          "dataType": "numeric",
+          "measure": "scale",
+          "decimals": 1,
+          "width": 8,
+          "label": "信号强度",
+          "valueLabels": [],
+          "userMissing": [
+            {
+              "kind": "discrete",
+              "values": [
+                99
+              ]
+            }
+          ],
+          "provenance": {
+            "kind": "source",
+            "affectedRows": 8
+          }
+        },
+        {
+          "variableId": "var-0004",
+          "dictionaryId": "dict-0001",
+          "name": "group",
+          "dataType": "numeric",
+          "measure": "nominal",
+          "decimals": 0,
+          "width": 8,
+          "label": "处理组",
+          "valueLabels": [
+            {
+              "value": 1,
+              "label": "对照"
+            },
+            {
+              "value": 2,
+              "label": "处理"
+            }
+          ],
+          "userMissing": [],
+          "provenance": {
+            "kind": "source",
+            "affectedRows": 8
+          }
+        }
+      ],
+      "locateFieldScore": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "fieldId": "field-0003",
+        "field": {
+          "fieldId": "field-0003",
+          "name": "score",
+          "sourceChannel": "score",
+          "dataType": "numeric",
+          "measure": "scale",
+          "decimals": 1,
+          "width": 8,
+          "label": "信号强度",
+          "unit": "a.u.",
+          "valueLabels": [],
+          "userMissing": [
+            {
+              "kind": "discrete",
+              "values": [
+                99
+              ]
+            }
+          ],
+          "variableId": "var-0003",
+          "sourceSampleId": "sample-0001"
+        },
+        "variableId": "var-0003",
+        "sourceSampleId": "sample-0001",
+        "sourceChannel": "score",
+        "unit": "a.u.",
+        "valueLabels": [],
+        "userMissing": [
+          {
+            "kind": "discrete",
+            "values": [
+              99
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

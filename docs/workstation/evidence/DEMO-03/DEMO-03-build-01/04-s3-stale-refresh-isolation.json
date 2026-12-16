@@ -1,0 +1,1058 @@
+{
+  "task": "DEMO-03",
+  "scenario": "S3 upstream parent gate change -> stale/current=false guards -> explicit refresh outputs/layout; layout ops zero recalc/second doc/snapshot reopen; error paths",
+  "result": {
+    "staleRefresh": {
+      "staleUpdate": {
+        "childGateStaleError": {
+          "ok": false,
+          "contractVersion": "1.0.0",
+          "error": {
+            "code": "invalid_command",
+            "message": "gate statistics are stale; call refresh_statistics()",
+            "scope": {
+              "summary": "gate statistics are stale; call refresh_statistics()",
+              "reason": "statistics_stale"
+            },
+            "recoverable": true,
+            "actions": [
+              "reload"
+            ],
+            "traceId": "events-0001",
+            "reason": "statistics_stale",
+            "details": {
+              "gateId": "gate-0002",
+              "requires": "refresh_statistics",
+              "reason": "statistics_stale"
+            }
+          }
+        },
+        "eventsStaleSummary": {
+          "schema": "events.session.v1",
+          "sessionId": "s3-events",
+          "workspaceId": "ws-demo03-s3",
+          "sampleCount": 1,
+          "eventCount": 8,
+          "missingCount": 0,
+          "gateCount": 2,
+          "gateOrder": [
+            "gate-0001",
+            "gate-0002"
+          ],
+          "statisticsStale": true,
+          "statisticsOrder": [
+            "gate-0001",
+            "gate-0002"
+          ],
+          "documentVersion": "r6",
+          "undoDepth": 3,
+          "redoDepth": 0,
+          "boundaryRule": "inclusive",
+          "profile": "flowjo-style"
+        },
+        "staleView": {
+          "ok": true,
+          "contractVersion": "1.0.0",
+          "stale": true,
+          "current": false,
+          "status": "stale",
+          "valuesAreCurrent": false,
+          "staleContext": {
+            "reason": "upstream_gate_changed",
+            "stale": true,
+            "current": false,
+            "gateId": "gate-0001",
+            "childGateId": "gate-0002",
+            "eventsDocumentVersion": "r6",
+            "eventsStatisticsStale": true,
+            "childGateStaleError": {
+              "ok": false,
+              "contractVersion": "1.0.0",
+              "error": {
+                "code": "invalid_command",
+                "message": "gate statistics are stale; call refresh_statistics()",
+                "scope": {
+                  "summary": "gate statistics are stale; call refresh_statistics()",
+                  "reason": "statistics_stale"
+                },
+                "recoverable": true,
+                "actions": [
+                  "reload"
+                ],
+                "traceId": "events-0001",
+                "reason": "statistics_stale",
+                "details": {
+                  "gateId": "gate-0002",
+                  "requires": "refresh_statistics",
+                  "reason": "statistics_stale"
+                }
+              }
+            },
+            "previousCurrentOutputIds": {
+              "descriptiveScore": "out-0001",
+              "frequencyGroup": "out-0002",
+              "frequencyScore": "out-0003"
+            },
+            "affectedOutputIds": [
+              "out-0001",
+              "out-0002",
+              "out-0003"
+            ],
+            "layoutFrameIds": [
+              "frame-0001",
+              "frame-0002"
+            ],
+            "message": "upstream event gate changed; event subset, statistics summary and linked layout require refresh()"
+          },
+          "lastKnownOutputIds": {
+            "descriptiveScore": "out-0001",
+            "frequencyGroup": "out-0002",
+            "frequencyScore": "out-0003"
+          },
+          "outputHistory": [
+            {
+              "outputId": "out-0001",
+              "kind": "descriptive",
+              "variableId": "var-0003",
+              "status": "stale"
+            },
+            {
+              "outputId": "out-0002",
+              "kind": "frequency",
+              "variableId": "var-0004",
+              "status": "stale"
+            },
+            {
+              "outputId": "out-0003",
+              "kind": "frequency",
+              "variableId": "var-0003",
+              "status": "stale"
+            }
+          ],
+          "layout": {
+            "current": false,
+            "stale": true,
+            "staleContext": {
+              "reason": "upstream_gate_changed",
+              "stale": true,
+              "current": false,
+              "gateId": "gate-0001",
+              "childGateId": "gate-0002",
+              "eventsDocumentVersion": "r6",
+              "eventsStatisticsStale": true,
+              "childGateStaleError": {
+                "ok": false,
+                "contractVersion": "1.0.0",
+                "error": {
+                  "code": "invalid_command",
+                  "message": "gate statistics are stale; call refresh_statistics()",
+                  "scope": {
+                    "summary": "gate statistics are stale; call refresh_statistics()",
+                    "reason": "statistics_stale"
+                  },
+                  "recoverable": true,
+                  "actions": [
+                    "reload"
+                  ],
+                  "traceId": "events-0001",
+                  "reason": "statistics_stale",
+                  "details": {
+                    "gateId": "gate-0002",
+                    "requires": "refresh_statistics",
+                    "reason": "statistics_stale"
+                  }
+                }
+              },
+              "previousCurrentOutputIds": {
+                "descriptiveScore": "out-0001",
+                "frequencyGroup": "out-0002",
+                "frequencyScore": "out-0003"
+              },
+              "affectedOutputIds": [
+                "out-0001",
+                "out-0002",
+                "out-0003"
+              ],
+              "layoutFrameIds": [
+                "frame-0001",
+                "frame-0002"
+              ],
+              "message": "upstream event gate changed; event subset, statistics summary and linked layout require refresh()"
+            },
+            "frameBindings": {
+              "A": {
+                "frameId": "frame-0001",
+                "linkId": "link-0001",
+                "sourceId": "s3-score-summary",
+                "sourceVersion": 1,
+                "bindingVersion": 1,
+                "contentDigest": "sha256:03e10f2a125b07423c7490a0fa7e0e701621e1b5605aeeca1a555f0a7e8d9594",
+                "panelLabel": "A",
+                "geometry": {
+                  "x": 40.0,
+                  "y": 70.0,
+                  "width": 320.0,
+                  "height": 240.0
+                },
+                "style": {
+                  "fill": "#FFFFFF",
+                  "stroke": "#222222",
+                  "strokeWidth": 1.0
+                },
+                "frozen": false,
+                "stale": true,
+                "current": false
+              },
+              "B": {
+                "frameId": "frame-0002",
+                "linkId": "link-0002",
+                "sourceId": "s3-group-frequency",
+                "sourceVersion": 1,
+                "bindingVersion": 1,
+                "contentDigest": "sha256:2f1ac85e133a896dca3f7f1a01824e19ccd67dfeda9c991b0a562320f44e1d59",
+                "panelLabel": "B",
+                "geometry": {
+                  "x": 420.0,
+                  "y": 70.0,
+                  "width": 320.0,
+                  "height": 240.0
+                },
+                "style": {
+                  "fill": "#FFFFFF",
+                  "stroke": "#111111",
+                  "strokeWidth": 1.5
+                },
+                "frozen": false,
+                "stale": true,
+                "current": false
+              }
+            }
+          },
+          "message": "upstream event gates changed; call refresh() before reading or rendering"
+        }
+      },
+      "refresh": {
+        "previousOutputIds": {
+          "descriptiveScore": "out-0001",
+          "frequencyGroup": "out-0002",
+          "frequencyScore": "out-0003"
+        },
+        "currentOutputIds": {
+          "descriptiveScore": "out-0004",
+          "frequencyGroup": "out-0005",
+          "frequencyScore": "out-0006"
+        },
+        "outputHistory": [
+          {
+            "outputId": "out-0001",
+            "kind": "descriptive",
+            "variableId": "var-0003",
+            "status": "superseded"
+          },
+          {
+            "outputId": "out-0002",
+            "kind": "frequency",
+            "variableId": "var-0004",
+            "status": "superseded"
+          },
+          {
+            "outputId": "out-0003",
+            "kind": "frequency",
+            "variableId": "var-0003",
+            "status": "superseded"
+          },
+          {
+            "outputId": "out-0004",
+            "kind": "descriptive",
+            "variableId": "var-0003",
+            "status": "current"
+          },
+          {
+            "outputId": "out-0005",
+            "kind": "frequency",
+            "variableId": "var-0004",
+            "status": "current"
+          },
+          {
+            "outputId": "out-0006",
+            "kind": "frequency",
+            "variableId": "var-0003",
+            "status": "current"
+          }
+        ],
+        "summary": {
+          "ok": true,
+          "contractVersion": "1.0.0",
+          "operation": "current_summary",
+          "status": "current",
+          "stale": false,
+          "refreshCount": 1,
+          "subset": {
+            "sampleId": "sample-0001",
+            "parentGateId": "gate-0001",
+            "childGateId": "gate-0002",
+            "parentEventIds": [
+              "event-000006",
+              "event-000007",
+              "event-000008"
+            ],
+            "parentCount": 3,
+            "childEventIds": [
+              "event-000006",
+              "event-000007",
+              "event-000008"
+            ],
+            "childCount": 3,
+            "childPercentOfParent": 1.0,
+            "childPercentOfTotal": 0.375,
+            "statsFilterId": "filter-0002",
+            "statsFilterCondition": {
+              "op": "and",
+              "conditions": [
+                {
+                  "variableId": "var-0001",
+                  "operator": "ge",
+                  "value": 5.0
+                },
+                {
+                  "variableId": "var-0001",
+                  "operator": "ge",
+                  "value": 3.0
+                }
+              ]
+            },
+            "statsInputRowIds": [
+              "row-0006",
+              "row-0007",
+              "row-0008"
+            ],
+            "eventRowMapping": [
+              {
+                "eventId": "event-000006",
+                "rowId": "row-0006"
+              },
+              {
+                "eventId": "event-000007",
+                "rowId": "row-0007"
+              },
+              {
+                "eventId": "event-000008",
+                "rowId": "row-0008"
+              }
+            ],
+            "mappingMatches": true
+          },
+          "descriptiveScore": {
+            "outputId": "out-0004",
+            "variableId": "var-0003",
+            "variableName": "score",
+            "validN": 2,
+            "missingN": 1,
+            "userMissingN": 1,
+            "systemMissingN": 0,
+            "totalN": 3,
+            "mean": 6.5,
+            "sum": 13.0,
+            "median": 6.5,
+            "variance": 0.5,
+            "stdDev": 0.7071067811865476,
+            "min": 6.0,
+            "max": 7.0,
+            "engine": {
+              "name": "workers.statistics",
+              "version": "1.0.0"
+            },
+            "runId": "stats-run-333129601656",
+            "inputDigest": "sha256:87848f0bbaef42de21412a313f54e03feaec0149dd99540b748258d8ffffe48b",
+            "missingRules": [
+              {
+                "kind": "discrete",
+                "values": [
+                  99
+                ]
+              }
+            ],
+            "labelDisplay": false
+          },
+          "frequencyGroup": {
+            "outputId": "out-0005",
+            "variableId": "var-0004",
+            "variableName": "group",
+            "validN": 3,
+            "missingN": 0,
+            "userMissingN": 0,
+            "systemMissingN": 0,
+            "validCategories": [
+              {
+                "value": 1.0,
+                "label": "对照",
+                "display": "1",
+                "count": 1,
+                "percentOfValid": 0.3333333333333333,
+                "percentOfTotal": 0.3333333333333333
+              },
+              {
+                "value": 2.0,
+                "label": "处理",
+                "display": "2",
+                "count": 2,
+                "percentOfValid": 0.6666666666666666,
+                "percentOfTotal": 0.6666666666666666
+              }
+            ],
+            "missingCategories": [],
+            "systemMissingCount": 0,
+            "labelDisplay": false,
+            "runId": "stats-run-a8bc0a3f1120",
+            "inputDigest": "sha256:09e9024f9263ca5dc823398a75d94577805dafbeb0da3b43ff62233ed5ab3b4c"
+          },
+          "frequencyScore": {
+            "outputId": "out-0006",
+            "variableId": "var-0003",
+            "variableName": "score",
+            "validN": 2,
+            "missingN": 1,
+            "userMissingN": 1,
+            "systemMissingN": 0,
+            "validCategories": [
+              {
+                "value": 6.0,
+                "label": null,
+                "display": "6",
+                "count": 1,
+                "percentOfValid": 0.5,
+                "percentOfTotal": 0.3333333333333333
+              },
+              {
+                "value": 7.0,
+                "label": null,
+                "display": "7",
+                "count": 1,
+                "percentOfValid": 0.5,
+                "percentOfTotal": 0.3333333333333333
+              }
+            ],
+            "missingCategories": [
+              {
+                "value": 99.0,
+                "label": null,
+                "display": "99",
+                "count": 1,
+                "missingKind": "user",
+                "percentOfTotal": 0.3333333333333333
+              }
+            ],
+            "systemMissingCount": 0,
+            "labelDisplay": false,
+            "runId": "stats-run-cca45c2628f3",
+            "inputDigest": "sha256:fc3693838e45a8cf582e2393bbd24fd0f80f8d205397e6de0802b4a154eea959"
+          },
+          "standardizedFields": {
+            "fieldCount": 4,
+            "digest": "sha256:c51686d0fa4942848a8f5cd1391a62abd0be85d9e5de979ff6f77b49771a2e56",
+            "fields": [
+              {
+                "fieldId": "field-0001",
+                "name": "x",
+                "sourceChannel": "x",
+                "dataType": "numeric",
+                "measure": "scale",
+                "decimals": 1,
+                "width": 8,
+                "label": "X 通道",
+                "unit": "a.u.",
+                "valueLabels": [],
+                "userMissing": [],
+                "variableId": "var-0001",
+                "sourceSampleId": "sample-0001"
+              },
+              {
+                "fieldId": "field-0002",
+                "name": "y",
+                "sourceChannel": "y",
+                "dataType": "numeric",
+                "measure": "scale",
+                "decimals": 1,
+                "width": 8,
+                "label": "Y 通道",
+                "unit": "a.u.",
+                "valueLabels": [],
+                "userMissing": [],
+                "variableId": "var-0002",
+                "sourceSampleId": "sample-0001"
+              },
+              {
+                "fieldId": "field-0003",
+                "name": "score",
+                "sourceChannel": "score",
+                "dataType": "numeric",
+                "measure": "scale",
+                "decimals": 1,
+                "width": 8,
+                "label": "信号强度",
+                "unit": "a.u.",
+                "valueLabels": [],
+                "userMissing": [
+                  {
+                    "kind": "discrete",
+                    "values": [
+                      99
+                    ]
+                  }
+                ],
+                "variableId": "var-0003",
+                "sourceSampleId": "sample-0001"
+              },
+              {
+                "fieldId": "field-0004",
+                "name": "group",
+                "sourceChannel": "group",
+                "dataType": "numeric",
+                "measure": "nominal",
+                "decimals": 0,
+                "width": 8,
+                "label": "处理组",
+                "unit": "code",
+                "valueLabels": [
+                  {
+                    "value": 1,
+                    "label": "对照"
+                  },
+                  {
+                    "value": 2,
+                    "label": "处理"
+                  }
+                ],
+                "userMissing": [],
+                "variableId": "var-0004",
+                "sourceSampleId": "sample-0001"
+              }
+            ]
+          }
+        },
+        "layout": {
+          "ok": true,
+          "contractVersion": "1.0.0",
+          "stale": false,
+          "current": true,
+          "status": "current",
+          "layoutVersion": 2,
+          "refreshCount": 1,
+          "frameBindings": {
+            "A": {
+              "frameId": "frame-0001",
+              "linkId": "link-0001",
+              "sourceId": "s3-score-summary",
+              "sourceVersion": 2,
+              "bindingVersion": 2,
+              "contentDigest": "sha256:0a74ac273985975db05ea463b7f911437d15d3218625160467ea2c8ab4d5878d",
+              "panelLabel": "A",
+              "geometry": {
+                "x": 40.0,
+                "y": 70.0,
+                "width": 320.0,
+                "height": 240.0
+              },
+              "style": {
+                "fill": "#FFFFFF",
+                "stroke": "#222222",
+                "strokeWidth": 1.0
+              },
+              "frozen": false,
+              "stale": false,
+              "current": true
+            },
+            "B": {
+              "frameId": "frame-0002",
+              "linkId": "link-0002",
+              "sourceId": "s3-group-frequency",
+              "sourceVersion": 2,
+              "bindingVersion": 2,
+              "contentDigest": "sha256:c1c03d26a1b1ecc38de5cc9655e194ebbc571fde90ab5f87763b11822a3837d9",
+              "panelLabel": "B",
+              "geometry": {
+                "x": 420.0,
+                "y": 70.0,
+                "width": 320.0,
+                "height": 240.0
+              },
+              "style": {
+                "fill": "#FFFFFF",
+                "stroke": "#111111",
+                "strokeWidth": 1.5
+              },
+              "frozen": false,
+              "stale": false,
+              "current": true
+            }
+          },
+          "paintOrder": [
+            "shape-0001",
+            "frame-0001",
+            "frame-0002",
+            "shape-0002"
+          ],
+          "artboardOrder": [
+            "artboard-0001",
+            "artboard-0002"
+          ],
+          "frameDataUpdateCount": 2
+        }
+      },
+      "metadataPreserved": {
+        "variablesEqual": true,
+        "fieldDigest": "sha256:c51686d0fa4942848a8f5cd1391a62abd0be85d9e5de979ff6f77b49771a2e56",
+        "rawDigestEqual": true
+      },
+      "layout": {
+        "frameBindings": {
+          "A": {
+            "frameId": "frame-0001",
+            "linkId": "link-0001",
+            "sourceId": "s3-score-summary",
+            "sourceVersion": 2,
+            "bindingVersion": 2,
+            "contentDigest": "sha256:0a74ac273985975db05ea463b7f911437d15d3218625160467ea2c8ab4d5878d",
+            "panelLabel": "A",
+            "geometry": {
+              "x": 40.0,
+              "y": 70.0,
+              "width": 320.0,
+              "height": 240.0
+            },
+            "style": {
+              "fill": "#FFFFFF",
+              "stroke": "#222222",
+              "strokeWidth": 1.0
+            },
+            "frozen": false,
+            "stale": false,
+            "current": true
+          },
+          "B": {
+            "frameId": "frame-0002",
+            "linkId": "link-0002",
+            "sourceId": "s3-group-frequency",
+            "sourceVersion": 2,
+            "bindingVersion": 2,
+            "contentDigest": "sha256:c1c03d26a1b1ecc38de5cc9655e194ebbc571fde90ab5f87763b11822a3837d9",
+            "panelLabel": "B",
+            "geometry": {
+              "x": 420.0,
+              "y": 70.0,
+              "width": 320.0,
+              "height": 240.0
+            },
+            "style": {
+              "fill": "#FFFFFF",
+              "stroke": "#111111",
+              "strokeWidth": 1.5
+            },
+            "frozen": false,
+            "stale": false,
+            "current": true
+          }
+        },
+        "frameA": {
+          "objectId": "frame-0001",
+          "x": 40.0,
+          "y": 70.0,
+          "width": 320.0,
+          "height": 240.0,
+          "style": {
+            "fill": "#FFFFFF",
+            "stroke": "#222222",
+            "strokeWidth": 1.0
+          },
+          "panelLabel": "A",
+          "linkId": "link-0001",
+          "binding": {
+            "linkId": "link-0001",
+            "sourceId": "s3-score-summary",
+            "sourceVersion": 2,
+            "bindingVersion": 2,
+            "contentDigest": "sha256:0a74ac273985975db05ea463b7f911437d15d3218625160467ea2c8ab4d5878d",
+            "frozen": false
+          },
+          "content": {
+            "kind": "bars",
+            "categories": [
+              "validN",
+              "missingN",
+              "mean"
+            ],
+            "values": [
+              2.0,
+              1.0,
+              6.5
+            ]
+          }
+        },
+        "frameB": {
+          "objectId": "frame-0002",
+          "x": 420.0,
+          "y": 70.0,
+          "width": 320.0,
+          "height": 240.0,
+          "style": {
+            "fill": "#FFFFFF",
+            "stroke": "#111111",
+            "strokeWidth": 1.5
+          },
+          "panelLabel": "B",
+          "linkId": "link-0002",
+          "binding": {
+            "linkId": "link-0002",
+            "sourceId": "s3-group-frequency",
+            "sourceVersion": 2,
+            "bindingVersion": 2,
+            "contentDigest": "sha256:c1c03d26a1b1ecc38de5cc9655e194ebbc571fde90ab5f87763b11822a3837d9",
+            "frozen": false
+          },
+          "content": {
+            "kind": "bars",
+            "categories": [
+              "对照",
+              "处理"
+            ],
+            "values": [
+              1.0,
+              2.0
+            ]
+          }
+        },
+        "paintOrder": [
+          "shape-0001",
+          "frame-0001",
+          "frame-0002",
+          "shape-0002"
+        ],
+        "outerA": [
+          "      <rect data-role=\"frame-outer\" x=\"40\" y=\"70\" width=\"320\" height=\"240\" fill=\"#FFFFFF\" stroke=\"#222222\" stroke-width=\"1\"/>",
+          "      <text data-role=\"panel-label\" x=\"52\" y=\"92\" font-family=\"sans-serif\" font-size=\"18\" fill=\"#222222\">A</text>"
+        ],
+        "outerB": [
+          "      <rect data-role=\"frame-outer\" x=\"420\" y=\"70\" width=\"320\" height=\"240\" fill=\"#FFFFFF\" stroke=\"#111111\" stroke-width=\"1.5\"/>",
+          "      <text data-role=\"panel-label\" x=\"432\" y=\"92\" font-family=\"sans-serif\" font-size=\"18\" fill=\"#222222\">B</text>"
+        ],
+        "frameAChanged": true,
+        "frameBChanged": true,
+        "svgShaBefore": "e38aa8236cd42c38662c62b5b356581c9ac746f7b9df59b1c80601b800da87b2",
+        "svgShaAfter": "93b9289c2a1b0f92cc9028d6fc180c2e84324be33753e7c0af791d495b4b13a3"
+      },
+      "probeCalls": [
+        {
+          "kind": "frame_data_updated",
+          "frameId": "frame-0001",
+          "linkId": "link-0001",
+          "sourceId": "s3-score-summary",
+          "sourceVersion": 2
+        },
+        {
+          "kind": "frame_data_updated",
+          "frameId": "frame-0002",
+          "linkId": "link-0002",
+          "sourceId": "s3-group-frequency",
+          "sourceVersion": 2
+        }
+      ],
+      "noOpRefresh": {
+        "refreshed": false,
+        "current": true,
+        "refreshCount": 1,
+        "recalcNotifications": 0
+      }
+    },
+    "layoutIsolation": {
+      "layoutOps": {
+        "paintOrderBefore": [
+          "shape-0001",
+          "frame-0001",
+          "frame-0002",
+          "shape-0002"
+        ],
+        "paintOrderAfter": [
+          "frame-0002",
+          "shape-0001",
+          "frame-0001",
+          "shape-0002"
+        ],
+        "probeCalls": 0,
+        "frameDataUpdateCount": 0,
+        "summaryUnchanged": true,
+        "statsSnapshotUnchanged": true,
+        "eventsSnapshotUnchanged": true
+      },
+      "secondDocument": {
+        "geometryA": {
+          "x": 40.0,
+          "y": 370.0,
+          "width": 320.0,
+          "height": 240.0
+        },
+        "geometryB": {
+          "x": 420.0,
+          "y": 370.0,
+          "width": 320.0,
+          "height": 240.0
+        },
+        "sourceIdA": "s3-score-summary",
+        "sourceIdB": "s3-group-frequency",
+        "probeCalls": 0,
+        "snapshotUnchanged": true
+      },
+      "snapshotReopen": {
+        "equal": true,
+        "summaryEqual": true,
+        "layoutEqual": true,
+        "svgShaInitial": "e38aa8236cd42c38662c62b5b356581c9ac746f7b9df59b1c80601b800da87b2",
+        "svgShaAfterLayout": "38b2fa9cf43022fd703ac2df3b36cca042d3a7dace28029223f0d8773827d05f",
+        "svgShaEqual": true,
+        "svgShaAfterRefresh": "0fa84c139b30b302a5dd94a6ef70577aeb51dcd9d5bc2ada01530f36748720ad",
+        "continuedOutputs": {
+          "descriptiveScore": "out-0004",
+          "frequencyGroup": "out-0005",
+          "frequencyScore": "out-0006"
+        },
+        "continuedMean": 6.5,
+        "reopenProbeCalls": 2,
+        "originalUnchanged": true
+      }
+    },
+    "errors": {
+      "invalidGate": {
+        "badBounds": {
+          "code": "validation_failed",
+          "reason": "invalid_gate_bounds"
+        },
+        "outOfBounds": {
+          "code": "validation_failed",
+          "reason": "gate_out_of_bounds"
+        },
+        "stateUnchanged": true
+      },
+      "staleGuards": {
+        "summary": "statistics_stale",
+        "render": "statistics_stale",
+        "sync": "statistics_stale",
+        "staleView": {
+          "ok": true,
+          "contractVersion": "1.0.0",
+          "stale": true,
+          "current": false,
+          "status": "stale",
+          "valuesAreCurrent": false,
+          "staleContext": {
+            "reason": "upstream_gate_changed",
+            "stale": true,
+            "current": false,
+            "gateId": "gate-0001",
+            "childGateId": "gate-0002",
+            "eventsDocumentVersion": "r6",
+            "eventsStatisticsStale": true,
+            "childGateStaleError": {
+              "ok": false,
+              "contractVersion": "1.0.0",
+              "error": {
+                "code": "invalid_command",
+                "message": "gate statistics are stale; call refresh_statistics()",
+                "scope": {
+                  "summary": "gate statistics are stale; call refresh_statistics()",
+                  "reason": "statistics_stale"
+                },
+                "recoverable": true,
+                "actions": [
+                  "reload"
+                ],
+                "traceId": "events-0003",
+                "reason": "statistics_stale",
+                "details": {
+                  "gateId": "gate-0002",
+                  "requires": "refresh_statistics",
+                  "reason": "statistics_stale"
+                }
+              }
+            },
+            "previousCurrentOutputIds": {
+              "descriptiveScore": "out-0001",
+              "frequencyGroup": "out-0002",
+              "frequencyScore": "out-0003"
+            },
+            "affectedOutputIds": [
+              "out-0001",
+              "out-0002",
+              "out-0003"
+            ],
+            "layoutFrameIds": [
+              "frame-0001",
+              "frame-0002"
+            ],
+            "message": "upstream event gate changed; event subset, statistics summary and linked layout require refresh()"
+          },
+          "lastKnownOutputIds": {
+            "descriptiveScore": "out-0001",
+            "frequencyGroup": "out-0002",
+            "frequencyScore": "out-0003"
+          },
+          "outputHistory": [
+            {
+              "outputId": "out-0001",
+              "kind": "descriptive",
+              "variableId": "var-0003",
+              "status": "stale"
+            },
+            {
+              "outputId": "out-0002",
+              "kind": "frequency",
+              "variableId": "var-0004",
+              "status": "stale"
+            },
+            {
+              "outputId": "out-0003",
+              "kind": "frequency",
+              "variableId": "var-0003",
+              "status": "stale"
+            }
+          ],
+          "layout": {
+            "current": false,
+            "stale": true,
+            "staleContext": {
+              "reason": "upstream_gate_changed",
+              "stale": true,
+              "current": false,
+              "gateId": "gate-0001",
+              "childGateId": "gate-0002",
+              "eventsDocumentVersion": "r6",
+              "eventsStatisticsStale": true,
+              "childGateStaleError": {
+                "ok": false,
+                "contractVersion": "1.0.0",
+                "error": {
+                  "code": "invalid_command",
+                  "message": "gate statistics are stale; call refresh_statistics()",
+                  "scope": {
+                    "summary": "gate statistics are stale; call refresh_statistics()",
+                    "reason": "statistics_stale"
+                  },
+                  "recoverable": true,
+                  "actions": [
+                    "reload"
+                  ],
+                  "traceId": "events-0003",
+                  "reason": "statistics_stale",
+                  "details": {
+                    "gateId": "gate-0002",
+                    "requires": "refresh_statistics",
+                    "reason": "statistics_stale"
+                  }
+                }
+              },
+              "previousCurrentOutputIds": {
+                "descriptiveScore": "out-0001",
+                "frequencyGroup": "out-0002",
+                "frequencyScore": "out-0003"
+              },
+              "affectedOutputIds": [
+                "out-0001",
+                "out-0002",
+                "out-0003"
+              ],
+              "layoutFrameIds": [
+                "frame-0001",
+                "frame-0002"
+              ],
+              "message": "upstream event gate changed; event subset, statistics summary and linked layout require refresh()"
+            },
+            "frameBindings": {
+              "A": {
+                "frameId": "frame-0001",
+                "linkId": "link-0001",
+                "sourceId": "s3-score-summary",
+                "sourceVersion": 1,
+                "bindingVersion": 1,
+                "contentDigest": "sha256:03e10f2a125b07423c7490a0fa7e0e701621e1b5605aeeca1a555f0a7e8d9594",
+                "panelLabel": "A",
+                "geometry": {
+                  "x": 40.0,
+                  "y": 70.0,
+                  "width": 320.0,
+                  "height": 240.0
+                },
+                "style": {
+                  "fill": "#FFFFFF",
+                  "stroke": "#222222",
+                  "strokeWidth": 1.0
+                },
+                "frozen": false,
+                "stale": true,
+                "current": false
+              },
+              "B": {
+                "frameId": "frame-0002",
+                "linkId": "link-0002",
+                "sourceId": "s3-group-frequency",
+                "sourceVersion": 1,
+                "bindingVersion": 1,
+                "contentDigest": "sha256:2f1ac85e133a896dca3f7f1a01824e19ccd67dfeda9c991b0a562320f44e1d59",
+                "panelLabel": "B",
+                "geometry": {
+                  "x": 420.0,
+                  "y": 70.0,
+                  "width": 320.0,
+                  "height": 240.0
+                },
+                "style": {
+                  "fill": "#FFFFFF",
+                  "stroke": "#111111",
+                  "strokeWidth": 1.5
+                },
+                "frozen": false,
+                "stale": true,
+                "current": false
+              }
+            }
+          },
+          "message": "upstream event gates changed; call refresh() before reading or rendering"
+        }
+      },
+      "errorReasons": {
+        "missing-var": [
+          "not_found",
+          "variable_not_found"
+        ],
+        "bad-prop": [
+          "validation_failed",
+          "invalid_variable_property"
+        ],
+        "unsupported-stats": [
+          "unsupported_operation",
+          "unsupported_method"
+        ],
+        "unsupported-render": [
+          "unsupported_capability",
+          "unsupported_export_format"
+        ],
+        "missing-field": [
+          "not_found",
+          "field_not_found"
+        ],
+        "missing-source": [
+          "not_found",
+          "source_data_missing"
+        ],
+        "source-mismatch": [
+          "validation_failed",
+          "source_id_mismatch"
+        ],
+        "unknown-frame": [
+          "not_found",
+          "frame_not_found"
+        ]
+      },
+      "errorSchemaValid": true,
+      "afterErrorsUnchanged": true,
+      "probeCalls": 2
+    }
+  }
+}

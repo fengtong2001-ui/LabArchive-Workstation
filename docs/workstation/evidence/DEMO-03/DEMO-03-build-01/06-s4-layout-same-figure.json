@@ -1,0 +1,411 @@
+{
+  "task": "DEMO-03",
+  "scenario": "S4 same-figure layout update: only target frame content/binding changes; panel/outer geometry/other frame/layout/second doc unchanged; frozen/locked/errors; render/reopen",
+  "result": {
+    "initial": {
+      "frameA": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "frameId": "frame-0001",
+        "objectId": "frame-0001",
+        "linkId": "link-0001",
+        "binding": {
+          "linkId": "link-0001",
+          "sourceId": "figure-A",
+          "sourceVersion": 1,
+          "bindingVersion": 1,
+          "contentDigest": "sha256:54251b3223a36610fda082109892d7ba947e966ccbb697da36968dd37f23cab2",
+          "frozen": false
+        },
+        "panelLabel": "A",
+        "geometry": {
+          "x": 40.0,
+          "y": 70.0,
+          "width": 320.0,
+          "height": 240.0
+        },
+        "style": {
+          "fill": "#FFFFFF",
+          "stroke": "#222222",
+          "strokeWidth": 1.0
+        },
+        "contentKind": "bars",
+        "contentDigest": "sha256:54251b3223a36610fda082109892d7ba947e966ccbb697da36968dd37f23cab2",
+        "frozen": false,
+        "sourceId": "figure-A",
+        "sourceVersion": 1,
+        "bindingVersion": 1
+      },
+      "frameB": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "frameId": "frame-0002",
+        "objectId": "frame-0002",
+        "linkId": "link-0002",
+        "binding": {
+          "linkId": "link-0002",
+          "sourceId": "figure-B",
+          "sourceVersion": 1,
+          "bindingVersion": 1,
+          "contentDigest": "sha256:6f154c64fc988fd1fe9261993b7c427aeb5d3210685ddffe0dcd0f547b24e7ab",
+          "frozen": false
+        },
+        "panelLabel": "B",
+        "geometry": {
+          "x": 420.0,
+          "y": 70.0,
+          "width": 320.0,
+          "height": 240.0
+        },
+        "style": {
+          "fill": "#FFFFFF",
+          "stroke": "#111111",
+          "strokeWidth": 1.5
+        },
+        "contentKind": "points",
+        "contentDigest": "sha256:6f154c64fc988fd1fe9261993b7c427aeb5d3210685ddffe0dcd0f547b24e7ab",
+        "frozen": false,
+        "sourceId": "figure-B",
+        "sourceVersion": 1,
+        "bindingVersion": 1
+      },
+      "paintOrder": [
+        "shape-0001",
+        "frame-0001",
+        "frame-0002",
+        "shape-0002"
+      ],
+      "svgSha": "e93950c5de88a0f04f1e628319750777d5ea2df34d333dee72fc9d57f724ef79",
+      "svgBytes": 2742,
+      "exportedObjectIds": [
+        "shape-0001",
+        "frame-0001",
+        "frame-0002"
+      ]
+    },
+    "updateFrameA": {
+      "before": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "frameId": "frame-0001",
+        "objectId": "frame-0001",
+        "linkId": "link-0001",
+        "binding": {
+          "linkId": "link-0001",
+          "sourceId": "figure-A",
+          "sourceVersion": 1,
+          "bindingVersion": 1,
+          "contentDigest": "sha256:54251b3223a36610fda082109892d7ba947e966ccbb697da36968dd37f23cab2",
+          "frozen": false
+        },
+        "panelLabel": "A",
+        "geometry": {
+          "x": 40.0,
+          "y": 70.0,
+          "width": 320.0,
+          "height": 240.0
+        },
+        "style": {
+          "fill": "#FFFFFF",
+          "stroke": "#222222",
+          "strokeWidth": 1.0
+        },
+        "contentKind": "bars",
+        "contentDigest": "sha256:54251b3223a36610fda082109892d7ba947e966ccbb697da36968dd37f23cab2",
+        "frozen": false,
+        "sourceId": "figure-A",
+        "sourceVersion": 1,
+        "bindingVersion": 1
+      },
+      "after": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "frameId": "frame-0001",
+        "objectId": "frame-0001",
+        "linkId": "link-0001",
+        "binding": {
+          "linkId": "link-0001",
+          "sourceId": "figure-A",
+          "sourceVersion": 2,
+          "bindingVersion": 2,
+          "contentDigest": "sha256:0a74ac273985975db05ea463b7f911437d15d3218625160467ea2c8ab4d5878d",
+          "frozen": false
+        },
+        "panelLabel": "A",
+        "geometry": {
+          "x": 40.0,
+          "y": 70.0,
+          "width": 320.0,
+          "height": 240.0
+        },
+        "style": {
+          "fill": "#FFFFFF",
+          "stroke": "#222222",
+          "strokeWidth": 1.0
+        },
+        "contentKind": "bars",
+        "contentDigest": "sha256:0a74ac273985975db05ea463b7f911437d15d3218625160467ea2c8ab4d5878d",
+        "frozen": false,
+        "sourceId": "figure-A",
+        "sourceVersion": 2,
+        "bindingVersion": 2
+      },
+      "content": {
+        "kind": "bars",
+        "categories": [
+          "validN",
+          "missingN",
+          "mean"
+        ],
+        "values": [
+          2.0,
+          1.0,
+          6.5
+        ]
+      },
+      "outerBefore": [
+        "      <rect data-role=\"frame-outer\" x=\"40\" y=\"70\" width=\"320\" height=\"240\" fill=\"#FFFFFF\" stroke=\"#222222\" stroke-width=\"1\"/>",
+        "      <text data-role=\"panel-label\" x=\"52\" y=\"92\" font-family=\"sans-serif\" font-size=\"18\" fill=\"#222222\">A</text>"
+      ],
+      "outerAfter": [
+        "      <rect data-role=\"frame-outer\" x=\"40\" y=\"70\" width=\"320\" height=\"240\" fill=\"#FFFFFF\" stroke=\"#222222\" stroke-width=\"1\"/>",
+        "      <text data-role=\"panel-label\" x=\"52\" y=\"92\" font-family=\"sans-serif\" font-size=\"18\" fill=\"#222222\">A</text>"
+      ]
+    },
+    "frameB": {
+      "binding": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "frameId": "frame-0002",
+        "objectId": "frame-0002",
+        "linkId": "link-0002",
+        "binding": {
+          "linkId": "link-0002",
+          "sourceId": "figure-B",
+          "sourceVersion": 1,
+          "bindingVersion": 1,
+          "contentDigest": "sha256:6f154c64fc988fd1fe9261993b7c427aeb5d3210685ddffe0dcd0f547b24e7ab",
+          "frozen": false
+        },
+        "panelLabel": "B",
+        "geometry": {
+          "x": 420.0,
+          "y": 70.0,
+          "width": 320.0,
+          "height": 240.0
+        },
+        "style": {
+          "fill": "#FFFFFF",
+          "stroke": "#111111",
+          "strokeWidth": 1.5
+        },
+        "contentKind": "points",
+        "contentDigest": "sha256:6f154c64fc988fd1fe9261993b7c427aeb5d3210685ddffe0dcd0f547b24e7ab",
+        "frozen": false,
+        "sourceId": "figure-B",
+        "sourceVersion": 1,
+        "bindingVersion": 1
+      },
+      "outer": [
+        "      <rect data-role=\"frame-outer\" x=\"420\" y=\"70\" width=\"320\" height=\"240\" fill=\"#FFFFFF\" stroke=\"#111111\" stroke-width=\"1.5\"/>",
+        "      <text data-role=\"panel-label\" x=\"432\" y=\"92\" font-family=\"sans-serif\" font-size=\"18\" fill=\"#222222\">B</text>"
+      ],
+      "objectUnchanged": true,
+      "svgGroupUnchanged": true
+    },
+    "layout": {
+      "artboardOrder": [
+        "artboard-0001",
+        "artboard-0002"
+      ],
+      "artboard1": {
+        "artboardId": "artboard-0001",
+        "name": "Artboard 1",
+        "x": 0.0,
+        "y": 0.0,
+        "width": 800.0,
+        "height": 600.0,
+        "background": "#FFFFFF",
+        "layerOrder": [
+          "layer-0002",
+          "layer-0001"
+        ]
+      },
+      "paintOrderBefore": [
+        "shape-0001",
+        "frame-0001",
+        "frame-0002",
+        "shape-0002"
+      ],
+      "paintOrderAfterLayerReorder": [
+        "frame-0002",
+        "shape-0001",
+        "frame-0001",
+        "shape-0002"
+      ],
+      "frameA": {
+        "x": 40.0,
+        "y": 70.0,
+        "width": 320.0,
+        "height": 240.0,
+        "style": {
+          "fill": "#FFFFFF",
+          "stroke": "#222222",
+          "strokeWidth": 1.0
+        },
+        "panelLabel": "A"
+      },
+      "frameB": {
+        "x": 420.0,
+        "y": 70.0,
+        "width": 320.0,
+        "height": 240.0,
+        "style": {
+          "fill": "#FFFFFF",
+          "stroke": "#111111",
+          "strokeWidth": 1.5
+        },
+        "panelLabel": "B"
+      },
+      "frameDataUpdateCount": 1
+    },
+    "render": {
+      "svgShaBefore": "e93950c5de88a0f04f1e628319750777d5ea2df34d333dee72fc9d57f724ef79",
+      "svgShaAfter": "1bee1103e0ce5333873261be0b98b263ee8f77d38a545bb2a7160b37141c920f",
+      "svgShaAfterLayoutReorder": "45cfede22fb24d78af366bce751cc24cfd38623523afe150ba5a70081bd79a28",
+      "svgBytes": 2863,
+      "frameAGroupChanged": true,
+      "frameBGroupUnchanged": true,
+      "outerA": [
+        "      <rect data-role=\"frame-outer\" x=\"40\" y=\"70\" width=\"320\" height=\"240\" fill=\"#FFFFFF\" stroke=\"#222222\" stroke-width=\"1\"/>",
+        "      <text data-role=\"panel-label\" x=\"52\" y=\"92\" font-family=\"sans-serif\" font-size=\"18\" fill=\"#222222\">A</text>"
+      ],
+      "outerB": [
+        "      <rect data-role=\"frame-outer\" x=\"420\" y=\"70\" width=\"320\" height=\"240\" fill=\"#FFFFFF\" stroke=\"#111111\" stroke-width=\"1.5\"/>",
+        "      <text data-role=\"panel-label\" x=\"432\" y=\"92\" font-family=\"sans-serif\" font-size=\"18\" fill=\"#222222\">B</text>"
+      ],
+      "exportedObjectIds": [
+        "shape-0001",
+        "frame-0001",
+        "frame-0002"
+      ],
+      "panelLabels": [
+        {
+          "objectId": "frame-0001",
+          "panelLabel": "A"
+        },
+        {
+          "objectId": "frame-0002",
+          "panelLabel": "B"
+        }
+      ],
+      "documentArtboards": [
+        "artboard-0001",
+        "artboard-0002"
+      ]
+    },
+    "errors": {
+      "reasons": {
+        "source-mismatch": [
+          "validation_failed",
+          "source_id_mismatch"
+        ],
+        "missing-source": [
+          "not_found",
+          "source_data_missing"
+        ],
+        "unknown-frame": [
+          "not_found",
+          "frame_not_found"
+        ],
+        "frozen": [
+          "invalid_command",
+          "frame_frozen"
+        ],
+        "locked": [
+          "invalid_command",
+          "object_locked"
+        ]
+      },
+      "schemaValid": true,
+      "frozenSnapshotUnchanged": true,
+      "lockedSnapshotUnchanged": true
+    },
+    "probeCalls": [
+      {
+        "kind": "frame_data_updated",
+        "frameId": "frame-0001",
+        "linkId": "link-0001",
+        "sourceId": "figure-A",
+        "sourceVersion": 2
+      }
+    ],
+    "secondDocument": {
+      "geometryA": {
+        "x": 40.0,
+        "y": 370.0,
+        "width": 320.0,
+        "height": 240.0
+      },
+      "geometryB": {
+        "x": 420.0,
+        "y": 370.0,
+        "width": 320.0,
+        "height": 240.0
+      },
+      "snapshotUnchanged": true,
+      "probeCalls": 0
+    },
+    "reopen": {
+      "snapshotEqual": true,
+      "renderShaEqual": true,
+      "continuedBinding": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "frameId": "frame-0001",
+        "objectId": "frame-0001",
+        "linkId": "link-0001",
+        "binding": {
+          "linkId": "link-0001",
+          "sourceId": "figure-A",
+          "sourceVersion": 3,
+          "bindingVersion": 3,
+          "contentDigest": "sha256:c50c43a33d5a783e06bd965567398fc240e7fb27ebfa715f54fee7e7a946db76",
+          "frozen": false
+        },
+        "panelLabel": "A",
+        "geometry": {
+          "x": 40.0,
+          "y": 70.0,
+          "width": 320.0,
+          "height": 240.0
+        },
+        "style": {
+          "fill": "#FFFFFF",
+          "stroke": "#222222",
+          "strokeWidth": 1.0
+        },
+        "contentKind": "bars",
+        "contentDigest": "sha256:c50c43a33d5a783e06bd965567398fc240e7fb27ebfa715f54fee7e7a946db76",
+        "frozen": false,
+        "sourceId": "figure-A",
+        "sourceVersion": 3,
+        "bindingVersion": 3
+      },
+      "continuedContent": {
+        "kind": "bars",
+        "categories": [
+          "validN",
+          "missingN",
+          "mean"
+        ],
+        "values": [
+          3.0,
+          1.0,
+          6.5
+        ]
+      },
+      "probeCalls": 1
+    }
+  }
+}

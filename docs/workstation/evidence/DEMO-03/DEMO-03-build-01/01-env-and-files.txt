@@ -1,0 +1,32 @@
+# DEMO-03 环境与文件清单（01-env-and-files）
+
+时间：2026-12-17T01:13:29+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无网络；无新依赖下载/安装；无 numpy/pandas/scipy/PIL/cairo/tkinter/PyQt/PySide；未启动 GUI/Office/FlowJo/SPSS/Illustrator/EndNote/Zotero/Origin/ImageJ 窗口或进程；未读写用户真实数据/库/工程/字体/配置）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：demo/s3/、tests/demo03/、tools/demo03/；交接资料 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；证据目录 docs/workstation/evidence/DEMO-03/DEMO-03-build-01/。
+说明：DEMO-03 为纯标准库无头集成层（组合既有公开模块 demo/s3），不复制业务逻辑/不新建存储层；合成 S3 FCS/工作区与 S4 引文/附件夹具只在 --workdir/--out-dir 全新临时目录生成；未修改既有 contracts/core/shell/hosts/editors/adapters/workers/demo/s1/demo/s2/tests/demo01/tests/demo02/旧证据/正式应用/夹具；未提交/推送。
+
+## files in demo/s3
+c7a0760f9b0b15b35789b42619f14c98dec15945cede90fb4474ed6a2b1576f5      4798  demo/s3/README.md
+0ea585579fc7d42d9e8674d8d426aa05a3c59dd539aa5dd74ab4c055e5f185f9       913  demo/s3/__init__.py
+25ff1c9759caa8000a7d596f4294222f0658bd21b00b293f0adaf27e3a9d3f31      3834  demo/s3/artifacts.py
+4180e2b77aa32d55a0bf9be362582d9828d6ed448e7fe4a7b82094cb9a6f173e      8431  demo/s3/capabilities.py
+55e929fbf0306462f3430394f2382c777444b1ad480331de9e99236ed0a71527      8125  demo/s3/citations.py
+e9a42853d3221fa01d8c9e74ebe10ecbc401f26fb4160946a5b60a548c77d930      8325  demo/s3/layout.py
+599002d0f725a2e3505cf2b77d926ab3335c6f736a6b8dc8a064904371d3f0da     29966  demo/s3/workflow.py
+
+## files in tests/demo03
+ff2f7b93f74c51df17f34adefc4ac275977225d13938e0a59e6a41f5c4de169a      7907  tests/demo03/README.md
+788dfff60eb30cd74ee36c192e2637b5974e34cd3b012e44118d0dbac2dcc4d2       816  tests/demo03/run_tests.py
+
+## files in tools/demo03
+2f32752d6b6ffd759eb9a36ad4ff110f8e013b34d65cc4a52193330dd4aa223e     91454  tools/demo03/run_demo03_tests.py
+
+## 说明
+- 新增代码均为纯 Python 3.9 标准库；demo/s3 仅导入标准库与既有工作台层（adapters/editors/workers/demo），tests/demo03/run_tests.py 仅标准库无第一方导入；无 GUI/网络/第三方/外部进程 token；不启动外部桌面程序。
+- S3 合成事件 8×4 通道 x/y/score/group：父门 gate-0001 x>=1 命中 event-000002..8（7/8），子门 gate-0002 x>=3 且父为父门命中 event-000004..8（5/8，占父 5/7、占全集 5/8）；StatisticsSession 变量 var-0001..0004（score 用户缺失 99、group 值标签 1=对照/2=处理），字段/单位注册表 field-0001..0004（a.u./a.u./a.u./code，digest sha256:c51686d0…）；初始输出 out-0001 描述有效4/缺失1（用户1）/均值5.5/和22/中位5.5/最小4/最大7/样本方差5/3/标准差√(5/3)，out-0002 对照1/处理4，out-0003 4/5/6/7 各1+用户缺失99计1；inputRows row-0004..0008 对应 event-000004..000008。
+- S3 上游父门改 x>=5 后 EventSession/集成标记 stale（current_summary/render_layout/sync_layout_from_statistics 返回 invalid_command/statistics_stale；stale_view current=false/valuesAreCurrent=false）；refresh() 后 out-0004（有效2/缺失1/均值6.5/和13/中位6.5/方差0.5/标准差√0.5/最小6/最大7/缺失规则[99]）、out-0005（对照1/处理2）、out-0006（6/7 各1+用户缺失99计1），旧输出 superseded；字段/单位/变量元数据/原始行摘要不变；图框 A=[2,1,6.5]、B=[1,2] sourceVersion/bindingVersion 2，几何/样式/面板字母/图层/画板不变；布局操作 0 重算、第二文档独立、快照重开继续刷新；错误路径 PACT Schema 合法且快照不变。
+- S4 endnote/zotero 引文链（复用 demo/s2/citations.py 公开 S4CitationWorkflow：RIS/BibTeX 导入、重复合并 ref-0003→ref-0001 撤销/重做/旧引文重定向/att-0002 迁移、numeric↔author-year 样式切换只改引文显示/书目且正文批注页眉/文献库不变、双向定位、三快照重开、附件散列不变）；S4 同图组版更新 frame-0001 source v2/binding v2 仅改 A 内容/绑定，B 对象与 SVG 组整段不变，A/B 外框与面板字母 SVG 行不变，导出顺序/面板字母/画板不变，第二文档（y=370）不变，冻结/锁定/来源不匹配/缺失/未知帧错误保留旧值，渲染确定性且快照重开继续。
+- 能力差异：集成 8 项 supported=5/limited_degradation=1/unsupported=1/unverified_external=1；events/statistics/vector 各 supported=3/limited=1/unsupported=5/external=1；外部报告全部 verified=false、不启动/下载/安装外部桌面软件、不读写用户数据/库/工程/字体/配置。
+- 01 不列自身/证据散列；09 统一列证据散列；00-pre-state.json、ADR-12、README/WORKLOG、02–08 见本目录。
+
