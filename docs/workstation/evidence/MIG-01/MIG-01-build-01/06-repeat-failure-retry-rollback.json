@@ -1,0 +1,465 @@
+{
+  "task": "MIG-01",
+  "scenario": "repeat import idempotency, injected partial asset/before-report/package/export failures with clean retry, restart/export/restore drill, rollback by re-selecting source",
+  "result": {
+    "repeat": {
+      "newlyRegistered": 0,
+      "skippedExisting": 7,
+      "assetCount": 7,
+      "logEntryCount": 8,
+      "mappingEqualInitial": true,
+      "verificationEqualInitial": true,
+      "idempotency": {
+        "sourceDigest": "sha256:2a6bc39f3c0415c9da90da37c424c3547020b1dd5946b7169886270a892b2042",
+        "newlyRegistered": 0,
+        "skippedExisting": 7,
+        "assetCount": 7,
+        "repeatSafe": true
+      }
+    },
+    "failure": {
+      "partial": {
+        "error": {
+          "code": "internal_error",
+          "message": "injected failure after partial asset registration",
+          "scope": {
+            "summary": "injected failure after partial asset registration",
+            "reason": "injected_failure"
+          },
+          "recoverable": true,
+          "actions": [
+            "retry"
+          ],
+          "traceId": "migration",
+          "reason": "injected_failure",
+          "details": {
+            "stage": "asset_registration",
+            "newlyRegistered": 3,
+            "skippedExisting": 0,
+            "totalExpected": 7,
+            "reportWritten": false,
+            "workspaceCreated": false,
+            "reason": "injected_failure"
+          }
+        },
+        "partialAssets": 3,
+        "partialLogEntries": 4,
+        "reportExistsBeforeRetry": false,
+        "workspaceExistsBeforeRetry": false
+      },
+      "partialRetry": {
+        "ok": true,
+        "newlyRegistered": 4,
+        "skippedExisting": 3,
+        "idempotency": {
+          "sourceDigest": "sha256:2a6bc39f3c0415c9da90da37c424c3547020b1dd5946b7169886270a892b2042",
+          "newlyRegistered": 4,
+          "skippedExisting": 3,
+          "assetCount": 7,
+          "repeatSafe": true
+        },
+        "mappingEqualInitial": true,
+        "projectEqualInitial": true,
+        "verify": {
+          "ok": true,
+          "assetCount": 7,
+          "logEntryCount": 8
+        }
+      },
+      "beforeReport": {
+        "error": {
+          "code": "internal_error",
+          "message": "injected failure before report finalize",
+          "scope": {
+            "summary": "injected failure before report finalize",
+            "reason": "injected_failure"
+          },
+          "recoverable": true,
+          "actions": [
+            "retry"
+          ],
+          "traceId": "migration",
+          "reason": "injected_failure",
+          "details": {
+            "stage": "before_report",
+            "newlyRegistered": 7,
+            "skippedExisting": 0,
+            "totalExpected": 7,
+            "reportWritten": false,
+            "workspaceCreated": false,
+            "reason": "injected_failure"
+          }
+        },
+        "reportExistsBeforeRetry": false
+      },
+      "beforeReportRetry": {
+        "ok": true,
+        "newlyRegistered": 0,
+        "skippedExisting": 7,
+        "idempotency": {
+          "sourceDigest": "sha256:2a6bc39f3c0415c9da90da37c424c3547020b1dd5946b7169886270a892b2042",
+          "newlyRegistered": 0,
+          "skippedExisting": 7,
+          "assetCount": 7,
+          "repeatSafe": true
+        },
+        "mappingEqualInitial": true,
+        "verify": {
+          "ok": true,
+          "assetCount": 7,
+          "logEntryCount": 8
+        }
+      },
+      "packageFailure": {
+        "error": {
+          "code": "internal_error",
+          "message": "injected failure during package staging",
+          "scope": {
+            "summary": "injected failure during package staging",
+            "reason": "injected_failure"
+          },
+          "recoverable": true,
+          "actions": [
+            "retry"
+          ],
+          "traceId": "migration",
+          "reason": "injected_failure",
+          "details": {
+            "stage": "package_copy",
+            "stagedCount": 1,
+            "totalSelected": 2,
+            "workspaceCreated": false,
+            "reason": "injected_failure"
+          }
+        },
+        "targetEntriesAfterFailure": [
+          "migration-report.json",
+          "project"
+        ],
+        "workspaceExistsAfterFailure": false,
+        "retryCopiedCount": 2,
+        "retryWorkspaceFiles": [
+          "roots/micro/sub/组织全景.png",
+          "roots/micro/组织全景.png"
+        ]
+      },
+      "exportFailure": {
+        "error": {
+          "code": "internal_error",
+          "message": "injected failure during export payload copy",
+          "scope": {
+            "summary": "injected failure during export payload copy",
+            "reason": "injected_failure"
+          },
+          "recoverable": true,
+          "actions": [
+            "retry"
+          ],
+          "traceId": "migration",
+          "reason": "injected_failure",
+          "details": {
+            "stage": "export_copy",
+            "copiedCount": 1,
+            "totalSelected": 2,
+            "reason": "injected_failure"
+          }
+        },
+        "exportDirExistsAfterFailure": false
+      },
+      "sourceUnchanged": true
+    },
+    "export_restore": {
+      "verify": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "operation": "verify_target",
+        "verified": true,
+        "restartVerified": true,
+        "sourceVersion": "legacy-2026-12-17",
+        "sourceDigest": "sha256:2a6bc39f3c0415c9da90da37c424c3547020b1dd5946b7169886270a892b2042",
+        "reportDigest": "sha256:05ea10e46323096936af953d9eeb6633f93c28e175fc16d25dc609a6cc19ff90",
+        "assetCount": 7,
+        "assetIds": [
+          "mig-asset-04c3220f0b576791",
+          "mig-asset-6e812e30dab445e3",
+          "mig-asset-813552fc6ae3fa1f",
+          "mig-asset-838fc73ed4a69b08",
+          "mig-asset-87e7d4ebb4e5ac1f",
+          "mig-asset-abb07220fe7a4c82",
+          "mig-asset-e4e3250fb1dbc476"
+        ],
+        "logEntryCount": 8,
+        "sourceUnchanged": true,
+        "defaultCopyMode": "reference",
+        "copiedPayloads": [
+          {
+            "relativePath": "roots/micro/sub/组织全景.png",
+            "assetId": "mig-asset-813552fc6ae3fa1f",
+            "sha256": "806c9cce878c0d1f6228455a11ef2e29404189a4b7fd449aa2820c264becf339",
+            "size": 48,
+            "workspacePath": "workspace/roots/micro/sub/组织全景.png"
+          },
+          {
+            "relativePath": "roots/micro/实验记录本 2026-12-13/照片/11111111-1111-1111-1111-111111111111.jpg",
+            "assetId": "mig-asset-87e7d4ebb4e5ac1f",
+            "sha256": "170359fe4228cd9bf7fbbb5b46cb0fb0aee77e82c8c6c222b5460e7dca621a14",
+            "size": 29,
+            "workspacePath": "workspace/roots/micro/实验记录本 2026-12-13/照片/11111111-1111-1111-1111-111111111111.jpg"
+          },
+          {
+            "relativePath": "roots/micro/实验记录本 2026-12-13/记录本.json",
+            "assetId": "mig-asset-6e812e30dab445e3",
+            "sha256": "679a49497d2e67bcb4dd43acbca3d8548a996c1b55d85452b3b5cd709fa62500",
+            "size": 1086,
+            "workspacePath": "workspace/roots/micro/实验记录本 2026-12-13/记录本.json"
+          },
+          {
+            "relativePath": "roots/micro/组织全景.png",
+            "assetId": "mig-asset-838fc73ed4a69b08",
+            "sha256": "295c55625cee458f48f732921ec1c8fcdf37524a640d774ea557b4f293a99be0",
+            "size": 40,
+            "workspacePath": "workspace/roots/micro/组织全景.png"
+          }
+        ],
+        "copiedPayloadCount": 4,
+        "notebooksPages": [
+          4
+        ],
+        "draftsMapped": 2,
+        "layoutAdditions": 1,
+        "originalWriteEnabled": false,
+        "recovery": {
+          "ok": true,
+          "contractVersion": "1.0.0",
+          "projectId": "proj:mig:001",
+          "originalWriteEnabled": false,
+          "logEntries": 8,
+          "lastSeq": 8,
+          "tornTail": null,
+          "recoveredSessions": [],
+          "activeSessions": [],
+          "orphanBlobs": [],
+          "currentRevisions": {
+            "mig-asset-813552fc6ae3fa1f": "r1",
+            "mig-asset-e4e3250fb1dbc476": "r1",
+            "mig-asset-87e7d4ebb4e5ac1f": "r1",
+            "mig-asset-6e812e30dab445e3": "r1",
+            "mig-asset-abb07220fe7a4c82": "r1",
+            "mig-asset-838fc73ed4a69b08": "r1",
+            "mig-asset-04c3220f0b576791": "r1"
+          },
+          "warnings": []
+        }
+      },
+      "exportDefault": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "operation": "export",
+        "exportDigest": "sha256:1e1dbd9e0797ef7114e23dd30dcdcadce54b3ac24ce021bfb3a4f1ee7728faca",
+        "exportName": "export-a",
+        "sourceVersion": "legacy-2026-12-17",
+        "sourceDigest": "sha256:2a6bc39f3c0415c9da90da37c424c3547020b1dd5946b7169886270a892b2042",
+        "assetCount": 7,
+        "assetIds": [
+          "mig-asset-04c3220f0b576791",
+          "mig-asset-6e812e30dab445e3",
+          "mig-asset-813552fc6ae3fa1f",
+          "mig-asset-838fc73ed4a69b08",
+          "mig-asset-87e7d4ebb4e5ac1f",
+          "mig-asset-abb07220fe7a4c82",
+          "mig-asset-e4e3250fb1dbc476"
+        ],
+        "copiedPayloadCount": 0,
+        "copiedPayloadPaths": [],
+        "explicitCopySelection": false,
+        "sourceUnchanged": true
+      },
+      "exportExplicit": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "operation": "export",
+        "exportDigest": "sha256:5591abfb7dbdccb430db1f5e013899e6a6b77dbf8e042620b6996f6668d32188",
+        "exportName": "export-b",
+        "sourceVersion": "legacy-2026-12-17",
+        "sourceDigest": "sha256:2a6bc39f3c0415c9da90da37c424c3547020b1dd5946b7169886270a892b2042",
+        "assetCount": 7,
+        "assetIds": [
+          "mig-asset-04c3220f0b576791",
+          "mig-asset-6e812e30dab445e3",
+          "mig-asset-813552fc6ae3fa1f",
+          "mig-asset-838fc73ed4a69b08",
+          "mig-asset-87e7d4ebb4e5ac1f",
+          "mig-asset-abb07220fe7a4c82",
+          "mig-asset-e4e3250fb1dbc476"
+        ],
+        "copiedPayloadCount": 2,
+        "copiedPayloadPaths": [
+          "roots/micro/实验记录本 2026-12-13/照片/11111111-1111-1111-1111-111111111111.jpg",
+          "roots/micro/实验记录本 2026-12-13/记录本.json"
+        ],
+        "explicitCopySelection": true,
+        "sourceUnchanged": true
+      },
+      "exportAReportDigest": "sha256:05ea10e46323096936af953d9eeb6633f93c28e175fc16d25dc609a6cc19ff90",
+      "restoreExplicit": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "operation": "restore",
+        "sourceVersion": "legacy-2026-12-17",
+        "sourceDigest": "sha256:2a6bc39f3c0415c9da90da37c424c3547020b1dd5946b7169886270a892b2042",
+        "restoredAssetCount": 7,
+        "restoredAssetIds": [
+          "mig-asset-04c3220f0b576791",
+          "mig-asset-6e812e30dab445e3",
+          "mig-asset-813552fc6ae3fa1f",
+          "mig-asset-838fc73ed4a69b08",
+          "mig-asset-87e7d4ebb4e5ac1f",
+          "mig-asset-abb07220fe7a4c82",
+          "mig-asset-e4e3250fb1dbc476"
+        ],
+        "restoredPayloadCount": 2,
+        "restoredPayloadPaths": [
+          "roots/micro/实验记录本 2026-12-13/照片/11111111-1111-1111-1111-111111111111.jpg",
+          "roots/micro/实验记录本 2026-12-13/记录本.json"
+        ],
+        "restoredDigest": "sha256:796eb6cf1426093f772145f3967536ddc43cdfbde10dc85f487a51bebda9fb13",
+        "assetContentHashesEqual": true,
+        "exportUnchanged": true,
+        "sourceUnchanged": true
+      },
+      "restoreReferenceOnly": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "operation": "restore",
+        "sourceVersion": "legacy-2026-12-17",
+        "sourceDigest": "sha256:2a6bc39f3c0415c9da90da37c424c3547020b1dd5946b7169886270a892b2042",
+        "restoredAssetCount": 7,
+        "restoredAssetIds": [
+          "mig-asset-04c3220f0b576791",
+          "mig-asset-6e812e30dab445e3",
+          "mig-asset-813552fc6ae3fa1f",
+          "mig-asset-838fc73ed4a69b08",
+          "mig-asset-87e7d4ebb4e5ac1f",
+          "mig-asset-abb07220fe7a4c82",
+          "mig-asset-e4e3250fb1dbc476"
+        ],
+        "restoredPayloadCount": 0,
+        "restoredPayloadPaths": [],
+        "restoredDigest": "sha256:626c4f6b6c3e3f7f56252a86d1742c3cf9abd9853cadfc0869a55ad1a116c3f6",
+        "assetContentHashesEqual": true,
+        "exportUnchanged": true,
+        "sourceUnchanged": true
+      },
+      "restoredReport": {
+        "assetCount": 7,
+        "assets": [
+          {
+            "assetId": "mig-asset-04c3220f0b576791",
+            "contentHash": "d388cd9a2cc0c7a5f863d31f64c5c0c25b34843cb3ecbbe3fe186237b710515f",
+            "fingerprint": "c8fc61717f9bb07b8e625804a5d6bcd5e643804515d438f2c7bf654de5a2a084",
+            "locator": "legacy/roots/micro/观察记录.txt",
+            "revisionId": "r1"
+          },
+          {
+            "assetId": "mig-asset-6e812e30dab445e3",
+            "contentHash": "eee949db0083dc0511ee6a2baead6925e78ff18a372e1f460c4b1f452c0b3417",
+            "fingerprint": "679a49497d2e67bcb4dd43acbca3d8548a996c1b55d85452b3b5cd709fa62500",
+            "locator": "legacy/roots/micro/实验记录本 2026-12-13/记录本.json",
+            "revisionId": "r1"
+          },
+          {
+            "assetId": "mig-asset-813552fc6ae3fa1f",
+            "contentHash": "0455649c573aac68709f01d0fda0dedaaa687d0d3c17d206142af797a5d37152",
+            "fingerprint": "806c9cce878c0d1f6228455a11ef2e29404189a4b7fd449aa2820c264becf339",
+            "locator": "legacy/roots/micro/sub/组织全景.png",
+            "revisionId": "r1"
+          },
+          {
+            "assetId": "mig-asset-838fc73ed4a69b08",
+            "contentHash": "926c0f9f4e80693372d195a35f5cd049be7f5c4ee4492e625b52e745a1d8d1e9",
+            "fingerprint": "295c55625cee458f48f732921ec1c8fcdf37524a640d774ea557b4f293a99be0",
+            "locator": "legacy/roots/micro/组织全景.png",
+            "revisionId": "r1"
+          },
+          {
+            "assetId": "mig-asset-87e7d4ebb4e5ac1f",
+            "contentHash": "e0cc2b321601bb2f6678bb98d28e37dce2ddf39a6583c4e374989c6f4a1b5a23",
+            "fingerprint": "170359fe4228cd9bf7fbbb5b46cb0fb0aee77e82c8c6c222b5460e7dca621a14",
+            "locator": "legacy/roots/micro/实验记录本 2026-12-13/照片/11111111-1111-1111-1111-111111111111.jpg",
+            "revisionId": "r1"
+          },
+          {
+            "assetId": "mig-asset-abb07220fe7a4c82",
+            "contentHash": "e2f0f37b3430dc2b7d99698b8469b0c0c3d81608835839336b03391e8e3bf6aa",
+            "fingerprint": "4fecbdbecd9643356380e23fe2bbed6aa148a7d37ea658ae4629593819db3826",
+            "locator": "legacy/roots/micro/未映射位置图.png",
+            "revisionId": "r1"
+          },
+          {
+            "assetId": "mig-asset-e4e3250fb1dbc476",
+            "contentHash": "73d7de6723b6b6c2a3ce3d3d703998595cb74820dc8fabd86607c50e0fb5da07",
+            "fingerprint": "2deb38272c73e7bbbfebc5af0e89eec590a4767ed7695259d3ae8cfff5845957",
+            "locator": "legacy/roots/micro/实验方案.docx",
+            "revisionId": "r1"
+          }
+        ],
+        "contractVersion": "1.0.0",
+        "copiedPayloads": [
+          {
+            "assetId": "mig-asset-87e7d4ebb4e5ac1f",
+            "payloadPath": "payloads/roots/micro/实验记录本 2026-12-13/照片/11111111-1111-1111-1111-111111111111.jpg",
+            "relativePath": "roots/micro/实验记录本 2026-12-13/照片/11111111-1111-1111-1111-111111111111.jpg",
+            "restoredPath": "workspace/roots/micro/实验记录本 2026-12-13/照片/11111111-1111-1111-1111-111111111111.jpg",
+            "sha256": "170359fe4228cd9bf7fbbb5b46cb0fb0aee77e82c8c6c222b5460e7dca621a14",
+            "size": 29
+          },
+          {
+            "assetId": "mig-asset-6e812e30dab445e3",
+            "payloadPath": "payloads/roots/micro/实验记录本 2026-12-13/记录本.json",
+            "relativePath": "roots/micro/实验记录本 2026-12-13/记录本.json",
+            "restoredPath": "workspace/roots/micro/实验记录本 2026-12-13/记录本.json",
+            "sha256": "679a49497d2e67bcb4dd43acbca3d8548a996c1b55d85452b3b5cd709fa62500",
+            "size": 1086
+          }
+        ],
+        "defaultCopyMode": "reference",
+        "exportDigest": "sha256:5591abfb7dbdccb430db1f5e013899e6a6b77dbf8e042620b6996f6668d32188",
+        "profileId": "legacy-migration-v1",
+        "projectId": "proj:mig:001",
+        "schema": "migration.restore.v1",
+        "sourceDigest": "sha256:2a6bc39f3c0415c9da90da37c424c3547020b1dd5946b7169886270a892b2042",
+        "sourceVersion": "legacy-2026-12-17"
+      },
+      "exportExplicitFiles": [
+        "export.json",
+        "payloads/roots/micro/实验记录本 2026-12-13/照片/11111111-1111-1111-1111-111111111111.jpg",
+        "payloads/roots/micro/实验记录本 2026-12-13/记录本.json"
+      ],
+      "exportUnchanged": true
+    },
+    "rollback": {
+      "rollback": {
+        "mode": "reselect_original_workspace",
+        "requiresNewToolState": false,
+        "sourceUnchanged": true,
+        "sourceVersion": "legacy-2026-12-17",
+        "sourceDigest": "sha256:2a6bc39f3c0415c9da90da37c424c3547020b1dd5946b7169886270a892b2042",
+        "sourceFileCount": 12,
+        "payloadFileCount": 9,
+        "classification": {
+          "migratable": 7,
+          "needs_confirmation": 1,
+          "offline": 2,
+          "unsupported": 1
+        },
+        "previewDigest": "sha256:2ac7708ff16af10d0d51515511159a80faf041aa277632101451a9068450d39b",
+        "targetRequired": false
+      },
+      "initialPreviewDigest": "sha256:2ac7708ff16af10d0d51515511159a80faf041aa277632101451a9068450d39b",
+      "finalPreviewDigest": "sha256:2ac7708ff16af10d0d51515511159a80faf041aa277632101451a9068450d39b",
+      "targetPausedDuringRollback": true,
+      "targetRestored": true,
+      "sourceUnchanged": true
+    }
+  }
+}

@@ -1,0 +1,28 @@
+# MIG-01 环境与文件清单（01-env-and-files）
+
+时间：2026-12-17T01:35:34+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无网络；无新依赖下载/安装；无 numpy/pandas/scipy/PIL/cairo/tkinter/PyQt/PySide；未启动 GUI/旧版 LabArchive/Office/FlowJo/SPSS/Illustrator/EndNote/Zotero/Origin/ImageJ 窗口或进程；未读写用户真实旧库/数据/工程/字体/配置）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：tools/migrate/、tests/migrate/；交接资料 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；证据目录 docs/workstation/evidence/MIG-01/MIG-01-build-01/。
+说明：MIG-01 为纯标准库无头迁移工具（复用既有 core.project.ProjectStore 作为新项目沙盒资产存储与 hosts.fileio 边界标志），不新建存储层/不复制业务逻辑；旧库为内部合成 schema labarchive.legacy.workspace.v1 子集，非真实旧库；合成源/目标/打包/导出/恢复夹具只在 --workdir/--out-dir 全新临时目录生成；未修改既有 contracts/core/shell/hosts/editors/adapters/workers/demo/s1/demo/s2/demo/s3/tests/demo01/tests/demo02/tests/demo03/旧证据/正式应用/夹具；未提交/推送。
+
+## files in tools/migrate
+a45e00507746d4b0a964446ffaa9ce82fdb713832931b447deec0333e793afef      9168  tools/migrate/README.md
+2c0ada3fcd5334ff26179d5b807fd8eebd58543c6328c22db56119b159ba54de      1498  tools/migrate/__init__.py
+1fa78f7e9de96b400cceb02aff12589c93561c289633287b5042e748d43b420c      7091  tools/migrate/capabilities.py
+36f367f2b6fdcbcc13d7747529abd55b4a6f62e4bd11f163673f0455fa6ac90a     42408  tools/migrate/engine.py
+62afbe2f651d549780b291f0335750946797cbf1402b814f184eeb02ad5bd9bd      1245  tools/migrate/envelope.py
+0fc7fd05a670dbff3470ddbef8367014aef09a37c4ea10b7ffd6691bb255af45     23917  tools/migrate/inspector.py
+b2a07e20eff464685076f4b8dfad41eb0846d44192bfdcc297050f33a8a61087      7721  tools/migrate/legacy_fixture.py
+4a0bb43f39ee7d935a81b1c6dc2489589992ffc0d53b5e8892d18048f025223c     63106  tools/migrate/run_migrate_tests.py
+
+## files in tests/migrate
+d5a29c07c57004d45eb7f9c70e3e6f12e524e8a489b60639bce3dfc1aef55e27      8481  tests/migrate/README.md
+11f1345ccceae788de7846c31c43ec5a31d5739f4347c7041728f01e4449cfef       820  tests/migrate/run_tests.py
+
+## 说明
+- 新增代码均为纯 Python 3.9 标准库；tools/migrate 仅导入标准库、既有公开层（core.project.ProjectStore、hosts.fileio.GLOBAL_ORIGINAL_WRITE_ENABLED）与同目录模块，tests/migrate/run_tests.py 仅标准库无第一方导入；无 GUI/网络/第三方/外部进程/用户路径 token；不启动外部桌面程序。
+- 五步语义：只读清点（合成源 12 文件=3 元数据+9 载荷；分类 migratable7/needs_confirmation1/offline2/unsupported1，实际载荷 7/1/0/1，条目 11；sourceDigest sha256:2a6bc39f…）；只读预演（同名组织全景.png 两目录 2 独立 assetKey 838fc73e…/813552fc…；离线文档与缺失照片；记录本 4 页 [2,2,1,1] 照片 2（1 存 1 缺）；草稿 2 条映射；obj-0005 版式附加 [0.12,0.18]；diff 12 项）；新项目默认引用（7 引用资产、无原字节复制、无 workspace、报告核验源 12/载荷 9/注册资产 7、源字节 5331/载荷字节 1460/注册载荷字节 1395）；重复导入 0 新注册/7 跳过/资产 7/日志 8；失败注入部分注册 3、before_report 7、打包 mid_copy、导出 mid_copy 均清理并可重试；显式打包 2→重复 0→追加 2（总 4）；默认导出 0 载荷、显式导出 2 载荷、恢复 7 资产并仅恢复显式载荷；回退重选原工作区 previewDigest sha256:2ac7708f…、源不变。
+- 能力差异：legacy-migration-v1 7 项 supported=3（只读清点+源散列、只读预演分类/版式附加、五步迁移默认引用/幂等重试）、limited_degradation=1（内部合成 legacy schema 子集）、unsupported=2（真实旧版数据库/全部格式；原生入口切换/Windows GUI）、unverified_external=1（真实旧版桌面/用户数据/Windows/macOS 实机）；外部报告 verified=false 全部特性 false、不启动/下载/安装任何外部桌面/GUI、不读写用户真实库/数据/配置。
+- 01 不列自身/证据散列；09 统一列证据散列；00-pre-state.json、ADR-13、README/WORKLOG、02–08 见本目录。
+

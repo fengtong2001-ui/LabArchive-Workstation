@@ -1,0 +1,190 @@
+{
+  "task": "MIG-01",
+  "boundaryChecks": [
+    {
+      "id": "B01_contract_version_and_frozen_contracts_56",
+      "ok": true,
+      "detail": "{\"contractVersion\": \"1.0.0\"}"
+    },
+    {
+      "id": "B02_frozen_contracts_unchanged_56_files",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B03_prestate_protected_old_files_and_reference_fixtures_unchanged",
+      "ok": true,
+      "detail": "{\"protectedFiles\": 1388, \"changedCount\": 0, \"changedSample\": [], \"referenceCompared\": 7, \"referenceDiffs\": [], \"contractsDiff\": []}"
+    },
+    {
+      "id": "B04_migrate_tool_imports_stdlib_and_existing_layers_no_gui_network_or_user_paths",
+      "ok": true,
+      "detail": "{\"files\": [\"__init__.py\", \"capabilities.py\", \"engine.py\", \"envelope.py\", \"inspector.py\", \"legacy_fixture.py\"], \"badImports\": [], \"badTokens\": []}"
+    },
+    {
+      "id": "B05_thin_wrapper_stdlib_only_and_readmes_exist",
+      "ok": true,
+      "detail": "{\"wrapperImports\": [\"__future__\", \"os\", \"subprocess\", \"sys\", \"pathlib\"], \"wrapperBad\": []}"
+    },
+    {
+      "id": "B06_representative_error_envelopes_pact_schema_valid",
+      "ok": true,
+      "detail": "{\"results\": [[\"invalid_request\", \"invalid_source_root\"], [\"unsupported_format\", \"unsupported_legacy_schema\"], [\"version_conflict\", \"target_not_empty\"], [\"invalid_request\", \"overlapping_roots\"], [\"not_found\", \"migration_report_missing\"]], \"schemaValid\": [true, true, true, true, true]}"
+    },
+    {
+      "id": "B07_synthetic_fixture_in_workdir_hashes_and_no_third_party_modules",
+      "ok": true,
+      "detail": "{\"fixtureFiles\": 12, \"payloadFiles\": 9, \"sourceVersion\": \"legacy-2026-12-17\", \"sourceDigest\": \"sha256:2a6bc39f3c0415c9da90da37c424c3547020b1dd5946b7169886270a892b2042\", \"sameAfterInspect\": true, \"thirdParty\": []}"
+    }
+  ],
+  "inspectionChecks": [
+    {
+      "id": "I01_01_inventory_readonly_counts_hashes_source_unchanged",
+      "ok": true,
+      "detail": "{\"sourceVersion\": \"legacy-2026-12-17\", \"sourceDigest\": \"sha256:2a6bc39f3c0415c9da90da37c424c3547020b1dd5946b7169886270a892b2042\", \"sourceFiles\": 12, \"payloadFiles\": 9, \"itemCount\": 11, \"classification\": {\"migratable\": 7, \"needs_confirmation\": 1, \"offline\": 2, \"unsupported\": 1}, \"payloadFileCategoryCounts\": {\"migratable\": 7, \"needs_confirmation\": 1, \"unsupported\": 1, \"offline\": 0}, \"totalBytes\": 5331, \"sourceUnchanged\": true}"
+    },
+    {
+      "id": "I01_02_preview_categories_same_name_offline_layout_notebook_drafts_diff",
+      "ok": true,
+      "detail": "{\"sourceDigest\": \"sha256:2a6bc39f3c0415c9da90da37c424c3547020b1dd5946b7169886270a892b2042\", \"classification\": {\"migratable\": 7, \"needs_confirmation\": 1, \"offline\": 2, \"unsupported\": 1}, \"migratableRelativePaths\": [\"roots/micro/sub/组织全景.png\", \"roots/micro/实验方案.docx\", \"roots/micro/实验记录本 2026-12-13/照片/11111111-1111-1111-1111-111111111111.jpg\", \"roots/micro/实验记录本 2026-12-13/记录本.json\", \"roots/micro/未映射位置图.png\", \"roots/micro/组织全景.png\", \"roots/micro/观察记录.txt\"], \"needsConfirmation\": [{\"legacyItemId\": \"legacy-file-0006\", \"relativePath\": \"roots/micro/未分类.dat\", \"name\": \"未分类.dat\", \"directory\": \"roots/micro\", \"size\": 30, \"sha256\": \"da83985513340dfb123d6097001d678e9f0d4293504510fe9237c470f5d68f64\", \"kind\": \"other\", \"category\": \"needs_confirmation\", \"reason\": \"unclassified_legacy_kind\", \"migrated\": false, \"assetKey\": null, \"targetLocator\": null, \"workspaceCopyPath\": null, \"preserveRelativePath\": true, \"objectIds\": [\"obj-0006\"]}], \"unsupported\": [{\"legacyItemId\": \"legacy-file-0005\", \"relativePath\": \"roots/micro/旧仪器导出.xyz\", \"name\": \"旧仪器导出.xyz\", \"directory\": \"roots/micro\", \"size\": 35, \"sha256\": \"8e8fe7689bd1fcbffc0bf6b2167904f1d81e425e2c577fae31b6df95b82a8206\", \"kind\": \"other\", \"category\": \"unsupported\", \"reason\": \"unsupported_legacy_format\", \"migrated\": false, \"assetKey\": null, \"targetLocator\": null, \"workspaceCopyPath\": null, \"preserveRelativePath\": true, \"objectIds\": [\"obj-0007\"]}], \"offline\": [{\"legacyItemId\": \"legacy-offline-0001\", \"relativePath\": \"roots/micro/实验记录本 2026-12-13/照片/22222222-2222-2222-2222-222222222222.jpg\", \"name\": \"22222222-2222-2222-2222-222222222222.jpg\", \"kind\": \"photo\", \"category\": \"offline\", \"reason\": \"missing_legacy_photo\", \"migrated\": false, \"assetKey\": null, \"targetLocator\": null, \"workspaceCopyPath\": null, \"size\": null, \"sha256\": null, \"objectIds\": [], \"notebookId\": \"journal-0001\", \"photoAssetKey\": \"22222222-2222-2222-2222-222222222222\", \"page\": 2, \"sourceAvailable\": false}, {\"legacyItemId\": \"legacy-offline-0002\", \"relativePath\": \"roots/offline-drive/离线文..."
+    }
+  ],
+  "capabilityChecks": [
+    {
+      "id": "C01_capability_diff_counts_profile_and_deep_copy_isolation",
+      "ok": true,
+      "detail": "{\"profile\": {\"profileId\": \"legacy-migration-v1\", \"label\": \"旧库导入与回退迁移工具（内部参考配置）\", \"referenceKind\": \"internal-migration-profile\", \"legacySchema\": \"labarchive.legacy.workspace.v1\", \"desktopSoftware\": \"Legacy LabArchive mac/Windows apps not installed/downloaded/launched; not a real legacy app acceptance\", \"schemaNote\": \"Synthetic legacy schema subset inspired by mac/DeskPrototype/Room room.json and NotebookDocument 记录本.json; no real user library read\"}, \"summary\": {\"supported\": 3, \"limited_degradation\": 1, \"unsupported\": 2, \"unverified_external\": 1}, \"supported\": [\"readonly_inventory_and_source_hashes\", \"preview_diff_categories_layout_additions\", \"five_step_migration_reference_default_idempotent_retry\"], \"limited\": [\"internal_legacy_schema_subset\"], \"unsupported\": [\"real_legacy_app_database_and_all_formats\", \"native_app_entry_switch_and_windows_gui\"], \"external\": [\"external_legacy_desktop_and_real_user_data_unverified\"], \"deepCopyIsolated\": true}"
+    },
+    {
+      "id": "C02_external_unverified_report_no_launch_real_user_library_untouched",
+      "ok": true,
+      "detail": "{\"report\": {\"verified\": false, \"profileId\": \"legacy-migration-v1\", \"legacySchema\": \"labarchive.legacy.workspace.v1\", \"policy\": \"headless boundary: no legacy LabArchive macOS/Windows app or GUI launch; no download/install; no real user legacy library, personal directory, original documents or config read or write; only explicit synthetic source copies in test workdir\", \"softwareStatement\": \"Legacy LabArchive mac/Windows applications not installed/downloaded/launched by this card; only existing source code was read statically and synthetic fixtures were created; no real user data accessed\", \"nativeFormats\": [\".room.json\", \"folders.json\", \"记录本.json\", \"照片/*.jpg\", \".labarchive legacy database\"], \"features\": {\"realLegacyLibraryMigration\": false, \"nativeAppEntrySwitch\": false, \"windowsHostMigration\": false, \"bookmarkAndSecurityScopedAccess\": false, \"resourceForkAndXattrPreservation\": false, \"nativeOfficeBinaryMigration\": false}, \"requiredForVerification\": \"Owner-approved isolated machine with genuine legacy app copy and a synthetic/isolated library copy; never download/install/launch from this card or read user workspaces.\", \"noLaunchStatement\": \"MIG-01 did not launch, install, download or connect to any legacy desktop application, Office/ImageJ/FlowJo/SPSS/Illustrator app or user library.\"}}"
+    }
+  ],
+  "summary": {
+    "migratePass": 17,
+    "migrateFail": 0,
+    "assertions": 17,
+    "ABEqualWithoutRanAt": true,
+    "scenarioEqual": true
+  },
+  "prestate": {
+    "protectedFiles": 1388,
+    "protectedDiffs": [],
+    "referenceCompared": 7,
+    "referenceDiffs": [],
+    "contracts": "compared 56 diffs []"
+  },
+  "env01Mismatch": [],
+  "arch": {
+    "rc": 0,
+    "lines": [
+      "files scanned: 248 (python=145, js/ts=1), imports checked: 625, resolved edges: 170",
+      "layer file counts: adapters=37, contracts=51, core=11, editors=63, hosts=10, shell=7, tests=55, workers=14",
+      "violations: 0 {}",
+      "RESULT: ARCH CHECK PASS"
+    ]
+  },
+  "regressions": {
+    "m1": {
+      "rc": 0,
+      "tail": "  [PASS] arch (arch) exit=0 pass=20 fail=0 3653ms log=_logs/arch.log\nENVIRONMENT ISSUES (reported separately from test failures): none\nTEST FAILURES: none\nRESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0"
+    },
+    "existing": {
+      "demo01": {
+        "rc": 0,
+        "summary": "SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0"
+      },
+      "demo02": {
+        "rc": 0,
+        "summary": "SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0"
+      },
+      "demo03": {
+        "rc": 0,
+        "summary": "SUMMARY DEMO-03 pass=16 fail=0 contractVersion=1.0.0"
+      },
+      "document": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0"
+      },
+      "grid": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0"
+      },
+      "slides": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0"
+      },
+      "image": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0"
+      },
+      "wps": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0"
+      },
+      "references": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0"
+      },
+      "plots": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0"
+      },
+      "events": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-H pass=22 fail=0 contractVersion=1.0.0"
+      },
+      "statistics": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-I pass=24 fail=0 contractVersion=1.0.0"
+      },
+      "vector": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-K pass=22 fail=0 contractVersion=1.0.0"
+      }
+    }
+  },
+  "checks": {
+    "check.py --sync": {
+      "rc": 0,
+      "out": "OK 34 tasks, 104 cases, current MIG-01"
+    },
+    "check.py": {
+      "rc": 0,
+      "out": "OK 34 tasks, 104 cases, current MIG-01"
+    },
+    "check.py --baseline": {
+      "rc": 0,
+      "out": "OK 34 tasks, 104 cases, current MIG-01\nBASELINE MATCH 122 listed files (additions not checked)"
+    },
+    "git diff --cached --stat": {
+      "rc": 0,
+      "out": ""
+    },
+    "git rev-parse HEAD": {
+      "rc": 0,
+      "out": "c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0"
+    },
+    "git branch --show-current": {
+      "rc": 0,
+      "out": "main"
+    },
+    "external process check (legacy app/Office/external desktop/GUI/ImageJHelper must be empty)": {
+      "rc": 0,
+      "out": ""
+    },
+    "pre-existing macOS WPS Finder extension appex note (OS-managed, started before this task; not launched by tests)": {
+      "rc": 0,
+      "out": "742 Wed Dec 16 16:45:50 2026     /Applications/wpsoffice.app/Contents/PlugIns/WPSFinderMenu.appex/Contents/MacOS/WPSFinderMenu\n  774 Wed Dec 16 16:45:51 2026     /Applications/wpsoffice.app/Contents/PlugIns/recentfiles.appex/Contents/MacOS/recentfiles"
+    },
+    "task/evidence check": {
+      "rc": 0,
+      "out": "MIG-01 REVIEW 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MIG-01-build-01，2026-12-17） 14 '' ''\nevidenceAllExist True\ncurrent MIG-01 tasks 34 done 28\n[('MOD-I', 'DONE'), ('MOD-K', 'DONE'), ('DEMO-03', 'DONE'), ('MIG-01', 'REVIEW')]"
+    }
+  },
+  "scan": {
+    "leftover": [],
+    "bad": []
+  }
+}

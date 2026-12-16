@@ -1,0 +1,173 @@
+# MIG-01-build-01 最终检查（09-final-check）
+
+日期：2026-12-17T01:35:34+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MIG-01-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6
+
+## 1. tests/migrate final runs (fresh workdir/out-dir A/B)
+command: python3 tests/migrate/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+A rc=0; B rc=0
+A tail:
+PASS C01_capability_diff_counts_profile_and_deep_copy_isolation | {"profile": {"profileId": "legacy-migration-v1", "label": "旧库导入与回退迁移工具（内部参考配置）", "referenceKind": "internal-migration-profile", "legacySchema": "labarchive.legacy.workspace.v1", "desktopSoftware": "Legacy LabArchive mac/Windows apps not installed/downloaded/launched; not a real legacy app acceptance", "schemaNote": "Synthetic legacy schema subset inspired by
+PASS C02_external_unverified_report_no_launch_real_user_library_untouched | {"report": {"verified": false, "profileId": "legacy-migration-v1", "legacySchema": "labarchive.legacy.workspace.v1", "policy": "headless boundary: no legacy LabArchive macOS/Windows app or GUI launch; no download/install; no real user legacy library, personal directory, original documents or config read or write; only explicit synthetic source copies in test
+SUMMARY MIG-01 pass=17 fail=0 contractVersion=1.0.0
+B tail:
+PASS C01_capability_diff_counts_profile_and_deep_copy_isolation | {"profile": {"profileId": "legacy-migration-v1", "label": "旧库导入与回退迁移工具（内部参考配置）", "referenceKind": "internal-migration-profile", "legacySchema": "labarchive.legacy.workspace.v1", "desktopSoftware": "Legacy LabArchive mac/Windows apps not installed/downloaded/launched; not a real legacy app acceptance", "schemaNote": "Synthetic legacy schema subset inspired by
+PASS C02_external_unverified_report_no_launch_real_user_library_untouched | {"report": {"verified": false, "profileId": "legacy-migration-v1", "legacySchema": "labarchive.legacy.workspace.v1", "policy": "headless boundary: no legacy LabArchive macOS/Windows app or GUI launch; no download/install; no real user legacy library, personal directory, original documents or config read or write; only explicit synthetic source copies in test
+SUMMARY MIG-01 pass=17 fail=0 contractVersion=1.0.0
+02-migrate-tests A/B equal after removing ranAt = True
+03-07 scenario JSON A/B equal = True
+pass=17 fail=0 assertions=17
+
+## 2. QA-01 M1 regression (6 steps unchanged)
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 50ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 74ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1092ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 62ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3653ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 3. existing module regressions (unchanged tests)
+tests/demo01 rc=0 SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0
+tests/demo02 rc=0 SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0
+tests/demo03 rc=0 SUMMARY DEMO-03 pass=16 fail=0 contractVersion=1.0.0
+tests/document rc=0 SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0
+tests/grid rc=0 SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0
+tests/slides rc=0 SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0
+tests/image rc=0 SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0
+tests/wps rc=0 SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0
+tests/references rc=0 SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0
+tests/plots rc=0 SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0
+tests/events rc=0 SUMMARY MOD-H pass=22 fail=0 contractVersion=1.0.0
+tests/statistics rc=0 SUMMARY MOD-I pass=24 fail=0 contractVersion=1.0.0
+tests/vector rc=0 SUMMARY MOD-K pass=22 fail=0 contractVersion=1.0.0
+
+## 4. ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 248 (python=145, js/ts=1), imports checked: 625, resolved edges: 170
+layer file counts: adapters=37, contracts=51, core=11, editors=63, hosts=10, shell=7, tests=55, workers=14
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## 5. check.py, git, pycache/process/task-evidence checks
+### check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 34 tasks, 104 cases, current MIG-01
+
+### check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 34 tasks, 104 cases, current MIG-01
+
+### check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 34 tasks, 104 cases, current MIG-01
+BASELINE MATCH 122 listed files (additions not checked)
+
+### git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? demo/
+?? docs/
+?? editors/
+?? experiments/
+?? h01/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+?? workers/
+
+### git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+### git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+### git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+### pycache check (new dirs; must be empty)
+$ find tools/migrate tests/migrate docs/workstation/evidence/MIG-01 -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+### external process check (legacy app/Office/external desktop/GUI/ImageJHelper must be empty)
+$ pgrep -f '[I]mageJHelper' || true; ps -axo comm= | grep -Ei 'LabArchive|OpenLab|ImageJHelper|/Contents/MacOS/wpsoffice$|/soffice$|powerpnt|Microsoft PowerPoint|SPSSStatistics|spssengine|FlowJo|Adobe Illustrator|EndNote|Zotero|OriginPro|Origin|ImageJ|Fiji|Prism|winword' | grep -v grep || true
+rc=0
+(no output)
+
+### pre-existing macOS WPS Finder extension appex note (OS-managed, started before this task; not launched by tests)
+$ ps -axo pid=,lstart=,comm= | grep -Ei 'WPSFinderMenu|recentfiles' | grep -v grep || true
+rc=0
+742 Wed Dec 16 16:45:50 2026     /Applications/wpsoffice.app/Contents/PlugIns/WPSFinderMenu.appex/Contents/MacOS/WPSFinderMenu
+  774 Wed Dec 16 16:45:51 2026     /Applications/wpsoffice.app/Contents/PlugIns/recentfiles.appex/Contents/MacOS/recentfiles
+
+### task/evidence check
+$ python3 -c "import json,os; d=json.load(open('docs/workstation/tasks.json')); t=[x for x in d['tasks'] if x['id']=='MIG-01'][0]; print('MIG-01',t['state'],t.get('owner'),len(t.get('evidence',[])),repr(t.get('reviewer')),repr(t.get('blocker'))); print('evidenceAllExist',all(os.path.isfile('docs/workstation/'+p) for p in t.get('evidence',[]))); print('current',d['current'],'tasks',len(d['tasks']),'done',sum(1 for x in d['tasks'] if x['state']=='DONE')); print([(x['id'],x['state']) for x in d['tasks'] if x['id'] in ('MIG-01','DEMO-03','MOD-K','MOD-I')])"
+rc=0
+MIG-01 REVIEW 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MIG-01-build-01，2026-12-17） 14 '' ''
+evidenceAllExist True
+current MIG-01 tasks 34 done 28
+[('MOD-I', 'DONE'), ('MOD-K', 'DONE'), ('DEMO-03', 'DONE'), ('MIG-01', 'REVIEW')]
+
+## 6. frozen contracts 56 files
+rc=0
+compared 56 diffs []
+
+## 7. MIG-01 prestate protected files / reference fixtures / new dirs
+protected compared=1388 diffs=[]
+reference compared=7 diffs=[]
+protected count = 1388; reference count = 7
+new dirs exist now={'tools/migrate': True, 'tests/migrate': True, 'docs/workstation/evidence/MIG-01/MIG-01-build-01': True}
+
+## 8. 01-env-and-files.txt hash consistency
+mismatched: none
+
+## 9. repository leftover state / sanitization / pycache scan
+leftover .labarchive_txn/.labarchive_backups: none
+token/pycache hits (before writing this file): none
+
+## 10. evidence files (14 total; self-hash omitted for 09-final-check.txt)
+174e7052a1de1236d0be6cb9ab6d277f1d72af114b45addd86f0ff0d386e74f4  00-pre-state.json  192213 bytes
+b1a5df77be29737134e69af8d5a59bbe345715008aed625bbe42a3bbff898089  01-env-and-files.txt  4374 bytes
+b7ac4a2840d30754bcac75ed42d80108096e0f8c0b713278adb6e784df685db1  02-migrate-tests.json  19157 bytes
+022c895612387524a81f1370cc569bbecdaa56321528393e46aed13eba88d0e4  02-migrate-tests.txt  5878 bytes
+607475f43221de75aa228b9f71b2fdc208c9ee345c9fe519cd4dab10aac6f158  03-inspect-preview.json  41164 bytes
+b62fce2af4a2249e8e6202bb85aef9fc1ec16664e3c74e87c732dc78954922cd  04-five-step-migration.json  48071 bytes
+e941edda5c758d0923d42fe16cb48d4934864030a33617a8ee4c75d37aad5aa6  05-same-name-offline-package.json  14304 bytes
+e76e0f226cbd475619c4ebb1cb694593c381899a4031a4dcd3af46bda961690f  06-repeat-failure-retry-rollback.json  18001 bytes
+3ca701d7e5cf451d38b4a1d93b3c1a2734980a068bf54f654e6f037b37a58e3c  07-capabilities-external.json  6887 bytes
+70d62e26e1ac669f24954ef4bfc048f997719ee1b8f6f956ec0d70d69675a8be  08-boundary-static.json  11766 bytes
+(this file)  09-final-check.txt
+d1092738674df684deff9a14d49879ea9185e3dcfe96f21131a4d8668b3931ee  ADR-13-legacy-migration.md  13887 bytes
+d1fc9ca78c30db617f281263f18d498eb303e3c31a15cab229cc803cfc55f0fd  README.md  16011 bytes
+39fc0480b08760070a201e0c86a4c37bc121b0f919470e1caa0a20fe86909d3a  WORKLOG.md  12235 bytes
+
+## scope / boundary confirmation
+- Route: added pure-stdlib headless legacy migration tool tools/migrate (reuses existing core.project.ProjectStore sandbox for new-project reference assets and hosts.fileio.GLOBAL_ORIGINAL_WRITE_ENABLED; no new storage layer; internal synthetic schema labarchive.legacy.workspace.v1 subset inspired by mac/DeskPrototype/Room, not a real legacy database parser): envelope.py PACT 1.0.0; capabilities.py legacy-migration-v1 7 capabilities supported=3 (readonly inventory+source hashes, readonly preview categories/layout additions, five-step reference-default/idempotent retry), limited_degradation=1 (internal synthetic schema subset), unsupported=2 (real legacy app database/all formats; native entry switch/Windows GUI), unverified_external=1 (real legacy desktop/user data/Windows/macOS); external report verified=false all features false no launch/download/install/user data/library/config access; legacy_fixture.py writes 12-file synthetic source only in fresh empty workdir (3 metadata legacy-version.json/folders.json/room.json + 9 payload: 7 migratable incl same-name roots/micro/组织全景.png and roots/micro/sub/组织全景.png distinct bytes, 未映射位置图.png, 观察记录.txt, synthetic 实验方案.docx, notebook 记录本.json, attached photo 11111111….jpg; 1 needs_confirmation 未分类.dat; 1 unsupported 旧仪器导出.xyz; 2 offline refs offline-drive/离线文档.txt and missing photo 22222222….jpg; notebook journal-0001 4 pages/entries [2,2,1,1]/2 photo refs 1 present 1 missing; 9 objects incl obj-0005 custom-corner and obj-0008 offline; 2 drafts); inspector.py readonly inspect/preview validates explicit non-home root+marker, rejects symlink/non-regular, file size/SHA-256 sourceDigest sha256:2a6bc39f…, sourceVersion legacy-2026-12-17, classification migratable7/needs_confirmation1/offline2/unsupported1 (payload files 7/1/0/1), 12 source files/9 payload/11 items, deterministic assetKey mig-asset-+sha256("legacy-asset:"+rel)[:16] by full relative path with same-name independent identities (838fc73e…/813552fc…), targetLocator legacy/<rel>, preserveRelativePath true, workspaceCopyPath workspace/<rel>, sameNameGroups, notebook pages/photo refs (present mapped 87e7d4eb…, missing), 2 drafts mapped with requiresReview, layoutInfoAdditions obj-0005→layout-add-0001 position [0.12,0.18], 9 objects, 12 diff actions register-reference/hold-for-confirmation/record-unsupported/record-offline/append-legacy-layout-addition, previewDigest sha256:2ac7708f…; engine.py MigrationEngine.execute rejects overlapping/foreign non-empty targets, registers only 7 migratable as migration.reference.v1 assets (assetId=assetKey, fingerprint source SHA-256, storageMode reference) with default reference mode copying no source bytes and creating no workspace, keeps needs_confirmation/unsupported/offline in migration-report.json mapping, repeat execute skips existing verified assets newlyRegistered=0/skippedExisting=7/assetCount=7 with no duplicate assets/log entries, report schema migration.report.v1 with verification source12/payload9/items11/assets7/source bytes5331/payload bytes1460/registered payload bytes1395/notebook pages4/entries[2,2,1,1]/photos2(1 present 1 missing)/drafts2 mapped/layout additions1/same-name group1 distinct/copied payloads0, verify_target reopens ProjectStore replays log asset7/log8/content hashes/mapping equal fresh preview/optional package manifest SHA/restartVerified true with absolute sandbox removed; package_copy explicit migratable subset only staging+source SHA verification+atomic workspace/<rel>, package-manifest.json migration.package.v1 first2→repeat0/skipped2→extend2 total4, unsupported/needs_confirmation/offline/unknown errors PACT ErrorResponse schema valid and leave workspace/report unchanged; failure injection after_asset_partial 3 assets then internal_error/injected_failure/recoverable=true/actions=[retry] with no report/workspace/staging, retry registers 4 skips 3 matching clean migration, before_report after 7 assets fails and retry 0/7 matches, package_copy mid_copy cleans staging and retries 2, export_snapshot mid_copy cleans unfinished export dir; export_snapshot default no payload copy writing only export.json schema migration.export.v1 (7 assets content/revision/hash/reportDigest/copiedPayloads=[]), explicit copy_paths copies export/payloads/<rel> with SHA verification; restore_from_export fresh dir rebuilds 7 assets content-hash equal and restores only explicit payloads to workspace/ writing restored-report.json schema migration.restore.v1, no-copy export restores 0 payloads/no workspace; rollback_drill readonly reselect original source workspace without reading target/new tool state mode=reselect_original_workspace/requiresNewToolState=false/targetRequired=false/previewDigest equal and source unchanged). tests/migrate/run_tests.py stdlib-only thin wrapper (no first-party imports)+README; tools/migrate/run_migrate_tests.py 17 assertions B01–B07/I01_01–02/M01–M06/C01–C02; ADR-13/README/WORKLOG+14 evidence files under docs/workstation/evidence/MIG-01/MIG-01-build-01/.
+- Existing-module gaps reported NOT modified: no legacy desktop app database driver or full legacy format parser exists; internal synthetic schema subset only; real legacy LabArchive macOS/Windows apps, real user library/personal dirs/docs/config, native entry switch, bookmark/security-scoped access, resource forks/xattrs, full Office/Prism legacy binaries, Windows host, GUI/drag-drop, cross-process concurrency/disk-full/power-loss/performance gates (PLAN 26–30) unverified; no external desktop app downloaded/installed/launched; no real user data/library/config read or written; no numpy/pandas/scipy/third-party; no new storage layer.
+- Untouched: contracts/ (56 files 0 diffs), core/, shell/, hosts/, existing editors/adapters/workers, demo/s1/, demo/s2/, demo/s3/, tests/demo01/, tests/demo02/, tests/demo03/, existing tests, old evidence, formal app source incl mac/, fixtures; prestate 1388 protected files 0 diffs, reference fixtures 7 files 0 diffs; git index empty; no commit/push/publish; no downloads/installs/new dependencies; no __pycache__/repository leftover state dirs; tests wrote only fresh temp workdir/out-dir (synthetic source/target/package/export/restore there).
+- Task state: MIG-01 REVIEW owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MIG-01-build-01，2026-12-17）, evidence=14 files, reviewer empty (DONE not claimed), current=MIG-01; DEMO-03/MOD-K/MOD-I remain DONE.
+- Final results: tests/migrate A rc=0 B rc=0 (17 PASS / 0 FAIL; A/B equal after removing ranAt=True; 03-07 equal=True); M1 rc=0 (6/6, 215 assertions); regressions: demo01 rc=0 (SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0); demo02 rc=0 (SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0); demo03 rc=0 (SUMMARY DEMO-03 pass=16 fail=0 contractVersion=1.0.0); document rc=0 (SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0); grid rc=0 (SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0); slides rc=0 (SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0); image rc=0 (SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0); wps rc=0 (SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0); references rc=0 (SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0); plots rc=0 (SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0); events rc=0 (SUMMARY MOD-H pass=22 fail=0 contractVersion=1.0.0); statistics rc=0 (SUMMARY MOD-I pass=24 fail=0 contractVersion=1.0.0); vector rc=0 (SUMMARY MOD-K pass=22 fail=0 contractVersion=1.0.0); arch rc=0 (0 violations); check.py 3 modes exit 0 (34 tasks, 104 cases, current MIG-01; BASELINE MATCH 122); protected 1388 diffs=[]; reference 7 diffs=[]; contracts 56=compared 56 diffs []; env01 mismatched=[]; leftover=[]; scan hits=[].

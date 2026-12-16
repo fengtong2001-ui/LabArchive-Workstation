@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-17",
-  "current": "MIG-01",
+  "current": "GAP-01",
   "handoff": "HANDOFF.md",
   "tasks": [
     {
@@ -1075,12 +1075,27 @@
       "role": "迁移",
       "scope": "迁移工具与隔离副本",
       "accept": "第 09 节五步完成，同名文件、离线引用和重复导入均验证",
-      "resume": "先只读清点并输出差异清单",
-      "state": "TODO",
-      "owner": "",
+      "resume": "已复核通过并关闭（DONE，2026-12-17 复核：肥鱼新 workdir/out-dir A/B 复跑 tests/migrate/run_tests.py 两次 exit 0、17 PASS / 0 FAIL，02–07 去 ranAt 与证据一致且 A/B 一致；tests/m1 6/6、215 断言；既有回归 document 47/0、grid 56/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0；tools/arch/check_deps.py 0 违规；check.py/--baseline 均 0；抽查 README/WORKLOG/ADR-13/03–09，prestate 1388 个受保护旧文件、参考夹具 7 文件（含 复制预览.pptx 散列 404febf3…）0 变化，tools/migrate 仅标准库+既有公开层导入、无真实旧库/用户目录/GUI 访问，无残留进程；未验与内部合成 legacy schema 边界登记属实）。交付：新增纯标准库无头迁移工具 tools/migrate/（复用既有 core.project.ProjectStore 作为新项目沙盒资产存储与 hosts.fileio.GLOBAL_ORIGINAL_WRITE_ENABLED 标志，不新建存储层；内部合成旧库 schema labarchive.legacy.workspace.v1 子集受 mac/DeskPrototype/Room 旧结构启发，非真实旧库）：envelope.py（PACT 1.0.0 信封/canonical JSON/SHA-256）、capabilities.py（legacy-migration-v1 7 项能力：supported=3 只读清点/源散列、只读预演分类/版式附加、五步迁移默认引用/幂等重试；limited_degradation=1 内部合成 schema 子集；unsupported=2 真实旧版数据库/全部格式、原生入口切换/Windows GUI；unverified_external=1 真实旧版桌面/用户数据/Windows/macOS 实机；unverified_external_report verified=false 全部特性 false 声明不启动/不下载/不安装/不读写真实用户数据）、legacy_fixture.py（全新空 workdir 写合成源 12 文件=3 元数据 legacy-version.json/folders.json/room.json + 9 载荷：7 migratable 含同名 roots/micro/组织全景.png 与 roots/micro/sub/组织全景.png 不同字节、未映射位置图、观察记录、合成实验方案.docx、记录本 记录本.json、已附带照片 11111111….jpg；1 needs_confirmation 未分类.dat；1 unsupported 旧仪器导出.xyz；2 离线引用 roots/offline-drive/离线文档.txt 与缺失照片 22222222….jpg；记录本 journal-0001 4 页页码[1,2,3,4]每页条目[2,2,1,1]照片引用2(1存1缺)；对象9含 obj-0005 custom-corner 与 obj-0008 离线；草稿2条）、inspector.py（inspect_source/preview_migration 只读校验 marker/显式源根/拒绝 symlink、逐文件 size/SHA-256/sourceDigest sha256:2a6bc39f…/sourceVersion legacy-2026-12-17、分类计数 migratable7/needs_confirmation1/offline2/unsupported1 与载荷 7/1/0/1、源12载荷9项11、确定性 assetKey=mig-asset-+sha256(\"legacy-asset:\"+rel)[:16]（按完整相对路径同名独立：组织全景.png 两处 2 个不同 assetKey）、targetLocator=legacy/<rel>、preserveRelativePath=true、workspaceCopyPath=workspace/<rel>、sameNameGroups、记录本页码/页条目/照片引用（1存在映射87e7d4eb…/1缺失）、草稿2条映射并 requiresReview、layoutInfoAdditions obj-0005 layout-add-0001 位置[0.12,0.18]、diff 12 项动作 register-reference/hold-for-confirmation/record-unsupported/record-offline/append-legacy-layout-addition、previewDigest sha256:2ac7708f…）、engine.py（MigrationEngine.execute：目标与源重叠/无关非空拒绝；仅 migratable 7 项注册 migration.reference.v1 引用资产 assetId=assetKey、fingerprint 源 SHA-256、storageMode=reference、默认不复制原件字节且不创建 workspace/；待确认/不支持/离线仅保留在 migration-report.json mapping 不静默丢失；同一确定 ID 重复导入核对已有资产并 skip → newlyRegistered=0/skippedExisting=7/assetCount=7 无重复资产/日志；报告 schema migration.report.v1 含完整 mapping/verification/idempotency/rollback/workspace；verify_target 新开 ProjectStore 重放日志核对资产7/日志8/内容哈希/映射与新鲜预览一致/可选 package 清单 SHA，restartVerified=true，恢复报告去除绝对沙盒路径；package_copy 仅显式 migratable 相对路径子集 staging+源 SHA 核验+原子进入 workspace/<rel>，package-manifest.json schema migration.package.v1，初选2→重复 copiedCount=0/skippedExisting=2→追加2总计4，needs_confirmation/unsupported/offline/未知错误 PACT ErrorResponse Schema 合法且不改 workspace/报告；失败注入 fail_at=after_asset_partial 3 资产后 internal_error/injected_failure/recoverable=true/actions=[retry] 无报告/无 workspace/无 staging，重试注册4跳过3映射与干净迁移一致；before_report 7 资产后失败重试 0/7 一致；package_copy fail_at=mid_copy staging 1 后失败清理重试复制2；export_snapshot 默认不复制载荷仅写 export.json schema migration.export.v1 逐资产内容/修订/哈希/reportDigest，仅显式 copy_paths 时复制 export/payloads/<rel> 并核对 SHA，fail_at=mid_copy 清理未完成导出目录；restore_from_export 全新目录重建7资产内容哈希一致并仅恢复显式载荷到 workspace/写 restored-report.json schema migration.restore.v1；rollback_drill 只读重选原源副本不读取目标/新工具状态 mode=reselect_original_workspace/requiresNewToolState=false/targetRequired=false/previewDigest 一致且源不变）、__init__.py、README.md。新增 tests/migrate/run_tests.py 仅标准库薄入口（无第一方导入）+ README；tools/migrate/run_migrate_tests.py 17 断言（B01–B07、I01_01–02、M01–M06、C01–C02）；ADR-13、README、WORKLOG 与证据 14 项在 docs/workstation/evidence/MIG-01/MIG-01-build-01/。验证：tests/migrate 17/0 exit 0（A/B 新 workdir/out-dir 去 ranAt 一致且 03–07 场景 JSON 一致）；tests/m1 6/6、215 断言；既有回归 document 47/0、grid 56/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0 均 exit 0；tools/arch/check_deps.py 0 违规（248 文件/145 py/1 JS-TS、625 imports、170 解析边；layers adapters=37 contracts=51 core=11 editors=63 hosts=10 shell=7 tests=55 workers=14）；check.py --sync/无参/--baseline 均 0（OK 34 tasks, 104 cases, current MIG-01；BASELINE MATCH 122）；冻结 contracts 56 文件 0 差异；prestate 1388 个受保护旧文件 0 变化；参考夹具 7 文件 0 变化；git index 空、未提交/推送；无 __pycache__/仓库状态残留；脱敏扫描干净；无 GUI/旧版 LabArchive/Office/SPSS/FlowJo/Illustrator/EndNote/Zotero/Origin/ImageJHelper/Java 残留进程。限制/未验：内部合成 schema 子集非真实旧库数据库；真实旧版 LabArchive macOS/Windows 桌面应用、真实用户旧库/个人目录/原文档/配置、原生入口切换实机、bookmark/security-scoped access、资源分支/xattr、完整 Office/Prism 旧二进制、Windows 宿主、GUI/拖放、跨进程并发/磁盘满/断电/性能门槛（PLAN 26–30）未验；未下载/安装/启动任何外部桌面程序，未读写用户真实数据/库/配置；无 numpy/pandas/scipy/第三方依赖。独立复核请在新临时目录串行运行 python3 tests/migrate/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out（预期 17/0 exit 0）、tests/m1/run_m1.py（6/6、215 断言）、既有回归 document/grid/slides/image/wps/references/plots/events/statistics/vector/demo01/demo02/demo03、tools/arch/check_deps.py（0 违规）与 check.py 三模式；抽查 03–09、ADR-13、README/WORKLOG；确认无残留进程/外部依赖/GUI/桌面程序且受保护文件/夹具未变；通过后置 DONE，失败退回 ACTIVE。回退：删除新增 tools/migrate/、tests/migrate/、docs/workstation/evidence/MIG-01/；恢复 tasks.json MIG-01 为 state=TODO、owner=\"\"、evidence=[]、blocker=\"\"、reviewer=\"\"、原 resume（「先只读清点并输出差异清单」），删除 HANDOFF 顶部 MIG-01 条目并运行 check.py --sync；既有模块/旧证据/正式应用/夹具未改，回退不影响既有验收与 M1。",
+      "state": "DONE",
+      "owner": "叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MIG-01-build-01，2026-12-17）",
       "blocker": "",
-      "evidence": [],
-      "reviewer": ""
+      "evidence": [
+        "evidence/MIG-01/MIG-01-build-01/00-pre-state.json",
+        "evidence/MIG-01/MIG-01-build-01/01-env-and-files.txt",
+        "evidence/MIG-01/MIG-01-build-01/02-migrate-tests.json",
+        "evidence/MIG-01/MIG-01-build-01/02-migrate-tests.txt",
+        "evidence/MIG-01/MIG-01-build-01/03-inspect-preview.json",
+        "evidence/MIG-01/MIG-01-build-01/04-five-step-migration.json",
+        "evidence/MIG-01/MIG-01-build-01/05-same-name-offline-package.json",
+        "evidence/MIG-01/MIG-01-build-01/06-repeat-failure-retry-rollback.json",
+        "evidence/MIG-01/MIG-01-build-01/07-capabilities-external.json",
+        "evidence/MIG-01/MIG-01-build-01/08-boundary-static.json",
+        "evidence/MIG-01/MIG-01-build-01/09-final-check.txt",
+        "evidence/MIG-01/MIG-01-build-01/ADR-13-legacy-migration.md",
+        "evidence/MIG-01/MIG-01-build-01/README.md",
+        "evidence/MIG-01/MIG-01-build-01/WORKLOG.md"
+      ],
+      "reviewer": "肥鱼独立复跑 tests/migrate A/B：新 workdir/out-dir 两次 exit 0，17 PASS / 0 FAIL，02–07 JSON 去 ranAt 与证据一致且 A/B 一致；tests/m1 6/6、215 断言；既有回归 tests/document 47/0、tests/grid 56/0、tests/slides 57/0、tests/image 30/0、tests/wps 44/0、tests/references 46/0、tests/plots 22/0、tests/events 22/0、tests/statistics 24/0、tests/vector 22/0、tests/demo01 35/0、tests/demo02 43/0、tests/demo03 16/0；tools/arch/check_deps.py 0 违规；check.py/--baseline 均 0；抽查 README/WORKLOG/ADR-13/03–09 实测，五步迁移/只读清点与预演/同名文件独立/离线引用与缺失/默认引用与显式打包/重复导入幂等/失败注入重试/导出恢复/回退重选原工作区/源不变均属实；独立核对 prestate 1388 个受保护旧文件、参考夹具 7 文件（含 fixtures/复制预览.pptx 散列 404febf3…）0 变化；tools/migrate 仅标准库+既有公开层导入、无真实旧库/用户目录/GUI 访问；无残留 GUI/旧版/Office/Java 进程"
     },
     {
       "id": "WIN-01",
