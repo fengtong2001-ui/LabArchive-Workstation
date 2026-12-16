@@ -1,0 +1,180 @@
+# GAP-01-build-01 最终检查（09-final-check）
+
+日期：2026-12-17T01:54:43+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 GAP-01-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6
+
+## 1. tests/gap final runs (fresh workdir/out-dir A/B)
+command: python3 tests/gap/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+A rc=0; B rc=0
+A tail:
+PASS G10_malformed_catalog_errors_explicit_pact_schema_no_partial_output | {"results": [["bad-priority.tsv", false, "validation_failed", "catalog_invalid_priority", true], ["bad-profile.tsv", false, "validation_failed", "catalog_unknown_profile", true], ["bad-columns.tsv", false, "validation_failed", "catalog_row_invalid", true], ["generate-short", false, "validation_failed", "catalog_row_count_mismatch", true]], "failedOutDirCreat
+PASS G11_tool_read_only_no_repo_mutation_tasks_34_and_catalog_unchanged | {"tasksHash": "b1f6308ae77fb1e046a5b5d82f2e74d419bb37b5628a34e7ff62989180bf71bc", "catalogHash": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe", "prestateHash": "a5338f331f5c0fb8e172ac2498b3e2a9010811d23c160ca898b141daf160a0f2", "tasks": 34, "current": "GAP-01", "states": {"DONE": 29, "REVIEW": 1, "TODO": 4}}
+SUMMARY GAP-01 pass=16 fail=0 contractVersion=1.0.0
+B tail:
+PASS G10_malformed_catalog_errors_explicit_pact_schema_no_partial_output | {"results": [["bad-priority.tsv", false, "validation_failed", "catalog_invalid_priority", true], ["bad-profile.tsv", false, "validation_failed", "catalog_unknown_profile", true], ["bad-columns.tsv", false, "validation_failed", "catalog_row_invalid", true], ["generate-short", false, "validation_failed", "catalog_row_count_mismatch", true]], "failedOutDirCreat
+PASS G11_tool_read_only_no_repo_mutation_tasks_34_and_catalog_unchanged | {"tasksHash": "b1f6308ae77fb1e046a5b5d82f2e74d419bb37b5628a34e7ff62989180bf71bc", "catalogHash": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe", "prestateHash": "a5338f331f5c0fb8e172ac2498b3e2a9010811d23c160ca898b141daf160a0f2", "tasks": 34, "current": "GAP-01", "states": {"DONE": 29, "REVIEW": 1, "TODO": 4}}
+SUMMARY GAP-01 pass=16 fail=0 contractVersion=1.0.0
+02-gap-tests A/B equal after removing ranAt = True
+03-07 JSON/MD scenario files A/B byte-equal = True; sanitized equal = True
+pass=16 fail=0 assertions=16
+scores: macOS arm64 161/338 (47.6331%), 33/104 items; Windows x64 0/338 (0%), 0/104 items; P0 blockers=47; P1/P2 cards=128
+
+## 2. QA-01 M1 regression (6 steps unchanged)
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 51ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 72ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1082ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 62ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3682ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 3. existing module regressions (unchanged tests)
+tests/document rc=0 SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0
+tests/grid rc=0 SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0
+tests/slides rc=0 SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0
+tests/image rc=0 SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0
+tests/wps rc=0 SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0
+tests/references rc=0 SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0
+tests/plots rc=0 SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0
+tests/events rc=0 SUMMARY MOD-H pass=22 fail=0 contractVersion=1.0.0
+tests/statistics rc=0 SUMMARY MOD-I pass=24 fail=0 contractVersion=1.0.0
+tests/vector rc=0 SUMMARY MOD-K pass=22 fail=0 contractVersion=1.0.0
+tests/demo01 rc=0 SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0
+tests/demo02 rc=0 SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0
+tests/demo03 rc=0 SUMMARY DEMO-03 pass=16 fail=0 contractVersion=1.0.0
+tests/migrate rc=0 SUMMARY MIG-01 pass=17 fail=0 contractVersion=1.0.0
+
+## 4. ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 250 (python=146, js/ts=1), imports checked: 630, resolved edges: 170
+layer file counts: adapters=37, contracts=51, core=11, editors=63, hosts=10, shell=7, tests=57, workers=14
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## 5. check.py, git, pycache/process/task-evidence checks
+### check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 34 tasks, 104 cases, current GAP-01
+
+### check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 34 tasks, 104 cases, current GAP-01
+
+### check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 34 tasks, 104 cases, current GAP-01
+BASELINE MATCH 122 listed files (additions not checked)
+
+### git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? demo/
+?? docs/
+?? editors/
+?? experiments/
+?? h01/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+?? workers/
+
+### git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+### git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+### git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+### pycache check (new dirs; must be empty)
+$ find tools/gap tests/gap docs/workstation/evidence/GAP-01 -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+### external process check (legacy app/Office/external desktop/GUI/ImageJHelper must be empty)
+$ pgrep -f '[I]mageJHelper' || true; ps -axo comm= | grep -Ei 'LabArchive|OpenLab|ImageJHelper|/Contents/MacOS/wpsoffice$|/soffice$|powerpnt|Microsoft PowerPoint|SPSSStatistics|spssengine|FlowJo|Adobe Illustrator|EndNote|Zotero|OriginPro|Origin|ImageJ|Fiji|Prism|winword' | grep -v grep || true
+rc=0
+(no output)
+
+### pre-existing macOS WPS Finder extension appex note (OS-managed, started before this task; not launched by tests)
+$ ps -axo pid=,lstart=,comm= | grep -Ei 'WPSFinderMenu|recentfiles' | grep -v grep || true
+rc=0
+742 Wed Dec 16 16:45:50 2026     /Applications/wpsoffice.app/Contents/PlugIns/WPSFinderMenu.appex/Contents/MacOS/WPSFinderMenu
+  774 Wed Dec 16 16:45:51 2026     /Applications/wpsoffice.app/Contents/PlugIns/recentfiles.appex/Contents/MacOS/recentfiles
+
+### task/evidence check
+$ python3 -c "import json,os; d=json.load(open('docs/workstation/tasks.json')); t=[x for x in d['tasks'] if x['id']=='GAP-01'][0]; print('GAP-01',t['state'],t.get('owner'),len(t.get('evidence',[])),repr(t.get('reviewer')),repr(t.get('blocker'))); print('evidenceAllExist',all(os.path.isfile('docs/workstation/'+p) for p in t.get('evidence',[]))); print('current',d['current'],'tasks',len(d['tasks']),'states',{s:sum(1 for x in d['tasks'] if x['state']==s) for s in sorted({x['state'] for x in d['tasks']})}); print([(x['id'],x['state']) for x in d['tasks'] if x['id'] in ('GAP-01','MIG-01','DEMO-03','WIN-01')])"
+rc=0
+GAP-01 REVIEW 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 GAP-01-build-01，2026-12-17） 18 '' ''
+evidenceAllExist True
+current GAP-01 tasks 34 states {'DONE': 29, 'REVIEW': 1, 'TODO': 4}
+[('DEMO-03', 'DONE'), ('MIG-01', 'DONE'), ('WIN-01', 'TODO'), ('GAP-01', 'REVIEW')]
+
+## 6. frozen contracts 56 files
+rc=0
+compared 56 diffs []
+
+## 7. GAP-01 prestate protected files / reference fixtures / catalog / new dirs
+protected compared=1412 diffs=[]
+reference compared=7 diffs=[]
+catalog sha256 before=0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe now=0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe match=True
+protected count = 1412; reference count = 7
+new dirs exist now={'tools/gap': True, 'tests/gap': True, 'docs/workstation/evidence/GAP-01/GAP-01-build-01': True}
+
+## 8. 01-env-and-files.txt hash consistency
+mismatched: none
+
+## 9. repository leftover state / sanitization / pycache scan
+leftover .labarchive_txn/.labarchive_backups: none
+token/pycache hits (before writing this file): none
+
+## 10. evidence files (18 total; self-hash omitted for 09-final-check.txt)
+a5338f331f5c0fb8e172ac2498b3e2a9010811d23c160ca898b141daf160a0f2  00-pre-state.json  195579 bytes
+a9c534a773e5c367811dba160f337533725a9b6e9815f155908a7e85e8e79ffa  01-env-and-files.txt  4226 bytes
+df1d820af006bb21845fec06a5071601132c156ac8b2f2eac1df780a01c29f3f  02-gap-tests.json  8442 bytes
+e8496b046909299bf39ef7bf6b9736c36230a16a14005b374f443abae2f92011  02-gap-tests.txt  5340 bytes
+f7ddad20f47b3810f435375c72d37a1a6b302846175fc14367dcd1592b8e98e8  03-gap-matrix.json  271858 bytes
+dea7334a85791e606cd456f68db8d9e02da82caa0508554c63f1cff200706ed0  04-summary-by-profile-platform.json  65365 bytes
+bba71579e107ba32449ada173380353facf02f2a9d0b5947efac78f22ab7a1e8  04-summary-by-profile-platform.md  5888 bytes
+a6713f18931054804a64c0ca31a47498c52c8135344b86d5203cfae0ffa7fbba  05-gaps-and-p0-blockers.json  171296 bytes
+08cdf69d5eef56abb7e8dc5b2d28afa5478cbf859f3bba342de855883ca2b65b  05-gaps-and-p0-blockers.md  8315 bytes
+db7bd1cc3e09638556e49dcf2fee5eb34806938ab03bffc4ead136ea9631a2c2  06-p1p2-extension-cards.json  216222 bytes
+5a0d5e105c4197194930fc2aeb25cabb89b48a6657ec62a68a30f0b4cdb0435b  06-p1p2-extension-cards.md  150713 bytes
+d4c9faf468415ce24969d057a5b827b0ef735dc345e3d262c955b7c29d8d580e  07-external-unverified-and-platforms.json  12977 bytes
+22a54d8fba90cc0023c0f576c7af69003883111ccc7fa36fb954bd08fa1fb747  07-external-unverified-and-platforms.md  9116 bytes
+3c84ef124c48b6341a5a893be58c870981427385a876e596083882006727dfba  08-boundary-static.json  12276 bytes
+(this file)  09-final-check.txt
+2e16120f01b4afb9d31e16196f5432536f6e73bcf7601113d72bfcfdf0ae82d9  ADR-14-gap-registry.md  12952 bytes
+3264e326c2637875f876faf63fc5534af09c7c34014b6711f47ea0bd7d9ed644  README.md  11207 bytes
+2e7441d04ff8ebe0ca75a1108ed5e7a8bfefb047e2052a75cc69c81555bc88c9  WORKLOG.md  11092 bytes
+
+## scope / boundary confirmation
+- Route: added pure-stdlib read-only gap registry tools/gap (envelope.py PACT 1.0.0; assessments.py 104 curated per-catalog assessments with existing evidence paths/gap/limits/unverified/dependencies/acceptance additions; report.py validates docs/workstation/catalog.tsv headers/104 rows/13 profiles each 8 rows (3 P0+3 P1+2 P2)/unique IDs/39 P0+39 P1+26 P2/total weight 338, verifies assessment coverage equals catalog IDs and every cited evidence path is an existing repo file rejecting absolute/.. paths, builds 104x2 platform matrix gap.matrix.v1, summary gap.summary.v1 by profile x platform/module/priority with disclaimer & thresholds, full gaps/P0 blockers gap.gaps.v1, P1/P2 extension cards gap.p1p2-extension-cards.v1, external software/platform unverified registry gap.external-platform.v1 with 14 external software entries + 5 global gaps, deterministic 9 JSON/MD outputs, explicit PACT ErrorResponse on malformed catalog/assessment/evidence and no partial output; generate_gap_report.py CLI; __init__.py/README.md). tests/gap/run_tests.py stdlib-only thin wrapper (no first-party imports)+README; tools/gap/run_gap_tests.py 16 assertions B01–B05/G01–G11; ADR-14/README/WORKLOG + 18 evidence files under docs/workstation/evidence/GAP-01/GAP-01-build-01/.
+- Scoring/status method: weights P0=5/P1=3/P2=1; only passed_within_documented_scope counts; partial (including limited_degradation)/not_implemented/unverified/blocked count 0; passed_within_documented_scope means existing reviewed headless/internal assertions satisfy catalog operation+pass condition with supported capability (33 macOS rows: A01–A03, B01, C01/C03, D01–D03-ImageJ, E01–E03, F01–F03, G01–G03, H01–H03, I01–I03, J01/J03/J04 EndNote+Zotero, K01–K03) and does not claim real desktop/GUI/native-format/Windows verification (all separately unverified). macOS partial 20: B02/B03 (WPS quick_sum/indent/pagination/font limited_degradation, cell formatting unsupported), B04/B05 (partial shared slides/link scenarios, no WPS layout switch/shared-data B05 test), C02 (Welch CI no independent baseline), D01–D03-Fiji (only internal fiji profile, real Fiji uninstalled/unverified), D04-Fiji (frame/channel metadata only), D05 ImageJ+Fiji (helper threshold capability only, no derived-layer preview/commit/undo workflow), E06 (linear least-squares limited degradation), F04/F05/F06 (partial page setup/comment without revisions/TOC-crossref/native citation fields), J02 EndNote+Zotero (citation anchors via CitationPort limited degradation because MOD-F lacks native citation field/anchor), J06 EndNote+Zotero (collections/tags/search exist, saved filters missing), K06 (deterministic SVG subset only, PDF/bitmap/full scientific SVG unsupported); macOS unverified 1: B06 (real WPS reopen unverified, external reopen commands unsupported_capability); remaining 50 not_implemented (A04–A08, B07–B08, C04–C08, D04-ImageJ, D06–D08 ImageJ+Fiji, E04/E05/E07/E08, F07/F08, G04–G08, H04–H08, I04–I08, J05/J07/J08 EndNote+Zotero, K04/K05/K07/K08).
+- Platform rules/results: catalog.tsv unmodified (sha256 0ece6bac…), 104 rows x 2 platforms=208 entries; macOS arm64 score 161/338=47.6331% weighted, 33/104=31.7308% items, P0 31/39 not all-green; profile scores (weight 26 each) Excel15/WPS5/Prism10/ImageJ15/Fiji0/Origin15/Word15/PowerPoint15/FlowJo15/SPSS15/EndNote13/Zotero13/Illustrator15; priority P0 155/195, P1 6/117, P2 0/26; Windows x64 all 104 entries unverified score 0/338 (0%), P0 0/39 because current environment is macOS arm64 only, WIN-01 (Windows host/real machine) is TODO, no Windows VM download/install, pure-stdlib cross-platform assertions do not claim Windows pass; P0 blockers total 47 (macOS 8: B02/B03/C02/D01-Fiji/D02-Fiji/D03-Fiji/J02-EndNote/J02-Zotero; Windows 39 all P0); full non-passed gaps 175 (macOS 71+Windows 104); P1 unmet 76 (macOS 37/Windows 39), P2 unmet 52 (26/26); P1/P2 independent extension cards 128 (macOS 63/Windows 65; P1 76/P2 52) with stable ID GAP-EXT-<profileSlug>-<catalogId>-<platform>, one-to-one with all unmet P1/P2 entries, no cards for passed J04 EndNote/Zotero, each card has target product/platform/priority/catalogId/passCondition/current evidence/gap reason/limitations/dependencies (WIN-01 for Windows)/recommended acceptance/unverified items; cards are evidence only and do not modify tasks.json 34-task table; external unverified registry 14 software/environments covering 13 profiles plus MIG-01 real legacy LabArchive all verified=false/unverified (no external desktop app/GUI launched, no real user library/project/config read/written) + 5 global gaps (Windows, GUI/IME/recording, real desktop reopen, native formats, PLAN 26–30 performance/concurrency/recovery); disclaimer states report is not an overall restoration percentage claim, only current verified/unverified gap registry.
+- Untouched: contracts/ (56 files 0 diffs), core/, shell/, hosts/, existing editors/adapters/workers, demo/s1/s2/s3, tools/migrate, tests/migrate, docs/workstation/catalog.tsv, old evidence, formal app source incl mac/, fixtures; prestate 1412 protected files 0 diffs, reference fixtures 7 files 0 diffs, catalog sha unchanged; git index empty; no commit/push/publish; no downloads/installs/new dependencies; no __pycache__/repository leftover state dirs; tests wrote only fresh temp workdir/out-dir (synthetic malformed catalogs/outputs there); no external desktop/GUI processes launched by tests; no real user data/library/config read or written; task table 34 tasks unchanged except GAP-01 delivery fields (owner/evidence/resume/state ACTIVE→REVIEW); MIG-01/DEMO-03/WIN-01 and other 33 tasks definitions/dependencies/states untouched (DONE 29, REVIEW 1, TODO 4).
+- Final results: tests/gap A rc=0 B rc=0 (16 PASS / 0 FAIL; A/B equal after removing ranAt=True; 03–07 nine files byte-equal=True; sanitized equal=True); M1 rc=0 (6/6, 215 assertions); regressions: document rc=0 (SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0); grid rc=0 (SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0); slides rc=0 (SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0); image rc=0 (SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0); wps rc=0 (SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0); references rc=0 (SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0); plots rc=0 (SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0); events rc=0 (SUMMARY MOD-H pass=22 fail=0 contractVersion=1.0.0); statistics rc=0 (SUMMARY MOD-I pass=24 fail=0 contractVersion=1.0.0); vector rc=0 (SUMMARY MOD-K pass=22 fail=0 contractVersion=1.0.0); demo01 rc=0 (SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0); demo02 rc=0 (SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0); demo03 rc=0 (SUMMARY DEMO-03 pass=16 fail=0 contractVersion=1.0.0); migrate rc=0 (SUMMARY MIG-01 pass=17 fail=0 contractVersion=1.0.0); arch rc=0 (0 violations); check.py 3 modes exit 0 (34 tasks, 104 cases, current GAP-01; BASELINE MATCH 122); protected 1412 diffs=[]; reference 7 diffs=[]; contracts 56=compared 56 diffs []; env01 mismatched=[]; leftover=[]; scan hits=[].

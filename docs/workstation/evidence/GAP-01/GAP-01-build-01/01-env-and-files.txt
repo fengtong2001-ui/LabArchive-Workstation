@@ -1,0 +1,29 @@
+# GAP-01 环境与文件清单（01-env-and-files）
+
+时间：2026-12-17T01:54:43+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无网络；无新依赖下载/安装；无 numpy/pandas/scipy/PIL/cairo/tkinter/PyQt/PySide；未启动 GUI/Office/外部桌面软件窗口或进程；未读写用户真实数据/库/工程/配置）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：tools/gap/、tests/gap/；交接资料 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；证据目录 docs/workstation/evidence/GAP-01/GAP-01-build-01/。
+说明：GAP-01 为纯标准库只读报告生成/校验工具；不修改 contracts/core/shell/hosts/既有 editors/adapters/workers/demo/tools/migrate/tests/migrate/catalog.tsv/旧证据/正式应用/夹具；34 项任务定义/依赖/状态在工具运行时不被修改；合成畸形 catalog 只在 --workdir/--out-dir 全新临时目录生成；未提交/推送。
+
+## files in tools/gap
+620f2afb74867cd85b22b0bcb96ae04892a99ab149702c99ed469ccb0bbc320d      4439  tools/gap/README.md
+e65f3f9841eda985208665891fc630757761dd30b515b000ec7c9a896d2acbfe       824  tools/gap/__init__.py
+1a0943bfb95401085fa1d4db8e2b772020c7fdf2c7cb5d4fafa7a95c59825242     52741  tools/gap/assessments.py
+029aee997703428a6b156b483c341d5b67a4fc094aae72970cd99671329ab26f      1157  tools/gap/envelope.py
+3645697b2e45ac0cfe600e3ae88a8b90d08059fd40b9855747c559bb8f17ce9b      1166  tools/gap/generate_gap_report.py
+8d33e608b8fd2ab64045025277d0f42c3a1bb42eb9f0a7f0c6fedf983e1e85a0     47820  tools/gap/report.py
+b8c677c8c31b4d8dcf4467f7f0cd6650e928b7dbc40f5b61266806a5c420b0a3     39612  tools/gap/run_gap_tests.py
+
+## files in tests/gap
+5a78ebb89e4470befade466662454a24e059d69ab30380d6bca85a5ed57da828      4390  tests/gap/README.md
+6f79bd725e5ff7a7337c8f170113e409acc226b343fb0880dce27854a8651b65       572  tests/gap/run_tests.py
+
+## 说明
+- 新增代码均为纯 Python 3.9 标准库；tools/gap 仅标准库+相对导入（generate_gap_report.py CLI 另经 sys.path 使用同包 tools.gap，仍为纯本地标准库流程），tests/gap/run_tests.py 仅标准库无第一方导入；无 GUI/网络/第三方/外部进程/用户路径 token；不启动外部桌面程序。
+- 口径：104 条 catalog × 2 平台（macos-arm64 / windows-x64）=208 平台记录；权重 P0=5/P1=3/P2=1（每平台 338）；仅 passed_within_documented_scope 计分；partial（含有限降级）/not_implemented/unverified/blocked 均计 0；Windows 全部 104 条按 unverified 计 0（WIN-01 TODO，无实机/宿主，不下载 VM）；不是对整体还原百分比的宣称，只是当前已验收/未验差距登记。
+- 实测：macOS arm64 通过 33（31 P0+2 P1 J04 EndNote/Zotero；A01–A03、B01、C01/C03、D01–D03-ImageJ、E01–E03、F01–F03、G01–G03、H01–H03、I01–I03、J01/J03/J04×2、K01–K03），得分 161/338=47.6331%（未加权 33/104=31.7308%）；partial 20（B02/B03/B04/B05、C02、D01–D04-Fiji、D05-Fiji、D05-ImageJ、E06、F04–F06、J02/J06×2、K06）；not_implemented 50；unverified 1（B06）；P0 通过 31/39 未全绿；配置得分 Excel15/WPS5/Prism10/ImageJ15/Fiji0/Origin15/Word15/PowerPoint15/FlowJo15/SPSS15/EndNote13/Zotero13/Illustrator15。Windows x64 0/338、0/39 P0。
+- 差距与子卡：全量差距 175 条（macOS 71 + Windows 104）；P0 阻断 47（macOS 8：B02/B03/C02/D01-Fiji/D02-Fiji/D03-Fiji/J02-EndNote/J02-Zotero；Windows 39 全部 P0）；P1 未达标 76（37/39）、P2 未达标 52（26/26）；P1/P2 扩展子卡 128 张（macOS 63/Windows 65；P1 76/P2 52），稳定 ID GAP-EXT-<profileSlug>-<catalogId>-<platform>，与所有未达标 P1/P2 双向一一对应，通过项无卡，不改 tasks.json 任务表。
+- 外部/平台未验：14 项外部软件/环境（覆盖 13 配置 + MIG-01 真实旧版 LabArchive，全部 verified=false/unverified，不启动/不读写真实用户数据/库/配置）+ 全局 5 项（Windows 平台、GUI/IME/录屏、真实桌面重开、原生格式、性能并发恢复 PLAN 26–30）。
+- 01 不列自身/证据散列；09 统一列证据散列；00-pre-state.json、ADR-14、README/WORKLOG、02–08 见本目录。
+

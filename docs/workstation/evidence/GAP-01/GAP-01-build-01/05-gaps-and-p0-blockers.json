@@ -1,0 +1,4084 @@
+{
+  "schema": "gap.gaps.v1",
+  "task": "GAP-01",
+  "contractVersion": "1.0.0",
+  "catalogSha256": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe",
+  "disclaimer": "本报告不是对整体还原百分比的宣称，只是当前已验收/未验差距登记；权重 P0=5、P1=3、P2=1；仅 passed_within_documented_scope 计分，partial（含有限降级）/not_implemented/unverified/blocked 均计 0；Windows 当前没有实机验证，全部 Windows 项按 unverified 计 0。",
+  "totalEntries": 208,
+  "passedEntries": 33,
+  "nonPassedEntries": 175,
+  "p0BlockerCounts": {
+    "total": 47,
+    "macos-arm64": 8,
+    "windows-x64": 39
+  },
+  "p1UnmetCounts": {
+    "total": 76,
+    "macos-arm64": 37,
+    "windows-x64": 39
+  },
+  "p2UnmetCounts": {
+    "total": 52,
+    "macos-arm64": 26,
+    "windows-x64": 26
+  },
+  "p0Blockers": [
+    {
+      "catalogId": "A01",
+      "profile": "Excel",
+      "module": "A",
+      "priority": "P0",
+      "deliveryTask": "MOD-A",
+      "capability": "编辑与选区",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“双击编辑，Shift 扩选，粘贴矩形并撤销”与通过条件“只动目标区域，文本编号 0007 不转为数字”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-A/MOD-A-build-01/03-a01-selection-edit.json",
+        "docs/workstation/evidence/MOD-A/MOD-A-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/grid/README.md",
+        "tools/grid/run_grid_tests.py"
+      ]
+    },
+    {
+      "catalogId": "A02",
+      "profile": "Excel",
+      "module": "A",
+      "priority": "P0",
+      "deliveryTask": "MOD-A",
+      "capability": "公式与填充",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“拖动含相对、混合和绝对引用的公式”与通过条件“逐格比对公式及缓存值，锁定维度不漂移”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-A/MOD-A-build-01/04-a02-formula-fill.json",
+        "docs/workstation/evidence/MOD-A/MOD-A-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/grid/README.md",
+        "tools/grid/run_grid_tests.py"
+      ]
+    },
+    {
+      "catalogId": "A03",
+      "profile": "Excel",
+      "module": "A",
+      "priority": "P0",
+      "deliveryTask": "MOD-A",
+      "capability": "跨文件引用",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“输入公式后在另一窗格框选，改源值”与通过条件“显示来源并更新一次，撤销恢复，循环有路径”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "core/links/README.md",
+        "docs/workstation/evidence/MOD-A/MOD-A-build-01/05-a03-crossfile.json",
+        "docs/workstation/evidence/MOD-A/MOD-A-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/grid/README.md",
+        "tools/grid/run_grid_tests.py"
+      ]
+    },
+    {
+      "catalogId": "B01",
+      "profile": "WPS",
+      "module": "B",
+      "priority": "P0",
+      "deliveryTask": "MOD-B",
+      "capability": "多组件标签",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“同时打开文字、表格、演示并拖到分屏”与通过条件“标签切换保留光标，保存和撤销只作用于当前文件”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/wps_config/README.md",
+        "docs/workstation/evidence/MOD-B/MOD-B-build-01/03-b01-multi-component-tabs.json",
+        "docs/workstation/evidence/MOD-B/MOD-B-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/wps/README.md",
+        "tools/wps/run_wps_tests.py"
+      ]
+    },
+    {
+      "catalogId": "B02",
+      "profile": "WPS",
+      "module": "B",
+      "priority": "P0",
+      "deliveryTask": "MOD-B",
+      "capability": "表格习惯",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 5,
+      "reason": "选区/框选扩展、复制粘贴矩形、公式填充经 MOD-A 公开接口通过；但快速求和 sheet.quick_sum 声明为 limited_degradation（仅数值选区扫描与可选 =SUM，无格式/启发式），单元格格式 sheet.cell_formatting 显式 unsupported，故 B02 不计通过。",
+      "evidence": [
+        "adapters/wps_config/README.md",
+        "docs/workstation/evidence/MOD-B/MOD-B-build-01/04-b02-sheet-habits.json",
+        "tests/wps/README.md"
+      ]
+    },
+    {
+      "catalogId": "B02",
+      "profile": "WPS",
+      "module": "B",
+      "priority": "P0",
+      "deliveryTask": "MOD-B",
+      "capability": "表格习惯",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“框选、粘贴、快速求和、切换表格工具区”与通过条件“选区和格式符合基准，不改变 A 的操作偏好”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/wps_config/README.md",
+        "docs/workstation/evidence/MOD-B/MOD-B-build-01/04-b02-sheet-habits.json",
+        "docs/workstation/tasks.json",
+        "tests/wps/README.md"
+      ]
+    },
+    {
+      "catalogId": "B03",
+      "profile": "WPS",
+      "module": "B",
+      "priority": "P0",
+      "deliveryTask": "MOD-B",
+      "capability": "文字编辑",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 5,
+      "reason": "IME 组合抑制/提交/取消、样式定义应用、分页预览与字体 fallback 检查已测；但段落缩进 word.paragraph_indent 为全角空格 shim，word.pagination_preview/word.font_substitution 均为 limited_degradation（MOD-F 无原生缩进与 fontFamily），故 B03 不计通过。",
+      "evidence": [
+        "adapters/wps_config/README.md",
+        "docs/workstation/evidence/MOD-B/MOD-B-build-01/05-b03-word-editing-ime.json",
+        "tests/wps/README.md"
+      ]
+    },
+    {
+      "catalogId": "B03",
+      "profile": "WPS",
+      "module": "B",
+      "priority": "P0",
+      "deliveryTask": "MOD-B",
+      "capability": "文字编辑",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“中文输入、段落缩进、样式与分页预览”与通过条件“组合输入不触发命令，分页和字体替换可检查”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/wps_config/README.md",
+        "docs/workstation/evidence/MOD-B/MOD-B-build-01/05-b03-word-editing-ime.json",
+        "docs/workstation/tasks.json",
+        "tests/wps/README.md"
+      ]
+    },
+    {
+      "catalogId": "C01",
+      "profile": "Prism",
+      "module": "C",
+      "priority": "P0",
+      "deliveryTask": "MOD-C",
+      "capability": "建表与录入",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“建立 Column 表，粘贴两列并排除一格”与通过条件“排除与空值可分辨，重开不丢标志”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/04-c01-column-exclusion.json",
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/prism/README.md",
+        "tools/prism/run_prism_tests.py"
+      ]
+    },
+    {
+      "catalogId": "C02",
+      "profile": "Prism",
+      "module": "C",
+      "priority": "P0",
+      "deliveryTask": "MOD-C",
+      "capability": "双样本分析",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 5,
+      "reason": "等方差与 Welch 的 t、df、P 对照 REF-01/PLAN 独立基准通过；但 Welch 置信区间无独立参考基准，仅做有限性与区间包含差值结构核对并登记未验（Q01_06），不满足“t、df、P 和区间逐项独立基准”，故 C02 不计通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/05-c02-ttest-parameters.json",
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/08-ref01-baseline-compare.txt",
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/README.md",
+        "workers/stats/README.md"
+      ]
+    },
+    {
+      "catalogId": "C02",
+      "profile": "Prism",
+      "module": "C",
+      "priority": "P0",
+      "deliveryTask": "MOD-C",
+      "capability": "双样本分析",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“运行 S1，切换等方差与 Welch 参数”与通过条件“按各自独立基准比较 t、df、P 和区间”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/05-c02-ttest-parameters.json",
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/08-ref01-baseline-compare.txt",
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "workers/stats/README.md"
+      ]
+    },
+    {
+      "catalogId": "C03",
+      "profile": "Prism",
+      "module": "C",
+      "priority": "P0",
+      "deliveryTask": "MOD-C",
+      "capability": "结果和作图",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“双击系列改点形，改源数据并撤销”与通过条件“图和结果同版，数据更新不抹掉图形样式”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/06-c03-graph-version-style.json",
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/prism/README.md",
+        "tools/prism/run_prism_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D01-ImageJ",
+      "profile": "ImageJ",
+      "module": "D",
+      "priority": "P0",
+      "deliveryTask": "MOD-D",
+      "capability": "像素与显示",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“打开 16 位灰阶图，调整亮度并复原”与通过条件“显示范围变化不改原始像素散列”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/03-d01-display-vs-pixels.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/07-adapter-ref01-check.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D01-Fiji",
+      "profile": "Fiji",
+      "module": "D",
+      "priority": "P0",
+      "deliveryTask": "MOD-D",
+      "capability": "像素与显示",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 5,
+      "reason": "内部 fiji 配置档（16 位显示输出）共享同一 ImageJ1 helper 并通过 D01_fiji 断言；但 referenceKind=internal-profile，真实 Fiji 未安装/未启动，不能作为 Fiji 产品实机通过，故不计通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/03-d01-display-vs-pixels.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/09-final-check.txt",
+        "editors/image/README.md",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D01-Fiji",
+      "profile": "Fiji",
+      "module": "D",
+      "priority": "P0",
+      "deliveryTask": "MOD-D",
+      "capability": "像素与显示",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“打开 16 位灰阶图，调整亮度并复原”与通过条件“显示范围变化不改原始像素散列”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/03-d01-display-vs-pixels.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "editors/image/README.md",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D02-ImageJ",
+      "profile": "ImageJ",
+      "module": "D",
+      "priority": "P0",
+      "deliveryTask": "MOD-D",
+      "capability": "区域测量",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“在 2×2 合成图上测全图和子区”与通过条件“面积和均值可手算，从表格准确返回 ROI”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/04-d02-roi-measurements.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/07-adapter-ref01-check.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D02-Fiji",
+      "profile": "Fiji",
+      "module": "D",
+      "priority": "P0",
+      "deliveryTask": "MOD-D",
+      "capability": "区域测量",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 5,
+      "reason": "内部 fiji 配置档通过 2×2 全图/子区 ROI 手算断言（共享 ImageJ1 helper）；真实 Fiji 未安装/未验，产品级不计通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/04-d02-roi-measurements.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/09-final-check.txt",
+        "editors/image/README.md",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D02-Fiji",
+      "profile": "Fiji",
+      "module": "D",
+      "priority": "P0",
+      "deliveryTask": "MOD-D",
+      "capability": "区域测量",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“在 2×2 合成图上测全图和子区”与通过条件“面积和均值可手算，从表格准确返回 ROI”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/04-d02-roi-measurements.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "editors/image/README.md",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D03-ImageJ",
+      "profile": "ImageJ",
+      "module": "D",
+      "priority": "P0",
+      "deliveryTask": "MOD-D",
+      "capability": "标定与单位",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“设像素宽高，旋转视图后复测”与通过条件“只改变显示时测量不变，物理面积按标定换算”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/05-d03-calibration-profiles.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/07-adapter-ref01-check.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D03-Fiji",
+      "profile": "Fiji",
+      "module": "D",
+      "priority": "P0",
+      "deliveryTask": "MOD-D",
+      "capability": "标定与单位",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 5,
+      "reason": "内部 fiji 配置档通过标定/旋转/物理面积断言，并仅以元数据方式支持 frame/channel（不实现真实堆栈像素切换）；真实 Fiji 未安装/未验，产品级不计通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/05-d03-calibration-profiles.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/09-final-check.txt",
+        "editors/image/README.md",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D03-Fiji",
+      "profile": "Fiji",
+      "module": "D",
+      "priority": "P0",
+      "deliveryTask": "MOD-D",
+      "capability": "标定与单位",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“设像素宽高，旋转视图后复测”与通过条件“只改变显示时测量不变，物理面积按标定换算”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/05-d03-calibration-profiles.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "editors/image/README.md",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "E01",
+      "profile": "Origin",
+      "module": "E",
+      "priority": "P0",
+      "deliveryTask": "MOD-E",
+      "capability": "列角色",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“把三列设为 X、Y、误差后建图”与通过条件“列顺序变化后仍按字段 ID 定位”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-E/MOD-E-build-01/03-e01-column-roles.json",
+        "docs/workstation/evidence/MOD-E/MOD-E-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/plots/README.md",
+        "tools/plots/run_plots_tests.py"
+      ]
+    },
+    {
+      "catalogId": "E02",
+      "profile": "Origin",
+      "module": "E",
+      "priority": "P0",
+      "deliveryTask": "MOD-E",
+      "capability": "图层编辑",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“双击坐标轴，修改范围、刻度和单位”与通过条件“轴与曲线可分别撤销，数据不变”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-E/MOD-E-build-01/04-e02-layer-axis-editing.json",
+        "docs/workstation/evidence/MOD-E/MOD-E-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/plots/README.md",
+        "tools/plots/run_plots_tests.py"
+      ]
+    },
+    {
+      "catalogId": "E03",
+      "profile": "Origin",
+      "module": "E",
+      "priority": "P0",
+      "deliveryTask": "MOD-E",
+      "capability": "线性拟合",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“拟合 x 为 0、1、2，y 为 1、3、5”与通过条件“斜率 2，截距 1，残差在数值容差内”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-E/MOD-E-build-01/05-e03-linear-fit.json",
+        "docs/workstation/evidence/MOD-E/MOD-E-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/plots/README.md",
+        "tools/plots/run_plots_tests.py"
+      ]
+    },
+    {
+      "catalogId": "F01",
+      "profile": "Word",
+      "module": "F",
+      "priority": "P0",
+      "deliveryTask": "MOD-F",
+      "capability": "正文与样式",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“中文输入、标题、段落、跨页粘贴与撤销”与通过条件“光标、样式层级和合法换页保持”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-F/MOD-F-build-01/03-f01-text-style-pagination.json",
+        "docs/workstation/evidence/MOD-F/MOD-F-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/document/README.md",
+        "tools/document/run_document_tests.py"
+      ]
+    },
+    {
+      "catalogId": "F02",
+      "profile": "Word",
+      "module": "F",
+      "priority": "P0",
+      "deliveryTask": "MOD-F",
+      "capability": "动态字段",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“插入 S1 的 P 值，改数后双击字段”与通过条件“显示约定精度，定位正确输入版本”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-F/MOD-F-build-01/04-f02-dynamic-fields.json",
+        "docs/workstation/evidence/MOD-F/MOD-F-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/document/README.md",
+        "tools/document/run_document_tests.py"
+      ]
+    },
+    {
+      "catalogId": "F03",
+      "profile": "Word",
+      "module": "F",
+      "priority": "P0",
+      "deliveryTask": "MOD-F",
+      "capability": "动态图表",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“插入统计图、图注和固定副本，重开”与通过条件“动态和冻结行为分开，导出保留可见图”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-F/MOD-F-build-01/05-f03-graph-images.json",
+        "docs/workstation/evidence/MOD-F/MOD-F-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/document/README.md",
+        "tools/document/run_document_tests.py"
+      ]
+    },
+    {
+      "catalogId": "G01",
+      "profile": "PowerPoint",
+      "module": "G",
+      "priority": "P0",
+      "deliveryTask": "MOD-G",
+      "capability": "页面管理",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“插入、复制、拖动并删除一页，撤销”与通过条件“缩略图顺序和备注跟随正确的页”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-G/MOD-G-build-01/03-g01-page-management.json",
+        "docs/workstation/evidence/MOD-G/MOD-G-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/slides/README.md",
+        "tools/slides/run_slides_tests.py"
+      ]
+    },
+    {
+      "catalogId": "G02",
+      "profile": "PowerPoint",
+      "module": "G",
+      "priority": "P0",
+      "deliveryTask": "MOD-G",
+      "capability": "对象编辑",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“多选、对齐、分布、组合，再改文本”与通过条件“包围框、层级、段落和撤销粒度匹配”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-G/MOD-G-build-01/04-g02-object-editing.json",
+        "docs/workstation/evidence/MOD-G/MOD-G-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/slides/README.md",
+        "tools/slides/run_slides_tests.py"
+      ]
+    },
+    {
+      "catalogId": "G03",
+      "profile": "PowerPoint",
+      "module": "G",
+      "priority": "P0",
+      "deliveryTask": "MOD-G",
+      "capability": "科研图表",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“将同一图粘贴为动态与冻结对象”与通过条件“只刷新一份，图框和位置不变”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-G/MOD-G-build-01/05-g03-charts-dynamic-frozen.json",
+        "docs/workstation/evidence/MOD-G/MOD-G-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/slides/README.md",
+        "tools/slides/run_slides_tests.py"
+      ]
+    },
+    {
+      "catalogId": "H01",
+      "profile": "FlowJo",
+      "module": "H",
+      "priority": "P0",
+      "deliveryTask": "MOD-H",
+      "capability": "样本导入",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“导入同名样本及含缺失引用的工作区”与通过条件“样本由身份区分，缺失项单列，原件只读”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-H/MOD-H-build-01/03-h01-sample-import.json",
+        "docs/workstation/evidence/MOD-H/MOD-H-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/events/README.md",
+        "tools/events/run_events_tests.py"
+      ]
+    },
+    {
+      "catalogId": "H02",
+      "profile": "FlowJo",
+      "module": "H",
+      "priority": "P0",
+      "deliveryTask": "MOD-H",
+      "capability": "图窗与筛选",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“在合成散点上选择矩形和多边形区域”与通过条件“边界规则确定，成员 ID 逐项可比”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-H/MOD-H-build-01/04-h02-gates.json",
+        "docs/workstation/evidence/MOD-H/MOD-H-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/events/README.md",
+        "tools/events/run_events_tests.py"
+      ]
+    },
+    {
+      "catalogId": "H03",
+      "profile": "FlowJo",
+      "module": "H",
+      "priority": "P0",
+      "deliveryTask": "MOD-H",
+      "capability": "父子关系",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“改变父选区并刷新子集统计”与通过条件“子集成员不超出父集，分母和计数同步”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-H/MOD-H-build-01/05-h03-q03-hierarchy.json",
+        "docs/workstation/evidence/MOD-H/MOD-H-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/events/README.md",
+        "tools/events/run_events_tests.py"
+      ]
+    },
+    {
+      "catalogId": "I01",
+      "profile": "SPSS",
+      "module": "I",
+      "priority": "P0",
+      "deliveryTask": "MOD-I",
+      "capability": "变量字典",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“设置值标签、自定义缺失、尺度和精度”与通过条件“切换标签只变显示，不改原值”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-I/MOD-I-build-01/03-i01-variable-dictionary.json",
+        "docs/workstation/evidence/MOD-I/MOD-I-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/statistics/README.md",
+        "tools/statistics/run_statistics_tests.py"
+      ]
+    },
+    {
+      "catalogId": "I02",
+      "profile": "SPSS",
+      "module": "I",
+      "priority": "P0",
+      "deliveryTask": "MOD-I",
+      "capability": "数据准备",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“按条件筛选、重编码到新变量”与通过条件“新旧变量可追溯，解除筛选恢复原行”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-I/MOD-I-build-01/04-i02-data-preparation.json",
+        "docs/workstation/evidence/MOD-I/MOD-I-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/statistics/README.md",
+        "tools/statistics/run_statistics_tests.py"
+      ]
+    },
+    {
+      "catalogId": "I03",
+      "profile": "SPSS",
+      "module": "I",
+      "priority": "P0",
+      "deliveryTask": "MOD-I",
+      "capability": "统计输出",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“生成频数和描述统计，双击输出表”与通过条件“有效数与缺失数准确，能反查变量和参数”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-I/MOD-I-build-01/05-i03-q04-output.json",
+        "docs/workstation/evidence/MOD-I/MOD-I-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/statistics/README.md",
+        "tools/statistics/run_statistics_tests.py"
+      ]
+    },
+    {
+      "catalogId": "J01-EndNote",
+      "profile": "EndNote",
+      "module": "J",
+      "priority": "P0",
+      "deliveryTask": "MOD-J",
+      "capability": "批量导入",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“导入含中英文作者的 RIS 和 BibTeX”与通过条件“作者顺序、年份、题名和标识符保留”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/03-j01-batch-import.json",
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/references/README.md",
+        "tools/references/run_references_tests.py"
+      ]
+    },
+    {
+      "catalogId": "J01-Zotero",
+      "profile": "Zotero",
+      "module": "J",
+      "priority": "P0",
+      "deliveryTask": "MOD-J",
+      "capability": "批量导入",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“导入含中英文作者的 RIS 和 BibTeX”与通过条件“作者顺序、年份、题名和标识符保留”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/03-j01-batch-import.json",
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/references/README.md",
+        "tools/references/run_references_tests.py"
+      ]
+    },
+    {
+      "catalogId": "J02-EndNote",
+      "profile": "EndNote",
+      "module": "J",
+      "priority": "P0",
+      "deliveryTask": "MOD-J",
+      "capability": "正文引用",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 5,
+      "reason": "两配置独立运行 J02_01–08：正文引文展示段落、书目、重排编号、双向定位与样式切换断言通过；但正文引文锚点依赖 CitationPort 有限降级（MOD-F 无原生引文域/锚点/段落内文本范围替换，仅通过 insert_paragraph/delete_block 插入可撤销引文展示段落并托管映射，references.citation_port_document_gap=limited_degradation），故 J02 不计通过。",
+      "evidence": [
+        "demo/s2/README.md",
+        "demo/s3/README.md",
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/04-j02-citations-styles.json",
+        "editors/references/README.md",
+        "editors/references/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "J02-EndNote",
+      "profile": "EndNote",
+      "module": "J",
+      "priority": "P0",
+      "deliveryTask": "MOD-J",
+      "capability": "正文引用",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“从文档选择条目，插入带页码的引文”与通过条件“正文与书目双向定位，重排后编号更新”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "demo/s2/README.md",
+        "demo/s3/README.md",
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/04-j02-citations-styles.json",
+        "docs/workstation/tasks.json",
+        "editors/references/README.md",
+        "editors/references/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "J02-Zotero",
+      "profile": "Zotero",
+      "module": "J",
+      "priority": "P0",
+      "deliveryTask": "MOD-J",
+      "capability": "正文引用",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 5,
+      "reason": "两配置独立运行 J02_01–08：正文引文展示段落、书目、重排编号、双向定位与样式切换断言通过；但正文引文锚点依赖 CitationPort 有限降级（MOD-F 无原生引文域/锚点/段落内文本范围替换，仅通过 insert_paragraph/delete_block 插入可撤销引文展示段落并托管映射，references.citation_port_document_gap=limited_degradation），故 J02 不计通过。",
+      "evidence": [
+        "demo/s2/README.md",
+        "demo/s3/README.md",
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/04-j02-citations-styles.json",
+        "editors/references/README.md",
+        "editors/references/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "J02-Zotero",
+      "profile": "Zotero",
+      "module": "J",
+      "priority": "P0",
+      "deliveryTask": "MOD-J",
+      "capability": "正文引用",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“从文档选择条目，插入带页码的引文”与通过条件“正文与书目双向定位，重排后编号更新”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "demo/s2/README.md",
+        "demo/s3/README.md",
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/04-j02-citations-styles.json",
+        "docs/workstation/tasks.json",
+        "editors/references/README.md",
+        "editors/references/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "J03-EndNote",
+      "profile": "EndNote",
+      "module": "J",
+      "priority": "P0",
+      "deliveryTask": "MOD-J",
+      "capability": "合并重复",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“合并两个重复条目并撤销”与通过条件“旧引用重定向可逆，附件都在”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/05-j03-duplicate-merge.json",
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/references/README.md",
+        "tools/references/run_references_tests.py"
+      ]
+    },
+    {
+      "catalogId": "J03-Zotero",
+      "profile": "Zotero",
+      "module": "J",
+      "priority": "P0",
+      "deliveryTask": "MOD-J",
+      "capability": "合并重复",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“合并两个重复条目并撤销”与通过条件“旧引用重定向可逆，附件都在”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/05-j03-duplicate-merge.json",
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/references/README.md",
+        "tools/references/run_references_tests.py"
+      ]
+    },
+    {
+      "catalogId": "K01",
+      "profile": "Illustrator",
+      "module": "K",
+      "priority": "P0",
+      "deliveryTask": "MOD-K",
+      "capability": "选择变换",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“框选图形，按约束缩放并输入精确尺寸”与通过条件“坐标、长宽比和撤销结果可复核”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-K/MOD-K-build-01/03-k01-selection-transform.json",
+        "docs/workstation/evidence/MOD-K/MOD-K-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/vector/README.md",
+        "tools/vector/run_vector_tests.py"
+      ]
+    },
+    {
+      "catalogId": "K02",
+      "profile": "Illustrator",
+      "module": "K",
+      "priority": "P0",
+      "deliveryTask": "MOD-K",
+      "capability": "画板与图层",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“多画板分组、锁定、移动、对齐及分布”与通过条件“锁定项不变，层级与导出次序一致”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-K/MOD-K-build-01/04-k02-artboards-layers-locking.json",
+        "docs/workstation/evidence/MOD-K/MOD-K-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/vector/README.md",
+        "tools/vector/run_vector_tests.py"
+      ]
+    },
+    {
+      "catalogId": "K03",
+      "profile": "Illustrator",
+      "module": "K",
+      "priority": "P0",
+      "deliveryTask": "MOD-K",
+      "capability": "数据组版",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“置入两个关联图，更新其中一组数据”与通过条件“仅图内数据变化，面板字母和外框不动”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-K/MOD-K-build-01/05-k03-data-layout-frames.json",
+        "docs/workstation/evidence/MOD-K/MOD-K-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/vector/README.md",
+        "tools/vector/run_vector_tests.py"
+      ]
+    }
+  ],
+  "byPlatform": {
+    "macos-arm64": {
+      "gaps": 71,
+      "byStatus": {
+        "passed_within_documented_scope": 0,
+        "partial": 20,
+        "not_implemented": 50,
+        "unverified": 1,
+        "blocked": 0
+      },
+      "p0Blockers": 8,
+      "p1Unmet": 37,
+      "p2Unmet": 26
+    },
+    "windows-x64": {
+      "gaps": 104,
+      "byStatus": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 104,
+        "blocked": 0
+      },
+      "p0Blockers": 39,
+      "p1Unmet": 39,
+      "p2Unmet": 26
+    }
+  },
+  "gaps": [
+    {
+      "catalogId": "A01",
+      "profile": "Excel",
+      "module": "A",
+      "priority": "P0",
+      "deliveryTask": "MOD-A",
+      "capability": "编辑与选区",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“双击编辑，Shift 扩选，粘贴矩形并撤销”与通过条件“只动目标区域，文本编号 0007 不转为数字”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-A/MOD-A-build-01/03-a01-selection-edit.json",
+        "docs/workstation/evidence/MOD-A/MOD-A-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/grid/README.md",
+        "tools/grid/run_grid_tests.py"
+      ]
+    },
+    {
+      "catalogId": "A02",
+      "profile": "Excel",
+      "module": "A",
+      "priority": "P0",
+      "deliveryTask": "MOD-A",
+      "capability": "公式与填充",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“拖动含相对、混合和绝对引用的公式”与通过条件“逐格比对公式及缓存值，锁定维度不漂移”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-A/MOD-A-build-01/04-a02-formula-fill.json",
+        "docs/workstation/evidence/MOD-A/MOD-A-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/grid/README.md",
+        "tools/grid/run_grid_tests.py"
+      ]
+    },
+    {
+      "catalogId": "A03",
+      "profile": "Excel",
+      "module": "A",
+      "priority": "P0",
+      "deliveryTask": "MOD-A",
+      "capability": "跨文件引用",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“输入公式后在另一窗格框选，改源值”与通过条件“显示来源并更新一次，撤销恢复，循环有路径”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "core/links/README.md",
+        "docs/workstation/evidence/MOD-A/MOD-A-build-01/05-a03-crossfile.json",
+        "docs/workstation/evidence/MOD-A/MOD-A-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/grid/README.md",
+        "tools/grid/run_grid_tests.py"
+      ]
+    },
+    {
+      "catalogId": "A04",
+      "profile": "Excel",
+      "module": "A",
+      "priority": "P1",
+      "deliveryTask": "MOD-A",
+      "capability": "筛选排序",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "筛选与多列排序未实现：editors/grid README 明确不支持筛选/排序；本卡未运行 A04 用例。",
+      "evidence": [
+        "adapters/grid_formats/README.md",
+        "docs/workstation/evidence/MOD-A/MOD-A-build-01/README.md",
+        "editors/grid/README.md"
+      ]
+    },
+    {
+      "catalogId": "A04",
+      "profile": "Excel",
+      "module": "A",
+      "priority": "P1",
+      "deliveryTask": "MOD-A",
+      "capability": "筛选排序",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“隐藏部分行后按多列排序”与通过条件“整行记录的身份与公式跟随，筛选可清除”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/grid_formats/README.md",
+        "docs/workstation/evidence/MOD-A/MOD-A-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/grid/README.md"
+      ]
+    },
+    {
+      "catalogId": "A05",
+      "profile": "Excel",
+      "module": "A",
+      "priority": "P1",
+      "deliveryTask": "MOD-A",
+      "capability": "样式与打印",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "样式、冻结窗格、分页与打印未实现：grid 模型无单元格样式/视图/打印模型；xlsx 适配器对样式/合并/冻结等显式 unsupported_capability。",
+      "evidence": [
+        "adapters/grid_formats/README.md",
+        "docs/workstation/evidence/MOD-A/MOD-A-build-01/README.md",
+        "editors/grid/README.md"
+      ]
+    },
+    {
+      "catalogId": "A05",
+      "profile": "Excel",
+      "module": "A",
+      "priority": "P1",
+      "deliveryTask": "MOD-A",
+      "capability": "样式与打印",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“调整边框、数值格式、冻结窗格及分页”与通过条件“重开后样式、视图与打印区域一致”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/grid_formats/README.md",
+        "docs/workstation/evidence/MOD-A/MOD-A-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/grid/README.md"
+      ]
+    },
+    {
+      "catalogId": "A06",
+      "profile": "Excel",
+      "module": "A",
+      "priority": "P1",
+      "deliveryTask": "MOD-A",
+      "capability": "透视与图表",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "透视表与图表未实现：grid README 明确不支持图表/透视；无分组汇总、样本追加刷新与系列引用模型。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-A/MOD-A-build-01/README.md",
+        "editors/grid/README.md"
+      ]
+    },
+    {
+      "catalogId": "A06",
+      "profile": "Excel",
+      "module": "A",
+      "priority": "P1",
+      "deliveryTask": "MOD-A",
+      "capability": "透视与图表",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“按组汇总，追加样本并刷新关联图”与通过条件“总数、分组标签和系列引用一致”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-A/MOD-A-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/grid/README.md"
+      ]
+    },
+    {
+      "catalogId": "A07",
+      "profile": "Excel",
+      "module": "A",
+      "priority": "P2",
+      "deliveryTask": "MOD-A",
+      "capability": "数据工具",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "数据工具（分列、去重、校验、条件格式）未实现，未运行 A07 用例。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-A/MOD-A-build-01/README.md",
+        "editors/grid/README.md"
+      ]
+    },
+    {
+      "catalogId": "A07",
+      "profile": "Excel",
+      "module": "A",
+      "priority": "P2",
+      "deliveryTask": "MOD-A",
+      "capability": "数据工具",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“分列、去重、校验和条件格式”与通过条件“预览受影响行，取消不改，保存再读语义一致”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-A/MOD-A-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/grid/README.md"
+      ]
+    },
+    {
+      "catalogId": "A08",
+      "profile": "Excel",
+      "module": "A",
+      "priority": "P2",
+      "deliveryTask": "MOD-A",
+      "capability": "高级工作簿",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "高级工作簿（动态数组、外部连接、宏）未实现：xlsx 适配器对宏 vbaProject/外部连接/数组公式/未知样式部件显式拒绝；无宏执行。",
+      "evidence": [
+        "adapters/grid_formats/README.md",
+        "docs/workstation/evidence/MOD-A/MOD-A-build-01/README.md",
+        "editors/grid/README.md"
+      ]
+    },
+    {
+      "catalogId": "A08",
+      "profile": "Excel",
+      "module": "A",
+      "priority": "P2",
+      "deliveryTask": "MOD-A",
+      "capability": "高级工作簿",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“动态数组、外部连接和含宏样本分级测试”与通过条件“溢出与断链可见，未识别部件保留，宏默认不执行”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/grid_formats/README.md",
+        "docs/workstation/evidence/MOD-A/MOD-A-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/grid/README.md"
+      ]
+    },
+    {
+      "catalogId": "B01",
+      "profile": "WPS",
+      "module": "B",
+      "priority": "P0",
+      "deliveryTask": "MOD-B",
+      "capability": "多组件标签",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“同时打开文字、表格、演示并拖到分屏”与通过条件“标签切换保留光标，保存和撤销只作用于当前文件”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/wps_config/README.md",
+        "docs/workstation/evidence/MOD-B/MOD-B-build-01/03-b01-multi-component-tabs.json",
+        "docs/workstation/evidence/MOD-B/MOD-B-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/wps/README.md",
+        "tools/wps/run_wps_tests.py"
+      ]
+    },
+    {
+      "catalogId": "B02",
+      "profile": "WPS",
+      "module": "B",
+      "priority": "P0",
+      "deliveryTask": "MOD-B",
+      "capability": "表格习惯",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 5,
+      "reason": "选区/框选扩展、复制粘贴矩形、公式填充经 MOD-A 公开接口通过；但快速求和 sheet.quick_sum 声明为 limited_degradation（仅数值选区扫描与可选 =SUM，无格式/启发式），单元格格式 sheet.cell_formatting 显式 unsupported，故 B02 不计通过。",
+      "evidence": [
+        "adapters/wps_config/README.md",
+        "docs/workstation/evidence/MOD-B/MOD-B-build-01/04-b02-sheet-habits.json",
+        "tests/wps/README.md"
+      ]
+    },
+    {
+      "catalogId": "B02",
+      "profile": "WPS",
+      "module": "B",
+      "priority": "P0",
+      "deliveryTask": "MOD-B",
+      "capability": "表格习惯",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“框选、粘贴、快速求和、切换表格工具区”与通过条件“选区和格式符合基准，不改变 A 的操作偏好”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/wps_config/README.md",
+        "docs/workstation/evidence/MOD-B/MOD-B-build-01/04-b02-sheet-habits.json",
+        "docs/workstation/tasks.json",
+        "tests/wps/README.md"
+      ]
+    },
+    {
+      "catalogId": "B03",
+      "profile": "WPS",
+      "module": "B",
+      "priority": "P0",
+      "deliveryTask": "MOD-B",
+      "capability": "文字编辑",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 5,
+      "reason": "IME 组合抑制/提交/取消、样式定义应用、分页预览与字体 fallback 检查已测；但段落缩进 word.paragraph_indent 为全角空格 shim，word.pagination_preview/word.font_substitution 均为 limited_degradation（MOD-F 无原生缩进与 fontFamily），故 B03 不计通过。",
+      "evidence": [
+        "adapters/wps_config/README.md",
+        "docs/workstation/evidence/MOD-B/MOD-B-build-01/05-b03-word-editing-ime.json",
+        "tests/wps/README.md"
+      ]
+    },
+    {
+      "catalogId": "B03",
+      "profile": "WPS",
+      "module": "B",
+      "priority": "P0",
+      "deliveryTask": "MOD-B",
+      "capability": "文字编辑",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“中文输入、段落缩进、样式与分页预览”与通过条件“组合输入不触发命令，分页和字体替换可检查”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/wps_config/README.md",
+        "docs/workstation/evidence/MOD-B/MOD-B-build-01/05-b03-word-editing-ime.json",
+        "docs/workstation/tasks.json",
+        "tests/wps/README.md"
+      ]
+    },
+    {
+      "catalogId": "B04",
+      "profile": "WPS",
+      "module": "B",
+      "priority": "P1",
+      "deliveryTask": "MOD-B",
+      "capability": "演示编辑",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 3,
+      "reason": "MOD-G 提供页面插入/复制/拖动/备注与对象编辑（G01–G02），但 WPS B04 无独立组合断言，且版式切换/母版主题编辑（slides.master_theme）显式 unsupported，占位符版式切换未实现。",
+      "evidence": [
+        "adapters/wps_config/README.md",
+        "docs/workstation/evidence/MOD-B/MOD-B-build-01/README.md",
+        "editors/slides/README.md"
+      ]
+    },
+    {
+      "catalogId": "B04",
+      "profile": "WPS",
+      "module": "B",
+      "priority": "P1",
+      "deliveryTask": "MOD-B",
+      "capability": "演示编辑",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“移动幻灯片，切换版式，编辑占位符”与通过条件“缩略图、顺序和内容在重开后匹配”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/wps_config/README.md",
+        "docs/workstation/evidence/MOD-B/MOD-B-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/slides/README.md"
+      ]
+    },
+    {
+      "catalogId": "B05",
+      "profile": "WPS",
+      "module": "B",
+      "priority": "P1",
+      "deliveryTask": "MOD-B",
+      "capability": "共享数据",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 3,
+      "reason": "已有 LINK-01 引用/冻结协议、S1 表格→文档动态字段/图及 S3/S4 同源组版/引文用例；但 WPS 专属“表格粘贴链接至文字与演示，一次改数同时影响两个动态对象”未形成/运行 B05 用例，无法按 B05 通过。",
+      "evidence": [
+        "core/links/README.md",
+        "demo/s1/README.md",
+        "demo/s2/README.md",
+        "demo/s3/README.md",
+        "docs/workstation/evidence/MOD-B/MOD-B-build-01/README.md"
+      ]
+    },
+    {
+      "catalogId": "B05",
+      "profile": "WPS",
+      "module": "B",
+      "priority": "P1",
+      "deliveryTask": "MOD-B",
+      "capability": "共享数据",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“从表格粘贴链接至文字和演示”与通过条件“一次改数同时影响两个动态对象”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "core/links/README.md",
+        "demo/s1/README.md",
+        "demo/s2/README.md",
+        "demo/s3/README.md",
+        "docs/workstation/evidence/MOD-B/MOD-B-build-01/README.md",
+        "docs/workstation/tasks.json"
+      ]
+    },
+    {
+      "catalogId": "B06",
+      "profile": "WPS",
+      "module": "B",
+      "priority": "P1",
+      "deliveryTask": "MOD-B",
+      "capability": "Office 往返",
+      "platform": "macos-arm64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "DOCX/XLSX/PPTX 仅有内部 OOXML 子集适配器往返（且受各自部件/元素拒绝矩阵限制），真实 WPS 重开无修复提示/未编辑部件保持未验证：wps_config 外部报告 verified=false，三组件 *.external.reopen 显式 unsupported_capability/external_wps_unverified。",
+      "evidence": [
+        "adapters/doc_formats/README.md",
+        "adapters/grid_formats/README.md",
+        "adapters/slide_formats/README.md",
+        "adapters/wps_config/README.md",
+        "docs/workstation/evidence/MOD-B/MOD-B-build-01/07-external-wps-reopen-unverified.json"
+      ]
+    },
+    {
+      "catalogId": "B06",
+      "profile": "WPS",
+      "module": "B",
+      "priority": "P1",
+      "deliveryTask": "MOD-B",
+      "capability": "Office 往返",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“对 DOCX、XLSX、PPTX 各做单点修改”与通过条件“WPS 重开无修复提示，未编辑部分保持”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/doc_formats/README.md",
+        "adapters/grid_formats/README.md",
+        "adapters/slide_formats/README.md",
+        "adapters/wps_config/README.md",
+        "docs/workstation/evidence/MOD-B/MOD-B-build-01/07-external-wps-reopen-unverified.json",
+        "docs/workstation/tasks.json"
+      ]
+    },
+    {
+      "catalogId": "B07",
+      "profile": "WPS",
+      "module": "B",
+      "priority": "P2",
+      "deliveryTask": "MOD-B",
+      "capability": "私有格式",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "WPS 私有格式（.wps/.et/.dps）导入编辑/写回未实现：wps_config 显式 wps_private_format_unsupported。",
+      "evidence": [
+        "adapters/wps_config/README.md",
+        "docs/workstation/evidence/MOD-B/MOD-B-build-01/README.md"
+      ]
+    },
+    {
+      "catalogId": "B07",
+      "profile": "WPS",
+      "module": "B",
+      "priority": "P2",
+      "deliveryTask": "MOD-B",
+      "capability": "私有格式",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“分别盘点 WPS、ET、DPS 导入编辑与写回”与通过条件“按方向独立核验，转换损失及只读明确展示”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/wps_config/README.md",
+        "docs/workstation/evidence/MOD-B/MOD-B-build-01/README.md",
+        "docs/workstation/tasks.json"
+      ]
+    },
+    {
+      "catalogId": "B08",
+      "profile": "WPS",
+      "module": "B",
+      "priority": "P2",
+      "deliveryTask": "MOD-B",
+      "capability": "模板与输出",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "模板、打印、PDF 导出、批量另存与中文字体核对未实现，明确的 GUI-only/外部依赖范围未启动。",
+      "evidence": [
+        "adapters/wps_config/README.md",
+        "docs/workstation/evidence/MOD-B/MOD-B-build-01/README.md"
+      ]
+    },
+    {
+      "catalogId": "B08",
+      "profile": "WPS",
+      "module": "B",
+      "priority": "P2",
+      "deliveryTask": "MOD-B",
+      "capability": "模板与输出",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“套模板后打印、导出 PDF 和批量另存”与通过条件“标题、图表、页序及中文字体均可复核”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/wps_config/README.md",
+        "docs/workstation/evidence/MOD-B/MOD-B-build-01/README.md",
+        "docs/workstation/tasks.json"
+      ]
+    },
+    {
+      "catalogId": "C01",
+      "profile": "Prism",
+      "module": "C",
+      "priority": "P0",
+      "deliveryTask": "MOD-C",
+      "capability": "建表与录入",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“建立 Column 表，粘贴两列并排除一格”与通过条件“排除与空值可分辨，重开不丢标志”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/04-c01-column-exclusion.json",
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/prism/README.md",
+        "tools/prism/run_prism_tests.py"
+      ]
+    },
+    {
+      "catalogId": "C02",
+      "profile": "Prism",
+      "module": "C",
+      "priority": "P0",
+      "deliveryTask": "MOD-C",
+      "capability": "双样本分析",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 5,
+      "reason": "等方差与 Welch 的 t、df、P 对照 REF-01/PLAN 独立基准通过；但 Welch 置信区间无独立参考基准，仅做有限性与区间包含差值结构核对并登记未验（Q01_06），不满足“t、df、P 和区间逐项独立基准”，故 C02 不计通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/05-c02-ttest-parameters.json",
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/08-ref01-baseline-compare.txt",
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/README.md",
+        "workers/stats/README.md"
+      ]
+    },
+    {
+      "catalogId": "C02",
+      "profile": "Prism",
+      "module": "C",
+      "priority": "P0",
+      "deliveryTask": "MOD-C",
+      "capability": "双样本分析",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“运行 S1，切换等方差与 Welch 参数”与通过条件“按各自独立基准比较 t、df、P 和区间”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/05-c02-ttest-parameters.json",
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/08-ref01-baseline-compare.txt",
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "workers/stats/README.md"
+      ]
+    },
+    {
+      "catalogId": "C03",
+      "profile": "Prism",
+      "module": "C",
+      "priority": "P0",
+      "deliveryTask": "MOD-C",
+      "capability": "结果和作图",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“双击系列改点形，改源数据并撤销”与通过条件“图和结果同版，数据更新不抹掉图形样式”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/06-c03-graph-version-style.json",
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/prism/README.md",
+        "tools/prism/run_prism_tests.py"
+      ]
+    },
+    {
+      "catalogId": "C04",
+      "profile": "Prism",
+      "module": "C",
+      "priority": "P1",
+      "deliveryTask": "MOD-C",
+      "capability": "分组数据",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "Grouped、XY、重复值子列未实现；无分组/子列映射/配对错位拒绝模型。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/README.md",
+        "editors/prism/README.md"
+      ]
+    },
+    {
+      "catalogId": "C04",
+      "profile": "Prism",
+      "module": "C",
+      "priority": "P1",
+      "deliveryTask": "MOD-C",
+      "capability": "分组数据",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“建立 Grouped、XY、重复值子列”与通过条件“组与子列映射明确，配对错位时拒绝计算”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/prism/README.md"
+      ]
+    },
+    {
+      "catalogId": "C05",
+      "profile": "Prism",
+      "module": "C",
+      "priority": "P1",
+      "deliveryTask": "MOD-C",
+      "capability": "方差分析",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "方差分析、单/双因素与多重比较未实现；workers/stats 仅独立双样本 t 检验。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/README.md",
+        "editors/prism/README.md",
+        "workers/stats/README.md"
+      ]
+    },
+    {
+      "catalogId": "C05",
+      "profile": "Prism",
+      "module": "C",
+      "priority": "P1",
+      "deliveryTask": "MOD-C",
+      "capability": "方差分析",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“对固定样本进行单、双因素与多重比较”与通过条件“核对自由度、比较族、校正方法和调整后 P 值”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/prism/README.md",
+        "workers/stats/README.md"
+      ]
+    },
+    {
+      "catalogId": "C06",
+      "profile": "Prism",
+      "module": "C",
+      "priority": "P1",
+      "deliveryTask": "MOD-C",
+      "capability": "布局导出",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "多图组合、误差线、显著性标记与 SVG 导出未实现；无 SVG/矢量导出管线。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/README.md",
+        "editors/prism/README.md"
+      ]
+    },
+    {
+      "catalogId": "C06",
+      "profile": "Prism",
+      "module": "C",
+      "priority": "P1",
+      "deliveryTask": "MOD-C",
+      "capability": "布局导出",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“组合多图、误差线、显著性标记，输出 SVG”与通过条件“坐标与误差定义一致，放大后矢量清晰”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/prism/README.md"
+      ]
+    },
+    {
+      "catalogId": "C07",
+      "profile": "Prism",
+      "module": "C",
+      "priority": "P2",
+      "deliveryTask": "MOD-C",
+      "capability": "曲线拟合",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "非线性曲线拟合（初值、约束、权重、收敛诊断）未实现。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/README.md",
+        "editors/prism/README.md"
+      ]
+    },
+    {
+      "catalogId": "C07",
+      "profile": "Prism",
+      "module": "C",
+      "priority": "P2",
+      "deliveryTask": "MOD-C",
+      "capability": "曲线拟合",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“设置初值、约束和权重进行非线性回归”与通过条件“比对参数和区间，未收敛不能显示为成功”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/prism/README.md"
+      ]
+    },
+    {
+      "catalogId": "C08",
+      "profile": "Prism",
+      "module": "C",
+      "priority": "P2",
+      "deliveryTask": "MOD-C",
+      "capability": "生存分析",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "生存分析（时间、删失、分组、风险集与检验）未实现。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/README.md",
+        "editors/prism/README.md"
+      ]
+    },
+    {
+      "catalogId": "C08",
+      "profile": "Prism",
+      "module": "C",
+      "priority": "P2",
+      "deliveryTask": "MOD-C",
+      "capability": "生存分析",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“录入时间、删失标志与分组”与通过条件“风险集、截尾标记及约定检验与基准一致”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-C/MOD-C-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/prism/README.md"
+      ]
+    },
+    {
+      "catalogId": "D01-ImageJ",
+      "profile": "ImageJ",
+      "module": "D",
+      "priority": "P0",
+      "deliveryTask": "MOD-D",
+      "capability": "像素与显示",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“打开 16 位灰阶图，调整亮度并复原”与通过条件“显示范围变化不改原始像素散列”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/03-d01-display-vs-pixels.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/07-adapter-ref01-check.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D01-Fiji",
+      "profile": "Fiji",
+      "module": "D",
+      "priority": "P0",
+      "deliveryTask": "MOD-D",
+      "capability": "像素与显示",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 5,
+      "reason": "内部 fiji 配置档（16 位显示输出）共享同一 ImageJ1 helper 并通过 D01_fiji 断言；但 referenceKind=internal-profile，真实 Fiji 未安装/未启动，不能作为 Fiji 产品实机通过，故不计通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/03-d01-display-vs-pixels.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/09-final-check.txt",
+        "editors/image/README.md",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D01-Fiji",
+      "profile": "Fiji",
+      "module": "D",
+      "priority": "P0",
+      "deliveryTask": "MOD-D",
+      "capability": "像素与显示",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“打开 16 位灰阶图，调整亮度并复原”与通过条件“显示范围变化不改原始像素散列”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/03-d01-display-vs-pixels.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "editors/image/README.md",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D02-ImageJ",
+      "profile": "ImageJ",
+      "module": "D",
+      "priority": "P0",
+      "deliveryTask": "MOD-D",
+      "capability": "区域测量",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“在 2×2 合成图上测全图和子区”与通过条件“面积和均值可手算，从表格准确返回 ROI”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/04-d02-roi-measurements.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/07-adapter-ref01-check.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D02-Fiji",
+      "profile": "Fiji",
+      "module": "D",
+      "priority": "P0",
+      "deliveryTask": "MOD-D",
+      "capability": "区域测量",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 5,
+      "reason": "内部 fiji 配置档通过 2×2 全图/子区 ROI 手算断言（共享 ImageJ1 helper）；真实 Fiji 未安装/未验，产品级不计通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/04-d02-roi-measurements.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/09-final-check.txt",
+        "editors/image/README.md",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D02-Fiji",
+      "profile": "Fiji",
+      "module": "D",
+      "priority": "P0",
+      "deliveryTask": "MOD-D",
+      "capability": "区域测量",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“在 2×2 合成图上测全图和子区”与通过条件“面积和均值可手算，从表格准确返回 ROI”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/04-d02-roi-measurements.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "editors/image/README.md",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D03-ImageJ",
+      "profile": "ImageJ",
+      "module": "D",
+      "priority": "P0",
+      "deliveryTask": "MOD-D",
+      "capability": "标定与单位",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“设像素宽高，旋转视图后复测”与通过条件“只改变显示时测量不变，物理面积按标定换算”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/05-d03-calibration-profiles.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/07-adapter-ref01-check.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D03-Fiji",
+      "profile": "Fiji",
+      "module": "D",
+      "priority": "P0",
+      "deliveryTask": "MOD-D",
+      "capability": "标定与单位",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 5,
+      "reason": "内部 fiji 配置档通过标定/旋转/物理面积断言，并仅以元数据方式支持 frame/channel（不实现真实堆栈像素切换）；真实 Fiji 未安装/未验，产品级不计通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/05-d03-calibration-profiles.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/09-final-check.txt",
+        "editors/image/README.md",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D03-Fiji",
+      "profile": "Fiji",
+      "module": "D",
+      "priority": "P0",
+      "deliveryTask": "MOD-D",
+      "capability": "标定与单位",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“设像素宽高，旋转视图后复测”与通过条件“只改变显示时测量不变，物理面积按标定换算”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/05-d03-calibration-profiles.json",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "editors/image/README.md",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D04-ImageJ",
+      "profile": "ImageJ",
+      "module": "D",
+      "priority": "P1",
+      "deliveryTask": "MOD-D",
+      "capability": "通道与堆栈",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "ImageJ 通道与堆栈切换未实现：imagej-classic 仅默认 frame=0/channel=0，非 0 显式 unsupported_capability；无跨帧像素加载与选区复制防串图。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/README.md",
+        "editors/image/README.md",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D04-ImageJ",
+      "profile": "ImageJ",
+      "module": "D",
+      "priority": "P1",
+      "deliveryTask": "MOD-D",
+      "capability": "通道与堆栈",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“切换 Z、时间和通道后复制选区”与通过条件“结果保存真实维度，跨帧切换无串图”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/image/README.md",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D04-Fiji",
+      "profile": "Fiji",
+      "module": "D",
+      "priority": "P1",
+      "deliveryTask": "MOD-D",
+      "capability": "通道与堆栈",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 3,
+      "reason": "fiji 内部配置档支持记录非负 frame/channel 索引并随 ROI 结果行/locate_result 保存（set_stack_position(2,1) 断言通过）；但明确不实现真实堆栈像素加载、跨帧切图或复制选区防串图，且真实 Fiji 未验，故 D04 不计通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/05-d03-calibration-profiles.json",
+        "editors/image/README.md",
+        "tests/image/README.md"
+      ]
+    },
+    {
+      "catalogId": "D04-Fiji",
+      "profile": "Fiji",
+      "module": "D",
+      "priority": "P1",
+      "deliveryTask": "MOD-D",
+      "capability": "通道与堆栈",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“切换 Z、时间和通道后复制选区”与通过条件“结果保存真实维度，跨帧切换无串图”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/05-d03-calibration-profiles.json",
+        "docs/workstation/tasks.json",
+        "editors/image/README.md",
+        "tests/image/README.md"
+      ]
+    },
+    {
+      "catalogId": "D05-ImageJ",
+      "profile": "ImageJ",
+      "module": "D",
+      "priority": "P1",
+      "deliveryTask": "MOD-D",
+      "capability": "阈值与掩膜",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 3,
+      "reason": "helper P03 验证 ImageJ 阈值 100–255 像素统计与 ParticleAnalyzer 颗粒分析，但编辑器会话无阈值上下限预览、派生图层提交/撤销工作流，D05 不计通过。",
+      "evidence": [
+        "adapters/imagej/README.md",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/README.md",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D05-ImageJ",
+      "profile": "ImageJ",
+      "module": "D",
+      "priority": "P1",
+      "deliveryTask": "MOD-D",
+      "capability": "阈值与掩膜",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“设上下限，预览后提交到派生图层”与通过条件“边界像素和掩膜数量可复核，可撤销”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/imagej/README.md",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D05-Fiji",
+      "profile": "Fiji",
+      "module": "D",
+      "priority": "P1",
+      "deliveryTask": "MOD-D",
+      "capability": "阈值与掩膜",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 3,
+      "reason": "helper P03 有阈值与颗粒分析能力，但无阈值掩膜提交派生图层/撤销工作流；真实 Fiji 未安装/未验，D05 不计通过。",
+      "evidence": [
+        "adapters/imagej/README.md",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/README.md",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D05-Fiji",
+      "profile": "Fiji",
+      "module": "D",
+      "priority": "P1",
+      "deliveryTask": "MOD-D",
+      "capability": "阈值与掩膜",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“设上下限，预览后提交到派生图层”与通过条件“边界像素和掩膜数量可复核，可撤销”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/imagej/README.md",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "tests/image/README.md",
+        "tools/image/run_image_tests.py"
+      ]
+    },
+    {
+      "catalogId": "D06-ImageJ",
+      "profile": "ImageJ",
+      "module": "D",
+      "priority": "P1",
+      "deliveryTask": "MOD-D",
+      "capability": "批处理",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "批处理（同名目录处理链、取消与来源追踪）未实现；无批处理队列/取消/输出目录模型。",
+      "evidence": [
+        "adapters/imagej/README.md",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/README.md",
+        "editors/image/README.md"
+      ]
+    },
+    {
+      "catalogId": "D06-ImageJ",
+      "profile": "ImageJ",
+      "module": "D",
+      "priority": "P1",
+      "deliveryTask": "MOD-D",
+      "capability": "批处理",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“对两个目录下同名图运行同一处理链”与通过条件“输出均带来源，取消不留半完成正式结果”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/imagej/README.md",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/image/README.md"
+      ]
+    },
+    {
+      "catalogId": "D06-Fiji",
+      "profile": "Fiji",
+      "module": "D",
+      "priority": "P1",
+      "deliveryTask": "MOD-D",
+      "capability": "批处理",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "Fiji 批处理/宏队列/取消与来源追踪未实现。",
+      "evidence": [
+        "adapters/imagej/README.md",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/README.md",
+        "editors/image/README.md"
+      ]
+    },
+    {
+      "catalogId": "D06-Fiji",
+      "profile": "Fiji",
+      "module": "D",
+      "priority": "P1",
+      "deliveryTask": "MOD-D",
+      "capability": "批处理",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“对两个目录下同名图运行同一处理链”与通过条件“输出均带来源，取消不留半完成正式结果”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/imagej/README.md",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/image/README.md"
+      ]
+    },
+    {
+      "catalogId": "D07-ImageJ",
+      "profile": "ImageJ",
+      "module": "D",
+      "priority": "P2",
+      "deliveryTask": "MOD-D",
+      "capability": "宏与插件",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "宏与插件评估未实现：适配器明确不执行宏/未知脚本，无插件版本评估/缺失插件提示模型；仅具备安全拒绝。",
+      "evidence": [
+        "adapters/imagej/README.md",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/README.md"
+      ]
+    },
+    {
+      "catalogId": "D07-ImageJ",
+      "profile": "ImageJ",
+      "module": "D",
+      "priority": "P2",
+      "deliveryTask": "MOD-D",
+      "capability": "宏与插件",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“以受控样例评估指定插件和脚本参数”与通过条件“缺少插件提示版本，不执行未知脚本”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/imagej/README.md",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/README.md",
+        "docs/workstation/tasks.json"
+      ]
+    },
+    {
+      "catalogId": "D07-Fiji",
+      "profile": "Fiji",
+      "module": "D",
+      "priority": "P2",
+      "deliveryTask": "MOD-D",
+      "capability": "宏与插件",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "Fiji 插件/宏评估与受控参数执行未实现；不执行未知脚本，真实 Fiji 未安装。",
+      "evidence": [
+        "adapters/imagej/README.md",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/README.md",
+        "editors/image/README.md"
+      ]
+    },
+    {
+      "catalogId": "D07-Fiji",
+      "profile": "Fiji",
+      "module": "D",
+      "priority": "P2",
+      "deliveryTask": "MOD-D",
+      "capability": "宏与插件",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“以受控样例评估指定插件和脚本参数”与通过条件“缺少插件提示版本，不执行未知脚本”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/imagej/README.md",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/image/README.md"
+      ]
+    },
+    {
+      "catalogId": "D08-ImageJ",
+      "profile": "ImageJ",
+      "module": "D",
+      "priority": "P2",
+      "deliveryTask": "MOD-D",
+      "capability": "复合组图",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "复合组图（合并通道、标尺、标注、历史与分辨率缩放导出）未实现。",
+      "evidence": [
+        "adapters/imagej/README.md",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/README.md",
+        "editors/image/README.md"
+      ]
+    },
+    {
+      "catalogId": "D08-ImageJ",
+      "profile": "ImageJ",
+      "module": "D",
+      "priority": "P2",
+      "deliveryTask": "MOD-D",
+      "capability": "复合组图",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“合并通道、标尺、标注后导出图版”与通过条件“保留处理历史，标尺随输出分辨率正确缩放”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/imagej/README.md",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/image/README.md"
+      ]
+    },
+    {
+      "catalogId": "D08-Fiji",
+      "profile": "Fiji",
+      "module": "D",
+      "priority": "P2",
+      "deliveryTask": "MOD-D",
+      "capability": "复合组图",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "Fiji 复合组图/合并通道/标尺标注导出未实现。",
+      "evidence": [
+        "adapters/imagej/README.md",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/README.md",
+        "editors/image/README.md"
+      ]
+    },
+    {
+      "catalogId": "D08-Fiji",
+      "profile": "Fiji",
+      "module": "D",
+      "priority": "P2",
+      "deliveryTask": "MOD-D",
+      "capability": "复合组图",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“合并通道、标尺、标注后导出图版”与通过条件“保留处理历史，标尺随输出分辨率正确缩放”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/imagej/README.md",
+        "docs/workstation/evidence/MOD-D/MOD-D-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/image/README.md"
+      ]
+    },
+    {
+      "catalogId": "E01",
+      "profile": "Origin",
+      "module": "E",
+      "priority": "P0",
+      "deliveryTask": "MOD-E",
+      "capability": "列角色",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“把三列设为 X、Y、误差后建图”与通过条件“列顺序变化后仍按字段 ID 定位”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-E/MOD-E-build-01/03-e01-column-roles.json",
+        "docs/workstation/evidence/MOD-E/MOD-E-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/plots/README.md",
+        "tools/plots/run_plots_tests.py"
+      ]
+    },
+    {
+      "catalogId": "E02",
+      "profile": "Origin",
+      "module": "E",
+      "priority": "P0",
+      "deliveryTask": "MOD-E",
+      "capability": "图层编辑",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“双击坐标轴，修改范围、刻度和单位”与通过条件“轴与曲线可分别撤销，数据不变”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-E/MOD-E-build-01/04-e02-layer-axis-editing.json",
+        "docs/workstation/evidence/MOD-E/MOD-E-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/plots/README.md",
+        "tools/plots/run_plots_tests.py"
+      ]
+    },
+    {
+      "catalogId": "E03",
+      "profile": "Origin",
+      "module": "E",
+      "priority": "P0",
+      "deliveryTask": "MOD-E",
+      "capability": "线性拟合",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“拟合 x 为 0、1、2，y 为 1、3、5”与通过条件“斜率 2，截距 1，残差在数值容差内”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-E/MOD-E-build-01/05-e03-linear-fit.json",
+        "docs/workstation/evidence/MOD-E/MOD-E-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/plots/README.md",
+        "tools/plots/run_plots_tests.py"
+      ]
+    },
+    {
+      "catalogId": "E04",
+      "profile": "Origin",
+      "module": "E",
+      "priority": "P1",
+      "deliveryTask": "MOD-E",
+      "capability": "多图组合",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "多图叠加/共享 X 轴联动未实现（profiles 显式 unsupported）；仅单绘图区多图层基础隔离。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-E/MOD-E-build-01/README.md",
+        "editors/plots/README.md",
+        "editors/plots/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "E04",
+      "profile": "Origin",
+      "module": "E",
+      "priority": "P1",
+      "deliveryTask": "MOD-E",
+      "capability": "多图组合",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“叠加两个图层并共享 X 轴”与通过条件“只同步指定坐标轴，系列颜色及图例保留”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-E/MOD-E-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/plots/README.md",
+        "editors/plots/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "E05",
+      "profile": "Origin",
+      "module": "E",
+      "priority": "P1",
+      "deliveryTask": "MOD-E",
+      "capability": "矩阵图",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "矩阵图、热图和等高线未实现（显式 unsupported）。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-E/MOD-E-build-01/README.md",
+        "editors/plots/README.md",
+        "editors/plots/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "E05",
+      "profile": "Origin",
+      "module": "E",
+      "priority": "P1",
+      "deliveryTask": "MOD-E",
+      "capability": "矩阵图",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“带空值的矩阵生成热图和等高线”与通过条件“方向、刻度和缺失区域与参照一致”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-E/MOD-E-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/plots/README.md",
+        "editors/plots/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "E06",
+      "profile": "Origin",
+      "module": "E",
+      "priority": "P1",
+      "deliveryTask": "MOD-E",
+      "capability": "拟合操作",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 3,
+      "reason": "支持线性最小二乘子集：正权重、闭区间 xRange、逐点排除原因、完整残差表与拟合记录；但 profiles 明确 E06 为 limited_degradation（仅线性拟合，不含非线性/多项式/鲁棒/置信带），故 E06 不计通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-E/MOD-E-build-01/05-e03-linear-fit.json",
+        "editors/plots/README.md",
+        "editors/plots/profiles.py",
+        "workers/plots/README.md"
+      ]
+    },
+    {
+      "catalogId": "E06",
+      "profile": "Origin",
+      "module": "E",
+      "priority": "P1",
+      "deliveryTask": "MOD-E",
+      "capability": "拟合操作",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“选择权重、限制区间、输出残差表”与通过条件“记录拟合范围、参数和排除原因”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-E/MOD-E-build-01/05-e03-linear-fit.json",
+        "docs/workstation/tasks.json",
+        "editors/plots/README.md",
+        "editors/plots/profiles.py",
+        "workers/plots/README.md"
+      ]
+    },
+    {
+      "catalogId": "E07",
+      "profile": "Origin",
+      "module": "E",
+      "priority": "P2",
+      "deliveryTask": "MOD-E",
+      "capability": "模板与批图",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "图模板保存与批量应用未实现（显式 unsupported）。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-E/MOD-E-build-01/README.md",
+        "editors/plots/README.md",
+        "editors/plots/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "E07",
+      "profile": "Origin",
+      "module": "E",
+      "priority": "P2",
+      "deliveryTask": "MOD-E",
+      "capability": "模板与批图",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“保存图模板并应用到其他工作表”与通过条件“重绑列角色，原图保持原数据”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-E/MOD-E-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/plots/README.md",
+        "editors/plots/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "E08",
+      "profile": "Origin",
+      "module": "E",
+      "priority": "P2",
+      "deliveryTask": "MOD-E",
+      "capability": "三维与交换",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "三维曲面与原生 Origin 工程交换未实现，真实 Origin/GUI 未验。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-E/MOD-E-build-01/README.md",
+        "editors/plots/README.md",
+        "editors/plots/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "E08",
+      "profile": "Origin",
+      "module": "E",
+      "priority": "P2",
+      "deliveryTask": "MOD-E",
+      "capability": "三维与交换",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“构建曲面并评估原生工程往返”与通过条件“视角和矩阵可还原，格式差异单独登记”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-E/MOD-E-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/plots/README.md",
+        "editors/plots/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "F01",
+      "profile": "Word",
+      "module": "F",
+      "priority": "P0",
+      "deliveryTask": "MOD-F",
+      "capability": "正文与样式",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“中文输入、标题、段落、跨页粘贴与撤销”与通过条件“光标、样式层级和合法换页保持”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-F/MOD-F-build-01/03-f01-text-style-pagination.json",
+        "docs/workstation/evidence/MOD-F/MOD-F-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/document/README.md",
+        "tools/document/run_document_tests.py"
+      ]
+    },
+    {
+      "catalogId": "F02",
+      "profile": "Word",
+      "module": "F",
+      "priority": "P0",
+      "deliveryTask": "MOD-F",
+      "capability": "动态字段",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“插入 S1 的 P 值，改数后双击字段”与通过条件“显示约定精度，定位正确输入版本”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-F/MOD-F-build-01/04-f02-dynamic-fields.json",
+        "docs/workstation/evidence/MOD-F/MOD-F-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/document/README.md",
+        "tools/document/run_document_tests.py"
+      ]
+    },
+    {
+      "catalogId": "F03",
+      "profile": "Word",
+      "module": "F",
+      "priority": "P0",
+      "deliveryTask": "MOD-F",
+      "capability": "动态图表",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“插入统计图、图注和固定副本，重开”与通过条件“动态和冻结行为分开，导出保留可见图”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-F/MOD-F-build-01/05-f03-graph-images.json",
+        "docs/workstation/evidence/MOD-F/MOD-F-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/document/README.md",
+        "tools/document/run_document_tests.py"
+      ]
+    },
+    {
+      "catalogId": "F04",
+      "profile": "Word",
+      "module": "F",
+      "priority": "P1",
+      "deliveryTask": "MOD-F",
+      "capability": "页面设置",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 3,
+      "reason": "仅有单一 header1 页眉部件、显式分页块与行数分页估算；无分节、页脚、页码、横向页面，DOCX 适配器不完整支持节/页眉页脚/外部重开，故 F04 不计通过。",
+      "evidence": [
+        "adapters/doc_formats/README.md",
+        "docs/workstation/evidence/MOD-F/MOD-F-build-01/README.md",
+        "editors/document/README.md"
+      ]
+    },
+    {
+      "catalogId": "F04",
+      "profile": "Word",
+      "module": "F",
+      "priority": "P1",
+      "deliveryTask": "MOD-F",
+      "capability": "页面设置",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“分节、页眉页脚、页码及横向页面”与通过条件“原软件重开页序与节设置匹配”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/doc_formats/README.md",
+        "docs/workstation/evidence/MOD-F/MOD-F-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/document/README.md"
+      ]
+    },
+    {
+      "catalogId": "F05",
+      "profile": "Word",
+      "module": "F",
+      "priority": "P1",
+      "deliveryTask": "MOD-F",
+      "capability": "审阅",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 3,
+      "reason": "仅支持单条段落级批注 add_comment；无修订模式/接受拒绝/回复/作者范围管理，DOCX 修订元素显式 unsupported_capability，故 F05 不计通过。",
+      "evidence": [
+        "adapters/doc_formats/README.md",
+        "docs/workstation/evidence/MOD-F/MOD-F-build-01/03-f01-text-style-pagination.json",
+        "editors/document/README.md"
+      ]
+    },
+    {
+      "catalogId": "F05",
+      "profile": "Word",
+      "module": "F",
+      "priority": "P1",
+      "deliveryTask": "MOD-F",
+      "capability": "审阅",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“添加批注，开启修订，接受再撤销”与通过条件“作者、范围、回复与修订不串段”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/doc_formats/README.md",
+        "docs/workstation/evidence/MOD-F/MOD-F-build-01/03-f01-text-style-pagination.json",
+        "docs/workstation/tasks.json",
+        "editors/document/README.md"
+      ]
+    },
+    {
+      "catalogId": "F06",
+      "profile": "Word",
+      "module": "F",
+      "priority": "P1",
+      "deliveryTask": "MOD-F",
+      "capability": "引用与目录",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 3,
+      "reason": "图注/书签与 MOD-J CitationPort 引文展示段落可用；但无 Word 自动目录(TOC)、交叉引用自动更新与原生引文域，故 F06 不计通过。",
+      "evidence": [
+        "demo/s2/README.md",
+        "docs/workstation/evidence/MOD-F/MOD-F-build-01/05-f03-graph-images.json",
+        "editors/document/README.md",
+        "editors/references/README.md"
+      ]
+    },
+    {
+      "catalogId": "F06",
+      "profile": "Word",
+      "module": "F",
+      "priority": "P1",
+      "deliveryTask": "MOD-F",
+      "capability": "引用与目录",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“插引文、图注、目录及交叉引用”与通过条件“移动段落后编号和参考文献可同步更新”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "demo/s2/README.md",
+        "docs/workstation/evidence/MOD-F/MOD-F-build-01/05-f03-graph-images.json",
+        "docs/workstation/tasks.json",
+        "editors/document/README.md",
+        "editors/references/README.md"
+      ]
+    },
+    {
+      "catalogId": "F07",
+      "profile": "Word",
+      "module": "F",
+      "priority": "P2",
+      "deliveryTask": "MOD-F",
+      "capability": "复杂排版",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "复杂排版（嵌套表格、浮动对象、脚注、公式）未实现；适配器对嵌套表格/脚注等显式拒绝。",
+      "evidence": [
+        "adapters/doc_formats/README.md",
+        "docs/workstation/evidence/MOD-F/MOD-F-build-01/README.md",
+        "editors/document/README.md"
+      ]
+    },
+    {
+      "catalogId": "F07",
+      "profile": "Word",
+      "module": "F",
+      "priority": "P2",
+      "deliveryTask": "MOD-F",
+      "capability": "复杂排版",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“嵌套表格、浮动对象、脚注和公式”与通过条件“位置差异可量化，缺字体明确提醒”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/doc_formats/README.md",
+        "docs/workstation/evidence/MOD-F/MOD-F-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/document/README.md"
+      ]
+    },
+    {
+      "catalogId": "F08",
+      "profile": "Word",
+      "module": "F",
+      "priority": "P2",
+      "deliveryTask": "MOD-F",
+      "capability": "长文处理",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "长文处理、全字段刷新与 PDF 导出未实现；无 PDF 导出器/长文分页与性能/内存基准。",
+      "evidence": [
+        "adapters/doc_formats/README.md",
+        "docs/workstation/evidence/MOD-F/MOD-F-build-01/README.md"
+      ]
+    },
+    {
+      "catalogId": "F08",
+      "profile": "Word",
+      "module": "F",
+      "priority": "P2",
+      "deliveryTask": "MOD-F",
+      "capability": "长文处理",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“打开长论文，刷新字段并导出 PDF”与通过条件“无丢页、空白图或旧值冒充新结果”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/doc_formats/README.md",
+        "docs/workstation/evidence/MOD-F/MOD-F-build-01/README.md",
+        "docs/workstation/tasks.json"
+      ]
+    },
+    {
+      "catalogId": "G01",
+      "profile": "PowerPoint",
+      "module": "G",
+      "priority": "P0",
+      "deliveryTask": "MOD-G",
+      "capability": "页面管理",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“插入、复制、拖动并删除一页，撤销”与通过条件“缩略图顺序和备注跟随正确的页”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-G/MOD-G-build-01/03-g01-page-management.json",
+        "docs/workstation/evidence/MOD-G/MOD-G-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/slides/README.md",
+        "tools/slides/run_slides_tests.py"
+      ]
+    },
+    {
+      "catalogId": "G02",
+      "profile": "PowerPoint",
+      "module": "G",
+      "priority": "P0",
+      "deliveryTask": "MOD-G",
+      "capability": "对象编辑",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“多选、对齐、分布、组合，再改文本”与通过条件“包围框、层级、段落和撤销粒度匹配”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-G/MOD-G-build-01/04-g02-object-editing.json",
+        "docs/workstation/evidence/MOD-G/MOD-G-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/slides/README.md",
+        "tools/slides/run_slides_tests.py"
+      ]
+    },
+    {
+      "catalogId": "G03",
+      "profile": "PowerPoint",
+      "module": "G",
+      "priority": "P0",
+      "deliveryTask": "MOD-G",
+      "capability": "科研图表",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“将同一图粘贴为动态与冻结对象”与通过条件“只刷新一份，图框和位置不变”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-G/MOD-G-build-01/05-g03-charts-dynamic-frozen.json",
+        "docs/workstation/evidence/MOD-G/MOD-G-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/slides/README.md",
+        "tools/slides/run_slides_tests.py"
+      ]
+    },
+    {
+      "catalogId": "G04",
+      "profile": "PowerPoint",
+      "module": "G",
+      "priority": "P1",
+      "deliveryTask": "MOD-G",
+      "capability": "母版与版式",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "母版/版式/主题切换与占位符编辑未实现；PPTX 适配器仅包含最小母版/版式部件用于结构往返。",
+      "evidence": [
+        "adapters/slide_formats/README.md",
+        "docs/workstation/evidence/MOD-G/MOD-G-build-01/README.md",
+        "editors/slides/README.md"
+      ]
+    },
+    {
+      "catalogId": "G04",
+      "profile": "PowerPoint",
+      "module": "G",
+      "priority": "P1",
+      "deliveryTask": "MOD-G",
+      "capability": "母版与版式",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“更换主题、版式和占位符”与通过条件“局部覆盖样式和页面比例保留”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/slide_formats/README.md",
+        "docs/workstation/evidence/MOD-G/MOD-G-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/slides/README.md"
+      ]
+    },
+    {
+      "catalogId": "G05",
+      "profile": "PowerPoint",
+      "module": "G",
+      "priority": "P1",
+      "deliveryTask": "MOD-G",
+      "capability": "放映与备注",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "放映、演讲者视图与备注视图未实现。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-G/MOD-G-build-01/README.md",
+        "editors/slides/README.md"
+      ]
+    },
+    {
+      "catalogId": "G05",
+      "profile": "PowerPoint",
+      "module": "G",
+      "priority": "P1",
+      "deliveryTask": "MOD-G",
+      "capability": "放映与备注",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“从当前页放映，切至演讲者视图”与通过条件“观众视图不含备注，退出回到原页”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-G/MOD-G-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/slides/README.md"
+      ]
+    },
+    {
+      "catalogId": "G06",
+      "profile": "PowerPoint",
+      "module": "G",
+      "priority": "P1",
+      "deliveryTask": "MOD-G",
+      "capability": "表格与图片",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "图片裁切与原生表格行列编辑未实现；适配器只能嵌入完整 PNG，不能编辑表格/裁切。",
+      "evidence": [
+        "adapters/slide_formats/README.md",
+        "docs/workstation/evidence/MOD-G/MOD-G-build-01/README.md",
+        "editors/slides/README.md"
+      ]
+    },
+    {
+      "catalogId": "G06",
+      "profile": "PowerPoint",
+      "module": "G",
+      "priority": "P1",
+      "deliveryTask": "MOD-G",
+      "capability": "表格与图片",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“裁切图片并修改表格行列”与通过条件“裁切可恢复，表格结构保持”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/slide_formats/README.md",
+        "docs/workstation/evidence/MOD-G/MOD-G-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/slides/README.md"
+      ]
+    },
+    {
+      "catalogId": "G07",
+      "profile": "PowerPoint",
+      "module": "G",
+      "priority": "P2",
+      "deliveryTask": "MOD-G",
+      "capability": "动画与切换",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "动画进入顺序、触发方式与切页时长未实现。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-G/MOD-G-build-01/README.md",
+        "editors/slides/README.md"
+      ]
+    },
+    {
+      "catalogId": "G07",
+      "profile": "PowerPoint",
+      "module": "G",
+      "priority": "P2",
+      "deliveryTask": "MOD-G",
+      "capability": "动画与切换",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“设进入顺序、触发方式和切页时长”与通过条件“原软件中顺序、时机与基准一致”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-G/MOD-G-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/slides/README.md"
+      ]
+    },
+    {
+      "catalogId": "G08",
+      "profile": "PowerPoint",
+      "module": "G",
+      "priority": "P2",
+      "deliveryTask": "MOD-G",
+      "capability": "媒体与交换",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "媒体嵌入与离线迁移交换未实现；宏/音视频/嵌入部件在适配器显式拒绝或未验证。",
+      "evidence": [
+        "adapters/slide_formats/README.md",
+        "docs/workstation/evidence/MOD-G/MOD-G-build-01/README.md",
+        "editors/slides/README.md"
+      ]
+    },
+    {
+      "catalogId": "G08",
+      "profile": "PowerPoint",
+      "module": "G",
+      "priority": "P2",
+      "deliveryTask": "MOD-G",
+      "capability": "媒体与交换",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“嵌入短媒体，离线迁移后导出”与通过条件“缺失媒体可见，未改部件不丢失”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/slide_formats/README.md",
+        "docs/workstation/evidence/MOD-G/MOD-G-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/slides/README.md"
+      ]
+    },
+    {
+      "catalogId": "H01",
+      "profile": "FlowJo",
+      "module": "H",
+      "priority": "P0",
+      "deliveryTask": "MOD-H",
+      "capability": "样本导入",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“导入同名样本及含缺失引用的工作区”与通过条件“样本由身份区分，缺失项单列，原件只读”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-H/MOD-H-build-01/03-h01-sample-import.json",
+        "docs/workstation/evidence/MOD-H/MOD-H-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/events/README.md",
+        "tools/events/run_events_tests.py"
+      ]
+    },
+    {
+      "catalogId": "H02",
+      "profile": "FlowJo",
+      "module": "H",
+      "priority": "P0",
+      "deliveryTask": "MOD-H",
+      "capability": "图窗与筛选",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“在合成散点上选择矩形和多边形区域”与通过条件“边界规则确定，成员 ID 逐项可比”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-H/MOD-H-build-01/04-h02-gates.json",
+        "docs/workstation/evidence/MOD-H/MOD-H-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/events/README.md",
+        "tools/events/run_events_tests.py"
+      ]
+    },
+    {
+      "catalogId": "H03",
+      "profile": "FlowJo",
+      "module": "H",
+      "priority": "P0",
+      "deliveryTask": "MOD-H",
+      "capability": "父子关系",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“改变父选区并刷新子集统计”与通过条件“子集成员不超出父集，分母和计数同步”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-H/MOD-H-build-01/05-h03-q03-hierarchy.json",
+        "docs/workstation/evidence/MOD-H/MOD-H-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/events/README.md",
+        "tools/events/run_events_tests.py"
+      ]
+    },
+    {
+      "catalogId": "H04",
+      "profile": "FlowJo",
+      "module": "H",
+      "priority": "P1",
+      "deliveryTask": "MOD-H",
+      "capability": "坐标变换",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "线性/对数/双指数坐标变换未实现（profiles 显式 unsupported）；仅原始数值散点/门与显示原值。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-H/MOD-H-build-01/README.md",
+        "editors/events/README.md",
+        "editors/events/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "H04",
+      "profile": "FlowJo",
+      "module": "H",
+      "priority": "P1",
+      "deliveryTask": "MOD-H",
+      "capability": "坐标变换",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“切换线性、对数和指定的变换配置”与通过条件“显示与原值可反查，零及负值处理有记录”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-H/MOD-H-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/events/README.md",
+        "editors/events/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "H05",
+      "profile": "FlowJo",
+      "module": "H",
+      "priority": "P1",
+      "deliveryTask": "MOD-H",
+      "capability": "分组与批量",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "模板分组与多样本批处理未实现；无字段不匹配暂停/错误映射防护。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-H/MOD-H-build-01/README.md",
+        "editors/events/README.md",
+        "editors/events/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "H05",
+      "profile": "FlowJo",
+      "module": "H",
+      "priority": "P1",
+      "deliveryTask": "MOD-H",
+      "capability": "分组与批量",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“把模板应用于多个合成样本”与通过条件“字段不匹配时暂停，不静默套用错误映射”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-H/MOD-H-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/events/README.md",
+        "editors/events/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "H06",
+      "profile": "FlowJo",
+      "module": "H",
+      "priority": "P1",
+      "deliveryTask": "MOD-H",
+      "capability": "补偿数据",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "补偿矩阵读取/应用未实现：flow_formats 解析器显式拒绝 $SPILLOVER/$COMP 补偿关键字（unsupported_capability），无补偿基准对照。",
+      "evidence": [
+        "adapters/flow_formats/README.md",
+        "docs/workstation/evidence/MOD-H/MOD-H-build-01/README.md",
+        "editors/events/README.md"
+      ]
+    },
+    {
+      "catalogId": "H06",
+      "profile": "FlowJo",
+      "module": "H",
+      "priority": "P1",
+      "deliveryTask": "MOD-H",
+      "capability": "补偿数据",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“读取已知矩阵及标注过的合成基准”与通过条件“通道顺序、变换结果及版本可独立比对”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/flow_formats/README.md",
+        "docs/workstation/evidence/MOD-H/MOD-H-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/events/README.md"
+      ]
+    },
+    {
+      "catalogId": "H07",
+      "profile": "FlowJo",
+      "module": "H",
+      "priority": "P2",
+      "deliveryTask": "MOD-H",
+      "capability": "工作区交换",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "原生工作区移动目录/重连/重开未实现；仅有内部合成清单导入，不解析/写出 .wsp。",
+      "evidence": [
+        "adapters/flow_formats/README.md",
+        "docs/workstation/evidence/MOD-H/MOD-H-build-01/README.md",
+        "editors/events/README.md"
+      ]
+    },
+    {
+      "catalogId": "H07",
+      "profile": "FlowJo",
+      "module": "H",
+      "priority": "P2",
+      "deliveryTask": "MOD-H",
+      "capability": "工作区交换",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“保存层级后移动目录，再重连并重开”与通过条件“路径变化不导致同名误连，差异有报告”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/flow_formats/README.md",
+        "docs/workstation/evidence/MOD-H/MOD-H-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/events/README.md"
+      ]
+    },
+    {
+      "catalogId": "H08",
+      "profile": "FlowJo",
+      "module": "H",
+      "priority": "P2",
+      "deliveryTask": "MOD-H",
+      "capability": "布局与扩展",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "多图窗布局与固定扩展结果重放未实现。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-H/MOD-H-build-01/README.md",
+        "editors/events/README.md",
+        "editors/events/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "H08",
+      "profile": "FlowJo",
+      "module": "H",
+      "priority": "P2",
+      "deliveryTask": "MOD-H",
+      "capability": "布局与扩展",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“组合图窗并重放固定扩展结果”与通过条件“参数与数据集版本保留，缺扩展时显示快照”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-H/MOD-H-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/events/README.md",
+        "editors/events/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "I01",
+      "profile": "SPSS",
+      "module": "I",
+      "priority": "P0",
+      "deliveryTask": "MOD-I",
+      "capability": "变量字典",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“设置值标签、自定义缺失、尺度和精度”与通过条件“切换标签只变显示，不改原值”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-I/MOD-I-build-01/03-i01-variable-dictionary.json",
+        "docs/workstation/evidence/MOD-I/MOD-I-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/statistics/README.md",
+        "tools/statistics/run_statistics_tests.py"
+      ]
+    },
+    {
+      "catalogId": "I02",
+      "profile": "SPSS",
+      "module": "I",
+      "priority": "P0",
+      "deliveryTask": "MOD-I",
+      "capability": "数据准备",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“按条件筛选、重编码到新变量”与通过条件“新旧变量可追溯，解除筛选恢复原行”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-I/MOD-I-build-01/04-i02-data-preparation.json",
+        "docs/workstation/evidence/MOD-I/MOD-I-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/statistics/README.md",
+        "tools/statistics/run_statistics_tests.py"
+      ]
+    },
+    {
+      "catalogId": "I03",
+      "profile": "SPSS",
+      "module": "I",
+      "priority": "P0",
+      "deliveryTask": "MOD-I",
+      "capability": "统计输出",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“生成频数和描述统计，双击输出表”与通过条件“有效数与缺失数准确，能反查变量和参数”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-I/MOD-I-build-01/05-i03-q04-output.json",
+        "docs/workstation/evidence/MOD-I/MOD-I-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/statistics/README.md",
+        "tools/statistics/run_statistics_tests.py"
+      ]
+    },
+    {
+      "catalogId": "I04",
+      "profile": "SPSS",
+      "module": "I",
+      "priority": "P1",
+      "deliveryTask": "MOD-I",
+      "capability": "交叉表",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "交叉表与列联检验未实现（profiles 显式 unsupported I04）。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-I/MOD-I-build-01/README.md",
+        "editors/statistics/README.md",
+        "editors/statistics/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "I04",
+      "profile": "SPSS",
+      "module": "I",
+      "priority": "P1",
+      "deliveryTask": "MOD-I",
+      "capability": "交叉表",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“对固定分类数据生成列联表与检验”与通过条件“行列合计、分母及期望数符合基准”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-I/MOD-I-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/statistics/README.md",
+        "editors/statistics/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "I05",
+      "profile": "SPSS",
+      "module": "I",
+      "priority": "P1",
+      "deliveryTask": "MOD-I",
+      "capability": "模型分析",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "线性与逻辑回归未实现（I05 unsupported）。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-I/MOD-I-build-01/README.md",
+        "editors/statistics/README.md",
+        "workers/statistics/README.md"
+      ]
+    },
+    {
+      "catalogId": "I05",
+      "profile": "SPSS",
+      "module": "I",
+      "priority": "P1",
+      "deliveryTask": "MOD-I",
+      "capability": "模型分析",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“执行线性及逻辑回归”与通过条件“系数、标准误、区间和警告逐项比对”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-I/MOD-I-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/statistics/README.md",
+        "workers/statistics/README.md"
+      ]
+    },
+    {
+      "catalogId": "I06",
+      "profile": "SPSS",
+      "module": "I",
+      "priority": "P1",
+      "deliveryTask": "MOD-I",
+      "capability": "语法重放",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "SPSS 语法生成与重放未实现（I06 unsupported）。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-I/MOD-I-build-01/README.md",
+        "editors/statistics/README.md"
+      ]
+    },
+    {
+      "catalogId": "I06",
+      "profile": "SPSS",
+      "module": "I",
+      "priority": "P1",
+      "deliveryTask": "MOD-I",
+      "capability": "语法重放",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“由对话框生成语句，在新会话重放”与通过条件“输入版本一致时输出相符，不支持语法显式报错”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-I/MOD-I-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/statistics/README.md"
+      ]
+    },
+    {
+      "catalogId": "I07",
+      "profile": "SPSS",
+      "module": "I",
+      "priority": "P2",
+      "deliveryTask": "MOD-I",
+      "capability": "复杂设计",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "权重、分组与重复测量等复杂设计未实现（I07 unsupported）。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-I/MOD-I-build-01/README.md",
+        "editors/statistics/README.md",
+        "editors/statistics/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "I07",
+      "profile": "SPSS",
+      "module": "I",
+      "priority": "P2",
+      "deliveryTask": "MOD-I",
+      "capability": "复杂设计",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“组合权重、分组、重复测量样本”与通过条件“范围和分母记录完整，失败有诊断”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-I/MOD-I-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/statistics/README.md",
+        "editors/statistics/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "I08",
+      "profile": "SPSS",
+      "module": "I",
+      "priority": "P2",
+      "deliveryTask": "MOD-I",
+      "capability": "格式交换",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "SAV/ZSAV/输出格式交换未实现（I08 unsupported）；无原生文件/输出查看器读写。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-I/MOD-I-build-01/README.md",
+        "editors/statistics/README.md"
+      ]
+    },
+    {
+      "catalogId": "I08",
+      "profile": "SPSS",
+      "module": "I",
+      "priority": "P2",
+      "deliveryTask": "MOD-I",
+      "capability": "格式交换",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“含中文标签、日期和缺失值的文件往返”与通过条件“字典与底层值保持，特殊编码列入差异”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-I/MOD-I-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/statistics/README.md"
+      ]
+    },
+    {
+      "catalogId": "J01-EndNote",
+      "profile": "EndNote",
+      "module": "J",
+      "priority": "P0",
+      "deliveryTask": "MOD-J",
+      "capability": "批量导入",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“导入含中英文作者的 RIS 和 BibTeX”与通过条件“作者顺序、年份、题名和标识符保留”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/03-j01-batch-import.json",
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/references/README.md",
+        "tools/references/run_references_tests.py"
+      ]
+    },
+    {
+      "catalogId": "J01-Zotero",
+      "profile": "Zotero",
+      "module": "J",
+      "priority": "P0",
+      "deliveryTask": "MOD-J",
+      "capability": "批量导入",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“导入含中英文作者的 RIS 和 BibTeX”与通过条件“作者顺序、年份、题名和标识符保留”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/03-j01-batch-import.json",
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/references/README.md",
+        "tools/references/run_references_tests.py"
+      ]
+    },
+    {
+      "catalogId": "J02-EndNote",
+      "profile": "EndNote",
+      "module": "J",
+      "priority": "P0",
+      "deliveryTask": "MOD-J",
+      "capability": "正文引用",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 5,
+      "reason": "两配置独立运行 J02_01–08：正文引文展示段落、书目、重排编号、双向定位与样式切换断言通过；但正文引文锚点依赖 CitationPort 有限降级（MOD-F 无原生引文域/锚点/段落内文本范围替换，仅通过 insert_paragraph/delete_block 插入可撤销引文展示段落并托管映射，references.citation_port_document_gap=limited_degradation），故 J02 不计通过。",
+      "evidence": [
+        "demo/s2/README.md",
+        "demo/s3/README.md",
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/04-j02-citations-styles.json",
+        "editors/references/README.md",
+        "editors/references/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "J02-EndNote",
+      "profile": "EndNote",
+      "module": "J",
+      "priority": "P0",
+      "deliveryTask": "MOD-J",
+      "capability": "正文引用",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“从文档选择条目，插入带页码的引文”与通过条件“正文与书目双向定位，重排后编号更新”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "demo/s2/README.md",
+        "demo/s3/README.md",
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/04-j02-citations-styles.json",
+        "docs/workstation/tasks.json",
+        "editors/references/README.md",
+        "editors/references/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "J02-Zotero",
+      "profile": "Zotero",
+      "module": "J",
+      "priority": "P0",
+      "deliveryTask": "MOD-J",
+      "capability": "正文引用",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 5,
+      "reason": "两配置独立运行 J02_01–08：正文引文展示段落、书目、重排编号、双向定位与样式切换断言通过；但正文引文锚点依赖 CitationPort 有限降级（MOD-F 无原生引文域/锚点/段落内文本范围替换，仅通过 insert_paragraph/delete_block 插入可撤销引文展示段落并托管映射，references.citation_port_document_gap=limited_degradation），故 J02 不计通过。",
+      "evidence": [
+        "demo/s2/README.md",
+        "demo/s3/README.md",
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/04-j02-citations-styles.json",
+        "editors/references/README.md",
+        "editors/references/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "J02-Zotero",
+      "profile": "Zotero",
+      "module": "J",
+      "priority": "P0",
+      "deliveryTask": "MOD-J",
+      "capability": "正文引用",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“从文档选择条目，插入带页码的引文”与通过条件“正文与书目双向定位，重排后编号更新”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "demo/s2/README.md",
+        "demo/s3/README.md",
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/04-j02-citations-styles.json",
+        "docs/workstation/tasks.json",
+        "editors/references/README.md",
+        "editors/references/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "J03-EndNote",
+      "profile": "EndNote",
+      "module": "J",
+      "priority": "P0",
+      "deliveryTask": "MOD-J",
+      "capability": "合并重复",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“合并两个重复条目并撤销”与通过条件“旧引用重定向可逆，附件都在”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/05-j03-duplicate-merge.json",
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/references/README.md",
+        "tools/references/run_references_tests.py"
+      ]
+    },
+    {
+      "catalogId": "J03-Zotero",
+      "profile": "Zotero",
+      "module": "J",
+      "priority": "P0",
+      "deliveryTask": "MOD-J",
+      "capability": "合并重复",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“合并两个重复条目并撤销”与通过条件“旧引用重定向可逆，附件都在”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/05-j03-duplicate-merge.json",
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/references/README.md",
+        "tools/references/run_references_tests.py"
+      ]
+    },
+    {
+      "catalogId": "J04-EndNote",
+      "profile": "EndNote",
+      "module": "J",
+      "priority": "P1",
+      "deliveryTask": "MOD-J",
+      "capability": "样式切换",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“切换数字序和作者年份制”与通过条件“同年消歧、排序和页码按指定样式复核”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/04-j02-citations-styles.json",
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/references/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "J04-Zotero",
+      "profile": "Zotero",
+      "module": "J",
+      "priority": "P1",
+      "deliveryTask": "MOD-J",
+      "capability": "样式切换",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“切换数字序和作者年份制”与通过条件“同年消歧、排序和页码按指定样式复核”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/04-j02-citations-styles.json",
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/references/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "J05-EndNote",
+      "profile": "EndNote",
+      "module": "J",
+      "priority": "P1",
+      "deliveryTask": "MOD-J",
+      "capability": "附件批注",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "PDF 附件批注与笔记未实现（references.pdf_annotations unsupported）；不能回跳 PDF 页面或插入笔记。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/README.md",
+        "editors/references/README.md",
+        "editors/references/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "J05-EndNote",
+      "profile": "EndNote",
+      "module": "J",
+      "priority": "P1",
+      "deliveryTask": "MOD-J",
+      "capability": "附件批注",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“给附件页面加批注并插入笔记”与通过条件“回跳至正确文档和页码，附件失联有提醒”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/references/README.md",
+        "editors/references/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "J05-Zotero",
+      "profile": "Zotero",
+      "module": "J",
+      "priority": "P1",
+      "deliveryTask": "MOD-J",
+      "capability": "附件批注",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "PDF 附件批注与笔记未实现（references.pdf_annotations unsupported）；不能回跳 PDF 页面或插入笔记。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/README.md",
+        "editors/references/README.md",
+        "editors/references/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "J05-Zotero",
+      "profile": "Zotero",
+      "module": "J",
+      "priority": "P1",
+      "deliveryTask": "MOD-J",
+      "capability": "附件批注",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“给附件页面加批注并插入笔记”与通过条件“回跳至正确文档和页码，附件失联有提醒”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/references/README.md",
+        "editors/references/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "J06-EndNote",
+      "profile": "EndNote",
+      "module": "J",
+      "priority": "P1",
+      "deliveryTask": "MOD-J",
+      "capability": "分类检索",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 3,
+      "reason": "collections/tags 与删除分类不删条目、search_entries 即席查询可用（J02_01/03 部分覆盖）；但“可保存筛选”（持久化 saved search/多维筛选定义）未实现，故 J06 不计通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/04-j02-citations-styles.json",
+        "editors/references/README.md",
+        "editors/references/session.py"
+      ]
+    },
+    {
+      "catalogId": "J06-EndNote",
+      "profile": "EndNote",
+      "module": "J",
+      "priority": "P1",
+      "deliveryTask": "MOD-J",
+      "capability": "分类检索",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“建立分组、标签和可保存筛选”与通过条件“同一条目多处显示，删除分类不删条目”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/04-j02-citations-styles.json",
+        "docs/workstation/tasks.json",
+        "editors/references/README.md",
+        "editors/references/session.py"
+      ]
+    },
+    {
+      "catalogId": "J06-Zotero",
+      "profile": "Zotero",
+      "module": "J",
+      "priority": "P1",
+      "deliveryTask": "MOD-J",
+      "capability": "分类检索",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 3,
+      "reason": "collections/tags 与删除分类不删条目、search_entries 即席查询可用（J02_01/03 部分覆盖）；但“可保存筛选”（持久化 saved search/多维筛选定义）未实现，故 J06 不计通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/04-j02-citations-styles.json",
+        "editors/references/README.md",
+        "editors/references/session.py"
+      ]
+    },
+    {
+      "catalogId": "J06-Zotero",
+      "profile": "Zotero",
+      "module": "J",
+      "priority": "P1",
+      "deliveryTask": "MOD-J",
+      "capability": "分类检索",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“建立分组、标签和可保存筛选”与通过条件“同一条目多处显示，删除分类不删条目”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/04-j02-citations-styles.json",
+        "docs/workstation/tasks.json",
+        "editors/references/README.md",
+        "editors/references/session.py"
+      ]
+    },
+    {
+      "catalogId": "J07-EndNote",
+      "profile": "EndNote",
+      "module": "J",
+      "priority": "P2",
+      "deliveryTask": "MOD-J",
+      "capability": "原生库迁移",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "原生库迁移/Word 引文域导入导出未实现（references.native_library_migration unsupported）；.enl/.enlp/.sqlite 或 zotero.sqlite 未解析/写出。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/README.md",
+        "editors/references/README.md",
+        "editors/references/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "J07-EndNote",
+      "profile": "EndNote",
+      "module": "J",
+      "priority": "P2",
+      "deliveryTask": "MOD-J",
+      "capability": "原生库迁移",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“在库副本测试条目与文档域的导入导出”与通过条件“不可迁移字段与数量明确，源库不变”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/references/README.md",
+        "editors/references/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "J07-Zotero",
+      "profile": "Zotero",
+      "module": "J",
+      "priority": "P2",
+      "deliveryTask": "MOD-J",
+      "capability": "原生库迁移",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "原生库迁移/Word 引文域导入导出未实现（references.native_library_migration unsupported）；.enl/.enlp/.sqlite 或 zotero.sqlite 未解析/写出。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/README.md",
+        "editors/references/README.md",
+        "editors/references/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "J07-Zotero",
+      "profile": "Zotero",
+      "module": "J",
+      "priority": "P2",
+      "deliveryTask": "MOD-J",
+      "capability": "原生库迁移",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“在库副本测试条目与文档域的导入导出”与通过条件“不可迁移字段与数量明确，源库不变”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/references/README.md",
+        "editors/references/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "J08-EndNote",
+      "profile": "EndNote",
+      "module": "J",
+      "priority": "P2",
+      "deliveryTask": "MOD-J",
+      "capability": "跨设备差异",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "跨设备离线副本冲突比较/恢复与同步未实现；无多副本元数据差异比较、冲突合并，云同步/登录未实现/未验。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/README.md",
+        "editors/references/README.md",
+        "editors/references/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "J08-EndNote",
+      "profile": "EndNote",
+      "module": "J",
+      "priority": "P2",
+      "deliveryTask": "MOD-J",
+      "capability": "跨设备差异",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“在两个离线副本更改同一元数据”与通过条件“冲突可比较并恢复，未经配置不联网”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/references/README.md",
+        "editors/references/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "J08-Zotero",
+      "profile": "Zotero",
+      "module": "J",
+      "priority": "P2",
+      "deliveryTask": "MOD-J",
+      "capability": "跨设备差异",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "跨设备离线副本冲突比较/恢复与同步未实现；无多副本元数据差异比较、冲突合并，云同步/登录未实现/未验。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/README.md",
+        "editors/references/README.md",
+        "editors/references/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "J08-Zotero",
+      "profile": "Zotero",
+      "module": "J",
+      "priority": "P2",
+      "deliveryTask": "MOD-J",
+      "capability": "跨设备差异",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“在两个离线副本更改同一元数据”与通过条件“冲突可比较并恢复，未经配置不联网”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-J/MOD-J-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/references/README.md",
+        "editors/references/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "K01",
+      "profile": "Illustrator",
+      "module": "K",
+      "priority": "P0",
+      "deliveryTask": "MOD-K",
+      "capability": "选择变换",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“框选图形，按约束缩放并输入精确尺寸”与通过条件“坐标、长宽比和撤销结果可复核”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-K/MOD-K-build-01/03-k01-selection-transform.json",
+        "docs/workstation/evidence/MOD-K/MOD-K-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/vector/README.md",
+        "tools/vector/run_vector_tests.py"
+      ]
+    },
+    {
+      "catalogId": "K02",
+      "profile": "Illustrator",
+      "module": "K",
+      "priority": "P0",
+      "deliveryTask": "MOD-K",
+      "capability": "画板与图层",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“多画板分组、锁定、移动、对齐及分布”与通过条件“锁定项不变，层级与导出次序一致”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-K/MOD-K-build-01/04-k02-artboards-layers-locking.json",
+        "docs/workstation/evidence/MOD-K/MOD-K-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/vector/README.md",
+        "tools/vector/run_vector_tests.py"
+      ]
+    },
+    {
+      "catalogId": "K03",
+      "profile": "Illustrator",
+      "module": "K",
+      "priority": "P0",
+      "deliveryTask": "MOD-K",
+      "capability": "数据组版",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 5,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“置入两个关联图，更新其中一组数据”与通过条件“仅图内数据变化，面板字母和外框不动”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "docs/workstation/evidence/MOD-K/MOD-K-build-01/05-k03-data-layout-frames.json",
+        "docs/workstation/evidence/MOD-K/MOD-K-build-01/09-final-check.txt",
+        "docs/workstation/tasks.json",
+        "tests/vector/README.md",
+        "tools/vector/run_vector_tests.py"
+      ]
+    },
+    {
+      "catalogId": "K04",
+      "profile": "Illustrator",
+      "module": "K",
+      "priority": "P1",
+      "deliveryTask": "MOD-K",
+      "capability": "路径编辑",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "路径编辑（移动锚点/控制柄、贝塞尔、闭合、填充规则、布尔运算）未实现（K04 unsupported）。",
+      "evidence": [
+        "adapters/vector_render/README.md",
+        "docs/workstation/evidence/MOD-K/MOD-K-build-01/README.md",
+        "editors/vector/README.md",
+        "editors/vector/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "K04",
+      "profile": "Illustrator",
+      "module": "K",
+      "priority": "P1",
+      "deliveryTask": "MOD-K",
+      "capability": "路径编辑",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“移动锚点和控制柄，执行布尔运算”与通过条件“闭合、填充规则、曲线和撤销正确”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/vector_render/README.md",
+        "docs/workstation/evidence/MOD-K/MOD-K-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/vector/README.md",
+        "editors/vector/profiles.py"
+      ]
+    },
+    {
+      "catalogId": "K05",
+      "profile": "Illustrator",
+      "module": "K",
+      "priority": "P1",
+      "deliveryTask": "MOD-K",
+      "capability": "排字与字体",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 3,
+      "reason": "排字与字体（中英混排、上下标、缺字提示、字体替换）未实现（K05 unsupported）；无文字/字体模型。",
+      "evidence": [
+        "adapters/vector_render/README.md",
+        "docs/workstation/evidence/MOD-K/MOD-K-build-01/README.md",
+        "editors/vector/README.md"
+      ]
+    },
+    {
+      "catalogId": "K05",
+      "profile": "Illustrator",
+      "module": "K",
+      "priority": "P1",
+      "deliveryTask": "MOD-K",
+      "capability": "排字与字体",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“输入中英混排、上下标和特殊字符”与通过条件“缺字提示，换机后字体替代可核对”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/vector_render/README.md",
+        "docs/workstation/evidence/MOD-K/MOD-K-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/vector/README.md"
+      ]
+    },
+    {
+      "catalogId": "K06",
+      "profile": "Illustrator",
+      "module": "K",
+      "priority": "P1",
+      "deliveryTask": "MOD-K",
+      "capability": "科学输出",
+      "platform": "macos-arm64",
+      "status": "partial",
+      "weight": 3,
+      "reason": "确定性 SVG 子集导出已由 R01/R01b/R02 断言（rect/ellipse/bars/points、顺序/面板字母/转义、同快照同字节）；但 PDF/PNG/位图/完整科学 SVG 与指定宽度多格式导出均显式 unsupported_capability（K06 声明 unsupported），故 K06 不计通过。",
+      "evidence": [
+        "adapters/vector_render/README.md",
+        "docs/workstation/evidence/MOD-K/MOD-K-build-01/05-k03-data-layout-frames.json",
+        "editors/vector/README.md",
+        "tests/vector/README.md"
+      ]
+    },
+    {
+      "catalogId": "K06",
+      "profile": "Illustrator",
+      "module": "K",
+      "priority": "P1",
+      "deliveryTask": "MOD-K",
+      "capability": "科学输出",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 3,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“按指定宽度导出 SVG、PDF 和位图”与通过条件“矢量未意外栅格化，图片分辨率符合设定”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/vector_render/README.md",
+        "docs/workstation/evidence/MOD-K/MOD-K-build-01/05-k03-data-layout-frames.json",
+        "docs/workstation/tasks.json",
+        "editors/vector/README.md",
+        "tests/vector/README.md"
+      ]
+    },
+    {
+      "catalogId": "K07",
+      "profile": "Illustrator",
+      "module": "K",
+      "priority": "P2",
+      "deliveryTask": "MOD-K",
+      "capability": "色彩与蒙版",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "色彩管理、透明度、蒙版与裁切未实现（K07 unsupported）；仅简单 fill/stroke/strokeWidth 颜色。",
+      "evidence": [
+        "adapters/vector_render/README.md",
+        "docs/workstation/evidence/MOD-K/MOD-K-build-01/README.md",
+        "editors/vector/README.md"
+      ]
+    },
+    {
+      "catalogId": "K07",
+      "profile": "Illustrator",
+      "module": "K",
+      "priority": "P2",
+      "deliveryTask": "MOD-K",
+      "capability": "色彩与蒙版",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“检查颜色配置、透明度和裁切蒙版”与通过条件“导出后裁切边界和颜色样本在约定差异内”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/vector_render/README.md",
+        "docs/workstation/evidence/MOD-K/MOD-K-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/vector/README.md"
+      ]
+    },
+    {
+      "catalogId": "K08",
+      "profile": "Illustrator",
+      "module": "K",
+      "priority": "P2",
+      "deliveryTask": "MOD-K",
+      "capability": "专有格式",
+      "platform": "macos-arm64",
+      "status": "not_implemented",
+      "weight": 1,
+      "reason": "原生 Adobe Illustrator .ai/.ait/.pdf 工程往返/可编辑图层未实现；真实 Illustrator 桌面未验。",
+      "evidence": [
+        "adapters/vector_render/README.md",
+        "docs/workstation/evidence/MOD-K/MOD-K-build-01/README.md",
+        "editors/vector/README.md"
+      ]
+    },
+    {
+      "catalogId": "K08",
+      "profile": "Illustrator",
+      "module": "K",
+      "priority": "P2",
+      "deliveryTask": "MOD-K",
+      "capability": "专有格式",
+      "platform": "windows-x64",
+      "status": "unverified",
+      "weight": 1,
+      "reason": "Windows 实机/宿主未验（WIN-01 TODO）：操作“用受支持版本 AI 样本往返”与通过条件“逐层核验可编辑性，仅预览不计通过”未在 Windows x64 上运行；当前仅 macOS arm64 与纯标准库无头断言，不构成 Windows 通过。",
+      "evidence": [
+        "adapters/vector_render/README.md",
+        "docs/workstation/evidence/MOD-K/MOD-K-build-01/README.md",
+        "docs/workstation/tasks.json",
+        "editors/vector/README.md"
+      ]
+    }
+  ]
+}

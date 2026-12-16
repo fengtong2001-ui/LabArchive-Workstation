@@ -2,21 +2,21 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-17。工程任务已验收 29/34。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-17。工程任务已验收 30/34。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
-## 当前 M5 / GAP-01　登记全模块剩余差距
+## 当前 M5 / WIN-01　Windows 宿主与实机
 
-状态 TODO　职责 质量　负责人 待领取
+状态 TODO　职责 平台　负责人 待领取
 
-下一步　从未达标的高频功能生成独立子卡
+下一步　先核对系统能力表与文件锁行为
 
-范围　参考目录和逐项结果矩阵
+范围　hosts/win 及跨平台兼容夹具
 
-通过条件　按产品及平台拆分 P1/P2 扩展任务并报告全部差距，未验不算通过
+通过条件　两平台独立跑 S1–S5；WinUI、安装、中文输入和路径均有实机证据
 
-其他可推进项　STAB-01、WIN-01
+其他可推进项　STAB-01
 
 直接后续项（仍需核对全部依赖）　REL-01
 
@@ -55,7 +55,7 @@
 | M4 | DEMO-03 | 专业分析与组版联动 | MOD-E, MOD-H, MOD-I, MOD-K | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 DEMO-03-build-01，2026-12-17） |
 | M5 | MIG-01 | 旧库导入与回退 | DEMO-03 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MIG-01-build-01，2026-12-17） |
 | M5 | WIN-01 | Windows 宿主与实机 | DEMO-03 | TODO | 平台 |
-| M5 | GAP-01 | 登记全模块剩余差距 | DEMO-03 | TODO | 质量 |
+| M5 | GAP-01 | 登记全模块剩余差距 | DEMO-03 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 GAP-01-build-01，2026-12-17） |
 | M6 | REL-01 | 限定范围发布演练 | MIG-01, WIN-01, GAP-01 | TODO | 发布 |
 | 持续 | FULL-01 | 逐款完成还原验收 | REL-01 | TODO | 产品与质量 |
 
@@ -371,9 +371,11 @@ K01–K03 通过，更新图不改变版面
 
 按产品及平台拆分 P1/P2 扩展任务并报告全部差距，未验不算通过
 
-接续动作　从未达标的高频功能生成独立子卡
+接续动作　已复核通过并关闭（DONE，2026-12-17 复核：肥鱼新 workdir/out-dir A/B 复跑 tests/gap/run_tests.py 两次 exit 0、16 PASS / 0 FAIL，02–07 九文件去 ranAt 字节一致且与证据一致；独立重算 104 行×2 平台=208 记录、macOS 通过 33/partial 20/not_implemented 50/unverified 1、得分 161/338=47.6331%（未加权 33/104）、Windows 104 全未验 0/338、P0 阻断 47、128 张 P1/P2 子卡与未达标项双射、缺失证据路径 0；tests/m1 6/6、215 断言；既有回归 document/grid/slides/image/wps/references/plots/events/statistics/vector/demo01/demo02/demo03/migrate 全过；tools/arch/check_deps.py 0 违规；check.py/--baseline 均 0；抽查 README/WORKLOG/ADR-14/03–09，prestate 1412 个受保护旧文件、参考夹具 7 文件（含 复制预览.pptx 散列 404febf3…）0 变化，catalog hash 0ece6bac… 与原件一致，tasks 34 项未改，tools/gap 仅标准库/只读、无 GUI/外部软件/真实用户数据访问，无残留进程；未验与“不是整体还原宣称”登记属实）。交付：新增纯标准库只读报告生成/校验工具 tools/gap/（envelope.py PACT 1.0.0；assessments.py 104 条逐项评估表含真实存在的证据路径/差距/限制/未验/依赖/建议验收；report.py 校验 catalog.tsv 104 行/13 配置/唯一 ID/39 P0·39 P1·26 P2/权重338/3-3-2 分布、评估覆盖与证据路径必须存在、拒绝绝对/越界路径，构建 104 行×2 平台矩阵 gap.matrix.v1、按配置×平台/模块/优先级汇总 gap.summary.v1（含免责声明与阈值）、全量差距与 P0 阻断 gap.gaps.v1、P1/P2 扩展子卡 gap.p1p2-extension-cards.v1、外部未验/平台登记 gap.external-platform.v1；错误均 PACT ErrorResponse 且不写部分输出；write_outputs 确定性生成 03–07 共 9 个 JSON/MD；generate_gap_report.py CLI；__init__.py/README.md）。口径：权重 P0=5/P1=3/P2=1；仅 passed_within_documented_scope 计分，partial（含有限降级）/not_implemented/unverified/blocked 计 0；Windows 当前无实机/宿主验证（WIN-01 TODO，不下载 VM），全部 104 条按 unverified 计 0；本报告不是整体还原百分比宣称，只是当前已验收/未验差距登记。实测：104 行 catalog×2 平台=208 平台记录无缺无重；macOS arm64 通过 33 条（31 P0+2 P1：J04 EndNote/Zotero；A01–A03、B01、C01/C03、D01–D03-ImageJ、E01–E03、F01–F03、G01–G03、H01–H03、I01–I03、J01/J03/J04×2、K01–K03），得分 161/338=47.6331%（未加权 33/104=31.7308%）；partial 20（B02/B03/B04/B05、C02、D01–D04-Fiji、D05-Fiji、D05-ImageJ、E06、F04–F06、J02/J06×2、K06）、not_implemented 50、unverified 1（B06 WPS 重开）；P0 通过 31/39 未全绿，P0 阻断 47 条（macOS 8：B02/B03/C02/D01-Fiji/D02-Fiji/D03-Fiji/J02-EndNote/J02-Zotero；Windows 39 全部 P0）；全量差距 175 条；P1 未达标 76（macOS 37/Windows 39）、P2 未达标 52（26/26）；P1/P2 独立子卡 128 张（macOS 63/Windows 65；P1 76/P2 52），稳定 ID GAP-EXT-<profileSlug>-<catalogId>-<platform>，与所有未达标 P1/P2 双向一一对应，通过项无卡，仅写证据不改 34 项任务表；外部未验 14 项（覆盖 13 配置+MIG-01 真实旧版 LabArchive，全部 verified=false/unverified）+ 全局未验 5 项（Windows/GUI·IME/真实桌面重开/原生格式/性能并发恢复）；配置得分 Excel15/WPS5/Prism10/ImageJ15/Fiji0/Origin15/Word15/PowerPoint15/FlowJo15/SPSS15/EndNote13/Zotero13/Illustrator15。测试：tests/gap/run_tests.py 仅标准库薄入口+README；tools/gap/run_gap_tests.py 16 断言（B01–B05、G01–G11）；tests/gap 16/0 exit 0（A/B 去 ranAt 一致、03–07 九文件字节一致、无绝对路径）；tests/m1 6/6、215 断言；既有回归 document 47/0、grid 56/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0 全 exit 0；tools/arch/check_deps.py 0 违规；check.py --sync/无参/--baseline 均 0（OK 34 tasks, 104 cases, current GAP-01；BASELINE MATCH 122）；冻结 contracts 56 文件 0 差异；prestate 1412 受保护旧文件 0 变化、参考夹具 7 文件 0 变化、catalog.tsv 0 变化；git index 空、未提交/推送；无 __pycache__/残留状态；脱敏扫描干净；无残留旧版应用/Office/外部桌面/ImageJHelper 主进程（既有 macOS WPS Finder 扩展 appex 自 Dec 16 系统管理，非测试启动）。证据 18 项在 docs/workstation/evidence/GAP-01/GAP-01-build-01/：00-pre-state.json、01-env-and-files.txt、02-gap-tests.json/.txt、03-gap-matrix.json、04-summary-by-profile-platform.json/.md、05-gaps-and-p0-blockers.json/.md、06-p1p2-extension-cards.json/.md、07-external-unverified-and-platforms.json/.md、08-boundary-static.json、09-final-check.txt、ADR-14-gap-registry.md、README.md、WORKLOG.md。限制/未验：真实桌面软件/GUI/IME/录屏/原生格式/Windows 实机/PLAN 26–30 性能并发恢复未验；未下载/安装/启动任何外部桌面程序或 GUI，未读写真实用户数据/库/配置；评估表为既有证据静态映射，工具不替代模块测试/真实软件验收。独立复核请在新临时目录串行运行 python3 tests/gap/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out（预期 16/0 exit 0）、tests/m1/run_m1.py（6/6、215 断言）、既有回归 document/grid/slides/image/wps/references/plots/events/statistics/vector/demo01/demo02/demo03/migrate、tools/arch/check_deps.py（0 违规）与 check.py 三模式；抽查 03–07、ADR-14、README/WORKLOG；确认 104×2 矩阵/权重/得分/P0 阻断/128 子卡/外部登记/prestate/无残留进程；通过后置 DONE，失败退回 ACTIVE。回退：删除新增 tools/gap/、tests/gap/、docs/workstation/evidence/GAP-01/；恢复 tasks.json GAP-01 为 state=TODO、owner=""、evidence=[]、blocker=""、reviewer=""、原 resume（「从未达标的高频功能生成独立子卡」），删除 HANDOFF 顶部 GAP-01 条目并运行 check.py --sync；既有模块/旧证据/正式应用/夹具未改，回退不影响既有验收。
 
 范围　参考目录和逐项结果矩阵
+
+[evidence/GAP-01/GAP-01-build-01/00-pre-state.json](evidence/GAP-01/GAP-01-build-01/00-pre-state.json)　[evidence/GAP-01/GAP-01-build-01/01-env-and-files.txt](evidence/GAP-01/GAP-01-build-01/01-env-and-files.txt)　[evidence/GAP-01/GAP-01-build-01/02-gap-tests.json](evidence/GAP-01/GAP-01-build-01/02-gap-tests.json)　[evidence/GAP-01/GAP-01-build-01/02-gap-tests.txt](evidence/GAP-01/GAP-01-build-01/02-gap-tests.txt)　[evidence/GAP-01/GAP-01-build-01/03-gap-matrix.json](evidence/GAP-01/GAP-01-build-01/03-gap-matrix.json)　[evidence/GAP-01/GAP-01-build-01/04-summary-by-profile-platform.json](evidence/GAP-01/GAP-01-build-01/04-summary-by-profile-platform.json)　[evidence/GAP-01/GAP-01-build-01/04-summary-by-profile-platform.md](evidence/GAP-01/GAP-01-build-01/04-summary-by-profile-platform.md)　[evidence/GAP-01/GAP-01-build-01/05-gaps-and-p0-blockers.json](evidence/GAP-01/GAP-01-build-01/05-gaps-and-p0-blockers.json)　[evidence/GAP-01/GAP-01-build-01/05-gaps-and-p0-blockers.md](evidence/GAP-01/GAP-01-build-01/05-gaps-and-p0-blockers.md)　[evidence/GAP-01/GAP-01-build-01/06-p1p2-extension-cards.json](evidence/GAP-01/GAP-01-build-01/06-p1p2-extension-cards.json)　[evidence/GAP-01/GAP-01-build-01/06-p1p2-extension-cards.md](evidence/GAP-01/GAP-01-build-01/06-p1p2-extension-cards.md)　[evidence/GAP-01/GAP-01-build-01/07-external-unverified-and-platforms.json](evidence/GAP-01/GAP-01-build-01/07-external-unverified-and-platforms.json)　[evidence/GAP-01/GAP-01-build-01/07-external-unverified-and-platforms.md](evidence/GAP-01/GAP-01-build-01/07-external-unverified-and-platforms.md)　[evidence/GAP-01/GAP-01-build-01/08-boundary-static.json](evidence/GAP-01/GAP-01-build-01/08-boundary-static.json)　[evidence/GAP-01/GAP-01-build-01/09-final-check.txt](evidence/GAP-01/GAP-01-build-01/09-final-check.txt)　[evidence/GAP-01/GAP-01-build-01/ADR-14-gap-registry.md](evidence/GAP-01/GAP-01-build-01/ADR-14-gap-registry.md)　[evidence/GAP-01/GAP-01-build-01/README.md](evidence/GAP-01/GAP-01-build-01/README.md)　[evidence/GAP-01/GAP-01-build-01/WORKLOG.md](evidence/GAP-01/GAP-01-build-01/WORKLOG.md)
 
 ### REL-01　限定范围发布演练
 

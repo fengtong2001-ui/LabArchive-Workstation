@@ -1,0 +1,229 @@
+{
+  "task": "GAP-01",
+  "boundaryChecks": [
+    {
+      "id": "B01_contract_version_and_frozen_contracts_56",
+      "ok": true,
+      "detail": "{\"contractVersion\": \"1.0.0\", \"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B02_prestate_protected_old_files_reference_fixtures_and_catalog_unchanged",
+      "ok": true,
+      "detail": "{\"protectedFiles\": 1412, \"protectedChanged\": [], \"referenceCompared\": 7, \"referenceDiffs\": [], \"contractsDiff\": [], \"catalogSha256\": \"0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe\", \"preGapState\": \"TODO\", \"preDone\": 29}"
+    },
+    {
+      "id": "B03_gap_tool_stdlib_and_wrapper_thin_no_gui_network_thirdparty",
+      "ok": true,
+      "detail": "{\"files\": [\"__init__.py\", \"assessments.py\", \"envelope.py\", \"generate_gap_report.py\", \"report.py\"], \"badImports\": [], \"badTokens\": [], \"wrapperImports\": [\"__future__\", \"os\", \"subprocess\", \"sys\", \"pathlib\"], \"wrapperBad\": []}"
+    },
+    {
+      "id": "B04_representative_error_envelopes_pact_schema_valid_and_explicit",
+      "ok": true,
+      "detail": "{\"results\": {\"missing-catalog\": [\"invalid_request\", \"catalog_missing\"], \"bad-header\": [\"validation_failed\", \"catalog_header_mismatch\"], \"short-catalog\": [\"validation_failed\", \"catalog_row_count_mismatch\"], \"duplicate-id\": [\"validation_failed\", \"catalog_duplicate_id\"], \"assessment-missing\": [\"validation_failed\", \"assessment_coverage_mismatch\"], \"evidence-missing\": [\"validation_failed\", \"evidence_path_missing\"], \"evidence-absolute\": [\"invalid_request\", \"invalid_evidence_path\"]}, \"schemaValid\": true}"
+    },
+    {
+      "id": "B05_workdir_fixtures_readonly_catalog_copy_no_thirdparty_or_outside_paths",
+      "ok": true,
+      "detail": "{\"copyOk\": true, \"catalogUntouched\": true, \"thirdPartyLoaded\": [], \"escapeReason\": \"invalid_evidence_path\"}"
+    }
+  ],
+  "gapChecks": [
+    {
+      "id": "G01_catalog_104_rows_13_profiles_priorities_weights_and_sha",
+      "ok": true,
+      "detail": "{\"catalogRows\": 104, \"priorityCounts\": {\"P0\": 39, \"P1\": 39, \"P2\": 26}, \"totalWeight\": 338, \"catalogSha256\": \"0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe\"}"
+    },
+    {
+      "id": "G02_matrix_104_rows_208_platform_entries_evidence_paths_and_schema",
+      "ok": true,
+      "detail": "{\"entries\": 208, \"fieldOk\": true, \"badEntries\": [], \"matrixFileMatches\": true, \"matrixFileBytes\": 271858}"
+    },
+    {
+      "id": "G03_status_semantics_passed_partial_unverified_notimplemented_and_windows_all_unverified",
+      "ok": true,
+      "detail": "{\"macPass\": [\"A01\", \"A02\", \"A03\", \"B01\", \"C01\", \"C03\", \"D01-ImageJ\", \"D02-ImageJ\", \"D03-ImageJ\", \"E01\", \"E02\", \"E03\", \"F01\", \"F02\", \"F03\", \"G01\", \"G02\", \"G03\", \"H01\", \"H02\", \"H03\", \"I01\", \"I02\", \"I03\", \"J01-EndNote\", \"J01-Zotero\", \"J03-EndNote\", \"J03-Zotero\", \"J04-EndNote\", \"J04-Zotero\", \"K01\", \"K02\", \"K03\"], \"macPartialCount\": 20, \"macUnverified\": [\"B06\"], \"macNotImplemented\": 50, \"windowsBad\": [], \"windowsUnverified\": 104}"
+    },
+    {
+      "id": "G04_weights_5_3_1_score_independent_recompute_only_documented_scope_counts",
+      "ok": true,
+      "detail": "{\"mac\": {\"rows\": 104, \"totalWeight\": 338, \"score\": 161, \"passed\": 33, \"statusCounts\": {\"passed_within_documented_scope\": 33, \"partial\": 20, \"not_implemented\": 50, \"unverified\": 1, \"blocked\": 0}, \"statusWeights\": {\"passed_within_documented_scope\": 161, \"partial\": 76, \"not_implemented\": 98, \"unverified\": 3, \"blocked\": 0}}, \"win\": {\"rows\": 104, \"totalWeight\": 338, \"score\": 0, \"passed\": 0, \"statusCounts\": {\"passed_within_documented_scope\": 0, \"partial\": 0, \"not_implemented\": 0, \"unverified\": 104, \"blocked\": 0}, \"statusWeights\": {\"passed_within_documented_scope\": 0, \"partial\": 0, \"not_implemented\": 0, \"unverified\": 338, \"blocked\": 0}}, \"macPct\": [47.6331, 31.7308], \"p0\": [31, 39, 0, 39]}"
+    },
+    {
+      "id": "G05_summary_by_profile_platform_module_priority_and_markdown",
+      "ok": true,
+      "detail": "{\"profileScoresMac\": [15, 5, 10, 15, 0, 15, 15, 15, 15, 15, 13, 13, 15], \"profileScoresWin\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"priorityScores\": [[155, 195], [6, 117], [0, 26]], \"badSummary\": [], \"mdBytes\": 5888}"
+    },
+    {
+      "id": "G06_gaps_p0_blockers_macos8_windows39_full_gaps_and_outputs",
+      "ok": true,
+      "detail": "{\"gaps\": 175, \"p0Mac\": [\"B02\", \"B03\", \"C02\", \"D01-Fiji\", \"D02-Fiji\", \"D03-Fiji\", \"J02-EndNote\", \"J02-Zotero\"], \"p0WinCount\": 39, \"p1\": {\"total\": 76, \"macos-arm64\": 37, \"windows-x64\": 39}, \"p2\": {\"total\": 52, \"macos-arm64\": 26, \"windows-x64\": 26}, \"byPlatform\": {\"macos-arm64\": {\"gaps\": 71, \"byStatus\": {\"passed_within_documented_scope\": 0, \"partial\": 20, \"not_implemented\": 50, \"unverified\": 1, \"blocked\": 0}, \"p0Blockers\": 8, \"p1Unmet\": 37, \"p2Unmet\": 26}, \"windows-x64\": {\"gaps\": 104, \"byStatus\": {\"passed_within_documented_scope\": 0, \"partial\": 0, \"not_implemented\": 0, \"unverified\": 104, \"blocked\": 0}, \"p0Blockers\": 39, \"p1Unmet\": 39, \"p2Unmet\": 26}}, \"mdBytes\": 8315}"
+    },
+    {
+      "id": "G07_p1p2_cards_one_to_one_128_with_stable_ids_fields_and_no_passed_cards",
+      "ok": true,
+      "detail": "{\"cards\": 128, \"counts\": {\"total\": 128, \"macos-arm64\": 63, \"windows-x64\": 65, \"P1\": 76, \"P2\": 52}, \"missing\": [], \"extra\": [], \"bad\": [], \"mdBytes\": 150713}"
+    },
+    {
+      "id": "G08_external_unverified_14_software_all_profiles_and_windows_platform_gap",
+      "ok": true,
+      "detail": "{\"external\": 14, \"profilesCovered\": 14, \"externalBad\": [], \"globalBad\": [], \"windows\": {\"allRowsUnverified\": true, \"winTaskState\": \"TODO\", \"passedCount\": 0, \"score\": 0, \"weight\": 338, \"statusCounts\": {\"passed_within_documented_scope\": 0, \"partial\": 0, \"not_implemented\": 0, \"unverified\": 104, \"blocked\": 0}}}"
+    },
+    {
+      "id": "G09_deterministic_outputs_9_files_json_md_no_abs_paths_and_reload",
+      "ok": true,
+      "detail": "{\"files\": [\"03-gap-matrix.json\", \"04-summary-by-profile-platform.json\", \"04-summary-by-profile-platform.md\", \"05-gaps-and-p0-blockers.json\", \"05-gaps-and-p0-blockers.md\", \"06-p1p2-extension-cards.json\", \"06-p1p2-extension-cards.md\", \"07-external-unverified-and-platforms.json\", \"07-external-unverified-and-platforms.md\"], \"ABEqual\": true, \"outEqual\": true, \"tokenHits\": [], \"nonemptyMd\": true}"
+    },
+    {
+      "id": "G10_malformed_catalog_errors_explicit_pact_schema_no_partial_output",
+      "ok": true,
+      "detail": "{\"results\": [[\"bad-priority.tsv\", false, \"validation_failed\", \"catalog_invalid_priority\", true], [\"bad-profile.tsv\", false, \"validation_failed\", \"catalog_unknown_profile\", true], [\"bad-columns.tsv\", false, \"validation_failed\", \"catalog_row_invalid\", true], [\"generate-short\", false, \"validation_failed\", \"catalog_row_count_mismatch\", true]], \"failedOutDirCreated\": false}"
+    },
+    {
+      "id": "G11_tool_read_only_no_repo_mutation_tasks_34_and_catalog_unchanged",
+      "ok": true,
+      "detail": "{\"tasksHash\": \"b1f6308ae77fb1e046a5b5d82f2e74d419bb37b5628a34e7ff62989180bf71bc\", \"catalogHash\": \"0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe\", \"prestateHash\": \"a5338f331f5c0fb8e172ac2498b3e2a9010811d23c160ca898b141daf160a0f2\", \"tasks\": 34, \"current\": \"GAP-01\", \"states\": {\"DONE\": 29, \"REVIEW\": 1, \"TODO\": 4}}"
+    }
+  ],
+  "summary": {
+    "gapPass": 16,
+    "gapFail": 0,
+    "assertions": 16,
+    "ABEqualWithoutRanAt": true,
+    "scenarioBytesEqual": true,
+    "scenarioJsonEqual": true,
+    "catalogRows": 104,
+    "platformEntries": 208,
+    "macosScore": 161,
+    "macosWeight": 338,
+    "macosPassed": 33,
+    "windowsScore": 0,
+    "windowsWeight": 338,
+    "windowsPassed": 0,
+    "p0Blockers": 47,
+    "extensionCards": 128
+  },
+  "prestate": {
+    "protectedFiles": 1412,
+    "protectedDiffs": [],
+    "referenceCompared": 7,
+    "referenceDiffs": [],
+    "catalogSha256": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe",
+    "contracts": "compared 56 diffs []"
+  },
+  "env01Mismatch": [],
+  "arch": {
+    "rc": 0,
+    "lines": [
+      "files scanned: 250 (python=146, js/ts=1), imports checked: 630, resolved edges: 170",
+      "layer file counts: adapters=37, contracts=51, core=11, editors=63, hosts=10, shell=7, tests=57, workers=14",
+      "violations: 0 {}",
+      "RESULT: ARCH CHECK PASS"
+    ]
+  },
+  "regressions": {
+    "m1": {
+      "rc": 0,
+      "tail": "  [PASS] arch (arch) exit=0 pass=20 fail=0 3682ms log=_logs/arch.log\nENVIRONMENT ISSUES (reported separately from test failures): none\nTEST FAILURES: none\nRESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0"
+    },
+    "existing": {
+      "document": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0"
+      },
+      "grid": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0"
+      },
+      "slides": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0"
+      },
+      "image": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0"
+      },
+      "wps": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0"
+      },
+      "references": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0"
+      },
+      "plots": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0"
+      },
+      "events": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-H pass=22 fail=0 contractVersion=1.0.0"
+      },
+      "statistics": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-I pass=24 fail=0 contractVersion=1.0.0"
+      },
+      "vector": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-K pass=22 fail=0 contractVersion=1.0.0"
+      },
+      "demo01": {
+        "rc": 0,
+        "summary": "SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0"
+      },
+      "demo02": {
+        "rc": 0,
+        "summary": "SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0"
+      },
+      "demo03": {
+        "rc": 0,
+        "summary": "SUMMARY DEMO-03 pass=16 fail=0 contractVersion=1.0.0"
+      },
+      "migrate": {
+        "rc": 0,
+        "summary": "SUMMARY MIG-01 pass=17 fail=0 contractVersion=1.0.0"
+      }
+    }
+  },
+  "checks": {
+    "check.py --sync": {
+      "rc": 0,
+      "out": "OK 34 tasks, 104 cases, current GAP-01"
+    },
+    "check.py": {
+      "rc": 0,
+      "out": "OK 34 tasks, 104 cases, current GAP-01"
+    },
+    "check.py --baseline": {
+      "rc": 0,
+      "out": "OK 34 tasks, 104 cases, current GAP-01\nBASELINE MATCH 122 listed files (additions not checked)"
+    },
+    "git diff --cached --stat": {
+      "rc": 0,
+      "out": ""
+    },
+    "git rev-parse HEAD": {
+      "rc": 0,
+      "out": "c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0"
+    },
+    "git branch --show-current": {
+      "rc": 0,
+      "out": "main"
+    },
+    "external process check (legacy app/Office/external desktop/GUI/ImageJHelper must be empty)": {
+      "rc": 0,
+      "out": ""
+    },
+    "pre-existing macOS WPS Finder extension appex note (OS-managed, started before this task; not launched by tests)": {
+      "rc": 0,
+      "out": "742 Wed Dec 16 16:45:50 2026     /Applications/wpsoffice.app/Contents/PlugIns/WPSFinderMenu.appex/Contents/MacOS/WPSFinderMenu\n  774 Wed Dec 16 16:45:51 2026     /Applications/wpsoffice.app/Contents/PlugIns/recentfiles.appex/Contents/MacOS/recentfiles"
+    },
+    "task/evidence check": {
+      "rc": 0,
+      "out": "GAP-01 REVIEW 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 GAP-01-build-01，2026-12-17） 18 '' ''\nevidenceAllExist True\ncurrent GAP-01 tasks 34 states {'DONE': 29, 'REVIEW': 1, 'TODO': 4}\n[('DEMO-03', 'DONE'), ('MIG-01', 'DONE'), ('WIN-01', 'TODO'), ('GAP-01', 'REVIEW')]"
+    }
+  },
+  "scan": {
+    "leftover": [],
+    "bad": []
+  }
+}

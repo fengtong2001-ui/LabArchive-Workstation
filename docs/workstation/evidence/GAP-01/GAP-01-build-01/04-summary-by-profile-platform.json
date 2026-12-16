@@ -1,0 +1,2463 @@
+{
+  "schema": "gap.summary.v1",
+  "task": "GAP-01",
+  "contractVersion": "1.0.0",
+  "catalogPath": "docs/workstation/catalog.tsv",
+  "catalogSha256": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe",
+  "disclaimer": "本报告不是对整体还原百分比的宣称，只是当前已验收/未验差距登记；权重 P0=5、P1=3、P2=1；仅 passed_within_documented_scope 计分，partial（含有限降级）/not_implemented/unverified/blocked 均计 0；Windows 当前没有实机验证，全部 Windows 项按 unverified 计 0。",
+  "weights": {
+    "P0": 5,
+    "P1": 3,
+    "P2": 1
+  },
+  "platformOrder": [
+    "macos-arm64",
+    "windows-x64"
+  ],
+  "profileOrder": [
+    "Excel",
+    "WPS",
+    "Prism",
+    "ImageJ",
+    "Fiji",
+    "Origin",
+    "Word",
+    "PowerPoint",
+    "FlowJo",
+    "SPSS",
+    "EndNote",
+    "Zotero",
+    "Illustrator"
+  ],
+  "thresholds": {
+    "weightedPassRatioTarget": 0.95,
+    "itemPassRatioTarget": 0.9,
+    "p0AllGreenRequiredPerPlatform": true
+  },
+  "platforms": {
+    "macos-arm64": {
+      "platform": "macos-arm64",
+      "label": "macOS arm64（现有无头宿主）",
+      "hostStatus": "现有 macOS arm64 宿主；仅内部无头断言已复核，真实桌面应用/GUI 未验。",
+      "totals": {
+        "rows": 104,
+        "totalWeight": 338,
+        "score": 161,
+        "passedCount": 33,
+        "statusCounts": {
+          "passed_within_documented_scope": 33,
+          "partial": 20,
+          "not_implemented": 50,
+          "unverified": 1,
+          "blocked": 0
+        },
+        "statusWeights": {
+          "passed_within_documented_scope": 161,
+          "partial": 76,
+          "not_implemented": 98,
+          "unverified": 3,
+          "blocked": 0
+        },
+        "weightedRatio": 0.476331,
+        "weightedPercent": 47.6331,
+        "itemPassRatio": 0.317308,
+        "itemPassPercent": 31.7308,
+        "p0Rows": 39,
+        "p0Passed": 31,
+        "p0AllGreen": false,
+        "p0Blockers": 8
+      },
+      "byProfile": {
+        "Excel": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 15,
+          "passedCount": 3,
+          "statusCounts": {
+            "passed_within_documented_scope": 3,
+            "partial": 0,
+            "not_implemented": 5,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 15,
+            "partial": 0,
+            "not_implemented": 11,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.576923,
+          "weightedPercent": 57.6923,
+          "itemPassRatio": 0.375,
+          "itemPassPercent": 37.5,
+          "p0Rows": 3,
+          "p0Passed": 3,
+          "p0AllGreen": true,
+          "p0Blockers": 0,
+          "module": "A"
+        },
+        "WPS": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 5,
+          "passedCount": 1,
+          "statusCounts": {
+            "passed_within_documented_scope": 1,
+            "partial": 4,
+            "not_implemented": 2,
+            "unverified": 1,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 5,
+            "partial": 16,
+            "not_implemented": 2,
+            "unverified": 3,
+            "blocked": 0
+          },
+          "weightedRatio": 0.192308,
+          "weightedPercent": 19.2308,
+          "itemPassRatio": 0.125,
+          "itemPassPercent": 12.5,
+          "p0Rows": 3,
+          "p0Passed": 1,
+          "p0AllGreen": false,
+          "p0Blockers": 2,
+          "module": "B"
+        },
+        "Prism": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 10,
+          "passedCount": 2,
+          "statusCounts": {
+            "passed_within_documented_scope": 2,
+            "partial": 1,
+            "not_implemented": 5,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 10,
+            "partial": 5,
+            "not_implemented": 11,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.384615,
+          "weightedPercent": 38.4615,
+          "itemPassRatio": 0.25,
+          "itemPassPercent": 25.0,
+          "p0Rows": 3,
+          "p0Passed": 2,
+          "p0AllGreen": false,
+          "p0Blockers": 1,
+          "module": "C"
+        },
+        "ImageJ": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 15,
+          "passedCount": 3,
+          "statusCounts": {
+            "passed_within_documented_scope": 3,
+            "partial": 1,
+            "not_implemented": 4,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 15,
+            "partial": 3,
+            "not_implemented": 8,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.576923,
+          "weightedPercent": 57.6923,
+          "itemPassRatio": 0.375,
+          "itemPassPercent": 37.5,
+          "p0Rows": 3,
+          "p0Passed": 3,
+          "p0AllGreen": true,
+          "p0Blockers": 0,
+          "module": "D"
+        },
+        "Fiji": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 5,
+            "not_implemented": 3,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 21,
+            "not_implemented": 5,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3,
+          "module": "D"
+        },
+        "Origin": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 15,
+          "passedCount": 3,
+          "statusCounts": {
+            "passed_within_documented_scope": 3,
+            "partial": 1,
+            "not_implemented": 4,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 15,
+            "partial": 3,
+            "not_implemented": 8,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.576923,
+          "weightedPercent": 57.6923,
+          "itemPassRatio": 0.375,
+          "itemPassPercent": 37.5,
+          "p0Rows": 3,
+          "p0Passed": 3,
+          "p0AllGreen": true,
+          "p0Blockers": 0,
+          "module": "E"
+        },
+        "Word": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 15,
+          "passedCount": 3,
+          "statusCounts": {
+            "passed_within_documented_scope": 3,
+            "partial": 3,
+            "not_implemented": 2,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 15,
+            "partial": 9,
+            "not_implemented": 2,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.576923,
+          "weightedPercent": 57.6923,
+          "itemPassRatio": 0.375,
+          "itemPassPercent": 37.5,
+          "p0Rows": 3,
+          "p0Passed": 3,
+          "p0AllGreen": true,
+          "p0Blockers": 0,
+          "module": "F"
+        },
+        "PowerPoint": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 15,
+          "passedCount": 3,
+          "statusCounts": {
+            "passed_within_documented_scope": 3,
+            "partial": 0,
+            "not_implemented": 5,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 15,
+            "partial": 0,
+            "not_implemented": 11,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.576923,
+          "weightedPercent": 57.6923,
+          "itemPassRatio": 0.375,
+          "itemPassPercent": 37.5,
+          "p0Rows": 3,
+          "p0Passed": 3,
+          "p0AllGreen": true,
+          "p0Blockers": 0,
+          "module": "G"
+        },
+        "FlowJo": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 15,
+          "passedCount": 3,
+          "statusCounts": {
+            "passed_within_documented_scope": 3,
+            "partial": 0,
+            "not_implemented": 5,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 15,
+            "partial": 0,
+            "not_implemented": 11,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.576923,
+          "weightedPercent": 57.6923,
+          "itemPassRatio": 0.375,
+          "itemPassPercent": 37.5,
+          "p0Rows": 3,
+          "p0Passed": 3,
+          "p0AllGreen": true,
+          "p0Blockers": 0,
+          "module": "H"
+        },
+        "SPSS": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 15,
+          "passedCount": 3,
+          "statusCounts": {
+            "passed_within_documented_scope": 3,
+            "partial": 0,
+            "not_implemented": 5,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 15,
+            "partial": 0,
+            "not_implemented": 11,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.576923,
+          "weightedPercent": 57.6923,
+          "itemPassRatio": 0.375,
+          "itemPassPercent": 37.5,
+          "p0Rows": 3,
+          "p0Passed": 3,
+          "p0AllGreen": true,
+          "p0Blockers": 0,
+          "module": "I"
+        },
+        "EndNote": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 13,
+          "passedCount": 3,
+          "statusCounts": {
+            "passed_within_documented_scope": 3,
+            "partial": 2,
+            "not_implemented": 3,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 13,
+            "partial": 8,
+            "not_implemented": 5,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.5,
+          "weightedPercent": 50.0,
+          "itemPassRatio": 0.375,
+          "itemPassPercent": 37.5,
+          "p0Rows": 3,
+          "p0Passed": 2,
+          "p0AllGreen": false,
+          "p0Blockers": 1,
+          "module": "J"
+        },
+        "Zotero": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 13,
+          "passedCount": 3,
+          "statusCounts": {
+            "passed_within_documented_scope": 3,
+            "partial": 2,
+            "not_implemented": 3,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 13,
+            "partial": 8,
+            "not_implemented": 5,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.5,
+          "weightedPercent": 50.0,
+          "itemPassRatio": 0.375,
+          "itemPassPercent": 37.5,
+          "p0Rows": 3,
+          "p0Passed": 2,
+          "p0AllGreen": false,
+          "p0Blockers": 1,
+          "module": "J"
+        },
+        "Illustrator": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 15,
+          "passedCount": 3,
+          "statusCounts": {
+            "passed_within_documented_scope": 3,
+            "partial": 1,
+            "not_implemented": 4,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 15,
+            "partial": 3,
+            "not_implemented": 8,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.576923,
+          "weightedPercent": 57.6923,
+          "itemPassRatio": 0.375,
+          "itemPassPercent": 37.5,
+          "p0Rows": 3,
+          "p0Passed": 3,
+          "p0AllGreen": true,
+          "p0Blockers": 0,
+          "module": "K"
+        }
+      },
+      "byModule": {
+        "A": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 15,
+          "passedCount": 3,
+          "statusCounts": {
+            "passed_within_documented_scope": 3,
+            "partial": 0,
+            "not_implemented": 5,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 15,
+            "partial": 0,
+            "not_implemented": 11,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.576923,
+          "weightedPercent": 57.6923,
+          "itemPassRatio": 0.375,
+          "itemPassPercent": 37.5,
+          "p0Rows": 3,
+          "p0Passed": 3,
+          "p0AllGreen": true,
+          "p0Blockers": 0
+        },
+        "B": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 5,
+          "passedCount": 1,
+          "statusCounts": {
+            "passed_within_documented_scope": 1,
+            "partial": 4,
+            "not_implemented": 2,
+            "unverified": 1,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 5,
+            "partial": 16,
+            "not_implemented": 2,
+            "unverified": 3,
+            "blocked": 0
+          },
+          "weightedRatio": 0.192308,
+          "weightedPercent": 19.2308,
+          "itemPassRatio": 0.125,
+          "itemPassPercent": 12.5,
+          "p0Rows": 3,
+          "p0Passed": 1,
+          "p0AllGreen": false,
+          "p0Blockers": 2
+        },
+        "C": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 10,
+          "passedCount": 2,
+          "statusCounts": {
+            "passed_within_documented_scope": 2,
+            "partial": 1,
+            "not_implemented": 5,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 10,
+            "partial": 5,
+            "not_implemented": 11,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.384615,
+          "weightedPercent": 38.4615,
+          "itemPassRatio": 0.25,
+          "itemPassPercent": 25.0,
+          "p0Rows": 3,
+          "p0Passed": 2,
+          "p0AllGreen": false,
+          "p0Blockers": 1
+        },
+        "D": {
+          "rows": 16,
+          "totalWeight": 52,
+          "score": 15,
+          "passedCount": 3,
+          "statusCounts": {
+            "passed_within_documented_scope": 3,
+            "partial": 6,
+            "not_implemented": 7,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 15,
+            "partial": 24,
+            "not_implemented": 13,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.288462,
+          "weightedPercent": 28.8462,
+          "itemPassRatio": 0.1875,
+          "itemPassPercent": 18.75,
+          "p0Rows": 6,
+          "p0Passed": 3,
+          "p0AllGreen": false,
+          "p0Blockers": 3
+        },
+        "E": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 15,
+          "passedCount": 3,
+          "statusCounts": {
+            "passed_within_documented_scope": 3,
+            "partial": 1,
+            "not_implemented": 4,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 15,
+            "partial": 3,
+            "not_implemented": 8,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.576923,
+          "weightedPercent": 57.6923,
+          "itemPassRatio": 0.375,
+          "itemPassPercent": 37.5,
+          "p0Rows": 3,
+          "p0Passed": 3,
+          "p0AllGreen": true,
+          "p0Blockers": 0
+        },
+        "F": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 15,
+          "passedCount": 3,
+          "statusCounts": {
+            "passed_within_documented_scope": 3,
+            "partial": 3,
+            "not_implemented": 2,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 15,
+            "partial": 9,
+            "not_implemented": 2,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.576923,
+          "weightedPercent": 57.6923,
+          "itemPassRatio": 0.375,
+          "itemPassPercent": 37.5,
+          "p0Rows": 3,
+          "p0Passed": 3,
+          "p0AllGreen": true,
+          "p0Blockers": 0
+        },
+        "G": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 15,
+          "passedCount": 3,
+          "statusCounts": {
+            "passed_within_documented_scope": 3,
+            "partial": 0,
+            "not_implemented": 5,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 15,
+            "partial": 0,
+            "not_implemented": 11,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.576923,
+          "weightedPercent": 57.6923,
+          "itemPassRatio": 0.375,
+          "itemPassPercent": 37.5,
+          "p0Rows": 3,
+          "p0Passed": 3,
+          "p0AllGreen": true,
+          "p0Blockers": 0
+        },
+        "H": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 15,
+          "passedCount": 3,
+          "statusCounts": {
+            "passed_within_documented_scope": 3,
+            "partial": 0,
+            "not_implemented": 5,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 15,
+            "partial": 0,
+            "not_implemented": 11,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.576923,
+          "weightedPercent": 57.6923,
+          "itemPassRatio": 0.375,
+          "itemPassPercent": 37.5,
+          "p0Rows": 3,
+          "p0Passed": 3,
+          "p0AllGreen": true,
+          "p0Blockers": 0
+        },
+        "I": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 15,
+          "passedCount": 3,
+          "statusCounts": {
+            "passed_within_documented_scope": 3,
+            "partial": 0,
+            "not_implemented": 5,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 15,
+            "partial": 0,
+            "not_implemented": 11,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.576923,
+          "weightedPercent": 57.6923,
+          "itemPassRatio": 0.375,
+          "itemPassPercent": 37.5,
+          "p0Rows": 3,
+          "p0Passed": 3,
+          "p0AllGreen": true,
+          "p0Blockers": 0
+        },
+        "J": {
+          "rows": 16,
+          "totalWeight": 52,
+          "score": 26,
+          "passedCount": 6,
+          "statusCounts": {
+            "passed_within_documented_scope": 6,
+            "partial": 4,
+            "not_implemented": 6,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 26,
+            "partial": 16,
+            "not_implemented": 10,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.5,
+          "weightedPercent": 50.0,
+          "itemPassRatio": 0.375,
+          "itemPassPercent": 37.5,
+          "p0Rows": 6,
+          "p0Passed": 4,
+          "p0AllGreen": false,
+          "p0Blockers": 2
+        },
+        "K": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 15,
+          "passedCount": 3,
+          "statusCounts": {
+            "passed_within_documented_scope": 3,
+            "partial": 1,
+            "not_implemented": 4,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 15,
+            "partial": 3,
+            "not_implemented": 8,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.576923,
+          "weightedPercent": 57.6923,
+          "itemPassRatio": 0.375,
+          "itemPassPercent": 37.5,
+          "p0Rows": 3,
+          "p0Passed": 3,
+          "p0AllGreen": true,
+          "p0Blockers": 0
+        }
+      },
+      "byPriority": {
+        "P0": {
+          "rows": 39,
+          "totalWeight": 195,
+          "score": 155,
+          "passedCount": 31,
+          "statusCounts": {
+            "passed_within_documented_scope": 31,
+            "partial": 8,
+            "not_implemented": 0,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 155,
+            "partial": 40,
+            "not_implemented": 0,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.794872,
+          "weightedPercent": 79.4872,
+          "itemPassRatio": 0.794872,
+          "itemPassPercent": 79.4872,
+          "p0Rows": 39,
+          "p0Passed": 31,
+          "p0AllGreen": false,
+          "p0Blockers": 8
+        },
+        "P1": {
+          "rows": 39,
+          "totalWeight": 117,
+          "score": 6,
+          "passedCount": 2,
+          "statusCounts": {
+            "passed_within_documented_scope": 2,
+            "partial": 12,
+            "not_implemented": 24,
+            "unverified": 1,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 6,
+            "partial": 36,
+            "not_implemented": 72,
+            "unverified": 3,
+            "blocked": 0
+          },
+          "weightedRatio": 0.051282,
+          "weightedPercent": 5.1282,
+          "itemPassRatio": 0.051282,
+          "itemPassPercent": 5.1282,
+          "p0Rows": 0,
+          "p0Passed": 0,
+          "p0AllGreen": true,
+          "p0Blockers": 0
+        },
+        "P2": {
+          "rows": 26,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 26,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 26,
+            "unverified": 0,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 0,
+          "p0Passed": 0,
+          "p0AllGreen": true,
+          "p0Blockers": 0
+        }
+      }
+    },
+    "windows-x64": {
+      "platform": "windows-x64",
+      "label": "Windows x64（无实机/宿主证据）",
+      "hostStatus": "Windows 实机/宿主未验（WIN-01 TODO）；无 Windows VM 下载/安装，全部项按 unverified 计 0。",
+      "totals": {
+        "rows": 104,
+        "totalWeight": 338,
+        "score": 0,
+        "passedCount": 0,
+        "statusCounts": {
+          "passed_within_documented_scope": 0,
+          "partial": 0,
+          "not_implemented": 0,
+          "unverified": 104,
+          "blocked": 0
+        },
+        "statusWeights": {
+          "passed_within_documented_scope": 0,
+          "partial": 0,
+          "not_implemented": 0,
+          "unverified": 338,
+          "blocked": 0
+        },
+        "weightedRatio": 0.0,
+        "weightedPercent": 0.0,
+        "itemPassRatio": 0.0,
+        "itemPassPercent": 0.0,
+        "p0Rows": 39,
+        "p0Passed": 0,
+        "p0AllGreen": false,
+        "p0Blockers": 39
+      },
+      "byProfile": {
+        "Excel": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 8,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3,
+          "module": "A"
+        },
+        "WPS": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 8,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3,
+          "module": "B"
+        },
+        "Prism": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 8,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3,
+          "module": "C"
+        },
+        "ImageJ": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 8,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3,
+          "module": "D"
+        },
+        "Fiji": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 8,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3,
+          "module": "D"
+        },
+        "Origin": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 8,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3,
+          "module": "E"
+        },
+        "Word": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 8,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3,
+          "module": "F"
+        },
+        "PowerPoint": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 8,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3,
+          "module": "G"
+        },
+        "FlowJo": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 8,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3,
+          "module": "H"
+        },
+        "SPSS": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 8,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3,
+          "module": "I"
+        },
+        "EndNote": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 8,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3,
+          "module": "J"
+        },
+        "Zotero": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 8,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3,
+          "module": "J"
+        },
+        "Illustrator": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 8,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3,
+          "module": "K"
+        }
+      },
+      "byModule": {
+        "A": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 8,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3
+        },
+        "B": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 8,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3
+        },
+        "C": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 8,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3
+        },
+        "D": {
+          "rows": 16,
+          "totalWeight": 52,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 16,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 52,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 6,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 6
+        },
+        "E": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 8,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3
+        },
+        "F": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 8,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3
+        },
+        "G": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 8,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3
+        },
+        "H": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 8,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3
+        },
+        "I": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 8,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3
+        },
+        "J": {
+          "rows": 16,
+          "totalWeight": 52,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 16,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 52,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 6,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 6
+        },
+        "K": {
+          "rows": 8,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 8,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 3,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 3
+        }
+      },
+      "byPriority": {
+        "P0": {
+          "rows": 39,
+          "totalWeight": 195,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 39,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 195,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 39,
+          "p0Passed": 0,
+          "p0AllGreen": false,
+          "p0Blockers": 39
+        },
+        "P1": {
+          "rows": 39,
+          "totalWeight": 117,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 39,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 117,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 0,
+          "p0Passed": 0,
+          "p0AllGreen": true,
+          "p0Blockers": 0
+        },
+        "P2": {
+          "rows": 26,
+          "totalWeight": 26,
+          "score": 0,
+          "passedCount": 0,
+          "statusCounts": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "statusWeights": {
+            "passed_within_documented_scope": 0,
+            "partial": 0,
+            "not_implemented": 0,
+            "unverified": 26,
+            "blocked": 0
+          },
+          "weightedRatio": 0.0,
+          "weightedPercent": 0.0,
+          "itemPassRatio": 0.0,
+          "itemPassPercent": 0.0,
+          "p0Rows": 0,
+          "p0Passed": 0,
+          "p0AllGreen": true,
+          "p0Blockers": 0
+        }
+      }
+    }
+  },
+  "byProfilePlatform": [
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 15,
+      "passedCount": 3,
+      "statusCounts": {
+        "passed_within_documented_scope": 3,
+        "partial": 0,
+        "not_implemented": 5,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 15,
+        "partial": 0,
+        "not_implemented": 11,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "weightedRatio": 0.576923,
+      "weightedPercent": 57.6923,
+      "itemPassRatio": 0.375,
+      "itemPassPercent": 37.5,
+      "p0Rows": 3,
+      "p0Passed": 3,
+      "p0AllGreen": true,
+      "p0Blockers": 0,
+      "module": "A",
+      "profile": "Excel",
+      "platform": "macos-arm64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 0,
+      "passedCount": 0,
+      "statusCounts": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 8,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 26,
+        "blocked": 0
+      },
+      "weightedRatio": 0.0,
+      "weightedPercent": 0.0,
+      "itemPassRatio": 0.0,
+      "itemPassPercent": 0.0,
+      "p0Rows": 3,
+      "p0Passed": 0,
+      "p0AllGreen": false,
+      "p0Blockers": 3,
+      "module": "A",
+      "profile": "Excel",
+      "platform": "windows-x64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 5,
+      "passedCount": 1,
+      "statusCounts": {
+        "passed_within_documented_scope": 1,
+        "partial": 4,
+        "not_implemented": 2,
+        "unverified": 1,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 5,
+        "partial": 16,
+        "not_implemented": 2,
+        "unverified": 3,
+        "blocked": 0
+      },
+      "weightedRatio": 0.192308,
+      "weightedPercent": 19.2308,
+      "itemPassRatio": 0.125,
+      "itemPassPercent": 12.5,
+      "p0Rows": 3,
+      "p0Passed": 1,
+      "p0AllGreen": false,
+      "p0Blockers": 2,
+      "module": "B",
+      "profile": "WPS",
+      "platform": "macos-arm64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 0,
+      "passedCount": 0,
+      "statusCounts": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 8,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 26,
+        "blocked": 0
+      },
+      "weightedRatio": 0.0,
+      "weightedPercent": 0.0,
+      "itemPassRatio": 0.0,
+      "itemPassPercent": 0.0,
+      "p0Rows": 3,
+      "p0Passed": 0,
+      "p0AllGreen": false,
+      "p0Blockers": 3,
+      "module": "B",
+      "profile": "WPS",
+      "platform": "windows-x64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 10,
+      "passedCount": 2,
+      "statusCounts": {
+        "passed_within_documented_scope": 2,
+        "partial": 1,
+        "not_implemented": 5,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 10,
+        "partial": 5,
+        "not_implemented": 11,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "weightedRatio": 0.384615,
+      "weightedPercent": 38.4615,
+      "itemPassRatio": 0.25,
+      "itemPassPercent": 25.0,
+      "p0Rows": 3,
+      "p0Passed": 2,
+      "p0AllGreen": false,
+      "p0Blockers": 1,
+      "module": "C",
+      "profile": "Prism",
+      "platform": "macos-arm64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 0,
+      "passedCount": 0,
+      "statusCounts": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 8,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 26,
+        "blocked": 0
+      },
+      "weightedRatio": 0.0,
+      "weightedPercent": 0.0,
+      "itemPassRatio": 0.0,
+      "itemPassPercent": 0.0,
+      "p0Rows": 3,
+      "p0Passed": 0,
+      "p0AllGreen": false,
+      "p0Blockers": 3,
+      "module": "C",
+      "profile": "Prism",
+      "platform": "windows-x64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 15,
+      "passedCount": 3,
+      "statusCounts": {
+        "passed_within_documented_scope": 3,
+        "partial": 1,
+        "not_implemented": 4,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 15,
+        "partial": 3,
+        "not_implemented": 8,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "weightedRatio": 0.576923,
+      "weightedPercent": 57.6923,
+      "itemPassRatio": 0.375,
+      "itemPassPercent": 37.5,
+      "p0Rows": 3,
+      "p0Passed": 3,
+      "p0AllGreen": true,
+      "p0Blockers": 0,
+      "module": "D",
+      "profile": "ImageJ",
+      "platform": "macos-arm64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 0,
+      "passedCount": 0,
+      "statusCounts": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 8,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 26,
+        "blocked": 0
+      },
+      "weightedRatio": 0.0,
+      "weightedPercent": 0.0,
+      "itemPassRatio": 0.0,
+      "itemPassPercent": 0.0,
+      "p0Rows": 3,
+      "p0Passed": 0,
+      "p0AllGreen": false,
+      "p0Blockers": 3,
+      "module": "D",
+      "profile": "ImageJ",
+      "platform": "windows-x64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 0,
+      "passedCount": 0,
+      "statusCounts": {
+        "passed_within_documented_scope": 0,
+        "partial": 5,
+        "not_implemented": 3,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 0,
+        "partial": 21,
+        "not_implemented": 5,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "weightedRatio": 0.0,
+      "weightedPercent": 0.0,
+      "itemPassRatio": 0.0,
+      "itemPassPercent": 0.0,
+      "p0Rows": 3,
+      "p0Passed": 0,
+      "p0AllGreen": false,
+      "p0Blockers": 3,
+      "module": "D",
+      "profile": "Fiji",
+      "platform": "macos-arm64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 0,
+      "passedCount": 0,
+      "statusCounts": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 8,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 26,
+        "blocked": 0
+      },
+      "weightedRatio": 0.0,
+      "weightedPercent": 0.0,
+      "itemPassRatio": 0.0,
+      "itemPassPercent": 0.0,
+      "p0Rows": 3,
+      "p0Passed": 0,
+      "p0AllGreen": false,
+      "p0Blockers": 3,
+      "module": "D",
+      "profile": "Fiji",
+      "platform": "windows-x64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 15,
+      "passedCount": 3,
+      "statusCounts": {
+        "passed_within_documented_scope": 3,
+        "partial": 1,
+        "not_implemented": 4,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 15,
+        "partial": 3,
+        "not_implemented": 8,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "weightedRatio": 0.576923,
+      "weightedPercent": 57.6923,
+      "itemPassRatio": 0.375,
+      "itemPassPercent": 37.5,
+      "p0Rows": 3,
+      "p0Passed": 3,
+      "p0AllGreen": true,
+      "p0Blockers": 0,
+      "module": "E",
+      "profile": "Origin",
+      "platform": "macos-arm64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 0,
+      "passedCount": 0,
+      "statusCounts": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 8,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 26,
+        "blocked": 0
+      },
+      "weightedRatio": 0.0,
+      "weightedPercent": 0.0,
+      "itemPassRatio": 0.0,
+      "itemPassPercent": 0.0,
+      "p0Rows": 3,
+      "p0Passed": 0,
+      "p0AllGreen": false,
+      "p0Blockers": 3,
+      "module": "E",
+      "profile": "Origin",
+      "platform": "windows-x64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 15,
+      "passedCount": 3,
+      "statusCounts": {
+        "passed_within_documented_scope": 3,
+        "partial": 3,
+        "not_implemented": 2,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 15,
+        "partial": 9,
+        "not_implemented": 2,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "weightedRatio": 0.576923,
+      "weightedPercent": 57.6923,
+      "itemPassRatio": 0.375,
+      "itemPassPercent": 37.5,
+      "p0Rows": 3,
+      "p0Passed": 3,
+      "p0AllGreen": true,
+      "p0Blockers": 0,
+      "module": "F",
+      "profile": "Word",
+      "platform": "macos-arm64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 0,
+      "passedCount": 0,
+      "statusCounts": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 8,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 26,
+        "blocked": 0
+      },
+      "weightedRatio": 0.0,
+      "weightedPercent": 0.0,
+      "itemPassRatio": 0.0,
+      "itemPassPercent": 0.0,
+      "p0Rows": 3,
+      "p0Passed": 0,
+      "p0AllGreen": false,
+      "p0Blockers": 3,
+      "module": "F",
+      "profile": "Word",
+      "platform": "windows-x64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 15,
+      "passedCount": 3,
+      "statusCounts": {
+        "passed_within_documented_scope": 3,
+        "partial": 0,
+        "not_implemented": 5,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 15,
+        "partial": 0,
+        "not_implemented": 11,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "weightedRatio": 0.576923,
+      "weightedPercent": 57.6923,
+      "itemPassRatio": 0.375,
+      "itemPassPercent": 37.5,
+      "p0Rows": 3,
+      "p0Passed": 3,
+      "p0AllGreen": true,
+      "p0Blockers": 0,
+      "module": "G",
+      "profile": "PowerPoint",
+      "platform": "macos-arm64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 0,
+      "passedCount": 0,
+      "statusCounts": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 8,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 26,
+        "blocked": 0
+      },
+      "weightedRatio": 0.0,
+      "weightedPercent": 0.0,
+      "itemPassRatio": 0.0,
+      "itemPassPercent": 0.0,
+      "p0Rows": 3,
+      "p0Passed": 0,
+      "p0AllGreen": false,
+      "p0Blockers": 3,
+      "module": "G",
+      "profile": "PowerPoint",
+      "platform": "windows-x64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 15,
+      "passedCount": 3,
+      "statusCounts": {
+        "passed_within_documented_scope": 3,
+        "partial": 0,
+        "not_implemented": 5,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 15,
+        "partial": 0,
+        "not_implemented": 11,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "weightedRatio": 0.576923,
+      "weightedPercent": 57.6923,
+      "itemPassRatio": 0.375,
+      "itemPassPercent": 37.5,
+      "p0Rows": 3,
+      "p0Passed": 3,
+      "p0AllGreen": true,
+      "p0Blockers": 0,
+      "module": "H",
+      "profile": "FlowJo",
+      "platform": "macos-arm64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 0,
+      "passedCount": 0,
+      "statusCounts": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 8,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 26,
+        "blocked": 0
+      },
+      "weightedRatio": 0.0,
+      "weightedPercent": 0.0,
+      "itemPassRatio": 0.0,
+      "itemPassPercent": 0.0,
+      "p0Rows": 3,
+      "p0Passed": 0,
+      "p0AllGreen": false,
+      "p0Blockers": 3,
+      "module": "H",
+      "profile": "FlowJo",
+      "platform": "windows-x64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 15,
+      "passedCount": 3,
+      "statusCounts": {
+        "passed_within_documented_scope": 3,
+        "partial": 0,
+        "not_implemented": 5,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 15,
+        "partial": 0,
+        "not_implemented": 11,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "weightedRatio": 0.576923,
+      "weightedPercent": 57.6923,
+      "itemPassRatio": 0.375,
+      "itemPassPercent": 37.5,
+      "p0Rows": 3,
+      "p0Passed": 3,
+      "p0AllGreen": true,
+      "p0Blockers": 0,
+      "module": "I",
+      "profile": "SPSS",
+      "platform": "macos-arm64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 0,
+      "passedCount": 0,
+      "statusCounts": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 8,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 26,
+        "blocked": 0
+      },
+      "weightedRatio": 0.0,
+      "weightedPercent": 0.0,
+      "itemPassRatio": 0.0,
+      "itemPassPercent": 0.0,
+      "p0Rows": 3,
+      "p0Passed": 0,
+      "p0AllGreen": false,
+      "p0Blockers": 3,
+      "module": "I",
+      "profile": "SPSS",
+      "platform": "windows-x64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 13,
+      "passedCount": 3,
+      "statusCounts": {
+        "passed_within_documented_scope": 3,
+        "partial": 2,
+        "not_implemented": 3,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 13,
+        "partial": 8,
+        "not_implemented": 5,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "weightedRatio": 0.5,
+      "weightedPercent": 50.0,
+      "itemPassRatio": 0.375,
+      "itemPassPercent": 37.5,
+      "p0Rows": 3,
+      "p0Passed": 2,
+      "p0AllGreen": false,
+      "p0Blockers": 1,
+      "module": "J",
+      "profile": "EndNote",
+      "platform": "macos-arm64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 0,
+      "passedCount": 0,
+      "statusCounts": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 8,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 26,
+        "blocked": 0
+      },
+      "weightedRatio": 0.0,
+      "weightedPercent": 0.0,
+      "itemPassRatio": 0.0,
+      "itemPassPercent": 0.0,
+      "p0Rows": 3,
+      "p0Passed": 0,
+      "p0AllGreen": false,
+      "p0Blockers": 3,
+      "module": "J",
+      "profile": "EndNote",
+      "platform": "windows-x64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 13,
+      "passedCount": 3,
+      "statusCounts": {
+        "passed_within_documented_scope": 3,
+        "partial": 2,
+        "not_implemented": 3,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 13,
+        "partial": 8,
+        "not_implemented": 5,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "weightedRatio": 0.5,
+      "weightedPercent": 50.0,
+      "itemPassRatio": 0.375,
+      "itemPassPercent": 37.5,
+      "p0Rows": 3,
+      "p0Passed": 2,
+      "p0AllGreen": false,
+      "p0Blockers": 1,
+      "module": "J",
+      "profile": "Zotero",
+      "platform": "macos-arm64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 0,
+      "passedCount": 0,
+      "statusCounts": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 8,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 26,
+        "blocked": 0
+      },
+      "weightedRatio": 0.0,
+      "weightedPercent": 0.0,
+      "itemPassRatio": 0.0,
+      "itemPassPercent": 0.0,
+      "p0Rows": 3,
+      "p0Passed": 0,
+      "p0AllGreen": false,
+      "p0Blockers": 3,
+      "module": "J",
+      "profile": "Zotero",
+      "platform": "windows-x64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 15,
+      "passedCount": 3,
+      "statusCounts": {
+        "passed_within_documented_scope": 3,
+        "partial": 1,
+        "not_implemented": 4,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 15,
+        "partial": 3,
+        "not_implemented": 8,
+        "unverified": 0,
+        "blocked": 0
+      },
+      "weightedRatio": 0.576923,
+      "weightedPercent": 57.6923,
+      "itemPassRatio": 0.375,
+      "itemPassPercent": 37.5,
+      "p0Rows": 3,
+      "p0Passed": 3,
+      "p0AllGreen": true,
+      "p0Blockers": 0,
+      "module": "K",
+      "profile": "Illustrator",
+      "platform": "macos-arm64"
+    },
+    {
+      "rows": 8,
+      "totalWeight": 26,
+      "score": 0,
+      "passedCount": 0,
+      "statusCounts": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 8,
+        "blocked": 0
+      },
+      "statusWeights": {
+        "passed_within_documented_scope": 0,
+        "partial": 0,
+        "not_implemented": 0,
+        "unverified": 26,
+        "blocked": 0
+      },
+      "weightedRatio": 0.0,
+      "weightedPercent": 0.0,
+      "itemPassRatio": 0.0,
+      "itemPassPercent": 0.0,
+      "p0Rows": 3,
+      "p0Passed": 0,
+      "p0AllGreen": false,
+      "p0Blockers": 3,
+      "module": "K",
+      "profile": "Illustrator",
+      "platform": "windows-x64"
+    }
+  ]
+}

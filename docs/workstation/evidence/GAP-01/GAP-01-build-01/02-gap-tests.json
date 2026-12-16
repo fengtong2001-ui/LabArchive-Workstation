@@ -1,0 +1,103 @@
+{
+  "task": "GAP-01",
+  "contractVersion": "1.0.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-17T01:54:43+0800",
+  "pass": 16,
+  "fail": 0,
+  "scope": "full-catalog gap registry (104 catalog rows x 2 platforms): per-item matrix, profile/platform/module/priority summaries, P0 blockers, P1/P2 extension cards, external software/platform unverified gaps; stdlib-only read-only on repo evidence; no GUI/network/external desktop/real user data",
+  "catalogRows": 104,
+  "platformEntries": 208,
+  "catalogSha256": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe",
+  "macosScore": 161,
+  "macosWeight": 338,
+  "macosPassed": 33,
+  "windowsScore": 0,
+  "windowsWeight": 338,
+  "windowsPassed": 0,
+  "p0Blockers": 47,
+  "extensionCards": 128,
+  "results": [
+    {
+      "id": "B01_contract_version_and_frozen_contracts_56",
+      "ok": true,
+      "detail": "{\"contractVersion\": \"1.0.0\", \"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B02_prestate_protected_old_files_reference_fixtures_and_catalog_unchanged",
+      "ok": true,
+      "detail": "{\"protectedFiles\": 1412, \"protectedChanged\": [], \"referenceCompared\": 7, \"referenceDiffs\": [], \"contractsDiff\": [], \"catalogSha256\": \"0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe\", \"preGapState\": \"TODO\", \"preDone\": 29}"
+    },
+    {
+      "id": "B03_gap_tool_stdlib_and_wrapper_thin_no_gui_network_thirdparty",
+      "ok": true,
+      "detail": "{\"files\": [\"__init__.py\", \"assessments.py\", \"envelope.py\", \"generate_gap_report.py\", \"report.py\"], \"badImports\": [], \"badTokens\": [], \"wrapperImports\": [\"__future__\", \"os\", \"subprocess\", \"sys\", \"pathlib\"], \"wrapperBad\": []}"
+    },
+    {
+      "id": "B04_representative_error_envelopes_pact_schema_valid_and_explicit",
+      "ok": true,
+      "detail": "{\"results\": {\"missing-catalog\": [\"invalid_request\", \"catalog_missing\"], \"bad-header\": [\"validation_failed\", \"catalog_header_mismatch\"], \"short-catalog\": [\"validation_failed\", \"catalog_row_count_mismatch\"], \"duplicate-id\": [\"validation_failed\", \"catalog_duplicate_id\"], \"assessment-missing\": [\"validation_failed\", \"assessment_coverage_mismatch\"], \"evidence-missing\": [\"validation_failed\", \"evidence_path_missing\"], \"evidence-absolute\": [\"invalid_request\", \"invalid_evidence_path\"]}, \"schemaValid\": true}"
+    },
+    {
+      "id": "B05_workdir_fixtures_readonly_catalog_copy_no_thirdparty_or_outside_paths",
+      "ok": true,
+      "detail": "{\"copyOk\": true, \"catalogUntouched\": true, \"thirdPartyLoaded\": [], \"escapeReason\": \"invalid_evidence_path\"}"
+    },
+    {
+      "id": "G01_catalog_104_rows_13_profiles_priorities_weights_and_sha",
+      "ok": true,
+      "detail": "{\"catalogRows\": 104, \"priorityCounts\": {\"P0\": 39, \"P1\": 39, \"P2\": 26}, \"totalWeight\": 338, \"catalogSha256\": \"0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe\"}"
+    },
+    {
+      "id": "G02_matrix_104_rows_208_platform_entries_evidence_paths_and_schema",
+      "ok": true,
+      "detail": "{\"entries\": 208, \"fieldOk\": true, \"badEntries\": [], \"matrixFileMatches\": true, \"matrixFileBytes\": 271858}"
+    },
+    {
+      "id": "G03_status_semantics_passed_partial_unverified_notimplemented_and_windows_all_unverified",
+      "ok": true,
+      "detail": "{\"macPass\": [\"A01\", \"A02\", \"A03\", \"B01\", \"C01\", \"C03\", \"D01-ImageJ\", \"D02-ImageJ\", \"D03-ImageJ\", \"E01\", \"E02\", \"E03\", \"F01\", \"F02\", \"F03\", \"G01\", \"G02\", \"G03\", \"H01\", \"H02\", \"H03\", \"I01\", \"I02\", \"I03\", \"J01-EndNote\", \"J01-Zotero\", \"J03-EndNote\", \"J03-Zotero\", \"J04-EndNote\", \"J04-Zotero\", \"K01\", \"K02\", \"K03\"], \"macPartialCount\": 20, \"macUnverified\": [\"B06\"], \"macNotImplemented\": 50, \"windowsBad\": [], \"windowsUnverified\": 104}"
+    },
+    {
+      "id": "G04_weights_5_3_1_score_independent_recompute_only_documented_scope_counts",
+      "ok": true,
+      "detail": "{\"mac\": {\"rows\": 104, \"totalWeight\": 338, \"score\": 161, \"passed\": 33, \"statusCounts\": {\"passed_within_documented_scope\": 33, \"partial\": 20, \"not_implemented\": 50, \"unverified\": 1, \"blocked\": 0}, \"statusWeights\": {\"passed_within_documented_scope\": 161, \"partial\": 76, \"not_implemented\": 98, \"unverified\": 3, \"blocked\": 0}}, \"win\": {\"rows\": 104, \"totalWeight\": 338, \"score\": 0, \"passed\": 0, \"statusCounts\": {\"passed_within_documented_scope\": 0, \"partial\": 0, \"not_implemented\": 0, \"unverified\": 104, \"blocked\": 0}, \"statusWeights\": {\"passed_within_documented_scope\": 0, \"partial\": 0, \"not_implemented\": 0, \"unverified\": 338, \"blocked\": 0}}, \"macPct\": [47.6331, 31.7308], \"p0\": [31, 39, 0, 39]}"
+    },
+    {
+      "id": "G05_summary_by_profile_platform_module_priority_and_markdown",
+      "ok": true,
+      "detail": "{\"profileScoresMac\": [15, 5, 10, 15, 0, 15, 15, 15, 15, 15, 13, 13, 15], \"profileScoresWin\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"priorityScores\": [[155, 195], [6, 117], [0, 26]], \"badSummary\": [], \"mdBytes\": 5888}"
+    },
+    {
+      "id": "G06_gaps_p0_blockers_macos8_windows39_full_gaps_and_outputs",
+      "ok": true,
+      "detail": "{\"gaps\": 175, \"p0Mac\": [\"B02\", \"B03\", \"C02\", \"D01-Fiji\", \"D02-Fiji\", \"D03-Fiji\", \"J02-EndNote\", \"J02-Zotero\"], \"p0WinCount\": 39, \"p1\": {\"total\": 76, \"macos-arm64\": 37, \"windows-x64\": 39}, \"p2\": {\"total\": 52, \"macos-arm64\": 26, \"windows-x64\": 26}, \"byPlatform\": {\"macos-arm64\": {\"gaps\": 71, \"byStatus\": {\"passed_within_documented_scope\": 0, \"partial\": 20, \"not_implemented\": 50, \"unverified\": 1, \"blocked\": 0}, \"p0Blockers\": 8, \"p1Unmet\": 37, \"p2Unmet\": 26}, \"windows-x64\": {\"gaps\": 104, \"byStatus\": {\"passed_within_documented_scope\": 0, \"partial\": 0, \"not_implemented\": 0, \"unverified\": 104, \"blocked\": 0}, \"p0Blockers\": 39, \"p1Unmet\": 39, \"p2Unmet\": 26}}, \"mdBytes\": 8315}"
+    },
+    {
+      "id": "G07_p1p2_cards_one_to_one_128_with_stable_ids_fields_and_no_passed_cards",
+      "ok": true,
+      "detail": "{\"cards\": 128, \"counts\": {\"total\": 128, \"macos-arm64\": 63, \"windows-x64\": 65, \"P1\": 76, \"P2\": 52}, \"missing\": [], \"extra\": [], \"bad\": [], \"mdBytes\": 150713}"
+    },
+    {
+      "id": "G08_external_unverified_14_software_all_profiles_and_windows_platform_gap",
+      "ok": true,
+      "detail": "{\"external\": 14, \"profilesCovered\": 14, \"externalBad\": [], \"globalBad\": [], \"windows\": {\"allRowsUnverified\": true, \"winTaskState\": \"TODO\", \"passedCount\": 0, \"score\": 0, \"weight\": 338, \"statusCounts\": {\"passed_within_documented_scope\": 0, \"partial\": 0, \"not_implemented\": 0, \"unverified\": 104, \"blocked\": 0}}}"
+    },
+    {
+      "id": "G09_deterministic_outputs_9_files_json_md_no_abs_paths_and_reload",
+      "ok": true,
+      "detail": "{\"files\": [\"03-gap-matrix.json\", \"04-summary-by-profile-platform.json\", \"04-summary-by-profile-platform.md\", \"05-gaps-and-p0-blockers.json\", \"05-gaps-and-p0-blockers.md\", \"06-p1p2-extension-cards.json\", \"06-p1p2-extension-cards.md\", \"07-external-unverified-and-platforms.json\", \"07-external-unverified-and-platforms.md\"], \"ABEqual\": true, \"outEqual\": true, \"tokenHits\": [], \"nonemptyMd\": true}"
+    },
+    {
+      "id": "G10_malformed_catalog_errors_explicit_pact_schema_no_partial_output",
+      "ok": true,
+      "detail": "{\"results\": [[\"bad-priority.tsv\", false, \"validation_failed\", \"catalog_invalid_priority\", true], [\"bad-profile.tsv\", false, \"validation_failed\", \"catalog_unknown_profile\", true], [\"bad-columns.tsv\", false, \"validation_failed\", \"catalog_row_invalid\", true], [\"generate-short\", false, \"validation_failed\", \"catalog_row_count_mismatch\", true]], \"failedOutDirCreated\": false}"
+    },
+    {
+      "id": "G11_tool_read_only_no_repo_mutation_tasks_34_and_catalog_unchanged",
+      "ok": true,
+      "detail": "{\"tasksHash\": \"b1f6308ae77fb1e046a5b5d82f2e74d419bb37b5628a34e7ff62989180bf71bc\", \"catalogHash\": \"0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe\", \"prestateHash\": \"a5338f331f5c0fb8e172ac2498b3e2a9010811d23c160ca898b141daf160a0f2\", \"tasks\": 34, \"current\": \"GAP-01\", \"states\": {\"DONE\": 29, \"REVIEW\": 1, \"TODO\": 4}}"
+    }
+  ]
+}
