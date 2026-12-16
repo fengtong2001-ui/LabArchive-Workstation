@@ -1,0 +1,199 @@
+{
+  "task": "MOD-H",
+  "scenario": "H01 same-name samples distinct identity, missing sample/reference list, read-only original hashes, stable event IDs and snapshot reopen",
+  "result": {
+    "resolved": {
+      "schema": "flow.workspace.resolved.v1",
+      "workspaceId": "ws-synthetic-01",
+      "sourceWorkspaceSchema": "flowjo.workspace.v1",
+      "sourceManifestSha256": "f6f2f2324a672e783e434e4640c399a98885ff6023ea96b2cdfc911c168fa5db",
+      "resolvedCount": 2,
+      "missingCount": 3,
+      "missing": [
+        {
+          "kind": "sample",
+          "sampleId": "sample-0003",
+          "name": "missing.fcs",
+          "locator": "samples/run-c/missing.fcs",
+          "reason": "sample_not_found",
+          "expectedSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "kind": "reference",
+          "refId": "ref-0001",
+          "sampleId": "sample-0003",
+          "locator": "samples/run-c/missing.fcs",
+          "reason": "referenced_sample_missing"
+        },
+        {
+          "kind": "reference",
+          "refId": "ref-0002",
+          "sampleId": "sample-ghost",
+          "locator": null,
+          "reason": "missing_reference"
+        }
+      ],
+      "originalHashes": {
+        "samples/run-a/sample.fcs": "0005f0347e1c4fa04cad0495caaa203c3877ea636d70937d5eb5ca81b002fac8",
+        "samples/run-b/sample.fcs": "b011f7b507e616c7e42951133a8dd793eccee274e6330f5fe091eebe06965659"
+      },
+      "readOnly": true
+    },
+    "samples": [
+      {
+        "sampleId": "sample-0001",
+        "name": "sample.fcs",
+        "locator": "samples/run-a/sample.fcs",
+        "sha256": "0005f0347e1c4fa04cad0495caaa203c3877ea636d70937d5eb5ca81b002fac8",
+        "bytesLength": 426,
+        "channels": [
+          "x",
+          "y"
+        ],
+        "eventCount": 5,
+        "eventIds": [
+          "event-000001",
+          "event-000002",
+          "event-000003",
+          "event-000004",
+          "event-000005"
+        ],
+        "fcsMeta": {
+          "version": "FCS3.0",
+          "dataType": "F",
+          "mode": "L",
+          "byteOrder": "1,2,3,4",
+          "endian": "little",
+          "parameterCount": 2,
+          "eventCount": 5,
+          "compensationSupported": false
+        }
+      },
+      {
+        "sampleId": "sample-0002",
+        "name": "sample.fcs",
+        "locator": "samples/run-b/sample.fcs",
+        "sha256": "b011f7b507e616c7e42951133a8dd793eccee274e6330f5fe091eebe06965659",
+        "bytesLength": 396,
+        "channels": [
+          "x",
+          "y"
+        ],
+        "eventCount": 3,
+        "eventIds": [
+          "event-000006",
+          "event-000007",
+          "event-000008"
+        ],
+        "fcsMeta": {
+          "version": "FCS3.0",
+          "dataType": "F",
+          "mode": "L",
+          "byteOrder": "1,2,3,4",
+          "endian": "little",
+          "parameterCount": 2,
+          "eventCount": 3,
+          "compensationSupported": false
+        }
+      }
+    ],
+    "missingReferences": [
+      {
+        "kind": "sample",
+        "sampleId": "sample-0003",
+        "name": "missing.fcs",
+        "locator": "samples/run-c/missing.fcs",
+        "reason": "sample_not_found",
+        "expectedSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "kind": "reference",
+        "refId": "ref-0001",
+        "sampleId": "sample-0003",
+        "locator": "samples/run-c/missing.fcs",
+        "reason": "referenced_sample_missing"
+      },
+      {
+        "kind": "reference",
+        "refId": "ref-0002",
+        "sampleId": "sample-ghost",
+        "locator": null,
+        "reason": "missing_reference"
+      }
+    ],
+    "scatterSample1": [
+      {
+        "eventId": "event-000001",
+        "index": 0,
+        "x": 0.0,
+        "y": 0.0
+      },
+      {
+        "eventId": "event-000002",
+        "index": 1,
+        "x": 1.0,
+        "y": 1.0
+      },
+      {
+        "eventId": "event-000003",
+        "index": 2,
+        "x": 2.0,
+        "y": 1.0
+      },
+      {
+        "eventId": "event-000004",
+        "index": 3,
+        "x": 3.0,
+        "y": 2.0
+      },
+      {
+        "eventId": "event-000005",
+        "index": 4,
+        "x": 4.0,
+        "y": 0.0
+      }
+    ],
+    "scatterSample2": [
+      {
+        "eventId": "event-000006",
+        "index": 0,
+        "x": 10.0,
+        "y": 100.0
+      },
+      {
+        "eventId": "event-000007",
+        "index": 1,
+        "x": 20.0,
+        "y": 200.0
+      },
+      {
+        "eventId": "event-000008",
+        "index": 2,
+        "x": 30.0,
+        "y": 300.0
+      }
+    ],
+    "event8": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "sessionId": "events-h01",
+      "eventId": "event-000008",
+      "sampleId": "sample-0002",
+      "index": 2,
+      "values": [
+        30.0,
+        300.0
+      ],
+      "byChannel": {
+        "x": 30.0,
+        "y": 300.0
+      },
+      "documentVersion": "r2"
+    },
+    "reopenEqual": true,
+    "fileHashes": {
+      "run-a": "0005f0347e1c4fa04cad0495caaa203c3877ea636d70937d5eb5ca81b002fac8",
+      "run-b": "b011f7b507e616c7e42951133a8dd793eccee274e6330f5fe091eebe06965659"
+    }
+  }
+}

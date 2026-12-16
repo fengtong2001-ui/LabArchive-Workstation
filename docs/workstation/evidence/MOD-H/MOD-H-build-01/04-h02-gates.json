@@ -1,0 +1,211 @@
+{
+  "task": "MOD-H",
+  "scenario": "H02 synthetic scatter, closed-boundary rectangle+polygon gates, exact member event IDs, invalid/out-of-bounds/empty gate errors",
+  "result": {
+    "scatter": [
+      {
+        "eventId": "event-000001",
+        "index": 0,
+        "x": 0.0,
+        "y": 0.0
+      },
+      {
+        "eventId": "event-000002",
+        "index": 1,
+        "x": 1.0,
+        "y": 1.0
+      },
+      {
+        "eventId": "event-000003",
+        "index": 2,
+        "x": 2.0,
+        "y": 1.0
+      },
+      {
+        "eventId": "event-000004",
+        "index": 3,
+        "x": 3.0,
+        "y": 2.0
+      },
+      {
+        "eventId": "event-000005",
+        "index": 4,
+        "x": 4.0,
+        "y": 0.0
+      }
+    ],
+    "channelX": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0
+    ],
+    "channelY": [
+      0.0,
+      1.0,
+      1.0,
+      2.0,
+      0.0
+    ],
+    "rectangle": {
+      "gate": {
+        "gateId": "gate-0001",
+        "sampleId": "sample-0001",
+        "kind": "rectangle",
+        "name": "Rect boundary",
+        "xChannel": "x",
+        "yChannel": "y",
+        "parentGateId": null,
+        "parameters": {
+          "x_min": 1.0,
+          "x_max": 3.0,
+          "y_min": 1.0,
+          "y_max": 2.0
+        },
+        "boundaryRule": "inclusive"
+      },
+      "memberIds": [
+        "event-000002",
+        "event-000003",
+        "event-000004"
+      ],
+      "statistics": {
+        "gateId": "gate-0001",
+        "sampleId": "sample-0001",
+        "gateKind": "rectangle",
+        "gateName": "Rect boundary",
+        "parentGateId": null,
+        "count": 3,
+        "memberCount": 3,
+        "parentCount": 5,
+        "totalCount": 5,
+        "percentOfParent": 0.6,
+        "percentOfTotal": 0.6,
+        "boundaryRule": "inclusive"
+      }
+    },
+    "polygon": {
+      "gate": {
+        "gateId": "gate-0002",
+        "sampleId": "sample-0001",
+        "kind": "polygon",
+        "name": "Triangle boundary",
+        "xChannel": "x",
+        "yChannel": "y",
+        "parentGateId": null,
+        "parameters": {
+          "vertices": [
+            [
+              1.0,
+              0.0
+            ],
+            [
+              4.0,
+              0.0
+            ],
+            [
+              1.0,
+              3.0
+            ]
+          ]
+        },
+        "boundaryRule": "inclusive"
+      },
+      "memberIds": [
+        "event-000002",
+        "event-000003",
+        "event-000005"
+      ],
+      "statistics": {
+        "gateId": "gate-0002",
+        "sampleId": "sample-0001",
+        "gateKind": "polygon",
+        "gateName": "Triangle boundary",
+        "parentGateId": null,
+        "count": 3,
+        "memberCount": 3,
+        "parentCount": 5,
+        "totalCount": 5,
+        "percentOfParent": 0.6,
+        "percentOfTotal": 0.6,
+        "boundaryRule": "inclusive"
+      }
+    },
+    "boundary": {
+      "rect_1_1": true,
+      "rect_3_2": true,
+      "poly_1_1": true,
+      "poly_4_0": true,
+      "poly_3_2": false
+    },
+    "errors": [
+      {
+        "case": "rect-equal",
+        "ok": false,
+        "code": "validation_failed",
+        "reason": "invalid_gate_bounds"
+      },
+      {
+        "case": "rect-nan",
+        "ok": false,
+        "code": "validation_failed",
+        "reason": "invalid_gate_bounds"
+      },
+      {
+        "case": "poly-short",
+        "ok": false,
+        "code": "validation_failed",
+        "reason": "invalid_polygon"
+      },
+      {
+        "case": "poly-degenerate",
+        "ok": false,
+        "code": "validation_failed",
+        "reason": "degenerate_polygon"
+      },
+      {
+        "case": "poly-self-intersect",
+        "ok": false,
+        "code": "validation_failed",
+        "reason": "self_intersecting_polygon"
+      },
+      {
+        "case": "unknown-x-channel",
+        "ok": false,
+        "code": "validation_failed",
+        "reason": "channel_not_found"
+      },
+      {
+        "case": "same-channels",
+        "ok": false,
+        "code": "validation_failed",
+        "reason": "invalid_gate_channels"
+      },
+      {
+        "case": "rect-out-of-bounds",
+        "ok": false,
+        "code": "validation_failed",
+        "reason": "gate_out_of_bounds"
+      },
+      {
+        "case": "rect-empty",
+        "ok": false,
+        "code": "validation_failed",
+        "reason": "empty_gate"
+      },
+      {
+        "case": "poly-empty",
+        "ok": false,
+        "code": "validation_failed",
+        "reason": "empty_gate"
+      },
+      {
+        "case": "unknown-sample",
+        "ok": false,
+        "code": "validation_failed",
+        "reason": "sample_not_found"
+      }
+    ]
+  }
+}

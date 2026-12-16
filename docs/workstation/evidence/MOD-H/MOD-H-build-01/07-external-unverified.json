@@ -1,0 +1,23 @@
+{
+  "task": "MOD-H",
+  "scenario": "FlowJo desktop/native WSP/full FCS external unverified report",
+  "result": {
+    "verified": false,
+    "profileId": "flowjo-style",
+    "policy": "headless boundary: no FlowJo/Origin/Office/GUI launch; no download/install; no user FlowJo workspace/sample/config read or write; native .wsp and full FCS formats not supported",
+    "softwareStatement": "FlowJo desktop software not installed/downloaded/launched by this card; native workspaces and user samples not accessed",
+    "nativeFormats": [
+      ".wsp",
+      ".fcs (full format)"
+    ],
+    "features": {
+      "desktopReopen": false,
+      "nativeWorkspaceRoundTrip": false,
+      "compensation": false,
+      "coordinateTransforms": false,
+      "batchTemplates": false,
+      "extensionPlayback": false
+    },
+    "requiredForVerification": "owner-approved isolated FlowJo environment or documented offline native workspace/sample fixtures; native WSP/FCS round-trip evidence must be recorded separately"
+  }
+}

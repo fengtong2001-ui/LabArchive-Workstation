@@ -1,0 +1,164 @@
+# MOD-H-build-01 最终检查（09-final-check）
+
+日期：2026-12-17T00:09:38+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-H-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6
+
+## 1. tests/events final runs (fresh workdir/out-dir A/B)
+command: python3 tests/events/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+A rc=0; B rc=0
+A tail:
+PASS C01_capability_diff_counts_boundary_rule_and_deep_copy_isolation | {"profile": {"profileId": "flowjo-style", "label": "FlowJo 风格事件数据工作区（内部参考配置）", "referenceKind": "internal-reference-profile", "desktopSoftware": "FlowJo desktop not installed/downloaded/launched; not a real FlowJo acceptance", "boundaryRule": "inclusive", "eventIdScheme": "event-000001… stable per session; sample-sampl
+PASS C02_external_unverified_flowjo_no_launch_native_wsp_unverified | {"report": {"verified": false, "profileId": "flowjo-style", "policy": "headless boundary: no FlowJo/Origin/Office/GUI launch; no download/install; no user FlowJo workspace/sample/config read or write; native .wsp and full FCS formats not supported", "softwareStatement": "FlowJo desktop software not installed/downloaded
+SUMMARY MOD-H pass=22 fail=0 contractVersion=1.0.0
+B tail:
+PASS C01_capability_diff_counts_boundary_rule_and_deep_copy_isolation | {"profile": {"profileId": "flowjo-style", "label": "FlowJo 风格事件数据工作区（内部参考配置）", "referenceKind": "internal-reference-profile", "desktopSoftware": "FlowJo desktop not installed/downloaded/launched; not a real FlowJo acceptance", "boundaryRule": "inclusive", "eventIdScheme": "event-000001… stable per session; sample-sampl
+PASS C02_external_unverified_flowjo_no_launch_native_wsp_unverified | {"report": {"verified": false, "profileId": "flowjo-style", "policy": "headless boundary: no FlowJo/Origin/Office/GUI launch; no download/install; no user FlowJo workspace/sample/config read or write; native .wsp and full FCS formats not supported", "softwareStatement": "FlowJo desktop software not installed/downloaded
+SUMMARY MOD-H pass=22 fail=0 contractVersion=1.0.0
+02-events-tests A/B equal after removing ranAt = True
+03-07 scenario JSON A/B equal = True
+pass=22 fail=0 assertions=22
+
+## 2. QA-01 M1 regression (6 steps unchanged)
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 50ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 76ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1092ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 62ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3563ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 3. existing module regressions (unchanged tests)
+tests/document rc=0 SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0
+tests/grid rc=0 SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0
+tests/slides rc=0 SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0
+tests/image rc=0 SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0
+tests/wps rc=0 SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0
+tests/references rc=0 SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0
+tests/plots rc=0 SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0
+tests/demo01 rc=0 SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0
+tests/demo02 rc=0 SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0
+
+## 4. ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 222 (python=127, js/ts=1), imports checked: 555, resolved edges: 154
+layer file counts: adapters=33, contracts=51, core=11, editors=53, hosts=10, shell=7, tests=47, workers=10
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## 5. check.py, git, task/evidence, pycache/process checks
+### check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 34 tasks, 104 cases, current MOD-H
+
+### check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 34 tasks, 104 cases, current MOD-H
+
+### check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 34 tasks, 104 cases, current MOD-H
+BASELINE MATCH 122 listed files (additions not checked)
+
+### git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? demo/
+?? docs/
+?? editors/
+?? experiments/
+?? h01/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+?? workers/
+
+### git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+### git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+### git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+### pycache check (new dirs; must be empty)
+$ find editors/events adapters/flow_formats tests/events tools/events docs/workstation/evidence/MOD-H -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+### external process check (ImageJHelper/FlowJo/Origin/Office/GUI must be empty)
+$ pgrep -f '[I]mageJHelper' || true; ps -axo comm= | grep -Ei 'FlowJo\.app/Contents/MacOS/|Origin\.app/Contents/MacOS/|OriginPro\.app/Contents/MacOS/|EndNote\.app/Contents/MacOS/|Zotero\.app/Contents/MacOS/|/soffice$|powerpnt|Microsoft PowerPoint|OnlyOffice|/Contents/MacOS/wpsoffice$|/ImageJ\.app/Contents/MacOS/|/Fiji\.app/Contents/MacOS/|/Prism\.app/Contents/MacOS/' || true
+rc=0
+(no output)
+
+### task/evidence check
+$ python3 -c "import json,os; d=json.load(open('docs/workstation/tasks.json')); t=[x for x in d['tasks'] if x['id']=='MOD-H'][0]; print('MOD-H',t['state'],t.get('owner'),len(t.get('evidence',[])),repr(t.get('reviewer'))); print('evidenceAllExist',all(os.path.isfile('docs/workstation/'+p) for p in t.get('evidence',[]))); print('current',d['current'],'tasks',len(d['tasks'])); print([(x['id'],x['state']) for x in d['tasks'] if x['id'] in ('MOD-H','MOD-E','DEMO-02','MOD-J','MOD-G','MOD-D','MOD-B','MOD-F','IO-01')])"
+rc=0
+MOD-H REVIEW 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-H-build-01，2026-12-17） 14 ''
+evidenceAllExist True
+current MOD-H tasks 34
+[('IO-01', 'DONE'), ('MOD-F', 'DONE'), ('MOD-D', 'DONE'), ('MOD-G', 'DONE'), ('MOD-B', 'DONE'), ('MOD-J', 'DONE'), ('DEMO-02', 'DONE'), ('MOD-E', 'DONE'), ('MOD-H', 'REVIEW')]
+
+## 6. frozen contracts 56 files
+rc=0
+compared 56 diffs []
+
+## 7. MOD-H prestate protected files / reference fixtures / new dirs
+protected compared=1282 diffs=[]
+reference compared=7 diffs=[]
+protected count = 1282; reference count = 7
+new dirs exist now={'editors/events': True, 'adapters/flow_formats': True, 'tests/events': True, 'tools/events': True, 'docs/workstation/evidence/MOD-H/MOD-H-build-01': True}
+
+## 8. 01-env-and-files.txt hash consistency
+mismatched: none
+
+## 9. repository leftover state / sanitization / pycache scan
+leftover .labarchive_txn/.labarchive_backups: none
+token/pycache hits (before writing this file): none
+
+## 10. evidence files (14 total; self-hash omitted for 09-final-check.txt)
+36276d111080c6f7cf981fac15f22146719a36680ecef9db431a105770572679  00-pre-state.json  178945 bytes
+b21e149f381d5328edd9e2d4497439e35aead889c4e67fcde88b15009645f838  01-env-and-files.txt  3654 bytes
+c039d0e62bb135ba1a17c1941fa2522ef3673f6f0c47793354fef1c2999679e1  02-events-tests.json  22778 bytes
+e98540c8c34beca9ef28ed0b96a258de761d062b5f99ced92a3ad527a6b26a2f  02-events-tests.txt  7285 bytes
+375b2ca92607b700fe8023bde8802085b24950dd5febfcc475b60f51f5c1f1a7  03-h01-sample-import.json  5200 bytes
+474a8a86150af5a11bd59011281ed568bb98e181355e0fb6bce39deaa2ca0bf6  04-h02-gates.json  4652 bytes
+82871d815f2812f884511eed7dac3b7d0c7386036603e1d6a857f7d050342c24  05-h03-q03-hierarchy.json  12121 bytes
+c6386fe6842468d6fbc2fb5b81623a3d1ea44e2b51c7cf209eb2a13eb46ce72c  06-capabilities.json  5654 bytes
+e5ccc65adcda89c85faae68b3bf9936362238c8a6340d46d3e95da22fd1352f5  07-external-unverified.json  1010 bytes
+2288ef235d269080043040c0f7ead44e61484b1afeebe1d62c4a9f8f88ee483d  08-boundary-static.json  4877 bytes
+(this file)  09-final-check.txt
+006a039040ff94310c3f4e10d6f61311ae1ef722cefa5d53d67aac2bda6f22cc  ADR-09-flow-events-workspace.md  16755 bytes
+9c1bba505c64878e1781172b07e17ead141ba24d24632908286237ec93fda41a  README.md  13507 bytes
+d79090ed4c7a48352d3a16f56996c12dda9560d26738a71bf2db488c003b2aa9  WORKLOG.md  13495 bytes
+
+## scope / boundary confirmation
+- Route: added pure-stdlib headless FlowJo-style events workspace editors/events (EventSession: H01 sample import with sampleId+locator+sha256 identity never basename, stable event-000001... IDs, explicit missing sample/reference list, read-only original hashes unchanged, snapshot reopen; H02 scatter/channel values and closed-boundary rectangle/polygon gates with exact member event IDs, boundary/vertex included, invalid/out-of-bounds/empty gate PACT errors; H03 parent->child hierarchy child members=geometry∩parent therefore subset verified event-by-event, stale/refresh denominators/counts/percentOfParent/percentOfTotal, Q03 fixed table parent x>=1 (4 events) child x>=3 (2 events) 0.5/0.4, undo/redo, snapshot reopen) + pure-stdlib read-only adapters/flow_formats (FCS 2.0/3.0 list-mode subset: HEADER+TEXT+DATA, FLOAT32/unsigned INTEGER16/32, ascending/descending byte order, keywords preserved, analysis/compensation/$NEXTDATA/other formats explicitly rejected with PACT ErrorResponse; internal synthetic flowjo.workspace.v1 manifest resolver keyed by locator+sha256 with explicit missing references; NOT native FlowJo WSP, no filesystem IO/writes). No new storage layer; no downloads/installs/GUI/FlowJo launch; user workspaces/samples untouched.
+- Existing-module gaps/limitations reported, NOT modified: no existing FlowJo/event editor or FCS parser in repo -> new isolated editors/events + adapters/flow_formats created; MOD-A/plots/logic untouched; native FlowJo desktop/.wsp/full FCS, compensation, coordinate transforms, batch templates, workspace exchange, layout/extension features (H04-H08) unimplemented and declared unsupported/unverified_external; FCS subset limited_degradation (only FCS2.0/3.0 L FLOAT32/unsigned int16/32, no ANALYSIS/$SPILLOVER/$NEXTDATA, no signed/mixed width/streaming); workspace manifest is internal synthetic schema not native WSP; statistics stale requires explicit refresh_statistics; percentages stored as 0..1 ratios (0.5=50%, 0.4=40%).
+- Untouched: contracts/ (56 files 0 diffs), core/, shell/, hosts/, existing editors/adapters/workers, demo/s1/, demo/s2/, tests/demo01/, tests/demo02/, old evidence, formal app source, fixtures; prestate 1282 protected files 0 diffs, reference fixtures 7 files 0 diffs; git index empty; no commit/push/publish; no downloads/installs/new dependencies; no GUI/FlowJo/Origin/Office/WPS/Java processes or user data read/written; no __pycache__/repository leftover state dirs; tests wrote only fresh temp workdir/out-dir (synthetic FCS/workspace files in workdir).
+- Task state: MOD-H REVIEW owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-H-build-01，2026-12-17）, evidence=14 files, reviewer empty (DONE not claimed), current=MOD-H; MOD-E/DEMO-02/MOD-J/MOD-G/MOD-D/MOD-B/MOD-F/IO-01 remain DONE.
+- Limitations/unverified: real FlowJo desktop software/native .wsp/full FCS format (non-L mode, compensation, ANALYSIS, multi-dataset, other datatypes, large files) unverified; H04 coordinate transforms, H05 templates/batch, H06 compensation matrices, H07 workspace move/exchange, H08 layout/extensions unimplemented and declared unsupported; GUI/IME/recording, Windows/Linux, concurrency/large-file/PLAN 26-30 performance gates unverified; no numpy/pandas/scipy; no FlowJo launch/install/download or user workspace/sample/config access.
+- Final results: tests/events A rc=0 B rc=0 (22 PASS / 0 FAIL; A/B equal after removing ranAt=True; 03-07 equal=True); M1 rc=0 (6/6, 215 assertions); existing regressions: document rc=0 (SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0); grid rc=0 (SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0); slides rc=0 (SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0); image rc=0 (SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0); wps rc=0 (SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0); references rc=0 (SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0); plots rc=0 (SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0); demo01 rc=0 (SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0); demo02 rc=0 (SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0); arch rc=0 (0 violations); check.py 3 modes exit 0 (34 tasks, 104 cases, current MOD-H; BASELINE MATCH 122); protected 1282 diffs=[]; reference 7 diffs=[]; contracts 56 diffs=compared 56 diffs []; env01 mismatched=[]; leftover=[]; scan hits=[].

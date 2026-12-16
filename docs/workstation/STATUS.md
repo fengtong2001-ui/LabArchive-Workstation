@@ -2,21 +2,21 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-16。工程任务已验收 24/34。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-17。工程任务已验收 25/34。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
-## 当前 M4 / MOD-H　FlowJo 数据工作区
+## 当前 M4 / MOD-I　SPSS 统计工作区
 
-状态 TODO　职责 事件数据　负责人 待领取
+状态 TODO　职责 统计　负责人 待领取
 
-下一步　先用固定事件表验证父子选择
+下一步　先定义变量字典和标签显示策略
 
-范围　editors/events、格式适配器
+范围　editors/statistics、统计计算包
 
-通过条件　H01–H03 及 Q03 通过，逐个比对成员身份
+通过条件　I01–I03、Q04 通过，缺失和值标签语义可复验
 
-其他可推进项　STAB-01、MOD-I、MOD-K
+其他可推进项　STAB-01、MOD-K
 
 直接后续项（仍需核对全部依赖）　DEMO-03
 
@@ -49,7 +49,7 @@
 | M3 | MOD-J | EndNote 与 Zotero | DEMO-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-J-build-01，2026-12-16） |
 | M3 | DEMO-02 | 图像至汇报与引文 | MOD-B, MOD-D, MOD-G, MOD-J | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 DEMO-02-build-01，2026-12-16） |
 | M4 | MOD-E | Origin 科学绘图 | DEMO-02 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-E-build-01，2026-12-16） |
-| M4 | MOD-H | FlowJo 数据工作区 | DEMO-02 | TODO | 事件数据 |
+| M4 | MOD-H | FlowJo 数据工作区 | DEMO-02 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-H-build-01，2026-12-17） |
 | M4 | MOD-I | SPSS 统计工作区 | DEMO-02 | TODO | 统计 |
 | M4 | MOD-K | Illustrator 科研组版 | DEMO-02 | TODO | 矢量 |
 | M4 | DEMO-03 | 专业分析与组版联动 | MOD-E, MOD-H, MOD-I, MOD-K | TODO | 集成 |
@@ -313,9 +313,11 @@ E01–E03 通过，字段交换不影响图层映射
 
 H01–H03 及 Q03 通过，逐个比对成员身份
 
-接续动作　先用固定事件表验证父子选择
+接续动作　已复核通过并关闭（DONE，2026-12-17 复核：肥鱼新 workdir/out-dir A/B 复跑 tests/events/run_tests.py 两次 exit 0、22 PASS / 0 FAIL，02–07 去 ranAt 与证据一致且 A/B 一致；tests/m1 6/6、215 断言；既有回归 document 47/0、grid 56/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、demo01 35/0、demo02 43/0；tools/arch/check_deps.py 0 违规；check.py/--baseline 均 0；抽查 README/WORKLOG/ADR-09/03–09，prestate 1282 个受保护旧文件、参考夹具 7 文件（含 复制预览.pptx 散列 404febf3…）0 变化，editors/events 与 adapters/flow_formats 仅标准库+同目录导入、无文件系统/第三方/GUI，无残留进程；未验与 H04–H08 未实现登记属实）。交付：新增纯 Python 3.9 标准库无头 adapters/flow_formats（只读 FCS 2.0/3.0 子集+内部合成 flowjo.workspace.v1 清单解析，不是原生 WSP）：envelope.py、fcs.py parse_fcs(bytes)（58 字节 HEADER/TEXT 分隔符双写转义/全部 keywords 保留/必需 $TOT/$PAR/$DATATYPE/$MODE/$BYTEORD/$PnN；仅 L 列表模式、FLOAT32 或无符号 INTEGER 16/32、升序小端/降序大端、严格数据长度、拒绝 NaN/Inf；显式拒绝 ANALYSIS 段/$SPILLOVER/$COMP/非零 $NEXTDATA/其它版本模式类型位宽字节序/坏格式/重复通道名，均 PACT ErrorResponse；成功含 sourceSha256/byteLength/channels/parameters/events/keywords/readOnly=true/compensation.supported=false/analysisSegment.supported=false）；workspace.py parse_workspace_manifest + resolve_workspace_samples(manifest, blobs) 纯内存只读绑定：样本身份按 sampleId+locator+SHA-256 而非 basename，同名不同目录/内容样本独立，缺失样本/引用单列 sample_not_found/referenced_sample_missing/missing_reference，指纹不匹配 fingerprint_mismatch/sample_fingerprint_mismatch，已提供样本调 parse_fcs，返回 flow.workspace.resolved.v1/missing/originalHashes/readOnly=true；__init__.py、README.md。新增 editors/events/（仅标准库 copy/hashlib/json/math+同目录，不导入 adapters/workers/其他编辑器/core/shell/hosts，不读写文件/GUI/网络）：envelope.py、gates.py（矩形 min<max、多边形顶点有限/≥3 点/拒绝相邻重复/先自交后零面积检测、矩形/多边形闭边界含边和顶点 inclusive、bbox 越界）、profiles.py（flowjo-style 内部参考配置/边界规则/ID 方案/分母声明/10 项能力差异 supported=3 H01/H02/H03、limited_degradation=1 FCS 只读子集+合成清单、unsupported=5 H04 坐标变换/H05 模板批处理/H06 补偿矩阵/H07 工作区移动交换/H08 布局扩展、unverified_external=1 真实 FlowJo 桌面/原生 WSP；unverified_external_report verified=false）、session.py EventSession（schema events.session.v1：import_workspace 校验样本/通道/事件/缺失列表，稳定事件 ID event-000001…、重复导入拒绝；list_samples/get_sample/get_event/workspace_report/channel_values/scatter；create_rectangle_gate/create_polygon_gate 自动 gate-0001… 校验成功后分配不烧号、父门同一样本、通道/越界/空门校验、闭边界成员；update_gate/set_gate_parent 几何/属性/环路校验并标记 statisticsStale；refresh_statistics 父先子后计算子成员=子几何∩父成员、计数、parentCount/totalCount、percentOfParent/percentOfTotal 0..1 比值；gate_members/get_gate_statistics stale 时显式 statistics_stale 错误；list_gates/gate_tree；undo/redo 恢复门定义/缓存统计/stale；summary/to_snapshot/snapshot_json/from_snapshot 恢复样本/事件/缺失报告/门层级/成员/统计/计数器/版本并重建事件索引）；__init__.py、README.md。新增 tests/events/run_tests.py 薄入口（仅标准库无第一方导入）+ README；tools/events/run_events_tests.py 22 断言：B01–B07（契约1.0.0/冻结 contracts56/prestate1282 受保护旧文件与参考夹具7 0 变化/editors/events 与 adapters/flow_formats 仅标准库白名单+同目录无 IO·GUI·FlowJo token/薄入口/ErrorResponse Schema）；F01–F03（FLOAT32 小端+大端、INTEGER32 大端、INTEGER16 小端解析保留 keywords/sourceSha/readOnly/compensation/analysisSegment；9 类不支持/损坏 FCS 显式错误 Schema 合法；工作区坏 JSON/错 schema/重复 ID/重复 locator/坏 sha/坏引用/指纹不匹配/坏 FCS blob/非法 blobs 错误 Schema 合法）；H01_01–02（workdir 合成两个同名 sample.fcs 不同目录/内容/散列按 sampleId+locator+sha256 区分、缺失样本/引用 3 项显式单列、原件字节与 SHA-256 前后不变；导入后事件 ID event-000001..000008、逐事件值/散点可复验、缺失报告保留、重复导入 workspace_already_imported、快照重开工作区/样本/事件/缺失/散点一致）；H02_01–03（固定散点 (0,0),(1,1),(2,1),(3,2),(4,0) 通道值/散点/事件 ID 可复验；矩形门 [1,3]×[1,2] 闭边界命中 event-000002,3,4（含边界点），多边形门 [[1,0],[4,0],[1,3]] 闭边界命中 event-000002,3,5（边上 (1,1)、顶点 (4,0)、内部 (2,1) 含，外部 (0,0),(3,2) 不含）；11 类非法/NaN/短顶点/退化/自交/未知通道/同通道/越界/空矩形/空多边形/未知样本错误全部 PACT Schema 合法且状态快照不变、不烧门 ID（随后合法 gate-0001））；Q03_01 + H03_01–04（固定事件表 x=0..4：父矩形 x∈[1,4],y∈[-1,3] → 4 个 event-000002..000005；子矩形 x∈[3,4],y∈[-1,3] 且父为父门 → 2 个 event-000004,event-000005；子集逐事件 ID ⊆ 父集、parentCount=4/totalCount=5、percentOfParent=0.5（50%）、percentOfTotal=0.4（40%）、根门占全集0.8、其它分支2成员；更新父门 x_min=2 后统计显式 statistics_stale 错误，refresh_statistics 后父3（event-000003..5）/子2（event-000004..5）/占父2/3/全集0.4且子集保持、其它分支成员/统计逐字段不变；undo 恢复父4/子2/0.5，redo 后 stale 再刷新一致；父门改 x∈[4,5] 父1/子1（占父1.0、全集0.2）；环路/缺父/越界/空门/非法属性/未知门6类错误 Schema 合法且状态不变；快照重开去 sessionId 一致保留层级/成员/统计/缺失/散点，重开后新门 gate-0004 命中 event-000003,4 且 undo/redo 可继续）；C01–C02（10项能力差异计数与深拷贝隔离、边界规则 inclusive；外部报告 verified=false 不启动/不下载/不安装 FlowJo、不读写用户工作区/样本/配置、原生 .wsp/完整 FCS 未支持）。ADR-09、README/WORKLOG 与证据14项在 docs/workstation/evidence/MOD-H/MOD-H-build-01/。验证：tests/events 22/0 exit0（A/B 新目录去 ranAt 一致、03–07 场景 JSON 一致）；tests/m1 6/6、215 断言；既有回归 document 47/0、grid 56/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、demo01 35/0、demo02 43/0 均 exit0；tools/arch/check_deps.py 0 违规（222 文件/127 py/1 JS-TS/555 imports/154 edges；layers adapters33/contracts51/core11/editors53/hosts10/shell7/tests47/workers10）；check.py 三模式0（OK 34 tasks,104 cases,current MOD-H；BASELINE MATCH 122）；冻结 contracts56/prestate1282受保护旧文件/参考夹具7 0 变化；git index空、未提交/推送；无 __pycache__/残留状态/脱敏命中；无 GUI/FlowJo/Origin/Office/WPS/Java/ImageJHelper 残留进程。既有模块/限制：仓库无既有 FlowJo 事件/FCS 模块，新增 editors/events 不导入 adapters/flow_formats（中性数据注入）且适配器不访问文件系统；FCS 只读 2.0/3.0 L 模式 FLOAT32/无符号 INTEGER16/32 子集不含补偿/ANALYSIS/$NEXTDATA/其它类型/写入；工作区清单内部合成非原生 WSP；H04–H08 未实现 unsupported；真实 FlowJo 桌面/原生 .wsp/完整 FCS 未验 unverified_external；未新建存储层，快照 JSON 由调用方/既有 STORE 保存。
 
 范围　editors/events、格式适配器
+
+[evidence/MOD-H/MOD-H-build-01/00-pre-state.json](evidence/MOD-H/MOD-H-build-01/00-pre-state.json)　[evidence/MOD-H/MOD-H-build-01/01-env-and-files.txt](evidence/MOD-H/MOD-H-build-01/01-env-and-files.txt)　[evidence/MOD-H/MOD-H-build-01/02-events-tests.json](evidence/MOD-H/MOD-H-build-01/02-events-tests.json)　[evidence/MOD-H/MOD-H-build-01/02-events-tests.txt](evidence/MOD-H/MOD-H-build-01/02-events-tests.txt)　[evidence/MOD-H/MOD-H-build-01/03-h01-sample-import.json](evidence/MOD-H/MOD-H-build-01/03-h01-sample-import.json)　[evidence/MOD-H/MOD-H-build-01/04-h02-gates.json](evidence/MOD-H/MOD-H-build-01/04-h02-gates.json)　[evidence/MOD-H/MOD-H-build-01/05-h03-q03-hierarchy.json](evidence/MOD-H/MOD-H-build-01/05-h03-q03-hierarchy.json)　[evidence/MOD-H/MOD-H-build-01/06-capabilities.json](evidence/MOD-H/MOD-H-build-01/06-capabilities.json)　[evidence/MOD-H/MOD-H-build-01/07-external-unverified.json](evidence/MOD-H/MOD-H-build-01/07-external-unverified.json)　[evidence/MOD-H/MOD-H-build-01/08-boundary-static.json](evidence/MOD-H/MOD-H-build-01/08-boundary-static.json)　[evidence/MOD-H/MOD-H-build-01/09-final-check.txt](evidence/MOD-H/MOD-H-build-01/09-final-check.txt)　[evidence/MOD-H/MOD-H-build-01/ADR-09-flow-events-workspace.md](evidence/MOD-H/MOD-H-build-01/ADR-09-flow-events-workspace.md)　[evidence/MOD-H/MOD-H-build-01/README.md](evidence/MOD-H/MOD-H-build-01/README.md)　[evidence/MOD-H/MOD-H-build-01/WORKLOG.md](evidence/MOD-H/MOD-H-build-01/WORKLOG.md)
 
 ### MOD-I　SPSS 统计工作区
 

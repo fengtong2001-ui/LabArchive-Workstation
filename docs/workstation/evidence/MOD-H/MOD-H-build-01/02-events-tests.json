@@ -1,0 +1,122 @@
+{
+  "task": "MOD-H",
+  "contractVersion": "1.0.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-17T00:09:38+0800",
+  "pass": 22,
+  "fail": 0,
+  "scope": "headless FlowJo-style events workspace: H01 sample import/identity/missing refs, H02 scatter + rectangle/polygon gates (closed boundary), H03 parent-child Q03 hierarchy/statistics; read-only FCS/workspace adapters; no GUI/FlowJo/native WSP",
+  "results": [
+    {
+      "id": "B01_contract_version_and_frozen_contracts_56",
+      "ok": true,
+      "detail": "{\"contractVersion\": \"1.0.0\"}"
+    },
+    {
+      "id": "B02_frozen_contracts_unchanged_56_files",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B03_prestate_protected_old_files_and_reference_fixtures_unchanged",
+      "ok": true,
+      "detail": "{\"protectedFiles\": 1282, \"changedCount\": 0, \"changedSample\": [], \"referenceCompared\": 7, \"referenceDiffs\": []}"
+    },
+    {
+      "id": "B04_editor_imports_stdlib_and_same_package_only_no_io_gui_tokens",
+      "ok": true,
+      "detail": "{\"editorFiles\": [\"__init__.py\", \"envelope.py\", \"gates.py\", \"profiles.py\", \"session.py\"], \"badImports\": [], \"badTokens\": []}"
+    },
+    {
+      "id": "B05_flow_formats_adapter_imports_stdlib_and_self_only_no_io_gui",
+      "ok": true,
+      "detail": "{\"adapterFiles\": [\"__init__.py\", \"envelope.py\", \"fcs.py\", \"workspace.py\"], \"badImports\": [], \"badTokens\": []}"
+    },
+    {
+      "id": "B06_thin_wrapper_stdlib_only_and_readmes_exist",
+      "ok": true,
+      "detail": "{\"wrapperImports\": [\"__future__\", \"os\", \"subprocess\", \"sys\", \"pathlib\"], \"wrapperBad\": []}"
+    },
+    {
+      "id": "B07_error_envelopes_pact_schema_valid",
+      "ok": true,
+      "detail": "{\"valid\": [true, true, true, true, true, true], \"reasons\": [\"sample_not_found\", \"gate_not_found\", \"invalid_gate_bounds\", \"truncated_header\", \"invalid_workspace_json\", \"empty_undo_stack\"], \"codes\": [\"not_found\", \"not_found\", \"validation_failed\", \"unsupported_format\", \"unsupported_format\", \"invalid_command\"]}"
+    },
+    {
+      "id": "F01_fcs_readonly_float32_integer16_32_and_big_little_endian_subset",
+      "ok": true,
+      "detail": "{\"float32Little\": {\"version\": \"FCS3.0\", \"dataType\": \"F\", \"mode\": \"L\", \"byteOrder\": \"1,2,3,4\", \"endian\": \"little\", \"channels\": [\"x\", \"y\"], \"eventCount\": 5, \"events\": [[0.0, 0.0], [1.0, 1.0], [2.0, 1.0], [3.0, 2.0], [4.0, 0.0]], \"sourceSha256\": \"138d557f9b2a1ce64a0b8029fb0c36a7fa01b2e51ee40d0bd51153f11a7b330b\", \"byteLength\": 422, \"parameters\": [{\"index\": 0, \"parameterNumber\": 1, \"name\": \"x\", \"label\": \"X label\", \"bits\": 32, \"bytes\": 4, \"range\": 1024.0}, {\"index\": 1, \"parameterNumber\": 2, \"name\": \"y\", \"label\": \"Y label\", \"bits\": 32, \"bytes\": 4, \"range\": 1024.0}]}, \"keywords\": {\"$TOT\": \"5\", \"$PAR\": \"2\", \"$DATATYPE\": \"F\", \"$MODE\": \"L\", \"$BYTEORD\": \"1,2,3,4\", \"$P1N\": \"x\", \"$P1S\": \"X label\", \"$P1R\": \"1024\", \"$P2N\": \"y\", \"$P2S\": \"Y label\", \"$P2R\": \"1024\", \"CYT\": \"Synthetic\"}, \"int32Big\": {\"dataType\": \"I\", \"endian\": \"big\", \"events\": [[0, 1], [2, 3], [4, 5]]}, \"int16Little\": {\"dataType\": \"I\", \"endian\": \"little\", \"events\": [[0, 2], [4, 6]], \"parameters\": [{\"index\": 0, \"parameterNumber\": 1, \"name\": \"a\", \"label\": \"\", \"bits\": 16, \"bytes\": 2, \"range\": null}, {\"index\": 1, \"parameterNumber\": 2, \"name\": \"b\", \"label\": \"\", \"bits\": 16, \"bytes\": 2, \"range\": null}]}, \"float32Big\": {\"dataType\": \"F\", \"endian\": \"big\", \"events\": [[1.5, 2.5], [3.5, 4.5]]}}"
+    },
+    {
+      "id": "F02_fcs_unsupported_and_malformed_cases_explicit_pact_errors",
+      "ok": true,
+      "detail": "{\"cases\": [{\"case\": \"fcs-version\", \"ok\": false, \"code\": \"unsupported_format\", \"reason\": \"unsupported_fcs_version\"}, {\"case\": \"fcs-mode\", \"ok\": false, \"code\": \"unsupported_capability\", \"reason\": \"unsupported_mode\"}, {\"case\": \"fcs-datatype\", \"ok\": false, \"code\": \"unsupported_capability\", \"reason\": \"unsupported_datatype\"}, {\"case\": \"fcs-spillover\", \"ok\": false, \"code\": \"unsupported_capability\", \"reason\": \"compensation_not_supported\"}, {\"case\": \"fcs-nextdata\", \"ok\": false, \"code\": \"unsupported_capability\", \"reason\": \"multiple_datasets_not_supported\"}, {\"case\": \"fcs-analysis\", \"ok\": false, \"code\": \"unsupported_capability\", \"reason\": \"analysis_segment_not_supported\"}, {\"case\": \"fcs-truncated\", \"ok\": false, \"code\": \"unsupported_format\", \"reason\": \"truncated_header\"}, {\"case\": \"fcs-data-length\", \"ok\": false, \"code\": \"unsupported_format\", \"reason\": \"data_length_mismatch\"}, {\"case\": \"fcs-duplicate-channel\", \"ok\": false, \"code\": \"validation_failed\", \"reason\": \"duplicate_parameter_name\"}], \"schemaValid\": true}"
+    },
+    {
+      "id": "F03_workspace_manifest_and_resolution_error_paths_pact_schema_valid",
+      "ok": true,
+      "detail": "{\"manifest\": {\"schema\": \"flowjo.workspace.v1\", \"workspaceId\": \"ws-synthetic-01\", \"sourceSha256\": \"7096c52922673d23a2acd63024a4a037cf8e984b70ea134bbb22495ef0532f3e\", \"readOnly\": true}, \"resolved\": {\"schema\": \"flow.workspace.resolved.v1\", \"resolvedCount\": 1, \"missingCount\": 0}, \"cases\": [{\"case\": \"bad-json\", \"ok\": false, \"code\": \"unsupported_format\", \"reason\": \"invalid_workspace_json\"}, {\"case\": \"bad-schema\", \"ok\": false, \"code\": \"unsupported_format\", \"reason\": \"unsupported_workspace_schema\"}, {\"case\": \"duplicate-sample-id\", \"ok\": false, \"code\": \"validation_failed\", \"reason\": \"duplicate_sample_id\"}, {\"case\": \"duplicate-locator\", \"ok\": false, \"code\": \"validation_failed\", \"reason\": \"duplicate_sample_locator\"}, {\"case\": \"bad-sha\", \"ok\": false, \"code\": \"validation_failed\", \"reason\": \"invalid_sample_fingerprint\"}, {\"case\": \"bad-reference\", \"ok\": false, \"code\": \"validation_failed\", \"reason\": \"invalid_reference_entry\"}], \"fingerprintMismatch\": {\"code\": \"fingerprint_mismatch\", \"reason\": \"sample_fingerprint_mismatch\"}, \"badFcsSample\": {\"code\": \"fingerprint_mismatch\", \"details\": {\"sampleId\": \"sample-0001\", \"locator\": \"samples/run-a/sample.fcs\", \"expectedSha256\": \"26779967c1408bdffc39f11044198a9eb328e4d91cefcfe602f262f9cf86e243\", \"actualSha256\": \"aeeba4182470899b7832166a014d12752596bf06db1d7b5921a7b7ebe1d615e6\", \"reason\": \"sample_fingerprint_mismatch\"}}, \"badBlobsReason\": \"invalid_blobs\", \"..."
+    },
+    {
+      "id": "H01_01_workspace_same_name_samples_distinct_missing_refs_and_bytes_untouched",
+      "ok": true,
+      "detail": "{\"workspace\": {\"schema\": \"flow.workspace.resolved.v1\", \"workspaceId\": \"ws-synthetic-01\", \"sourceManifestSha256\": \"f6f2f2324a672e783e434e4640c399a98885ff6023ea96b2cdfc911c168fa5db\", \"resolvedCount\": 2, \"missingCount\": 3, \"readOnly\": true, \"originalHashes\": {\"samples/run-a/sample.fcs\": \"0005f0347e1c4fa04cad0495caaa203c3877ea636d70937d5eb5ca81b002fac8\", \"samples/run-b/sample.fcs\": \"b011f7b507e616c7e42951133a8dd793eccee274e6330f5fe091eebe06965659\"}}, \"sameNameDistinct\": true, \"missing\": [{\"kind\": \"sample\", \"sampleId\": \"sample-0003\", \"name\": \"missing.fcs\", \"locator\": \"samples/run-c/missing.fcs\", \"reason\": \"sample_not_found\", \"expectedSha256\": \"0000000000000000000000000000000000000000000000000000000000000000\"}, {\"kind\": \"reference\", \"refId\": \"ref-0001\", \"sampleId\": \"sample-0003\", \"locator\": \"samples/run-c/missing.fcs\", \"reason\": \"referenced_sample_missing\"}, {\"kind\": \"reference\", \"refId\": \"ref-0002\", \"sampleId\": \"sample-ghost\", \"locator\": null, \"reason\": \"missing_reference\"}], \"fileHashes\": {\"run-a\": [\"0005f0347e1c4fa04cad0495caaa203c3877ea636d70937d5eb5ca81b002fac8\", \"0005f0347e1c4fa04cad0495caaa203c3877ea636d70937d5eb5ca81b002fac8\"], \"run-b\": [\"b011f7b507e616c7e42951133a8dd793eccee274e6330f5fe091eebe06965659\", \"b011f7b507e616c7e42951133a8dd793eccee274e6330f5fe091eebe06965659\"]}}"
+    },
+    {
+      "id": "H01_02_import_identity_stable_event_ids_missing_report_and_snapshot_reopen",
+      "ok": true,
+      "detail": "{\"imported\": {\"ok\": true, \"resolvedCount\": 2, \"missingCount\": 3, \"totalEvents\": 8, \"readOnly\": true}, \"samples\": [{\"sampleId\": \"sample-0001\", \"name\": \"sample.fcs\", \"locator\": \"samples/run-a/sample.fcs\", \"sha256\": \"0005f0347e1c4fa04cad0495caaa203c3877ea636d70937d5eb5ca81b002fac8\", \"bytesLength\": 426, \"channels\": [\"x\", \"y\"], \"eventCount\": 5, \"eventIds\": [\"event-000001\", \"event-000002\", \"event-000003\", \"event-000004\", \"event-000005\"], \"fcsMeta\": {\"version\": \"FCS3.0\", \"dataType\": \"F\", \"mode\": \"L\", \"byteOrder\": \"1,2,3,4\", \"endian\": \"little\", \"parameterCount\": 2, \"eventCount\": 5, \"compensationSupported\": false}}, {\"sampleId\": \"sample-0002\", \"name\": \"sample.fcs\", \"locator\": \"samples/run-b/sample.fcs\", \"sha256\": \"b011f7b507e616c7e42951133a8dd793eccee274e6330f5fe091eebe06965659\", \"bytesLength\": 396, \"channels\": [\"x\", \"y\"], \"eventCount\": 3, \"eventIds\": [\"event-000006\", \"event-000007\", \"event-000008\"], \"fcsMeta\": {\"version\": \"FCS3.0\", \"dataType\": \"F\", \"mode\": \"L\", \"byteOrder\": \"1,2,3,4\", \"endian\": \"little\", \"parameterCount\": 2, \"eventCount\": 3, \"compensationSupported\": false}}], \"scatterSample1\": [{\"eventId\": \"event-000001\", \"index\": 0, \"x\": 0.0, \"y\": 0.0}, {\"eventId\": \"event-000002\", \"index\": 1, \"x\": 1.0, \"y\": 1.0}, {\"eventId\": \"event-000003\", \"index\": 2, \"x\": 2.0, \"y\": 1.0}, {\"eventId\": \"event-000004\", \"index\": 3, \"x\": 3.0, \"y\": 2.0}, {\"eventId\": \"event-000005\", \"index\": 4, \"x\": 4.0, \"y..."
+    },
+    {
+      "id": "H02_01_scatter_channel_values_and_stable_event_ids_reproducible",
+      "ok": true,
+      "detail": "{\"points\": [{\"eventId\": \"event-000001\", \"index\": 0, \"x\": 0.0, \"y\": 0.0}, {\"eventId\": \"event-000002\", \"index\": 1, \"x\": 1.0, \"y\": 1.0}, {\"eventId\": \"event-000003\", \"index\": 2, \"x\": 2.0, \"y\": 1.0}, {\"eventId\": \"event-000004\", \"index\": 3, \"x\": 3.0, \"y\": 2.0}, {\"eventId\": \"event-000005\", \"index\": 4, \"x\": 4.0, \"y\": 0.0}], \"xValues\": [0.0, 1.0, 2.0, 3.0, 4.0], \"yValues\": [0.0, 1.0, 1.0, 2.0, 0.0], \"event3\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"events-test\", \"eventId\": \"event-000003\", \"sampleId\": \"sample-0001\", \"index\": 2, \"values\": [2.0, 1.0], \"byChannel\": {\"x\": 2.0, \"y\": 1.0}, \"documentVersion\": \"r2\"}}"
+    },
+    {
+      "id": "H02_02_rectangle_and_polygon_gates_closed_boundary_member_ids",
+      "ok": true,
+      "detail": "{\"rectangle\": {\"gate\": {\"gateId\": \"gate-0001\", \"sampleId\": \"sample-0001\", \"kind\": \"rectangle\", \"name\": \"Rect boundary\", \"xChannel\": \"x\", \"yChannel\": \"y\", \"parentGateId\": null, \"parameters\": {\"x_min\": 1.0, \"x_max\": 3.0, \"y_min\": 1.0, \"y_max\": 2.0}, \"boundaryRule\": \"inclusive\"}, \"memberIds\": [\"event-000002\", \"event-000003\", \"event-000004\"], \"count\": 3, \"statistics\": {\"gateId\": \"gate-0001\", \"sampleId\": \"sample-0001\", \"gateKind\": \"rectangle\", \"gateName\": \"Rect boundary\", \"parentGateId\": null, \"count\": 3, \"memberCount\": 3, \"parentCount\": 5, \"totalCount\": 5, \"percentOfParent\": 0.6, \"percentOfTotal\": 0.6, \"boundaryRule\": \"inclusive\"}}, \"polygon\": {\"gate\": {\"gateId\": \"gate-0002\", \"sampleId\": \"sample-0001\", \"kind\": \"polygon\", \"name\": \"Triangle boundary\", \"xChannel\": \"x\", \"yChannel\": \"y\", \"parentGateId\": null, \"parameters\": {\"vertices\": [[1.0, 0.0], [4.0, 0.0], [1.0, 3.0]]}, \"boundaryRule\": \"inclusive\"}, \"memberIds\": [\"event-000002\", \"event-000003\", \"event-000005\"], \"count\": 3, \"statistics\": {\"gateId\": \"gate-0002\", \"sampleId\": \"sample-0001\", \"gateKind\": \"polygon\", \"gateName\": \"Triangle boundary\", \"parentGateId\": null, \"count\": 3, \"memberCount\": 3, \"parentCount\": 5, \"totalCount\": 5, \"percentOfParent\": 0.6, \"percentOfTotal\": 0.6, \"boundaryRule\": \"inclusive\"}}, \"boundaryProbe\": {\"rect_1_1\": true, \"rect_3_2\": true, \"polyEdge_1_1\": true, \"polyVertex_4_0\": true, \"polyOut_3_2\": false}, \"eventCo..."
+    },
+    {
+      "id": "H02_03_invalid_out_of_bounds_empty_gate_errors_no_partial_state_or_burned_id",
+      "ok": true,
+      "detail": "{\"errors\": [{\"case\": \"rect-equal\", \"ok\": false, \"code\": \"validation_failed\", \"reason\": \"invalid_gate_bounds\"}, {\"case\": \"rect-nan\", \"ok\": false, \"code\": \"validation_failed\", \"reason\": \"invalid_gate_bounds\"}, {\"case\": \"poly-short\", \"ok\": false, \"code\": \"validation_failed\", \"reason\": \"invalid_polygon\"}, {\"case\": \"poly-degenerate\", \"ok\": false, \"code\": \"validation_failed\", \"reason\": \"degenerate_polygon\"}, {\"case\": \"poly-self-intersect\", \"ok\": false, \"code\": \"validation_failed\", \"reason\": \"self_intersecting_polygon\"}, {\"case\": \"unknown-x-channel\", \"ok\": false, \"code\": \"validation_failed\", \"reason\": \"channel_not_found\"}, {\"case\": \"same-channels\", \"ok\": false, \"code\": \"validation_failed\", \"reason\": \"invalid_gate_channels\"}, {\"case\": \"rect-out-of-bounds\", \"ok\": false, \"code\": \"validation_failed\", \"reason\": \"gate_out_of_bounds\"}, {\"case\": \"rect-empty\", \"ok\": false, \"code\": \"validation_failed\", \"reason\": \"empty_gate\"}, {\"case\": \"poly-empty\", \"ok\": false, \"code\": \"validation_failed\", \"reason\": \"empty_gate\"}, {\"case\": \"unknown-sample\", \"ok\": false, \"code\": \"validation_failed\", \"reason\": \"sample_not_found\"}], \"schemaValid\": true, \"stateUnchangedByErrors\": true, \"firstValidGateAfterErrors\": \"gate-0001\", \"gateCountAfter\": 1}"
+    },
+    {
+      "id": "Q03_01_fixed_event_table_parent_x_ge_1_child_x_ge_3_exact_ids_counts_percents",
+      "ok": true,
+      "detail": "{\"eventTable\": [[0, 0], [1, 1], [2, 1], [3, 2], [4, 0]], \"parent\": {\"gateId\": \"gate-0001\", \"members\": [\"event-000002\", \"event-000003\", \"event-000004\", \"event-000005\"], \"count\": 4, \"statistics\": {\"gateId\": \"gate-0001\", \"sampleId\": \"sample-0001\", \"gateKind\": \"rectangle\", \"gateName\": \"Parent x>=1\", \"parentGateId\": null, \"count\": 4, \"memberCount\": 4, \"parentCount\": 5, \"totalCount\": 5, \"percentOfParent\": 0.8, \"percentOfTotal\": 0.8, \"boundaryRule\": \"inclusive\"}}, \"child\": {\"gateId\": \"gate-0002\", \"parentGateId\": \"gate-0001\", \"members\": [\"event-000004\", \"event-000005\"], \"count\": 2, \"statistics\": {\"gateId\": \"gate-0002\", \"sampleId\": \"sample-0001\", \"gateKind\": \"rectangle\", \"gateName\": \"Child x>=3\", \"parentGateId\": \"gate-0001\", \"count\": 2, \"memberCount\": 2, \"parentCount\": 4, \"totalCount\": 5, \"percentOfParent\": 0.5, \"percentOfTotal\": 0.4, \"boundaryRule\": \"inclusive\"}}, \"other\": {\"members\": [\"event-000001\", \"event-000002\"], \"count\": 2}, \"subset\": true, \"percents\": {\"ofParent\": 0.5, \"ofTotal\": 0.4}, \"tree\": {\"gateId\": \"gate-0001\", \"sampleId\": \"sample-0001\", \"kind\": \"rectangle\", \"name\": \"Parent x>=1\", \"xChannel\": \"x\", \"yChannel\": \"y\", \"parentGateId\": null, \"parameters\": {\"x_min\": 1.0, \"x_max\": 4.0, \"y_min\": -1.0, \"y_max\": 3.0}, \"boundaryRule\": \"inclusive\", \"statistics\": {\"gateId\": \"gate-0001\", \"sampleId\": \"sample-0001\", \"gateKind\": \"rectangle\", \"gateName\": \"Parent x>=1\", \"parentGateId\": null, ..."
+    },
+    {
+      "id": "H03_01_change_parent_marks_stale_refresh_updates_subset_counts_denominators_no_leak",
+      "ok": true,
+      "detail": "{\"updateResultStale\": {\"gate\": {\"gateId\": \"gate-0001\", \"sampleId\": \"sample-0001\", \"kind\": \"rectangle\", \"name\": \"Parent x>=1\", \"xChannel\": \"x\", \"yChannel\": \"y\", \"parentGateId\": null, \"parameters\": {\"x_min\": 2.0, \"x_max\": 4.0, \"y_min\": -1.0, \"y_max\": 3.0}, \"boundaryRule\": \"inclusive\"}, \"stale\": true, \"requiresRefresh\": true}, \"staleError\": {\"code\": \"invalid_command\", \"reason\": \"statistics_stale\"}, \"afterRefresh\": {\"parent\": {\"memberIds\": [\"event-000003\", \"event-000004\", \"event-000005\"], \"count\": 3}, \"child\": {\"memberIds\": [\"event-000004\", \"event-000005\"], \"count\": 2}, \"childStats\": {\"gateId\": \"gate-0002\", \"sampleId\": \"sample-0001\", \"gateKind\": \"rectangle\", \"gateName\": \"Child x>=3\", \"parentGateId\": \"gate-0001\", \"count\": 2, \"memberCount\": 2, \"parentCount\": 3, \"totalCount\": 5, \"percentOfParent\": 0.6666666666666666, \"percentOfTotal\": 0.4, \"boundaryRule\": \"inclusive\"}, \"otherUnchanged\": true}, \"subset\": true}"
+    },
+    {
+      "id": "H03_02_undo_redo_parent_update_and_refresh_deterministic",
+      "ok": true,
+      "detail": "{\"undoParent\": [\"event-000002\", \"event-000003\", \"event-000004\", \"event-000005\"], \"undoChild\": [\"event-000004\", \"event-000005\"], \"undoChildStats\": {\"gateId\": \"gate-0002\", \"sampleId\": \"sample-0001\", \"gateKind\": \"rectangle\", \"gateName\": \"Child x>=3\", \"parentGateId\": \"gate-0001\", \"count\": 2, \"memberCount\": 2, \"parentCount\": 4, \"totalCount\": 5, \"percentOfParent\": 0.5, \"percentOfTotal\": 0.4, \"boundaryRule\": \"inclusive\"}, \"redoStaleReason\": \"statistics_stale\", \"afterRedoRefresh\": {\"parent\": [\"event-000003\", \"event-000004\", \"event-000005\"], \"child\": [\"event-000004\", \"event-000005\"], \"childStats\": {\"gateId\": \"gate-0002\", \"sampleId\": \"sample-0001\", \"gateKind\": \"rectangle\", \"gateName\": \"Child x>=3\", \"parentGateId\": \"gate-0001\", \"count\": 2, \"memberCount\": 2, \"parentCount\": 3, \"totalCount\": 5, \"percentOfParent\": 0.6666666666666666, \"percentOfTotal\": 0.4, \"boundaryRule\": \"inclusive\"}}}"
+    },
+    {
+      "id": "H03_03_parent_x_min_4_percentages_cycle_and_invalid_update_errors_no_state_change",
+      "ok": true,
+      "detail": "{\"parent\": [\"event-000005\"], \"child\": [\"event-000005\"], \"childStats\": {\"gateId\": \"gate-0002\", \"sampleId\": \"sample-0001\", \"gateKind\": \"rectangle\", \"gateName\": \"Child x>=3\", \"parentGateId\": \"gate-0001\", \"count\": 1, \"memberCount\": 1, \"parentCount\": 1, \"totalCount\": 5, \"percentOfParent\": 1.0, \"percentOfTotal\": 0.2, \"boundaryRule\": \"inclusive\"}, \"otherUnchanged\": true, \"errors\": [{\"code\": \"validation_failed\", \"reason\": \"cycle_detected\"}, {\"code\": \"validation_failed\", \"reason\": \"parent_gate_not_found\"}, {\"code\": \"validation_failed\", \"reason\": \"gate_out_of_bounds\"}, {\"code\": \"validation_failed\", \"reason\": \"empty_gate\"}, {\"code\": \"validation_failed\", \"reason\": \"invalid_gate_property\"}, {\"code\": \"validation_failed\", \"reason\": \"gate_not_found\"}], \"schemaValid\": true, \"stateUnchanged\": true}"
+    },
+    {
+      "id": "H03_04_snapshot_reopen_preserves_hierarchy_members_stats_counters_and_continues",
+      "ok": true,
+      "detail": "{\"snapshotReopenEqual\": true, \"treeEqual\": true, \"parentMembers\": [\"event-000005\"], \"childMembers\": [\"event-000005\"], \"childStats\": {\"gateId\": \"gate-0002\", \"sampleId\": \"sample-0001\", \"gateKind\": \"rectangle\", \"gateName\": \"Child x>=3\", \"parentGateId\": \"gate-0001\", \"count\": 1, \"memberCount\": 1, \"parentCount\": 1, \"totalCount\": 5, \"percentOfParent\": 1.0, \"percentOfTotal\": 0.2, \"boundaryRule\": \"inclusive\"}, \"undoAfterReopen\": {\"ok\": false, \"contractVersion\": \"1.0.0\", \"error\": {\"code\": \"invalid_command\", \"message\": \"undo stack is empty\", \"scope\": {\"summary\": \"undo stack is empty\", \"reason\": \"empty_undo_stack\"}, \"recoverable\": false, \"actions\": [\"none\"], \"traceId\": \"events-0001\", \"reason\": \"empty_undo_stack\", \"details\": {\"reason\": \"empty_undo_stack\"}}}, \"newGateId\": \"gate-0004\", \"newGateMembers\": [\"event-000003\", \"event-000004\"]}"
+    },
+    {
+      "id": "C01_capability_diff_counts_boundary_rule_and_deep_copy_isolation",
+      "ok": true,
+      "detail": "{\"profile\": {\"profileId\": \"flowjo-style\", \"label\": \"FlowJo 风格事件数据工作区（内部参考配置）\", \"referenceKind\": \"internal-reference-profile\", \"desktopSoftware\": \"FlowJo desktop not installed/downloaded/launched; not a real FlowJo acceptance\", \"boundaryRule\": \"inclusive\", \"eventIdScheme\": \"event-000001… stable per session; sample-sampleId stable from manifest/workspace\", \"gateIdScheme\": \"gate-0001…; rectangle/polygon closed-boundary inclusive\", \"statisticsDenominators\": [\"parentCount (total events for root gates)\", \"totalCount (sample event count)\"], \"nativeFormats\": [\".wsp\", \".fcs (full format unsupported; read-only subset only)\"]}, \"summary\": {\"supported\": 3, \"limited_degradation\": 1, \"unsupported\": 5, \"unverified_external\": 1}, \"total\": 10, \"statuses\": {\"H01_sample_import_identity_missing_refs\": \"supported\", \"H02_scatter_rectangle_polygon_gates\": \"supported\", \"H03_parent_child_hierarchy_statistics\": \"supported\", \"fcs_readonly_subset_parser\": \"limited_degradation\", \"H04_coordinate_transforms\": \"unsupported\", \"H05_templates_batch_processing\": \"unsupported\", \"H06_compensation_matrices\": \"unsupported\", \"H07_workspace_move_exchange\": \"unsupported\", \"H08_layout_extensions\": \"unsupported\", \"flowjo_desktop_native_wsp_external\": \"unverified_external\"}, \"mutationIsolated\": true}"
+    },
+    {
+      "id": "C02_external_unverified_flowjo_no_launch_native_wsp_unverified",
+      "ok": true,
+      "detail": "{\"report\": {\"verified\": false, \"profileId\": \"flowjo-style\", \"policy\": \"headless boundary: no FlowJo/Origin/Office/GUI launch; no download/install; no user FlowJo workspace/sample/config read or write; native .wsp and full FCS formats not supported\", \"softwareStatement\": \"FlowJo desktop software not installed/downloaded/launched by this card; native workspaces and user samples not accessed\", \"nativeFormats\": [\".wsp\", \".fcs (full format)\"], \"features\": {\"desktopReopen\": false, \"nativeWorkspaceRoundTrip\": false, \"compensation\": false, \"coordinateTransforms\": false, \"batchTemplates\": false, \"extensionPlayback\": false}, \"requiredForVerification\": \"owner-approved isolated FlowJo environment or documented offline native workspace/sample fixtures; native WSP/FCS round-trip evidence must be recorded separately\"}}"
+    }
+  ]
+}

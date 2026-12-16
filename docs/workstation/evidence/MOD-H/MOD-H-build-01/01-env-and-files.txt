@@ -1,0 +1,36 @@
+# MOD-H 环境与文件清单（01-env-and-files）
+
+时间：2026-12-17T00:09:38+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无网络；无新依赖下载/安装；无 numpy/pandas/scipy/tkinter/PyQt/PySide；未启动 GUI/FlowJo/Origin/Office/WPS/EndNote/Zotero/LibreOffice 窗口或进程；未读写用户真实工作区/样本/配置）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：editors/events/、adapters/flow_formats/、tests/events/、tools/events/；交接资料 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；证据目录 docs/workstation/evidence/MOD-H/MOD-H-build-01/。
+说明：事件工作区与格式适配器均为纯标准库无头实现；无外部资产/下载/安装；合成 FCS/工作区清单只在 --workdir/--out-dir 全新临时目录生成并只读核对；未修改既有 contracts/core/shell/hosts/editors/adapters/workers/demo/s1/demo/s2/tests/demo01/tests/demo02/旧证据/正式应用/夹具；未提交/推送。
+
+## files in editors/events
+36bf6073e28e06f0f5ef73876eee3849896a1f99cfb3f3dbacf88e07a08c1fe2      5272  editors/events/README.md
+8cf78ed41f9c28601abd7b1a4f9eeefcd64853a847d0eaea252057520a281827       919  editors/events/__init__.py
+386d4fed92514dfe94dbc778052f20bff700c89898c408ba0ddbc516542a5ec3      1153  editors/events/envelope.py
+7b3f53680ed9b91e7b65b0c98bd5d21d03308ae2593add82a42fb7f2da517e57      6415  editors/events/gates.py
+c58ad1f62bfed986ac19cf8beeab1adee54432afe7ff7b2dcbfb8abe60ada514      7050  editors/events/profiles.py
+a512b5191b3ec9ad02fe67f29011a7a39ad370ea1129c3422d6137fffc6a6aef     43751  editors/events/session.py
+
+## files in adapters/flow_formats
+a7bef225dc8df76da52cd136969db40c2f13702882efd50d8c8e67adef9ad197      3123  adapters/flow_formats/README.md
+93f9a3550a91f8c30cfd6768f6720d156333dd4d137c485a5f9bf0d9e4e4fe80       627  adapters/flow_formats/__init__.py
+87419032181a5a369a68d3069588865abc05cd61ea4935ee777474d739f8aacc      1155  adapters/flow_formats/envelope.py
+966b338a671823f923174c60657e685ef35bedd4252b5ce9f0c830c2ebf0d7ba     15729  adapters/flow_formats/fcs.py
+3bd1a218a5b748ce08bdb00957702f5b236eb9ad454a4e4482eb94d392805818     13739  adapters/flow_formats/workspace.py
+
+## files in tests/events
+ddb07cbfc7a5e21b72f19d8c65e7394d3d3e4fb212eef7b1b9506dc9fd262433      5028  tests/events/README.md
+96355f2da17e56dce9a6f422e828ccdbad510bd0b7368dc39ef9992861d4753e       831  tests/events/run_tests.py
+
+## files in tools/events
+a2314c9066fbbc55e7ee3b25311fde196e558f526fdea1d0aedae722b8ce4c2a     60913  tools/events/run_events_tests.py
+
+## 说明
+- 新增代码均为纯 Python 3.9 标准库；editors/events 仅标准库白名单（copy/hashlib/json/math）与同目录模块（不导入 adapters/workers/其他编辑器/core/shell/hosts）；adapters/flow_formats 仅标准库（copy/hashlib/json/math/re/struct）与同目录模块；无文件系统/数据库/GUI/网络访问。
+- 只读 FCS 2.0/3.0 子集（列表模式 FLOAT32/无符号 INTEGER16/32 大小端；保留 keywords；显式拒绝 ANALYSIS/补偿/$NEXTDATA/其它版本/模式/类型/位宽/字节序/坏格式）；内部合成工作区清单 flowjo.workspace.v1 非原生 WSP；未改/写回原件，未新建存储层。
+- 能力差异：supported=3 H01/H02/H03、limited_degradation=1 FCS 只读子集+合成清单、unsupported=5 H04–H08、unverified_external=1 真实 FlowJo 桌面/原生 WSP；外部未验报告 verified=false（07-external-unverified.json）。
+- 01 不列自身/证据散列；09 统一列证据散列；00-pre-state.json、ADR-09、README/WORKLOG、02–08 见本目录。
+
