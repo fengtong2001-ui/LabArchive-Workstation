@@ -1,0 +1,80 @@
+# 07 独立 AppKit 命名板探针（MAC-02-review-01，不经过任何业务代码）
+说明：本会话首轮编译与四次运行已成功（writeObjects=true、原字节回读相等、退出码 0）。
+      首轮的 alpha 标签未覆盖 noneSkipLast 等取值，只影响打印文字、不影响任何数值；
+      本文件为补全标签后的最终版重新编译与四次运行。
+      首轮原始输出未单独留存为文件（验收员自身流程缺口），此处如实登记：
+      首轮四次运行的 source/readback 字节数、SHA-256、writeObjects 返回值与本文件完全相同，
+      仅 alpha 一栏由 other(5) 变为 noneSkipLast。
+## 编译
+swiftc exit=0
+## 产物与源散列
+51e930fc2539fdb542b1cc6c33140e26e1642fc5f2f7d9fe2df12342839ee893  WORK/mac02r-probe
+3cc55c92be3b2a15d32b45c76bc2f3300cc723c82f2a9206bebf4d1f0ff57921  EVID/mac02r-probe.swift
+9a15ccc2b45a06d273652ef81519ff7a4923cef6df4a63f7bc7c9d36997095e1  WORK/data/rev-A.png
+ce2cf471a65ffc67deb738228a151fd19793dfc43b35fc18dfef234b0438b466  WORK/data/rev-B.png
+f9343cd245b6c561bf6b5b138968190ac7875b9fed25d69c26c5c1f7113ba1cd  WORK/data/rev-alpha.png
+553625328007d782951c4e92e59956a4602e437b1002c1c81a8b0750e1afa795  WORK/data/source.tiff
+## 运行 1（板 labarchive.mac02r.probe.83A4D51E-DD2D-43F5-A7FD-3C0729F8AC35，源 rev-A.png）
+mode=probe
+board-name=labarchive.mac02r.probe.83A4D51E-DD2D-43F5-A7FD-3C0729F8AC35
+board-is-general=false
+source-bytes=8380 source-sha256=9a15ccc2b45a06d273652ef81519ff7a4923cef6df4a63f7bc7c9d36997095e1
+init-changeCount=0 init-types=[]
+item-setData=true item-declared-types=["public.png"]
+board-writeObjects=true changeCount-after-write=1
+readable-types=["Apple PNG pasteboard type", "NeXT TIFF v4.0 pasteboard type", "public.png", "public.tiff"]
+readback-bytes=8380 readback-sha256=9a15ccc2b45a06d273652ef81519ff7a4923cef6df4a63f7bc7c9d36997095e1
+readback-equals-source=true
+string-forType-nil=true
+readback-decode=w=64 h=48 bpc=8 bpp=32 rowBytes=256 alpha=noneSkipLast rawBytes=12288 rawSha=2ebf036c4562882413f0c81ce658adc96aaf2ef7a379f2521e9cef270c7b4ed2
+source-decode=w=64 h=48 bpc=8 bpp=32 rowBytes=256 alpha=noneSkipLast rawBytes=12288 rawSha=2ebf036c4562882413f0c81ce658adc96aaf2ef7a379f2521e9cef270c7b4ed2
+released=yes
+run1 exit=0
+## 运行 2（板 labarchive.mac02r.probe.CBE353B1-B634-41C7-B53E-4C83E946BF53，源 rev-B.png）
+mode=probe
+board-name=labarchive.mac02r.probe.CBE353B1-B634-41C7-B53E-4C83E946BF53
+board-is-general=false
+source-bytes=8788 source-sha256=ce2cf471a65ffc67deb738228a151fd19793dfc43b35fc18dfef234b0438b466
+init-changeCount=0 init-types=[]
+item-setData=true item-declared-types=["public.png"]
+board-writeObjects=true changeCount-after-write=1
+readable-types=["Apple PNG pasteboard type", "NeXT TIFF v4.0 pasteboard type", "public.png", "public.tiff"]
+readback-bytes=8788 readback-sha256=ce2cf471a65ffc67deb738228a151fd19793dfc43b35fc18dfef234b0438b466
+readback-equals-source=true
+string-forType-nil=true
+readback-decode=w=96 h=32 bpc=8 bpp=32 rowBytes=384 alpha=noneSkipLast rawBytes=12288 rawSha=d020836b8a332b1cdd8331e57dd7a9a9950620c72f147ad9834d9adb2016fa37
+source-decode=w=96 h=32 bpc=8 bpp=32 rowBytes=384 alpha=noneSkipLast rawBytes=12288 rawSha=d020836b8a332b1cdd8331e57dd7a9a9950620c72f147ad9834d9adb2016fa37
+released=yes
+run2 exit=0
+## 运行 3（板 labarchive.mac02r.probe.90E8C348-B493-4197-BD8D-C6671D99462D，源 rev-alpha.png）
+mode=probe
+board-name=labarchive.mac02r.probe.90E8C348-B493-4197-BD8D-C6671D99462D
+board-is-general=false
+source-bytes=907 source-sha256=f9343cd245b6c561bf6b5b138968190ac7875b9fed25d69c26c5c1f7113ba1cd
+init-changeCount=0 init-types=[]
+item-setData=true item-declared-types=["public.png"]
+board-writeObjects=true changeCount-after-write=1
+readable-types=["Apple PNG pasteboard type", "NeXT TIFF v4.0 pasteboard type", "public.png", "public.tiff"]
+readback-bytes=907 readback-sha256=f9343cd245b6c561bf6b5b138968190ac7875b9fed25d69c26c5c1f7113ba1cd
+readback-equals-source=true
+string-forType-nil=true
+readback-decode=w=16 h=16 bpc=8 bpp=32 rowBytes=64 alpha=last rawBytes=1024 rawSha=911be7aa50e1bcced0b43664ca0ec56af6b281bd4d0a0c51067c3e0b576bfa9a
+source-decode=w=16 h=16 bpc=8 bpp=32 rowBytes=64 alpha=last rawBytes=1024 rawSha=911be7aa50e1bcced0b43664ca0ec56af6b281bd4d0a0c51067c3e0b576bfa9a
+released=yes
+run3 exit=0
+## 运行 4（板 labarchive.mac02r.probe.C8BB4B14-258D-4158-A1F3-6697D409F057，源 source.tiff）
+mode=probe
+board-name=labarchive.mac02r.probe.C8BB4B14-258D-4158-A1F3-6697D409F057
+board-is-general=false
+source-bytes=12608 source-sha256=553625328007d782951c4e92e59956a4602e437b1002c1c81a8b0750e1afa795
+init-changeCount=0 init-types=[]
+item-setData=true item-declared-types=["public.png"]
+board-writeObjects=true changeCount-after-write=1
+readable-types=["Apple PNG pasteboard type", "NeXT TIFF v4.0 pasteboard type", "public.png", "public.tiff"]
+readback-bytes=12608 readback-sha256=553625328007d782951c4e92e59956a4602e437b1002c1c81a8b0750e1afa795
+readback-equals-source=true
+string-forType-nil=true
+readback-decode=w=64 h=48 bpc=8 bpp=32 rowBytes=256 alpha=noneSkipLast rawBytes=12288 rawSha=2ebf036c4562882413f0c81ce658adc96aaf2ef7a379f2521e9cef270c7b4ed2
+source-decode=w=64 h=48 bpc=8 bpp=32 rowBytes=256 alpha=noneSkipLast rawBytes=12288 rawSha=2ebf036c4562882413f0c81ce658adc96aaf2ef7a379f2521e9cef270c7b4ed2
+released=yes
+run4 exit=0

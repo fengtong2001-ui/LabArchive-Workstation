@@ -1,0 +1,94 @@
+{
+  "task": "IO-01",
+  "scenario": "journal record types and receipts",
+  "result": {
+    "singleWrite": {
+      "txId": "tx-1",
+      "item": [
+        {
+          "index": 0,
+          "path": "exp/记录.csv",
+          "oldFingerprint": "sha256:bc0edf827fb648d8fff7be066511846ede5f636605c006be329cdcf81ab94cf7",
+          "newFingerprint": "sha256:7f39e8b726b22f4e2f05a1f6529171a2f7ad9d450b778f4cacfeea4855710ed2",
+          "size": 6,
+          "mode": 416,
+          "modeOctal": "0640",
+          "backupPath": "exp/.labarchive_backups/记录.csv.tx-1.0.bak",
+          "inodeBefore": 49273401,
+          "inodeAfter": 49273406,
+          "status": "replaced"
+        }
+      ],
+      "backupModeOctal": "0640",
+      "backupDirModeOctal": "0700",
+      "journalTypes": [
+        "intent",
+        "item",
+        "confirm"
+      ],
+      "inodeChanged": true,
+      "backupBytes": "A1|10\n"
+    },
+    "multiSuccess": {
+      "txId": "tx-1",
+      "items": [
+        {
+          "index": 0,
+          "path": "coll/a.csv",
+          "oldFingerprint": "sha256:12d9a52e00bde8cec38fda8381ac26490d7204ec2855aa1c34e244203ec26c2f",
+          "newFingerprint": "sha256:d479b95d044615cc249c120e541141939347e20b56264b26937bc481389db833",
+          "size": 6,
+          "mode": 416,
+          "modeOctal": "0640",
+          "backupPath": "coll/.labarchive_backups/a.csv.tx-1.0.bak",
+          "inodeBefore": 49273468,
+          "inodeAfter": 49273476,
+          "status": "replaced"
+        },
+        {
+          "index": 1,
+          "path": "coll/b.csv",
+          "oldFingerprint": "sha256:560a8528d5fcffee1b3075bc5c30c72562dcd4e6959424c8e19dc63645f18be8",
+          "newFingerprint": "sha256:3f537f9943d3c743d86632e47740681a75e8cc76e2862b904237f9622941a53e",
+          "size": 6,
+          "mode": 416,
+          "modeOctal": "0640",
+          "backupPath": "coll/.labarchive_backups/b.csv.tx-1.1.bak",
+          "inodeBefore": 49273469,
+          "inodeAfter": 49273477,
+          "status": "replaced"
+        }
+      ],
+      "journal": [
+        "intent",
+        "item",
+        "item",
+        "confirm"
+      ]
+    },
+    "multiFailure": {
+      "error": "internal_error",
+      "reason": "io_failure",
+      "items": [
+        {
+          "path": "coll/one.csv",
+          "status": "rolled_back",
+          "fingerprint": "sha256:26816c61a42233145410fd3fa54a3e7ce6e8bf765fdcbd8e20bf548a8543c228"
+        },
+        {
+          "path": "coll/two.csv",
+          "status": "untouched"
+        }
+      ],
+      "journal": [
+        "intent",
+        "item",
+        "rollback"
+      ],
+      "targetsRestored": [
+        "ONE-OLD\n",
+        "TWO-OLD\n"
+      ]
+    }
+  }
+}

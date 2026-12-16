@@ -1,0 +1,26 @@
+检查对象：两条路线在用户主目录下的 WebKit 数据/缓存目录、临时目录新增项、残留进程。
+运行前先删除本卡自建的两个 bundle 目录（local.adr01.routeA/B），以免把历史残留算进本次。
+
+路线 A 运行退出码=0
+路线 A 数据根内临时文件=无
+路线 B 运行退出码=0
+路线 B 数据根内临时文件=无
+
+## 运行前
+Library/WebKit/local.adr01.routeA = None
+Library/WebKit/local.adr01.routeB = None
+Library/Caches/local.adr01.routeA = None
+Library/Caches/local.adr01.routeB = None
+TMPDIR 中含 adr01 的条目数 = 8
+残留进程数 = 0
+
+## 运行后
+Library/WebKit/local.adr01.routeA = None
+Library/WebKit/local.adr01.routeB = None
+Library/Caches/local.adr01.routeA = None
+Library/Caches/local.adr01.routeB = None
+TMPDIR 中含 adr01 的条目数 = 8
+残留进程数 = 0
+
+## 差异
+无差异

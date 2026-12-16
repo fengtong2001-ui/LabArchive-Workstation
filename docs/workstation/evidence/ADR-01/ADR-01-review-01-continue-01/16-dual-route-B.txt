@@ -1,0 +1,52 @@
+route=B session={"IOConsoleLocked": false, "CGSSessionScreenIsLocked": null, "kCGSSessionOnConsoleKey": true, "managername": "Aqua", "cg": "CGSSessionScreenIsLocked=nil"}
+pid i1=34004 pid i2=34005 exit i1=0 i2=0
+samples=71 overlap=70 overlap_sec=3.89
+docKeys i1=['18488829dfa841df', '3f5e120384432217'] i2=['6d1cbc2ba604ee96', 'e69874c16c36062f'] expected_i1=['18488829dfa841df', '3f5e120384432217'] expected_i2=['6d1cbc2ba604ee96', 'e69874c16c36062f']
+
+## 文件散列
+i1/丙/记录.md 50228d3c340d22c3f40d3a324ecc67d6d2221d28c7e5d0bbfaea4c0199952c3f changed=False
+i1/乙/记录.md 682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f changed=False
+i1/甲/记录.md 66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951 changed=False
+i2/丙/记录.md 50228d3c340d22c3f40d3a324ecc67d6d2221d28c7e5d0bbfaea4c0199952c3f changed=False
+i2/乙/记录.md 682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f changed=False
+i2/甲/记录.md 66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951 changed=False
+
+## 实例 i1 事件
+1	t=103	doc.opened	w1	{"bytes": 258, "cols": 3, "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/dual-B/i1/甲/记录.md", "rows": 4}
+2	t=103	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	t=204	window.opened	w1	{"locator": "<TMP>/dual-B/i1/甲/记录.md", "title": "记录.md · 18488829dfa841df"}
+4	t=205	doc.opened	w2	{"bytes": 258, "cols": 3, "fingerprint": "682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", "locator": "<TMP>/dual-B/i1/乙/记录.md", "rows": 4}
+5	t=205	draft.recovered	w2	{"records": 0, "skipped": 0, "torn": false}
+6	t=258	window.opened	w2	{"locator": "<TMP>/dual-B/i1/乙/记录.md", "title": "记录.md · 3f5e120384432217"}
+7	t=464	app.ready		{"appActive": false, "keyWindow": "", "pagesReady": 2, "t_ready_ms": 464, "windows": 2}
+8	t=1495	edit.applied	w1	{"c": 0, "old": "101.0", "op": "setCell", "r": 0, "value": "301.5"}
+9	t=1605	edit.applied	w2	{"c": 0, "old": "201.0", "op": "setCell", "r": 0, "value": "302.5"}
+10	t=1708	host.note		{"kind": "dump", "state": [{"cells": [["301.5", "102.0", "103.0"], ["104.0", "105.0", "106.0"], ["107.0", "108.0", "109.0"], ["110.0", "111.0", "112.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "18488829dfa841df", "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/dual-B/i1/甲/记录.md", "note": "验收合成文档甲。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成甲", "undoDepth": 1, "window": "w1"}, {"cells": [["302.5", "202.0", "203.0"], ["204.0", "205.0", "206.0"], ["207.0", "208.0", "209.0"], ["210.0", "211.0", "212.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "3f5e120384432217", "fingerprint": "682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", "locator": "<TMP>/dual-B/i1/乙/记录.md", "note": "验收合成文档乙。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成乙", "undoDepth": 1, "window": "w2"}]}
+11	t=3126	edit.applied	w1	{"old": "验收合成文档甲。", "op": "setNote", "text": "验收实例一手记"}
+12	t=3232	host.note		{"kind": "dump", "state": [{"cells": [["301.5", "102.0", "103.0"], ["104.0", "105.0", "106.0"], ["107.0", "108.0", "109.0"], ["110.0", "111.0", "112.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "18488829dfa841df", "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/dual-B/i1/甲/记录.md", "note": "验收实例一手记", "rev": 2, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成甲", "undoDepth": 2, "window": "w1"}, {"cells": [["302.5", "202.0", "203.0"], ["204.0", "205.0", "206.0"], ["207.0", "208.0", "209.0"], ["210.0", "211.0", "212.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "3f5e120384432217", "fingerprint": "682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", "locator": "<TMP>/dual-B/i1/乙/记录.md", "note": "验收合成文档乙。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成乙", "undoDepth": 1, "window": "w2"}]}
+13	t=3940	host.metrics		{"phys_footprint": 28705968, "resident_size": 106168320, "resident_size_peak": 106332160, "windows": 2}
+14	t=3940	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## 实例 i2 事件
+1	t=103	doc.opened	w1	{"bytes": 258, "cols": 3, "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/dual-B/i2/甲/记录.md", "rows": 4}
+2	t=103	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	t=207	window.opened	w1	{"locator": "<TMP>/dual-B/i2/甲/记录.md", "title": "记录.md · e69874c16c36062f"}
+4	t=207	doc.opened	w2	{"bytes": 258, "cols": 3, "fingerprint": "682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", "locator": "<TMP>/dual-B/i2/乙/记录.md", "rows": 4}
+5	t=207	draft.recovered	w2	{"records": 0, "skipped": 0, "torn": false}
+6	t=246	window.opened	w2	{"locator": "<TMP>/dual-B/i2/乙/记录.md", "title": "记录.md · 6d1cbc2ba604ee96"}
+7	t=438	app.ready		{"appActive": false, "keyWindow": "", "pagesReady": 2, "t_ready_ms": 438, "windows": 2}
+8	t=1446	edit.applied	w1	{"c": 0, "old": "101.0", "op": "setCell", "r": 0, "value": "401.5"}
+9	t=1551	edit.applied	w2	{"c": 0, "old": "201.0", "op": "setCell", "r": 0, "value": "402.5"}
+10	t=1655	host.note		{"kind": "dump", "state": [{"cells": [["401.5", "102.0", "103.0"], ["104.0", "105.0", "106.0"], ["107.0", "108.0", "109.0"], ["110.0", "111.0", "112.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "e69874c16c36062f", "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/dual-B/i2/甲/记录.md", "note": "验收合成文档甲。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成甲", "undoDepth": 1, "window": "w1"}, {"cells": [["402.5", "202.0", "203.0"], ["204.0", "205.0", "206.0"], ["207.0", "208.0", "209.0"], ["210.0", "211.0", "212.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "6d1cbc2ba604ee96", "fingerprint": "682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", "locator": "<TMP>/dual-B/i2/乙/记录.md", "note": "验收合成文档乙。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成乙", "undoDepth": 1, "window": "w2"}]}
+11	t=3086	edit.applied	w1	{"old": "验收合成文档甲。", "op": "setNote", "text": "验收实例二手记"}
+12	t=3186	host.note		{"kind": "dump", "state": [{"cells": [["401.5", "102.0", "103.0"], ["104.0", "105.0", "106.0"], ["107.0", "108.0", "109.0"], ["110.0", "111.0", "112.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "e69874c16c36062f", "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/dual-B/i2/甲/记录.md", "note": "验收实例二手记", "rev": 2, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成甲", "undoDepth": 2, "window": "w1"}, {"cells": [["402.5", "202.0", "203.0"], ["204.0", "205.0", "206.0"], ["207.0", "208.0", "209.0"], ["210.0", "211.0", "212.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "6d1cbc2ba604ee96", "fingerprint": "682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", "locator": "<TMP>/dual-B/i2/乙/记录.md", "note": "验收合成文档乙。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成乙", "undoDepth": 1, "window": "w2"}]}
+13	t=3899	host.metrics		{"phys_footprint": 28820656, "resident_size": 106463232, "resident_size_peak": 106594304, "windows": 2}
+14	t=3899	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## 断言
+PASS	B.dual_both_running	samples=71 overlap=70 overlap_sec=3.89
+PASS	B.dual_exit0	i1=0 i2=0
+PASS	B.dual_docKeys_own_disjoint	expected_i1=['18488829dfa841df', '3f5e120384432217'] got_i1=['18488829dfa841df', '3f5e120384432217'] expected_i2=['6d1cbc2ba604ee96', 'e69874c16c36062f'] got_i2=['6d1cbc2ba604ee96', 'e69874c16c36062f']
+PASS	B.dual_state_own	i1=[('w1', '301.5', '验收实例一手记'), ('w2', '302.5', '验收合成文档乙。')] i2=[('w1', '401.5', '验收实例二手记'), ('w2', '402.5', '验收合成文档乙。')]
+PASS	B.dual_journals_isolated	j1_len=3 j1_keys=['18488829dfa841df', '3f5e120384432217'] seq1=[1, 1, 2] j2_len=3 j2_keys=['6d1cbc2ba604ee96', 'e69874c16c36062f'] seq2=[1, 1, 2]
+PASS	B.dual_files_unchanged_no_commit	all_unchanged=True

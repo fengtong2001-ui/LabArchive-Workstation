@@ -1,0 +1,162 @@
+MAC-02-build-01 环境与会话记录（脱敏：$REPO=仓库根，$MAC02WORK=本卡专属临时目录，$USERTMP=每用户临时目录，USER=当前用户名；不记录绝对个人路径）
+
+== mac02-build-01 环境与会话 ==
+date: 2026-12-14T17:25:37Z
+--- sw_vers ---
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+--- uname ---
+Darwin MacBook-Air-4.local 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:07 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T8132 arm64
+--- swift ---
+swift-driver version: 1.168.6 Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+Target: arm64-apple-macosx27.2.0
+--- xcode-select ---
+/Library/Developer/CommandLineTools
+--- xcodebuild ---
+xcode-select: error: tool 'xcodebuild' requires Xcode, but active developer directory '/Library/Developer/CommandLineTools' is a command line tools instance
+--- sdk ---
+27.0
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk
+--- session ---
+launchctl managername: Aqua
+console owner: USER(当前用户)
+WindowServer pids: 414 
+SSH_TTY: none  SSH_CONNECTION: none
+uid: 501  euid: 501  user: USER(当前用户)
+--- pasteboard server ---
+pasteboardd: not listed
+--- git ---
+main
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? docs/
+?? mac/DeskPrototype/
+--- untracked ---
+  AGENTS.md
+  docs/workstation/HANDOFF.md
+  docs/workstation/PLAN.md
+  docs/workstation/STATUS.md
+  docs/workstation/TEMPLATES.md
+  docs/workstation/catalog.tsv
+  docs/workstation/check.py
+  docs/workstation/evidence/BASE-01/BASE-01-build-01/STOP-REPORT.md
+  docs/workstation/evidence/BASE-01/BASE-01-build-02/WORKLOG.md
+  docs/workstation/evidence/BASE-01/BASE-01-build-02/build-and-rerun-log.txt
+  docs/workstation/evidence/BASE-01/BASE-01-build-02/collect-log.txt
+  docs/workstation/evidence/BASE-01/BASE-01-build-02/final-branch-head.txt
+  docs/workstation/evidence/BASE-01/BASE-01-build-02/final-git-status.txt
+  docs/workstation/evidence/BASE-01/BASE-01-build-02/final-index-ls-files.txt
+  docs/workstation/evidence/BASE-01/BASE-01-build-02/final-verify-worktree.txt
+  docs/workstation/evidence/BASE-01/BASE-01-build-02/negative-tests.txt
+  docs/workstation/evidence/BASE-01/BASE-01-build-02/post-baseline.txt
+  docs/workstation/evidence/BASE-01/BASE-01-build-02/post-branch-head.txt
+  docs/workstation/evidence/BASE-01/BASE-01-build-02/post-git-status.txt
+  docs/workstation/evidence/BASE-01/BASE-01-build-02/post-index-ls-files.txt
+  docs/workstation/evidence/BASE-01/BASE-01-build-02/post-verify-worktree.txt
+  docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-branch-head.txt
+  docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-content-audit.txt
+  docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-diff-audit.txt
+  docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-git-status-with-ignored.txt
+  docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-git-status.txt
+  docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-index-ls-files.txt
+  docs/workstation/evidence/BASE-01/BASE-01-build-02/restore1-log.txt
+  docs/workstation/evidence/BASE-01/BASE-01-build-02/verify-restore1.txt
+  docs/workstation/evidence/BASE-01/BASE-01-build-02/verify-worktree.txt
+  docs/workstation/evidence/BASE-01/BASE-01-review-01/01-pre-state.txt
+  docs/workstation/evidence/BASE-01/BASE-01-review-01/02-archive-manifest-audit.txt
+  docs/workstation/evidence/BASE-01/BASE-01-review-01/03-restore-and-compare.txt
+  docs/workstation/evidence/BASE-01/BASE-01-review-01/04-negative-tests.txt
+  docs/workstation/evidence/BASE-01/BASE-01-review-01/05-builds-and-reruns.txt
+  docs/workstation/evidence/BASE-01/BASE-01-review-01/06-hash-reproducibility.txt
+  docs/workstation/evidence/BASE-01/BASE-01-review-01/07-original-tree-unchanged.txt
+  docs/workstation/evidence/BASE-01/BASE-01-review-01/08-content-privacy-audit.txt
+  docs/workstation/evidence/BASE-01/BASE-01-review-01/09-mtime-assertion-audit.txt
+  docs/workstation/evidence/BASE-01/BASE-01-review-01/10-final-selfcheck.txt
+  docs/workstation/evidence/BASE-01/BASE-01-review-01/ACCEPTANCE-MATRIX.md
+  docs/workstation/evidence/BASE-01/BASE-01-review-01/REVIEW-PLAN.md
+  docs/workstation/evidence/BASE-01/BASE-01-review-01/indep_compare.py
+  docs/workstation/evidence/MAC-01/MAC-01-build-01/01-env-and-session.txt
+  docs/workstation/evidence/MAC-01/MAC-01-build-01/02-snapshot-restore.txt
+  docs/workstation/evidence/MAC-01/MAC-01-build-01/03-mac-sources-vs-workcopy.txt
+  docs/workstation/evidence/MAC-01/MAC-01-build-01/04-build-sign-version.txt
+  docs/workstation/evidence/MAC-01/MAC-01-build-01/05-coordination-probe.txt
+  docs/workstation/evidence/MAC-01/MAC-01-build-01/06-folder-self-test.txt
+  docs/workstation/evidence/MAC-01/MAC-01-build-01/07-legacy-log-comparison.txt
+  docs/workstation/evidence/MAC-01/MAC-01-build-01/08-harness-all.txt
+  docs/workstation/evidence/MAC-01/MAC-01-build-01/09-harness-per-case-exit.txt
+  docs/workstation/evidence/MAC-01/MAC-01-build-01/10-harness-first-run.txt
+  docs/workstation/evidence/MAC-01/MAC-01-build-01/11-worktree-unchanged.txt
+  docs/workstation/evidence/MAC-01/MAC-01-build-01/WORKLOG.md
+  docs/workstation/evidence/MAC-01/MAC-01-build-01/mac01-coord-probe.swift
+  docs/workstation/evidence/MAC-01/MAC-01-build-01/mac01-save-harness.swift
+  docs/workstation/evidence/MAC-01/MAC-01-review-01/01-pre-state.txt
+  docs/workstation/evidence/MAC-01/MAC-01-review-01/02-snapshot-restore.txt
+  docs/workstation/evidence/MAC-01/MAC-01-review-01/03-build-sign-version.txt
+  docs/workstation/evidence/MAC-01/MAC-01-review-01/04-folder-self-test.txt
+  docs/workstation/evidence/MAC-01/MAC-01-review-01/05-coordination-probe.txt
+  docs/workstation/evidence/MAC-01/MAC-01-review-01/06-harness-compile.txt
+  docs/workstation/evidence/MAC-01/MAC-01-review-01/07-harness-all.txt
+  docs/workstation/evidence/MAC-01/MAC-01-review-01/08-harness-per-case-exit.txt
+  docs/workstation/evidence/MAC-01/MAC-01-review-01/09-build-harness-rerun.txt
+  docs/workstation/evidence/MAC-01/MAC-01-review-01/10-first-run-failure-review.txt
+  docs/workstation/evidence/MAC-01/MAC-01-review-01/11-worktree-and-evidence-unchanged.txt
+  docs/workstation/evidence/MAC-01/MAC-01-review-01/ACCEPTANCE-MATRIX.md
+  docs/workstation/evidence/MAC-01/MAC-01-review-01/REVIEW-PLAN.md
+  docs/workstation/evidence/MAC-01/MAC-01-review-01/mac01r-coord-probe.swift
+  docs/workstation/evidence/MAC-01/MAC-01-review-01/mac01r-save-harness.swift
+  docs/workstation/evidence/MAC-01/MAC-01-review-01/mac01r_compare.py
+  docs/workstation/evidence/MAC-02/MAC-02-build-01/01-env-and-session.txt
+  docs/workstation/evidence/README.md
+  docs/workstation/evidence/S1.json
+  docs/workstation/evidence/UI-WB/README.md
+  docs/workstation/evidence/UI-WB/check.cjs
+  docs/workstation/evidence/baseline.json
+  docs/workstation/evidence/compare.txt
+  docs/workstation/evidence/dotnet.txt
+  docs/workstation/evidence/mac.txt
+  docs/workstation/evidence/probe.swift.txt
+  docs/workstation/evidence/probe.txt
+  docs/workstation/evidence/room.txt
+  docs/workstation/export_pdf.py
+  docs/workstation/figures/boundary.png
+  docs/workstation/figures/layout.png
+  docs/workstation/figures/prism.png
+  docs/workstation/figures/s1.png
+  docs/workstation/tasks.json
+  "docs/workstation/\345\256\236\351\252\214\346\241\243\346\241\210\347\247\221\347\240\224\345\267\245\344\275\234\347\253\231\351\241\271\347\233\256\350\247\204\345\210\222\344\271\246.pdf"
+  "docs/workstation/\345\267\245\344\275\234\345\217\260.html"
+  "docs/\345\256\236\351\252\214\346\241\243\346\241\210\347\247\221\347\240\224\345\267\245\344\275\234\347\253\231-\350\247\204\345\210\222\344\270\216Agent\344\272\244\346\216\245\345\214\205-v1.0.zip"
+  "docs/\345\256\236\351\252\214\346\241\243\346\241\210\347\247\221\347\240\224\345\267\245\344\275\234\347\253\231-\350\247\204\345\210\222\344\270\216Agent\344\272\244\346\216\245\345\214\205-v1.1.zip"
+  mac/DeskPrototype/App.swift
+  mac/DeskPrototype/Assets/Credits.txt
+  mac/DeskPrototype/Assets/phase.png
+  mac/DeskPrototype/Assets/tissue.png
+  mac/DeskPrototype/Assets/wood.jpg
+  mac/DeskPrototype/Desk.html
+  mac/DeskPrototype/Room/App.swift
+  mac/DeskPrototype/Room/Check.swift
+  mac/DeskPrototype/Room/Files.swift
+  mac/DeskPrototype/Room/Notebook.swift
+  mac/DeskPrototype/Room/Prism.swift
+  mac/DeskPrototype/Room/Room.html
+  mac/DeskPrototype/Room/build.sh
+  mac/DeskPrototype/Room/compare.js
+  mac/DeskPrototype/Room/notebook.css
+  mac/DeskPrototype/Room/notebook.js
+  mac/DeskPrototype/Room/photos.js
+  mac/DeskPrototype/Room/plots.js
+  mac/DeskPrototype/Room/prism.css
+  mac/DeskPrototype/Room/prism.js
+  mac/DeskPrototype/Room/resume.js
+  mac/DeskPrototype/Room/room-space.js
+  mac/DeskPrototype/Room/room.css
+  mac/DeskPrototype/Room/room.js
+  mac/DeskPrototype/Room/zoom.js
+  mac/DeskPrototype/Verification.swift
+  mac/DeskPrototype/build.sh
+  mac/DeskPrototype/desk.css
+  mac/DeskPrototype/desk.js

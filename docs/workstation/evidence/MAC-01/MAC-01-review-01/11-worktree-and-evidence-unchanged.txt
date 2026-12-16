@@ -1,0 +1,93 @@
+MAC-01-review-01 步骤3：验收后仓库与施工证据未变更核对（脱敏：$REPO=仓库根）
+== HEAD / branch / index write-tree ==
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+main
+76587a5e6389551f5452ee2b20711bb120dd3f66
+== git status --short ==
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? docs/
+?? mac/DeskPrototype/
+== untracked count（验收前 109；本会话仅新增本卡证据文件）==
+     122
+== 本会话新增的未跟踪文件（应全部位于 evidence/MAC-01/MAC-01-review-01/）==
+new: docs/workstation/evidence/MAC-01/MAC-01-review-01/01-pre-state.txt
+new: docs/workstation/evidence/MAC-01/MAC-01-review-01/02-snapshot-restore.txt
+new: docs/workstation/evidence/MAC-01/MAC-01-review-01/03-build-sign-version.txt
+new: docs/workstation/evidence/MAC-01/MAC-01-review-01/04-folder-self-test.txt
+new: docs/workstation/evidence/MAC-01/MAC-01-review-01/05-coordination-probe.txt
+new: docs/workstation/evidence/MAC-01/MAC-01-review-01/06-harness-compile.txt
+new: docs/workstation/evidence/MAC-01/MAC-01-review-01/07-harness-all.txt
+new: docs/workstation/evidence/MAC-01/MAC-01-review-01/08-harness-per-case-exit.txt
+new: docs/workstation/evidence/MAC-01/MAC-01-review-01/09-build-harness-rerun.txt
+new: docs/workstation/evidence/MAC-01/MAC-01-review-01/10-first-run-failure-review.txt
+new: docs/workstation/evidence/MAC-01/MAC-01-review-01/11-worktree-and-evidence-unchanged.txt
+new: docs/workstation/evidence/MAC-01/MAC-01-review-01/REVIEW-PLAN.md
+new: docs/workstation/evidence/MAC-01/MAC-01-review-01/mac01r-coord-probe.swift
+new: docs/workstation/evidence/MAC-01/MAC-01-review-01/mac01r-save-harness.swift
+new: docs/workstation/evidence/MAC-01/MAC-01-review-01/mac01r_compare.py
+== mac/*.swift sha256（应与 01-pre-state.txt 逐行相同）==
+acf6417c3c9300eaef904bbc14dc34bd54924cc510420f6f7164ccbce25ee078  mac/ArchiveApp.swift
+24a41e86f1aeb7d2b7b8e329798394e231c5bcea492e82f3f74225a48f077f13  mac/ArchiveDocumentEdit.swift
+9c52d77b27f7cef30625c626a85aff50246d2bdf29d1d80464dc77e81f2b4b7c  mac/ArchiveFormula.swift
+5bc5088d6dd9c732a39c6bd6db6e76d9f7bea08714f2347b9d56cd95743fe4a5  mac/CreateItems.swift
+646bd8fc9d195c60b01459022de60cdc93f25880e8e545cfd47471de85a9485d  mac/ExperimentDestination.swift
+1525db6827661b5df0bcedb099b65ca39f0624c33dc3f62a24bec0ba89e11ff7  mac/FolderArchive.swift
+fbca64acfa4ef61bc7b86e5a8c66d9afd4184e076ef781b8d13994587628b92a  mac/FormulaPointing.swift
+aa010f0a0128fbab738cc044e4eb288b23c43bdd44ec63b3147a834b89ef0787  mac/ImageJReceipt.swift
+f0a41bb6156c2a775174686be4bc9b354d5e478d88af214f50d9ff9decdf6070  mac/NativeRoundTrip.swift
+6633ed5506790eb00f7708fc4cef0748a2473d84ddb260e08c912559ac950a30  mac/OfficePreviewCopy.swift
+ca58a351343f5d01616e98fb9ef1db266c3c0dba635748213e28dfbbac1827fa  mac/OriginalSave.swift
+32eda9cd272341a1b08a445624fb77c5b8cdc70ac8c675dc5542dffc301112a5  mac/Preview.swift
+8e30301636fec2f6590bc5e52e88d0d923729a2edf7af3ec9c6d543186c1fd7d  mac/PreviewCopyFocus.swift
+7f2285e424f7a367c3f8d94807b2e3eec4f82af820a3c49f10361571cac8af19  mac/ReleaseNotes.swift
+87ad9bdf2c60c76b2ab7c1e11336ac23e9a098bbe5a00d4b1a01e279a8b43ad1  mac/SelfTest.swift
+64c39c3980f2f95c550c69263079b6e7f3b7bc705c2ebce8bc8123eaf53e34aa  mac/SheetGrid.swift
+8f09dd8e1b192dfd25efe1dae8e9df11b581cac444b4db0a49687c24bbcde37e  mac/SheetStyle.swift
+164c7014494116b6c1ece744e4422c5de924304ef4cefc9a282acbd22d40eed2  mac/SlideClickPreview.swift
+94722ae6c91e34bb285a52d3bf40059f0966defa21f5bb6739253f127192dee6  mac/SpecialistFormats.swift
+7ee7141a6529c3e7c4f8b23b5f043b480ff4c67a3e9206aef45de23bb6e80ff9  mac/UpdateCheck.swift
+01e1443c042057e17f1d53eed2d1c854c4bd153237621dfbe85ca5b6c35502da  mac/WorkbookEdit.swift
+866dce7cea2d477187090ba1a614b910c79e8671c17bd47204f68fe06f8899e6  mac/XLSXFormulaStorage.swift
+== 施工证据 sha256（应与 01-pre-state.txt 逐行相同）==
+9a75f83fd9c3627a687d3290ff3fc16a97333d4e79e11dbf231b006d6396fae6  docs/workstation/evidence/MAC-01/MAC-01-build-01/01-env-and-session.txt
+b9365e2e70958bd91b0e612083eb8afb2172ef048dc81046466e6dfbfc0521e6  docs/workstation/evidence/MAC-01/MAC-01-build-01/02-snapshot-restore.txt
+dc67d274991d13ef86573c9726197f135d043e6078d795fa79574f6737581b38  docs/workstation/evidence/MAC-01/MAC-01-build-01/03-mac-sources-vs-workcopy.txt
+5c7884fbfee608d6c3e9b6988f4a83b3d1e1116cba844e2ae5898080b87ca917  docs/workstation/evidence/MAC-01/MAC-01-build-01/04-build-sign-version.txt
+b0481c3967ad1035bbedc464c736adebe9e0cb56bbaab14bc4439b6dd1ac829b  docs/workstation/evidence/MAC-01/MAC-01-build-01/05-coordination-probe.txt
+b8a1159f4903c9666df5c0313414f41f00b314083f1ec7cc1b047a6b5466c4a2  docs/workstation/evidence/MAC-01/MAC-01-build-01/06-folder-self-test.txt
+7fe8db3c274474cc545d4b2ec7f56f139808324ef58eb54c687cf0c59475f32c  docs/workstation/evidence/MAC-01/MAC-01-build-01/07-legacy-log-comparison.txt
+63412e75458cef3b01a352d9e386649c693fe05f6e455045719b35180991a8da  docs/workstation/evidence/MAC-01/MAC-01-build-01/08-harness-all.txt
+8f7fe01c801ffe8b82b5f68bbfb7fe441f9a0ba19ba85c6ec1317253c8517078  docs/workstation/evidence/MAC-01/MAC-01-build-01/09-harness-per-case-exit.txt
+79d1c1a87a8af7053c300c2ab9a520e373c686770daa1b540b54991945a01ad0  docs/workstation/evidence/MAC-01/MAC-01-build-01/10-harness-first-run.txt
+613fb277430882a9bbf3bb718ee7b9233450817c8d05b473af946f7f108ec8eb  docs/workstation/evidence/MAC-01/MAC-01-build-01/11-worktree-unchanged.txt
+7c1f5e6b0ddefd7c39c5536639fd1b6a0ce1ae5df781a3daa7784512784e9e5f  docs/workstation/evidence/MAC-01/MAC-01-build-01/WORKLOG.md
+05e1afa9b62bf0e5ae16ba1f8358c5dddd7443860f3e4d24e946045cd2e22f9c  docs/workstation/evidence/MAC-01/MAC-01-build-01/mac01-coord-probe.swift
+e39e99f0e22d932848e4ac1e6a31b859812b8578b9bc4cc82d971b05e657a02f  docs/workstation/evidence/MAC-01/MAC-01-build-01/mac01-save-harness.swift
+== 恢复副本 129 文件 vs 当前工作副本（逐文件 SHA-256）==
+restored_files: 129
+identical_to_workcopy: 129
+missing_in_workcopy: 0 []
+different: 0 []
+== 快照归档 sha256（应仍为 a6e4d6aa…214aad）==
+a6e4d6aa70367616c28de1900243d8ee2aac6dcecc9e9801aad66bb09e214aad  构建/工作站-M0/BASE-01/20261215-snapshot-v1/source-snapshot.tar.gz
+== 专属临时目录清理与最终状态（本会话自建目录，已删除）==
+cmd: rm -rf $REPO/构建/工作站-M0/MAC-01/MAC-01-review-01 （删除前 29M，含恢复副本、两份 Classic.app、探针与两份 harness 二进制、用例夹具）
+清理后 构建/工作站-M0/MAC-01/ 为空目录；BASE-01 快照目录未触碰。
+== 最终 git 状态 ==
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+main
+76587a5e6389551f5452ee2b20711bb120dd3f66
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? docs/
+?? mac/DeskPrototype/
+== 最终 check ==
+OK 32 tasks, 104 cases, current MAC-02
+check_exit=0
+OK 32 tasks, 104 cases, current MAC-02
+BASELINE MATCH 122 listed files (additions not checked)
+baseline_exit=0

@@ -1,0 +1,34 @@
+# BASE-01-review-01 归档与清单独立审计（B1–B4）
+# 工具：本会话自写 indep_compare.py（不调用施工脚本）+ 系统 shasum
+
+### B1 archive hash (system shasum, independent)
+source-snapshot.tar.gz: OK
+exit=0
+
+### B2 audit archive members
+archive: source-snapshot.tar.gz 4482231 bytes
+members total: 129 file entries: 129
+unique file paths: 129
+problems: 0
+exit=0
+
+### B3/B4 cross-manifest + baseline.json
+manifest-sha256 rows: 129 unique: 129
+manifest-detail rows: 129 unique: 129
+only in sha256 manifest: 0 []
+only in detail manifest: 0 []
+hash disagreements between manifests: 0 []
+baseline.json entries: 122
+manifest paths in baseline: 122
+manifest paths NOT in baseline: 7
+  ROOT-LEVEL .gitignore
+  ROOT-LEVEL README.md
+  ROOT-LEVEL SHA256SUMS.txt
+  ROOT-LEVEL mac-core-verification.log
+  ROOT-LEVEL preview-verification.log
+  ROOT-LEVEL 从这里开始.md
+  ROOT-LEVEL 更新公告.md
+baseline paths missing from manifest: 0 []
+hash differences vs baseline: 0 []
+CROSS-MANIFEST OK
+exit=0

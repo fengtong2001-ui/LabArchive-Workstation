@@ -1,0 +1,37 @@
+# 多窗口同实例草稿恢复与 journal seq 观测
+
+## 路线 A
+exit1=0 exit2=0
+journal_len=4 seqs=[1, 1, 2, 2] docKeys=['14c8eac4c7594375', 'f9625fd6fb65ae16', '14c8eac4c7594375', 'f9625fd6fb65ae16']
+draft.recovered=[{'records': 2, 'skipped': 2, 'torn': False}, {'records': 2, 'skipped': 2, 'torn': False}]
+w1 c00=11.5 note=恢复甲; w2 c00=22.5 note=恢复乙
+观测：同实例两窗口共用一个 journal 文件时 seq 在不同窗口间重复（如 1,1,2,2）；按 docKey 过滤后各窗口记录仍可恢复，状态正确。
+1	doc.opened	w1	{"bytes": 252, "cols": 3, "fingerprint": "83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", "locator": "<TMP>/mr-A/甲/记录.md", "rows": 4}
+2	draft.recovered	w1	{"records": 2, "skipped": 2, "torn": false}
+3	window.opened	w1	{"locator": "<TMP>/mr-A/甲/记录.md", "title": "记录.md · 14c8eac4c7594375"}
+4	doc.opened	w2	{"bytes": 258, "cols": 3, "fingerprint": "a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759", "locator": "<TMP>/mr-A/乙/记录.md", "rows": 4}
+5	draft.recovered	w2	{"records": 2, "skipped": 2, "torn": false}
+6	window.opened	w2	{"locator": "<TMP>/mr-A/乙/记录.md", "title": "记录.md · f9625fd6fb65ae16"}
+7	app.ready		{"appActive": false, "keyWindow": "", "pagesReady": 2, "t_ready_ms": 313, "windows": 2}
+8	host.note		{"kind": "dump", "state": [{"cells": [["11.5", "17.0", "18.0"], ["21.0", "22.0", "23.0"], ["26.0", "27.0", "28.0"], ["31.0", "32.0", "33.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "14c8eac4c7594375", "fingerprint": "83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", "locator": "<TMP>/mr-A/甲/记录.md", "note": "恢复甲", "rev": 2, "rows": 4, "selection": {"kind": "none"}, "title": "评审合成甲", "undoDepth": 2, "window": "w1"}, {"cells": [["22.5", "47.0", "48.0"], ["51.0", "52.0", "53.0"], ["56.0", "57.0", "58.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "f9625fd6fb65ae16", "fingerprint": "a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759", "locator": "<TMP>/mr-A/乙/记录.md", "note": "恢复乙", "rev": 2, "rows": 4, "selection": {"kind": "none"}, "title": "评审合成乙", "undoDepth": 2, "window": "w2"}]}
+10	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## 路线 B
+exit1=0 exit2=0
+journal_len=4 seqs=[1, 1, 2, 2] docKeys=['fec82c1cc2b887d9', 'e3d9eb03d581ec36', 'fec82c1cc2b887d9', 'e3d9eb03d581ec36']
+draft.recovered=[{'records': 2, 'skipped': 2, 'torn': False}, {'records': 2, 'skipped': 2, 'torn': False}]
+w1 c00=11.5 note=恢复甲; w2 c00=22.5 note=恢复乙
+观测：同实例两窗口共用一个 journal 文件时 seq 在不同窗口间重复（如 1,1,2,2）；按 docKey 过滤后各窗口记录仍可恢复，状态正确。
+1	doc.opened	w1	{"bytes": 252, "cols": 3, "fingerprint": "83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", "locator": "<TMP>/mr-B/甲/记录.md", "rows": 4}
+2	draft.recovered	w1	{"records": 2, "skipped": 2, "torn": false}
+3	window.opened	w1	{"locator": "<TMP>/mr-B/甲/记录.md", "title": "记录.md · fec82c1cc2b887d9"}
+4	doc.opened	w2	{"bytes": 258, "cols": 3, "fingerprint": "a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759", "locator": "<TMP>/mr-B/乙/记录.md", "rows": 4}
+5	draft.recovered	w2	{"records": 2, "skipped": 2, "torn": false}
+6	window.opened	w2	{"locator": "<TMP>/mr-B/乙/记录.md", "title": "记录.md · e3d9eb03d581ec36"}
+7	app.ready		{"appActive": false, "keyWindow": "", "pagesReady": 2, "t_ready_ms": 231, "windows": 2}
+8	host.note		{"kind": "dump", "state": [{"cells": [["11.5", "17.0", "18.0"], ["21.0", "22.0", "23.0"], ["26.0", "27.0", "28.0"], ["31.0", "32.0", "33.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "fec82c1cc2b887d9", "fingerprint": "83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", "locator": "<TMP>/mr-B/甲/记录.md", "note": "恢复甲", "rev": 2, "rows": 4, "selection": {"kind": "none"}, "title": "评审合成甲", "undoDepth": 2, "window": "w1"}, {"cells": [["22.5", "47.0", "48.0"], ["51.0", "52.0", "53.0"], ["56.0", "57.0", "58.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "e3d9eb03d581ec36", "fingerprint": "a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759", "locator": "<TMP>/mr-B/乙/记录.md", "note": "恢复乙", "rev": 2, "rows": 4, "selection": {"kind": "none"}, "title": "评审合成乙", "undoDepth": 2, "window": "w2"}]}
+10	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## 断言
+PASS	A.multiwindow_recovery	exit1=0 exit2=0 journal_records=4 seqs=[1, 1, 2, 2] recovered=[{'records': 2, 'skipped': 2, 'torn': False}, {'records': 2, 'skipped': 2, 'torn': False}] w1=11.5/恢复甲 w2=22.5/恢复乙
+PASS	B.multiwindow_recovery	exit1=0 exit2=0 journal_records=4 seqs=[1, 1, 2, 2] recovered=[{'records': 2, 'skipped': 2, 'torn': False}, {'records': 2, 'skipped': 2, 'torn': False}] w1=11.5/恢复甲 w2=22.5/恢复乙

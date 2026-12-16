@@ -1,0 +1,724 @@
+{
+  "task": "MOD-J",
+  "scenario": "J02 citations/anchors/bidirectional/reorder/styles/isolation/reopen both profiles",
+  "result": {
+    "endnote": {
+      "profile": "endnote",
+      "defaultStyle": "numeric",
+      "citationIds": {
+        "c1": "cit-0001",
+        "c2": "cit-0002",
+        "c3": "cit-0003",
+        "c4": "cit-0004"
+      },
+      "documentBlocks": {
+        "p_intro": "p1",
+        "p_methods": "p2",
+        "p_results": "p3"
+      },
+      "attachments": [
+        {
+          "attachmentId": "att-0001",
+          "entryId": "ref-0001",
+          "kind": "metadata",
+          "label": "RIS paper metadata",
+          "filename": "ris-paper.pdf",
+          "mediaType": "application/pdf",
+          "sizeBytes": 1234,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sandboxRef": "",
+          "metadata": {}
+        },
+        {
+          "attachmentId": "att-0002",
+          "entryId": "ref-0001",
+          "kind": "sandbox-ref",
+          "label": "RIS paper sandbox",
+          "filename": "ris-paper.pdf",
+          "mediaType": "application/pdf",
+          "sizeBytes": 38,
+          "sha256": "4b8f869745871dae8ddad596d929a1d4ffe2e636cff54eb4e9069d0a05e032dc",
+          "sandboxRef": "sandbox/attachments/ris-paper.pdf",
+          "metadata": {}
+        }
+      ],
+      "collections": {
+        "primary": "col-0001",
+        "entries": [
+          "ref-0001",
+          "ref-0003"
+        ]
+      },
+      "numeric": {
+        "citations": [
+          {
+            "citationId": "cit-0001",
+            "entryId": "ref-0001",
+            "resolvedEntryId": "ref-0001",
+            "page": "5",
+            "pageLabel": "p. 5",
+            "blockId": "p4",
+            "displayText": "[1, p. 5]",
+            "position": 1,
+            "number": 1,
+            "yearLabel": "2020",
+            "suffix": ""
+          },
+          {
+            "citationId": "cit-0002",
+            "entryId": "ref-0002",
+            "resolvedEntryId": "ref-0002",
+            "page": "12",
+            "pageLabel": "p. 12",
+            "blockId": "p5",
+            "displayText": "[2, p. 12]",
+            "position": 2,
+            "number": 2,
+            "yearLabel": "2021",
+            "suffix": ""
+          },
+          {
+            "citationId": "cit-0003",
+            "entryId": "ref-0003",
+            "resolvedEntryId": "ref-0003",
+            "page": "5-7",
+            "pageLabel": "pp. 5-7",
+            "blockId": "p6",
+            "displayText": "[3, pp. 5-7]",
+            "position": 3,
+            "number": 3,
+            "yearLabel": "2020",
+            "suffix": ""
+          },
+          {
+            "citationId": "cit-0004",
+            "entryId": "ref-0004",
+            "resolvedEntryId": "ref-0004",
+            "page": "9",
+            "pageLabel": "p. 9",
+            "blockId": "p7",
+            "displayText": "[4, p. 9]",
+            "position": 4,
+            "number": 4,
+            "yearLabel": "2021",
+            "suffix": ""
+          }
+        ],
+        "bibliography": [
+          {
+            "entryId": "ref-0001",
+            "number": 1,
+            "text": "[1] Smith J., 张三, World Health Organization (2020). 中文标题与 English Title. Journal of Synthetic Tests, 12(3), 45-60. https://doi.org/10.1000/ris.2020.001."
+          },
+          {
+            "entryId": "ref-0002",
+            "number": 2,
+            "text": "[2] 中国疾病预防控制中心 (2021). 合成公共卫生指南. https://example.invalid/guide."
+          },
+          {
+            "entryId": "ref-0003",
+            "number": 3,
+            "text": "[3] Smith J., 张三, World Health Organization (2020). A Study of Café and Österreich and çava. Journal of Synthetic Tests, 12(3), 45-60. https://doi.org/10.1000/bib.2020.002."
+          },
+          {
+            "entryId": "ref-0004",
+            "number": 4,
+            "text": "[4] Lee A., 王小明 (2021). Braces and Escapes: & 100% _ test. Proceedings of Synthetic Conf, 1-10. https://example.invalid/lee."
+          }
+        ]
+      },
+      "movedNumeric": {
+        "citations": [
+          {
+            "citationId": "cit-0004",
+            "entryId": "ref-0004",
+            "resolvedEntryId": "ref-0004",
+            "page": "9",
+            "pageLabel": "p. 9",
+            "blockId": "p9",
+            "displayText": "[1, p. 9]",
+            "position": 1,
+            "number": 1,
+            "yearLabel": "2021",
+            "suffix": ""
+          },
+          {
+            "citationId": "cit-0001",
+            "entryId": "ref-0001",
+            "resolvedEntryId": "ref-0001",
+            "page": "5",
+            "pageLabel": "p. 5",
+            "blockId": "p10",
+            "displayText": "[2, p. 5]",
+            "position": 2,
+            "number": 2,
+            "yearLabel": "2020",
+            "suffix": ""
+          },
+          {
+            "citationId": "cit-0002",
+            "entryId": "ref-0002",
+            "resolvedEntryId": "ref-0002",
+            "page": "12",
+            "pageLabel": "p. 12",
+            "blockId": "p11",
+            "displayText": "[3, p. 12]",
+            "position": 3,
+            "number": 3,
+            "yearLabel": "2021",
+            "suffix": ""
+          },
+          {
+            "citationId": "cit-0003",
+            "entryId": "ref-0003",
+            "resolvedEntryId": "ref-0003",
+            "page": "5-7",
+            "pageLabel": "pp. 5-7",
+            "blockId": "p12",
+            "displayText": "[4, pp. 5-7]",
+            "position": 4,
+            "number": 4,
+            "yearLabel": "2020",
+            "suffix": ""
+          }
+        ],
+        "bibliography": [
+          {
+            "entryId": "ref-0004",
+            "number": 1
+          },
+          {
+            "entryId": "ref-0001",
+            "number": 2
+          },
+          {
+            "entryId": "ref-0002",
+            "number": 3
+          },
+          {
+            "entryId": "ref-0003",
+            "number": 4
+          }
+        ]
+      },
+      "authorYear": {
+        "styleResult": {
+          "ok": true,
+          "previousStyle": "numeric",
+          "style": "author-year",
+          "changedCitationIds": [
+            "cit-0004",
+            "cit-0001",
+            "cit-0002",
+            "cit-0003"
+          ]
+        },
+        "citations": [
+          {
+            "citationId": "cit-0004",
+            "entryId": "ref-0004",
+            "resolvedEntryId": "ref-0004",
+            "page": "9",
+            "pageLabel": "p. 9",
+            "blockId": "p13",
+            "displayText": "(Lee & 王小明, 2021, p. 9)",
+            "position": 1,
+            "number": 1,
+            "yearLabel": "2021",
+            "suffix": ""
+          },
+          {
+            "citationId": "cit-0001",
+            "entryId": "ref-0001",
+            "resolvedEntryId": "ref-0001",
+            "page": "5",
+            "pageLabel": "p. 5",
+            "blockId": "p14",
+            "displayText": "(Smith et al., 2020b, p. 5)",
+            "position": 2,
+            "number": 2,
+            "yearLabel": "2020b",
+            "suffix": "b"
+          },
+          {
+            "citationId": "cit-0002",
+            "entryId": "ref-0002",
+            "resolvedEntryId": "ref-0002",
+            "page": "12",
+            "pageLabel": "p. 12",
+            "blockId": "p15",
+            "displayText": "(中国疾病预防控制中心, 2021, p. 12)",
+            "position": 3,
+            "number": 3,
+            "yearLabel": "2021",
+            "suffix": ""
+          },
+          {
+            "citationId": "cit-0003",
+            "entryId": "ref-0003",
+            "resolvedEntryId": "ref-0003",
+            "page": "5-7",
+            "pageLabel": "pp. 5-7",
+            "blockId": "p16",
+            "displayText": "(Smith et al., 2020a, pp. 5-7)",
+            "position": 4,
+            "number": 4,
+            "yearLabel": "2020a",
+            "suffix": "a"
+          }
+        ],
+        "bibliography": [
+          {
+            "entryId": "ref-0004",
+            "yearLabel": "2021",
+            "suffix": "",
+            "text": "Lee, A., & 王小明 (2021). Braces and Escapes: & 100% _ test. Proceedings of Synthetic Conf, 1-10. https://example.invalid/lee."
+          },
+          {
+            "entryId": "ref-0003",
+            "yearLabel": "2020a",
+            "suffix": "a",
+            "text": "Smith, J., 张三, & World Health Organization (2020a). A Study of Café and Österreich and çava. Journal of Synthetic Tests, 12(3), 45-60. https://doi.org/10.1000/bib.2020.002."
+          },
+          {
+            "entryId": "ref-0001",
+            "yearLabel": "2020b",
+            "suffix": "b",
+            "text": "Smith, J., 张三, & World Health Organization (2020b). 中文标题与 English Title. Journal of Synthetic Tests, 12(3), 45-60. https://doi.org/10.1000/ris.2020.001."
+          },
+          {
+            "entryId": "ref-0002",
+            "yearLabel": "2021",
+            "suffix": "",
+            "text": "中国疾病预防控制中心 (2021). 合成公共卫生指南. https://example.invalid/guide."
+          }
+        ]
+      },
+      "isolation": {
+        "librarySnapshotUnchanged": true,
+        "attachmentsUnchanged": true,
+        "commentsUnchanged": true,
+        "attachmentFileUnchanged": true
+      },
+      "documentAfterStyle": [
+        [
+          "p1",
+          "Introduction paragraph about synthetic literature."
+        ],
+        [
+          "p13",
+          "(Lee & 王小明, 2021, p. 9)"
+        ],
+        [
+          "p14",
+          "(Smith et al., 2020b, p. 5)"
+        ],
+        [
+          "p2",
+          "Methods paragraph with a comment."
+        ],
+        [
+          "p15",
+          "(中国疾病预防控制中心, 2021, p. 12)"
+        ],
+        [
+          "p3",
+          "Results paragraph."
+        ],
+        [
+          "p16",
+          "(Smith et al., 2020a, pp. 5-7)"
+        ]
+      ],
+      "reopen": {
+        "style": "numeric",
+        "citations": [
+          {
+            "citationId": "cit-0004",
+            "displayText": "[1, p. 9]"
+          },
+          {
+            "citationId": "cit-0001",
+            "displayText": "[2, p. 5]"
+          },
+          {
+            "citationId": "cit-0002",
+            "displayText": "[3, p. 12]"
+          },
+          {
+            "citationId": "cit-0003",
+            "displayText": "[4, pp. 5-7]"
+          }
+        ],
+        "docTexts": [
+          "Introduction paragraph about synthetic literature.",
+          "(Lee & 王小明, 2021, p. 9)",
+          "(Smith et al., 2020b, p. 5)",
+          "Methods paragraph with a comment.",
+          "(中国疾病预防控制中心, 2021, p. 12)",
+          "Results paragraph.",
+          "(Smith et al., 2020a, pp. 5-7)"
+        ]
+      }
+    },
+    "zotero": {
+      "profile": "zotero",
+      "defaultStyle": "author-year",
+      "citationIds": {
+        "c1": "cit-0001",
+        "c2": "cit-0002",
+        "c3": "cit-0003",
+        "c4": "cit-0004"
+      },
+      "documentBlocks": {
+        "p_intro": "p1",
+        "p_methods": "p2",
+        "p_results": "p3"
+      },
+      "attachments": [
+        {
+          "attachmentId": "att-0001",
+          "entryId": "ref-0001",
+          "kind": "metadata",
+          "label": "RIS paper metadata",
+          "filename": "ris-paper.pdf",
+          "mediaType": "application/pdf",
+          "sizeBytes": 1234,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sandboxRef": "",
+          "metadata": {}
+        },
+        {
+          "attachmentId": "att-0002",
+          "entryId": "ref-0001",
+          "kind": "sandbox-ref",
+          "label": "RIS paper sandbox",
+          "filename": "ris-paper.pdf",
+          "mediaType": "application/pdf",
+          "sizeBytes": 37,
+          "sha256": "b39cfd583fc1d5ed74360ab671c6e7bf4a61c120290e17a29dbe1f7700a15e1c",
+          "sandboxRef": "sandbox/attachments/ris-paper.pdf",
+          "metadata": {}
+        }
+      ],
+      "collections": {
+        "primary": "col-0001",
+        "entries": [
+          "ref-0001",
+          "ref-0003"
+        ]
+      },
+      "numeric": {
+        "citations": [
+          {
+            "citationId": "cit-0001",
+            "entryId": "ref-0001",
+            "resolvedEntryId": "ref-0001",
+            "page": "5",
+            "pageLabel": "p. 5",
+            "blockId": "p4",
+            "displayText": "[1, p. 5]",
+            "position": 1,
+            "number": 1,
+            "yearLabel": "2020",
+            "suffix": ""
+          },
+          {
+            "citationId": "cit-0002",
+            "entryId": "ref-0002",
+            "resolvedEntryId": "ref-0002",
+            "page": "12",
+            "pageLabel": "p. 12",
+            "blockId": "p5",
+            "displayText": "[2, p. 12]",
+            "position": 2,
+            "number": 2,
+            "yearLabel": "2021",
+            "suffix": ""
+          },
+          {
+            "citationId": "cit-0003",
+            "entryId": "ref-0003",
+            "resolvedEntryId": "ref-0003",
+            "page": "5-7",
+            "pageLabel": "pp. 5-7",
+            "blockId": "p6",
+            "displayText": "[3, pp. 5-7]",
+            "position": 3,
+            "number": 3,
+            "yearLabel": "2020",
+            "suffix": ""
+          },
+          {
+            "citationId": "cit-0004",
+            "entryId": "ref-0004",
+            "resolvedEntryId": "ref-0004",
+            "page": "9",
+            "pageLabel": "p. 9",
+            "blockId": "p7",
+            "displayText": "[4, p. 9]",
+            "position": 4,
+            "number": 4,
+            "yearLabel": "2021",
+            "suffix": ""
+          }
+        ],
+        "bibliography": [
+          {
+            "entryId": "ref-0001",
+            "number": 1,
+            "text": "[1] Smith J., 张三, World Health Organization (2020). 中文标题与 English Title. Journal of Synthetic Tests, 12(3), 45-60. https://doi.org/10.1000/ris.2020.001."
+          },
+          {
+            "entryId": "ref-0002",
+            "number": 2,
+            "text": "[2] 中国疾病预防控制中心 (2021). 合成公共卫生指南. https://example.invalid/guide."
+          },
+          {
+            "entryId": "ref-0003",
+            "number": 3,
+            "text": "[3] Smith J., 张三, World Health Organization (2020). A Study of Café and Österreich and çava. Journal of Synthetic Tests, 12(3), 45-60. https://doi.org/10.1000/bib.2020.002."
+          },
+          {
+            "entryId": "ref-0004",
+            "number": 4,
+            "text": "[4] Lee A., 王小明 (2021). Braces and Escapes: & 100% _ test. Proceedings of Synthetic Conf, 1-10. https://example.invalid/lee."
+          }
+        ]
+      },
+      "movedNumeric": {
+        "citations": [
+          {
+            "citationId": "cit-0004",
+            "entryId": "ref-0004",
+            "resolvedEntryId": "ref-0004",
+            "page": "9",
+            "pageLabel": "p. 9",
+            "blockId": "p9",
+            "displayText": "[1, p. 9]",
+            "position": 1,
+            "number": 1,
+            "yearLabel": "2021",
+            "suffix": ""
+          },
+          {
+            "citationId": "cit-0001",
+            "entryId": "ref-0001",
+            "resolvedEntryId": "ref-0001",
+            "page": "5",
+            "pageLabel": "p. 5",
+            "blockId": "p10",
+            "displayText": "[2, p. 5]",
+            "position": 2,
+            "number": 2,
+            "yearLabel": "2020",
+            "suffix": ""
+          },
+          {
+            "citationId": "cit-0002",
+            "entryId": "ref-0002",
+            "resolvedEntryId": "ref-0002",
+            "page": "12",
+            "pageLabel": "p. 12",
+            "blockId": "p11",
+            "displayText": "[3, p. 12]",
+            "position": 3,
+            "number": 3,
+            "yearLabel": "2021",
+            "suffix": ""
+          },
+          {
+            "citationId": "cit-0003",
+            "entryId": "ref-0003",
+            "resolvedEntryId": "ref-0003",
+            "page": "5-7",
+            "pageLabel": "pp. 5-7",
+            "blockId": "p12",
+            "displayText": "[4, pp. 5-7]",
+            "position": 4,
+            "number": 4,
+            "yearLabel": "2020",
+            "suffix": ""
+          }
+        ],
+        "bibliography": [
+          {
+            "entryId": "ref-0004",
+            "number": 1
+          },
+          {
+            "entryId": "ref-0001",
+            "number": 2
+          },
+          {
+            "entryId": "ref-0002",
+            "number": 3
+          },
+          {
+            "entryId": "ref-0003",
+            "number": 4
+          }
+        ]
+      },
+      "authorYear": {
+        "styleResult": {
+          "ok": true,
+          "previousStyle": "numeric",
+          "style": "author-year",
+          "changedCitationIds": [
+            "cit-0004",
+            "cit-0001",
+            "cit-0002",
+            "cit-0003"
+          ]
+        },
+        "citations": [
+          {
+            "citationId": "cit-0004",
+            "entryId": "ref-0004",
+            "resolvedEntryId": "ref-0004",
+            "page": "9",
+            "pageLabel": "p. 9",
+            "blockId": "p13",
+            "displayText": "(Lee & 王小明, 2021, p. 9)",
+            "position": 1,
+            "number": 1,
+            "yearLabel": "2021",
+            "suffix": ""
+          },
+          {
+            "citationId": "cit-0001",
+            "entryId": "ref-0001",
+            "resolvedEntryId": "ref-0001",
+            "page": "5",
+            "pageLabel": "p. 5",
+            "blockId": "p14",
+            "displayText": "(Smith et al., 2020b, p. 5)",
+            "position": 2,
+            "number": 2,
+            "yearLabel": "2020b",
+            "suffix": "b"
+          },
+          {
+            "citationId": "cit-0002",
+            "entryId": "ref-0002",
+            "resolvedEntryId": "ref-0002",
+            "page": "12",
+            "pageLabel": "p. 12",
+            "blockId": "p15",
+            "displayText": "(中国疾病预防控制中心, 2021, p. 12)",
+            "position": 3,
+            "number": 3,
+            "yearLabel": "2021",
+            "suffix": ""
+          },
+          {
+            "citationId": "cit-0003",
+            "entryId": "ref-0003",
+            "resolvedEntryId": "ref-0003",
+            "page": "5-7",
+            "pageLabel": "pp. 5-7",
+            "blockId": "p16",
+            "displayText": "(Smith et al., 2020a, pp. 5-7)",
+            "position": 4,
+            "number": 4,
+            "yearLabel": "2020a",
+            "suffix": "a"
+          }
+        ],
+        "bibliography": [
+          {
+            "entryId": "ref-0004",
+            "yearLabel": "2021",
+            "suffix": "",
+            "text": "Lee, A., & 王小明 (2021). Braces and Escapes: & 100% _ test. Proceedings of Synthetic Conf, 1-10. https://example.invalid/lee."
+          },
+          {
+            "entryId": "ref-0003",
+            "yearLabel": "2020a",
+            "suffix": "a",
+            "text": "Smith, J., 张三, & World Health Organization (2020a). A Study of Café and Österreich and çava. Journal of Synthetic Tests, 12(3), 45-60. https://doi.org/10.1000/bib.2020.002."
+          },
+          {
+            "entryId": "ref-0001",
+            "yearLabel": "2020b",
+            "suffix": "b",
+            "text": "Smith, J., 张三, & World Health Organization (2020b). 中文标题与 English Title. Journal of Synthetic Tests, 12(3), 45-60. https://doi.org/10.1000/ris.2020.001."
+          },
+          {
+            "entryId": "ref-0002",
+            "yearLabel": "2021",
+            "suffix": "",
+            "text": "中国疾病预防控制中心 (2021). 合成公共卫生指南. https://example.invalid/guide."
+          }
+        ]
+      },
+      "isolation": {
+        "librarySnapshotUnchanged": true,
+        "attachmentsUnchanged": true,
+        "commentsUnchanged": true,
+        "attachmentFileUnchanged": true
+      },
+      "documentAfterStyle": [
+        [
+          "p1",
+          "Introduction paragraph about synthetic literature."
+        ],
+        [
+          "p13",
+          "(Lee & 王小明, 2021, p. 9)"
+        ],
+        [
+          "p14",
+          "(Smith et al., 2020b, p. 5)"
+        ],
+        [
+          "p2",
+          "Methods paragraph with a comment."
+        ],
+        [
+          "p15",
+          "(中国疾病预防控制中心, 2021, p. 12)"
+        ],
+        [
+          "p3",
+          "Results paragraph."
+        ],
+        [
+          "p16",
+          "(Smith et al., 2020a, pp. 5-7)"
+        ]
+      ],
+      "reopen": {
+        "style": "numeric",
+        "citations": [
+          {
+            "citationId": "cit-0004",
+            "displayText": "[1, p. 9]"
+          },
+          {
+            "citationId": "cit-0001",
+            "displayText": "[2, p. 5]"
+          },
+          {
+            "citationId": "cit-0002",
+            "displayText": "[3, p. 12]"
+          },
+          {
+            "citationId": "cit-0003",
+            "displayText": "[4, pp. 5-7]"
+          }
+        ],
+        "docTexts": [
+          "Introduction paragraph about synthetic literature.",
+          "(Lee & 王小明, 2021, p. 9)",
+          "(Smith et al., 2020b, p. 5)",
+          "Methods paragraph with a comment.",
+          "(中国疾病预防控制中心, 2021, p. 12)",
+          "Results paragraph.",
+          "(Smith et al., 2020a, pp. 5-7)"
+        ]
+      }
+    }
+  }
+}

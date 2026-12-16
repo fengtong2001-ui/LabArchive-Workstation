@@ -1,0 +1,33 @@
+== MAC-02-build-01 Classic 复建、签名与版本（脱敏：$MAC02WORK=本卡专属临时目录）==
+--- 1) --check-layout ---
+PASS build inputs: 22 Swift sources, one app entry point, app icon, 3 Office templates, 3 ImageJ macros and separate plist
+check_layout_exit=0
+--- 2) 构建 Classic（第 1 次）---
+$MAC02WORK/.labarchive-build-zjchu67n/Classic.app: replacing existing signature
+PASS build inputs: 22 Swift sources, one app entry point, app icon, 3 Office templates, 3 ImageJ macros and separate plist
+Built and locally signed candidate at $MAC02WORK/Classic.app
+build1_exit=0
+--- 3) codesign --verify --strict ---
+codesign_exit=0
+--- 4) 版本与签名信息 ---
+Identifier=local.labarchive.zh.folders.v1
+CodeDirectory v=20400 size=9559 flags=0x2(adhoc) hashes=292+3 location=embedded
+Signature=adhoc
+TeamIdentifier=not set
+--- 5) Info.plist 版本 ---
+1.0.5
+110
+local.labarchive.zh.folders.v1
+13.0
+--- 6) entitlements ---
+Executable=$MAC02WORK/Classic.app/Contents/MacOS/LabArchive
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+--- 7) 可执行文件散列 ---
+d35d6c33d89366b41d24f017b1ca03b13dd03b6d1546ae9ac872d826b88c3f54  (Classic 可执行文件)
+--- 8) 构建第 2 次（同路径，确定性复核）---
+$MAC02WORK/.labarchive-build-b712lafm/Classic2.app: replacing existing signature
+PASS build inputs: 22 Swift sources, one app entry point, app icon, 3 Office templates, 3 ImageJ macros and separate plist
+Built and locally signed candidate at $MAC02WORK/Classic2.app
+build2_exit=0
+d35d6c33d89366b41d24f017b1ca03b13dd03b6d1546ae9ac872d826b88c3f54  (Classic2 可执行文件)
+codesign2_exit=0

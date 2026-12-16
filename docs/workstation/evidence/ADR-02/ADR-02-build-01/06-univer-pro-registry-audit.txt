@@ -1,0 +1,35 @@
+# Univer Pro exchange-node npm lock tree metadata audit (read-only, not installed)
+
+date: 2026-12-16T11:42:34+08:00
+source: https://registry.npmjs.org/ (metadata only; package-lock tree resolved with `npm install --package-lock-only --ignore-scripts` for @univerjs-pro/exchange-node@1.6.3; no Pro tarballs downloaded or installed)
+root dependency: @univerjs-pro/exchange-node@1.6.3; @univerjs-pro/license@1.6.3 license field: "Univer Office SDK Licensing"
+license field of @univerjs-pro/exchange-node@1.6.3: missing (not declared in package metadata)
+lock tree packages (excluding root): 107
+sum of registry dist.unpackedSize: 478722493 bytes = 456.5 MiB = 478.7 MB (all-platform bindings included; NOT local install footprint)
+license distribution:
+   32  MIT
+   25  Univer Office SDK Licensing
+   22  Apache-2.0
+   10  BSD-3-Clause
+    9  None
+    8  ISC
+    1  0BSD
+largest packages:
+  @univerjs-pro/exchange-node-binding-win32-x64-msvc         1.3.1      55.52 MiB  None
+  @univerjs-pro/exchange-node-binding-linux-x64-gnu          1.3.1      46.20 MiB  None
+  @univerjs-pro/exchange-node-binding-linux-x64-musl         1.3.1      46.20 MiB  None
+  @univerjs-pro/exchange-node-binding-darwin-x64             1.3.1      46.04 MiB  None
+  @univerjs-pro/exchange-node-binding-darwin-arm64           1.3.1      40.06 MiB  None
+  @univerjs/engine-formula                                   1.6.3      39.16 MiB  Apache-2.0
+  @univerjs-pro/exchange-node-binding-linux-arm64-gnu        1.3.1      36.96 MiB  None
+  @univerjs-pro/exchange-node-binding-linux-arm64-musl       1.3.1      36.96 MiB  None
+  @univerjs/engine-render                                    1.6.3      27.96 MiB  Apache-2.0
+  @univerjs-pro/engine-shape                                 1.6.3      23.53 MiB  Univer Office SDK Licensing
+  @univerjs-pro/engine-chart                                 1.6.3       7.91 MiB  Univer Office SDK Licensing
+  @univerjs/sheets                                           1.6.3       4.82 MiB  Apache-2.0
+
+darwin-arm64 binding @univerjs-pro/exchange-node-binding-darwin-arm64@1.3.1 unpackedSize: 40.06 MiB
+Commercial packages with license "Univer Office SDK Licensing": 25
+Packages with missing license field: 9
+
+Admission conclusion: Pro Office format exchange requires a commercial Univer Office SDK license; no license key is available and the package is not installed. Not used in Route A tests; native OOXML open reports unsupported_format.

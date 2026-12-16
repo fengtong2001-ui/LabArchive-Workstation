@@ -1,0 +1,28 @@
+MAC-01-build-01 步骤1：独立文件协调探针（本卡新探针 + 立项日探针同码复跑）
+
+--- 09-probe-compile.txt ---
+== compile probe ==
+probe_compile_exit=0
+
+--- 10-probe-run.txt ---
+== run probe (own temp dir, TMPDIR=$MAC01WORK/probe/run) ==
+plain-write-read: true
+sync-coordination callback: true domain: none code: 0 elapsed_ms: 13
+sync-coordination error: none
+sync-coordination bytes-after: true
+bg-coordination callback: true timed_out: false domain: none code: 0 elapsed_ms: 1
+bg-coordination error: none
+read-coordination callback: true domain: none code: 0
+probe-finished: true
+probe_exit=0
+
+--- 11-legacy-probe.txt ---
+== 立项日原探针同码复跑 ==
+png_bytes=     715
+legacy_compile_exit=0
+plain-write-read: true
+coordination callback: true no error 0 
+item: true
+board: true same: true
+legacy_probe_exit=0
+

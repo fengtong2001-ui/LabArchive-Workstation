@@ -1,0 +1,17 @@
+MAC-01-build-01 收尾：原分支、HEAD、工作副本状态与 baseline 核对（施工前后一致）
+
+--- 22-worktree-state.txt ---
+== git status (after all runs) ==
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? docs/
+?? mac/DeskPrototype/
+== HEAD ==
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+== baseline check ==
+OK 32 tasks, 104 cases, current MAC-01
+BASELINE MATCH 122 listed files (additions not checked)
+baseline_exit=0
+

@@ -1,0 +1,124 @@
+{
+  "task": "DEMO-02",
+  "existingModuleGapsReportedNotModified": [
+    {
+      "module": "MOD-C editors/prism",
+      "gap": "No Grouped table or per-group n/mean/sample SD summary API (C04 scope); only ordinary ColumnTable and independent two-sample t-test (C01-C03).",
+      "integrationHandling": "S2Workflow uses an ordinary ColumnTable (one column per image, values=ROI means) via public PrismSession APIs and computes n/mean/sample SD projection from Prism input_snapshot; when both groups have n>=2, calls real PrismSession.run_analysis t-test and cross-checks mean1/mean2/variance1/variance2/sampleSizes. No MOD-C change."
+    },
+    {
+      "module": "MOD-A editors/grid",
+      "gap": "No atomic whole-row append/delete API; GridSession edits are per-cell.",
+      "integrationHandling": "S2Workflow writes a single Measurements worksheet via public set_cell_value per cell and owns record-level undo/redo/delete index synchronised to Prism/Slides; direct per-cell undo outside workflow does not update the record index (documented limitation). No MOD-A change."
+    },
+    {
+      "module": "MOD-F editors/document",
+      "gap": "Inherited from MOD-J: no native citation domain/anchor model or paragraph text-range replace API.",
+      "integrationHandling": "CitationPort inserts undoable citation display paragraphs through public insert_paragraph/delete_block and hosts document-side anchor mapping; S4 tests verify prose/comments/header unchanged on style switch. No MOD-F change."
+    },
+    {
+      "module": "MOD-D editors/image",
+      "gap": "No external image file move/relink identity guard.",
+      "integrationHandling": "S2Workflow check_source/move_source/reconnect_source implements explicit SHA-256 locator guard on synthetic workdir images only; same-name/distractor/absent files rejected explicitly, explicit matching reconnect preserves original image version/measurements. No MOD-D change."
+    }
+  ],
+  "environmentNote": "构建/imagej/ isolated headless assets (Temurin JRE + ij-1.54p.jar + ImageJHelper.class) were initially missing at handoff; reported to chat as blocker; later present under 构建/imagej and all ImageJ-dependent assertions executed and passed. Not downloaded/modified by this card; gitignored asset not committed.",
+  "regressions": {
+    "tests/demo02": {
+      "A": 0,
+      "B": 0,
+      "pass": 43,
+      "fail": 0,
+      "assertions": 43,
+      "ABEqualWithoutRanAt": true,
+      "scenarioEqual": true
+    },
+    "tests/demo01": {
+      "rc": 0,
+      "pass": 35,
+      "fail": 0
+    },
+    "tests/m1": {
+      "rc": 0,
+      "tail": "  [PASS] arch (arch) exit=0 pass=20 fail=0 3598ms log=_logs/arch.log\nENVIRONMENT ISSUES (reported separately from test failures): none\nTEST FAILURES: none\nRESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0"
+    },
+    "existing": {
+      "document": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0"
+      },
+      "grid": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0"
+      },
+      "slides": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0"
+      },
+      "image": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0"
+      },
+      "wps": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0"
+      },
+      "references": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0"
+      }
+    },
+    "arch": {
+      "rc": 0,
+      "lines": [
+        "files scanned: 197 (python=108, js/ts=1), imports checked: 482, resolved edges: 132",
+        "layer file counts: adapters=28, contracts=51, core=11, editors=41, hosts=10, shell=7, tests=43, workers=6",
+        "violations: 0 {}",
+        "RESULT: ARCH CHECK PASS"
+      ]
+    },
+    "check": {
+      "check.py --sync": {
+        "rc": 0,
+        "out": "OK 34 tasks, 104 cases, current DEMO-02"
+      },
+      "check.py": {
+        "rc": 0,
+        "out": "OK 34 tasks, 104 cases, current DEMO-02"
+      },
+      "check.py --baseline": {
+        "rc": 0,
+        "out": "OK 34 tasks, 104 cases, current DEMO-02\nBASELINE MATCH 122 listed files (additions not checked)"
+      }
+    }
+  },
+  "boundary": {
+    "protectedCompared": 1231,
+    "protectedDiffs": [],
+    "referenceCompared": 7,
+    "referenceDiffs": [],
+    "contracts": "compared 56 diffs []",
+    "env01Mismatch": [],
+    "leftover": [],
+    "tokenHits": [],
+    "helperAssets": {
+      "构建/imagej/jre-21/Contents/Home/bin/java": {
+        "exists": true,
+        "bytes": 70432,
+        "sha256": "8261edc44ac1643e7aba9f0df5155b6d81f7977cc8a0374bb7630d838d2a3910"
+      },
+      "构建/imagej/ij-1.54p.jar": {
+        "exists": true,
+        "bytes": 2586953,
+        "sha256": "2e1a09961dfb41cee66ddc821b2577a41a072566ce45a49bae69267099741e20"
+      },
+      "构建/imagej/helper/ImageJHelper.class": {
+        "exists": true,
+        "bytes": 26358,
+        "sha256": "d3fdfde849350e3b3f902eab2b1ff36c918576ba20973ba8c620b788f0117e52"
+      }
+    },
+    "gitIndexEmpty": true,
+    "commitPushed": false
+  }
+}

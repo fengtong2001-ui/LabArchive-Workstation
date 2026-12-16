@@ -1,0 +1,163 @@
+# MOD-D-build-01 最终检查（09-final-check）
+
+日期：2026-12-16T15:36:59+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-D-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；Python：3.9.6
+
+## 1. tests/image final runs (fresh workdir/out-dir A/B)
+command: python3 tests/image/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+A rc=0; B rc=0
+A tail:
+PASS A01_adapter_png_roundtrip_8bit_16bit_and_explicit_rejections | {"eight": {"sha": "6eac051b4b5827a05b5b15b13526622c472b69edd17d0c31043654d81e9cef42", "hash": "755262166d6912f799f90ca86258a388f4bae6a2bd8eb18b5fca296f3d0042de"}, "sixteen": {"sha": "6127cef5aed970601c7feaf74557afe7644f5bf3f5e8b22ccbabb48afe8d92ad", "hash": "603e86f6f5f7245f09628a97b81a31c3535cfda65e37985feb80aced60f5843e"}, "rejections": {"format": "unsuppo
+PASS A02_ref01_s2_band_fixtures_imagej_outputs_match_independent_baseline | {"band01Full": {"mean": 57.5, "areaUm2": 192.0, "areaPx": 32}, "band01Roi": {"mean": 200.0, "areaUm2": 48.0, "areaPx": 8, "resultsTable": {"Area": 48.0, "Mean": 200.0, "StdDev": 0.0, "Min": 200.0, "Max": 200.0, "X": 8.0, "Y": 6.0, "XM": 8.0, "YM": 6.0, "IntDen": 9600.0, "RawIntDen": 1600.0}}, "band02Full": {"mean": 38.75, "areaUm2": 192.0}, "band02Roi": {"me
+PASS Z01_engine_close_leaves_no_java_helper_process_and_temp_cleanup | {"residualProcesses": [], "alive": false}
+SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0
+B tail:
+PASS A01_adapter_png_roundtrip_8bit_16bit_and_explicit_rejections | {"eight": {"sha": "6eac051b4b5827a05b5b15b13526622c472b69edd17d0c31043654d81e9cef42", "hash": "755262166d6912f799f90ca86258a388f4bae6a2bd8eb18b5fca296f3d0042de"}, "sixteen": {"sha": "6127cef5aed970601c7feaf74557afe7644f5bf3f5e8b22ccbabb48afe8d92ad", "hash": "603e86f6f5f7245f09628a97b81a31c3535cfda65e37985feb80aced60f5843e"}, "rejections": {"format": "unsuppo
+PASS A02_ref01_s2_band_fixtures_imagej_outputs_match_independent_baseline | {"band01Full": {"mean": 57.5, "areaUm2": 192.0, "areaPx": 32}, "band01Roi": {"mean": 200.0, "areaUm2": 48.0, "areaPx": 8, "resultsTable": {"Area": 48.0, "Mean": 200.0, "StdDev": 0.0, "Min": 200.0, "Max": 200.0, "X": 8.0, "Y": 6.0, "XM": 8.0, "YM": 6.0, "IntDen": 9600.0, "RawIntDen": 1600.0}}, "band02Full": {"mean": 38.75, "areaUm2": 192.0}, "band02Roi": {"me
+PASS Z01_engine_close_leaves_no_java_helper_process_and_temp_cleanup | {"residualProcesses": [], "alive": false}
+SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0
+02-image-tests A/B equal after removing ranAt/engineStats/P01 startupMs = True
+evidence 02 equals fresh A (normalized) = True; evidence 03-07 equal fresh A = True
+pass=30 fail=0 assertions=30
+
+## 2. QA-01 M1 regression (unchanged 6 steps)
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+preflight: ok
+steps:
+  [PASS] arch-checker (arch) exit=0 202ms log=_logs/arch-checker.log
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 61ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 92ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1336ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 72ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3782ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 3. ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 165 (python=84, js/ts=1), imports checked: 382, resolved edges: 102
+layer file counts: adapters=19, contracts=51, core=11, editors=26, hosts=10, shell=7, tests=35, workers=6
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 34 tasks, 104 cases, current MOD-D
+
+## check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 34 tasks, 104 cases, current MOD-D
+
+## check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 34 tasks, 104 cases, current MOD-D
+BASELINE MATCH 122 listed files (additions not checked)
+
+## git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? demo/
+?? docs/
+?? editors/
+?? experiments/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+?? workers/
+
+## git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+## git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+## git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+## pycache check
+$ find adapters/imagej adapters/image_formats editors/image tests/image tools/image hosts/fileio tests/fileio tests/document tools/document tests/demo01 tools/demo01 tests/m1 tests/contracts tests/shell tests/store tests/links tests/arch -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+## java helper process check (must be empty)
+$ pgrep -f ImageJHelper || true
+rc=0
+(no output)
+
+## task/reviewer check
+$ python3 -c "import json,os; d=json.load(open('docs/workstation/tasks.json')); print([(t['id'],t['state'],t.get('owner'),len(t.get('evidence',[])),bool(t.get('reviewer')),all(os.path.isfile('docs/workstation/'+p) for p in t.get('evidence',[]))) for t in d['tasks'] if t['id'] in ('FIX-DOCVER-01','DEMO-01','MOD-D')]); print('current',d['current'],'tasks',len(d['tasks']))"
+rc=0
+[('DEMO-01', 'DONE', '叮咚鸡 DeepSeek V4.1 Flash 1214（工单 DEMO-01-build-01，2026-12-16）', 13, True, True), ('FIX-DOCVER-01', 'DONE', '叮咚鸡 DeepSeek V4.1 Flash 1214（工单 FIX-DOCVER-01-build-01，2026-12-16）', 13, True, True), ('MOD-D', 'REVIEW', '叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-D-build-01，2026-12-16）', 14, False, True)]
+current MOD-D tasks 34
+
+## frozen contracts 56 files
+rc=0
+compared 56 diffs []
+
+## MOD-D prestate protected files / REF-01 S2 reference / isolated assets
+protected compared=1100 diffs=[]
+REF-01 S2 compared=6 diffs=[]
+existenceBefore={'editors/image': False, 'workers/image': False, 'adapters/image_formats': False, 'tests/image': False, 'tools/image': False, 'docs/workstation/evidence/MOD-D': False}
+workers/image draft exists=False (removed)
+Temurin java rc=0: openjdk version "21.0.13.1" 2026-11-17 LTS
+ij-1.54p.jar:
+sha1 5a677e50910599433e65f4b5bb390e5cd1f794dd
+sha256 2e1a09961dfb41cee66ddc821b2577a41a072566ce45a49bae69267099741e20
+bytes 2586953
+helper classes=['ImageJHelper$HelperError.class', 'ImageJHelper$MiniJson.class', 'ImageJHelper.class']
+
+## 01-env-and-files.txt hash consistency
+mismatched: none
+
+## repository leftover .labarchive_txn/.labarchive_backups check
+hits: none
+
+## sanitization / pycache scan (before writing this file; self-file written sanitized)
+hits: none
+
+## evidence files (14 total; self-hash omitted for 09-final-check.txt)
+f322004880b4a3c9dc46e219ddff33af4fab5d2995f90aa1a974a16767aa47ca  00-pre-state.json  156208 bytes
+08a64ef2641493ffb1e62653ae51d1e52520f127b855890c7e98a8ef430a594f  01-env-and-files.txt  3995 bytes
+07ce24e95aec8fc8067bd10d35e775961a15960958de110cb71d40000cfda162  02-image-tests.json  17914 bytes
+b8cf0bd547636904a8382857d56420dd7f3a6997af5bbe9df06349709f567cb8  02-image-tests.txt  9115 bytes
+bc64c8185d5a29b4e5a9d91a6a7f45145d3d283522f9259a6eb41123e03c3cc5  03-d01-display-vs-pixels.json  1777 bytes
+56d105c42850005ec170644f2e9ecf2fb6732be69430c50c8069e5e181984a5c  04-d02-roi-measurements.json  4170 bytes
+ca4ac1ed84f2fa6685a3b5e85df9b454e7e8e6e22b8a869df4eb34b1b96ea0b9  05-d03-calibration-profiles.json  2663 bytes
+a74adea1d9f2df4c84bc8a17403b53e974a17a3d5db81e09329e279a1a13d351  06-q02-baseline.json  1074 bytes
+5e71d5b30f44d3bcdec880909d6576f7642cc56988c1131be428af59510a57ba  07-adapter-ref01-check.json  1073 bytes
+973c16a56e7aa163a0ffc6e83f66018039b8a5a83d8722e29c745efd6d482eca  08-adr03-measurements.json  5881 bytes
+(this file)  09-final-check.txt
+9d3cc20126c1ac03656b8530500eb6780d449c6ed6e0d30261a581ae9d06a4a6  ADR-03-image-engine.md  15830 bytes
+3be72c196948d2c2b0aab5af4918d9627a7d3b2c76c577f75fa90ac870a891a2  README.md  14440 bytes
+701902adfa039c50affc1c3e20d96d52f940719eb00f7e0faba1b7418c38de99  WORKLOG.md  19591 bytes
+
+## scope / boundary confirmation
+- Route: ImageJ1 1.54p public-domain core + Temurin 21.0.13.1 JRE downloaded to isolated ignored dir 构建/imagej/ (only two approved downloads; SHA-256/SHA-1 verified); thin persistent headless Java helper compiled from adapters/imagej/helper/ImageJHelper.java using existing local JDK 21 javac; explicit Java API only; no Swing/GUI/ImageJ.app/Fiji launched; no macros/RoiManager/WindowManager/GenericDialog; pixels via files/temp binaries, not base64 JSON
+- New/updated delivery: adapters/imagej/ (helper source+compiled class in 构建, engine.py, envelope.py, __init__.py, README.md); adapters/image_formats/ (PNG grayscale 8/16 codec only, no final measurement); editors/image/ (session.py, profiles.py, envelope.py, __init__.py, README.md); tests/image/ (run_tests.py, README.md); tools/image/ (run_image_tests.py 30 assertions, measure_imagej.py); unreviewed draft workers/image/ removed to avoid duplicate measurement implementation; evidence 14 files in docs/workstation/evidence/MOD-D/MOD-D-build-01/ incl ADR-03-image-engine.md and 08-adr03-measurements.json
+- Task docs modified: docs/workstation/tasks.json (FIX-DOCVER-01 DONE with reviewer exact text preserved; MOD-D REVIEW owner/evidence 14/resume, reviewer empty; current=MOD-D; 34 tasks), HANDOFF.md (MOD-D REVIEW entry above old entries), STATUS.md rebuilt
+- Untouched: contracts/ (56 frozen hashes), existing core/shell/hosts/editors/adapters/workers files (only removed previously-created unreviewed workers/image draft), tools/arch/, existing test suites, old evidence incl DEMO-01/FIX-DOCVER-01/REF-01 S2 fixtures, formal app source, branches/index (empty cached diff); no commit/push/publish; no GUI/Office/recording/network beyond approved downloads; no repository files deleted except our own unreviewed draft workers/image; no __pycache__/repo leftover state dirs; tests only wrote temp --workdir/helper temp dirs
+- Task state: MOD-D REVIEW owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-D-build-01，2026-12-16）, evidence=14 files, reviewer empty (DONE not claimed), current=MOD-D; FIX-DOCVER-01/DEMO-01/MOD-F/IO-01 remain DONE
+- Limitations/unverified: Fiji not installed/downloaded/bundled (only internal fiji profile); real ImageJ.app/Fiji desktop/plugins/macros/external open not launched/verified; grayscale 8/16 PNG/single-page TIFF only; no color/multi-page/compressed TIFF; no real stack/channel pixel switching; no threshold mask commit/batch/macro/composite plate (D04-D08); no GUI/input/recording; no STORE hooks; PACT 1.0.0 frozen Selector lacks image ROI selector (contracts unchanged, plain JSON metadata in result rows); no Windows/Linux sidecar/concurrency/extreme failure/PLAN 27 perf gate; ADR-03 timings are single-run observations; 构建/imagej assets not in git and must be re-downloaded/verified/recompiled by documented commands; Temurin GPLv2+CE notice must be retained in distribution
+- Final results: tests/image exit 0/0 (30 PASS / 0 FAIL, A/B deterministic after ignoring ranAt/engineStats/P01 startupMs); M1 regression exit 0 (6/6 PASS, 215 assertions); arch checker exit 0 (0 violations, 165 files, 382 imports, 102 edges); check.py 3 modes exit 0 (34 tasks, 104 cases, current MOD-D; BASELINE MATCH 122)

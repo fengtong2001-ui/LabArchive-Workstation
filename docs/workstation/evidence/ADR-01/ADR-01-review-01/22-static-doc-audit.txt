@@ -1,0 +1,32 @@
+# 静态安全/授权/文档审计（验收员）
+PASS	no_network_clipboard_home_api_in_app_sources	[]
+PASS	shared_web_no_network_api	[]
+PASS	core_journal_path_spec	
+PASS	A_dispose_and_isReleasedWhenClosed	
+PASS	A_nonpersistent_store	
+PASS	B_incognito_close_cleanup	
+PASS	both_route_only_keywindow_routing	
+PASS	candidates_compat_migration_exit	missing=[]
+PASS	decision_admission_weight	missing=[]
+PASS	decision_platform_risk	missing=[]
+PASS	decision_bridge_boundary	missing=[]
+PASS	decision_min_file_auth	missing=[]
+PASS	decision_resource_release	missing=[]
+PASS	decision_swap_rehearsal	missing=[]
+PASS	decision_rollback_license	missing=[]
+PASS	decision_unverified_ui28	missing=[]
+PASS	decision_exit_executable	missing=[]
+PASS	matrix_untested	missing=[]
+PASS	worklog_untested_next	missing=[]
+PASS	Bprime_not_counted_and_reason	
+PASS	matrix_all_28_rows	
+PASS	readme_replay_commands	
+PASS	title_spec_observation_recorded	OBS-ADR01-R01
+
+## 观测与限制
+观测/OBS-ADR01-R01（规格文字差异）：spec/adr01-spec-v1.md 第2节要求窗口标题显示 文件名、docKey 与 fingerprint 前8位；两路线 window.opened payload title 实为 "记录.md · <docKey>"（HostApp.swift:126 与 host.rs:286），页面头部 app.js 另行显示 docName/docKey/fp.slice(0,8)。OS 窗口标题与事件 title 不含 fp 前8位，建议解锁复测时澄清规格或补齐标题。
+观测/OBS-ADR01-R02：同一实例两窗口共用 <root>/.adr01/sessions/<instance>/journal.jsonl 时，journal seq 按窗口各自从1起，实测 [1,1,2,2] 重复；按 docKey 过滤后两窗口均正确恢复，但跨窗口全序不唯一，建议规格明确 seq 范围或全局递增。
+观测/OBS-ADR01-R03：TMPDIR 中 8 条历史 adr01 条目（02:43–02:54）为上一施工会话遗留；本轮全部运行未新增、未改动、未删除；主目录 WebKit/Caches/SavedState 路径均不存在；无 Adr01Route 残留进程。
+限制/LIM-ADR01-R01：00-CANDIDATES.md 第1–5节声明为实现前记录、第7节为本轮追加；文件未纳入版本控制，无法从提交历史独立证明最初落盘时间早于源码，仅核对现存内容与追加说明保留原文。
+限制/LIM-ADR01-R02：本轮独立验收会话锁屏（CGSSessionScreenIsLocked=true，22:44:16 起），无法实测系统焦点/keyWindow/菜单与快捷键路由/保存写盘/身份错配拒绝/关窗重开/可操作冷启动；仅完成离线沙箱启动退出（页内编辑，无提交）、双实例四窗数据隔离、崩溃恢复（干净/撕裂/多窗）、计时间接观测、内存、体积依赖与原始 JSON 复算。
+限制/LIM-ADR01-R03：本项目许可法务、Developer ID 签名/公证、Windows 实机、真实办公引擎与 Office 文件、人工录屏/三档截图/可访问性与真实 UI 未验，施工 ADR 已如实标注；本验收未放行 ADR-02。

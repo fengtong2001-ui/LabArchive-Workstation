@@ -1,0 +1,89 @@
+# REF-01-build-01 领取前状态（相对仓库根执行，输出已脱敏）
+date_utc=2026-12-14T18:00:57Z
+--- git status --short --branch ---
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? docs/
+?? mac/DeskPrototype/
+--- git rev-parse HEAD ---
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+--- git rev-parse --abbrev-ref HEAD ---
+main
+--- git ls-files 计数 ---
+     100
+--- 未跟踪清单（前 40 行） ---
+AGENTS.md
+docs/workstation/HANDOFF.md
+docs/workstation/PLAN.md
+docs/workstation/STATUS.md
+docs/workstation/TEMPLATES.md
+docs/workstation/catalog.tsv
+docs/workstation/check.py
+docs/workstation/evidence/BASE-01/BASE-01-build-01/STOP-REPORT.md
+docs/workstation/evidence/BASE-01/BASE-01-build-02/WORKLOG.md
+docs/workstation/evidence/BASE-01/BASE-01-build-02/build-and-rerun-log.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/collect-log.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/final-branch-head.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/final-git-status.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/final-index-ls-files.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/final-verify-worktree.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/negative-tests.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/post-baseline.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/post-branch-head.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/post-git-status.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/post-index-ls-files.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/post-verify-worktree.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-branch-head.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-content-audit.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-diff-audit.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-git-status-with-ignored.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-git-status.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-index-ls-files.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/restore1-log.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/verify-restore1.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/verify-worktree.txt
+docs/workstation/evidence/BASE-01/BASE-01-review-01/01-pre-state.txt
+docs/workstation/evidence/BASE-01/BASE-01-review-01/02-archive-manifest-audit.txt
+docs/workstation/evidence/BASE-01/BASE-01-review-01/03-restore-and-compare.txt
+docs/workstation/evidence/BASE-01/BASE-01-review-01/04-negative-tests.txt
+docs/workstation/evidence/BASE-01/BASE-01-review-01/05-builds-and-reruns.txt
+docs/workstation/evidence/BASE-01/BASE-01-review-01/06-hash-reproducibility.txt
+docs/workstation/evidence/BASE-01/BASE-01-review-01/07-original-tree-unchanged.txt
+docs/workstation/evidence/BASE-01/BASE-01-review-01/08-content-privacy-audit.txt
+docs/workstation/evidence/BASE-01/BASE-01-review-01/09-mtime-assertion-audit.txt
+docs/workstation/evidence/BASE-01/BASE-01-review-01/10-final-selfcheck.txt
+--- 未跟踪计数 ---
+     163
+--- python3 docs/workstation/check.py ---
+OK 32 tasks, 104 cases, current REF-01
+exit=0
+--- python3 docs/workstation/check.py --baseline ---
+OK 32 tasks, 104 cases, current REF-01
+BASELINE MATCH 122 listed files (additions not checked)
+exit=0
+--- REF-01 任务原表（领取后） ---
+{
+ "id": "REF-01",
+ "phase": "M0",
+ "title": "冻结参考样本与范围",
+ "depends": [
+  "BASE-01"
+ ],
+ "role": "产品与质量",
+ "scope": "对标清单、参考样例、差异记录",
+ "accept": "13 个配置逐项登记版本、平台、样本或缺口，A/C/F 主场景有操作基准",
+ "resume": "已领取：静态登记 13 个配置并生成合成夹具，先交 A/C/F 三段操作基准，再拆 104 条种子",
+ "state": "ACTIVE",
+ "owner": "CodeBuddy M4 xhigh b66fdc8e-a1ab-429a-9012-a4c9b34f1850",
+ "blocker": "",
+ "evidence": [],
+ "reviewer": ""
+}
+current= REF-01 updated= 2026-12-15
+--- catalog.tsv 种子计数与优先级分布 ---
+seeds= 104
+by_priority= {'P0': 39, 'P1': 39, 'P2': 26}
+by_profile= {'Excel': 8, 'WPS': 8, 'Prism': 8, 'ImageJ': 8, 'Fiji': 8, 'Origin': 8, 'Word': 8, 'PowerPoint': 8, 'FlowJo': 8, 'SPSS': 8, 'EndNote': 8, 'Zotero': 8, 'Illustrator': 8}
+by_module= {'A': 8, 'B': 8, 'C': 8, 'D': 16, 'E': 8, 'F': 8, 'G': 8, 'H': 8, 'I': 8, 'J': 16, 'K': 8}

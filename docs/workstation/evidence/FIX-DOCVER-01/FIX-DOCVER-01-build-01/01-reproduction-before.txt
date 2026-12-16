@@ -1,0 +1,11 @@
+# FIX-DOCVER-01 修复前最小复现（纯内存，无写盘）
+
+日期：2026-12-16
+命令：python3 - <<PY ...（见 WORKLOG 第 2 节）
+
+editors/document/session.py sha256=92ef82b13322c9da996cd61f7cf61f09e56335ca0c37f292df4023b52fa055ef
+before_snapshot: document_version=r4 version_counter=4
+after_reopen: document_version=r4 version_counter=1
+after_publish_source: document_version=r2 returned=r2
+after_refresh_dynamic: document_version=r3 returned=r3
+version_sequence=[4, 3, 2, 3] monotonic_non_decreasing=False

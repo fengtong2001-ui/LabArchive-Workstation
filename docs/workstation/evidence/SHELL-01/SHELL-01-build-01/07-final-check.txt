@@ -1,0 +1,124 @@
+# SHELL-01-build-01 最终检查（07-final-check）
+
+日期：2026-12-16T12:28:58+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 SHELL-01-build-01）
+
+## final test rerun (fresh workdir/out-dir)
+$ python3 tests/shell/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+PASS L01_grid_4_rects_nonnegative_no_overlap | {"p-table2": {"x": 0, "y": 0, "width": 720, "height": 450}, "p-image2": {"x": 720, "y": 0, "width": 720, "height": 450}, "p-prism2": {"x": 0, "y": 450, "width": 720, "height": 450}, "p-strip2": {"x": 720, "y": 450, "width": 720, "height": 450}}
+PASS L01_grid_close_compacts_slots | {"p-image2": {"x": 0, "y": 0, "width": 720, "height": 450}, "p-prism2": {"x": 720, "y": 0, "width": 720, "height": 450}, "p-strip2": {"x": 0, "y": 450, "width": 720, "height": 450}}
+PASS B09_repo_fixtures_untouched
+SUMMARY SHELL-01 pass=46 fail=0 contractVersion=1.0.0
+
+reproduce 02-shell-tests.json equals excluding ranAt timestamp=True (byte diff only ranAt field)
+reproduce 03-t01-50rounds.json byte-identical=True
+reproduce 04-t06-keyboard-ime.json byte-identical=True
+reproduce 05-layout-reorder-close.json byte-identical=True
+
+## check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 33 tasks, 104 cases, current SHELL-01
+
+## check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 33 tasks, 104 cases, current SHELL-01
+
+## check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 33 tasks, 104 cases, current SHELL-01
+BASELINE MATCH 122 listed files (additions not checked)
+
+## git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? contracts/
+?? docs/
+?? experiments/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+
+## git diff --cached --stat (index must be empty)
+$ git diff --cached --stat
+rc=0
+(no output)
+
+## git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+## new tree pycache check
+$ find shell hosts tests/shell -name __pycache__ -o -name "*.pyc"
+rc=0
+(no output)
+
+## fixtures sha256
+$ shasum -a 256 tests/shell/fixtures/dirA/记录.md tests/shell/fixtures/dirB/记录.md
+rc=0
+997d794c59b226a15eae9c21163f13613b7dd1422a6e483cff17239f842e9137  tests/shell/fixtures/dirA/记录.md
+ef0385d14d62d43362209f528c5f75e07abd80ffcdde4984c805be2fa585b5f1  tests/shell/fixtures/dirB/记录.md
+
+## frozen contracts check
+$ python3 - <<'EOP'
+import hashlib,os
+expected={}
+for l in open("docs/workstation/evidence/PACT-01/PACT-01-build-01/01-contract-overview.txt",encoding="utf-8"):
+ p=l.split(None,2)
+ if len(p)==3 and len(p[0])==64: expected[p[2].strip()]=p[0]
+d=[]
+for b in ["contracts","tests/contracts"]:
+ for r,ds,fs in os.walk(b):
+  if "__pycache__" in r: continue
+  for f in fs:
+   fp=os.path.join(r,f); h=hashlib.sha256(open(fp,"rb").read()).hexdigest()
+   if expected.get(fp)!=h: d.append(fp)
+print("compared",len(expected),"diffs",d)
+EOP
+rc=0
+compared 56 diffs []
+
+## 01-env-and-files hash consistency
+mismatched files: none
+
+## pre-state snapshot notes
+pre-state captures tasks SHELL-01=TODO/PACT-01=DONE before SHELL task updates; current final: PACT-01 DONE, SHELL-01 REVIEW
+pre-state contracts frozen check diff: []
+pre-state fixture hashes: {"tests/shell/fixtures/dirA/记录.md": "997d794c59b226a15eae9c21163f13613b7dd1422a6e483cff17239f842e9137", "tests/shell/fixtures/dirB/记录.md": "ef0385d14d62d43362209f528c5f75e07abd80ffcdde4984c805be2fa585b5f1"}
+
+## evidence files (11 total; self-hash omitted for 07-final-check.txt)
+f16fda73bdc3e68aadf652f9a226edab93f30a874c8d29be6739b6436f5522b6  00-pre-state.json  3745 bytes
+00bd5746f3f4bf00fb584c6b54c43f8cc6b26b200adbe0ef3975a19415209c46  01-env-and-files.txt  2110 bytes
+b795e00ad3e96f34c7c07efb9e7135d935148c89ca81bd6fbe94051640b2e867  02-shell-tests.json  7285 bytes
+4f4f8c304f027bc505605d05cae3d07b008093ea254cda59126e809d4ee7fa20  02-shell-tests.txt  4075 bytes
+f7338642d2657a50003c11fd8a065717c63a500a5304eb0cc0d5f786712b8d94  03-t01-50rounds.json  20772 bytes
+0e2c7c4de8fab5f9a01072bb65f2906d49042397cdadbdde3e32938237def9c8  04-t06-keyboard-ime.json  37223 bytes
+b8490cbca0d04f8f286d4ef1aef6e99f4aeead42ee21d2dfa926cf1826e0a4b9  05-layout-reorder-close.json  8216 bytes
+224ca9bb7d9e09e87501c2c3cc927f6c8e200254b9d630df6e5acdba4ba480e9  06-boundary-check.txt  1099 bytes
+(this file)  07-final-check.txt  (self size omitted)
+291ef6a87adf053231394d2f3892a55ab3497ffccada02a003b9ddc4ccb14457  README.md  6283 bytes
+7695cb9a54f12a213e42acca8e9f62081b7038baa9cdaf0a2364d0a847b14b3d  WORKLOG.md  10150 bytes
+
+## sanitization check
+hits: none
+
+## process residue check (informational)
+32718 /Applications/wpsoffice.app/Contents/PlugIns/recentfiles.appex/Contents/MacOS/recentfiles
+42055 /Applications/wpsoffice.app/Contents/PlugIns/WPSFinderMenu.appex/Contents/MacOS/WPSFinderMenu
+
+## scope / boundary confirmation
+- New tree: shell/ (6 py + README), hosts/ (README + headless/ 4 py), tests/shell/ (README, run_tests.py, fixtures/dirA/记录.md, fixtures/dirB/记录.md)
+- New evidence: docs/workstation/evidence/SHELL-01/SHELL-01-build-01/ (11 files)
+- Task docs modified: docs/workstation/tasks.json (PACT-01 DONE recorded + SHELL-01 REVIEW), docs/workstation/HANDOFF.md (2 entries this date for PACT-01 DONE + SHELL-01 REVIEW), docs/workstation/STATUS.md (regenerated)
+- Formal app source, fixtures, old evidence, checker, PLAN, frozen contracts/ 56 files, branch and git index untouched by SHELL-01; no commit/push/publish; no GUI launched; no dependency installs (>100MB rule not needed); no repository file deleted
+- Task state: SHELL-01 = REVIEW, owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 SHELL-01-build-01，2026-12-16）, reviewer empty (DONE not claimed); current=SHELL-01
+- Tests final: 46 PASS / 0 FAIL, exit 0; reproducible evidence files byte-identical on rerun; BASELINE MATCH 122

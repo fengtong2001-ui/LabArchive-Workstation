@@ -1,0 +1,151 @@
+# DEMO-01-build-01 最终检查（09-final-check）
+
+日期：2026-12-16T14:53:45+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 DEMO-01-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；Python：3.9.6
+
+## 1. final tests/demo01 run (fresh workdir/out-dir A/B)
+command: python3 tests/demo01/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+A rc=0; B rc=0
+A tail:
+PASS T06_01_keyboard_focus_and_ime_composition_guard_real_editors | {"keyboardFocus": true, "imeComposition": {"buffer": "zhongwen", "suppressed": [{"key": "s", "mods": ["Mod"], "ok": true, "handled": false, "suppressed": true, "reason": "ime_composing"}, {"key": "tab", "mods": ["Ctrl"], "ok": true, "handled": false, "suppressed": true, "reason": "ime_composing"}, {"key": "w", "mods": ["Mod"], "ok": true, "handled": false, "
+PASS T06_02_ime_commit_chinese_undo_redo_and_ime_cancel_real_document | {"beforeCommit": "正文：", "afterCommit": "正文：中文", "afterUndo": "正文：", "afterRedo": "正文：中文", "undoApplied": 1, "redoApplied": 1, "imeCancelLeavesContent": true}
+PASS T06_03_save_only_focused_dialog_escape_and_keyboard_cycle_focus_visible | {"savesAfterDoc": {"doc": 1, "grid": 0}, "savesAfterGrid": {"doc": 1, "grid": 1}, "dialogEscapeFocus": "pDoc", "dialogOk": true, "keyboardCycleOk": true}
+SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0
+B tail:
+PASS T06_01_keyboard_focus_and_ime_composition_guard_real_editors | {"keyboardFocus": true, "imeComposition": {"buffer": "zhongwen", "suppressed": [{"key": "s", "mods": ["Mod"], "ok": true, "handled": false, "suppressed": true, "reason": "ime_composing"}, {"key": "tab", "mods": ["Ctrl"], "ok": true, "handled": false, "suppressed": true, "reason": "ime_composing"}, {"key": "w", "mods": ["Mod"], "ok": true, "handled": false, "
+PASS T06_02_ime_commit_chinese_undo_redo_and_ime_cancel_real_document | {"beforeCommit": "正文：", "afterCommit": "正文：中文", "afterUndo": "正文：", "afterRedo": "正文：中文", "undoApplied": 1, "redoApplied": 1, "imeCancelLeavesContent": true}
+PASS T06_03_save_only_focused_dialog_escape_and_keyboard_cycle_focus_visible | {"savesAfterDoc": {"doc": 1, "grid": 0}, "savesAfterGrid": {"doc": 1, "grid": 1}, "dialogEscapeFocus": "pDoc", "dialogOk": true, "keyboardCycleOk": true}
+SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0
+
+reproducibility: 02-demo01-tests.json A/B equal after removing ranAt = True; scenario JSON 03-08 A/B byte-identical = True
+evidence 02 equals fresh run = True; evidence 03-08 equal fresh runs byte-identical = True
+pass=35 fail=0 assertions=35
+
+## 2. QA-01 M1 regression (unchanged 6 steps)
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+preflight: ok
+steps:
+  [PASS] arch-checker (arch) exit=0 173ms log=_logs/arch-checker.log
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 56ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 80ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1178ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 69ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3629ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 3. ARCH-01 dependency direction check (demo/tools outside scanned roots; B04 covers demo static imports)
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 149 (python=73, js/ts=1), imports checked: 337, resolved edges: 92
+layer file counts: adapters=10, contracts=51, core=11, editors=21, hosts=10, shell=7, tests=33, workers=6
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 33 tasks, 104 cases, current DEMO-01
+
+## check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 33 tasks, 104 cases, current DEMO-01
+
+## check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 33 tasks, 104 cases, current DEMO-01
+BASELINE MATCH 122 listed files (additions not checked)
+
+## git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? demo/
+?? docs/
+?? editors/
+?? experiments/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+?? workers/
+
+## git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+## git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+## git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+## pycache check
+$ find demo tests/demo01 tools/demo01 hosts/fileio tests/fileio tests/document tools/document tests/grid tests/prism tests/m1 tests/contracts tests/shell tests/store tests/links tests/arch -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+## task/reviewer check
+$ python3 -c "import json; d=json.load(open('docs/workstation/tasks.json')); print([(t['id'],t['state'],t.get('owner'),len(t.get('evidence',[])),bool(t.get('reviewer'))) for t in d['tasks'] if t['id'] in ('MOD-F','IO-01','DEMO-01')]); print('current',d['current'])"
+rc=0
+[('IO-01', 'DONE', '叮咚鸡 DeepSeek V4.1 Flash 1214（工单 IO-01-build-01，2026-12-16）', 13, True), ('MOD-F', 'DONE', '叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-F-build-01，2026-12-16）', 13, True), ('DEMO-01', 'REVIEW', '叮咚鸡 DeepSeek V4.1 Flash 1214（工单 DEMO-01-build-01，2026-12-16）', 13, False)]
+current DEMO-01
+
+## frozen contracts 56 files
+rc=0
+compared 56 diffs []
+
+## protected existing files (pre-DEMO-01)
+rc=0
+protected compared 1062 diffs []
+existenceBefore {'demo': False, 'demo/s1': False, 'tests/demo01': False, 'tools/demo01': False, 'docs/workstation/evidence/DEMO-01': False}
+
+## 01-env-and-files.txt hash consistency
+mismatched: none
+
+## repository leftover .labarchive_txn/.labarchive_backups check
+hits: none
+
+## sanitization / pycache scan (before writing this file; self-file written sanitized)
+hits: none
+
+## evidence files (13 total; self-hash omitted for 09-final-check.txt)
+d105fdf32725cdca54522ada81cb711264d884baba84dd0dde1547b9640eb51a  00-pre-state.json  150410 bytes
+06e69783d0887b47ce052d92992ff58d0f76390e173499e4ac377ca8bb7fdf0d  01-env-and-files.txt  1556 bytes
+e6519339b817cd6e938debff41343171b6da79061f3868efc09b135ef74a8c4a  02-demo01-tests.json  19278 bytes
+ede9415454559459a2b9d29174c7372ece93fdc5fed037f0824acecd3c00bb10  02-demo01-tests.txt  12013 bytes
+f32c6ada4ec3716529c93180c5bf5979c0c80fd28210b823494346a5830489df  03-s1-main-flow.json  18156 bytes
+258453e2f8cfeb1d6fc41c753e675d823b188488c8e4f51ebf96c2fb22dc0578  04-s1-confirm-io.json  5812 bytes
+409197e87484d0f91a80037de60904675a77fff16eae6575505cd663df687aa2  05-s1-export-verify.json  3714 bytes
+59896f1ebdbaa241f2a82d7dac09797db90560f622a090b6906959da866110f9  06-s1-reopen-locate.json  6907 bytes
+06b8af82f248403f43ae1e7075c770a7284dc9a48e323a4797e3c8eb49893b02  07-t01-t02.json  5544 bytes
+162a7f80e5985cd77552e7d76ac69efe3f103b4e0ff43ae585cec89bb2e4a543  08-t03-to-t06.json  32929 bytes
+(this file)  09-final-check.txt
+4166f0dba6bac8ad9215ffdf0db1dc93e75d3e566ed079b97a08383ae667c309  README.md  20086 bytes
+48d1bdab756b67b7b50ee0ed80bd7610234bb761d980a1898308cee9a31621b9  WORKLOG.md  18310 bytes
+
+## scope / boundary confirmation
+- New tree: demo/ (demo/__init__.py, demo/s1/__init__.py, bindings.py, artifacts.py, workflow.py, services.py, panes.py, README.md); tests/demo01/ (run_tests.py, README.md); tools/demo01/ (run_demo01_tests.py, crash_child.py)
+- New evidence: docs/workstation/evidence/DEMO-01/DEMO-01-build-01/ (13 files)
+- Task docs modified: docs/workstation/tasks.json (IO-01 DONE with reviewer exact text and 13 evidence preserved; DEMO-01 REVIEW owner/evidence/resume; current=DEMO-01), HANDOFF.md (DEMO-01 entry + IO-01 DONE closure above old entries), STATUS.md regenerated
+- Untouched: contracts/ (56 frozen hashes), core/, shell/, hosts/, editors/, adapters/, workers/, tools/arch/, existing suites tests/contracts|shell|store|links|arch|m1|grid|prism|document|fileio and their assertions/behavior, formal app source, old evidence incl MAC/MOD/IO/STORE/LINK/SHELL/REF-01, branches/index (empty cached diff); no commit/push/publish; no GUI/Office/WPS/Excel/recording; no network/dependency install; no repository files deleted; no __pycache__; tests only wrote in temp --workdir roots
+- Task state: IO-01 DONE (reviewer exact text recorded, 13 evidence preserved); DEMO-01 REVIEW owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 DEMO-01-build-01，2026-12-16）, evidence=13 files, reviewer empty (DONE not claimed); current=DEMO-01; MOD-F remains DONE
+- Known existing-module defect candidate (not modified; documented in demo/s1/README.md, WORKLOG.md section 5, README.md): editors/document/session.py DocumentSession.from_snapshot does not restore version_counter; document version label can regress after reopen+publish/refresh (minimal repro: 3-paragraph doc r4 -> from_snapshot version_counter=1 -> publish_source r2); Prism resultVersion/field bindings/data/locators unaffected; recommend separate fix card
+- Final results: tests/demo01 exit 0/0 (35 PASS / 0 FAIL, A/B deterministic except ranAt); M1 regression exit 0 (6/6 PASS, 215 assertions); arch checker exit 0 (0 violations, 149 files, 337 imports, 92 edges); BASELINE MATCH 122

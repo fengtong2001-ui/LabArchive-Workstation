@@ -1,0 +1,27 @@
+# 环境与工具链（相对仓库根执行；不含个人绝对路径）
+date_utc=2026-12-14T18:15:30Z
+--- sw_vers ---
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+--- uname -m ---
+arm64
+--- python ---
+Python 3.9.6
+scipy 1.13.1 openpyxl 3.1.5
+--- swift ---
+swift-driver version: 1.168.6 Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+Target: arm64-apple-macosx27.2.0
+--- xcodebuild ---
+xcode-select: error: tool 'xcodebuild' requires Xcode, but active developer directory '/Library/Developer/CommandLineTools' is a command line tools instance
+--- shell LANG ---
+LANG=C.UTF-8
+--- 会话类型 ---
+Aqua
+--- catalog.tsv 未被修改的佐证 ---
+sha256 0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe
+size 13893
+mtime_utc 2026-12-14T05:03:07.809230Z
+--- 本卡新增目录 ---
+docs/workstation/evidence/REF-01/REF-01-build-01/
+构建/工作站-M0/REF-01/REF-01-build-01/

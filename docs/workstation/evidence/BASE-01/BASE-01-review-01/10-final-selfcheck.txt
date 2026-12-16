@@ -1,0 +1,70 @@
+### 本会话结束时的 git status 差异（相对验收前）
+  33a34,46
+  > ?? docs/workstation/evidence/BASE-01/BASE-01-review-01/01-pre-state.txt
+  > ?? docs/workstation/evidence/BASE-01/BASE-01-review-01/02-archive-manifest-audit.txt
+  > ?? docs/workstation/evidence/BASE-01/BASE-01-review-01/03-restore-and-compare.txt
+  > ?? docs/workstation/evidence/BASE-01/BASE-01-review-01/04-negative-tests.txt
+  > ?? docs/workstation/evidence/BASE-01/BASE-01-review-01/05-builds-and-reruns.txt
+  > ?? docs/workstation/evidence/BASE-01/BASE-01-review-01/06-hash-reproducibility.txt
+  > ?? docs/workstation/evidence/BASE-01/BASE-01-review-01/07-original-tree-unchanged.txt
+  > ?? docs/workstation/evidence/BASE-01/BASE-01-review-01/08-content-privacy-audit.txt
+  > ?? docs/workstation/evidence/BASE-01/BASE-01-review-01/09-mtime-assertion-audit.txt
+  > ?? docs/workstation/evidence/BASE-01/BASE-01-review-01/10-final-selfcheck.txt
+  > ?? docs/workstation/evidence/BASE-01/BASE-01-review-01/ACCEPTANCE-MATRIX.md
+  > ?? docs/workstation/evidence/BASE-01/BASE-01-review-01/REVIEW-PLAN.md
+  > ?? docs/workstation/evidence/BASE-01/BASE-01-review-01/indep_compare.py
+
+### 分支/HEAD/索引最终复核
+main
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+  index identical
+
+### 施工证据与快照未被本会话改动（mtime 均早于本会话开始 00:34）
+  12-15 00:31 docs/workstation/evidence/BASE-01/BASE-01-build-02/WORKLOG.md
+  12-15 00:29 docs/workstation/evidence/BASE-01/BASE-01-build-02/build-and-rerun-log.txt
+  12-15 00:23 docs/workstation/evidence/BASE-01/BASE-01-build-02/collect-log.txt
+  12-15 00:31 docs/workstation/evidence/BASE-01/BASE-01-build-02/final-branch-head.txt
+  12-15 00:31 docs/workstation/evidence/BASE-01/BASE-01-build-02/final-git-status.txt
+  12-15 00:31 docs/workstation/evidence/BASE-01/BASE-01-build-02/final-index-ls-files.txt
+  12-15 00:31 docs/workstation/evidence/BASE-01/BASE-01-build-02/final-verify-worktree.txt
+  12-15 00:29 docs/workstation/evidence/BASE-01/BASE-01-build-02/negative-tests.txt
+  12-15 00:27 docs/workstation/evidence/BASE-01/BASE-01-build-02/post-baseline.txt
+  12-15 00:27 docs/workstation/evidence/BASE-01/BASE-01-build-02/post-branch-head.txt
+  12-15 00:27 docs/workstation/evidence/BASE-01/BASE-01-build-02/post-git-status.txt
+  12-15 00:27 docs/workstation/evidence/BASE-01/BASE-01-build-02/post-index-ls-files.txt
+  12-15 00:27 docs/workstation/evidence/BASE-01/BASE-01-build-02/post-verify-worktree.txt
+  12-15 00:21 docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-branch-head.txt
+  12-15 00:22 docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-content-audit.txt
+  12-15 00:21 docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-diff-audit.txt
+  12-15 00:21 docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-git-status-with-ignored.txt
+  12-15 00:21 docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-git-status.txt
+  12-15 00:21 docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-index-ls-files.txt
+  12-15 00:23 docs/workstation/evidence/BASE-01/BASE-01-build-02/restore1-log.txt
+  12-15 00:23 docs/workstation/evidence/BASE-01/BASE-01-build-02/verify-restore1.txt
+  12-15 00:23 docs/workstation/evidence/BASE-01/BASE-01-build-02/verify-worktree.txt
+  12-15 00:28 SNAP/RESTORE.md
+  12-15 00:22 SNAP/collect_snapshot.py
+  12-15 00:23 SNAP/manifest-detail.tsv
+  12-15 00:23 SNAP/manifest-sha256.txt
+  12-15 00:23 SNAP/restore_snapshot.py
+  12-15 00:23 SNAP/snapshot.sha256
+  12-15 00:23 SNAP/source-snapshot.tar.gz
+  12-15 00:23 SNAP/verify_snapshot.py
+
+### 本会话证据中的个人路径/邮箱泄漏检查
+  (无输出=0 泄漏)
+
+### 本会话证据文件清单
+  01-pre-state.txt
+  02-archive-manifest-audit.txt
+  03-restore-and-compare.txt
+  04-negative-tests.txt
+  05-builds-and-reruns.txt
+  06-hash-reproducibility.txt
+  07-original-tree-unchanged.txt
+  08-content-privacy-audit.txt
+  09-mtime-assertion-audit.txt
+  10-final-selfcheck.txt
+  ACCEPTANCE-MATRIX.md
+  REVIEW-PLAN.md
+  indep_compare.py

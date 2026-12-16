@@ -1,0 +1,42 @@
+$ date
+Wed Dec 16 11:41:28 CST 2026
+$ sw_vers
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+$ uname -a
+Darwin MacBook-Air-4.local 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:07 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T8132 arm64
+$ sysctl -n hw.model
+Mac16,12
+$ sysctl -n hw.memsize
+17179869184
+$ df -k /
+Filesystem     1024-blocks      Used Available Capacity iused     ifree %iused  Mounted on
+/dev/disk3s1s1   239362496  13436976  28733352    32%  486811 287333520    0%   /
+$ python3 -V
+Python 3.9.6
+$ node -v
+v24.22.3
+$ npm -v
+11.19.1
+$ which node
+<HOME>/.local/bin/node
+$ which python3
+/usr/bin/python3
+$ which sandbox-exec
+/usr/bin/sandbox-exec
+app wpsoffice.app: present
+app Numbers.app: present
+app Pages.app: present
+app Keynote.app: present
+app LibreOffice.app: absent
+app Microsoft Excel.app: absent
+app Microsoft Word.app: absent
+app Microsoft PowerPoint.app: absent
+tool soffice: MISSING
+tool libreoffice: MISSING
+tool onlyoffice-desktopeditors: MISSING
+tool docker: MISSING
+tool java: /usr/bin/java
+tool unzip: /usr/bin/unzip
+tool zip: /usr/bin/zip

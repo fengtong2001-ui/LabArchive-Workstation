@@ -1,0 +1,19 @@
+# 08 隔离 harness 编译（MAC-02-review-01，最终版含 R9）
+说明：绝对路径以 WORK 替代。
+## 首轮失败
+首轮编译失败原文保留在 08a-harness-first-compile.txt：
+mac02r-harness.swift:44 'CFData?' is not convertible to 'Data'，属本会话隔离测试自身的类型转换写法问题，
+与应用源码无关；修正只改本会话自写的 mac02r-harness.swift（改为 provider.data as Data? 并纳入 guard）。
+## 命令
+xcrun --sdk macosx swiftc -parse-as-library -swift-version 5 -O -D LAB_DESK_ROOM -sdk <SDK> -target arm64-apple-macos13.0 restore/mac/*.swift mac02r-harness.swift -o mac02r-harness
+## 参与编译的 mac 源文件数
+      22
+## 编译（第 2 次，含 R9 观察用例）
+swiftc exit=0
+## 产物与源散列
+6dd64aa35d35062c92b7a0822bda1603fcbdd39770666750766b66078b3f75c3  WORK/mac02r-harness-final
+042a1d24d7f12e713ed1608d6cb517e07021f4e3b8992a24db67836d9d90bce1  EVID/mac02r-harness.swift
+## 静态核实：harness 是否绕过应用接口直接写板
+(无命中：写入全部经 OfficeImageClipboard.write)
+## 静态核实：OfficeImageClipboard.write 调用点数量
+15

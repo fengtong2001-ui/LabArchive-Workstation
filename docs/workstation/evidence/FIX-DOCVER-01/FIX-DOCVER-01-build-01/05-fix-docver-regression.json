@@ -1,0 +1,23 @@
+{
+  "task": "FIX-DOCVER-01",
+  "scenario": "reopen restores version_counter; publish/refresh monotonic document_version",
+  "result": {
+    "beforeVersion": "r5",
+    "beforeCounter": 5,
+    "reopenedCounter": 7,
+    "r15SnapshotCounter": 15,
+    "legacySnapshot": [
+      "r1",
+      1
+    ],
+    "publishVersion": "r6",
+    "refreshVersion": "r7",
+    "versionSequence": [
+      "r5",
+      "r6",
+      "r7"
+    ],
+    "fieldAfterPublish": "P = [待刷新：绑定 r1，源 r2]",
+    "fieldAfterRefresh": "P = 0.28786413473"
+  }
+}

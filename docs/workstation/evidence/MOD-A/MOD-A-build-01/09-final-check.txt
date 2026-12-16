@@ -1,0 +1,152 @@
+# MOD-A-build-01 最终检查（09-final-check）
+
+日期：2026-12-16T13:36:24+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-A-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；Python：3.9.6
+
+## 1. final tests/grid run (fresh workdir/out-dir A/B)
+command: python3 tests/grid/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+A rc=0; B rc=0
+A tail:
+PASS ST06_committed_revision_reopens_with_same_cells | {"reopenedC1": {"value": "draft-note", "valueType": "text"}, "storedRevision": "r2"}
+PASS ST07_store_log_sequence_and_sandbox_only | {"logTypes": ["project.init", "asset.register", "session.open", "draft.edit", "revision.commit", "session.open"]}
+SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0
+B tail:
+PASS ST06_committed_revision_reopens_with_same_cells | {"reopenedC1": {"value": "draft-note", "valueType": "text"}, "storedRevision": "r2"}
+PASS ST07_store_log_sequence_and_sandbox_only | {"logTypes": ["project.init", "asset.register", "session.open", "draft.edit", "revision.commit", "session.open"]}
+SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0
+
+reproducibility: 02-grid-tests.json A/B equal excluding ranAt = True; scenario JSON A/B byte-identical = True
+evidence 02-grid-tests.json equals fresh run excluding ranAt = True
+pass=56 fail=0 assertions=56
+
+## adapter determinism
+$ python3 - <<code (xlsx serialize twice + open)
+rc=0
+xlsx deterministic: True 10d852a9d4223c31280ff1c4
+open: True unsupported_format
+
+## 2. QA-01 M1 regression (unchanged 6 steps)
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+python: /usr/bin/python3 (Python 3.9.6)  platform: macOS-27.2.1-arm64-arm-64bit
+preflight: ok
+steps:
+  [PASS] arch-checker (arch) exit=0 135ms log=_logs/arch-checker.log
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 59ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 87ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1344ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 75ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3324ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 3. ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 113 (python=46, js/ts=1), imports checked: 227, resolved edges: 61
+layer file counts: adapters=6, contracts=51, core=11, editors=9, hosts=5, shell=7, tests=24, workers=0
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 33 tasks, 104 cases, current MOD-A
+
+## check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 33 tasks, 104 cases, current MOD-A
+
+## check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 33 tasks, 104 cases, current MOD-A
+BASELINE MATCH 122 listed files (additions not checked)
+
+## git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? docs/
+?? editors/
+?? experiments/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+
+## git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+## git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+## git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+## pycache check
+$ find editors adapters tests/grid tools/grid tests/contracts tests/shell tests/store tests/links tests/arch tests/m1 -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+## task/reviewer check
+$ python3 -c "import json; d=json.load(open('docs/workstation/tasks.json')); print([(t['id'],t['state'],t.get('owner'),len(t.get('evidence',[])),bool(t.get('evidence'))) for t in d['tasks'] if t['id'] in ('QA-01','MOD-A')]); print('current',d['current'])"
+rc=0
+[('QA-01', 'DONE', '叮咚鸡 DeepSeek V4.1 Flash 1214（工单 QA-01-build-01，2026-12-16）', 10, True), ('MOD-A', 'REVIEW', '叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-A-build-01，2026-12-16）', 13, True)]
+current MOD-A
+
+## frozen contracts 56 files
+rc=0
+compared 56 diffs []
+
+## protected existing files (MOD-A pre-state)
+rc=0
+compared 416 diffs []
+
+## 01-env-and-files.txt hash consistency
+mismatched: none
+
+## fixtures 复制预览.xlsx hash (read-only check)
+20c91d26f5f5204fad7ff6714d857a08f4ac8a3c17ae7e580e89debf24a2c114  fixtures/复制预览.xlsx
+
+## sanitization / pycache scan (before writing this file; self-file written sanitized)
+hits: none
+
+## evidence files (13 total; self-hash omitted for 09-final-check.txt)
+3455f8f54d3d0e2cff34bfcb3ff37db15adad6f9aeff39d8e0331b3816b84f47  00-pre-state.json  56098 bytes
+ef9b4ef7e5d8d3ca56e135ee781c84cc5e0d1e2f3019c55a7f219944eeb78ae0  01-env-and-files.txt  2256 bytes
+3e32447e6329cc0096a5d4381a3a555455211fb0e99554b80b7ad3a51f544cd3  02-grid-tests.json  13683 bytes
+7b4edf838f93ceab11a6497997057d3812e3a119ece4e6f34367cd9834bbb353  02-grid-tests.txt  8619 bytes
+fe94a7eb94905f55015cf8e37126eb5315d8fd5020991b908d928c132c6246aa  03-a01-selection-edit.json  409 bytes
+5963961645af27436c0311dfac6a2642356104e9904dff08ae43ebd3224f0873  04-a02-formula-fill.json  788 bytes
+b73113893e354fb030116a44037830c0dbbb26fb2e3158f1ac3565dba8a55e3f  05-a03-crossfile.json  1784 bytes
+749510daefec9e6042a8544b0aab06d2c030432cfdcda56683a98fba42d418bc  06-q05-samenames.json  1133 bytes
+daa24db453b70acb1b506a57ba77cb8120172b0789e34ad5e2fb240eb42bd093  07-format-adapter.txt  2260 bytes
+20c89f273b31da6485d05a850a12ea457109151a7e0b421b2326a236a0230772  08-store-draft-commit.json  402 bytes
+(this file)  09-final-check.txt
+b33697a7b041e335273f7b6dfddefc8f7a8f4522a256584a68b18d50b79dae74  README.md  10273 bytes
+bc95b072c3495a19b7769651e9f7ee5bc8c6e5c562b0b33f7e95708c32ad7cd1  WORKLOG.md  13654 bytes
+
+## scope / boundary confirmation
+- New tree: editors/ (editors/__init__.py, editors/grid/{__init__,address,formula,workbook,hub,editor,envelope}.py, README.md); adapters/ (adapters/__init__.py, adapters/grid_formats/{__init__,xlsx_subset,delimited,envelope}.py, README.md); tests/grid/{run_tests.py,README.md}; tools/grid/run_grid_tests.py
+- New evidence: docs/workstation/evidence/MOD-A/MOD-A-build-01/ (13 files)
+- Task docs modified: docs/workstation/tasks.json (QA-01 DONE + reviewer text, MOD-A REVIEW owner/evidence/resume, current=MOD-A), HANDOFF.md (QA-01 close + MOD-A entry at top; prior entries kept), STATUS.md regenerated
+- Untouched: contracts/ (56 frozen hashes), core/, shell/, hosts/, existing suites tests/contracts|shell|store|links|arch|m1 and their assertions/behavior, tools/arch/, formal app source, old evidence, old .github workflows, branches/index (empty cached diff); no commit/push/publish; no GUI/network/dependency install; no repository files deleted; no __pycache__ in new tree
+- Task state: QA-01 DONE (reviewer exact text recorded); MOD-A REVIEW owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-A-build-01，2026-12-16）, evidence=13 files, reviewer empty (DONE not claimed); current=MOD-A
+- Final results: tests/grid exit 0 (56 PASS / 0 FAIL); M1 regression exit 0 (6/6 PASS, 215 assertions); arch checker exit 0 (0 violations, 113 files, 227 imports, 61 edges); BASELINE MATCH 122

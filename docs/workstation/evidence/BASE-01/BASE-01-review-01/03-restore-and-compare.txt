@@ -1,0 +1,69 @@
+# BASE-01-review-01 恢复与逐项比对（C1–C5）
+# 恢复目标：本会话新建的全新空目录 $TMP/restore（与 build-02 的临时目录不同）
+
+### C1 restore to brand-new empty dir (reviewer session, distinct from build-02)
+archive sha256 OK: a6e4d6aa70367616c28de1900243d8ee2aac6dcecc9e9801aad66bb09e214aad
+restored files: 129
+listed: 129 restored: 129
+missing: 0 []
+extra: 0 []
+hash/mode/size mismatches: 0
+RESTORE VERIFIED OK
+exit=0
+
+### C3 shasum -c manifest inside restored copy
+win/version.props: OK
+从这里开始.md: OK
+更新公告.md: OK
+exit=
+
+### C3b count OK lines
+129
+
+### C2 恢复副本 vs 原工作副本（自写比对，allow 前缀由本会话独立列出）
+A: restore files 129 dirs 17 symlinks 0
+B: 实验档案项目开发 files 511 dirs 143 symlinks 0
+only in A (missing from B): 0
+only in B (extra): 382 unexplained: 0 allowed: 382
+hash/mode/size mismatches: 0
+dirs only in A: 0 []
+dirs only in B: 126 ['.build', '.git', '.git/hooks', '.git/info', '.git/logs', '.git/logs/refs', '.git/logs/refs/heads', '.git/logs/refs/remotes', '.git/logs/refs/remotes/origin', '.git/logs/refs/remotes/origin/fengtong2001-ui', '.git/objects', '.git/objects/01', '.git/objects/1b', '.git/objects/1c', '.git/objects/21', '.git/objects/23', '.git/objects/2b', '.git/objects/2f', '.git/objects/33', '.git/objects/35']
+symlinks in A: 0 []
+symlinks in B: 0 []
+INDEP COMPARE OK
+
+### C2b 多余文件按类别统计（证明白名单源码目录无漏收）
+total extras: 382
+AGENTS.md                                         1
+docs/workstation                                 50
+docs/实验档案科研工作站-规划与Agent交接包-v1.0.zip               1
+docs/实验档案科研工作站-规划与Agent交接包-v1.1.zip               1
+win/src                                          21
+win/tests                                       111
+构建/工作站-M0                                         8
+extras under whitelist source dirs excluding bin/obj: 0
+
+### C2c win 多余项均为 bin/obj
+win files on disk: 165 manifest win entries: 33
+win extras: 132 non bin/obj: 0
+
+### C4/C5 权限位、符号链接、源码计数（恢复副本实测）
+### C5 permission bits in restored copy (independent)
+mac/DeskPrototype/Room/build.sh
+mac/DeskPrototype/build.sh
+count exec: 2
+distinct modes:
+  47 600
+  80 644
+   2 755
+
+### C4 symlinks / non-regular in restored copy
+symlinks: 0
+non-regular: 0
+
+### independent source counts from restored copy
+mac top-level *.swift: 22
+DeskPrototype files: 29 Room: 19 Assets: 4 swift: 7 top-level files: 6
+qa: 25 fixtures: 3 win: 33 .github: 1
+root-level files: 7
+total files: 129

@@ -1,0 +1,148 @@
+# IO-01-build-01 最终检查（09-final-check）
+
+日期：2026-12-16T14:22:46+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 IO-01-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；Python：3.9.6
+
+## 1. final tests/fileio run (fresh workdir/out-dir A/B)
+command: python3 tests/fileio/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+A rc=0; B rc=0
+A tail:
+PASS T04_02_replace_crash_10x | {"iterations": 10, "passed": 10, "failure": null}
+PASS T04_03_log_confirm_crash_10x | {"iterations": 10, "passed": 10, "failure": null}
+PASS T04_04_unsafe_recovery_stops_on_external_change_keeps_backup | {"conflicts": [{"path": "exp/data.csv", "reason": "external_modified_after_crash", "currentFingerprint": "sha256:3b800bb2f70ff962cbea8f10e1fada532c5f1505ace16874729ae5ab05666ac0", "oldFingerprint": "sha256:d7d2c8f647ea7def1c03af6d94b50ecfe736f81df5ddab0b37dfc0edc7ca7dcc", "newFingerprint": "sha256:f0a1560b8ae3006169eed442652238b32e5042a5cdf15b45af9cad98c53d8
+SUMMARY IO-01 pass=31 fail=0 contractVersion=1.0.0
+B tail:
+PASS T04_02_replace_crash_10x | {"iterations": 10, "passed": 10, "failure": null}
+PASS T04_03_log_confirm_crash_10x | {"iterations": 10, "passed": 10, "failure": null}
+PASS T04_04_unsafe_recovery_stops_on_external_change_keeps_backup | {"conflicts": [{"path": "exp/data.csv", "reason": "external_modified_after_crash", "currentFingerprint": "sha256:3b800bb2f70ff962cbea8f10e1fada532c5f1505ace16874729ae5ab05666ac0", "oldFingerprint": "sha256:d7d2c8f647ea7def1c03af6d94b50ecfe736f81df5ddab0b37dfc0edc7ca7dcc", "newFingerprint": "sha256:f0a1560b8ae3006169eed442652238b32e5042a5cdf15b45af9cad98c53d8
+SUMMARY IO-01 pass=31 fail=0 contractVersion=1.0.0
+
+reproducibility: 02-fileio-tests.json A/B semantically equal (normalizing per-run inode/inodeBefore/inodeAfter/mtimeNs metadata and ranAt) = True; scenario JSON A/B semantically equal (same normalization) = True
+evidence 02 equals fresh run (semantic) = True; evidence 03-07 equal fresh runs = True
+pass=31 fail=0 assertions=31
+
+## 2. QA-01 M1 regression (unchanged 6 steps)
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+preflight: ok
+steps:
+  [PASS] arch-checker (arch) exit=0 181ms log=_logs/arch-checker.log
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 60ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 89ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1326ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 77ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3766ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 3. ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 147 (python=72, js/ts=1), imports checked: 332, resolved edges: 92
+layer file counts: adapters=10, contracts=51, core=11, editors=21, hosts=10, shell=7, tests=31, workers=6
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 33 tasks, 104 cases, current IO-01
+
+## check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 33 tasks, 104 cases, current IO-01
+
+## check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 33 tasks, 104 cases, current IO-01
+BASELINE MATCH 122 listed files (additions not checked)
+
+## git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? docs/
+?? editors/
+?? experiments/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+?? workers/
+
+## git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+## git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+## git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+## pycache check
+$ find hosts/fileio tests/fileio tools/fileio tests/contracts tests/shell tests/store tests/links tests/arch tests/m1 tests/grid tests/prism tests/document -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+## task/reviewer check
+$ python3 -c "import json; d=json.load(open('docs/workstation/tasks.json')); print([(t['id'],t['state'],t.get('owner'),len(t.get('evidence',[]))) for t in d['tasks'] if t['id'] in ('MOD-F','IO-01')]); print('current',d['current'])"
+rc=0
+[('IO-01', 'REVIEW', '叮咚鸡 DeepSeek V4.1 Flash 1214（工单 IO-01-build-01，2026-12-16）', 13), ('MOD-F', 'DONE', '叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-F-build-01，2026-12-16）', 13)]
+current IO-01
+
+## frozen contracts 56 files
+rc=0
+compared 56 diffs []
+
+## protected existing files
+rc=0
+protected compared 700 diffs []
+
+## 01-env-and-files.txt hash consistency
+mismatched: none
+
+## repository leftover .labarchive_txn/.labarchive_backups check
+hits: none
+
+## sanitization / pycache scan (before writing this file; self-file written sanitized)
+hits: none
+
+## evidence files (13 total; self-hash omitted for 09-final-check.txt)
+6e1ceb8568cae8815c6ea6ffadddf1521695fe2f19d2f2d562b118b72db3bf29  00-pre-state.json  95434 bytes
+6b3fd8724532fe448731863b3b33412730665b5476e4633d323cbb5aeaf89ca4  01-env-and-files.txt  1302 bytes
+0c3e479880416764e07736aa180819f35fa56162c65da977d23c995aa9692629  02-fileio-tests.json  8423 bytes
+8b39de8ae5b3cfc1a7311ac575b818e1bc161ffe61529b3618e91083703a5cb4  02-fileio-tests.txt  5315 bytes
+55508716e5a7fd68d2748169df3dfee94335471bba6dbc52864bd760dce2f3f1  03-single-write-restore.json  1058 bytes
+cbfb388703dabf1d5b5c90c793802699fa8c818954642e8295c43510b170781e  04-conflicts-and-guards.json  707 bytes
+0ac734991517312d26c3cca94760403afe02deacb3361c1b28aa5d0aadec1ac9  05-multitarget-compensation.json  2825 bytes
+49761a6c936d6f1a6371e80fb13ef11e155f7b66b4f75250319eb38dc9d7a0e6  06-t04-crash-stages.json  13289 bytes
+7e4c0432b6fa7f668c2bc94c01afb74833475145a42c243aaf43cce953757310  07-journal-and-receipts.json  2682 bytes
+1885a9b516e02db258e25b809e59328b977f1f539cf015be0857baefe57bd106  08-mac-store-notes.txt  3836 bytes
+(this file)  09-final-check.txt
+13191808b14ebe943b4a79c144f2c3058cc4d36a695818f815f71604d9930a23  README.md  11716 bytes
+e342e21e54ca40f1ab21a310406347bf8b8c435645782ca943ab46b192ddad25  WORKLOG.md  11468 bytes
+
+## scope / boundary confirmation
+- New tree: hosts/fileio/ (envelope.py, port.py, transaction.py, __init__.py, README.md); tests/fileio/ (run_tests.py, crash_child.py, README.md); tools/fileio/run_fileio_tests.py
+- New evidence: docs/workstation/evidence/IO-01/IO-01-build-01/ (13 files)
+- Task docs modified: docs/workstation/tasks.json (MOD-F DONE + reviewer text, IO-01 REVIEW owner/evidence/resume, current=IO-01), HANDOFF.md (MOD-F close + IO-01 entry at top; prior entries kept), STATUS.md regenerated
+- Untouched: contracts/ (56 frozen hashes), core/project/, core/links/, shell/, hosts/headless/, editors/, adapters/, workers/, tools/arch/, existing suites tests/contracts|shell|store|links|arch|m1|grid|prism|document and their assertions/behavior, formal app source, old evidence incl MAC-01/MAC-02/STORE-01/REF-01, old .github workflows, branches/index (empty cached diff); no commit/push/publish; no GUI/network/dependency install; no repository files deleted; no __pycache__ in new tree; tests only wrote in temp --workdir roots
+- Task state: MOD-F DONE (reviewer exact text recorded); IO-01 REVIEW owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 IO-01-build-01，2026-12-16）, evidence=13 files, reviewer empty (DONE not claimed); current=IO-01
+- Final results: tests/fileio exit 0 (31 PASS / 0 FAIL); M1 regression exit 0 (6/6 PASS, 215 assertions); arch checker exit 0 (0 violations, 147 files, 332 imports, 92 edges); BASELINE MATCH 122

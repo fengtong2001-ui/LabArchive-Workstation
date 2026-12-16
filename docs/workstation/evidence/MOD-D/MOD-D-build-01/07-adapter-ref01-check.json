@@ -1,0 +1,41 @@
+{
+  "task": "MOD-D",
+  "scenario": "PNG 8/16 adapter + REF-01 S2 band fixtures ImageJ output cross-check",
+  "result": {
+    "png8": {
+      "sha256": "6eac051b4b5827a05b5b15b13526622c472b69edd17d0c31043654d81e9cef42",
+      "pixelHash": "755262166d6912f799f90ca86258a388f4bae6a2bd8eb18b5fca296f3d0042de"
+    },
+    "png16": {
+      "sha256": "6127cef5aed970601c7feaf74557afe7644f5bf3f5e8b22ccbabb48afe8d92ad",
+      "pixelHash": "603e86f6f5f7245f09628a97b81a31c3535cfda65e37985feb80aced60f5843e"
+    },
+    "rejections": {
+      "format": "unsupported_format",
+      "corrupt": "invalid_request",
+      "rgb": "unsupported_capability"
+    },
+    "ref01S2": {
+      "band01Full": {
+        "mean": 57.5,
+        "areaUm2": 192.0
+      },
+      "band01Roi": {
+        "mean": 200.0,
+        "areaUm2": 48.0
+      },
+      "band02Full": {
+        "mean": 38.75
+      },
+      "band02Roi": {
+        "mean": 120.0,
+        "areaUm2": 36.0
+      },
+      "decoySameRoi": {
+        "mean": 50.0,
+        "imageName": "band-01.png"
+      },
+      "hashDiffers": true
+    }
+  }
+}

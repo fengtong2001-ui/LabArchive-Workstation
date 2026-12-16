@@ -1,0 +1,17 @@
+## 平台 API 边界静态检查（核心与共享页面不得引用宿主专有 API）
+PASS: AdrCore.swift 无 AppKit/WebKit/NSWindow/WKWebView/NSEvent/NSTextInputClient（main.swift 为入口适配层，不计入核心）
+PASS: adr_core.rs 无 tauri/wry/objc2/NSWindow/NSApplication/NSEvent/WebviewWindow
+PASS: shared-web 无 Tauri/WKWebView/NSWindow/AppKit 直接调用（仅 bridge.js 的宿主桥探测除外）
+
+宿主适配层位置：A=['experiments/ADR-01/route-a-wkwebview/HostApp.swift']，B=['experiments/ADR-01/route-b-tauri/src/host.rs']
+共享页面文件（A/B 逐字节同一来源 shared-web）：
+  7f2355f3c974b6e3af161fa655e2a7fc366ae41fc870777c9164722e6fa5e083  experiments/ADR-01/shared-web/app.css
+  305b0ff203adb23be200ab42845687a24d85b346aa685ed8886582dc328a94d0  experiments/ADR-01/shared-web/app.js
+  8133115b324fb07f5c960db65141154aee8b9d5fb0b64f9ffa7606bce4337396  experiments/ADR-01/shared-web/bridge.js
+  1c45e8ead6c84cafca01433ee5bc1488e7cff5a7dd27031b2c92d4e3568106f2  experiments/ADR-01/shared-web/index.html
+路线 A 打包页面与 shared-web 一致: [('app.css', True), ('app.js', True), ('bridge.js', True), ('index.html', True)]
+路线 B tauri.conf.json frontendDist=../shared-web（构建时嵌入二进制）
+路线 B 能力声明: {"identifier": "default", "description": "ADR-01 路线 B 最小能力：只放行核心默认能力与本应用自带命令", "windows": ["*"], "permissions": ["core:default"]}
+路线 B Cargo.lock tauri 版本: 2.12.6
+node --check app.js exit=0
+node --check bridge.js exit=0

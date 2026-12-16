@@ -1,0 +1,98 @@
+PASS M01_version_consistent | {"VERSION": "1.0.0", "manifest": "1.0.0", "schema": "1.0.0", "errors": "1.0.0", "ports": "1.0.0"}
+PASS M02_manifest_identity | {"contractId": "labarchive.workstation.contracts", "status": "frozen-v1"}
+PASS M03_manifest_files_exist
+PASS M04_required_defs_present | {"def_count": 60, "missing": []}
+PASS M05_no_engine_sdk_types
+PASS M06_types_reference_synced | {"missing": []}
+PASS E01_error_catalog_unique_valid | {"count": 25, "bad": []}
+PASS E02_error_schema_synced | {"codes": 25, "actions": ["cancel", "compare", "none", "reconnect", "reload", "reselect", "retry", "saveAs"]}
+PASS E03_error_required_fields | ["actions", "code", "message", "recoverable", "scope", "traceId"]
+PASS E04_timeout_and_permission_denied_covered
+PASS P01_ports_cover_plan_section08 | {"families": 7, "intents": 12, "bad": []}
+PASS X01_v1_examples_schema_valid | {"count": 37, "bad": []}
+PASS X02_every_intent_has_request_and_success_example
+PASS X03_objectref_apply_samples | {"objref": {"projectId": "proj:lab:001", "assetId": "asset:G1:main", "objectId": "cell:Raw!B4", "kind": "cell", "selector": {"kind": "sheet.cell", "sheet": "Raw", "cell": "B4"}, "revision": "r7"}, "apply": {"baseRev": "r7", "nextRev": "r8", "changedRange": {"assetId": "asset:G1:main", "range": "Raw!
+PASS X04_apply_conflict_sample | ["compare", "reload", "saveAs"]
+PASS X05_additive_v11_examples_valid | {"bad": []}
+PASS X06_additive_examples_are_truly_optional
+PASS X07_negative_schema_cases_detected | [["missing_required_nextRev", true, ["$: missing required property 'nextRev'"]], ["wrong_type_baseRev", true, ["$.baseRev: expected type ['string'], got int"]], ["unknown_error_code", true, ["$.error.code: value 'made_up' not in enum ['unsupported_version', 'unsupported_capability', 'unsupported_for
+PASS C01_legacy_v1_consumer_reads_all_v1_examples
+PASS C02_legacy_ignores_unknown_optional_fields_same_projection | {"apply": {"nextRev": "r8", "transactionId": "tx17", "range": "Raw!B4", "inverseOp": "set", "inverseValue": 3, "idempotentReplay": false, "eventCount": 1, "firstEventNextRev": "r8"}, "open_session": "sess-1", "error_code": "ref_invalidated"}
+PASS C03_legacy_known_fields_values | {"nextRev": "r8", "transactionId": "tx17", "range": "Raw!B4", "inverseOp": "set", "inverseValue": 3, "idempotentReplay": false, "eventCount": 1, "firstEventNextRev": "r8"}
+PASS C04_legacy_rejects_new_major
+PASS C05_legacy_rejects_missing_version
+PASS C06_unknown_required_capability_returns_unsupported | {"code": "unsupported_capability", "category": "Unsupported", "recoverable": false, "actions": ["none"], "traceId": "trace-0001", "currentRev": null}
+PASS C07_unknown_optional_capability_ignored | sess-1
+PASS R01_capabilities.open_ok_schema
+PASS R_open_fields | {"sessionId": "sess-1", "currentRevision": "r7", "readOnly": false}
+PASS R02_selection.resolve_ok_schema
+PASS R_resolve_range_fields | {"sheet": "Raw", "range": "B2:B4", "startRow": 2, "startColumn": 2, "endRow": 4, "endColumn": 2}
+PASS R03_apply_ok_schema
+PASS R_apply_success_fields | {"nextRev": "r8", "transactionId": "tx17", "changedRange": {"assetId": "asset:G1:main", "range": "Raw!B4", "selector": {"kind": "sheet.cell", "sheet": "Raw", "cell": "B4"}}}
+PASS R04_apply_ok_schema
+PASS R_apply_idempotent_replay | {"idempotentReplay": true, "nextRev": "r8"}
+PASS R05_apply_version_conflict_schema
+PASS R_apply_conflict_fields | ["compare", "reload", "saveAs"]
+PASS R06_apply_frozen_target_schema
+PASS R_frozen_target_refused | frozen_target
+PASS R07_apply_type_mismatch_schema
+PASS R_type_mismatch_refused | type_mismatch
+PASS R08_capabilities.open_ok_schema
+PASS R_open_readonly | read_only_handle
+PASS R09_apply_read_only_schema
+PASS R_read_only_refused | read_only
+PASS R10_dispose_ok_schema
+PASS R11_selection.resolve_not_found_schema
+PASS R_resolve_missing_not_found | not_found
+PASS R12_selection.resolve_ref_invalidated_schema
+PASS R_resolve_invalidated_explicit | ["compare", "reload", "reselect"]
+PASS R13_undo_ok_schema
+PASS R_undo_fields | {"nextRev": "r9", "transactionId": "tx18", "undoneTransactionId": "tx17"}
+PASS R14_undo_ok_schema
+PASS R_undo_duplicate_no_new_mutation | {"nextRev": "r9"}
+PASS R15_link.create_ok_schema
+PASS R16_link.create_ok_schema
+PASS R_link_create_success | ["link-1", "link-2"]
+PASS R17_link.create_cycle_detected_schema
+PASS R_link_cycle_path | ["chart:chart-1", "cell:Raw!B4", "analysis:run-s1-001:pValue", "chart:chart-1"]
+PASS R18_link.unlink_ok_schema
+PASS R_unlink_success | {"remaining": ["link-2"]}
+PASS R19_run.start_ok_schema
+PASS R_run_start_running | {"asset:G1:main": "r9"}
+PASS R_run_complete_schema
+PASS R_run_success_binds_version_and_current | {"status": "succeeded", "outputs": ["pValue", "tStatistic", "df"]}
+PASS R20_run.start_ok_schema
+PASS R_stale_run_start_uses_r7 | {"asset:G1:main": "r7"}
+PASS R_stale_result_schema
+PASS R_stale_result_history_only | {"status": "stale", "currentResult": "run-s1-001"}
+PASS R21_run.start_ok_schema
+PASS R22_run.cancel_ok_schema
+PASS R_cancel_confirmed | cancelled
+PASS R_cancelled_run_not_applied | cancelled
+PASS R23_run.cancel_ok_schema
+PASS R_cancel_finished_alreadyFinished | alreadyFinished
+PASS R24_prepare_ok_schema
+PASS R_prepare_success | backup:r9:001
+PASS R25_prepare_validation_failed_schema
+PASS R_prepare_empty_candidate_fails | validation_failed
+PASS R26_commit_ok_schema
+PASS R_commit_success | {"previousRevision": "r9", "committedRevision": "r10", "transactionId": "tx19"}
+PASS R27_commit_ok_schema
+PASS R_commit_idempotent_replay | true
+PASS R28_commit_idempotency_conflict_schema
+PASS R_commit_idempotency_conflict | idempotency_conflict
+PASS R29_prepare_fingerprint_mismatch_schema
+PASS R_prepare_fingerprint_mismatch | ["compare", "reload", "saveAs"]
+PASS R30_snapshot_ok_schema
+PASS R_snapshot_recoverable_view | snap-1
+PASS R_events_monotonic_unique | [1, 2, 3, 4, 5, 6, 7, 8, 9]
+PASS R_event_reconnect_after_seq | [2, 3, 4, 5, 6, 7, 8, 9]
+PASS R_event_duplicate_dedupe | {"count": 8}
+PASS R31_snapshot_ok_schema
+PASS R_event_gap_triggers_snapshot | {"last_seq": 2, "seen_seq": 4}
+PASS R32_dispose_ok_schema
+PASS R_dispose_releases | {"subscriptions": 2, "handles": 1, "timers": 0}
+PASS R33_apply_session_disposed_schema
+PASS R_disposed_session_refused | session_disposed
+PASS R_legacy_consumer_replays_responses
+SUMMARY PACT-01 pass=97 fail=0 contractVersion=1.0.0

@@ -1,0 +1,150 @@
+== MAC-02-build-01 隔离 harness 全部用例（实际经过 OfficeImageClipboard.write）==
+脱敏：$REPO=仓库根，$MAC02WORK=本卡专属临时目录
+harness 二进制 sha256=7612ac52f21b88b0a84e7690e4ae9ea329d210e87299362f07f19e940f8d4e2f
+harness: named-pasteboard-only; NSPasteboard.general 从不创建、读取、写入或清空
+harness: known png bytes=715 sha256=ffd66a28810a4cd2ceb421c77a338e9ecfae99720cb34a8e7cae44977a2f0676
+harness: base dir=run-all (绝对路径已脱敏)
+CASE C1
+  input: 已知 PNG（命令行传入，bytes=715）
+  call: OfficeImageClipboard.write(bytes,to: 本用例唯一命名板) 后 board.data(forType:.png)
+  expect: 写入返回 true；同一 PNG 可原字节回读；长度、SHA-256、解码尺寸与原始像素均相同
+  board: created unique named board prefix=labarchive.mac02.harness.c1. changeCount=0
+  data[source]: bytes=715 sha256=ffd66a28810a4cd2ceb421c77a338e9ecfae99720cb34a8e7cae44977a2f0676
+  decode[source]: uti=public.png size=380x180 bpp=32 bytesPerRow=1520 alpha=noneSkipLast rawPixels=273600 rawPixelsSHA256=ef8caacf9bf0f02f55cafd2f2a0121f04e3aa905419bee5ef2aa66afb2983a49
+  via: 应用接口 OfficeImageClipboard.write（mac/SlideClickPreview.swift）
+  assert[1] PASS write 返回 true actual=true
+  readable: board.types=["Apple PNG pasteboard type", "NeXT TIFF v4.0 pasteboard type", "public.png", "public.tiff"]
+  assert[2] PASS 板声明可读类型含 public.png types=["Apple PNG pasteboard type", "NeXT TIFF v4.0 pasteboard type", "public.png", "public.tiff"]
+  assert[3] PASS data(forType:.png) 非空 
+  data[readback]: bytes=715 sha256=ffd66a28810a4cd2ceb421c77a338e9ecfae99720cb34a8e7cae44977a2f0676
+  decode[readback]: uti=public.png size=380x180 bpp=32 bytesPerRow=1520 alpha=noneSkipLast rawPixels=273600 rawPixelsSHA256=ef8caacf9bf0f02f55cafd2f2a0121f04e3aa905419bee5ef2aa66afb2983a49
+  assert[4] PASS 回读字节长度与源相同 src=715 back=715
+  assert[5] PASS 回读 SHA-256 与源相同 src=ffd66a28810a4cd2ceb421c77a338e9ecfae99720cb34a8e7cae44977a2f0676 back=ffd66a28810a4cd2ceb421c77a338e9ecfae99720cb34a8e7cae44977a2f0676
+  assert[6] PASS 回读字节逐字节相等 
+  assert[7] PASS 解码尺寸相同 src=380x180 back=380x180
+  assert[8] PASS 解码后原始像素逐字节相同 rawPixels=273600
+  assert[9] PASS 解码 alpha 通道相同 alpha=noneSkipLast
+  result: PASS (9/9 assertions) case=C1
+CASE C2
+  input: 合成 4x4 含透明通道 PNG（bytes=221）
+  call: OfficeImageClipboard.write(bytes,to: 本用例唯一命名板) 后 board.data(forType:.png)
+  expect: 写入返回 true；原字节回读；解码保留 alpha 通道且原始像素相同
+  assert[1] PASS 合成 PNG 生成成功 
+  board: created unique named board prefix=labarchive.mac02.harness.c2. changeCount=0
+  data[source]: bytes=221 sha256=9762bbed9bb461e0550649a35caa40b3816352c7d1ffcffbb29ba0fab90f288b
+  decode[source]: uti=public.png size=4x4 bpp=32 bytesPerRow=16 alpha=last rawPixels=64 rawPixelsSHA256=e1ae71e88748ffe269f4f3a576a44d41a3dba155c82ca98e6270d13fbe4ff6f0
+  via: 应用接口 OfficeImageClipboard.write
+  assert[2] PASS write 返回 true actual=true
+  data[readback]: bytes=221 sha256=9762bbed9bb461e0550649a35caa40b3816352c7d1ffcffbb29ba0fab90f288b
+  decode[readback]: uti=public.png size=4x4 bpp=32 bytesPerRow=16 alpha=last rawPixels=64 rawPixelsSHA256=e1ae71e88748ffe269f4f3a576a44d41a3dba155c82ca98e6270d13fbe4ff6f0
+  assert[3] PASS 回读字节逐字节相等 
+  assert[4] PASS 回读 SHA-256 与源相同 
+  assert[5] PASS 回读解码保留 alpha 通道 alpha=last
+  assert[6] PASS 解码尺寸相同 4x4
+  assert[7] PASS 解码后原始像素逐字节相同 
+  result: PASS (7/7 assertions) case=C2
+CASE C3
+  input: 同一命名板先后写入两张不同 PNG：A bytes=195 sha=c764d0ac21087bcb；B bytes=344 sha=9e29ff6315d2b01d
+  call: 先 OfficeImageClipboard.write(A,to: 板) 再 OfficeImageClipboard.write(B,to: 同一板)
+  expect: 第二次写入后回读必须是 B，不得出现 A；changeCount 递增；B 的长度、散列、尺寸与像素均为 B
+  assert[1] PASS 两张合成 PNG 内容不同 
+  board: created unique named board prefix=labarchive.mac02.harness.c3. changeCount=0
+  assert[2] PASS 第一次 write(A) 返回 true actual=true
+  assert[3] PASS 第一次回读等于 A 
+  assert[4] PASS 第二次 write(B) 返回 true actual=true
+  assert[5] PASS changeCount 递增 before=1 after=2
+  data[B-source]: bytes=344 sha256=9e29ff6315d2b01d037e4faafc033f35730a9a20b739199c7c28a36ea21a2a67
+  decode[B-source]: uti=public.png size=9x7 bpp=32 bytesPerRow=36 alpha=last rawPixels=252 rawPixelsSHA256=b990515eb5d34ea42fec39d1115d3143f95a561ef0cc698de9f9d21476c0103f
+  data[B-readback]: bytes=344 sha256=9e29ff6315d2b01d037e4faafc033f35730a9a20b739199c7c28a36ea21a2a67
+  decode[B-readback]: uti=public.png size=9x7 bpp=32 bytesPerRow=36 alpha=last rawPixels=252 rawPixelsSHA256=b990515eb5d34ea42fec39d1115d3143f95a561ef0cc698de9f9d21476c0103f
+  assert[6] PASS 第二次回读逐字节等于 B 
+  assert[7] PASS 第二次回读 SHA-256 等于 B back=9e29ff6315d2b01d037e4faafc033f35730a9a20b739199c7c28a36ea21a2a67
+  assert[8] PASS 第二次回读不等于 A（无上一次旧图） 
+  assert[9] PASS 第二次回读 SHA-256 不等于 A 
+  assert[10] PASS 回读尺寸等于 B 的尺寸 B=9x7 back=9x7
+  assert[11] PASS 回读原始像素等于 B 
+  assert[12] PASS 回读像素不等于 A 
+  result: PASS (12/12 assertions) case=C3
+CASE C4
+  input: 空输入 Data()（bytes=0）
+  call: OfficeImageClipboard.write(Data(),to: 本用例唯一命名板)
+  expect: 返回 false，不得谎报成功；板未被写入（types 为空、无 public.png）
+  board: created unique named board prefix=labarchive.mac02.harness.c4. changeCount=0
+  via: 应用接口 OfficeImageClipboard.write
+  assert[1] PASS 空输入返回 false actual=false
+  readable: board.types=[]
+  assert[2] PASS 板未被写入任何类型 types=[]
+  assert[3] PASS 板上无 public.png 数据 
+  result: PASS (3/3 assertions) case=C4
+CASE C5
+  input: 无效输入：UTF-8 文本、伪随机字节、ZIP 文件头
+  call: OfficeImageClipboard.write(无效字节,to: 本用例唯一命名板)
+  expect: 三种无效输入均返回 false，不得谎报成功；板未被写入
+  board: created unique named board prefix=labarchive.mac02.harness.c5. changeCount=0
+  input[utf8-text]: bytes=16 sha256=5eef49dc3cf8779c write=false
+  assert[1] PASS 无效输入 utf8-text 返回 false actual=false
+  input[pseudo-random]: bytes=512 sha256=ea1006801402a726 write=false
+  assert[2] PASS 无效输入 pseudo-random 返回 false actual=false
+  input[zip-header]: bytes=64 sha256=1c9ae219b64ba6cb write=false
+  assert[3] PASS 无效输入 zip-header 返回 false actual=false
+  readable: board.types=[]
+  assert[4] PASS 三次无效写入后板仍无任何类型 types=[]
+  assert[5] PASS 板上无 public.png 数据 
+  OBS(不计入断言): 截断 PNG（源字节的 1/4）bytes=178 sha256=3c7578ebdc33c150ee3853547504b964854c3d3e89138cb784a61fe06566be77
+  OBS(不计入断言): OfficeImageClipboard.write 返回 true
+  OBS(不计入断言): 回读 bytes=178 sha256=3c7578ebdc33c150ee3853547504b964854c3d3e89138cb784a61fe06566be77 bytes_equal_truncated_input=true
+  OBS(不计入断言): 回读可解码=false
+  OBS(不计入断言): 说明——应用以 CGImageSourceCreateWithData + UTType 判定「是否为图像」；
+  OBS(不计入断言): 截断 PNG 仍带可识别的图像类型头，故写入返回 true，板上是截断字节本身。
+  OBS(不计入断言): 本卡必过断言不含截断输入；此行为不影响「同一 PNG 原字节回读」结论。
+  result: PASS (5/5 assertions) case=C5
+CASE C6
+  input: 两块独立命名板：板A 写 PNG-A（bytes=178），板B 写 PNG-B（bytes=276）
+  call: OfficeImageClipboard.write(A,to: 板A)；OfficeImageClipboard.write(B,to: 板B)；再回读两块
+  expect: 板A 仍为 A、板B 为 B；第二命名板写入不影响第一命名板；板A 的 changeCount 不因板B 写入而变
+  board: created unique named board prefix=labarchive.mac02.harness.c6a. changeCount=0
+  board: created unique named board prefix=labarchive.mac02.harness.c6b. changeCount=0
+  assert[1] PASS 两块命名板名称不同 a_prefix_ok=true b_prefix_ok=true
+  assert[2] PASS 板A write(A) 返回 true actual=true
+  assert[3] PASS 板B write(B) 返回 true actual=true
+  assert[4] PASS 板B 写入未改变板A 的 changeCount before=1 after=1
+  assert[5] PASS 板A 回读仍逐字节等于 A 
+  assert[6] PASS 板B 回读逐字节等于 B 
+  assert[7] PASS 两板内容不同（来源隔离） 
+  assert[8] PASS 板A 回读 SHA-256 等于 A 
+  assert[9] PASS 板B 回读 SHA-256 等于 B 
+  assert[10] PASS 板A 原始像素等于 A 
+  assert[11] PASS 板B 原始像素等于 B 
+  assert[12] PASS 板B 再次替换后板A 仍为 A 
+  result: PASS (12/12 assertions) case=C6
+CASE C7
+  input: 合成非 PNG 图像（TIFF）
+  call: OfficeImageClipboard.write(tiffBytes,to: 本用例唯一命名板)
+  expect: 如实记录：源类型字节应原样回读；public.png 为应用重新编码的表示，不要求与源字节相等
+  data[tiff-source]: bytes=3458 sha256=20abab653a82d99ab68bccfccc22928450bcab0e386819f0cd8e7d551c99dd83
+  decode[tiff-source]: uti=public.tiff size=6x6 bpp=32 bytesPerRow=24 alpha=noneSkipLast rawPixels=144 rawPixelsSHA256=218be6c5703006d77363e4bda8ff683649616f6314ff9dab331b6f4974c4934c
+  board: created unique named board prefix=labarchive.mac02.harness.c7. changeCount=0
+  via: 应用接口 OfficeImageClipboard.write
+  assert[1] PASS 非 PNG 源 write 返回 true actual=true
+  readable: board.types=["Apple PNG pasteboard type", "NeXT TIFF v4.0 pasteboard type", "public.png", "public.tiff"]
+  assert[2] PASS 板声明源类型 public.tiff types=["Apple PNG pasteboard type", "NeXT TIFF v4.0 pasteboard type", "public.png", "public.tiff"]
+  assert[3] PASS 源类型字节原样回读 
+  data[png-representation]: bytes=162 sha256=6276945f9753bb91764a88c31be7bb9a57ae1f3cee03ab473ccf4210d9d8af79
+  decode[png-representation]: uti=public.png size=6x6 bpp=32 bytesPerRow=24 alpha=noneSkipLast rawPixels=144 rawPixelsSHA256=218be6c5703006d77363e4bda8ff683649616f6314ff9dab331b6f4974c4934c
+  assert[4] PASS 应用附加的 public.png 表示可解码 
+  note: 该 public.png 为应用重新编码的表示，bytes_equal_source=false（本用例不要求相等）
+  result: PASS (4/4 assertions) case=C7
+cleanup: releasing 8 named boards created by this harness
+  released: prefix_ok=true types_before_release=4 name_len=64
+  released: prefix_ok=true types_before_release=4 name_len=64
+  released: prefix_ok=true types_before_release=4 name_len=64
+  released: prefix_ok=true types_before_release=0 name_len=64
+  released: prefix_ok=true types_before_release=4 name_len=64
+  released: prefix_ok=true types_before_release=4 name_len=65
+  released: prefix_ok=true types_before_release=4 name_len=65
+  released: prefix_ok=true types_before_release=4 name_len=64
+cleanup: 本 harness 未创建、未读取、未写入、未清空 NSPasteboard.general
+TOTAL assertions=52 failed=0 cases=C1,C2,C3,C4,C5,C6,C7
+uncovered: 通用剪贴板（未触碰，不作断言）；UI 层 PreviewClipboard.board；Quick Look 渲染；
+uncovered: 非 Aqua 会话、ssh 与 launchd 后台会话；跨进程第二写入者；第 27 节性能门槛。
+harness_all_exit=0

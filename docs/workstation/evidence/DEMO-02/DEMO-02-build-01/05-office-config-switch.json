@@ -1,0 +1,261 @@
+{
+  "task": "DEMO-02",
+  "scenario": "MOD-B WpsConfigAdapter toolbar/shortcut switches state-only; focused edit/save/undo/redo isolation on real MOD-F/A/G sessions; combined S2/S4 sessions no cross-write; read-only routes",
+  "result": {
+    "initial": {
+      "order": [
+        "pWord",
+        "pSheet",
+        "pSlides"
+      ],
+      "focus": {
+        "focusedPaneId": "pWord",
+        "focusTarget": "pane:pWord",
+        "focusVisible": true,
+        "reason": "initial",
+        "layers": []
+      },
+      "activeComponent": "word",
+      "toolbars": {
+        "word": "review",
+        "sheet": "formulas",
+        "slides": "design"
+      },
+      "drafts": {
+        "word": {
+          "storeSessionId": "sess-1",
+          "draftRev": 0,
+          "assetId": "asset:demo02:word",
+          "draftHash": "b3f76163bab882b6c2402547bba03c419ca691c052507145214b7acabe0b0717"
+        },
+        "sheet": {
+          "storeSessionId": "sess-2",
+          "draftRev": 0,
+          "assetId": "asset:demo02:sheet",
+          "draftHash": "f58fe70d5c8b18ad192fe7a95998f46954880439eba4938aa159b008cd6c0087"
+        },
+        "slides": {
+          "storeSessionId": "sess-3",
+          "draftRev": 0,
+          "assetId": "asset:demo02:slides",
+          "draftHash": "e3f51662994ffcc881800d72f32510977b2d8209a277b13ced67a5762f49995f"
+        }
+      }
+    },
+    "switches": [
+      {
+        "component": "word",
+        "profile": "review",
+        "ok": true,
+        "profileNow": "review",
+        "stateOnly": true,
+        "sessionStateTouched": false
+      },
+      {
+        "component": "sheet",
+        "profile": "formulas",
+        "ok": true,
+        "profileNow": "formulas",
+        "stateOnly": true,
+        "sessionStateTouched": false
+      },
+      {
+        "component": "slides",
+        "profile": "design",
+        "ok": true,
+        "profileNow": "design",
+        "stateOnly": true,
+        "sessionStateTouched": false
+      }
+    ],
+    "customShortcut": {
+      "ok": true,
+      "combo": "Mod+Alt+Shift+Q",
+      "keymapApplied": false
+    },
+    "draftsFinal": {
+      "word": {
+        "storeSessionId": "sess-1",
+        "draftRev": 1,
+        "assetId": "asset:demo02:word",
+        "draftHash": "fd5584e9c146e4cb97360e679f272572202b9089c9fba426e8801433980f82d3"
+      },
+      "sheet": {
+        "storeSessionId": "sess-2",
+        "draftRev": 1,
+        "assetId": "asset:demo02:sheet",
+        "draftHash": "ee4f1c2950f864aabb3ed036dad9f88844f40d73fdad0aaa055f6e5e4a348809"
+      },
+      "slides": {
+        "storeSessionId": "sess-3",
+        "draftRev": 1,
+        "assetId": "asset:demo02:slides",
+        "draftHash": "3c94e1abfa3b0a614d030d78dec0de788cacc8457ea6652b3f6157c9deaf6cc5"
+      }
+    },
+    "stateFinal": {
+      "order": [
+        "pWord",
+        "pSheet",
+        "pSlides"
+      ],
+      "focus": {
+        "focusedPaneId": "pSheet",
+        "focusTarget": "pane:pSheet",
+        "focusVisible": true,
+        "reason": "tab.switch",
+        "layers": []
+      },
+      "toolbars": {
+        "word": "review",
+        "sheet": "formulas",
+        "slides": "design"
+      },
+      "shortcutOverrides": {
+        "word": {},
+        "sheet": {
+          "sheet.quickSum": "Mod+Alt+Shift+Q"
+        },
+        "slides": {}
+      },
+      "keymap": [
+        {
+          "combo": "Alt+1",
+          "command": "pane.focus1",
+          "source": "default"
+        },
+        {
+          "combo": "Alt+2",
+          "command": "pane.focus2",
+          "source": "default"
+        },
+        {
+          "combo": "Alt+3",
+          "command": "pane.focus3",
+          "source": "default"
+        },
+        {
+          "combo": "Alt+4",
+          "command": "pane.focus4",
+          "source": "default"
+        },
+        {
+          "combo": "Alt+left",
+          "command": "pane.moveLeft",
+          "source": "default"
+        },
+        {
+          "combo": "Alt+right",
+          "command": "pane.moveRight",
+          "source": "default"
+        },
+        {
+          "combo": "Ctrl+Shift+tab",
+          "command": "pane.focusPrev",
+          "source": "default"
+        },
+        {
+          "combo": "Ctrl+tab",
+          "command": "pane.focusNext",
+          "source": "default"
+        },
+        {
+          "combo": "Mod+Shift+d",
+          "command": "dialog.open",
+          "source": "default"
+        },
+        {
+          "combo": "Mod+Shift+z",
+          "command": "edit.redo",
+          "source": "default"
+        },
+        {
+          "combo": "Mod+b",
+          "command": "panel.toggle",
+          "source": "default"
+        },
+        {
+          "combo": "Mod+s",
+          "command": "file.save",
+          "source": "default"
+        },
+        {
+          "combo": "Mod+t",
+          "command": "pane.reopen",
+          "source": "default"
+        },
+        {
+          "combo": "Mod+w",
+          "command": "pane.close",
+          "source": "default"
+        },
+        {
+          "combo": "Mod+z",
+          "command": "edit.undo",
+          "source": "default"
+        },
+        {
+          "combo": "escape",
+          "command": "app.escape",
+          "source": "default"
+        }
+      ],
+      "wordCursor": {
+        "blockId": "p1",
+        "offset": 9
+      },
+      "sheetSelection": {
+        "sheet": "Sheet1",
+        "anchor": "B2",
+        "focus": "B4",
+        "range": "B2:B4",
+        "bounds": {
+          "startRow": 2,
+          "startColumn": 2,
+          "endRow": 4,
+          "endColumn": 2
+        }
+      },
+      "slidesOrder": [
+        "s1"
+      ]
+    },
+    "combined": {
+      "switchesOk": true,
+      "shortcutOk": true,
+      "shortcutCombo": "Mod+Alt+Shift+W",
+      "paginationOk": true,
+      "chartLocateOk": true,
+      "chartLocateTraceable": true,
+      "chartLocateFrozen": true,
+      "docUnchanged": true,
+      "gridUnchanged": true,
+      "slidesUnchanged": true,
+      "shellOrderUnchanged": true,
+      "shellFocusUnchanged": true,
+      "shellKeymapUnchanged": true,
+      "toolbars": {
+        "word": "layout",
+        "sheet": "data",
+        "slides": "insert"
+      }
+    },
+    "storeAssets": {
+      "asset:demo02:word": {
+        "ok": true,
+        "currentRevision": "r1"
+      },
+      "asset:demo02:sheet": {
+        "ok": true,
+        "currentRevision": "r1"
+      },
+      "asset:demo02:slides": {
+        "ok": true,
+        "currentRevision": "r1"
+      }
+    },
+    "externalReport": {
+      "verified": false
+    }
+  }
+}

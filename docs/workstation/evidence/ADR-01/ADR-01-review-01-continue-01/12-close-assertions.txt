@@ -1,0 +1,28 @@
+PASS	A.close_exit0	exit=0 stderr=
+PASS	A.close_window_closed	closed=[["w1", {"locator": "<TMP>/close-A/甲/记录.md"}]]
+PASS	A.close_reopen_opened	opened=[('w1', None), ('w2', None), ('w1', None)]
+PASS	A.close_draft_recovered	recovered=[["w1", {"records": 0, "skipped": 0, "torn": false}], ["w2", {"records": 0, "skipped": 0, "torn": false}], ["w1", {"records": 1, "skipped": 0, "torn": false}]]
+PASS	A.close_state_restored	w1=('141.5', 1, False) w2=('201.0', 0, '验收合成文档乙。')
+PASS	A.close_files_unchanged	
+PASS	A.close_journal	records=1 torn=False
+PASS	A.repeat_exit0	exit=0 stderr=
+PASS	A.repeat_five_closed	closed=5 windows=['w1', 'w1', 'w1', 'w1', 'w1']
+PASS	A.repeat_five_reopen_opened	opened_w1=6 opened_w2=1
+PASS	A.repeat_recovered_each	recovered_counts_all=[0, 1, 2, 3, 4, 5] after_first_close=[1, 2, 3, 4, 5] torn=[False, False, False, False, False, False, False]
+PASS	A.repeat_final_state	w1=('155.5', 5) w2=('242.5', 1)
+PASS	A.repeat_files_unchanged	
+PASS	A.repeat_no_rejects	rejects=[]
+PASS	B.close_exit0	exit=0 stderr=
+PASS	B.close_window_closed	closed=[["w1", {"locator": "<TMP>/close-B/甲/记录.md"}]]
+PASS	B.close_reopen_opened	opened=[('w1', None), ('w2', None), ('w1', None)]
+PASS	B.close_draft_recovered	recovered=[["w1", {"records": 0, "skipped": 0, "torn": false}], ["w2", {"records": 0, "skipped": 0, "torn": false}], ["w1", {"records": 1, "skipped": 0, "torn": false}]]
+PASS	B.close_state_restored	w1=('141.5', 1, False) w2=('201.0', 0, '验收合成文档乙。')
+PASS	B.close_files_unchanged	
+PASS	B.close_journal	records=1 torn=False
+PASS	B.repeat_exit0	exit=0 stderr=
+PASS	B.repeat_five_closed	closed=5 windows=['w1', 'w1', 'w1', 'w1', 'w1']
+PASS	B.repeat_five_reopen_opened	opened_w1=6 opened_w2=1
+PASS	B.repeat_recovered_each	recovered_counts_all=[0, 1, 2, 3, 4, 5] after_first_close=[1, 2, 3, 4, 5] torn=[False, False, False, False, False, False, False]
+PASS	B.repeat_final_state	w1=('155.5', 5) w2=('242.5', 1)
+PASS	B.repeat_files_unchanged	
+PASS	B.repeat_no_rejects	rejects=[]

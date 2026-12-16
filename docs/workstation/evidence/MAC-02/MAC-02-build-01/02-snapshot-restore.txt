@@ -1,0 +1,35 @@
+== MAC-02-build-01 快照恢复与校验（脱敏：$SNAP=快照目录，$MAC02WORK=本卡专属临时目录）==
+--- 1) 归档整体哈希 ---
+source-snapshot.tar.gz: OK
+sha_check_exit=0
+--- 2) 恢复到全新空目录 ---
+archive sha256 OK: a6e4d6aa70367616c28de1900243d8ee2aac6dcecc9e9801aad66bb09e214aad
+restored files: 129
+listed: 129 restored: 129
+missing: 0 []
+extra: 0 []
+hash/mode/size mismatches: 0
+RESTORE VERIFIED OK
+restore_exit=0
+--- 3) 独立比对 ---
+listed: 129 present: 129
+missing: 0
+unexplained extra: 0
+hash/mode/size mismatches: 0
+VERIFY OK: zero unexplained differences
+verify_exit=0
+--- 4) 系统工具逐文件核对 ---
+shasum_c_exit=0
+129
+(OK 行数)
+--- 5) 恢复副本 mac/*.swift 与工作副本逐文件散列 ---
+mac_swift_same=22 diff=0 missing_in_workcopy=0
+--- 6) 夹具 ---
+71fea1a192d4a6b265dab01ef7ab2c3bb3356e9592277d31d1841fece6e5d78b  fixtures/复制预览.docx
+404febf3330f5bd974fae4e8976a344ef00028ba0154f480ed6956def351d957  fixtures/复制预览.pptx
+20c91d26f5f5204fad7ff6714d857a08f4ac8a3c17ae7e580e89debf24a2c114  fixtures/复制预览.xlsx
+--- 7) OfficeImageClipboard 源文件散列（恢复副本 vs 工作副本）---
+164c7014494116b6c1ece744e4422c5de924304ef4cefc9a282acbd22d40eed2  RESTORE:mac/SlideClickPreview.swift
+164c7014494116b6c1ece744e4422c5de924304ef4cefc9a282acbd22d40eed2  WORKCOPY:SlideClickPreview.swift
+acf6417c3c9300eaef904bbc14dc34bd54924cc510420f6f7164ccbce25ee078  RESTORE:mac/ArchiveApp.swift
+acf6417c3c9300eaef904bbc14dc34bd54924cc510420f6f7164ccbce25ee078  WORKCOPY:ArchiveApp.swift

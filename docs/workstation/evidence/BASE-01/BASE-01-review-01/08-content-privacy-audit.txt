@@ -1,0 +1,64 @@
+# BASE-01-review-01 内容与隐私独立审查
+
+## 1. 归档 PAX 头 / 密钥模式 / 个人路径与邮箱（直接扫描归档成员，权威）
+### 归档内容直接扫描（权威：仅快照成员，不含本会话生成的 obj）
+  个人路径/邮箱命中: 0
+  含 token 字样文件行数: 58
+    ('.github/workflows/windows.yml', 29)
+    ('.github/workflows/windows.yml', 56)
+    ('.github/workflows/windows.yml', 56)
+    ('mac/ArchiveFormula.swift', 15)
+    ('mac/ArchiveFormula.swift', 47)
+    ('mac/ArchiveFormula.swift', 49)
+    ('mac/ArchiveFormula.swift', 105)
+    ('mac/ArchiveFormula.swift', 105)
+    ('mac/ArchiveFormula.swift', 107)
+    ('mac/ArchiveFormula.swift', 107)
+
+### 施工报告所称 2 处 token 命中的复核（只读源码）
+  mac/SheetGrid.swift:113:    var token:NSObjectProtocol?
+  mac/SheetGrid.swift:148:        if let token{NotificationCenter.default.removeObserver(token)}
+  mac/SheetGrid.swift:242:        token=NotificationCenter.default.addObserver(forName:NSView.boundsDidChangeNotification,object:clip,queue:nil){[weak self] _ in
+
+### 夹具生成脚本是否写入作者字段
+  (无输出=脚本不写作者字段，字段来自原始模板)
+
+### fixtures 是否为 git 已跟踪文件
+  tracked: "fixtures/\345\244\215\345\210\266\351\242\204\350\247\210.docx"
+  tracked: "fixtures/\345\244\215\345\210\266\351\242\204\350\247\210.pptx"
+  tracked: "fixtures/\345\244\215\345\210\266\351\242\204\350\247\210.xlsx"
+
+## 2. 恢复副本扫描（含本会话 .NET 生成的 obj，属本会话副产物，不在快照内）
+### 归档 PAX 头检查（是否带扩展属性/个人标识）
+  pax header keys: {'path': 7}
+  members with unexpected pax keys: 0 []
+
+### 密钥/凭据模式扫描（恢复副本，文本文件）
+  命中数: 0
+
+### 绝对个人路径 / 邮箱扫描
+  FILE win/tests/LabArchive.Core.Tests/obj/LabArchive.Core.Tests.csproj.nuget.dgspec.json
+  FILE win/tests/LabArchive.Core.Tests/obj/project.nuget.cache
+  FILE win/tests/LabArchive.Core.Tests/obj/project.assets.json
+  FILE win/tests/LabArchive.Core.Tests/obj/LabArchive.Core.Tests.csproj.nuget.g.props
+  FILE win/src/LabArchive.Core/obj/LabArchive.Core.csproj.nuget.g.props
+  FILE win/src/LabArchive.Core/obj/LabArchive.Core.csproj.nuget.dgspec.json
+  FILE win/src/LabArchive.Core/obj/project.nuget.cache
+  FILE win/src/LabArchive.Core/obj/project.assets.json
+  (以上为命中文件；无输出表示 0 命中)
+
+### Office 元数据中的作者字段（只报告是否存在，不打印值）
+  fixtures/复制预览.docx                             {'dc:creator': [11]}
+  fixtures/复制预览.pptx                             {'cp:lastModifiedBy': [11]}
+  fixtures/复制预览.xlsx                             no author fields
+  mac/Resources/OfficeTemplates/Empty.docx       no author fields
+  mac/Resources/OfficeTemplates/Empty.pptx       no author fields
+  mac/Resources/OfficeTemplates/Empty.xlsx       no author fields
+
+## 3. 结论
+- 快照 129 个成员中：个人绝对路径 0、邮箱 0、私钥/API 密钥/口令 0、符号链接 0、非常规文件 0、setuid/setgid 0；
+  归档条目 uid/gid 归零、uname/gname 为空，PAX 头仅含 path（7 个成员）。
+- build-02 所称 2 处 token 命中经复核为 mac/SheetGrid.swift 的 NSObjectProtocol 变量名与 NotificationCenter 赋值，确为误报。
+- 观察项 OBS-01：fixtures/复制预览.docx 含 dc:creator 字段、fixtures/复制预览.pptx 含 cp:lastModifiedBy 字段（值长度均为 11 字符）。
+  本会话不记录字段值。两文件均为 git 已跟踪的既有夹具（baseline.json 已收录），生成脚本 qa/create-copy-fixtures.py 不写作者字段，
+  字段来自其原始模板；非本次施工引入，也不属于用户实验原件。

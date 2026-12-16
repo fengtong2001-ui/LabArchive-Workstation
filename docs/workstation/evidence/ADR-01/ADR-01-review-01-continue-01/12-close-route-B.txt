@@ -1,0 +1,36 @@
+route=B session={"IOConsoleLocked": false, "CGSSessionScreenIsLocked": null, "kCGSSessionOnConsoleKey": true, "managername": "Aqua", "cg": "CGSSessionScreenIsLocked=nil"}
+root=<TMP>/close-B
+exit=0
+closed=1 opened=3
+recovered=[["w1", {"records": 0, "skipped": 0, "torn": false}], ["w2", {"records": 0, "skipped": 0, "torn": false}], ["w1", {"records": 1, "skipped": 0, "torn": false}]]
+
+## 事件
+1	85	doc.opened	w1	{"bytes": 258, "cols": 3, "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/close-B/甲/记录.md", "rows": 4}
+2	85	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	165	window.opened	w1	{"locator": "<TMP>/close-B/甲/记录.md", "title": "记录.md · f2e1adad0600bcb4"}
+4	165	doc.opened	w2	{"bytes": 258, "cols": 3, "fingerprint": "682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", "locator": "<TMP>/close-B/乙/记录.md", "rows": 4}
+5	165	draft.recovered	w2	{"records": 0, "skipped": 0, "torn": false}
+6	193	window.opened	w2	{"locator": "<TMP>/close-B/乙/记录.md", "title": "记录.md · 0b7370eaf04036de"}
+7	343	app.ready		{"appActive": false, "keyWindow": "", "pagesReady": 2, "t_ready_ms": 343, "windows": 2}
+8	781	window.key	w1	{"appActive": true}
+9	781	window.focus_request	w1	{"appActive": true, "ok": true}
+10	914	edit.applied	w1	{"c": 0, "old": "101.0", "op": "setCell", "r": 0, "value": "141.5"}
+11	1040	command.routed	w1	{"keyWindow": "w1", "name": "close", "via": "menu"}
+12	1040	window.closed	w1	{"locator": "<TMP>/close-B/甲/记录.md"}
+13	1798	doc.opened	w1	{"bytes": 258, "cols": 3, "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/close-B/甲/记录.md", "rows": 4}
+14	1799	draft.recovered	w1	{"records": 1, "skipped": 0, "torn": false}
+15	1856	window.opened	w1	{"locator": "<TMP>/close-B/甲/记录.md", "title": "记录.md · f2e1adad0600bcb4"}
+16	3546	window.key	w1	{"appActive": true}
+17	3546	window.focus_request	w1	{"appActive": true, "ok": true}
+18	3669	host.note		{"kind": "dump", "state": [{"cells": [["201.0", "202.0", "203.0"], ["204.0", "205.0", "206.0"], ["207.0", "208.0", "209.0"], ["210.0", "211.0", "212.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "0b7370eaf04036de", "fingerprint": "682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", "locator": "<TMP>/close-B/乙/记录.md", "note": "验收合成文档乙。", "rev": 0, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成乙", "undoDepth": 0, "window": "w2"}, {"cells": [["141.5", "102.0", "103.0"], ["104.0", "105.0", "106.0"], ["107.0", "108.0", "109.0"], ["110.0", "111.0", "112.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "f2e1adad0600bcb4", "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/close-B/甲/记录.md", "note": "验收合成文档甲。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成甲", "undoDepth": 1, "window": "w1"}]}
+19	3789	host.metrics		{"phys_footprint": 32818328, "resident_size": 114098176, "resident_size_peak": 114163712, "windows": 2}
+20	3789	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## 断言
+PASS	B.close_exit0	exit=0 stderr=
+PASS	B.close_window_closed	closed=[["w1", {"locator": "<TMP>/close-B/甲/记录.md"}]]
+PASS	B.close_reopen_opened	opened=[('w1', None), ('w2', None), ('w1', None)]
+PASS	B.close_draft_recovered	recovered=[["w1", {"records": 0, "skipped": 0, "torn": false}], ["w2", {"records": 0, "skipped": 0, "torn": false}], ["w1", {"records": 1, "skipped": 0, "torn": false}]]
+PASS	B.close_state_restored	w1=('141.5', 1, False) w2=('201.0', 0, '验收合成文档乙。')
+PASS	B.close_files_unchanged	
+PASS	B.close_journal	records=1 torn=False

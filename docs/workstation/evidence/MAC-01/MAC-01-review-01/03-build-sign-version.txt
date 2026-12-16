@@ -1,0 +1,39 @@
+MAC-01-review-01 步骤1：从恢复副本复建 Classic（脱敏：$REPO=仓库根，$WORK=$REPO/构建/工作站-M0/MAC-01/MAC-01-review-01）
+note: 首次构建已在本会话成功（退出 0）；本文件为清空输出目录后的完整重跑，两次构建分别输出到不同 .app 路径以验证同源路径可复现。
+== check-layout ==
+PASS build inputs: 22 Swift sources, one app entry point, app icon, 3 Office templates, 3 ImageJ macros and separate plist
+check_layout_exit=0
+== build A ==
+$REPO/构建/工作站-M0/MAC-01/MAC-01-review-01/.labarchive-build-hgjn70eh/Classic.app: replacing existing signature
+PASS build inputs: 22 Swift sources, one app entry point, app icon, 3 Office templates, 3 ImageJ macros and separate plist
+Built and locally signed candidate at $REPO/构建/工作站-M0/MAC-01/MAC-01-review-01/Classic.app
+build_a_exit=0
+== build B (同源路径，第二次) ==
+$REPO/构建/工作站-M0/MAC-01/MAC-01-review-01/.labarchive-build-qy9e6gnc/Classic2.app: replacing existing signature
+PASS build inputs: 22 Swift sources, one app entry point, app icon, 3 Office templates, 3 ImageJ macros and separate plist
+Built and locally signed candidate at $REPO/构建/工作站-M0/MAC-01/MAC-01-review-01/Classic2.app
+build_b_exit=0
+== codesign verify (A) ==
+codesign_verify_a_exit=0
+== codesign verify (B) ==
+codesign_verify_b_exit=0
+== codesign display (A) ==
+Executable=$REPO/构建/工作站-M0/MAC-01/MAC-01-review-01/Classic.app/Contents/MacOS/LabArchive
+Identifier=local.labarchive.zh.folders.v1
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=9559 flags=0x2(adhoc) hashes=292+3 location=embedded
+Signature=adhoc
+Info.plist entries=12
+TeamIdentifier=not set
+Sealed Resources version=2 rules=13 files=9
+Internal requirements count=0 size=12
+== entitlements (仅 Executable 行表示无 entitlements) ==
+Executable=$REPO/构建/工作站-M0/MAC-01/MAC-01-review-01/Classic.app/Contents/MacOS/LabArchive
+== version from Info.plist ==
+1.0.5
+plist_short_version_exit=0
+110
+plist_version_exit=0
+== executable sha256 (A / B) ==
+0361b66cc63de0d79551a3a9b0552c1f8f31930a02218f47c429322711520ed1  $REPO/构建/工作站-M0/MAC-01/MAC-01-review-01/Classic.app/Contents/MacOS/LabArchive
+0361b66cc63de0d79551a3a9b0552c1f8f31930a02218f47c429322711520ed1  $REPO/构建/工作站-M0/MAC-01/MAC-01-review-01/Classic2.app/Contents/MacOS/LabArchive

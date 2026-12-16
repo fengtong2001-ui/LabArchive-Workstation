@@ -1,0 +1,13 @@
+# 最小复现：路线 B 直接启动冷启动非前台/无 keyWindow（与路线 A 对照）
+启动方式与共享复验脚本一致：直接执行 .app/Contents/MacOS 可执行文件，双窗 --open 甲/乙，--quit-after-ms 1200。
+session: IOConsoleLocked=false CGSSessionScreenIsLocked=nil managername=Aqua（见 01-pre-state.json）
+A run1 exit=0 app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 395, "windows": 2} window.key_pre_ready=[('w2', {'appActive': True})]
+A run2 exit=0 app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 386, "windows": 2} window.key_pre_ready=[('w2', {'appActive': True})]
+A run3 exit=0 app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 384, "windows": 2} window.key_pre_ready=[('w2', {'appActive': True})]
+B run1 exit=0 app.ready={"appActive": false, "keyWindow": "", "pagesReady": 2, "t_ready_ms": 383, "windows": 2} window.key_pre_ready=[]
+B run2 exit=0 app.ready={"appActive": false, "keyWindow": "", "pagesReady": 2, "t_ready_ms": 268, "windows": 2} window.key_pre_ready=[]
+B run3 exit=0 app.ready={"appActive": false, "keyWindow": "", "pagesReady": 2, "t_ready_ms": 264, "windows": 2} window.key_pre_ready=[]
+
+源码对照：
+experiments/ADR-01/route-a-wkwebview/HostApp.swift applicationDidFinishLaunching 调用 NSApp.activate(ignoringOtherApps: true) 并对最后窗口 makeKeyAndOrderFront。
+experiments/ADR-01/route-b-tauri/src/host.rs setup() 仅 open_window(...)，未在启动时激活 NSApplication 或令最后窗口成为 keyWindow；首轮驱动 focus 步骤调用 set_focus 后才取得 keyWindow（见 10-scenario-route-B.txt）。

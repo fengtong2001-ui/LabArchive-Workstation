@@ -1,0 +1,20 @@
+kind=python root=<WORK>/py-venv/lib/python3.9/site-packages
+package_count=10
+license distribution:
+    1  BSD-2-Clause
+    1  BSD-3-Clause
+    5  MIT
+    1  MIT-CMU
+    1  PSF-2.0
+    1  UNKNOWN
+packages:
+  et_xmlfile@2.0.0 | MIT | classifiers=1
+  lxml@6.2.1 | BSD-3-Clause | classifiers=0
+  openpyxl@3.1.5 | MIT | classifiers=1
+  pillow@11.3.0 | MIT-CMU | classifiers=0
+  pip@21.2.4 | MIT | classifiers=1
+  python-docx@1.2.0 | MIT | classifiers=1
+  python-pptx@1.0.2 | MIT | classifiers=1
+  setuptools@58.0.4 | UNKNOWN | classifiers=1
+  typing_extensions@4.16.0 | PSF-2.0 | classifiers=0
+  xlsxwriter@3.3.6 | BSD-2-Clause | classifiers=0

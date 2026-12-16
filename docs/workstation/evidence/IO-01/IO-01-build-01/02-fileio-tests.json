@@ -1,0 +1,167 @@
+{
+  "task": "IO-01",
+  "contractVersion": "1.0.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-16T14:19:22+0800",
+  "pass": 31,
+  "fail": 0,
+  "scope": "single atomic write/backup/conflict/guards, multi-target receipt+compensation, T04 prepare/replace/log_confirm crash recovery, unsafe recovery",
+  "results": [
+    {
+      "id": "B01_contract_version",
+      "ok": true,
+      "detail": "1.0.0"
+    },
+    {
+      "id": "B02_frozen_contracts_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B03_protected_existing_files_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 700, \"diffs\": []}"
+    },
+    {
+      "id": "B04_fileio_stdlib_only_no_core_ui_network_user_paths",
+      "ok": true,
+      "detail": "{\"badImports\": [], \"forbiddenHits\": []}"
+    },
+    {
+      "id": "B05_global_original_write_gate_off",
+      "ok": true,
+      "detail": "{\"gate\": false}"
+    },
+    {
+      "id": "B06_error_codes_exist_in_frozen_contract",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "B07_pact_schema_available",
+      "ok": true,
+      "detail": "ErrorResponse"
+    },
+    {
+      "id": "S01_read_snapshot_no_side_effects_and_idempotent",
+      "ok": true,
+      "detail": "{\"snapshot\": {\"sha256\": \"bc0edf827fb648d8fff7be066511846ede5f636605c006be329cdcf81ab94cf7\", \"size\": 6, \"modeOctal\": \"0640\", \"inode\": 49273401}}"
+    },
+    {
+      "id": "S02_single_write_atomic_backup_mode_inode_receipt_journal",
+      "ok": true,
+      "detail": "{\"receipt\": {\"txId\": \"tx-1\", \"items\": [{\"index\": 0, \"path\": \"exp/记录.csv\", \"oldFingerprint\": \"sha256:bc0edf827fb648d8fff7be066511846ede5f636605c006be329cdcf81ab94cf7\", \"newFingerprint\": \"sha256:7f39e8b726b22f4e2f05a1f6529171a2f7ad9d450b778f4cacfeea4855710ed2\", \"size\": 6, \"mode\": 416, \"modeOctal\": \"0640\", \"backupPath\": \"exp/.labarchive_backups/记录.csv.tx-1.0.bak\", \"inodeBefore\": 49273401, \"inodeAfter\": 49273406, \"status\": \"replaced\"}]}, \"journalTypes\": [\"intent\", \"item\", \"confirm\"]}"
+    },
+    {
+      "id": "S03_single_idempotent_replay_and_key_conflict",
+      "ok": true,
+      "detail": "{\"replay\": true, \"conflict\": \"idempotency_conflict\"}"
+    },
+    {
+      "id": "S04_external_change_stale_fingerprint_conflict_no_overwrite",
+      "ok": true,
+      "detail": "{\"error\": {\"code\": \"fingerprint_mismatch\", \"message\": \"file changed externally; refusing to overwrite\", \"scope\": {\"summary\": \"file changed externally; refusing to overwrite\", \"reason\": \"stale_fingerprint\"}, \"recoverable\": true, \"actions\": [\"compare\", \"reload\", \"saveAs\"], \"traceId\": \"fileio-0002\", \"reason\": \"stale_fingerprint\", \"details\": {\"path\": \"exp/记录.csv\", \"expectedFingerprint\": \"sha256:bc0edf827fb648d8fff7be066511846ede5f636605c006be329cdcf81ab94cf7\", \"currentFingerprint\": \"sha256:2c7f3341c87fc1ae45b218ef9aa0ce5258f098c89f6c9c6180f775ecca9b41d8\", \"reason\": \"stale_fingerprint\"}}, \"targetSha\": \"2c7f3341c87f\"}"
+    },
+    {
+      "id": "S05_stale_stat_version_conflict_same_bytes_new_inode",
+      "ok": true,
+      "detail": "{\"error\": {\"inode\": {\"expected\": 49273409, \"current\": 49273410}, \"mtimeNs\": {\"expected\": 1797401961344349929, \"current\": 1797401961344535845}}}"
+    },
+    {
+      "id": "S06_staged_external_modification_during_commit_aborts_no_backup_left",
+      "ok": true,
+      "detail": "{\"error\": \"fingerprint_mismatch\", \"bytes\": \"STAGED-EXTERNAL\\n\"}"
+    },
+    {
+      "id": "S07_cancel_returns_run_cancelled_no_backup_or_state_dir",
+      "ok": true,
+      "detail": "{\"error\": \"run_cancelled\"}"
+    },
+    {
+      "id": "S08_readonly_file_rejected_no_side_effects",
+      "ok": true,
+      "detail": "{\"error\": \"target_not_writable\"}"
+    },
+    {
+      "id": "S09_readonly_directory_rejected_no_side_effects",
+      "ok": true,
+      "detail": "{\"error\": \"directory_not_writable\"}"
+    },
+    {
+      "id": "S10_multi_hardlink_rejected_both_links_unchanged",
+      "ok": true,
+      "detail": "{\"error\": \"hardlink_not_allowed\"}"
+    },
+    {
+      "id": "S11_symlink_target_and_parent_rejected_outside_unchanged",
+      "ok": true,
+      "detail": "{\"symTarget\": \"symlink_not_allowed\", \"symParent\": \"symlink_not_allowed\"}"
+    },
+    {
+      "id": "S12_path_escape_and_absolute_paths_rejected",
+      "ok": true,
+      "detail": "{\"relEscape\": \"out_of_root\", \"absOutside\": \"out_of_root\"}"
+    },
+    {
+      "id": "S13_backup_dir_symlink_and_too_wide_rejected",
+      "ok": true,
+      "detail": "{\"sym\": \"backup_dir_symlink\", \"private\": \"backup_dir_not_private\"}"
+    },
+    {
+      "id": "S14_restore_backup_success_stops_on_external_modification",
+      "ok": true,
+      "detail": "{\"restored\": \"sha256:44a465bcb3b\", \"staleError\": \"fingerprint_mismatch\", \"externalError\": \"fingerprint_mismatch\"}"
+    },
+    {
+      "id": "S15_coordination_hook_seam_wraps_atomic_replace",
+      "ok": true,
+      "detail": "{\"coordinatorCalls\": [\"exp/coord.csv\"]}"
+    },
+    {
+      "id": "M01_multi_target_success_receipts_backups_journal_unrelated_untouched",
+      "ok": true,
+      "detail": "{\"txId\": \"tx-1\", \"items\": [[\"coll/a.csv\", \"sha256:12d9a52e\", \"sha256:d479b95d\"], [\"coll/b.csv\", \"sha256:560a8528\", \"sha256:3f537f99\"]], \"journal\": [\"intent\", \"item\", \"item\", \"confirm\"]}"
+    },
+    {
+      "id": "M02_batch_replay_across_restart_and_key_conflict",
+      "ok": true,
+      "detail": "{\"replay\": true, \"conflict\": \"idempotency_conflict\"}"
+    },
+    {
+      "id": "M03_batch_prepare_conflict_prevents_any_target_change",
+      "ok": true,
+      "detail": "{\"error\": \"fingerprint_mismatch\", \"details\": {\"path\": \"coll/y.csv\", \"expectedFingerprint\": \"sha256:d27dedd9cbfd4e5097951b3c5562e96fb30674afcb0fcc99f7f928334c9619a0\", \"currentFingerprint\": \"sha256:30a347e47884968c2c9def74e34ee39e0f4abac137f3f1105c9d95ad6f8253e6\", \"reason\": \"stale_fingerprint\"}}"
+    },
+    {
+      "id": "M04_mid_batch_failure_compensates_replaced_item_and_reports_status",
+      "ok": true,
+      "detail": "{\"error\": \"internal_error\", \"items\": [{\"path\": \"coll/one.csv\", \"status\": \"rolled_back\", \"fingerprint\": \"sha256:26816c61a42233145410fd3fa54a3e7ce6e8bf765fdcbd8e20bf548a8543c228\"}, {\"path\": \"coll/two.csv\", \"status\": \"untouched\"}], \"journal\": [\"intent\", \"item\", \"rollback\"]}"
+    },
+    {
+      "id": "M05_partial_multi_crash_rolls_back_first_and_leaves_second_old",
+      "ok": true,
+      "detail": "{\"childRc\": 17, \"afterChild\": [\"NEW-CONTENT\", \"B-OLD\\n\"], \"recovered\": [{\"txId\": \"tx-1\", \"status\": \"rolled_back\", \"items\": [{\"path\": \"coll/a.csv\", \"status\": \"rolled_back\", \"fingerprint\": \"sha256:12d9a52e00bde8cec38fda8381ac26490d7204ec2855aa1c34e244203ec26c2f\", \"backupPath\": \"coll/.labarchive_backups/a.csv.tx-1.0.bak\"}, {\"path\": \"coll/b.csv\", \"status\": \"already_old\", \"fingerprint\": \"sha256:560a8528d5fcffee1b3075bc5c30c72562dcd4e6959424c8e19dc63645f18be8\"}]}], \"journalTypes\": [\"intent\", \"item\", \"rollback\", \"intent\", \"item\", \"item\", \"confirm\"]}"
+    },
+    {
+      "id": "T04_01_prepare_crash_10x",
+      "ok": true,
+      "detail": "{\"iterations\": 10, \"passed\": 10, \"failure\": null}"
+    },
+    {
+      "id": "T04_02_replace_crash_10x",
+      "ok": true,
+      "detail": "{\"iterations\": 10, \"passed\": 10, \"failure\": null}"
+    },
+    {
+      "id": "T04_03_log_confirm_crash_10x",
+      "ok": true,
+      "detail": "{\"iterations\": 10, \"passed\": 10, \"failure\": null}"
+    },
+    {
+      "id": "T04_04_unsafe_recovery_stops_on_external_change_keeps_backup",
+      "ok": true,
+      "detail": "{\"conflicts\": [{\"path\": \"exp/data.csv\", \"reason\": \"external_modified_after_crash\", \"currentFingerprint\": \"sha256:3b800bb2f70ff962cbea8f10e1fada532c5f1505ace16874729ae5ab05666ac0\", \"oldFingerprint\": \"sha256:d7d2c8f647ea7def1c03af6d94b50ecfe736f81df5ddab0b37dfc0edc7ca7dcc\", \"newFingerprint\": \"sha256:f0a1560b8ae3006169eed442652238b32e5042a5cdf15b45af9cad98c53d899a\", \"backupPath\": \"exp/.labarchive_backups/data.csv.tx-1.0.bak\"}], \"targetPreserved\": \"EXTERNAL-AFTER-CRASH\\n\", \"journalTypes\": [\"intent\", \"item\", \"conflict\"]}"
+    }
+  ]
+}

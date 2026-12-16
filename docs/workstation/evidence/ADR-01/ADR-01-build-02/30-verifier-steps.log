@@ -1,0 +1,39 @@
+=== STEP focus ===
+focus done
+STEP focus EXIT=0
+=== STEP reopen ===
+reopen done
+STEP reopen EXIT=0
+=== STEP repeat ===
+repeat done
+STEP repeat EXIT=0
+=== STEP nofocus ===
+nofocus done
+STEP nofocus EXIT=0
+=== STEP identity ===
+identity done
+STEP identity EXIT=0
+=== STEP dual ===
+dual done
+STEP dual EXIT=0
+=== STEP crash ===
+crash done
+STEP crash EXIT=0
+=== STEP boundary ===
+boundary done ok=True
+STEP boundary EXIT=0
+=== STEP startup ===
+startup done
+STEP startup EXIT=0
+=== STEP memory ===
+memory done
+STEP memory EXIT=0
+=== STEP size ===
+size done
+STEP size EXIT=0
+=== STEP residue ===
+residue done ok=True
+STEP residue EXIT=0
+=== STEP worktree ===
+worktree done
+STEP worktree EXIT=0

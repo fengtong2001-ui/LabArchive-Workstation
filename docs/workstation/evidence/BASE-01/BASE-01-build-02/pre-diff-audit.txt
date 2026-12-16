@@ -1,0 +1,124 @@
+== 1. baseline.json 122 条 vs 工作副本磁盘散列 ==
+listed: 122 mismatch: 0 []
+
+== 2. baseline.json 条目 vs HEAD blob 散列（区分已提交与本地改动）==
+与 HEAD 不同的条目数: 31
+  DIFFERS_FROM_HEAD mac/ArchiveApp.swift
+    baseline/worktree sha256=acf6417c3c9300eaef904bbc14dc34bd54924cc510420f6f7164ccbce25ee078
+    HEAD blob sha256      =168865e37beb9fc131fe24e2e5f7d2731a65ebd9ddbc9cabc9ff72c1e6b37e35
+  NOT_IN_HEAD      mac/DeskPrototype/App.swift
+    baseline/worktree sha256=963e377687556ecd518742ea140168bd3fc6ed2b02db9a6b8f61d757f6c9b679
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Assets/Credits.txt
+    baseline/worktree sha256=bb48e6efc64c43638775d45b3a89d3ae70d3cb0141d9eb59d81f3b41149bc041
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Assets/phase.png
+    baseline/worktree sha256=8d23a7fb81f7cc877cd09f330357fc7f595651306e84e17252f6e0a1b3f61515
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Assets/tissue.png
+    baseline/worktree sha256=f8dd1aa387ddd1f49d8ad13b50921b237df8e9b262606d258770687b0ef93cef
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Assets/wood.jpg
+    baseline/worktree sha256=63ae5cd186197b40f18bc020fe2b652bb08df4d9fc6240c6cbf8a7e3bc32c096
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Desk.html
+    baseline/worktree sha256=8f4f7f5e6b9b4f9f8468043d37ec623b31ab7dec60f62493ee2658e6e572b8a3
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Room/App.swift
+    baseline/worktree sha256=f74c13877785f46afa2e9da82698ccc31eee77d073560e7795c1ca7d6fa79da5
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Room/Check.swift
+    baseline/worktree sha256=9b4e47603f0b770406e774788205d52da25e0e42d50d754909ed1d828f386ea1
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Room/Files.swift
+    baseline/worktree sha256=a762e3e61510190f3ababaee8dbebeeadeef2ed194b18b9e4541ff47ddaeea4e
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Room/Notebook.swift
+    baseline/worktree sha256=1001a17abbc0e65604c138f8d988b25241b80a6c851546634e83bce92eac62e9
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Room/Prism.swift
+    baseline/worktree sha256=6398a814eadfad4eb380ce20e3205befd25de7a07497ef7a5fe2637170e8e649
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Room/Room.html
+    baseline/worktree sha256=42052b1ec0a94965be39ed66aef511a4f52e59fcb6089e3264ed4e6c4621361b
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Room/build.sh
+    baseline/worktree sha256=ab37ee244c378f1795de95547aa331ac67c9e4b27cfe1167d26b05747914e70a
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Room/compare.js
+    baseline/worktree sha256=0e88539d4d968950d0316995bededa1851cca58b6960c03f28ee325641dcca4c
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Room/notebook.css
+    baseline/worktree sha256=3bc3b742c69675aeb4bdca88515b96ee88949876e78a867d096bf3af3dac6f3e
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Room/notebook.js
+    baseline/worktree sha256=06177e9722da838069071a4619331abea619e56d6729ee3147dd23799d94cf1c
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Room/photos.js
+    baseline/worktree sha256=55bb9dfdc28399a76d9d489a131138200dfd2cc35c63d62e66202fa4dfc12458
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Room/plots.js
+    baseline/worktree sha256=f8b6fe56ab6d227b6c93f3ac5df0500323d34e35ddafe74c28b16f1851f8d6db
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Room/prism.css
+    baseline/worktree sha256=0da7a4fcf9726a0d98852398f29cdd12a2bf22122314bef420b79d6d0c622fec
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Room/prism.js
+    baseline/worktree sha256=a983410a5e566cca2f30d289e11f25710ff1fe3757af53d0f7a77882ea88f447
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Room/resume.js
+    baseline/worktree sha256=c3dfbc25a6f765c2fd5093a7fa700b5a3ba8a2b1a93d950519b47cc794da6794
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Room/room-space.js
+    baseline/worktree sha256=2a2cad17fca60270e6f0bb15f994a5bb78ad38f1c1f7a1fc22fe3e3872b08557
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Room/room.css
+    baseline/worktree sha256=97f1e7fad1caf780d925ce9f6cfb416cb3edbe476e7bc7c4cfde536c29edb9b5
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Room/room.js
+    baseline/worktree sha256=2ed62a5512feeba4300a65dc2169af3c9ceddd93219860b0a76230cd2700f0d5
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Room/zoom.js
+    baseline/worktree sha256=44056b04488f5192facbf42db950ef416ab52e1f9cacd6c90c5da3c9d9528845
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/Verification.swift
+    baseline/worktree sha256=ce864df27cbb553963a9500bdf0387973a2b37cadfbf30f0a9b65a2cf1db38bd
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/build.sh
+    baseline/worktree sha256=f2f986a5799447fd2d605b7ad3f2da154b0a65be37eb0fb669d33acb94032df6
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/desk.css
+    baseline/worktree sha256=b7fe994ceb715d8dc8592059a3046fa0f85cae1f922abda1c403f178ac80b646
+    HEAD blob sha256      =
+  NOT_IN_HEAD      mac/DeskPrototype/desk.js
+    baseline/worktree sha256=f65e2fbe43ddaea34a6b933a2b840521737d08e0825548d3ad38e6de583ec01f
+    HEAD blob sha256      =
+  DIFFERS_FROM_HEAD mac/SpecialistFormats.swift
+    baseline/worktree sha256=94722ae6c91e34bb285a52d3bf40059f0966defa21f5bb6739253f127192dee6
+    HEAD blob sha256      =34b208f83d69a3de79a83e849c19e46bb71bf051f561ec661899d78fd3055681
+
+== 3. 磁盘实际文件 vs baseline.json 键（白名单五目录，含隐藏文件，排除 win/**/bin,obj）==
+disk(排除后): 122 baseline: 122
+baseline有磁盘无: []
+磁盘有baseline无: []
+
+== 4. 数量核对（实测，不硬编码）==
+mac 顶层 *.swift: 22
+mac/DeskPrototype 文件: 29
+  其中 Room/: 19
+  其中 Assets/: 4
+  其中 Swift: 7
+qa: 25
+fixtures: 3
+win: 33
+.github: 1
+合计: 122
+
+== 5. 可执行位 / 符号链接 ==
+用户可执行文件数: 2
+  +x mac/DeskPrototype/Room/build.sh
+  +x mac/DeskPrototype/build.sh
+符号链接: 无
+
+== 6. 路径穿越与非常规路径 ==
+可疑路径: 无

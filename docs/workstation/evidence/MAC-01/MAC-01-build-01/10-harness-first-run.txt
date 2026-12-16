@@ -1,0 +1,113 @@
+MAC-01-build-01 步骤2：harness 首轮运行原始输出（保留失败原文；失败原因见 WORKLOG.md 第 6 节，均为 harness 侧期望/基线错误）
+
+--- 14-harness-all.txt ---
+== harness all cases ==
+harness-cases: C1,C2,C3,C4,C5,C6,C7
+CASE C1 policy=默认不写
+  input: 合成 CSV；同名异路径文件 档案/实验甲/结果.csv 与 档案/实验乙/结果.csv；外部目录另有一份同名文件
+  call: FolderArchive.index(root) + ArchiveOriginalSave.openSnapshot(source) + ArchiveOriginalSave.availableBackupDirectory(experiment:root:)
+  expect: 只读打开不改动任何字节、不创建备份目录、无暂存残留、备份目录发现为空
+  assert[1] PASS 索引读到实验甲两个文件 
+  assert[2] PASS 目标字节不变 sha256=91ccfd6e5158f202
+  assert[3] PASS 同名异路径文件不变 sha256=9595af7d7372bb59
+  assert[4] PASS 同目录旁证文件不变 
+  assert[5] PASS 根目录外同名文件不变 
+  assert[6] PASS 快照戳记录权限 0640 got=0640
+  assert[7] PASS 未创建备份目录 
+  assert[8] PASS 备份目录发现返回空 
+  assert[9] PASS 实验甲无新增条目 旁证.csv,结果.csv
+  assert[10] FAIL 无暂存残留 LabArchive-edit-C0FADE34-3FB6-466B-AE39-DCF92F4C85EA
+  result: FAIL (9/10 assertions) case=C1
+CASE C2 policy=明确允许才写
+  input: 目标 档案/实验甲/结果.csv（0640，sha256=91ccfd6e5158f202），期望戳=当前；回写内容 sha256=1d8d1d1445a01a9d
+  call: ArchiveOriginalSave.run(source:root:expected:write:)
+  expect: 目标变为新内容；写前备份逐字节等于旧内容；同名异路径、旁证、根外文件哈希不变；权限保留；无暂存残留
+  assert[1] PASS 保存调用成功 
+  assert[2] PASS 目标写回新内容 sha256=1d8d1d1445a01a9d
+  assert[3] PASS 写前备份逐字节等于旧内容 sha256=91ccfd6e5158f202
+  assert[4] PASS 备份位于同实验目录的私有备份夹 结果-保存前-20261215-005729-C629059E.csv
+  assert[5] PASS 备份夹权限 0700 0700
+  assert[6] FAIL 备份文件权限 0600 0640
+  assert[7] PASS 目标权限保留 0640 0640
+  assert[8] PASS 同名异路径文件哈希不变 sha256=9595af7d7372bb59
+  assert[9] PASS 旁证文件哈希不变 
+  assert[10] PASS 根目录外文件哈希不变 
+  assert[11] PASS 备份目录可被发现 
+  assert[12] PASS 未保存的实验不产生备份目录 
+  assert[13] FAIL 无暂存残留 LabArchive-edit-C0FADE34-3FB6-466B-AE39-DCF92F4C85EA
+  result: FAIL (11/13 assertions) case=C2
+CASE C3 policy=冲突不覆盖
+  input: 先成功保存一次生成备份；再由外部改写目标；随后用过期戳与暂存期外部写入各尝试一次
+  call: ArchiveOriginalSave.run(source:root:expected:write:)（过期戳 / 暂存期外部写入）
+  expect: 两次都被拒绝且提示未覆盖；目标保留外部写入字节；不新增备份；无暂存残留；同名异路径与根外文件不变
+  assert[1] PASS 过期版本被拒绝 原文件已被其他应用修改。未覆盖，草稿可以另存。
+  assert[2] PASS 错误提示声明未覆盖 原文件已被其他应用修改。未覆盖，草稿可以另存。
+  assert[3] PASS 目标保留外部写入字节 sha256=99c2123b8cc89794
+  assert[4] PASS 冲突后不新增备份 结果-保存前-20261215-005729-676E7557.csv
+  assert[5] PASS 暂存期外部写入被拒绝 原文件已被其他应用修改。未覆盖，草稿可以另存。
+  assert[6] PASS 错误提示声明未覆盖 原文件已被其他应用修改。未覆盖，草稿可以另存。
+  assert[7] PASS 目标保留暂存期外部字节 sha256=91ccfd6e5158f202
+  assert[8] PASS 暂存冲突后不新增备份 
+  assert[9] FAIL 无暂存残留 LabArchive-edit-C0FADE34-3FB6-466B-AE39-DCF92F4C85EA
+  assert[10] PASS 同名异路径与根外文件不变 
+  result: FAIL (9/10 assertions) case=C3
+CASE C4 policy=备份可恢复
+  input: 成功保存一次后取出备份文件；按用户方式把备份内容拷回原路径（应用本身只提供在访达打开备份夹），再用应用读取路径重开
+  call: ArchiveOriginalSave.run(...) → 备份字节核对 → 文件级恢复 → ArchiveEditable.load(target) 重开
+  expect: 备份逐字节等于写前原件；恢复后目标哈希等于写前原件；重开读到写前内容；备份文件本身不被恢复动作改动；随后可继续保存并生成独立新备份
+  assert[1] PASS 备份逐字节等于写前原件 sha256=91ccfd6e5158f202
+  assert[2] PASS 写后重开读到新内容 
+  assert[3] PASS 恢复后目标哈希等于写前原件 sha256=91ccfd6e5158f202
+  assert[4] PASS 恢复后重开读到写前内容 A|12
+  assert[5] PASS 备份文件未被恢复动作改动 
+  assert[6] PASS 备份夹仍可被发现 
+  assert[7] PASS 恢复后再保存的备份等于写前原件 
+  assert[8] PASS 两次备份互不覆盖 结果-保存前-20261215-005729-FB27478F.csv
+  assert[9] FAIL 无暂存残留 
+  result: FAIL (8/9 assertions) case=C4
+CASE C5 policy=取消（写入方中止）
+  input: 期望戳=当前；写入闭包先写出候选再抛出「用户取消保存」
+  call: ArchiveOriginalSave.run(source:root:expected:write:)
+  expect: 整体失败并声明未覆盖；目标字节不变；不产生备份；无暂存文件与私有工作目录残留
+  assert[1] PASS 取消后保存失败 用户取消保存
+  assert[2] FAIL 错误提示声明未覆盖 用户取消保存
+  assert[3] PASS 目标字节不变 sha256=91ccfd6e5158f202
+  assert[4] PASS 实验甲无新增条目 旁证.csv,结果.csv
+  assert[5] PASS 取消后不留下备份目录 
+  assert[6] FAIL 无暂存与私有工作目录残留 LabArchive-edit-C0FADE34-3FB6-466B-AE39-DCF92F4C85EA
+  result: FAIL (4/6 assertions) case=C5
+CASE C6 policy=越界链接拒绝
+  input: a) 目标是符号链接指向根外同名文件；b) 备份夹是符号链接指向根外目录；c) 目标本身位于档案根之外
+  call: ArchiveOriginalSave.run(source:root:expected:write:)
+  expect: 三种情形全部拒绝且不写任何字节；根外目录无新增文件；实验目录无暂存与备份残留
+  assert[1] PASS 符号链接目标被拒绝 只编辑普通文件，不会通过符号链接写入。
+  assert[2] PASS 链接指向的根外文件不变 
+  assert[3] PASS 备份夹为链接时被拒绝 备份路径不可写或是符号链接，未覆盖。
+  assert[4] PASS 错误提示声明未覆盖 备份路径不可写或是符号链接，未覆盖。
+  assert[5] PASS 目标字节不变 
+  assert[6] PASS 根外目录无新增文件 结果.csv
+  assert[7] PASS 档案根之外的目标被拒绝 目标文件夹已移动、是链接，或不在当前档案目录内。请刷新后再选。
+  assert[8] PASS 根外文件不变 
+  assert[9] PASS 根外目录仍无新增文件 结果.csv
+  assert[10] FAIL 无暂存残留 
+  result: FAIL (9/10 assertions) case=C6
+CASE C7 policy=无权写入拒绝
+  input: a) 目标权限 0444；b) 所在目录权限 0500（只读）；c) 目标存在第二个硬链接
+  call: ArchiveOriginalSave.run(source:root:expected:write:)
+  expect: 三种情形全部拒绝且声明未覆盖；目标与链接对端字节不变；不产生备份与暂存残留
+  assert[1] PASS 0444 只读文件被拒绝 原文件没有写入权限，或与别处共用硬链接。请另存副本。
+  assert[2] FAIL 错误提示声明未覆盖 原文件没有写入权限，或与别处共用硬链接。请另存副本。
+  assert[3] PASS 目标字节不变 
+  assert[4] PASS 只读目录内保存被拒绝 无法创建安全写入文件，未覆盖。
+  assert[5] PASS 错误提示声明未覆盖 无法创建安全写入文件，未覆盖。
+  assert[6] PASS 目标字节不变 
+  assert[7] PASS 多硬链接目标被拒绝 原文件没有写入权限，或与别处共用硬链接。请另存副本。
+  assert[8] FAIL 错误提示声明未覆盖 原文件没有写入权限，或与别处共用硬链接。请另存副本。
+  assert[9] PASS 目标与链接对端字节不变 
+  assert[10] FAIL 实验甲无备份与暂存残留 旁证.csv,硬链接.csv,结果.csv
+  assert[11] PASS 未创建备份目录 
+  assert[12] FAIL 无私有工作目录残留 LabArchive-edit-C0FADE34-3FB6-466B-AE39-DCF92F4C85EA
+  result: FAIL (8/12 assertions) case=C7
+SUMMARY cases=7 asserts=70 failed=12
+harness_all_exit=2
+

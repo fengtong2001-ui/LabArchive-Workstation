@@ -1,0 +1,36 @@
+route=A exit=0
+
+## 文件散列
+甲 before=7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c after=7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c changed=False
+乙 before=8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590 after=8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590 changed=False
+丙 before=a62b40a42edb0cb55062f4cca7d88ee66feecfc0d1555c72c3be7bda8a194b25 after=a62b40a42edb0cb55062f4cca7d88ee66feecfc0d1555c72c3be7bda8a194b25 changed=False
+
+## 事件
+1	doc.opened	w1	{"bytes": 354, "cols": 3, "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-continue-verify/reopen-A/甲/记录.md", "rows": 6}
+2	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	window.opened	w1	{"locator": "/tmp/adr01-continue-verify/reopen-A/甲/记录.md", "title": "记录.md · 7a848d319b0c73a4"}
+4	doc.opened	w2	{"bytes": 381, "cols": 3, "fingerprint": "8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590", "locator": "/tmp/adr01-continue-verify/reopen-A/乙/记录.md", "rows": 6}
+5	draft.recovered	w2	{"records": 0, "skipped": 0, "torn": false}
+6	window.opened	w2	{"locator": "/tmp/adr01-continue-verify/reopen-A/乙/记录.md", "title": "记录.md · 25a1637cc1a73dcb"}
+7	window.key	w2	{"appActive": true}
+8	app.ready		{"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 376, "windows": 2}
+9	window.key	w1	{"appActive": true}
+10	window.focus_request	w1	{"appActive": true, "ok": true}
+11	edit.applied	w1	{"c": 2, "old": "63.0", "op": "setCell", "r": 5, "value": "1.0"}
+12	command.routed	w1	{"keyWindow": "w1", "name": "close", "via": "menu"}
+13	window.closed	w1	{"locator": "/tmp/adr01-continue-verify/reopen-A/甲/记录.md"}
+14	window.key	w2	{"appActive": true}
+15	doc.opened	w1	{"bytes": 354, "cols": 3, "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-continue-verify/reopen-A/甲/记录.md", "rows": 6}
+16	draft.recovered	w1	{"records": 1, "skipped": 0, "torn": false}
+17	window.key	w1	{"appActive": true}
+18	window.opened	w1	{"locator": "/tmp/adr01-continue-verify/reopen-A/甲/记录.md", "title": "记录.md · 7a848d319b0c73a4"}
+19	window.focus_request	w1	{"appActive": true, "ok": true}
+20	host.note		{"kind": "dump", "state": [{"cells": [["111.0", "112.0", "113.0"], ["121.0", "122.0", "123.0"], ["131.0", "132.0", "133.0"], ["141.0", "142.0", "143.0"], ["151.0", "152.0", "153.0"], ["161.0", "162.0", "163.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "25a1637cc1a73dcb", "fingerprint": "8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590", "locator": "/tmp/adr01-continue-verify/reopen-A/乙/记录.md", "note": "同名不同路径的干扰文档，用于身份核对。", "rev": 0, "rows": 6, "selection": {"kind": "none"}, "title": "合成记录乙", "undoDepth": 0, "window": "w2"}, {"cells": [["11.0", "12.0", "13.0"], ["21.0", "22.0", "23.0"], ["31.0", "32.0", "33.0"], ["41.0", "42.0", "43.0"], ["51.0", "52.0", "53.0"], ["61.0", "62.0", "1.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "7a848d319b0c73a4", "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-continue-verify/reopen-A/甲/记录.md", "note": "合成记录，用于宿主离线对照试验。", "rev": 1, "rows": 6, "selection": {"kind": "none"}, "title": "合成记录甲", "undoDepth": 1, "window": "w1"}]}
+21	host.metrics		{"phys_footprint": 31261848, "resident_size": 109084672, "resident_size_peak": 109133824, "windows": 2}
+22	app.exit		{"code": 0, "reason": "drive-quit"}
+## 断言
+PASS	A.reopen_exit0	exit=0
+PASS	A.reopen_events	closed=1 recovered=[{'records': 0, 'skipped': 0, 'torn': False}, {'records': 0, 'skipped': 0, 'torn': False}, {'records': 1, 'skipped': 0, 'torn': False}]
+PASS	A.reopen_state	state=[{"cells": [["111.0", "112.0", "113.0"], ["121.0", "122.0", "123.0"], ["131.0", "132.0", "133.0"], ["141.0", "142.0", "143.0"], ["151.0", "152.0", "153.0"], ["161.0", "162.0", "163.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "25a1637cc1a73dcb", "fingerprint": "8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590", "locator": "/tmp/adr01-continue-verify/reopen-A/乙/记录.md", "note": "同名不同路径的干扰文档，用于身份核对。", "rev": 0, "rows": 6, "selection": {"kind": "none"}, "title": "合成记录乙", "undoDepth": 0, "window": "w2"}, {"cells": [["11.0", "12.0", "13.0"], ["21.0", "22.0", "23.0"], ["31.0", "32.0", "33.0"], ["41.0", "42.0", "43.0"], ["51.0", "52.0", "53.0"], ["61.0", "62.0", "1.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "7a848d319b0c73a4", "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-continue-verify/reopen-A/甲/记录.md", "note": "合成记录，用于宿主离线对照试验。", "rev": 1, "rows": 6, "selection": {"kind": "none"}, "title": "合成记录甲", "undoDepth": 1, "window": "w1"}]
+PASS	A.reopen_files_unchanged	
+stderr=(空)

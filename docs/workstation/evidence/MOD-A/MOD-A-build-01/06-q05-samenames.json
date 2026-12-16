@@ -1,0 +1,34 @@
+{
+  "task": "MOD-A",
+  "scenario": "Q05 two same-name workbooks, typed cells, summary isolation, explicit format downgrade",
+  "result": {
+    "sameName": "G1.xlsx",
+    "hashA": "dca1ad98b60fffeadca35dd501bcc6c76bbc012b27d89123cf5b2f6b3c3e7510",
+    "hashB": "b43baedd3df6f69bde8b0a2d2c16e083383173ff5cd082c6c5e08843d93a09a8",
+    "summaryABefore": "d06903060fb73401d07bafdcd2ad2a3089bc704d1c64f844c88b220046300e5d",
+    "summaryAAfter": "d7f4cc449e8d3ca5e4030ad2591115f2bdf5f7821af26aced1c309021fe73117",
+    "summaryB": "f2f60917137605be76e7140c9218a3e34146e95d024d3f697b64efc9fb0a86b8",
+    "cellsA": {
+      "valueType": "text",
+      "value": "0007"
+    },
+    "dateA": {
+      "valueType": "date",
+      "value": "2026-12-16"
+    },
+    "formulaA": {
+      "valueType": "formulaText",
+      "value": "=B2*2",
+      "cachedValue": 12,
+      "cachedType": "number"
+    },
+    "emptyA_D5": null,
+    "unsupportedFormats": {
+      "docx": "unsupported_format",
+      "xls": "unsupported_format",
+      "ods": "unsupported_format",
+      "pdf": "unsupported_format"
+    },
+    "complexFixtureError": "unsupported_capability"
+  }
+}

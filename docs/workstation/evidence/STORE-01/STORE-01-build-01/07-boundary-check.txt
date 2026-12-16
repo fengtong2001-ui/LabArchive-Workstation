@@ -1,0 +1,27 @@
+# STORE-01 边界静态核对（07-boundary-check）
+
+时间：2026-12-16T12:40:44+08:00
+
+## core/project imports (stdlib only; no shell/hosts/gui/network/engine)
+  __init__.py: .envelope, .log, .store
+  envelope.py: __future__, hashlib, json
+  log.py: .envelope, __future__, json, os, pathlib
+  store.py: .envelope, .log, __future__, copy, datetime, hashlib, os, pathlib, tempfile, threading
+violations: []
+
+## GUI launch token scan (core/project)
+hits: []
+
+## original write closed markers
+files declaring ORIGINAL_WRITE_ENABLED=False + original_write_disabled: ['store.py']
+
+sandbox path guard present in: ['store.py']
+
+## frozen PACT-01 contracts check
+compared files: 56; diffs: []
+contracts/VERSION=1.0.0
+
+## shell/hosts untouched check
+compared 12 files; diffs: []
+
+summary: import violations=0 gui token hits=0 contracts diffs=0 shell/hosts diffs=0

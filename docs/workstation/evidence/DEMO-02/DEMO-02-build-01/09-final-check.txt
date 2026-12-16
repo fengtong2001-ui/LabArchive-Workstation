@@ -1,0 +1,171 @@
+# DEMO-02-build-01 最终检查（09-final-check）
+
+日期：2026-12-16T23:24:54+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 DEMO-02-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6
+
+## 1. tests/demo02 final runs (fresh workdir/out-dir A/B)
+command: python3 tests/demo02/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+A rc=0; B rc=0
+A tail:
+PASS C02_external_report_for_wps_gui_reopen_unverified | {"verified": false, "policy": "headless boundary: no WPS/GUI launch, no WPS user config/data read or write, no real WPS reopen claimed", "components": {"word": {"verified": false, "reason": "headless_boundary_forbids_launching_gui_wps_or_reading_user_config"}, "sheet": {"verified": false, "reason": 
+PASS C03_imagej_helper_closed_and_no_integration_process_spawned | {"closeStats": {"callCount": 13, "alive": false, "helper": {"helper": "ij-helper/1.0.0", "imagejVersion": "1.54p", "imagejVersionFull": "1.54p99", "javaVersion": "21.0.13.1", "javaVendor": "Eclipse Adoptium", "javaVmName": "OpenJDK 64-Bit Server VM", "headless": true, "javaAwtHeadless": "true", "app
+SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0
+B tail:
+PASS C02_external_report_for_wps_gui_reopen_unverified | {"verified": false, "policy": "headless boundary: no WPS/GUI launch, no WPS user config/data read or write, no real WPS reopen claimed", "components": {"word": {"verified": false, "reason": "headless_boundary_forbids_launching_gui_wps_or_reading_user_config"}, "sheet": {"verified": false, "reason": 
+PASS C03_imagej_helper_closed_and_no_integration_process_spawned | {"closeStats": {"callCount": 13, "alive": false, "helper": {"helper": "ij-helper/1.0.0", "imagejVersion": "1.54p", "imagejVersionFull": "1.54p99", "javaVersion": "21.0.13.1", "javaVendor": "Eclipse Adoptium", "javaVmName": "OpenJDK 64-Bit Server VM", "headless": true, "javaAwtHeadless": "true", "app
+SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0
+02-demo02-tests A/B equal after removing ranAt = True
+03-07 scenario JSON A/B equal = True
+pass=43 fail=0 assertions=43
+
+## 2. tests/demo01 rerun (S1 still green)
+command: python3 tests/demo01/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0
+
+## 3. QA-01 M1 regression (6 steps unchanged)
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 50ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 73ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1087ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 63ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3598ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 4. existing module regressions (unchanged tests)
+tests/document rc=0 SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0
+tests/grid rc=0 SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0
+tests/slides rc=0 SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0
+tests/image rc=0 SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0
+tests/wps rc=0 SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0
+tests/references rc=0 SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0
+
+## 5. ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 197 (python=108, js/ts=1), imports checked: 482, resolved edges: 132
+layer file counts: adapters=28, contracts=51, core=11, editors=41, hosts=10, shell=7, tests=43, workers=6
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## 6. check.py, git, task/evidence, pycache/process checks
+### check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 34 tasks, 104 cases, current DEMO-02
+
+### check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 34 tasks, 104 cases, current DEMO-02
+
+### check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 34 tasks, 104 cases, current DEMO-02
+BASELINE MATCH 122 listed files (additions not checked)
+
+### git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? demo/
+?? docs/
+?? editors/
+?? experiments/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+?? workers/
+
+### git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+### git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+### git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+### pycache check (new dirs; must be empty)
+$ find demo/s2 tests/demo02 tools/demo02 docs/workstation/evidence/DEMO-02 -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+### ImageJHelper process check (must be empty)
+$ pgrep -f '[I]mageJHelper' || true
+rc=0
+(no output)
+
+### GUI/Office/WPS/EndNote/Zotero process check (must be empty)
+$ ps -axo comm= | grep -Ei 'EndNote\.app/Contents/MacOS/|Zotero\.app/Contents/MacOS/|/soffice$|powerpnt|Microsoft PowerPoint|OnlyOffice|/Contents/MacOS/wpsoffice$|/ImageJ\.app/Contents/MacOS/|/Fiji\.app/Contents/MacOS/|/Prism\.app/Contents/MacOS/' || true
+rc=0
+(no output)
+
+### task/evidence check
+$ python3 -c "import json,os; d=json.load(open('docs/workstation/tasks.json')); t=[x for x in d['tasks'] if x['id']=='DEMO-02'][0]; print('DEMO-02',t['state'],t.get('owner'),len(t.get('evidence',[])),repr(t.get('reviewer'))); print('evidenceAllExist',all(os.path.isfile('docs/workstation/'+p) for p in t.get('evidence',[]))); print('current',d['current'],'tasks',len(d['tasks'])); print([(x['id'],x['state']) for x in d['tasks'] if x['id'] in ('DEMO-02','MOD-B','MOD-D','MOD-G','MOD-J','MOD-F','DEMO-01','IO-01')])"
+rc=0
+DEMO-02 REVIEW 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 DEMO-02-build-01，2026-12-16） 14 ''
+evidenceAllExist True
+current DEMO-02 tasks 34
+[('IO-01', 'DONE'), ('MOD-F', 'DONE'), ('DEMO-01', 'DONE'), ('MOD-D', 'DONE'), ('MOD-G', 'DONE'), ('MOD-B', 'DONE'), ('MOD-J', 'DONE'), ('DEMO-02', 'REVIEW')]
+
+## 7. frozen contracts 56 files
+rc=0
+compared 56 diffs []
+
+## 8. DEMO-02 prestate protected files / reference fixtures / new dirs / helper assets
+protected compared=1231 diffs=[]
+reference compared=7 diffs=[]
+protected count = 1231; reference count = 7
+new dirs exist now={'demo/s2': True, 'tests/demo02': True, 'tools/demo02': True, 'docs/workstation/evidence/DEMO-02/DEMO-02-build-01': True}
+helper assets (isolated, gitignored) = {'构建/imagej/jre-21/Contents/Home/bin/java': {'exists': True, 'bytes': 70432, 'sha256': '8261edc44ac1643e7aba9f0df5155b6d81f7977cc8a0374bb7630d838d2a3910'}, '构建/imagej/ij-1.54p.jar': {'exists': True, 'bytes': 2586953, 'sha256': '2e1a09961dfb41cee66ddc821b2577a41a072566ce45a49bae69267099741e20'}, '构建/imagej/helper/ImageJHelper.class': {'exists': True, 'bytes': 26358, 'sha256': 'd3fdfde849350e3b3f902eab2b1ff36c918576ba20973ba8c620b788f0117e52'}}
+
+## 9. 01-env-and-files.txt hash consistency
+mismatched: none
+
+## 10. repository leftover state / sanitization / pycache scan
+leftover .labarchive_txn/.labarchive_backups: none
+token/pycache hits (before writing this file): none
+
+## 11. evidence files (14 total; self-hash omitted for 09-final-check.txt)
+3c0d9ec54371aedf250e1a836deb850596df5a84b3b0b305249366347b4acdea  00-pre-state.json  172844 bytes
+8a0fe8928d8c5b3d794cf0886e82bcefc1e8833cfc74365633ad6b99e35b6ff3  01-env-and-files.txt  2892 bytes
+d3d5e9af1d93523068c9e39b7c95e300b674794a1d676f289bbd6d890f1d08f8  02-demo02-tests.json  50722 bytes
+56acd82b9297d2e1765f37937f4b24a39d4ca3ae525ba8bd4e1539c181ad23b9  02-demo02-tests.txt  14581 bytes
+2f4a35329908647f7dba4bf417588bf9243d6336719c4ff150375b7706ff6daa  03-s2-image-to-slides.json  74799 bytes
+1a89df671f47e99e66d1b8883271d3fe5c9e52d989df939736eefbf177c75cb8  04-s4-citation-segment.json  179900 bytes
+fd657a95309601f760e289d1c36469bc9962e08663e6f1ef45a207521fb7c9a3  05-office-config-switch.json  6497 bytes
+4f97b16a947e9d85f4326a617032ed504677c5dcc4560424756c941779237036  06-boundary-static.json  2707 bytes
+35dd73c323028ceff9c1313989792bbafe7dc39fb6271e5ff920f8e45d0bce34  07-external-unverified.json  4551 bytes
+ee8f0420b7ee379b97f3406a72049b32d112346f107e889fa3fb93f70d05e006  08-gaps-and-regression.json  5224 bytes
+(this file)  09-final-check.txt
+b2d7448337507fadd62304fb8354a9807a56bfb81e2fc71d0a8fb9527a695f5e  ADR-07-demo02-integration.md  17118 bytes
+902f59be30757bc8c388a73589de8ef11c2baeccf44a38ccec22a5f8d1467b75  README.md  15755 bytes
+612e95fd0c4615cc47e9003cc0e537f7795b43c5d1f5b2b1453936e7e520f2e0  WORKLOG.md  12666 bytes
+
+## scope / boundary confirmation
+- Route: added headless integration layer demo/s2/ (composition root + public-port orchestration only): S2 synthetic WB images measured via existing headless ImageJ assets, appended to one MOD-A Measurements worksheet (same-image+ROI dedup, cross-image same coords appended, pane close keep sessions continue append, record undo/redo/delete synced to MOD-C grouped projection + real t-test cross-check and MOD-G dynamic/frozen charts, reverse lookup row/group -> image version+ROI, snapshot reopen, source move/external-change/same-name distractor explicit rejection+explicit SHA-256 reconnect); S4 MOD-J citation segment inside MOD-F for both endnote/zotero profiles (import/duplicate merge/undo/redo redirect, page citations, numeric/author-year switch isolation, bidirectional locate citation<->entry<->attachments<->bibliography, snapshot reopen + post-reopen style switch); office config switch regression via MOD-B WpsConfigAdapter on real MOD-F/A/G sessions + SHELL-01 (state-only toolbar/shortcut switches, focused save/undo/redo isolation, no new storage layer, combined S2/S4 sessions no cross-write and read-only routes); tests/demo02 thin wrapper + tools/demo02 43 assertions; ADR-07/evidence 14 files.
+- Existing-module gaps reported, NOT modified: MOD-C no Grouped table/summary API (C04) -> integration projection + real t-test cross-check; MOD-A no atomic row API -> per-cell public writes + record index; MOD-F no native citation domain/anchor or text-range replace (MOD-J limited degradation via CitationPort public insert_paragraph/delete_block); MOD-D no file move/relink guard -> integration synthetic-image SHA-256 locator guard. Pre-existing modules untouched (prestate 1231 protected files 0 diffs; contracts 56 0 diffs; REF-01 S2 reference 7 0 diffs; tests/demo01 + existing regressions pass).
+- Untouched: contracts/, core/, shell/, hosts/, existing editors/adapters/workers, demo/s1/, tests/demo01/, old evidence, formal app source, fixtures, branches/index (staged empty); no commit/push/publish; no GUI/Office/WPS/LibreOffice/EndNote/Zotero/ImageJ desktop launched; only existing gitignored 构建/imagej headless helper used and closed; no user library/attachment/config/sample read or written; no downloads/installs/new dependencies; no repository files deleted; no __pycache__/repository leftover state dirs; tests wrote only temp workdir/out-dir (synthetic images/attachments in workdir).
+- Task state: DEMO-02 REVIEW owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 DEMO-02-build-01，2026-12-16）, evidence=14 files, reviewer empty (DONE not claimed), current=DEMO-02; MOD-J/MOD-G/MOD-D/MOD-B/MOD-F/DEMO-01/IO-01 remain DONE.
+- Limitations/unverified: real ImageJ/Fiji/Prism/Excel/PowerPoint/Word/WPS/EndNote/Zotero desktop software reopen/export/plugins/native libraries unverified; GUI/IME/recording, cloud sync/login, Windows/Linux, concurrency/large-file/PLAN 26-30 performance gates unverified; MOD-C grouped summary is integration-layer projection; MOD-A row append is per-cell composition with record index; MOD-F citation anchors port-hosted; MOD-D source guard synthetic-workdir only; 构建/imagej is a gitignored isolated asset required for B07/S2/C03 (initially missing at handoff, reported, later present; not downloaded/modified by this card).
+- Final results: tests/demo02 A rc=0 B rc=0 (43 PASS / 0 FAIL; A/B equal after removing ranAt=True; 03-07 equal=True); tests/demo01 rc=0 (35/0); M1 rc=0 (6/6, 215 assertions); regressions document rc=0 grid rc=0 slides rc=0 image rc=0 wps rc=0 references rc=0; arch rc=0 (0 violations); check.py 3 modes exit 0 (34 tasks, 104 cases, current DEMO-02; BASELINE MATCH 122); protected 1231 diffs=[]; reference 7 diffs=[]; env01 mismatched=[]; leftover=[]; scan hits=[].

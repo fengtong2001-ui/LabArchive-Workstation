@@ -1,0 +1,44 @@
+# 04 独立恢复与比对（MAC-02-review-01）
+说明：首轮用默认 umask 的 tar 解包，权限位被 umask 压低（82 项 0644→0600、0755→0700），
+      属验收员自身解包方式问题，不是快照缺陷；改用 umask 022 重新解包到全新空目录后重比。
+      该首轮失败原文保留在本文件末尾「首轮失败（保留）」。
+## 归档成员安全审计（自行用 python tarfile 只读检查）
+members: 129 dirs: 0 unsafe: 0
+## tar 独立解包到全新空目录（umask 022）
+target empty entries before:        0
+tar exit=0
+files extracted:      129
+## 自写比对工具 mac02r_compare.py
+listed: 129 found: 129
+missing: 0 []
+extra: 0 []
+hash/mode/size mismatches: 0
+symlinks: 0 irregular: 0
+mode distribution: [('0600', 47), ('0644', 80), ('0755', 2)]
+mac swift files listed: 29 identical to worktree: 29 different: 0 [] absent in worktree: 0 []
+all listed files identical to worktree: 129 different: 0 [] absent: 0 []
+COMPARE RESULT: OK
+compare exit=0
+## 快照自带 verify_snapshot.py（第二意见）
+listed: 129 present: 129
+missing: 0
+unexplained extra: 0
+hash/mode/size mismatches: 0
+VERIFY OK: zero unexplained differences
+verify exit=0
+## shasum -a 256 -c（逐文件）
+129
+shasum-c exit=0
+
+## 首轮失败（保留，验收员自身解包方式问题）
+默认 umask=077 下 tar 解包到另一临时目录后自写比对结果（仅保留摘要，原目录已删除）：
+listed: 129 found: 129
+missing: 0 []
+extra: 0 []
+hash/mode/size mismatches: 82
+symlinks: 0 irregular: 0
+mode distribution: [('0600', 127), ('0700', 2)]
+COMPARE RESULT: FAILED
+compare exit=
+scratch removed: YES
+注：上一段 compare 退出码为 1（首轮完整运行已实测，见本文件开头说明）；散列、路径、数量、大小均无差异，差异仅在权限位。

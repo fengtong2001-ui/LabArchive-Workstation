@@ -1,0 +1,150 @@
+=== 07-app-inventory-independent 2026-12-14T18:26:09Z ===
+--- 只读列出系统与用户应用目录（仅应用包名，不读用户数据）---
+## /Applications
+   Adobe Photoshop 2025
+   Agents Anywhere.app
+   Antigravity.app
+   AppCleaner.app
+   BaiduNetdisk.app
+   ChatGPT Classic.app
+   ChatGPT.app
+   Clash Verge.app
+   Claude.app
+   Craft Anything.app
+   Cursor.app
+   DEVONthink.app
+   DSH NEXT.app
+   DingTalk.app
+   Epic Games Launcher.app
+   Gemini.app
+   ImageJ.app
+   Keynote.app
+   MailMaster.app
+   Microsoft Edge.app
+   Muse.app
+   Numbers.app
+   OpenCode.app
+   Orca.app
+   Pages.app
+   Prism 9.app
+   QQ.app
+   QQMusic.app
+   Safari.app
+   SwitchResX Installer.app
+   TencentMeeting.app
+   UURemote.app
+   Utilities
+   Visual Studio Code.app
+   WeChat.app
+   WorkBuddy.app
+   ZCode.app
+   Zenmap.app
+   Zotero.app
+   ego lite.app
+   magpie.app
+   ncat.app
+   nmap.app
+   nping.app
+   wechatwebdevtools.app
+   wpsoffice.app
+   抖音.app
+   欢乐麻将.app
+## <用户应用目录>（个人主目录路径已脱敏）
+   Blender.app
+   Edge Apps.localized
+   Godot.app
+   HP LaserJet 1020.app
+   asr
+   实验档案.app
+
+--- 13 个参考配置的候选包命中检查（只按包名）---
+Microsoft Excel.app                未命中
+Microsoft Word.app                 未命中
+Microsoft PowerPoint.app           未命中
+Fiji.app                           未命中
+Fiji-nojre.app                     未命中
+Origin.app                         未命中
+OriginPro.app                      未命中
+FlowJo.app                         未命中
+IBM SPSS Statistics.app            未命中
+SPSS Statistics.app                未命中
+EndNote.app                        未命中
+EndNote 21.app                     未命中
+Adobe Illustrator 2025.app         未命中
+Adobe Illustrator.app              未命中
+Prism 9.app                        /Applications/Prism 9.app
+Prism.app                          未命中
+ImageJ.app                         /Applications/ImageJ.app
+Zotero.app                         /Applications/Zotero.app
+wpsoffice.app                      /Applications/wpsoffice.app
+WPS Office.app                     未命中
+
+--- 全部应用包名中与 13 个配置相关的关键字命中（大小写不敏感）---
+/Applications/Adobe Photoshop 2025
+/Applications/ImageJ.app
+/Applications/Microsoft Edge.app
+/Applications/Prism 9.app
+/Applications/Zotero.app
+/Applications/wpsoffice.app
+
+--- 已安装 4 个包的 Info.plist 静态读取（不启动应用）---
+## /Applications/Prism 9.app
+     "CFBundleExecutable" => "Prism"
+     "CFBundleIdentifier" => "com.GraphPad.Prism"
+     "CFBundleShortVersionString" => "9.5.1"
+     "CFBundleVersion" => "90528"
+   本地化目录: Base.lproj en.lproj zh-Hans.lproj 
+## /Applications/ImageJ.app
+     "CFBundleExecutable" => "ImageJ"
+     "CFBundleIdentifier" => "ImageJ"
+     "CFBundleName" => "ImageJ"
+     "CFBundleShortVersionString" => "1.53"
+   本地化目录: 
+## /Applications/Zotero.app
+     "CFBundleExecutable" => "zotero"
+     "CFBundleIdentifier" => "org.zotero.zotero"
+     "CFBundleName" => "Zotero"
+     "CFBundleShortVersionString" => "10.0.9"
+     "CFBundleVersion" => "10.0.9"
+   本地化目录: 
+## /Applications/wpsoffice.app
+     "CFBundleExecutable" => "wpsoffice"
+     "CFBundleIdentifier" => "com.kingsoft.wpsoffice.mac"
+     "CFBundleName" => "wpsoffice"
+     "CFBundleShortVersionString" => "12.1.25205"
+     "CFBundleVersion" => "25205"
+   本地化目录: Base.lproj en.lproj ja.lproj zh-Hans.lproj zh-Hant.lproj 
+
+--- 插件目录计数（只读目录名）---
+/Applications/wpsoffice.app Contents/PlugIns 条目数 = 9
+     WPSFinderMenu.appex
+     WPSMacShare.appex
+     iconengines
+     imageformats
+     mediaservice
+     platforms
+     printsupport
+     recentfiles.appex
+     styles
+/Applications/Zotero.app Contents/PlugIns 条目数 = 2
+     ZoteroSafariExtension.appex
+     ZoteroSafariWebExtension.appex
+/Applications/Prism 9.app Contents/PlugIns 条目数 = 0
+/Applications/ImageJ.app Contents/PlugIns 条目数 = 0
+
+--- Info.plist 声明的文档类型扩展名（静态读取）---
+/Applications/wpsoffice.app
+   扩展名: ['7z', 'csv', 'doc', 'docm', 'docx', 'dot', 'dotm', 'dotx', 'dps', 'dpt', 'elnk', 'eml', 'et', 'ett', 'flnk', 'htm', 'html', 'mht', 'mhtm', 'mhtml', 'msg', 'pdf', 'plnk', 'pot', 'potm', 'potx', 'pps', 'ppsm', 'ppsx', 'ppt', 'pptm', 'pptx', 'prn', 'rar', 'rtf', 'txt', 'wlnk', 'wps', 'wpt', 'xhtml', 'xls', 'xlsm', 'xlsx', 'xlt', 'xltm', 'xltx', 'xml', 'ylnk', 'zip']
+/Applications/Prism 9.app
+   扩展名: ['PZB', 'PZB2', 'PZC', 'PZF', 'PZFX', 'PZM', 'PZT', 'XML', 'pzb', 'pzb2', 'pzc', 'pzf', 'pzfx', 'pzm', 'pzt', 'xml']
+/Applications/Zotero.app
+   扩展名: ['bib', 'bibtex', 'ciw', 'csl', 'csl.txt', 'isi', 'marc', 'mods', 'mrc', 'rdf', 'ris', 'txt', 'xml']
+/Applications/ImageJ.app
+   扩展名: []
+
+--- ImageJ ij.jar 条目统计（只读 zip 目录，不执行）---
+ij.jar 候选: ['/Applications/ImageJ.app/Contents/Java/ij.jar']
+  条目总数 513 | plugins/*.class 0 | macros/*.txt 20
+  plugins/ 下非 .class 条目数 0 []
+
+--- 脱敏说明：本文件第 52 行的用户应用目录绝对路径在归档前替换为占位符；系统应用目录 /Applications 为系统路径，保留。---

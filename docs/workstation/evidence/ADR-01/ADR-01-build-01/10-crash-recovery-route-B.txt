@@ -1,0 +1,44 @@
+route=B
+被强杀实例 i1 退出方式=SIGKILL
+强杀后 i2 仍存活=True
+强杀后 i2 已产生事件数=8
+强杀前后文件散列：
+  甲 before=7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c after_kill=7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c after_relaunch=7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c changed=False
+  乙 before=8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590 after_kill=8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590 after_relaunch=8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590 changed=False
+  丙 before=a62b40a42edb0cb55062f4cca7d88ee66feecfc0d1555c72c3be7bda8a194b25 after_kill=a62b40a42edb0cb55062f4cca7d88ee66feecfc0d1555c72c3be7bda8a194b25 after_relaunch=a62b40a42edb0cb55062f4cca7d88ee66feecfc0d1555c72c3be7bda8a194b25 changed=False
+
+重启（干净日志）退出码=0 draft.recovered=[{"records": 2, "skipped": 0, "torn": false}]
+重启（撕裂末行）退出码=0 draft.recovered=[{"records": 2, "skipped": 0, "torn": true}]
+强杀前草稿状态与干净重启后一致=True
+强杀前草稿状态与撕裂重启后一致=True
+强杀前 dump={"cells": [["11.0", "12.0", "13.0"], ["21.0", "22.0", "23.0"], ["31.0", "32.0", "33.0"], ["55.0", "42.0", "43.0"], ["51.0", "52.0", "53.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "ffe103b997cc1451", "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-harness/crash-B/甲/记录.md", "note": "合成记录，用于宿主离线对照试验。b", "rev": 2, "rows": 6, "selection": {"c": 0, "kind": "cell", "r": 3}, "title": "合成记录甲", "undoDepth": 2, "window": "w1"}
+干净重启 dump={"cells": [["11.0", "12.0", "13.0"], ["21.0", "22.0", "23.0"], ["31.0", "32.0", "33.0"], ["55.0", "42.0", "43.0"], ["51.0", "52.0", "53.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "ffe103b997cc1451", "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-harness/crash-B/甲/记录.md", "note": "合成记录，用于宿主离线对照试验。b", "rev": 2, "rows": 6, "selection": {"kind": "none"}, "title": "合成记录甲", "undoDepth": 2, "window": "w1"}
+撕裂重启 dump={"cells": [["11.0", "12.0", "13.0"], ["21.0", "22.0", "23.0"], ["31.0", "32.0", "33.0"], ["55.0", "42.0", "43.0"], ["51.0", "52.0", "53.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "ffe103b997cc1451", "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-harness/crash-B/甲/记录.md", "note": "合成记录，用于宿主离线对照试验。b", "rev": 2, "rows": 6, "selection": {"kind": "none"}, "title": "合成记录甲", "undoDepth": 2, "window": "w1"}
+
+## i1 事件（强杀前）
+1	doc.opened	w1	{"bytes": 354, "cols": 3, "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-harness/crash-B/甲/记录.md", "rows": 6}
+2	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	window.opened	w1	{"locator": "/tmp/adr01-harness/crash-B/甲/记录.md", "title": "记录.md · ffe103b997cc1451"}
+4	app.ready		{"appActive": false, "keyWindow": "", "pagesReady": 1, "t_ready_ms": 318, "windows": 1}
+5	selection.changed	w1	{"c": 0, "kind": "cell", "r": 3}
+6	edit.applied	w1	{"c": 0, "old": "41.0", "op": "setCell", "r": 3, "value": "55.0"}
+7	edit.applied	w1	{"old": "合成记录，用于宿主离线对照试验。", "op": "setNote", "text": "合成记录，用于宿主离线对照试验。b"}
+8	host.note		{"kind": "dump", "state": [{"cells": [["11.0", "12.0", "13.0"], ["21.0", "22.0", "23.0"], ["31.0", "32.0", "33.0"], ["55.0", "42.0", "43.0"], ["51.0", "52.0", "53.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "ffe103b997cc1451", "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-harness/crash-B/甲/记录.md", "note": "合成记录，用于宿主离线对照试验。b", "rev": 2, "rows": 6, "selection": {"c": 0, "kind": "cell", "r": 3}, "title": "合成记录甲", "undoDepth": 2, "window": "w1"}]}
+
+## 干净重启事件
+1	doc.opened	w1	{"bytes": 354, "cols": 3, "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-harness/crash-B/甲/记录.md", "rows": 6}
+2	draft.recovered	w1	{"records": 2, "skipped": 0, "torn": false}
+3	window.opened	w1	{"locator": "/tmp/adr01-harness/crash-B/甲/记录.md", "title": "记录.md · ffe103b997cc1451"}
+4	app.ready		{"appActive": false, "keyWindow": "", "pagesReady": 1, "t_ready_ms": 202, "windows": 1}
+5	host.note		{"kind": "dump", "state": [{"cells": [["11.0", "12.0", "13.0"], ["21.0", "22.0", "23.0"], ["31.0", "32.0", "33.0"], ["55.0", "42.0", "43.0"], ["51.0", "52.0", "53.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "ffe103b997cc1451", "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-harness/crash-B/甲/记录.md", "note": "合成记录，用于宿主离线对照试验。b", "rev": 2, "rows": 6, "selection": {"kind": "none"}, "title": "合成记录甲", "undoDepth": 2, "window": "w1"}]}
+6	host.metrics		{"phys_footprint": 28394672, "resident_size": 105611264, "resident_size_peak": 105627648, "windows": 1}
+7	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## 撕裂重启事件
+1	doc.opened	w1	{"bytes": 354, "cols": 3, "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-harness/crash-B/甲/记录.md", "rows": 6}
+2	draft.recovered	w1	{"records": 2, "skipped": 0, "torn": true}
+3	window.opened	w1	{"locator": "/tmp/adr01-harness/crash-B/甲/记录.md", "title": "记录.md · ffe103b997cc1451"}
+4	app.ready		{"appActive": false, "keyWindow": "", "pagesReady": 1, "t_ready_ms": 202, "windows": 1}
+5	host.note		{"kind": "dump", "state": [{"cells": [["11.0", "12.0", "13.0"], ["21.0", "22.0", "23.0"], ["31.0", "32.0", "33.0"], ["55.0", "42.0", "43.0"], ["51.0", "52.0", "53.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "ffe103b997cc1451", "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-harness/crash-B/甲/记录.md", "note": "合成记录，用于宿主离线对照试验。b", "rev": 2, "rows": 6, "selection": {"kind": "none"}, "title": "合成记录甲", "undoDepth": 2, "window": "w1"}]}
+6	host.metrics		{"phys_footprint": 28345544, "resident_size": 105676800, "resident_size_peak": 105709568, "windows": 1}
+7	app.exit		{"code": 0, "reason": "drive-quit"}

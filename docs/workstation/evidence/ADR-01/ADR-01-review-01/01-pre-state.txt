@@ -1,0 +1,210 @@
+# 验收前状态（脱敏）
+时间=2026-12-15T22:50:13+0800
+
+## git_status
+exit=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? docs/
+?? experiments/
+?? mac/DeskPrototype/
+
+## git_head
+exit=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+## git_branch
+exit=0
+main
+
+## git_index
+exit=0
+100644 fc45d677d14a8ad066184f60885327adaaf61dcd 0	.github/workflows/windows.yml
+100644 41fd9cefb0c4bd1acb68354501c15a9464d24772 0	.gitignore
+100644 cb5eab51e47f666dc715a3e321f9e2325ab7be49 0	README.md
+100644 c373079a9165597b139f0a1475a73592351ee9bd 0	SHA256SUMS.txt
+100644 d6c5c58c18edb8ee644ace32597943ed3f834afa 0	"fixtures/\345\244\215\345\210\266\351\242\204\350\247\210.docx"
+100644 bbcb99b271818c34280bcdc864bdb24ee11941ec 0	"fixtures/\345\244\215\345\210\266\351\242\204\350\247\210.pptx"
+100644 6611f02d6e9ee5fa134bb859323771de363f5bbe 0	"fixtures/\345\244\215\345\210\266\351\242\204\350\247\210.xlsx"
+100644 d83977b546905180b5ed96055f4022da93ef14ae 0	mac-core-verification.log
+100644 a530d68de951c99f985659cfcf6cd2222d471c77 0	mac/ArchiveApp.swift
+100644 9ab4d829f0f0800d05f48d33f06a82f6be90e948 0	mac/ArchiveDocumentEdit.swift
+100644 1864cef07bf88bec516782ea20e0ff4dd723b5eb 0	mac/ArchiveFormula.swift
+100644 87821bc26e863278974c1cacb4d3135fd9533be7 0	mac/CreateItems.swift
+100644 b3338463cc47f4beff7bf49841aa45d7980bef4a 0	mac/ExperimentDestination.swift
+100644 844074f4dc7a0a5c6c3b3aaa0f809606282a0479 0	mac/FolderArchive.swift
+100644 853a27a9aaa689b4e1664c32f22374b1a83909a9 0	mac/FormulaPointing.swift
+100644 7fbd93eb9bd442e46e3511d66d08cb45973672c2 0	mac/ImageJReceipt.swift
+100644 9ca20faf7790cfafb74235cc468e23d243d7fe21 0	mac/NativeRoundTrip.swift
+100644 a56d83293920f4671a03f598feac01e8b6a61990 0	mac/OfficePreviewCopy.swift
+100644 0a33f3514128e6d14b5115c32ca77c6ed9e07d9d 0	mac/OriginalSave.swift
+100644 58e817397d240f95f86f8377daa627392a438ff5 0	mac/Preview.swift
+100644 a9a0e2215578c54fffdd17a20bc4ae0ff8a9e430 0	mac/PreviewCopyFocus.swift
+100644 c69b0a4ad3eb0b65e7718d065c1acf4cbe34ef65 0	mac/ReleaseNotes.swift
+100644 7b29331f1705ea6ca1e0f24daf0ed7778afc9764 0	mac/Resources/AppIcon.icns
+100644 0efaf05786729d4c25e27d97d79f86f6410465f4 0	mac/Resources/AppIcon.png
+100644 4488f01de45e0d71a5d69079e24656a52e20eb3a 0	"mac/Resources/ImageJ-\344\277\235\345\255\230\346\234\254\345\233\276\346\265\213\351\207\217\347\273\223\346\236\234.ijm"
+100644 8e9b65db6bef1d7386082102b4c2e5515ea8dafb 0	mac/Resources/LabArchive-ImageJ-Shortcut.ijm
+100644 bf1eb7bff4fee37e17af77d9360b9e81ee6d4e90 0	mac/Resources/LabArchive-ImageJ-Start.ijm
+100644 420a5c7e08f7f24fb98ce9945c99da8403cf0048 0	mac/Resources/OfficeTemplates/Empty.docx
+100644 d6bb9fb0a2761c6ee794038111d5a25f7e87fb1e 0	mac/Resources/OfficeTemplates/Empty.pptx
+100644 2a8b5d0c61e65b09e63b6d1cfe6b8ebc07c48523 0	mac/Resources/OfficeTemplates/Empty.xlsx
+100644 d6c9c5187871eeebb3eb775f965712c85896cfb1 0	mac/Resources/ReleaseNotes.md
+100644 935a703c88b3195b90ba26751b4526a1764c6fd4 0	mac/SelfTest.swift
+100644 97927f7cf485e4061137effdf0409bd83e9bb376 0	mac/SheetGrid.swift
+100644 5c3a8a85f3f837c1a05746a5b6bdfe8744c59a93 0	mac/SheetStyle.swift
+100644 6fe9b7da0294348f879a30cc63fcf66b1d408f35 0	mac/SlideClickPreview.swift
+100644 86c0345b18d7689ea5abc9117c6a5d3c46380045 0	mac/SpecialistFormats.swift
+100644 9753a33319966ff6af1d899a47f8f7b343932a15 0	mac/UpdateCheck.swift
+100644 937be16ce6592a0f0477adce06b5e364617c7c29 0	mac/WorkbookEdit.swift
+100644 db5d22d78ef6da38ece27a78cd6ecc9848021a39 0	mac/XLSXFormulaStorage.swift
+100644 684c673c7dc776331c087caa6c3d9de9407d9c9e 0	preview-verification.log
+100644 92a63f030e234bcc3f8d1d8478d1c411ebb3f3dc 0	qa/DelimitedCases.swift
+100644 6aeeecf7c97b21949db205827d156a1707fbc445 0	qa/FolderTargetCases.swift
+100644 e823d934b4094bbb7e955235414338732f8dde25 0	qa/LabImageJ.java
+100644 69e6abb30c1237835273034db920912d4503128e 0	qa/LabImageJStart.java
+100644 aee8a785db2345676cfaa9ba0b7b66a54e84f865 0	qa/LinuxAdapters.swift
+100644 aa465b15ab5c5420154982963e7161ecb346f20c 0	qa/ReceiptCases.swift
+100644 ca679b835ae3f5a3d7cc7bf5b848a03a100a94bb 0	qa/build-mac-candidate.py
+100644 fdd8f313cd3206c1a5431ab4074c059862b3c585 0	qa/check-core.sh
+100644 aec6f8817900e3efbc400a3ec46ef1211a876ee1 0	qa/check-imagej-formats.py
+100644 53d951e06b5b047a7918bb9e229fd22bd7671ffa 0	qa/check-imagej-spool.py
+100644 22d5729de988d5dcc59dc63705e81687a99d0158 0	qa/check-imagej-start.py
+100644 80283448b85eeef6d2683c983817c1ac91b973f6 0	qa/check-linux.sh
+100644 765c82877bae87ae4fb75d5fdf032f2071150a2f 0	qa/check-refresh-wiring.py
+100644 faef57831d3798badcc858483dc3494f7c637fc7 0	qa/create-copy-fixtures.py
+100644 59a69b52f75c671ded00811a06552f30a20e3203 0	qa/create-demo-archive.py
+100644 ddf1979f840da85f602975cfca98ef5623581a09 0	qa/main.swift
+100644 f83c729c462e3fcc79fdc770cebd47e63423ef6f 0	qa/prepare-swift.py
+100644 124d71d6c2febadabdd200378b8b0c3fbfb80856 0	qa/reproduce-folder-replacement.py
+100644 618df126cbea960c451d32c24db12c6bcd9757cb 0	qa/run-imagej.py
+100644 827af84cd2734785ee39e12e0e7405c3017ff329 0	qa/run-office.py
+100644 934051c2e405519c5c9352bdf88b49f6203db8f7 0	qa/swift-compile.sh
+100644 577ad68030a8de13fd1b7a4a611859314bbed446 0	qa/verify-edited-workbook.py
+100644 2801e6c23dad9178ec680cbce746f9470ade8c7c 0	qa/verify-numeric-workbook.py
+100644 6f601607a08241d3dc853b755fa1775857381613 0	qa/verify-workbook-chain.py
+100644 4db54afc8f0fa9ccd91dd32a8deee32bf23285c5 0	"qa/\345\216\237\347\211\210\350\275\257\344\273\266\350\241\245\351\252\214\346\270\205\345\215\225.md"
+100644 fd1b3838621118953f781a8ef7aced763de94e74 0	win/Directory.Build.props
+100644 a045d075856002692b32c00333f3206195a24eb6 0	win/LabArchive.sln
+100644 318cc003dd881dc7a07548a7fea5c07d8c8f90a9 0	win/README.md
+100644 61c6b5f0fc0b1b0896d4c8569bd904cf42aedb79 0	win/RELEASENOTES.md
+100644 90d1a60110204992bdefaa4a7950902b17060a48 0	win/build/publish.ps1
+100644 4c4c3ae5ed709aa83aa03569d2c1f6792c553165 0	win/global.json
+100644 51699c6c0f0d0c3a7ac1702edc92b0cffcde2d7e 0	win/src/LabArchive.App/App.xaml
+100644 acdf1fbd1bd971f11e415a7078cd038dfcec215f 0	win/src/LabArchive.App/App.xaml.cs
+100644 87a131909e277f1bdb1639204b834d3cfc5c1d76 0	win/src/LabArchive.App/AppInfo.cs
+100644 c952d2f4712d516867ff6926afa7ff51c171c009 0	win/src/LabArchive.App/LabArchive.App.csproj
+100644 1621e6deb452dfe3ce3e43aff80ee422e7f2e4a4 0	win/src/LabArchive.App/MainWindow.xaml
+100644 59c5fc6c7db537a91a40c2afc8024cb203d7cee3 0	win/src/LabArchive.App/MainWindow.xaml.cs
+100644 9e32afcead0cfe264fc4835877aae25acb7d5cb9 0	win/src/LabArchive.App/app.manifest
+100644 77522174eb8316694a0efdef4b52f5e2892257da 0	win/src/LabArchive.Core/ArchivePath.cs
+100644 7a7cd0ab99135475682838e2ca198b50bf5370c3 0	win/src/LabArchive.Core/DelimitedPreview.cs
+100644 9000b2ff767075c88b9c6ba801df995cf67f617e 0	win/src/LabArchive.Core/DelimitedTable.cs
+100644 33b6258f108b139f15879830fed3791ecd7af6a6 0	win/src/LabArchive.Core/DirectoryIdentity.cs
+100644 cfc8d62ab5fbdc352b885712e533bd7252ae0d41 0	win/src/LabArchive.Core/Entry.cs
+100644 3e9b74f60b9c8815d8ab21f8c09642ce4dd8fe3e 0	win/src/LabArchive.Core/FileTypes.cs
+100644 272d761ab803f37f1d1bf4c2a934836f8aebdee9 0	win/src/LabArchive.Core/FolderArchive.cs
+100644 36f186950b7f34897e4b31f546c6d063202f864c 0	win/src/LabArchive.Core/FolderSnapshot.cs
+100644 bc1a15fde436e75f6ae00d35e56e5887410fb137 0	win/src/LabArchive.Core/GridAddress.cs
+100644 85f95a785fd7a965cd04b1fe80771c7c31418e56 0	win/src/LabArchive.Core/LabArchive.Core.csproj
+100644 fea91e6b30c47965f56b70e8da71df42accce3a2 0	win/src/LabArchive.Core/NaturalComparer.cs
+100644 98acd269619f5c91962965c82cc4adf9fd929052 0	win/src/LabArchive.Core/ReadIssueException.cs
+100644 a5b189ef6090c181eb739f946f94c9916a1bd34f 0	win/src/LabArchive.Core/TextFile.cs
+100644 5e9e6a1c11fcc57abaa984a6358df22678566378 0	win/src/LabArchive.Core/TextPreviewReader.cs
+100644 b11c0ed71fab0275a81e97940a75d61d2948d38a 0	win/src/LabArchive.Core/UpdateCheck.cs
+100644 ba554ee64a4bced7b1745ee2161e65ebfbb3814b 0	win/tests/LabArchive.Core.Tests/DelimitedTests.cs
+100644 c50ae00158944bce298c202f374a2c257875bfe9 0	win/tests/LabArchive.Core.Tests/IndexerTests.cs
+100644 0fe56a66b70cb4c707c8a95fceaf7709b56249ce 0	win/tests/LabArchive.Core.Tests/LabArchive.Core.Tests.csproj
+100644 ef5f5f103e39033c54593b9e77e47a5f87340215 0	win/tests/LabArchive.Core.Tests/UpdateCheckTests.cs
+100644 b57429d8590ddd947baa864f63e61417c6187358 0	win/version.props
+100644 d0cd199f37c3bd438b89ca5fa387ad190292edc8 0	"\344\273\216\350\277\231\351\207\214\345\274\200\345\247\213.md"
+100644 cc09eac662bda48e5c5565ad81726e415c606901 0	"\346\233\264\346\226\260\345\205\254\345\221\212.md"
+
+## check_py
+exit=0
+OK 32 tasks, 104 cases, current ADR-01
+
+## sw_vers
+exit=0
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+
+## uname
+exit=0
+Darwin MacBook-Air-4.local 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:07 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T8132 arm64
+
+## sysctl_cpu
+exit=0
+Apple M4
+
+## sysctl_mem
+exit=0
+17179869184
+
+## sysctl_model
+exit=0
+Mac16,12
+
+## swift_version
+exit=0
+Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+Target: arm64-apple-macosx27.2.0
+stderr: swift-driver version: 1.168.6
+
+## clang_version
+exit=0
+Apple clang version 21.0.0 (clang-2100.3.34.2)
+Target: arm64-apple-darwin27.2.0
+Thread model: posix
+InstalledDir: /Library/Developer/CommandLineTools/usr/bin
+
+## python_version
+exit=0
+Python 3.9.6
+
+## node_version
+exit=0
+v24.22.3
+
+## cargo_version
+exit=0
+cargo 1.98.1 (797e8a9bc 2026-08-05)
+
+## xcodebuild_version
+exit=1
+stderr: xcode-select: error: tool 'xcodebuild' requires Xcode, but active developer directory '/Library/Developer/CommandLineTools' is a command line tools instance
+
+## managername
+exit=0
+Aqua
+
+## lsappinfo_front
+exit=0
+ASN:0x0-0x2002:
+
+## pgrep_adr01
+exit=1
+
+## session_lock
+IOConsoleLocked=True
+CGSSessionScreenIsLocked=True kCGSSessionOnConsoleKey=True kCGSSessionSecureInputPID=418
+CGSSessionScreenLockedTime=2026-12-15T22:44:16+0800
+uid=501 euid=501
+
+## residue_baseline
+Library/WebKit/local.adr01.routeA=False
+Library/WebKit/local.adr01.routeB=False
+Library/Caches/local.adr01.routeA=False
+Library/Caches/local.adr01.routeB=False
+Library/Saved Application State/local.adr01.routeA.savedState=False
+Library/Saved Application State/local.adr01.routeB.savedState=False
+TMPDIR_adr01_entries=[{"name": "com.apple.WebKit.GPU+local.adr01.routeA", "latest_mtime": "2026-12-15T02:43:29"}, {"name": "com.apple.WebKit.GPU+local.adr01.routeB", "latest_mtime": "2026-12-15T02:50:05"}, {"name": "com.apple.WebKit.Networking+local.adr01.routeA", "latest_mtime": "2026-12-15T02:53:06"}, {"name": "com.apple.WebKit.Networking+local.adr01.routeB", "latest_mtime": "2026-12-15T02:54:30"}, {"name": "com.apple.WebKit.WebContent+local.adr01.routeA", "latest_mtime": "2026-12-15T02:43:29"}, {"name": "com.apple.WebKit.WebContent+local.adr01.routeB", "latest_mtime": "2026-12-15T02:50:05"}, {"name": "local.adr01.routeA", "latest_mtime": "2026-12-15T02:43:29"}, {"name": "local.adr01.routeB", "latest_mtime": "2026-12-15T02:50:05"}]
+
+## builder_evidence_and_build_mtime
+docs/workstation/evidence/ADR-01/ADR-01-build-01 files=19
+docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03 files=51
+构建/工作站-M0/ADR-01/ADR-01-build-01 exists=True
+构建/工作站-M0/ADR-01/ADR-01-build-01-continue-03 exists=True

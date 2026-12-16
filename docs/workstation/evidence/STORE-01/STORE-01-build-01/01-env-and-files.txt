@@ -1,0 +1,19 @@
+# STORE-01 环境与文件清单
+
+时间：2026-12-16T12:40:44+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6
+依赖：仅 Python 3.9.6 标准库；未安装任何第三方依赖；未启动任何 GUI/窗口；所有写入限于测试 workdir 下的项目沙盒与哨兵原件只读校验。
+
+## files in core
+227a6b8f2c6ba1fe742495e501046bcef1de58d64b2ad4dc714d8dc89d8c0127      84  core/__init__.py
+a87e5b549490b01e50bd473a9bb74bb0f1a618186fcafb79b74157bc6c50b6a9    6198  core/project/README.md
+1a2fe3e1b6632933c47b51150e50ada812f8d5b5997ab57d2bf4a846bdf37314     600  core/project/__init__.py
+e870f240d59c60bb47d50abc7aa39a74e30befa42f52b80f7823c88e5317cf6d    1168  core/project/envelope.py
+7bd0b26f18a808e8498dd2330e51812704d7228e1dd77d9253954b58f41b4ffa    4304  core/project/log.py
+6d0108fda7328360304e15509a5be70946a6ac48d1a40239a9c4abb45adc71e8   30404  core/project/store.py
+
+## files in tests/store
+22ed6177fe01fcd2e26375f6822076a9becd6b61e866bfa6d883b3fe022991ec    4499  tests/store/README.md
+c0dcddc3dc328af273a7c1b7286447da48b42ade32501cc6c46796326328167b    2325  tests/store/crash_child.py
+1eafba68672f5b75e7907c26baceb29ff5be33029cbb9fdddb373e2bcfa0fc3d   36484  tests/store/run_tests.py
+

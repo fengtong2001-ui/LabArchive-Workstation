@@ -1,0 +1,10 @@
+# 残留检查（本会话运行后）
+session={"IOConsoleLocked": false, "CGSSessionScreenIsLocked": null, "kCGSSessionOnConsoleKey": true, "managername": "Aqua", "cg": "CGSSessionScreenIsLocked=nil"}
+home_dirs={"Library/WebKit/local.adr01.routeA": false, "Library/WebKit/local.adr01.routeB": false, "Library/Caches/local.adr01.routeA": false, "Library/Caches/local.adr01.routeB": false, "Library/Saved Application State/local.adr01.routeA.savedState": false, "Library/Saved Application State/local.adr01.routeB.savedState": false}
+TMPDIR adr01 entries=[{"name": "com.apple.WebKit.GPU+local.adr01.routeA", "latest_mtime": "2026-12-15T02:43:29"}, {"name": "com.apple.WebKit.GPU+local.adr01.routeB", "latest_mtime": "2026-12-15T02:50:05"}, {"name": "com.apple.WebKit.Networking+local.adr01.routeA", "latest_mtime": "2026-12-15T02:53:06"}, {"name": "com.apple.WebKit.Networking+local.adr01.routeB", "latest_mtime": "2026-12-15T02:54:30"}, {"name": "com.apple.WebKit.WebContent+local.adr01.routeA", "latest_mtime": "2026-12-15T02:43:29"}, {"name": "com.apple.WebKit.WebContent+local.adr01.routeB", "latest_mtime": "2026-12-15T02:50:05"}, {"name": "local.adr01.routeA", "latest_mtime": "2026-12-15T02:43:29"}, {"name": "local.adr01.routeB", "latest_mtime": "2026-12-15T02:50:05"}]
+processes=[]
+exclusive_temp_entries=170 sample=['close-A', 'close-A.jsonl', 'close-B', 'close-B.jsonl', 'cmp-A.jsonl', 'cmp-B.jsonl', 'cmp-shared', 'crash-A', 'crash-A-recover.jsonl', 'crash-A-survivor.jsonl', 'crash-A-torn.jsonl', 'crash-A-victim.jsonl', 'crash-B', 'crash-B-recover.jsonl', 'crash-B-survivor.jsonl']
+stray_temp_files_in_data_roots=[]
+说明：本会话所有自建临时数据根位于专属 /tmp/adr01-review-01-continue-01/；TMPDIR 中历史 adr01 条目保持既有状态，未删除未修改；home 六路径均不存在；无 Adr01Route 残留进程。
+
+交接前清理：专属临时目录 /tmp/adr01-review-01-continue-01/ 已删除（仅本会话自建可重建合成数据）；未触碰任何用户目录或其他进程。

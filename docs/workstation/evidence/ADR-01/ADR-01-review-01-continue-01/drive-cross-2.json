@@ -1,0 +1,10 @@
+{
+  "defaultDelayMs": 80,
+  "steps": [
+    {"step": "sleep", "ms": 2500},
+    {"step": "focus", "window": "w1"},
+    {"step": "sleep", "ms": 5200},
+    {"step": "dump"},
+    {"step": "quit"}
+  ]
+}

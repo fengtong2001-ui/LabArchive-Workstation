@@ -1,0 +1,12 @@
+PASS	A.dual_both_running	samples=67 overlap=67 overlap_sec=3.76
+PASS	A.dual_exit0	i1=0 i2=0
+PASS	A.dual_docKeys_own_disjoint	expected_i1=['197424e8cd045d71', 'c9d34902ac75f753'] got_i1=['197424e8cd045d71', 'c9d34902ac75f753'] expected_i2=['36f44b8b4473ea9b', 'dc4026ea15262c6e'] got_i2=['36f44b8b4473ea9b', 'dc4026ea15262c6e']
+PASS	A.dual_state_own	i1=[('w1', '<TMP>/dual-A/i1/甲/记录.md', '111.5', '实例一手记'), ('w2', '<TMP>/dual-A/i1/乙/记录.md', '222.5', '评审同名不同路径文档乙。')] i2=[('w1', '<TMP>/dual-A/i2/甲/记录.md', '333.5', '实例二手记'), ('w2', '<TMP>/dual-A/i2/乙/记录.md', '444.5', '评审同名不同路径文档乙。')]
+PASS	A.dual_journals_isolated	j1_len=3 j1_keys=['197424e8cd045d71', 'c9d34902ac75f753'] seq1=[1, 1, 2] j2_len=3 j2_keys=['36f44b8b4473ea9b', 'dc4026ea15262c6e'] seq2=[1, 1, 2]
+PASS	A.dual_files_unchanged_no_commit	all_unchanged=True
+PASS	B.dual_both_running	samples=68 overlap=67 overlap_sec=3.75
+PASS	B.dual_exit0	i1=0 i2=0
+PASS	B.dual_docKeys_own_disjoint	expected_i1=['bfc6289553d9624a', 'ffe58d1ff6ae404b'] got_i1=['bfc6289553d9624a', 'ffe58d1ff6ae404b'] expected_i2=['58438c59162098b9', 'd4d0bdab080ea208'] got_i2=['58438c59162098b9', 'd4d0bdab080ea208']
+PASS	B.dual_state_own	i1=[('w1', '<TMP>/dual-B/i1/甲/记录.md', '111.5', '实例一手记'), ('w2', '<TMP>/dual-B/i1/乙/记录.md', '222.5', '评审同名不同路径文档乙。')] i2=[('w1', '<TMP>/dual-B/i2/甲/记录.md', '333.5', '实例二手记'), ('w2', '<TMP>/dual-B/i2/乙/记录.md', '444.5', '评审同名不同路径文档乙。')]
+PASS	B.dual_journals_isolated	j1_len=3 j1_keys=['bfc6289553d9624a', 'ffe58d1ff6ae404b'] seq1=[1, 1, 2] j2_len=3 j2_keys=['58438c59162098b9', 'd4d0bdab080ea208'] seq2=[1, 1, 2]
+PASS	B.dual_files_unchanged_no_commit	all_unchanged=True

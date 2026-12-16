@@ -1,0 +1,54 @@
+{
+  "task": "MOD-J",
+  "scenario": "real EndNote/Zotero desktop, native libraries, Word plugin fields, cloud/PDF annotations unverified",
+  "result": {
+    "verified": false,
+    "policy": "headless boundary: no EndNote/Zotero/Office/WPS/GUI launch; no user library/attachment/config read or write; no network",
+    "softwareStatement": "EndNote and Zotero desktop software are not installed/downloaded/launched by this card; native library files and user configs were not accessed",
+    "profiles": {
+      "endnote": {
+        "profileId": "endnote",
+        "label": "EndNote 风格参考配置",
+        "desktopSoftware": "EndNote desktop (not launched/verified)",
+        "nativeLibraries": [
+          ".enl",
+          ".enlp",
+          ".sqlite",
+          "EndNote XML"
+        ],
+        "unverifiedCapabilities": [
+          "real EndNote desktop open/import/export",
+          "EndNote styles/filters",
+          "Word plugin citation fields",
+          "EndNote sync/login",
+          "PDF annotations"
+        ],
+        "verified": false,
+        "reason": "headless_boundary_forbids_launching_gui_reference_software_or_reading_user_libraries",
+        "requiredForVerification": "owner-approved isolated desktop window/VM and sandboxed library copies",
+        "currentEvidence": "internal profile tests only (RIS/BibTeX, citation port, merge/undo)"
+      },
+      "zotero": {
+        "profileId": "zotero",
+        "label": "Zotero 风格参考配置",
+        "desktopSoftware": "Zotero desktop (not launched/verified)",
+        "nativeLibraries": [
+          "zotero.sqlite",
+          "storage/",
+          "Zotero RDF/JSON"
+        ],
+        "unverifiedCapabilities": [
+          "real Zotero desktop open/import/export",
+          "zotero.sqlite/storage",
+          "Word/LibreOffice plugin fields",
+          "Zotero sync/login",
+          "PDF annotations"
+        ],
+        "verified": false,
+        "reason": "headless_boundary_forbids_launching_gui_reference_software_or_reading_user_libraries",
+        "requiredForVerification": "owner-approved isolated desktop window/VM and sandboxed library copies",
+        "currentEvidence": "internal profile tests only (RIS/BibTeX, citation port, merge/undo)"
+      }
+    }
+  }
+}

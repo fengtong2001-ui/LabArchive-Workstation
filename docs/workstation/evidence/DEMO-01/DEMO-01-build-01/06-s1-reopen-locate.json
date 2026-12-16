@@ -1,0 +1,245 @@
+{
+  "task": "DEMO-01",
+  "scenario": "STORE final revisions, close/reopen, field locate Raw!B2:B4 and input versions, digest/locator no-dangling checks",
+  "result": {
+    "commits": {
+      "grid": {
+        "committedRevision": "r2",
+        "previousRevision": "r1",
+        "transactionId": "tx20",
+        "contentHash": "6fd600985f4add5ab5eaf153f25c4ac8de6c9755cf7ee5e9fd064d2b8398aece",
+        "idempotentReplay": true,
+        "replayRevision": "r2",
+        "replaySameRevision": true
+      },
+      "prism": {
+        "committedRevision": "r2",
+        "previousRevision": "r1",
+        "transactionId": "tx21",
+        "contentHash": "1f59b270543420383b90f47d142e84cc6d7a2f50f7535f809b00789ab5d6cbfb",
+        "idempotentReplay": true,
+        "replayRevision": "r2",
+        "replaySameRevision": true
+      },
+      "doc": {
+        "committedRevision": "r2",
+        "previousRevision": "r1",
+        "transactionId": "tx22",
+        "contentHash": "977114ac0c76cf5579a7c82e057f5ecd5d450a7673d18bbdbcc696e28c1ff3f2",
+        "idempotentReplay": true,
+        "replayRevision": "r2",
+        "replaySameRevision": true
+      }
+    },
+    "checks": {
+      "reopenedGridB4": 6,
+      "reopenedGridSnapshotMatches": true,
+      "prismOk": true,
+      "prismPValue": 0.2878641347266906,
+      "prismResultVersion": "r4",
+      "prismMeans": [
+        3.0,
+        5.0
+      ],
+      "prismDf": 4,
+      "paramsOk": true,
+      "dynamicFieldDisplay": "P = 0.28786413473",
+      "dynamicFieldVersion": "r4",
+      "dynamicFieldDigest": "sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462",
+      "dynamicFieldStale": false,
+      "dynamicDigestOk": true,
+      "dynamicVersionOk": true,
+      "dynamicLocator": {
+        "fieldId": "fld1",
+        "display": "P = 0.28786413473",
+        "sourceRefs": [
+          "Raw!B2:B4",
+          "Raw!C2:C4"
+        ],
+        "inputVersion": "r4",
+        "inputDigest": "sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462",
+        "method": "ttest_independent_two_sample",
+        "parameters": {
+          "alpha": 0.05,
+          "alternative": "two-sided",
+          "confidenceLevel": 0.95,
+          "equal_variance": true
+        },
+        "frozen": false,
+        "stale": false,
+        "pendingVersion": null
+      },
+      "frozenFieldDisplay": "P = 0.02131164113（冻结副本，来源 r1）",
+      "frozenFieldVersion": "r1",
+      "frozenFieldDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+      "frozenFieldValue": 0.02131164112875673,
+      "frozenDigestOk": true,
+      "frozenVersionOk": true,
+      "frozenLocator": {
+        "fieldId": "fld2",
+        "display": "P = 0.02131164113（冻结副本，来源 r1）",
+        "sourceRefs": [
+          "Raw!B2:B4",
+          "Raw!C2:C4"
+        ],
+        "inputVersion": "r1",
+        "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+        "method": "ttest_independent_two_sample",
+        "parameters": {
+          "alpha": 0.05,
+          "alternative": "two-sided",
+          "confidenceLevel": 0.95,
+          "equal_variance": true
+        },
+        "frozen": true,
+        "stale": false,
+        "pendingVersion": null
+      },
+      "r1PrismDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+      "r1PrismPValue": 0.02131164112875673,
+      "frozenPrismPValue": 0.02131164112875673,
+      "frozenPrismVersion": "r1",
+      "frozenLinkPValue": 0.02131164112875673,
+      "frozenLinkDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+      "frozenLinkMatches": true,
+      "locatorsAllResolved": true,
+      "locatorResults": [
+        {
+          "ok": true,
+          "locator": "Raw!B2:B4",
+          "sheet": "Raw",
+          "range": "Raw!B2:B4",
+          "values": [
+            1,
+            2,
+            6
+          ],
+          "cells": {
+            "B2": {
+              "value": 1,
+              "valueType": "number"
+            },
+            "B3": {
+              "value": 2,
+              "valueType": "number"
+            },
+            "B4": {
+              "value": 6,
+              "valueType": "number"
+            }
+          }
+        },
+        {
+          "ok": true,
+          "locator": "Raw!C2:C4",
+          "sheet": "Raw",
+          "range": "Raw!C2:C4",
+          "values": [
+            4,
+            5,
+            6
+          ],
+          "cells": {
+            "C2": {
+              "value": 4,
+              "valueType": "number"
+            },
+            "C3": {
+              "value": 5,
+              "valueType": "number"
+            },
+            "C4": {
+              "value": 6,
+              "valueType": "number"
+            }
+          }
+        },
+        {
+          "ok": true,
+          "locator": "Raw!B2:B4",
+          "sheet": "Raw",
+          "range": "Raw!B2:B4",
+          "values": [
+            1,
+            2,
+            6
+          ],
+          "cells": {
+            "B2": {
+              "value": 1,
+              "valueType": "number"
+            },
+            "B3": {
+              "value": 2,
+              "valueType": "number"
+            },
+            "B4": {
+              "value": 6,
+              "valueType": "number"
+            }
+          }
+        },
+        {
+          "ok": true,
+          "locator": "Raw!C2:C4",
+          "sheet": "Raw",
+          "range": "Raw!C2:C4",
+          "values": [
+            4,
+            5,
+            6
+          ],
+          "cells": {
+            "C2": {
+              "value": 4,
+              "valueType": "number"
+            },
+            "C3": {
+              "value": 5,
+              "valueType": "number"
+            },
+            "C4": {
+              "value": 6,
+              "valueType": "number"
+            }
+          }
+        }
+      ],
+      "sourceRefsMatch": true,
+      "sourceRegistryOk": true,
+      "dynamicGraphVersion": "r4",
+      "dynamicGraphStale": false,
+      "dynamicGraphMeans": [
+        3.0,
+        5.0
+      ],
+      "dynamicGraphPng": "c33890afc2b61b83e173b1ebe3f516e0dc0d80bbc73fcb28603ffb85d9fb89b0",
+      "frozenGraphVersion": "r1",
+      "frozenGraphMeans": [
+        2.0,
+        5.0
+      ],
+      "frozenGraphPng": "fbbc99fdc80bb89dcbaac5d7a9429a4328ad71bbff00fe154934e4597d5888a8",
+      "graphsDiffer": true,
+      "currentStoreRevisions": {
+        "grid": "r2",
+        "prism": "r2",
+        "doc": "r2"
+      },
+      "storeLogTypesTail": [
+        "session.dispose",
+        "session.dispose",
+        "session.dispose",
+        "session.open",
+        "session.open",
+        "session.open"
+      ],
+      "originalWriteEnabled": false,
+      "globalOriginalWriteEnabled": false,
+      "disposedDraftErrorCode": "session_disposed",
+      "disposedDraftActions": [
+        "reconnect"
+      ]
+    }
+  }
+}

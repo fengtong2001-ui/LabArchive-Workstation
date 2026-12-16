@@ -1,0 +1,27 @@
+# 11 应用自检 --preview-copy-self-test（MAC-02-review-01，真实 Aqua 桌面会话）
+## 夹具目录（本会话自建，内容取自恢复副本的合成 Office 文件）
+71fea1a192d4a6b265dab01ef7ab2c3bb3356e9592277d31d1841fece6e5d78b  复制预览.docx
+404febf3330f5bd974fae4e8976a344ef00028ba0154f480ed6956def351d957  复制预览.pptx
+20c91d26f5f5204fad7ff6714d857a08f4ac8a3c17ae7e580e89debf24a2c114  复制预览.xlsx
+## 每用户临时目录中 labarchive-single-* 计数（运行前）
+before=0
+## 运行 1（Classic.app）
+PASS read-only PPTX slide order, text and embedded bitmap; XLSX rectangles, identifiers, cached values, empty cells and images; DOCX text and image; external links ignored
+PASS slide selection outline stays outside text at small and normal scales
+PASS named macOS clipboard holds exact PNG; user clipboard untouched
+run1 exit=0
+## 运行 2（Classic.app，重复）
+PASS read-only PPTX slide order, text and embedded bitmap; XLSX rectangles, identifiers, cached values, empty cells and images; DOCX text and image; external links ignored
+PASS slide selection outline stays outside text at small and normal scales
+PASS named macOS clipboard holds exact PNG; user clipboard untouched
+run2 exit=0
+## 运行 3（Classic2.app）
+PASS read-only PPTX slide order, text and embedded bitmap; XLSX rectangles, identifiers, cached values, empty cells and images; DOCX text and image; external links ignored
+PASS slide selection outline stays outside text at small and normal scales
+PASS named macOS clipboard holds exact PNG; user clipboard untouched
+run3 exit=0
+## 每用户临时目录中 labarchive-single-* 计数（运行后）
+after=0
+## 负测：夹具目录缺少 PPTX 时应失败且退出码非 0
+FAIL: PPT 顺序、文字或可复制图片不符：[]
+negative exit=2

@@ -1,0 +1,30 @@
+# BASE-01-review-01 源文件时间戳与自检断言完整性核验
+
+### 快照内 129 个文件的 mtime 分布（核验施工窗口内无源文件被改动）
+  最早: 2026-12-08 13:37:54 mac/ArchiveFormula.swift
+  最晚: 2026-12-13 23:37:16 mac/DeskPrototype/Room/Check.swift
+  施工窗口(12-15 00:15~00:40)内 mtime 的文件数: 0
+
+### 两处已跟踪本地改动的 mtime（应早于 BASE-01）
+  2026-12-10 22:57:05 mac/ArchiveApp.swift
+  2026-12-13 14:27:07 mac/SpecialistFormats.swift
+  2026-12-08 13:37:54 mac/OriginalSave.swift
+  2026-12-08 17:08:24 mac/SlideClickPreview.swift
+  2026-12-08 14:11:07 mac/SelfTest.swift
+
+### 自检相关文件与 HEAD 是否一致（只读）
+  IDENTICAL to HEAD: mac/OriginalSave.swift
+  IDENTICAL to HEAD: mac/SlideClickPreview.swift
+  IDENTICAL to HEAD: mac/SelfTest.swift
+  IDENTICAL to HEAD: mac/FolderArchive.swift
+  IDENTICAL to HEAD: mac/OfficePreviewCopy.swift
+
+### 两处本地改动的性质（只列统计，不改）
+   mac/ArchiveApp.swift        |  2 +
+   mac/SpecialistFormats.swift | 92 ++++++++++++++++++++++++++++++++++++++-------
+   2 files changed, 80 insertions(+), 14 deletions(-)
+## 结论
+- 快照内 129 个文件的 mtime 全部早于 BASE-01 施工窗口（最晚 2026-12-13 23:37），施工窗口内 0 个文件被改动。
+- 两处已跟踪本地改动的 mtime 分别为 2026-12-10 与 2026-12-13，早于本卡。
+- 自检相关源码 mac/OriginalSave.swift、mac/SlideClickPreview.swift、mac/SelfTest.swift、mac/FolderArchive.swift、
+  mac/OfficePreviewCopy.swift 与 Git HEAD 完全一致，未为通过而修改任何断言。

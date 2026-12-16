@@ -1,0 +1,40 @@
+# 验收员独立复算施工原始 JSON 的测量值与权重
+源数据（只读）：docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/{12-startup-raw.json,13-memory-raw.json,14-size-raw.json,weights.json,scores.json}
+source_sha256 b7dfc2e53b5fc0ae602a9a2f1a49c91c095e611f77c84ab20b7fb321bcca3f4d 12-startup-raw.json
+source_sha256 70e308d4db4eab58bdd2fd3fe2a2dc760010e14a8bfb78dc8d003b2c82f1311c 13-memory-raw.json
+source_sha256 cbfdacd450d265ae1e960d6eec509c168682081d8dafdb28f29a01e87f335648 14-size-raw.json
+source_sha256 ec06d13d46539d81d3c9085a0eed0521cf396a6100fa0e666d2d5f10adc77534 weights.json
+source_sha256 e63f888ba7c7badf811738c3b8aea57c5c6695583519643101bf523acc4d71c1 scores.json
+
+## 1 冷启动
+A: n=30 valid=30 exit0=30 operable=30/30 min=343.92 median=370.54 P95=393.29(idx=28) max=395.79 self_median=357.0
+B: n=30 valid=30 exit0=30 operable=30/30 min=295.71 median=314.14 P95=338.73(idx=28) max=378.28 self_median=299.0
+P95(A)-P95(B)=54.56 ms; (A-B)/A=13.87%
+
+## 2 峰值内存（仅宿主主进程）
+A: n=30 exit0=30 RSS min=110528 median=110752 max=111696 KB; resident_peak median=111696.0 max=112624.0 KB; phys median=30777.2 max=31489.2 KB
+B: n=30 exit0=30 RSS min=116736 median=117624 max=118032 KB; resident_peak median=118568.0 max=118960.0 KB; phys median=34209.2 max=34593.2 KB
+
+## 3 体积与依赖
+A: du_sk=328 exact_bytes=317169 binary_bytes=304080 deps=21 codesign_exit=0
+B: du_sk=6964 exact_bytes=7121428 binary_bytes=7118128 deps=18 codesign_exit=0
+Cargo.lock [[package]] 数=432; du B/A=21.23; exact B/A=22.45
+
+## 4 权重与总分（Σ分×权重/5；权重和=100）
+weights={"保真度": 30, "可联动": 25, "交互": 20, "性能": 15, "维护成本": 10} sum=100 scale=5
+A: 保真度 4*30=120; 可联动 4*25=100; 交互 4*20=80; 性能 5*15=75; 维护成本 5*10=50 raw_sum=425 normalized=85.00
+B: 保真度 4*30=120; 可联动 4*25=100; 交互 4*20=80; 性能 3*15=45; 维护成本 3*10=30 raw_sum=375 normalized=75.00
+权重项取值与规划第 05 节 30/25/20/15/10 一致；加权结果 A=85.00 B=75.00
+
+## 5 复算断言
+PASS	startup_counts	
+PASS	startup_p95_matches_report	A=393.29 B=338.73
+PASS	memory_counts	
+PASS	memory_values_match_report	A_rss_max=111696 B_rss_max=118032 A_phys_med=30777.2 B_phys_med=34209.2
+PASS	size_values	
+PASS	cargo_lock_packages_432	packages=432
+PASS	weights_sum_100	
+PASS	weighted_A	raw=425 norm=85.00
+PASS	scores_range_A	
+PASS	weighted_B	raw=375 norm=75.00
+PASS	scores_range_B	

@@ -1,0 +1,22 @@
+# QA-01 统一 M1 验证入口运行记录
+
+命令（仓库根，全新临时目录）：`python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out`
+退出码：0
+结构：`02-m1-report.json`（脱敏后完整报告）、`04-failure-env-demo.txt`（失败与环境分离示例）；运行时 out-dir 内另有 `_logs/<step>.log` 与各套件输出子目录。
+
+## 终端摘要
+M1 verification (QA-01)
+root: <REPO>
+workdir: <TMP>/work  outDir: <TMP>/out
+python: /usr/bin/python3 (Python 3.9.6)  platform: macOS-27.2.1-arm64-arm-64bit
+preflight: ok
+steps:
+  [PASS] arch-checker (arch) exit=0 114ms log=_logs/arch-checker.log
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 65ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 91ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1251ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 71ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3233ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0

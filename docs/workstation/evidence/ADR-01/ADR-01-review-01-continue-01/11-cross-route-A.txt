@@ -1,0 +1,56 @@
+route=A session={"IOConsoleLocked": false, "CGSSessionScreenIsLocked": null, "kCGSSessionOnConsoleKey": true, "managername": "Aqua", "cg": "CGSSessionScreenIsLocked=nil"}
+root=<TMP>/cross-A
+pid i1=30995 i2=30996 exit i1=0 i2=0
+i1 focus=[[9, "w1", {"appActive": true, "ok": true}], [14, "w1", {"appActive": true, "ok": true}]]
+i2 focus=[[10, "w1", {"appActive": true, "ok": true}]]
+i1 rejected=[[11, {"keyWindow": "", "name": "save", "reason": "no_focus_window", "via": "menu"}]]
+i1 routed=[[15, "w1", {"keyWindow": "w1", "name": "save", "via": "menu"}]]
+changed_files=['i1/甲/记录.md']
+
+## 实例 i1 事件
+1	t=93	doc.opened	w1	{"bytes": 258, "cols": 3, "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/cross-A/i1/甲/记录.md", "rows": 4}
+2	t=93	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	t=186	window.opened	w1	{"locator": "<TMP>/cross-A/i1/甲/记录.md", "title": "记录.md · 8278b1d1a98b5b5b"}
+4	t=186	doc.opened	w2	{"bytes": 258, "cols": 3, "fingerprint": "682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", "locator": "<TMP>/cross-A/i1/乙/记录.md", "rows": 4}
+5	t=186	draft.recovered	w2	{"records": 0, "skipped": 0, "torn": false}
+6	t=222	window.opened	w2	{"locator": "<TMP>/cross-A/i1/乙/记录.md", "title": "记录.md · 45e0069ccbb9263e"}
+7	t=497	app.ready		{"appActive": false, "keyWindow": "", "pagesReady": 2, "t_ready_ms": 497, "windows": 2}
+8	t=1762	window.key	w1	{"appActive": true}
+9	t=1873	window.focus_request	w1	{"appActive": true, "ok": true}
+10	t=1958	edit.applied	w1	{"c": 0, "old": "101.0", "op": "setCell", "r": 0, "value": "161.5"}
+11	t=5789	command.rejected		{"keyWindow": "", "name": "save", "reason": "no_focus_window", "via": "menu"}
+12	t=5871	host.note		{"kind": "dump", "state": [{"cells": [["161.5", "102.0", "103.0"], ["104.0", "105.0", "106.0"], ["107.0", "108.0", "109.0"], ["110.0", "111.0", "112.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "8278b1d1a98b5b5b", "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/cross-A/i1/甲/记录.md", "note": "验收合成文档甲。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成甲", "undoDepth": 1, "window": "w1"}, {"cells": [["201.0", "202.0", "203.0"], ["204.0", "205.0", "206.0"], ["207.0", "208.0", "209.0"], ["210.0", "211.0", "212.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "45e0069ccbb9263e", "fingerprint": "682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", "locator": "<TMP>/cross-A/i1/乙/记录.md", "note": "验收合成文档乙。", "rev": 0, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成乙", "undoDepth": 0, "window": "w2"}]}
+13	t=5973	window.key	w1	{"appActive": true}
+14	t=6086	window.focus_request	w1	{"appActive": true, "ok": true}
+15	t=6170	command.routed	w1	{"keyWindow": "w1", "name": "save", "via": "menu"}
+16	t=6173	commit.done	w1	{"bytes": 258, "fingerprint": "8edcc3a6c21f4135e50ff7c45aac28dc2636d124ca11217c3e44b2d3043a73ef", "locator": "<TMP>/cross-A/i1/甲/记录.md"}
+17	t=6255	host.note		{"kind": "dump", "state": [{"cells": [["161.5", "102.0", "103.0"], ["104.0", "105.0", "106.0"], ["107.0", "108.0", "109.0"], ["110.0", "111.0", "112.0"]], "cols": 3, "committed": true, "composing": false, "docKey": "8278b1d1a98b5b5b", "fingerprint": "8edcc3a6c21f4135e50ff7c45aac28dc2636d124ca11217c3e44b2d3043a73ef", "locator": "<TMP>/cross-A/i1/甲/记录.md", "note": "验收合成文档甲。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成甲", "undoDepth": 1, "window": "w1"}, {"cells": [["201.0", "202.0", "203.0"], ["204.0", "205.0", "206.0"], ["207.0", "208.0", "209.0"], ["210.0", "211.0", "212.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "45e0069ccbb9263e", "fingerprint": "682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", "locator": "<TMP>/cross-A/i1/乙/记录.md", "note": "验收合成文档乙。", "rev": 0, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成乙", "undoDepth": 0, "window": "w2"}]}
+18	t=6338	host.metrics		{"phys_footprint": 30409904, "resident_size": 107642880, "resident_size_peak": 107692032, "windows": 2}
+19	t=6338	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## 实例 i2 事件
+1	t=93	doc.opened	w1	{"bytes": 258, "cols": 3, "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/cross-A/i2/甲/记录.md", "rows": 4}
+2	t=93	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	t=183	window.opened	w1	{"locator": "<TMP>/cross-A/i2/甲/记录.md", "title": "记录.md · 1b2c3dccc3b505c5"}
+4	t=183	doc.opened	w2	{"bytes": 258, "cols": 3, "fingerprint": "682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", "locator": "<TMP>/cross-A/i2/乙/记录.md", "rows": 4}
+5	t=183	draft.recovered	w2	{"records": 0, "skipped": 0, "torn": false}
+6	t=222	window.opened	w2	{"locator": "<TMP>/cross-A/i2/乙/记录.md", "title": "记录.md · 8ee9868f2061310b"}
+7	t=283	window.key	w2	{"appActive": true}
+8	t=497	app.ready		{"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 497, "windows": 2}
+9	t=3538	window.key	w1	{"appActive": true}
+10	t=3636	window.focus_request	w1	{"appActive": true, "ok": true}
+11	t=6393	window.key	w1	{"appActive": true}
+12	t=9262	host.note		{"kind": "dump", "state": [{"cells": [["101.0", "102.0", "103.0"], ["104.0", "105.0", "106.0"], ["107.0", "108.0", "109.0"], ["110.0", "111.0", "112.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "1b2c3dccc3b505c5", "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/cross-A/i2/甲/记录.md", "note": "验收合成文档甲。", "rev": 0, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成甲", "undoDepth": 0, "window": "w1"}, {"cells": [["201.0", "202.0", "203.0"], ["204.0", "205.0", "206.0"], ["207.0", "208.0", "209.0"], ["210.0", "211.0", "212.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "8ee9868f2061310b", "fingerprint": "682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", "locator": "<TMP>/cross-A/i2/乙/记录.md", "note": "验收合成文档乙。", "rev": 0, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成乙", "undoDepth": 0, "window": "w2"}]}
+13	t=9345	host.metrics		{"phys_footprint": 30295240, "resident_size": 107937792, "resident_size_peak": 107986944, "windows": 2}
+14	t=9345	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## 断言
+PASS	A.cross_exit0	c1=0 c2=0
+PASS	A.cross_focus_ok	i1_focus=[["w1", true], ["w1", true]] i2_focus=[["w1", true]]
+PASS	A.cross_stolen_focus_rejected	rejected=[{"keyWindow": "", "name": "save", "reason": "no_focus_window", "via": "menu"}]
+PASS	A.cross_refocus_save_routed	routed=[["w1", {"keyWindow": "w1", "name": "save", "via": "menu"}]]
+PASS	A.cross_order	reject_seq=[11] focus_seq=[9, 14]
+PASS	A.cross_own_file_saved	i1甲_changed=True has_value=True
+PASS	A.cross_other_files_untouched	changed=['i1/甲/记录.md']
+PASS	A.cross_i2_no_commands	i2cmd=[]
+PASS	A.cross_draft_states	first=(False, '161.5') final=(True, '161.5')

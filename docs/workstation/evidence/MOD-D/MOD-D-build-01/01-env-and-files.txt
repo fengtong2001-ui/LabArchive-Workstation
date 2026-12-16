@@ -1,0 +1,50 @@
+# MOD-D 环境与文件清单
+
+时间：2026-12-16T15:32:22+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无网络；无 GUI/Java Swing/ImageJ/Fiji 窗口；未安装全局依赖）
+ImageJ1 核心：1.54p（net.imagej:ij:1.54p，public domain）；运行时：Temurin 21.0.13.1+2-LTS JRE（GPLv2+CE，隔离目录）
+
+## 隔离资产（构建/imagej/，.gitignore 忽略 构建/，未提交，不全局安装）
+JRE archive: OpenJDK21U-jre_aarch64_mac_hotspot_21.0.13.1_2.tar.gz  47946379 bytes  sha256=848feb1906c7de79de4f8391636042193fbd46eff86e26299506c4656f62c260
+JRE archive source: https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%%2B2/OpenJDK21U-jre_aarch64_mac_hotspot_21.0.13.1_2.tar.gz
+JRE extracted: 构建/imagej/jre-21  262 files  157357904 bytes (150.068 MB)
+ij jar: ij-1.54p.jar  2586953 bytes  sha1=5a677e50910599433e65f4b5bb390e5cd1f794dd  sha256=2e1a09961dfb41cee66ddc821b2577a41a072566ce45a49bae69267099741e20
+ij jar source: https://repo1.maven.org/maven2/net/imagej/ij/1.54p/ij-1.54p.jar
+helper class files (compiled with local existing JDK 21.0.12.1 javac; runtime uses Temurin JRE 21.0.13.1):
+  ImageJHelper$HelperError.class  1478 bytes  sha256=e9af34fc8fbb3ce3469541cf8e487e7f96c7aeb40a154095b4f6cc99fb246e26
+  ImageJHelper$MiniJson.class  5889 bytes  sha256=0fb85c374e40a579a56779cca56e8e3704bacf9bddddb0d92181b55cf02dc19f
+  ImageJHelper.class  26358 bytes  sha256=d3fdfde849350e3b3f902eab2b1ff36c918576ba20973ba8c620b788f0117e52
+Licenses: ImageJ1 public domain; Temurin GPLv2+CE (binary unmodified); Fiji not downloaded/bundled (external optional only).
+
+## files in adapters/image_formats
+bb7ab779e330f58443a681232a479edfbc7f8714296a9820788c24e3c29ae4ed    2534  adapters/image_formats/README.md
+161412c924eee5dd5ca3455651ec786bc42622ad7505687f0cd374971db78076    5139  adapters/image_formats/__init__.py
+49cce62044d2d8019a2e7a97995c086aa5704ffaeb0112fc811503c73ca8d2a2    1159  adapters/image_formats/envelope.py
+2f9ec42e40d38605cff4b97ea06d8fb17fedea3c212ad4f55a7a088c8926531d   10480  adapters/image_formats/png_codec.py
+
+## files in adapters/imagej
+fd88a2bfcf23dde5e5c8a5c22a8e91670b669e4ae8c49ff8d49214137bdcf7ab    5878  adapters/imagej/README.md
+853f93b289b7c5cbdb7ce2e311794b70245af71c631010aba17e96e6663e8875     430  adapters/imagej/__init__.py
+f99eced1443098b63eb393de38c573ddfac3aa4cf60057621c8767ab7267c384   20054  adapters/imagej/engine.py
+7b0836317bb937b6e89efd61ddc478d90a64512d51952c0be4805ae074ceb035    1162  adapters/imagej/envelope.py
+80391a3cffd8dbc0a59ba32023ab16a099999799e990cde8b075b05cd19fdf5b   45562  adapters/imagej/helper/ImageJHelper.java
+
+## files in editors/image
+16243608794ffc6954e0eb3939943ac9d0325d6ccc8a4e6dd45c54d918b0c91e    4427  editors/image/README.md
+390c16eb88499718cc0a243e7bd0f937e13ba36406093867d76bb5917a42611e     731  editors/image/__init__.py
+ed7798f38c1880cc08ccac5ff00bdf130d0ece0b312fb69448f6ae409d48b897    1158  editors/image/envelope.py
+8e7f843ec6c635738358ebf2067ce31fa458e00e88b475259633302e19fd0f92    4024  editors/image/profiles.py
+d4758e496c9a03a40a75d1a05ef2e61125007094ee7e65540afddd3af04bfd51   36275  editors/image/session.py
+
+## files in tests/image
+d8fef69cb8db4a1f978c0771ada91a741f0c1305bc292e92d2601ce749015aaf    7767  tests/image/README.md
+ac7d7521fc8f744501857e901bb5f295d945084c700b1332682986860c702c22     827  tests/image/run_tests.py
+
+## files in tools/image
+7db947b2840ed8f0627cca9f06a9d5ed6ae3bc108f0ed48eed6fca1b679c3fc4   10534  tools/image/measure_imagej.py
+36499c908383bbe25a2f09c2caf4e9337b22048c24d512c1641d7f299e9c42e9   53586  tools/image/run_image_tests.py
+
+## removed unreviewed draft
+workers/image/（此前未评审纯 Python 测量草稿）已删除；最终测量/显示/阈值/颗粒分析全部由 ImageJ1 1.54p headless helper 执行，避免两套矛盾实现。
+adapters/image_formats/ 保留为纯格式 PNG 灰阶 codec/合成图生成/格式错误拒绝，不承担最终测量。
+

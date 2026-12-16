@@ -1,0 +1,25 @@
+# 验收员独立冷启动测量 N=30/路线
+外部计时：spawn 到事件日志首次解析 app.ready（monotonic）
+可操作判定：app.ready 时 pagesReady==2 且 keyWindow 非空且 appActive==true
+P95 下标=ceil(0.95*N)-1=28（N=30 为升序第 29 个）
+
+## 路线 A
+session={"IOConsoleLocked": false, "CGSSessionScreenIsLocked": null, "kCGSSessionOnConsoleKey": true, "managername": "Aqua", "cg": "CGSSessionScreenIsLocked=nil"}
+外部计时(ms)=[373.23, 388.68, 384.8, 386.2, 375.79, 378.02, 392.63, 395.92, 399.87, 496.55, 380.88, 388.11, 388.37, 394.06, 383.0, 384.87, 398.66, 379.65, 396.72, 388.23, 397.97, 397.71, 379.34, 368.5, 399.62, 376.12, 392.96, 391.51, 382.52, 437.72]
+自报 t_ready_ms=[366, 379, 374, 375, 365, 367, 382, 379, 383, 449, 373, 379, 369, 378, 369, 370, 387, 371, 384, 373, 386, 383, 365, 359, 384, 366, 378, 379, 369, 420]
+退出码=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+app.ready payload keyWindow/appActive/pagesReady=[["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2], ["w2", true, 2]]
+有效=30 可操作=30/30
+min=368.50 median=388.30 P95=437.72 max=496.55
+自报 min=359 median=376.5 max=449
+
+## 路线 B
+session={"IOConsoleLocked": false, "CGSSessionScreenIsLocked": null, "kCGSSessionOnConsoleKey": true, "managername": "Aqua", "cg": "CGSSessionScreenIsLocked=nil"}
+外部计时(ms)=[369.49, 272.62, 250.13, 264.63, 255.57, 304.91, 260.92, 260.07, 269.05, 288.44, 405.35, 271.48, 264.55, 256.35, 260.34, 271.38, 268.08, 281.8, 268.25, 264.75, 268.77, 253.89, 271.15, 268.55, 266.91, 250.04, 264.37, 266.25, 259.78, 271.5]
+自报 t_ready_ms=[355, 259, 235, 254, 246, 287, 252, 247, 253, 274, 390, 257, 247, 248, 249, 251, 255, 264, 254, 250, 257, 246, 260, 258, 254, 242, 253, 251, 250, 259]
+退出码=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+app.ready payload keyWindow/appActive/pagesReady=[["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2]]
+有效=30 可操作=0/30
+min=250.04 median=267.50 P95=369.49 max=405.35
+自报 min=235 median=253.5 max=390
+

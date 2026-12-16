@@ -1,0 +1,19 @@
+{
+  "task": "MOD-A",
+  "scenario": "A01 selection/double-click edit/Shift extend/paste rectangle/undo/text 0007",
+  "result": {
+    "selectedRectangle": "A1:B2",
+    "pastedAt": "D4",
+    "pastedCells": {
+      "D4": null,
+      "D5": null
+    },
+    "pastedUndoRestored": true,
+    "text0007": {
+      "valueType": "text",
+      "value": "0007"
+    },
+    "extensionRange": "B2:C4",
+    "revision": 19
+  }
+}

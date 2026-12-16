@@ -1,0 +1,22 @@
+# LINK-01 边界静态核对（06-boundary-check）
+
+时间：2026-12-16T12:55:12+08:00
+
+## core/links imports (pure memory stdlib only; no core.project/shell/hosts/os/pathlib/gui/network/engine)
+  __init__.py: .engine, .envelope, .graph
+  engine.py: .envelope, .graph, __future__, copy, typing
+  envelope.py: __future__, hashlib, json
+  graph.py: .envelope, __future__, copy, dataclasses, typing
+violations: []
+
+## GUI launch token scan (core/links)
+hits: []
+
+## frozen PACT-01 contracts check
+compared files: 56; diffs: []
+contracts/VERSION=1.0.0
+
+## core/project + shell + hosts untouched check
+compared 17 files; diffs: []
+
+summary: import violations=0 gui token hits=0 contracts diffs=0 existing-tree diffs=0

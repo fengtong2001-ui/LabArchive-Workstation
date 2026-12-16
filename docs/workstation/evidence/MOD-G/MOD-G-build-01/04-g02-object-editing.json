@@ -1,0 +1,383 @@
+{
+  "task": "MOD-G",
+  "scenario": "G02 multi-select/align/distribute/group/text/undo",
+  "result": {
+    "shapeIds": {
+      "placeholder": [
+        "sh1",
+        "sh2"
+      ],
+      "A": "sh4",
+      "B": "sh5",
+      "C": "sh6",
+      "group": "sh10"
+    },
+    "initialOrder": [
+      "sh1",
+      "sh2",
+      "sh3",
+      "sh4",
+      "sh5",
+      "sh6"
+    ],
+    "distribute": {
+      "order": [
+        "sh4",
+        "sh5",
+        "sh6"
+      ],
+      "gaps": [
+        2250000,
+        2250000
+      ],
+      "frames": [
+        {
+          "shapeId": "sh4",
+          "x": 1000000,
+          "y": 1000000,
+          "width": 2000000,
+          "height": 1000000
+        },
+        {
+          "shapeId": "sh5",
+          "x": 5250000,
+          "y": 2000000,
+          "width": 2000000,
+          "height": 1000000
+        },
+        {
+          "shapeId": "sh6",
+          "x": 9500000,
+          "y": 3000000,
+          "width": 2000000,
+          "height": 1000000
+        }
+      ]
+    },
+    "align": {
+      "afterTop": [
+        {
+          "shapeId": "sh4",
+          "x": 1000000,
+          "y": 1000000,
+          "width": 2000000,
+          "height": 1000000
+        },
+        {
+          "shapeId": "sh5",
+          "x": 5250000,
+          "y": 1000000,
+          "width": 2000000,
+          "height": 1000000
+        },
+        {
+          "shapeId": "sh6",
+          "x": 9500000,
+          "y": 1000000,
+          "width": 2000000,
+          "height": 1000000
+        }
+      ],
+      "afterLeft": [
+        {
+          "shapeId": "sh4",
+          "x": 1000000,
+          "y": 1000000,
+          "width": 2000000,
+          "height": 1000000
+        },
+        {
+          "shapeId": "sh5",
+          "x": 1000000,
+          "y": 1000000,
+          "width": 2000000,
+          "height": 1000000
+        },
+        {
+          "shapeId": "sh6",
+          "x": 1000000,
+          "y": 1000000,
+          "width": 2000000,
+          "height": 1000000
+        }
+      ]
+    },
+    "group": {
+      "shapeId": "sh10",
+      "groupId": "grp1",
+      "frame": {
+        "x": 1000000,
+        "y": 1000000,
+        "width": 6250000,
+        "height": 1000000
+      },
+      "children": [
+        "sh4",
+        "sh5"
+      ],
+      "order": [
+        "sh1",
+        "sh2",
+        "sh3",
+        "sh10",
+        "sh6"
+      ]
+    },
+    "paragraphs": {
+      "originalIds": [
+        "para4",
+        "para7",
+        "para8"
+      ],
+      "afterTextEdit": [
+        {
+          "paragraphId": "para4",
+          "text": "标题一",
+          "level": 0,
+          "alignment": "left",
+          "style": {
+            "fontSize": 24.0,
+            "bold": true,
+            "italic": false,
+            "color": "#202733"
+          }
+        },
+        {
+          "paragraphId": "para7",
+          "text": "段落一（已改）",
+          "level": 0,
+          "alignment": "center",
+          "style": {
+            "fontSize": 18.0,
+            "bold": false,
+            "italic": false,
+            "color": "#202733"
+          }
+        },
+        {
+          "paragraphId": "para8",
+          "text": "段落二",
+          "level": 0,
+          "alignment": "left",
+          "style": {
+            "fontSize": 18.0,
+            "bold": false,
+            "italic": true,
+            "color": "#202733"
+          }
+        }
+      ],
+      "extendedIds": [
+        "para4",
+        "para7",
+        "para8",
+        "para12"
+      ],
+      "extended": [
+        {
+          "paragraphId": "para4",
+          "text": "标题一（改）",
+          "level": 0,
+          "alignment": "left",
+          "style": {
+            "fontSize": 26.0,
+            "bold": true,
+            "italic": false,
+            "color": "#202733"
+          }
+        },
+        {
+          "paragraphId": "para7",
+          "text": "段落一（已改）",
+          "level": 0,
+          "alignment": "right",
+          "style": {
+            "fontSize": 18.0,
+            "bold": false,
+            "italic": false,
+            "color": "#202733"
+          }
+        },
+        {
+          "paragraphId": "para8",
+          "text": "段落二（改）",
+          "level": 0,
+          "alignment": "left",
+          "style": {
+            "fontSize": 18.0,
+            "bold": false,
+            "italic": true,
+            "color": "#202733"
+          }
+        },
+        {
+          "paragraphId": "para12",
+          "text": "新增段落",
+          "level": 0,
+          "alignment": "left",
+          "style": {
+            "fontSize": 14.0,
+            "bold": false,
+            "italic": false,
+            "color": "#202733"
+          }
+        }
+      ],
+      "afterUndoExtend": [
+        {
+          "paragraphId": "para4",
+          "text": "标题一",
+          "level": 0,
+          "alignment": "left",
+          "style": {
+            "fontSize": 24.0,
+            "bold": true,
+            "italic": false,
+            "color": "#202733"
+          }
+        },
+        {
+          "paragraphId": "para7",
+          "text": "段落一（已改）",
+          "level": 0,
+          "alignment": "center",
+          "style": {
+            "fontSize": 18.0,
+            "bold": false,
+            "italic": false,
+            "color": "#202733"
+          }
+        },
+        {
+          "paragraphId": "para8",
+          "text": "段落二",
+          "level": 0,
+          "alignment": "left",
+          "style": {
+            "fontSize": 18.0,
+            "bold": false,
+            "italic": true,
+            "color": "#202733"
+          }
+        }
+      ],
+      "afterUndoText": [
+        {
+          "paragraphId": "para4",
+          "text": "标题一",
+          "level": 0,
+          "alignment": "left",
+          "style": {
+            "fontSize": 24.0,
+            "bold": true,
+            "italic": false,
+            "color": "#202733"
+          }
+        },
+        {
+          "paragraphId": "para7",
+          "text": "段落一",
+          "level": 0,
+          "alignment": "center",
+          "style": {
+            "fontSize": 18.0,
+            "bold": false,
+            "italic": false,
+            "color": "#202733"
+          }
+        },
+        {
+          "paragraphId": "para8",
+          "text": "段落二",
+          "level": 0,
+          "alignment": "left",
+          "style": {
+            "fontSize": 18.0,
+            "bold": false,
+            "italic": true,
+            "color": "#202733"
+          }
+        }
+      ]
+    },
+    "undoChainFresh": {
+      "afterGroupUndo": [
+        "sh3",
+        "sh4",
+        "sh5"
+      ],
+      "afterUndoLeft": [
+        [
+          1000000,
+          1000000
+        ],
+        [
+          5250000,
+          1000000
+        ],
+        [
+          9500000,
+          1000000
+        ]
+      ],
+      "afterUndoTop": [
+        [
+          1000000,
+          1000000
+        ],
+        [
+          5250000,
+          2000000
+        ],
+        [
+          9500000,
+          3000000
+        ]
+      ],
+      "afterUndoDistribute": [
+        [
+          1000000,
+          1000000
+        ],
+        [
+          4000000,
+          2000000
+        ],
+        [
+          9500000,
+          3000000
+        ]
+      ]
+    },
+    "zOrder": {
+      "initial": [
+        "sh1",
+        "sh2",
+        "sh3",
+        "sh4",
+        "sh5"
+      ],
+      "front": [
+        "sh1",
+        "sh2",
+        "sh4",
+        "sh5",
+        "sh3"
+      ],
+      "back": [
+        "sh5",
+        "sh1",
+        "sh2",
+        "sh4",
+        "sh3"
+      ],
+      "undo": [
+        "sh1",
+        "sh2",
+        "sh4",
+        "sh5",
+        "sh3"
+      ]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+# 证据脱敏与范围扫描
+扫描范围：本会话证据目录全部文本文件。
+personal_path_hits=0
+personal_username_hits=0
+secret_header_hits=0
+evidence_file_count=66
+recording_or_image_files=0
+说明：本报告不写入会自匹配的字面；统计为 0 表示本会话全部证据不含个人绝对路径、用户名、密钥或真实数据/录制。

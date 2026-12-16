@@ -1,0 +1,67 @@
+# 验收员新目录从源离线构建与产物核对
+session={"IOConsoleLocked": false, "CGSSessionScreenIsLocked": null, "kCGSSessionOnConsoleKey": true, "managername": "Aqua", "cg": "CGSSessionScreenIsLocked=nil"}
+## 路线 A
+app=<REPO>/构建/工作站-M0/ADR-01/ADR-01-review-01-continue-01/Adr01RouteA.app
+binary_sha256=7d60f26567f014439f36fbc856dd36385f3c90487a4c4375b3dad95a56c9d0d6 binary_bytes=304080
+version=0.1/1 bundle_id=local.adr01.routeA
+codesign_verify_exit=0 out= err=<REPO>/构建/工作站-M0/ADR-01/ADR-01-review-01-continue-01/Adr01RouteA.app: valid on disk
+<REPO>/构建/工作站-M0/ADR-01/ADR-01-review-01-continue-01/Adr01RouteA.app: satisfies its Designated Requirement
+du_sk=328 exact_bytes=317169 deps=21
+  dep /System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2775.10.103)
+  dep /System/Library/Frameworks/WebKit.framework/Versions/A/WebKit (compatibility version 1.0.0, current version 625.1.29)
+  dep /System/Library/Frameworks/CryptoKit.framework/Versions/A/CryptoKit (compatibility version 1.0.0, current version 1.0.0)
+  dep /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+  dep /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5027.0.69)
+  dep /usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+  dep /usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)
+  dep /usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0, weak)
+  dep /usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 3.0.0, weak)
+  dep /usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 1605.0.2)
+  dep /usr/lib/swift/libswiftIOKit.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+  dep /usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 382.5.3, weak)
+  dep /usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 10.0.0, weak)
+  dep /usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0, weak)
+  dep /usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 5.0.0, weak)
+  dep /usr/lib/swift/libswiftSpatial.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+  dep /usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 917.0.1, weak)
+  dep /usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 167.0.2, weak)
+  dep /usr/lib/swift/libswift_Builtin_float.dylib (compatibility version 0.0.0, current version 0.0.0, weak)
+  dep /usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1090.0.0, weak)
+  dep /usr/lib/swift/libswiftsimd.dylib (compatibility version 1.0.0, current version 25.0.0, weak)
+## 路线 B
+app=<REPO>/构建/工作站-M0/ADR-01/ADR-01-review-01-continue-01/Adr01RouteB.app
+binary_sha256=a10a456dd1075b280c9fa052e2b62f45932b28c6d1640437b12d5e5ca3d93fe1 binary_bytes=7118128
+version=0.1/1 bundle_id=local.adr01.routeB
+codesign_verify_exit=0 out= err=<REPO>/构建/工作站-M0/ADR-01/ADR-01-review-01-continue-01/Adr01RouteB.app: valid on disk
+<REPO>/构建/工作站-M0/ADR-01/ADR-01-review-01-continue-01/Adr01RouteB.app: satisfies its Designated Requirement
+du_sk=6964 exact_bytes=7121428 deps=18
+  dep /System/Library/Frameworks/WebKit.framework/Versions/A/WebKit (compatibility version 1.0.0, current version 625.1.29)
+  dep /System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices (compatibility version 1.0.0, current version 66.0.0)
+  dep /System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics (compatibility version 64.0.0, current version 2050.0.0)
+  dep /System/Library/Frameworks/Carbon.framework/Versions/A/Carbon (compatibility version 2.0.0, current version 170.0.0)
+  dep /System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo (compatibility version 1.2.0, current version 758.27.0)
+  dep /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 5027.0.69)
+  dep /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+  dep /System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2775.10.103)
+  dep /System/Library/Frameworks/CoreData.framework/Versions/A/CoreData (compatibility version 1.0.0, current version 1629.1.0)
+  dep /System/Library/Frameworks/CoreText.framework/Versions/A/CoreText (compatibility version 1.0.0, current version 904.0.0)
+  dep /System/Library/Frameworks/CoreImage.framework/Versions/A/CoreImage (compatibility version 1.0.1, current version 7.0.0)
+  dep /System/Library/Frameworks/CloudKit.framework/Versions/A/CloudKit (compatibility version 1.0.0, current version 2710.120.0)
+  dep /System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore (compatibility version 1.2.0, current version 1223.2.2)
+  dep /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5027.0.69)
+  dep /usr/lib/libiconv.2.dylib (compatibility version 7.0.0, current version 7.0.0)
+  dep /usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+  dep /System/Library/Frameworks/ColorSync.framework/Versions/A/ColorSync (compatibility version 1.0.0, current version 3929.0.0)
+  dep /System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices (compatibility version 1.0.0, current version 1226.0.0)
+Cargo.lock [[package]] count=432
+Tauri lock version 2.12.6 present=True
+
+## 断言
+PASS	A.build_version	
+PASS	A.build_codesign	exit=0
+PASS	A.build_binary_present	bytes=317169
+PASS	A.build_packaged_web	
+PASS	B.build_version	
+PASS	B.build_codesign	exit=0
+PASS	B.build_binary_present	bytes=7121428
+PASS	B.cargo_lock_432	count=432

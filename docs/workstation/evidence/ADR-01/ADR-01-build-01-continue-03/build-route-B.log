@@ -1,0 +1,39 @@
+# 最终成功构建日志（修正后路线 B；退出码 0）
+   Compiling adr01-route-b v0.1.0 (<REPO>/experiments/ADR-01/route-b-tauri)
+warning: use of deprecated function `libc::mach_task_self`: Use the `mach2` crate instead
+   --> src/adr_core.rs:587:19
+    |
+587 |             libc::mach_task_self(),
+    |                   ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: unused variable: `origin`
+   --> src/host.rs:213:18
+    |
+213 |                  origin: Option<&str>, key_label: &str)
+    |                  ^^^^^^ help: if this is intentional, prefix it with an underscore: `_origin`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `path` is never read
+   --> src/adr_core.rs:235:9
+    |
+234 | pub struct EventLog {
+    |            -------- field in this struct
+235 |     pub path: PathBuf,
+    |         ^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `label` is never read
+  --> src/host.rs:19:9
+   |
+18 | pub struct WinState {
+   |            -------- field in this struct
+19 |     pub label: String,
+   |         ^^^^^
+
+warning: `adr01-route-b` (bin "adr01-route-b") generated 4 warnings (run `cargo fix --bin "adr01-route-b" -p adr01-route-b` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 12.51s
+built 构建/工作站-M0/ADR-01/ADR-01-build-01-continue-03/Adr01RouteB.app

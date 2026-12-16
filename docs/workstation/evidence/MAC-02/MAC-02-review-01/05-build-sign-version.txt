@@ -1,0 +1,38 @@
+# 05 复建 Classic、版本与签名（MAC-02-review-01）
+说明：绝对路径以 WORK 替代。
+## 过程说明（验收员自身命令问题，保留）
+第 1 次：输出路径写成相对路径，在 restore 内解析到不存在的父目录，脚本退出 1，未生成 .app，restore 未被污染。
+第 2 次：改用绝对路径，两个 .app 均构建成功（退出 0），但当次把输出接到管道，退出码未被捕获。
+第 3 次：重跑时因 .app 已存在被脚本按设计拒绝（退出 1，'existing applications will not be replaced'）。
+第 4 次（本文件记录）：删除本会话自己生成的两个 .app 后重建，退出码直接捕获。
+## --check-layout
+PASS build inputs: 22 Swift sources, one app entry point, app icon, 3 Office templates, 3 ImageJ macros and separate plist
+check-layout exit=0
+## 构建 1
+build1 exit=0
+WORK/.labarchive-build-8brx0_5u/Classic.app: replacing existing signature
+PASS build inputs: 22 Swift sources, one app entry point, app icon, 3 Office templates, 3 ImageJ macros and separate plist
+Built and locally signed candidate at WORK/Classic.app
+## 构建 2（Classic2.app）
+build2 exit=0
+WORK/.labarchive-build-vy9q64r0/Classic2.app: replacing existing signature
+PASS build inputs: 22 Swift sources, one app entry point, app icon, 3 Office templates, 3 ImageJ macros and separate plist
+Built and locally signed candidate at WORK/Classic2.app
+## 产物散列
+0361b66cc63de0d79551a3a9b0552c1f8f31930a02218f47c429322711520ed1  WORK/Classic.app/Contents/MacOS/LabArchive
+0361b66cc63de0d79551a3a9b0552c1f8f31930a02218f47c429322711520ed1  WORK/Classic2.app/Contents/MacOS/LabArchive
+## 版本
+1.0.5
+110
+## 签名校验
+codesign verify exit=0
+## 签名详情
+Identifier=local.labarchive.zh.folders.v1
+CodeDirectory v=20400 size=9559 flags=0x2(adhoc) hashes=292+3 location=embedded
+Signature=adhoc
+TeamIdentifier=not set
+## entitlements
+Executable=WORK/Classic.app/Contents/MacOS/LabArchive
+## 备注
+本会话路径长度与 MAC-01-review-01 相同，两次产物散列 0361b66c… 与该会话一致；
+与 BASE-01 的 9a80151f…、MAC-02 施工的 d35d6c33… 不同，符合已登记 DEF-01（产物散列依赖构建路径）。

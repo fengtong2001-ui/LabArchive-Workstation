@@ -1,0 +1,74 @@
+{
+  "task": "MOD-A",
+  "scenario": "A03 cross-window/cross-file reference via LINK-01",
+  "result": {
+    "formula": "=SUM([src.xlsx]Raw!B2:B4)",
+    "initialLinks": 3,
+    "afterSourceEdit": {
+      "valueType": "formulaText",
+      "value": "=SUM([src.xlsx]Raw!B2:B4)",
+      "cachedValue": 9,
+      "cachedType": "number"
+    },
+    "afterUndo": {
+      "valueType": "formulaText",
+      "value": "=SUM([src.xlsx]Raw!B2:B4)",
+      "cachedValue": 8,
+      "cachedType": "number"
+    },
+    "externalUpdates": 2,
+    "cyclePath": [
+      "asset:dst:Raw!D2",
+      "asset:src:Raw!B3",
+      "asset:dst:Raw!D2"
+    ],
+    "linksAfterRollback": 4,
+    "refreshLogTail": [
+      {
+        "node": "asset:dst:Raw!D2",
+        "sheet": "Raw",
+        "cell": "D2",
+        "status": "succeeded",
+        "applied": true,
+        "value": 8,
+        "valueType": "number",
+        "cachedChanged": false,
+        "runId": "run-0001"
+      },
+      {
+        "node": "asset:dst:Raw!E2",
+        "sheet": "Raw",
+        "cell": "E2",
+        "status": "succeeded",
+        "applied": true,
+        "value": 3,
+        "valueType": "number",
+        "cachedChanged": false,
+        "runId": "run-0002"
+      },
+      {
+        "node": "asset:dst:Raw!D2",
+        "sheet": "Raw",
+        "cell": "D2",
+        "status": "succeeded",
+        "applied": true,
+        "value": 9,
+        "valueType": "number",
+        "cachedChanged": true,
+        "runId": "run-0003"
+      },
+      {
+        "node": "asset:dst:Raw!D2",
+        "sheet": "Raw",
+        "cell": "D2",
+        "status": "succeeded",
+        "applied": true,
+        "value": 8,
+        "valueType": "number",
+        "cachedChanged": true,
+        "runId": "run-0004"
+      }
+    ],
+    "pickFormula": "=[src.xlsx]Raw!B2"
+  }
+}

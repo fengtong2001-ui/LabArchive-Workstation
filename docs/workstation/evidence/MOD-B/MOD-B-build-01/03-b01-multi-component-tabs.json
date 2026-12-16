@@ -1,0 +1,229 @@
+{
+  "task": "MOD-B",
+  "scenario": "B01 word/sheet/slides tabs, cursor/focus preservation, drag split, save/undo isolation",
+  "result": {
+    "initial": {
+      "order": [
+        "pane-word",
+        "pane-sheet",
+        "pane-slides"
+      ],
+      "focus": {
+        "focusedPaneId": "pane-word",
+        "focusTarget": "pane:pane-word",
+        "focusVisible": true,
+        "reason": "initial",
+        "layers": []
+      },
+      "activeComponent": "word",
+      "wordCursor": {
+        "blockId": "p1",
+        "offset": 3
+      },
+      "sheetSelection": {
+        "sheet": "Sheet1",
+        "anchor": "A1",
+        "focus": "A1",
+        "range": "A1",
+        "bounds": {
+          "startRow": 1,
+          "startColumn": 1,
+          "endRow": 1,
+          "endColumn": 1
+        }
+      },
+      "slidesSelection": {
+        "selection": [],
+        "selectionSlideId": null,
+        "count": 0,
+        "boundingBox": null
+      },
+      "drafts": {
+        "word": {
+          "storeSessionId": "sess-1",
+          "draftRev": 0,
+          "assetId": "asset:wps:word",
+          "draftHash": "d91b01dbf108462d64ae77a3d069efd770722e581ad48f7da353f0cf327ee230"
+        },
+        "sheet": {
+          "storeSessionId": "sess-2",
+          "draftRev": 0,
+          "assetId": "asset:wps:sheet",
+          "draftHash": "f58fe70d5c8b18ad192fe7a95998f46954880439eba4938aa159b008cd6c0087"
+        },
+        "slides": {
+          "storeSessionId": "sess-3",
+          "draftRev": 0,
+          "assetId": "asset:wps:slides",
+          "draftHash": "976b873dff9bb7deb2c4e2a789057a6cae9926dc9229b67dee91d13b3f02e504"
+        }
+      },
+      "toolbars": {
+        "word": "home",
+        "sheet": "home",
+        "slides": "home"
+      }
+    },
+    "cursorSelection": {
+      "wordCursor": {
+        "blockId": "p1",
+        "offset": 4
+      },
+      "sheetSelection": "B2:B4",
+      "slidesShape": "sh1"
+    },
+    "dragToSplit": {
+      "orderAfterDrag": [
+        "pane-slides",
+        "pane-word",
+        "pane-sheet"
+      ],
+      "gridRects": {
+        "pane-slides": {
+          "x": 0,
+          "y": 0,
+          "width": 720,
+          "height": 450
+        },
+        "pane-word": {
+          "x": 720,
+          "y": 0,
+          "width": 720,
+          "height": 450
+        },
+        "pane-sheet": {
+          "x": 0,
+          "y": 450,
+          "width": 720,
+          "height": 450
+        }
+      },
+      "horizontalRects": {
+        "pane-slides": {
+          "x": 0,
+          "y": 0,
+          "width": 480,
+          "height": 900
+        },
+        "pane-word": {
+          "x": 480,
+          "y": 0,
+          "width": 480,
+          "height": 900
+        },
+        "pane-sheet": {
+          "x": 960,
+          "y": 0,
+          "width": 480,
+          "height": 900
+        }
+      },
+      "orderRestored": [
+        "pane-word",
+        "pane-sheet",
+        "pane-slides"
+      ]
+    },
+    "editsUndo": {
+      "wordBefore": "实验档案 WPS 文字初始段落",
+      "wordAfter": "实验档案甲 WPS 文字初始段落",
+      "wordUndone": "实验档案 WPS 文字初始段落",
+      "sheetB2AfterRedo": 10,
+      "slidesCountAfterUndo": 1
+    },
+    "draftsAfterSaves": {
+      "word": {
+        "storeSessionId": "sess-1",
+        "draftRev": 1,
+        "assetId": "asset:wps:word",
+        "draftHash": "337b1f1d483f52eebed44c287e8bc2200d0ada07cd387fc95908590f71be4775"
+      },
+      "sheet": {
+        "storeSessionId": "sess-2",
+        "draftRev": 1,
+        "assetId": "asset:wps:sheet",
+        "draftHash": "8d0a80691896eb17e3eeab2a9a4cdaaf692f1682997e8846915305c0815b1dfe"
+      },
+      "slides": {
+        "storeSessionId": "sess-3",
+        "draftRev": 1,
+        "assetId": "asset:wps:slides",
+        "draftHash": "78598bd2d55ca986c02191cae484e236cf52bab03784b6c1e5020646906905c4"
+      }
+    },
+    "toolbarIsolation": {
+      "activeToolbar": {
+        "word": "layout",
+        "sheet": "view",
+        "slides": "insert"
+      },
+      "shortcuts": {
+        "word": {
+          "Mod+S": "common.save",
+          "Mod+Z": "common.undo",
+          "Mod+Shift+Z": "common.redo",
+          "Ctrl+Tab": "common.tab.next",
+          "Ctrl+Shift+Tab": "common.tab.prev",
+          "Mod+W": "common.pane.close",
+          "Mod+T": "common.pane.reopen",
+          "Mod+B": "word.style.bold"
+        },
+        "sheet": {
+          "Mod+S": "common.save",
+          "Mod+Z": "common.undo",
+          "Mod+Shift+Z": "common.redo",
+          "Ctrl+Tab": "common.tab.next",
+          "Ctrl+Shift+Tab": "common.tab.prev",
+          "Mod+W": "common.pane.close",
+          "Mod+T": "common.pane.reopen",
+          "Mod+C": "sheet.copy",
+          "Mod+V": "sheet.paste",
+          "Alt+F8": "sheet.macro.run",
+          "Alt+Shift+=": "sheet.quickSum"
+        },
+        "slides": {
+          "Mod+S": "common.save",
+          "Mod+Z": "common.undo",
+          "Mod+Shift+Z": "common.redo",
+          "Ctrl+Tab": "common.tab.next",
+          "Ctrl+Shift+Tab": "common.tab.prev",
+          "Mod+W": "common.pane.close",
+          "Mod+T": "common.pane.reopen",
+          "Mod+M": "slides.insert",
+          "Ctrl+D": "slides.duplicate",
+          "F5": "slides.present"
+        }
+      },
+      "keymapPreserved": true
+    },
+    "closeReopen": {
+      "orderClosed": [
+        "pane-word",
+        "pane-sheet"
+      ],
+      "orderReopened": [
+        "pane-word",
+        "pane-sheet",
+        "pane-1"
+      ],
+      "paneId": "pane-1",
+      "slidesState": {
+        "slides": 1,
+        "version": "r3",
+        "selection": {
+          "selection": [
+            "sh1"
+          ],
+          "selectionSlideId": "s1",
+          "count": 1,
+          "boundingBox": {
+            "x": 457200,
+            "y": 365760,
+            "width": 11277600,
+            "height": 1143000
+          }
+        }
+      }
+    }
+  }
+}

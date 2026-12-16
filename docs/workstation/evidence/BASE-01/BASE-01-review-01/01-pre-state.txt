@@ -1,0 +1,64 @@
+# BASE-01-review-01 验收前状态（只读记录）
+# 命令：git rev-parse --abbrev-ref HEAD / git rev-parse HEAD / git status --short --branch --untracked-files=all / git ls-files -s / git diff --stat
+# 记录时间：2026-12-15，独立验收会话开始时
+
+## branch
+main
+
+## HEAD
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+## git diff --stat
+ mac/ArchiveApp.swift        |  2 +
+ mac/SpecialistFormats.swift | 92 ++++++++++++++++++++++++++++++++++++++-------
+ 2 files changed, 80 insertions(+), 14 deletions(-)
+
+## git status (前 20 行，全量 83 行)
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? docs/workstation/HANDOFF.md
+?? docs/workstation/PLAN.md
+?? docs/workstation/STATUS.md
+?? docs/workstation/TEMPLATES.md
+?? docs/workstation/catalog.tsv
+?? docs/workstation/check.py
+?? docs/workstation/evidence/BASE-01/BASE-01-build-01/STOP-REPORT.md
+?? docs/workstation/evidence/BASE-01/BASE-01-build-02/WORKLOG.md
+?? docs/workstation/evidence/BASE-01/BASE-01-build-02/build-and-rerun-log.txt
+?? docs/workstation/evidence/BASE-01/BASE-01-build-02/collect-log.txt
+?? docs/workstation/evidence/BASE-01/BASE-01-build-02/final-branch-head.txt
+?? docs/workstation/evidence/BASE-01/BASE-01-build-02/final-git-status.txt
+?? docs/workstation/evidence/BASE-01/BASE-01-build-02/final-index-ls-files.txt
+?? docs/workstation/evidence/BASE-01/BASE-01-build-02/final-verify-worktree.txt
+?? docs/workstation/evidence/BASE-01/BASE-01-build-02/negative-tests.txt
+?? docs/workstation/evidence/BASE-01/BASE-01-build-02/post-baseline.txt
+...
+未跟踪条目数: 80
+
+## 索引条目数
+100
+
+## 关键文件 SHA-256（验收前）
+f96e86c76b3203d23113d44809ccbe59e1e19f2d7cf7338e8aa5a770024d8b05  docs/workstation/check.py
+7ed81c539139d734d69492dea2f3fb9afc35e991c4079c2cac36343f1c9860e3  docs/workstation/tasks.json
+c8b79f3bcde77fdddb554f6cf790d0165d83834ed2fda4102841e841e6e4048d  docs/workstation/STATUS.md
+d36f1b2005d8a5827b775742c8e89f6cd1cf770ca14fc9e1cf145c1e9d9a5f70  docs/workstation/HANDOFF.md
+259e5549574da66f8cb43a529269dadc7a197ea413458f27c92df51fdc580c9f  docs/workstation/evidence/baseline.json
+5396e0adbe76f2928d1e3a6dfea99ded15598be9bd477eb92d3ce531c4b8bd4f  SNAP/RESTORE.md
+a60282d0ff57f344da90d8c0fe8fc78bd827abbc7f48e7cb1fca2b0edcade230  SNAP/collect_snapshot.py
+020f525505cad419012bdffd4bc81afa29688afce86de690d8d98baa83e093ff  SNAP/manifest-detail.tsv
+aac2f1e34e2bc0c2e4ee2d86fdc4e00f0c72388d35573034e901ee0f49c308dc  SNAP/manifest-sha256.txt
+c49fe41c965f8323f7bb4d9906dba1e606350c2e86ebf083a15a161e424958d2  SNAP/restore_snapshot.py
+ca8b9336cdc17473b7b39f6f941d5143da1875c38f282130d4d1a914956c8ff2  SNAP/snapshot.sha256
+a6e4d6aa70367616c28de1900243d8ee2aac6dcecc9e9801aad66bb09e214aad  SNAP/source-snapshot.tar.gz
+def1ec05e4138eddce512572eafdd8fa488140893a3eb3797c9f6ce81b61a93b  SNAP/verify_snapshot.py
+
+## 工具链
+ProductName:		macOS ProductVersion:		27.2.1 BuildVersion:		26B131 
+swift-driver version: 1.168.6 Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+/Library/Developer/CommandLineTools/usr/bin/swiftc
+dotnet: 不在 PATH；使用 $HOME/.dotnet/dotnet
+8.0.428
+Python 3.9.6

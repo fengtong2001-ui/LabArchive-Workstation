@@ -1,0 +1,12 @@
+PASS	A.dual_both_running	samples=71 overlap=71 overlap_sec=3.96
+PASS	A.dual_exit0	i1=0 i2=0
+PASS	A.dual_docKeys_own_disjoint	expected_i1=['0023e6374afbf87a', '5ac3f985900cc6a1'] got_i1=['0023e6374afbf87a', '5ac3f985900cc6a1'] expected_i2=['4cfd0e511fcd1ba6', 'c35df8e33907de18'] got_i2=['4cfd0e511fcd1ba6', 'c35df8e33907de18']
+PASS	A.dual_state_own	i1=[('w1', '301.5', '验收实例一手记'), ('w2', '302.5', '验收合成文档乙。')] i2=[('w1', '401.5', '验收实例二手记'), ('w2', '402.5', '验收合成文档乙。')]
+PASS	A.dual_journals_isolated	j1_len=3 j1_keys=['0023e6374afbf87a', '5ac3f985900cc6a1'] seq1=[1, 1, 2] j2_len=3 j2_keys=['4cfd0e511fcd1ba6', 'c35df8e33907de18'] seq2=[1, 1, 2]
+PASS	A.dual_files_unchanged_no_commit	all_unchanged=True
+PASS	B.dual_both_running	samples=71 overlap=70 overlap_sec=3.89
+PASS	B.dual_exit0	i1=0 i2=0
+PASS	B.dual_docKeys_own_disjoint	expected_i1=['18488829dfa841df', '3f5e120384432217'] got_i1=['18488829dfa841df', '3f5e120384432217'] expected_i2=['6d1cbc2ba604ee96', 'e69874c16c36062f'] got_i2=['6d1cbc2ba604ee96', 'e69874c16c36062f']
+PASS	B.dual_state_own	i1=[('w1', '301.5', '验收实例一手记'), ('w2', '302.5', '验收合成文档乙。')] i2=[('w1', '401.5', '验收实例二手记'), ('w2', '402.5', '验收合成文档乙。')]
+PASS	B.dual_journals_isolated	j1_len=3 j1_keys=['18488829dfa841df', '3f5e120384432217'] seq1=[1, 1, 2] j2_len=3 j2_keys=['6d1cbc2ba604ee96', 'e69874c16c36062f'] seq2=[1, 1, 2]
+PASS	B.dual_files_unchanged_no_commit	all_unchanged=True

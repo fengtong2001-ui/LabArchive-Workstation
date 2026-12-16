@@ -1,0 +1,22 @@
+PASS	A.exit0	exit=0
+PASS	A.focus	focus_requests=[{"appActive": true, "ok": true}, {"appActive": true, "ok": true}, {"appActive": true, "ok": true}]
+PASS	A.window.key	window.key=[('w2', True), ('w1', True), ('w2', True), ('w1', True)]
+PASS	A.route.keyWindow	routed=[["w2", {"keyWindow": "w2", "name": "save", "via": "menu"}], ["w1", {"keyWindow": "w1", "name": "undo", "via": "menu"}], ["w1", {"keyWindow": "w1", "name": "save", "via": "key"}]]
+PASS	A.no_reject	
+PASS	A.selection	selection kinds=['cell', 'note']
+PASS	A.ime.composition_silent	marked=2 committed=1 between_types=['ime.marked', 'ime.marked', 'host.note']
+PASS	A.ime.committed_text	
+PASS	A.draft_isolation	first_dump w1_committed=False w2_committed=True
+PASS	A.final_state	w1_note='合成记录，用于宿主离线对照试验。a' w2_note='同名不同路径的干扰文档，用于身份核对。'
+PASS	A.files	changed甲=True changed乙=True 丙_unchanged=True
+PASS	B.exit0	exit=0
+PASS	B.focus	focus_requests=[{"appActive": true, "ok": true}, {"appActive": true, "ok": true}, {"appActive": true, "ok": true}]
+PASS	B.window.key	window.key=[('w2', True), ('w1', True), ('w2', True), ('w1', True)]
+PASS	B.route.keyWindow	routed=[["w2", {"keyWindow": "w2", "name": "save", "via": "menu"}], ["w1", {"keyWindow": "w1", "name": "undo", "via": "menu"}], ["w1", {"keyWindow": "w1", "name": "save", "via": "key"}]]
+PASS	B.no_reject	
+PASS	B.selection	selection kinds=['cell', 'note']
+PASS	B.ime.composition_silent	marked=2 committed=1 between_types=['ime.marked', 'ime.marked', 'host.note']
+PASS	B.ime.committed_text	
+PASS	B.draft_isolation	first_dump w1_committed=False w2_committed=True
+PASS	B.final_state	w1_note='合成记录，用于宿主离线对照试验。a' w2_note='同名不同路径的干扰文档，用于身份核对。'
+PASS	B.files	changed甲=True changed乙=True 丙_unchanged=True

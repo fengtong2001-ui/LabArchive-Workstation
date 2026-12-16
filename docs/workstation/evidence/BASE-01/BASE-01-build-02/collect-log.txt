@@ -1,0 +1,6 @@
+collected files: 129
+archive: source-snapshot.tar.gz 4482231 bytes
+archive sha256: a6e4d6aa70367616c28de1900243d8ee2aac6dcecc9e9801aad66bb09e214aad
+executable entries: 2
+  +x mac/DeskPrototype/Room/build.sh
+  +x mac/DeskPrototype/build.sh

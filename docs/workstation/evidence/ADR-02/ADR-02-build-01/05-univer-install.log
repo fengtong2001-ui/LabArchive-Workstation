@@ -1,0 +1,6 @@
+$ npm ci --ignore-scripts --no-audit --no-fund  (cwd=<WORK>/univer-runtime)
+rc=0 wall_ms=945.8
+
+added 81 packages in 895ms
+
+

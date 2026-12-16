@@ -1,0 +1,32 @@
+# MOD-A 环境与文件清单
+
+时间：2026-12-16T13:33:59+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无网络；未启动 GUI；未安装依赖）
+范围：editors/grid/、adapters/grid_formats/、tests/grid/、tools/grid/run_grid_tests.py；无外部引擎依赖（allowedExternal 保持为空）。
+
+## files in editors
+5492c938b73c4f061aa39b787c4a88ab5b67673d2ad7fdce5fe2a812d922b4f6      35  editors/__init__.py
+88ec9fb44098f53911118afec6fa97556da53420e13aae8093aec7185b3cf0e4    4553  editors/grid/README.md
+608d139ee71a27b4b94843dd0f62d58ac020cf4154c3561a51f3dbbfe88fcb0b     698  editors/grid/__init__.py
+7d8854114b8d242bc8aa32ad71b72367fa084e91dc95f1704c6b35568b0d2799    3896  editors/grid/address.py
+ba0375c8d575df9088de1ab760411b1c988dbabf4ff0d38b2609f7450fe5b89a   38140  editors/grid/editor.py
+902591df1e591de5904ea0824dbf6dcf68e7654d62947ca52f4c799c997c1e72    1162  editors/grid/envelope.py
+e27086abf44a9f19a8c093c04fa07a0ecdf76de1bf9c51739c4ba8416251a7e3   16367  editors/grid/formula.py
+916d5fd8b2c0a1c64094cca03d5336cfeb53a880e3b3946aa62e7889e58b8f7d   16943  editors/grid/hub.py
+e57209c99cd3e258ab6a0769f75e44cd7be8eaaefc467861b4a54c8477b87fcd   13835  editors/grid/workbook.py
+
+## files in adapters
+0c86f09039a15231dc7128a60f1e49e5370688e98da5115eeff66d8544476a3a      65  adapters/__init__.py
+e83962096ad0e76544625ec4a526334533dd788276c2d2fd005ad5f1c2f8baa2    2314  adapters/grid_formats/README.md
+09d7301c1c861614a4caa8de37bc5e1b852e7def8065d5abaa95acd8c55deb30    4451  adapters/grid_formats/__init__.py
+79a0b4c545c24b0c0e328aebe80de12d9bae62befe9942ba680ba1a0f987c7bd    2895  adapters/grid_formats/delimited.py
+28c051da8d72350f56b8ad8e559c8a49ce13b2f3581068ede25a5c2d2754e605    1157  adapters/grid_formats/envelope.py
+fa40c5490d46e9d4cfe3bf88c50233223ce8d8d23b0fa28a11a72d1857280fd4   19714  adapters/grid_formats/xlsx_subset.py
+
+## files in tests/grid
+0a4be0b9604caff541186bda57f6b5e6eaad6fbc4dad82d61a0d2a1d7fe281dd    5410  tests/grid/README.md
+ba03873995ed777c58964fc7c1b81016b5e74f0611c1687555fad946f695cecb     917  tests/grid/run_tests.py
+
+## files in tools/grid
+2793a313729be7b801800ac331f5700485a0c278af27d5bf14f61a24274b68be   48048  tools/grid/run_grid_tests.py
+

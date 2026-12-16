@@ -1,0 +1,150 @@
+# MOD-F-build-01 最终检查（09-final-check）
+
+日期：2026-12-16T14:07:19+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-F-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；Python：3.9.6
+
+## 1. final tests/document run (fresh workdir/out-dir A/B)
+command: python3 tests/document/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+A rc=0; B rc=0
+A tail:
+PASS ST02_document_draft_persisted_sandbox_only | {"draftRev": 1}
+PASS ST03_resume_draft_commit_idempotent_original_write_closed | {"commit": "r2", "replay": true, "gate": "read_only"}
+SUMMARY MOD-F pass=44 fail=0 contractVersion=1.0.0
+B tail:
+PASS ST02_document_draft_persisted_sandbox_only | {"draftRev": 1}
+PASS ST03_resume_draft_commit_idempotent_original_write_closed | {"commit": "r2", "replay": true, "gate": "read_only"}
+SUMMARY MOD-F pass=44 fail=0 contractVersion=1.0.0
+
+reproducibility: 02-document-tests.json A/B equal excluding ranAt = True; scenario JSON A/B byte-identical = True
+evidence 02 equals fresh run excluding ranAt = True; evidence 03-07 equal fresh runs = True
+pass=44 fail=0 assertions=44
+
+## 2. QA-01 M1 regression (unchanged 6 steps)
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+preflight: ok
+steps:
+  [PASS] arch-checker (arch) exit=0 167ms log=_logs/arch-checker.log
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 59ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 91ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1326ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 85ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3434ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 3. ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 139 (python=66, js/ts=1), imports checked: 304, resolved edges: 85
+layer file counts: adapters=10, contracts=51, core=11, editors=21, hosts=5, shell=7, tests=28, workers=6
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 33 tasks, 104 cases, current MOD-F
+
+## check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 33 tasks, 104 cases, current MOD-F
+
+## check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 33 tasks, 104 cases, current MOD-F
+BASELINE MATCH 122 listed files (additions not checked)
+
+## git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? docs/
+?? editors/
+?? experiments/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+?? workers/
+
+## git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+## git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+## git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+## pycache check
+$ find editors/document adapters/doc_formats tests/document tools/document tests/contracts tests/shell tests/store tests/links tests/arch tests/m1 tests/grid tests/prism -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+## task/reviewer check
+$ python3 -c "import json; d=json.load(open('docs/workstation/tasks.json')); print([(t['id'],t['state'],t.get('owner'),len(t.get('evidence',[]))) for t in d['tasks'] if t['id'] in ('MOD-C','MOD-F')]); print('current',d['current'])"
+rc=0
+[('MOD-C', 'DONE', '叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-C-build-01，2026-12-16）', 13), ('MOD-F', 'REVIEW', '叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-F-build-01，2026-12-16）', 13)]
+current MOD-F
+
+## frozen contracts 56 files
+rc=0
+compared 56 diffs []
+
+## protected existing files & REF-01 document baseline hashes
+rc=0
+protected compared 605 diffs []
+doc reference compared 4 diffs []
+
+## 01-env-and-files.txt hash consistency
+mismatched: none
+
+## REF-01 document baseline hashes (read-only)
+becf5f14c86fa082d91564772b7411bc40b533920ad13ab52b7031500e3d04fd  docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S1/S1-report.docx
+31c550e7da3f491db46040719eda39d0bdc5ef452666411ce5decfa7b5c80ed4  docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S1/S1-report-after.docx
+3fc8c84c21c19ee28637c56b7c63ae80c480c24628605b3bc46203e4f06b6c22  docs/workstation/evidence/REF-01/REF-01-build-01/baselines/S1-F-document-baseline-v1.md
+0a84ecab34bb68da2ef0c67bd60413f5a373f67ea6ded00df739600f5d9a5f50  docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S1/analysis-params-v1.json
+
+## sanitization / pycache scan (before writing this file; self-file written sanitized)
+hits: none
+
+## evidence files (13 total; self-hash omitted for 09-final-check.txt)
+cb8878b2a3a4f18afe505d946627e2d194a7e1525256612f9449323bb464c241  00-pre-state.json  82629 bytes
+5fea157f0c087c0f311e292d84f235e0443730248f2334a85a61b74b50bd32c9  01-env-and-files.txt  1844 bytes
+0b6a6a3df4e4e9eb7ff601ea32171e7a418adf30b4b8e875e1947db35b5b9aa0  02-document-tests.json  11324 bytes
+6f1dd4506388d83e9723eae66df33bf3e9ee6f9c0d680dbb56d40272da625650  02-document-tests.txt  7603 bytes
+4503009af6e8a7eb77cb87cc7272cf3832704572cf87f29c9c005ab5e1c3a3ec  03-f01-text-style-pagination.json  903 bytes
+9da1f888d9bccdb824264cce90f949ed523783afcd15e7bf25abd57f64bef646  04-f02-dynamic-fields.json  1432 bytes
+961b678728ba0b65a760caa5b7244d8bd1c120630264e5847e9a290c1aef6432  05-f03-graph-images.json  5253 bytes
+4e8955f49438d18cea29078a3bcf347c49d82e8102e0e06cca1e7c167fe30bbd  06-q06-report-docx.json  4255 bytes
+84657c9da3362af96359a723126fbd96900f5cc21321d878d5174c62f7dfdcb5  07-store-hooks.json  293 bytes
+fa5ecb1cabbfdf60ef1b5d66c49202cd187247f471b7f2e91d6190fb0fbd300e  08-ref01-doc-baseline.txt  2926 bytes
+(this file)  09-final-check.txt
+0513462d124866a8c99554e986ae4d6b90d93b918910921d4ab43261ab27bd0e  README.md  12868 bytes
+cd688bced996f04f44d0aa67cef2d8b3dba90695e629e8a4ee042699132fa6a4  WORKLOG.md  13592 bytes
+
+## scope / boundary confirmation
+- New tree: editors/document/ (envelope.py, imaging.py, layout.py, session.py, __init__.py, README.md); adapters/doc_formats/ (docx_subset.py, envelope.py, __init__.py, README.md); tests/document/ (run_tests.py, README.md); tools/document/run_document_tests.py
+- New evidence: docs/workstation/evidence/MOD-F/MOD-F-build-01/ (13 files)
+- Task docs modified: docs/workstation/tasks.json (MOD-C DONE + reviewer text, MOD-F REVIEW owner/evidence/resume, current=MOD-F), HANDOFF.md (MOD-C close + MOD-F entry at top; prior entries kept), STATUS.md regenerated
+- Untouched: contracts/ (56 frozen hashes), core/, shell/, hosts/, editors/grid/, editors/prism/, workers/stats/, adapters/grid_formats/, tools/arch/, existing suites tests/contracts|shell|store|links|arch|m1|grid|prism and their assertions/behavior, formal app source, old evidence incl REF-01 doc baseline/fixtures, old .github workflows, branches/index (empty cached diff); no commit/push/publish; no GUI/network/dependency install; no repository files deleted; no __pycache__ in new tree
+- Task state: MOD-C DONE (reviewer exact text recorded); MOD-F REVIEW owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-F-build-01，2026-12-16）, evidence=13 files, reviewer empty (DONE not claimed); current=MOD-F
+- Final results: tests/document exit 0 (44 PASS / 0 FAIL); M1 regression exit 0 (6/6 PASS, 215 assertions); arch checker exit 0 (0 violations, 139 files, 304 imports, 85 edges); BASELINE MATCH 122

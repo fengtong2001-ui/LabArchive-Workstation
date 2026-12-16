@@ -1,0 +1,24 @@
+== MAC-02-build-01 harness 逐用例退出码（最终二进制）==
+脱敏：$REPO=仓库根，$MAC02WORK=本卡专属临时目录
+harness 二进制 sha256=7612ac52f21b88b0a84e7690e4ae9ea329d210e87299362f07f19e940f8d4e2f
+case=C1 exit=0 result: PASS (9/9 assertions) case=C1 released=1
+case=C2 exit=0 result: PASS (7/7 assertions) case=C2 released=1
+case=C3 exit=0 result: PASS (12/12 assertions) case=C3 released=1
+case=C4 exit=0 result: PASS (3/3 assertions) case=C4 released=1
+case=C5 exit=0 result: PASS (5/5 assertions) case=C5 released=1
+case=C6 exit=0 result: PASS (12/12 assertions) case=C6 released=2
+case=C7 exit=0 result: PASS (4/4 assertions) case=C7 released=1
+--- 各用例自建目录内容 ---
+run-C1: 0 entries
+run-C2: 0 entries
+run-C3: 0 entries
+run-C4: 0 entries
+run-C5: 0 entries
+run-C6: 0 entries
+run-C7: 0 entries
+--- 已知 PNG 未被改动 ---
+ffd66a28810a4cd2ceb421c77a338e9ecfae99720cb34a8e7cae44977a2f0676  (known.png)
+--- 合成夹具副本未被改动 ---
+71fea1a192d4a6b265dab01ef7ab2c3bb3356e9592277d31d1841fece6e5d78b    fixtures/复制预览.docx
+404febf3330f5bd974fae4e8976a344ef00028ba0154f480ed6956def351d957    fixtures/复制预览.pptx
+20c91d26f5f5204fad7ff6714d857a08f4ac8a3c17ae7e580e89debf24a2c114    fixtures/复制预览.xlsx

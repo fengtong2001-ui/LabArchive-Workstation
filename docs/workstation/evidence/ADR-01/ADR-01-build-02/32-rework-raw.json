@@ -1,0 +1,216 @@
+{
+  "minimal": {
+    "A": [
+      {
+        "exit": 0,
+        "pre_ready_key": [
+          [
+            "w2",
+            "7039ca2fc8b3b6ba",
+            {
+              "appActive": true
+            }
+          ]
+        ],
+        "ready": {
+          "appActive": true,
+          "keyWindow": "w2",
+          "pagesReady": 2,
+          "t_ready_ms": 414,
+          "windows": 2
+        }
+      },
+      {
+        "exit": 0,
+        "pre_ready_key": [
+          [
+            "w2",
+            "7039ca2fc8b3b6ba",
+            {
+              "appActive": true
+            }
+          ]
+        ],
+        "ready": {
+          "appActive": true,
+          "keyWindow": "w2",
+          "pagesReady": 2,
+          "t_ready_ms": 411,
+          "windows": 2
+        }
+      },
+      {
+        "exit": 0,
+        "pre_ready_key": [
+          [
+            "w2",
+            "7039ca2fc8b3b6ba",
+            {
+              "appActive": true
+            }
+          ]
+        ],
+        "ready": {
+          "appActive": true,
+          "keyWindow": "w2",
+          "pagesReady": 2,
+          "t_ready_ms": 369,
+          "windows": 2
+        }
+      }
+    ],
+    "B": [
+      {
+        "exit": 0,
+        "pre_ready_key": [],
+        "ready": {
+          "appActive": false,
+          "keyWindow": "",
+          "pagesReady": 2,
+          "t_ready_ms": 402,
+          "windows": 2
+        }
+      },
+      {
+        "exit": 0,
+        "pre_ready_key": [
+          [
+            "w2",
+            "dbde1f358eb73af7",
+            {
+              "appActive": true
+            }
+          ]
+        ],
+        "ready": {
+          "appActive": true,
+          "keyWindow": "w2",
+          "pagesReady": 2,
+          "t_ready_ms": 306,
+          "windows": 2
+        }
+      },
+      {
+        "exit": 0,
+        "pre_ready_key": [
+          [
+            "w2",
+            "dbde1f358eb73af7",
+            {
+              "appActive": true
+            }
+          ]
+        ],
+        "ready": {
+          "appActive": true,
+          "keyWindow": "w2",
+          "pagesReady": 2,
+          "t_ready_ms": 310,
+          "windows": 2
+        }
+      }
+    ]
+  },
+  "scenario_app_ready": {
+    "A": {
+      "docKey": "",
+      "payload": {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "windows": 2
+      },
+      "rev": 0,
+      "type": "app.ready",
+      "window": ""
+    },
+    "B": {
+      "docKey": "",
+      "payload": {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "windows": 2
+      },
+      "rev": 0,
+      "type": "app.ready",
+      "window": ""
+    }
+  },
+  "scenario_normalized_event_counts": {
+    "A": 34,
+    "B": 32
+  },
+  "scenario_types": {
+    "A": [
+      "doc.opened",
+      "draft.recovered",
+      "window.opened",
+      "doc.opened",
+      "draft.recovered",
+      "window.opened",
+      "window.key",
+      "app.ready",
+      "window.key",
+      "window.focus_request",
+      "selection.changed",
+      "edit.applied",
+      "edit.applied",
+      "selection.changed",
+      "selection.changed",
+      "selection.changed",
+      "ime.marked",
+      "ime.marked",
+      "ime.committed",
+      "edit.applied",
+      "window.key",
+      "window.focus_request",
+      "edit.applied",
+      "command.routed",
+      "commit.done",
+      "host.note",
+      "window.key",
+      "window.focus_request",
+      "command.routed",
+      "edit.undone",
+      "command.routed",
+      "commit.done",
+      "host.note",
+      "app.exit"
+    ],
+    "B": [
+      "doc.opened",
+      "draft.recovered",
+      "window.opened",
+      "doc.opened",
+      "draft.recovered",
+      "window.opened",
+      "window.key",
+      "app.ready",
+      "window.key",
+      "window.focus_request",
+      "selection.changed",
+      "edit.applied",
+      "edit.applied",
+      "selection.changed",
+      "selection.changed",
+      "selection.changed",
+      "ime.marked",
+      "ime.marked",
+      "ime.committed",
+      "edit.applied",
+      "window.focus_request",
+      "edit.applied",
+      "command.rejected",
+      "host.note",
+      "window.key",
+      "window.focus_request",
+      "command.routed",
+      "edit.undone",
+      "command.routed",
+      "commit.done",
+      "host.note",
+      "app.exit"
+    ]
+  }
+}

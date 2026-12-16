@@ -1,0 +1,52 @@
+route=A
+pid i1=90508 pid i2=90509
+采样次数=77 同时存活样本数=60 同时存活窗口=3.16 秒
+退出码 i1=0 i2=0
+
+## 文件散列
+甲 before=7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c after=421ebf5a53e90c31f506b727f6c8a2dbbeb95910efff90232bb07f2488041a46 changed=True
+乙 before=8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590 after=2be94b679c8c940e6f4017531e853a0903ae7639c534353242f7916f66c11a9e changed=True
+丙 before=a62b40a42edb0cb55062f4cca7d88ee66feecfc0d1555c72c3be7bda8a194b25 after=a62b40a42edb0cb55062f4cca7d88ee66feecfc0d1555c72c3be7bda8a194b25 changed=False
+
+## 实例 i1（打开 甲）事件
+1	doc.opened	w1	{"bytes": 354, "cols": 3, "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-continue-verify/dual-A/甲/记录.md", "rows": 6}
+2	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	window.opened	w1	{"locator": "/tmp/adr01-continue-verify/dual-A/甲/记录.md", "title": "记录.md · d42b1c8587aea132"}
+4	window.key	w1	{"appActive": true}
+5	app.ready		{"appActive": true, "keyWindow": "w1", "pagesReady": 1, "t_ready_ms": 447, "windows": 1}
+6	window.focus_request	w1	{"appActive": true, "ok": true}
+7	selection.changed	w1	{"c": 1, "kind": "cell", "r": 0}
+8	edit.applied	w1	{"c": 1, "old": "12.0", "op": "setCell", "r": 0, "value": "77.0"}
+9	command.routed	w1	{"keyWindow": "w1", "name": "save", "via": "menu"}
+10	commit.done	w1	{"bytes": 354, "fingerprint": "421ebf5a53e90c31f506b727f6c8a2dbbeb95910efff90232bb07f2488041a46", "locator": "/tmp/adr01-continue-verify/dual-A/甲/记录.md"}
+11	window.key	w1	{"appActive": true}
+12	host.note		{"kind": "dump", "state": [{"cells": [["11.0", "77.0", "13.0"], ["21.0", "22.0", "23.0"], ["31.0", "32.0", "33.0"], ["41.0", "42.0", "43.0"], ["51.0", "52.0", "53.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": true, "composing": false, "docKey": "d42b1c8587aea132", "fingerprint": "421ebf5a53e90c31f506b727f6c8a2dbbeb95910efff90232bb07f2488041a46", "locator": "/tmp/adr01-continue-verify/dual-A/甲/记录.md", "note": "合成记录，用于宿主离线对照试验。", "rev": 1, "rows": 6, "selection": {"c": 1, "kind": "cell", "r": 0}, "title": "合成记录甲", "undoDepth": 1, "window": "w1"}]}
+13	host.metrics		{"phys_footprint": 28935296, "resident_size": 105873408, "resident_size_peak": 105922560, "windows": 1}
+14	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## 实例 i2（打开 乙）事件
+1	doc.opened	w1	{"bytes": 381, "cols": 3, "fingerprint": "8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590", "locator": "/tmp/adr01-continue-verify/dual-A/乙/记录.md", "rows": 6}
+2	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	window.opened	w1	{"locator": "/tmp/adr01-continue-verify/dual-A/乙/记录.md", "title": "记录.md · 743f07e823a79179"}
+4	app.ready		{"appActive": false, "keyWindow": "", "pagesReady": 1, "t_ready_ms": 447, "windows": 1}
+5	window.key	w1	{"appActive": true}
+6	window.focus_request	w1	{"appActive": true, "ok": true}
+7	selection.changed	w1	{"c": 2, "kind": "cell", "r": 2}
+8	edit.applied	w1	{"c": 2, "old": "133.0", "op": "setCell", "r": 2, "value": "88.0"}
+9	command.routed	w1	{"keyWindow": "w1", "name": "save", "via": "menu"}
+10	commit.done	w1	{"bytes": 380, "fingerprint": "2be94b679c8c940e6f4017531e853a0903ae7639c534353242f7916f66c11a9e", "locator": "/tmp/adr01-continue-verify/dual-A/乙/记录.md"}
+11	host.note		{"kind": "dump", "state": [{"cells": [["111.0", "112.0", "113.0"], ["121.0", "122.0", "123.0"], ["131.0", "132.0", "88.0"], ["141.0", "142.0", "143.0"], ["151.0", "152.0", "153.0"], ["161.0", "162.0", "163.0"]], "cols": 3, "committed": true, "composing": false, "docKey": "743f07e823a79179", "fingerprint": "2be94b679c8c940e6f4017531e853a0903ae7639c534353242f7916f66c11a9e", "locator": "/tmp/adr01-continue-verify/dual-A/乙/记录.md", "note": "同名不同路径的干扰文档，用于身份核对。", "rev": 1, "rows": 6, "selection": {"c": 2, "kind": "cell", "r": 2}, "title": "合成记录乙", "undoDepth": 1, "window": "w1"}]}
+12	host.metrics		{"phys_footprint": 28935296, "resident_size": 105512960, "resident_size_peak": 105545728, "windows": 1}
+13	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## 断言
+PASS	A.dual_alive	samples=77 overlap=60 overlap_seconds=3.16
+PASS	A.exit0	i1=0 i2=0
+PASS	A.docKey_disjoint	i1=['d42b1c8587aea132'] i2=['743f07e823a79179']
+PASS	A.dual_focus	i1=[{'appActive': True, 'ok': True}] i2=[{'appActive': True, 'ok': True}]
+PASS	A.dual_commands_own_window	routed1=[('w1', 'w1')] routed2=[('w1', 'w1')]
+PASS	A.dual_files	甲_changed=True 乙_changed=True 丙_unchanged=True
+PASS	A.i1_only_own_doc	dump_docKeys=['d42b1c8587aea132']
+PASS	A.i2_only_own_doc	dump_docKeys=['743f07e823a79179']
+stderr i1=(空)
+stderr i2=(空)

@@ -1,0 +1,2222 @@
+{
+ "AGENTS.md": {
+  "mtime_ns": 1797224843726207389,
+  "sha256": "7002feb8ad959e536b5e5216ec17c3e84764800d08a6ec660c5d8ce0596d6942"
+ },
+ "docs/workstation/PLAN.md": {
+  "mtime_ns": 1797229360087299119,
+  "sha256": "7e14909545baa8c73ba5e17241d517c13e0c023ea21d338e20291c6639f11710"
+ },
+ "docs/workstation/TEMPLATES.md": {
+  "mtime_ns": 1797229387322605306,
+  "sha256": "ec2871dbbb06214bde104d8a950c4643eb3cb6ae9e2d323bc18cf7cf21cfa7fa"
+ },
+ "docs/workstation/catalog.tsv": {
+  "mtime_ns": 1797224587809230224,
+  "sha256": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe"
+ },
+ "docs/workstation/check.py": {
+  "mtime_ns": 1797224802258575141,
+  "sha256": "f96e86c76b3203d23113d44809ccbe59e1e19f2d7cf7338e8aa5a770024d8b05"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/01-env-and-build.txt": {
+  "mtime_ns": 1797345189230646295,
+  "sha256": "a2be109d0cce4349768a7cbfbfee7868f75d43cd8eae0c680864049fca8f0265"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/02-source-hashes.txt": {
+  "mtime_ns": 1797346067270588820,
+  "sha256": "ee892870d359ec7dce8ce57db6c43bb40f2508200dbb2ce4bdbf52fdcf03c12b"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/03-scenario-assertions.txt": {
+  "mtime_ns": 1797345197568627698,
+  "sha256": "464fc5e9afdf8d2b651ed69e0cee7c1bd12d3a511b0bfd0f4eb7b4e6dab2f8d5"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/03-scenario-route-A.txt": {
+  "mtime_ns": 1797345193606586785,
+  "sha256": "decb03006d1d67c69fe53712a634f02d0dbe43ea5bfc12d97cbf9b8359ab0158"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/03-scenario-route-B.txt": {
+  "mtime_ns": 1797345197568467073,
+  "sha256": "610690b9ec538f9d929e0a26aa36c5478b6e748976db5977ebd0650badae86c0"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/04-cross-route-compare.txt": {
+  "mtime_ns": 1797345205845358011,
+  "sha256": "1a32daff050f84e4d2a4fae5a3a35081830d1ccb0129717a53bf7f07df8ff4d7"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/05-focus-routing-assertions.txt": {
+  "mtime_ns": 1797345317571278940,
+  "sha256": "bdd2d3e1f445dbbdfa90670e6055812002c9b2fb656b9bcebe94db5b53ff9fee"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/05-focus-routing-route-A.txt": {
+  "mtime_ns": 1797345314596743972,
+  "sha256": "c3f1aea60d09d5f398fa98cbbbeca4def8fc31d2cc0ace4590bc83945ec092e3"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/05-focus-routing-route-B.txt": {
+  "mtime_ns": 1797345317571073316,
+  "sha256": "2fb728570e7c8c69fd8fb6863597bd66312660f8ffa0d053a2866b93f851eae9"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/06-dual-instance-assertions.txt": {
+  "mtime_ns": 1797345220169889460,
+  "sha256": "074f1fa389ec223a28f5026c4c478aeb5c3930f226c7a3ce9119519501869af7"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/06-dual-instance-route-A.txt": {
+  "mtime_ns": 1797345216106247481,
+  "sha256": "083d5ca548cbecaa7057f6402245cffbdcbde66683e993fbe2d2e78c6b3acd3b"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/06-dual-instance-route-B.txt": {
+  "mtime_ns": 1797345220169428336,
+  "sha256": "133c4f9c8637dd6832f66089a662e46818aad1ea11eefe437722c0def779705d"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/07-offline-assertions.txt": {
+  "mtime_ns": 1797345228467780593,
+  "sha256": "1498e2c11b3d4c8fc60910feccfcc8145257a7a782b1bf58e97a006549dc16a1"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/07-offline-sandbox-route-A.txt": {
+  "mtime_ns": 1797345224493307588,
+  "sha256": "d756c9e8e45acdb859e3c75a3b786447183ebca292d87f0bea052ccf1d9930e3"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/07-offline-sandbox-route-B.txt": {
+  "mtime_ns": 1797345228467386177,
+  "sha256": "30026e5cf39e8c011cc35d93aa9dd3d17fb5ac32dd24145ae5336283246085e8"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/08-crash-recovery-assertions.txt": {
+  "mtime_ns": 1797345245052542055,
+  "sha256": "4e9b22927987b9e075fee139ef8daea7455eda920adbe32e88623662f9f68a8c"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/08-crash-recovery-route-A.txt": {
+  "mtime_ns": 1797345236923766560,
+  "sha256": "8fe211795a625d2cee8d148ef69b61f965d338bbafc4f3d56ec1ed3787991cca"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/08-crash-recovery-route-B.txt": {
+  "mtime_ns": 1797345245052413389,
+  "sha256": "ef8f011dcd1ed73fb3ac4e18d8567e6096486051908266a0c520c61df42ba7c5"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/09-identity-assertions.txt": {
+  "mtime_ns": 1797345251626721972,
+  "sha256": "01f687bc80979c5ce10c36c002ea36b15160bf3457169053f29c2e6b7e3ea6ef"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/09-identity-mismatch-route-A.txt": {
+  "mtime_ns": 1797345248324773823,
+  "sha256": "ec59499c1086cf4e6cd3fe6f5a0f19bceaf85434f37b2600fa1fa861a2410483"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/09-identity-mismatch-route-B.txt": {
+  "mtime_ns": 1797345251626338973,
+  "sha256": "33e40bea3011b4fbdc61f97a3d718f8795e325fe197db919f83843bf08846a46"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/10-close-reopen-assertions.txt": {
+  "mtime_ns": 1797345259334493449,
+  "sha256": "d9ba3f5bdf2b8801db0a40591b51e0fc512111d6ce3db83c043341785aa49f73"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/10-close-reopen-route-A.txt": {
+  "mtime_ns": 1797345255512908417,
+  "sha256": "1e58eae7b889ae4a8ddd882eeabf1da64914c85fdeb868f1ca5cebf7fd846d5f"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/10-close-reopen-route-B.txt": {
+  "mtime_ns": 1797345259334369657,
+  "sha256": "b14dc51455f557346ae3d7501a50724605a8a0caa2d88eb0f82bee0fb7fba36c"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/11-repeat-close-open-assertions.txt": {
+  "mtime_ns": 1797345286995855818,
+  "sha256": "7d94f03f4b42a2213c05e47a859222434c933fdf4d50e677ae8b210d811ed821"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/11-repeat-close-open-route-A.txt": {
+  "mtime_ns": 1797345273281293099,
+  "sha256": "39c111f3fc9039d57d52b806eaeaa808a772b01bd4b239b178077df5be1bd0d4"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/11-repeat-close-open-route-B.txt": {
+  "mtime_ns": 1797345286995518903,
+  "sha256": "368bb41e3af08c33dbb40acaf8bdb64eedeb924b6d6308f1a2d087ccffb2ed52"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/12-measure-startup.txt": {
+  "mtime_ns": 1797345412729356113,
+  "sha256": "6bccc227d8f667deaf12a2020cb8b1517f6565038c6e1a3a47bce6a46d2b3755"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/12-startup-assertions-A.txt": {
+  "mtime_ns": 1797345368715711420,
+  "sha256": "c14ab9121c5a8ab449d9f14b7836c8bd453cb304885373101df7471194bdc9e6"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/12-startup-assertions-B.txt": {
+  "mtime_ns": 1797345412727697201,
+  "sha256": "de6eaab15f62529c02ef61b5b9cea03293e65f607a68e4a4330843d12df07e10"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/12-startup-raw.json": {
+  "mtime_ns": 1797345412728940781,
+  "sha256": "b7dfc2e53b5fc0ae602a9a2f1a49c91c095e611f77c84ab20b7fb321bcca3f4d"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/13-measure-memory.txt": {
+  "mtime_ns": 1797345510722353954,
+  "sha256": "62c00e3c4993301fc0f377fd96a1463605c8fd0fb4051859c3b2fc2e758b5a1d"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/13-memory-raw.json": {
+  "mtime_ns": 1797345510720477084,
+  "sha256": "70e308d4db4eab58bdd2fd3fe2a2dc760010e14a8bfb78dc8d003b2c82f1311c"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/14-measure-size-deps.txt": {
+  "mtime_ns": 1797345510822626232,
+  "sha256": "613bc026f68509a3deb101b95f09783841326ea16009cc66050493b437d155eb"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/14-size-raw.json": {
+  "mtime_ns": 1797345510822501024,
+  "sha256": "cbfdacd450d265ae1e960d6eec509c168682081d8dafdb28f29a01e87f335648"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/15-residue-check.txt": {
+  "mtime_ns": 1797345576593355033,
+  "sha256": "7ac6ea6f928fe2543e78019133c8678fc987b7e8ae8fde994c251b27224b6146"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/16-boundary-check.txt": {
+  "mtime_ns": 1797345317730957687,
+  "sha256": "fb9d48b036e6ae5aea7feeef0d32c840cf2880f8933f420eae8358321379d812"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/17-weights-recompute.txt": {
+  "mtime_ns": 1797345979018308604,
+  "sha256": "809a629e887c55a1de927ab8c9a358655a52c8d0ac94839583f1588f5910fe77"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/18-worktree.txt": {
+  "mtime_ns": 1797346067351631677,
+  "sha256": "77c53f287f82511782fe8955763433ff1b3836f4c9acce1c5e91a7b5d7dbce63"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/19-cross-instance-focus-assertions.txt": {
+  "mtime_ns": 1797345704177475814,
+  "sha256": "21731943d0c96ad933411fd3c0d92ee67fd6650d948c86f8a53b47f6867a120d"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/19-cross-instance-focus-route-A.txt": {
+  "mtime_ns": 1797345698415063781,
+  "sha256": "bfd341c9b4a3551f5682f486789a190cfec71dafda4b1f3749cfa42b68c914d6"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/19-cross-instance-focus-route-B.txt": {
+  "mtime_ns": 1797345704177226231,
+  "sha256": "e740e2258400be35f5ce8c4be65f71cc083e8ee672988a7ef0887bb7816b33de"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/20-session-failures.txt": {
+  "mtime_ns": 1797345777261063145,
+  "sha256": "36df99e6cadfdba29e519c0379c9ee620dd34087ac7f3beb178c551f77d767c1"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/CAPABILITY-MATRIX.md": {
+  "mtime_ns": 1797345878317676072,
+  "sha256": "7effd987b177e5ac5bf17ca003b0c9b06bd48ae77537a631168608a85ebfe05d"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/README.md": {
+  "mtime_ns": 1797345978941583777,
+  "sha256": "c5a2d68d2d24946c4e20aa87868718e85085de3509602949f5deb1daccfab19e"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/WORKLOG.md": {
+  "mtime_ns": 1797346025964408701,
+  "sha256": "91a1f7f596637176ab266715c8b391a7d314c159968fb394967150cffa8ee56a"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/build-route-A.log": {
+  "mtime_ns": 1797345716540145327,
+  "sha256": "e58e697a8fb99ce040afd0cff2e710d4cd7ec66007b99ca1114bd66607c8b85c"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/build-route-B-first-run-failed.log": {
+  "mtime_ns": 1797345716540778241,
+  "sha256": "e1486c3fc0a40756f4621f1d3201d82a7e8948fab89d50db15e7548865027a8e"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/build-route-B.log": {
+  "mtime_ns": 1797345716540424534,
+  "sha256": "e353cf47459b91498215b74695d484b5936b42a49c19f8e705a3deb3d69eddd0"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/scores.json": {
+  "mtime_ns": 1797345716540995782,
+  "sha256": "e63f888ba7c7badf811738c3b8aea57c5c6695583519643101bf523acc4d71c1"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/weights.json": {
+  "mtime_ns": 1797345633052577991,
+  "sha256": "ec06d13d46539d81d3c9085a0eed0521cf396a6100fa0e666d2d5f10adc77534"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01/01-env-and-session.txt": {
+  "mtime_ns": 1797274303138071524,
+  "sha256": "71b93636ea276fe417e72731b6021c254dd44d4566c43785bf81f9edb5525050"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01/05-scenario-route-A.txt": {
+  "mtime_ns": 1797274873004448764,
+  "sha256": "896b4c36895d8e25cda1dc603f1ac1fb433b06caadda3ecd7852a901767533df"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01/05-scenario-route-B.txt": {
+  "mtime_ns": 1797274877171772571,
+  "sha256": "7045708f19e4f75481ff84f2c4abcb4026993fd27dca81edbaeebb9d5ed6425b"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01/07-cross-route-compare.txt": {
+  "mtime_ns": 1797274868528357363,
+  "sha256": "bafb337c031512d7790cc100ac6c0ae1192318d14eaa7d11681d7bac26a83c82"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01/08-dual-instance-route-A.txt": {
+  "mtime_ns": 1797274882834079936,
+  "sha256": "6725eca9513e72ae35189d6236471fba1c3e4022a4c04f661e1e261253f2aa3c"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01/08-dual-instance-route-B.txt": {
+  "mtime_ns": 1797274888327048366,
+  "sha256": "9c12a50eb767a5a502d89a7d99b4381015df9deb24fdc0b1169dd71f12548001"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01/09-offline-sandbox-route-A.txt": {
+  "mtime_ns": 1797274892859325662,
+  "sha256": "1acc8f7fb3b5c427715f3b3af428983cae530f0b7ff8c9b7a1f9891213b23b23"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01/09-offline-sandbox-route-B.txt": {
+  "mtime_ns": 1797274897031369210,
+  "sha256": "27a65bb51ede2ec173fc30baaea7e2fc308b4fadf87cb2127edbb6f289f46c0b"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01/10-crash-recovery-route-A.txt": {
+  "mtime_ns": 1797274917237994956,
+  "sha256": "61a7a49d1464ab8a51496228f6f8adef905330f397acf0948393b22e1a0b9a4f"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01/10-crash-recovery-route-B.txt": {
+  "mtime_ns": 1797274925296622124,
+  "sha256": "e799805a82919128a36a59c113a0a638de2e583e2d46b2aa7ae538b512ddb426"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01/11-identity-mismatch-route-A.txt": {
+  "mtime_ns": 1797274928611714971,
+  "sha256": "0f40ccab8a6b525e6c902e4227ea523b72a0a8b028fbe963d488df4c3ca7bf16"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01/11-identity-mismatch-route-B.txt": {
+  "mtime_ns": 1797274931872277211,
+  "sha256": "051444f35b2c31d2e358b5705b28b70204ad88f5ea95b7c98c3b479e5378e3fd"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01/12-close-reopen-route-A.txt": {
+  "mtime_ns": 1797274830161611407,
+  "sha256": "884735dc43a6fa7ba4a782eae35969af3267640b3957792353f544119f525d85"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01/12-close-reopen-route-B.txt": {
+  "mtime_ns": 1797274834412247976,
+  "sha256": "4f53ea585827b3a5bb79548fc28059c15a67de34b3fd4da9b9eb87549f5ca91a"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01/12a-close-reopen-route-A-first-run-crash.txt": {
+  "mtime_ns": 1797274683686498600,
+  "sha256": "c9811c8892f55fce14850f9b4495b9c253f45b66825ac7a907f52c69082f7359"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01/14-measure-memory.txt": {
+  "mtime_ns": 1797274940654538702,
+  "sha256": "b2a407ec925e8eb604dc92f72df04df8a5425a23fcba10318fd7da2951575e2f"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01/14a-residue-default-observation.txt": {
+  "mtime_ns": 1797274529112165621,
+  "sha256": "60ac2c584b499d1a177f2cc92830e4fe99eaa0af5e5d2bd458fe96e7e8e5e8cc"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01/15-measure-size-deps.txt": {
+  "mtime_ns": 1797274897136363849,
+  "sha256": "78e387e6c15133d9137a106001ba53140184f76d329f5fc03106c4b579042fbb"
+ },
+ "docs/workstation/evidence/ADR-01/ADR-01-build-01/17-residue-check.txt": {
+  "mtime_ns": 1797274905731793062,
+  "sha256": "a4477d32ba67c26edab8a6b003e04fae622a58ae3b45794c2ca4f7773d7df977"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-01/STOP-REPORT.md": {
+  "mtime_ns": 1797265123914151864,
+  "sha256": "fb572942e83a23ffee8af5ec2da13032912bf248eab1edccb006c7a433599dc5"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-02/WORKLOG.md": {
+  "mtime_ns": 1797265896851920063,
+  "sha256": "f40ab3832ee9649d95897dd10a759b26d2c5b2e27562f11bc681761ac41bca46"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-02/build-and-rerun-log.txt": {
+  "mtime_ns": 1797265779674455348,
+  "sha256": "823ab17c2d8831c9fdf04ae5016ffd99d70a477730c5d1ce9f2537f0be8fe69d"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-02/collect-log.txt": {
+  "mtime_ns": 1797265402972094212,
+  "sha256": "0aa2c1084c097f7dd7f0c476cb3d622b2cfa0659bd014b8eeaf6e6ae8b450185"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-02/final-branch-head.txt": {
+  "mtime_ns": 1797265886980303744,
+  "sha256": "9257c6ed0ebcd6fc0bc3fa5cf1ebea07bbbc50fee177ecd1b9c926fbd13faab5"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-02/final-git-status.txt": {
+  "mtime_ns": 1797265886935594050,
+  "sha256": "a507699d70d5f361d4641e87405ee6b194bc5d318082f7f052426eb24fdc67e7"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-02/final-index-ls-files.txt": {
+  "mtime_ns": 1797265886944224273,
+  "sha256": "a3055e38f5130c01bc840850516a81f7100db810bfbd0dfd7e0fbe4bb67a65e1"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-02/final-verify-worktree.txt": {
+  "mtime_ns": 1797265887194957322,
+  "sha256": "31a21fb8942bd121f4e9743c3bd0b03139eacd79fbb3f409e3b9fc7fc489bc6d"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-02/negative-tests.txt": {
+  "mtime_ns": 1797265788743898677,
+  "sha256": "20253676da1db2595e887e2309a1b94ec2ba65b5ba4bdc0ca6d0db97b16d0712"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-02/post-baseline.txt": {
+  "mtime_ns": 1797265670692905237,
+  "sha256": "c67ecc4948b72bcc37a153c3ae7d1f96e3a878bf0528f20832c9c9dbd8154fa2"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-02/post-branch-head.txt": {
+  "mtime_ns": 1797265662018210256,
+  "sha256": "9257c6ed0ebcd6fc0bc3fa5cf1ebea07bbbc50fee177ecd1b9c926fbd13faab5"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-02/post-git-status.txt": {
+  "mtime_ns": 1797265655279754549,
+  "sha256": "02b27ace91a3a96c67a45701523d01f4dbfba193f0a77884db61a4482eb209f4"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-02/post-index-ls-files.txt": {
+  "mtime_ns": 1797265655286758861,
+  "sha256": "a3055e38f5130c01bc840850516a81f7100db810bfbd0dfd7e0fbe4bb67a65e1"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-02/post-verify-worktree.txt": {
+  "mtime_ns": 1797265670868923186,
+  "sha256": "115c9582a0e58c18a00e5ec682f662cf0c7345e60c331f2de1bc55d406f589fd"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-branch-head.txt": {
+  "mtime_ns": 1797265304643929558,
+  "sha256": "9257c6ed0ebcd6fc0bc3fa5cf1ebea07bbbc50fee177ecd1b9c926fbd13faab5"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-content-audit.txt": {
+  "mtime_ns": 1797265349591317746,
+  "sha256": "a47e502e8cccdfbf76b9ecce3d936340f08e1570ea5b08d9975822080ed8b9d4"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-diff-audit.txt": {
+  "mtime_ns": 1797265318267493803,
+  "sha256": "8c2ca008ac053d2e5101ea21e6c5405f22efec7197d5cfa7e44b1857354870b5"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-git-status-with-ignored.txt": {
+  "mtime_ns": 1797265296091782318,
+  "sha256": "ca8570ee9448909c9efae2b99a2e2ef0df643ea6beafee587ffcfcb5482d91a7"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-git-status.txt": {
+  "mtime_ns": 1797265296051421945,
+  "sha256": "fc5e1872d295c48cd79ee67f69bac16b69a779dd0fc365a9ce2ad2debb32f762"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-index-ls-files.txt": {
+  "mtime_ns": 1797265296064624612,
+  "sha256": "a3055e38f5130c01bc840850516a81f7100db810bfbd0dfd7e0fbe4bb67a65e1"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-02/restore1-log.txt": {
+  "mtime_ns": 1797265412729589597,
+  "sha256": "a03591bac731537f8a24a0565e75b6ad686070803b7232c8e73ea49e685b664c"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-02/verify-restore1.txt": {
+  "mtime_ns": 1797265420980145947,
+  "sha256": "b398d59a3f2aff8d7b68d88c63ffdce0c863f0b33ffa188995bc026cd5e8eec1"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-build-02/verify-worktree.txt": {
+  "mtime_ns": 1797265428045311131,
+  "sha256": "4afb976ed7a725f841e07844819a0cbb718d863f365c58d955e1fe5a392c380e"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-review-01/01-pre-state.txt": {
+  "mtime_ns": 1797266904990796117,
+  "sha256": "2237e536d0ce59c17bfc44275e8f0ff1853c8a5c20f8861affbf69534ad379ec"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-review-01/02-archive-manifest-audit.txt": {
+  "mtime_ns": 1797266904993215444,
+  "sha256": "0f8785bec2decd6518c6b6eaecb7c2caf93e46f71cd00a9466a99b21d1fa5503"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-review-01/03-restore-and-compare.txt": {
+  "mtime_ns": 1797266905001645294,
+  "sha256": "4076bcf01a35dff0950df9de5455c33d75ae2ea67ac83ab567791bde04774683"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-review-01/04-negative-tests.txt": {
+  "mtime_ns": 1797266905004815160,
+  "sha256": "940fa74686838c75d83aabaf328154b114d77a362286b40a90745068633726ef"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-review-01/05-builds-and-reruns.txt": {
+  "mtime_ns": 1797266929000256431,
+  "sha256": "99f09aee51abdb881ce32338a3d606864f1e86043853cde799eb0824f4095c6b"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-review-01/06-hash-reproducibility.txt": {
+  "mtime_ns": 1797266929005127516,
+  "sha256": "cbd5ae21cc93f9d74d7636eade3c3ef09a132f8e3ef4d211af883261cd4437d8"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-review-01/07-original-tree-unchanged.txt": {
+  "mtime_ns": 1797266929007487320,
+  "sha256": "14d47c462a24c130c15ab224dd912449d4166cbe7e5ba95c717a41476114706f"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-review-01/08-content-privacy-audit.txt": {
+  "mtime_ns": 1797266929011484641,
+  "sha256": "06ddabd19511e070eae12662b6b3faba0fc5f31becf8ed85564d021416550acb"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-review-01/09-mtime-assertion-audit.txt": {
+  "mtime_ns": 1797266929014048885,
+  "sha256": "c84a5f38f727f01b244eb2010b414d5f24d4c1f5ea876c81efda8b0841b42176"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-review-01/10-final-selfcheck.txt": {
+  "mtime_ns": 1797267088219326500,
+  "sha256": "8a137ec42ac7ffa1d972d6485ccac03969a4dd45eb1c08bf74ccbe5ce8ba7992"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-review-01/ACCEPTANCE-MATRIX.md": {
+  "mtime_ns": 1797267113255596549,
+  "sha256": "c0db5c19d1853760e9b9e2002e913ecb3987236c1a5d8476c8d2f1f59f919cfc"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-review-01/REVIEW-PLAN.md": {
+  "mtime_ns": 1797266052091459735,
+  "sha256": "bfa45f6013de885735c4185de46e6f20f3cf8a734d1c7c275dd519147ec45efc"
+ },
+ "docs/workstation/evidence/BASE-01/BASE-01-review-01/indep_compare.py": {
+  "mtime_ns": 1797266074850530171,
+  "sha256": "9e1a6ba75c1c9b064c3baacc315725acf9abb1cf2e165b28742dec6011a05aca"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-build-01/01-env-and-session.txt": {
+  "mtime_ns": 1797267655854724137,
+  "sha256": "9a75f83fd9c3627a687d3290ff3fc16a97333d4e79e11dbf231b006d6396fae6"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-build-01/02-snapshot-restore.txt": {
+  "mtime_ns": 1797267655856167966,
+  "sha256": "b9365e2e70958bd91b0e612083eb8afb2172ef048dc81046466e6dfbfc0521e6"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-build-01/03-mac-sources-vs-workcopy.txt": {
+  "mtime_ns": 1797267655856440341,
+  "sha256": "dc67d274991d13ef86573c9726197f135d043e6078d795fa79574f6737581b38"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-build-01/04-build-sign-version.txt": {
+  "mtime_ns": 1797267655857000839,
+  "sha256": "5c7884fbfee608d6c3e9b6988f4a83b3d1e1116cba844e2ae5898080b87ca917"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-build-01/05-coordination-probe.txt": {
+  "mtime_ns": 1797267655858014337,
+  "sha256": "b0481c3967ad1035bbedc464c736adebe9e0cb56bbaab14bc4439b6dd1ac829b"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-build-01/06-folder-self-test.txt": {
+  "mtime_ns": 1797267655858330586,
+  "sha256": "b8a1159f4903c9666df5c0313414f41f00b314083f1ec7cc1b047a6b5466c4a2"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-build-01/07-legacy-log-comparison.txt": {
+  "mtime_ns": 1797267665088110872,
+  "sha256": "7fe8db3c274474cc545d4b2ec7f56f139808324ef58eb54c687cf0c59475f32c"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-build-01/08-harness-all.txt": {
+  "mtime_ns": 1797267655858467710,
+  "sha256": "63412e75458cef3b01a352d9e386649c693fe05f6e455045719b35180991a8da"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-build-01/09-harness-per-case-exit.txt": {
+  "mtime_ns": 1797267655858567877,
+  "sha256": "8f7fe01c801ffe8b82b5f68bbfb7fe441f9a0ba19ba85c6ec1317253c8517078"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-build-01/10-harness-first-run.txt": {
+  "mtime_ns": 1797267655858771751,
+  "sha256": "79d1c1a87a8af7053c300c2ab9a520e373c686770daa1b540b54991945a01ad0"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-build-01/11-worktree-unchanged.txt": {
+  "mtime_ns": 1797267655858869126,
+  "sha256": "613fb277430882a9bbf3bb718ee7b9233450817c8d05b473af946f7f108ec8eb"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-build-01/WORKLOG.md": {
+  "mtime_ns": 1797267783917005592,
+  "sha256": "7c1f5e6b0ddefd7c39c5536639fd1b6a0ce1ae5df781a3daa7784512784e9e5f"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-build-01/mac01-coord-probe.swift": {
+  "mtime_ns": 1797267305969120685,
+  "sha256": "05e1afa9b62bf0e5ae16ba1f8358c5dddd7443860f3e4d24e946045cd2e22f9c"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-build-01/mac01-save-harness.swift": {
+  "mtime_ns": 1797267575486330569,
+  "sha256": "e39e99f0e22d932848e4ac1e6a31b859812b8578b9bc4cc82d971b05e657a02f"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-review-01/01-pre-state.txt": {
+  "mtime_ns": 1797267992605497759,
+  "sha256": "2146d034409956b1a4293faf432f34368cc28bd3a4363664b08f68685e2d6457"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-review-01/02-snapshot-restore.txt": {
+  "mtime_ns": 1797268043537183498,
+  "sha256": "cbb8324cadbf0196bd61b7ce39ae3aea76e7b135bab63084edd2b6353c499a3b"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-review-01/03-build-sign-version.txt": {
+  "mtime_ns": 1797268191622154518,
+  "sha256": "ddab2e51aeba72f593ea9abf7fe55bd0f50dc1627e3a1ecf4422f383565be76b"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-review-01/04-folder-self-test.txt": {
+  "mtime_ns": 1797268240660698566,
+  "sha256": "34912b621f8e424793dd1a38184c3efa389585ea4627137472bc1a6f5adcc220"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-review-01/05-coordination-probe.txt": {
+  "mtime_ns": 1797268306057426075,
+  "sha256": "af5bb01d6e6f571db7797fa1ce7c18fb1a301e60a5b978c237e853a1d9556110"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-review-01/06-harness-compile.txt": {
+  "mtime_ns": 1797268466425471379,
+  "sha256": "1873ee7677b9bffcdce17c74c772ba22758949989dd3903045e0d2a2ab600681"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-review-01/07-harness-all.txt": {
+  "mtime_ns": 1797268472487738546,
+  "sha256": "720742ca39138a3d361389fcac7ac8b34dbacdfe3b651af1d4a32cb7b7e02468"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-review-01/08-harness-per-case-exit.txt": {
+  "mtime_ns": 1797268483946071458,
+  "sha256": "bc4d4e2a07274d953f9d426af00bfe0cb2554e73738a13d7ce2b497314bf4609"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-review-01/09-build-harness-rerun.txt": {
+  "mtime_ns": 1797268522073553089,
+  "sha256": "9581cded578733fa2d19bc1a4ea9df3d7a71519d8e392ca0b0c9ad354dcf1cb3"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-review-01/10-first-run-failure-review.txt": {
+  "mtime_ns": 1797268551373452360,
+  "sha256": "b5c2bac5590900de787d528739c23bff4cedfbfc081a03b76d6ab7e01cb16255"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-review-01/11-worktree-and-evidence-unchanged.txt": {
+  "mtime_ns": 1797268801356831579,
+  "sha256": "d3ca48d3ac9b67759e1294012f823909b8896e7236224bfea28691886bb04895"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-review-01/ACCEPTANCE-MATRIX.md": {
+  "mtime_ns": 1797268813295396353,
+  "sha256": "f5f01ad56d51cb0b1b0f464eb38a88af35c29c8ca44d349d743fae3d6a98326a"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-review-01/REVIEW-PLAN.md": {
+  "mtime_ns": 1797267983869559850,
+  "sha256": "a72b555d256b671b95dcacd467b3cf2467f93b2231751fbaabbb41bb78b34449"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-review-01/mac01r-coord-probe.swift": {
+  "mtime_ns": 1797268297621702329,
+  "sha256": "6f28b17111c89de4c154c4f68caab0247085bf1e8c962f3de142645334a92770"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-review-01/mac01r-save-harness.swift": {
+  "mtime_ns": 1797268428609956426,
+  "sha256": "71d6f7d2aae622e6945269145e06e6ab23114b878e4627351f24df26acad0bad"
+ },
+ "docs/workstation/evidence/MAC-01/MAC-01-review-01/mac01r_compare.py": {
+  "mtime_ns": 1797268022766831449,
+  "sha256": "d57c8a1dab74ded421496ee9f256cc1b527b2b6b8dc5f41f3b5c95286fc0aee0"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-build-01/01-env-and-session.txt": {
+  "mtime_ns": 1797269146673690635,
+  "sha256": "8e4059be99bd02b510df48c78f7461505f95d9f60334d45f60d50db2724417a6"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-build-01/02-snapshot-restore.txt": {
+  "mtime_ns": 1797269155537599026,
+  "sha256": "b1fa121d7a4c33d91a4d4f4c7edac0c54cd3aa8e9d0fe00e1ca33d3f5eaec38d"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-build-01/03-build-sign-version.txt": {
+  "mtime_ns": 1797269940050363212,
+  "sha256": "bbec67fb99a185ba67462fb1063547cc4e40526a4639a023896efecddad5d1be"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-build-01/04-independent-probe.txt": {
+  "mtime_ns": 1797269934666317832,
+  "sha256": "36b5305183d681b0b36ec8afb50a5edb1961abea9c182bb4354c24cd5fcb80a3"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-build-01/05-preview-copy-self-test.txt": {
+  "mtime_ns": 1797269489071374775,
+  "sha256": "c2e9381b7d74ee6bb7888afd7ced06182045b61c156ad30bb1b715935c707b0d"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-build-01/06-harness-compile.txt": {
+  "mtime_ns": 1797269915912439925,
+  "sha256": "decbc77d0eda002a85d25c391086b70089ba7b4c51b8b75e2e7f0e21a2358f00"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-build-01/07-harness-all.txt": {
+  "mtime_ns": 1797269952867865617,
+  "sha256": "8fa8660a56478c2319578881c3dfcfba00ba78c445857c1e6f40576c81c74b17"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-build-01/08-harness-per-case-exit.txt": {
+  "mtime_ns": 1797269957764832928,
+  "sha256": "9af06b629c9d9fa1c5711135c2ba1cee5d1ad0926c2277fb68e1cc693705d3de"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-build-01/09-release-timing-observation.txt": {
+  "mtime_ns": 1797269810773935287,
+  "sha256": "a7685421474c6c5ac99c19923355038c3fe59857c5b65303cca765dd0f657b08"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-build-01/10-probe-first-run.txt": {
+  "mtime_ns": 1797269940050701712,
+  "sha256": "d2a2e5f1a50c3cdc9b379363d989485f6a384bbbb4c6bfd572ed5daa9cf4398f"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-build-01/11-harness-first-compile.txt": {
+  "mtime_ns": 1797269940051064128,
+  "sha256": "2105cfa3ec88152602ecb466eaa770428df5ef59a2d6f43e653a6bf3b39e9f6f"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-build-01/12-worktree-unchanged.txt": {
+  "mtime_ns": 1797269996637100119,
+  "sha256": "287e3400ce72ecc3cbe8d74bd9375ce6f0356e3660710727d6d0e5070a8d259a"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-build-01/13-legacy-comparison.txt": {
+  "mtime_ns": 1797269736138310009,
+  "sha256": "15e49bd1b040e86e4bd1b2cba3c5bffd52f37db7e98b40b73864865251b2ddb1"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-build-01/WORKLOG.md": {
+  "mtime_ns": 1797269977313962520,
+  "sha256": "235248f518228fccf59149da0d0dbfd0b160a770e8223762891b9a1dd114e8b3"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-build-01/mac02-clipboard-harness.swift": {
+  "mtime_ns": 1797269628364107032,
+  "sha256": "4e098d3cebce9e9dbf7f43ae39e85d70dba4e41bc289edd31a7479e2ca25e411"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-build-01/mac02-pasteboard-probe.swift": {
+  "mtime_ns": 1797269925165021317,
+  "sha256": "f2aa68b0a748bf5a83a197523728cb7b444d3b8a5a0ef122692792eceb5d4aeb"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-build-01/mac02-residue-probe.swift": {
+  "mtime_ns": 1797269701824835846,
+  "sha256": "e53c2e1e7717d57d9bbede1b3bc8e5725be20b2fedc8e0cb82aef14126a28a64"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-review-01/01-pre-state.txt": {
+  "mtime_ns": 1797270088724576601,
+  "sha256": "013923142b99317a977d95d4408b5afd744493b3d6e4e865abf2c33e6ab4a054"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-review-01/02-build-evidence-fingerprint-before.txt": {
+  "mtime_ns": 1797270088874435512,
+  "sha256": "e9ee38b37f94b2515c471e827241c42af2130fb8657f58052134bd86251b88f0"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-review-01/03-env-and-session.txt": {
+  "mtime_ns": 1797270104733157646,
+  "sha256": "2efc2fdee13b930980a74c239bca4ec788ba8bbb864fa72784a7e3b25b3f2c56"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-review-01/04-restore-and-compare.txt": {
+  "mtime_ns": 1797270144578902664,
+  "sha256": "ddd5549ee35affe6b0589a38eaf504e1fad71e40eb441168f223227b0bf93fc3"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-review-01/05-build-sign-version.txt": {
+  "mtime_ns": 1797270296625245871,
+  "sha256": "5afd1a85c22d536360ccf988f93b92f71e031e3c270b59bf7543fa65c46445f3"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-review-01/06-source-isolation-static.txt": {
+  "mtime_ns": 1797270400617506079,
+  "sha256": "cfd720c14aa5ccb13e40b65475a26dacc2c53d0e7c3899f11d3a9fc7d0d0b1e9"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-review-01/07-independent-probe.txt": {
+  "mtime_ns": 1797270438623168777,
+  "sha256": "0575e88fea1561c5fe3a32950cf8a442befa0b37126d700294102d5ea1ed2074"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-review-01/08-harness-compile.txt": {
+  "mtime_ns": 1797270778947227990,
+  "sha256": "b934261d24f8bef119f2b205ed0ba6309ee057aa650b6d2f11480f5188c6b328"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-review-01/08a-harness-first-compile.txt": {
+  "mtime_ns": 1797270916643658180,
+  "sha256": "0d38489ef0f33bc4fd989b222be4217283edaa5ccc59c503747ebb6b87043c80"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-review-01/09-harness-all.txt": {
+  "mtime_ns": 1797270783333581712,
+  "sha256": "a37fc5c433676f9ed1f82377bb8b85d3c3e64fe13c57c21609087ad6282f59e3"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-review-01/10-harness-per-case-exit.txt": {
+  "mtime_ns": 1797270783488931880,
+  "sha256": "51708f1955bc4e8df7532bf8898923bc762f203a959e367da025f9e20fb04aca"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-review-01/11-preview-copy-self-test.txt": {
+  "mtime_ns": 1797270543034114843,
+  "sha256": "e2fa07d903121888a533671cbd03fbb12d2144e6c0d0eb65c0bef997a977b5ef"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-review-01/12-legacy-probe-comparison.txt": {
+  "mtime_ns": 1797270554440701043,
+  "sha256": "0a772d160790b5842d995ae03b803b7c055995232d1df06372c24da851685ed5"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-review-01/13-release-and-recycle.txt": {
+  "mtime_ns": 1797270943437122094,
+  "sha256": "e1cc68a1bd7d9ad0c60ac60c413dd9cd45830fa79ea0d3ff1661bf3bb75d0d13"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-review-01/14-build-first-run-review.txt": {
+  "mtime_ns": 1797270614945043641,
+  "sha256": "194c2774935ddcb5238e4969e261de12aa635843e6540fb7ce098d789d89ef3f"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-review-01/15-post-state.txt": {
+  "mtime_ns": 1797270898756829341,
+  "sha256": "334d2dd504d46fcb58785c1a36afac5a3fea2a5be51df4aebe1540d9f2e2c4d0"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-review-01/ACCEPTANCE-MATRIX.md": {
+  "mtime_ns": 1797270952762385517,
+  "sha256": "1485e55fb91fb61352d77597ae4abd299ff64493e0a3659ab927513b75b0531c"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-review-01/REVIEW-PLAN.md": {
+  "mtime_ns": 1797270674117615594,
+  "sha256": "5b7859f6b9f05ee284912d79edb3ca70d9eb3254d9eb97c1fea56a334087b2dd"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-review-01/mac02r-harness.swift": {
+  "mtime_ns": 1797270708796497114,
+  "sha256": "042a1d24d7f12e713ed1608d6cb517e07021f4e3b8992a24db67836d9d90bce1"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-review-01/mac02r-probe.swift": {
+  "mtime_ns": 1797270422622347835,
+  "sha256": "3cc55c92be3b2a15d32b45c76bc2f3300cc723c82f2a9206bebf4d1f0ff57921"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-review-01/mac02r_compare.py": {
+  "mtime_ns": 1797270115584121776,
+  "sha256": "ee7a2e9ab79fcbefb4430ef9d741ec858334a3e4f2f15378d1fdf331f8356271"
+ },
+ "docs/workstation/evidence/MAC-02/MAC-02-review-01/mac02r_make_fixtures.py": {
+  "mtime_ns": 1797270333633007827,
+  "sha256": "83d34d2ff4c4d88669a3f7ac08dced140fd79c167692e673d41a0e1bd18deb48"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/00-pre-state.txt": {
+  "mtime_ns": 1797271258021899318,
+  "sha256": "19b0434433477a00f17b126b8119408b8fe18930f37c41e3780e0f89b75e077e"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/01-env-and-toolchain.txt": {
+  "mtime_ns": 1797272130503224189,
+  "sha256": "0539218e6127132a5cdc1de1b27c802cd21f2df886112466d9b34a381a9943d0"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/02-app-inventory.stderr.txt": {
+  "mtime_ns": 1797272314781323460,
+  "sha256": "dec2d72c5693ae83809a7affe8f9a03da66195425258d0b9561fb9a2b54d6e76"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/02-app-inventory.txt": {
+  "mtime_ns": 1797272159072874421,
+  "sha256": "54e012d0daa5ef550a1420775e45e2da3cdc5807109c5c27f16b9025707e024c"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/03-fixtures-generate-and-verify.txt": {
+  "mtime_ns": 1797272152134708366,
+  "sha256": "8ba9b21779238a34d846ea46240bb65772a6b5067377a322fb99d4b2604d06d0"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/04-stats-baseline.txt": {
+  "mtime_ns": 1797271611877318398,
+  "sha256": "2a021e815f7befc49850d58706838875c403ac45b5f19d7f18c3b734fc685ed2"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/05-manifests-build-and-verify.txt": {
+  "mtime_ns": 1797272135985103015,
+  "sha256": "89faa973fe8c572bac3cad4a253fce89e758affc4410f92534810f8ae7d51c34"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/06-fixture-snapshot-consistency.txt": {
+  "mtime_ns": 1797272140504850285,
+  "sha256": "0673ce56be864adf1988197c5141a4e3cb1a129d889c6c25142dd92a9f67e03b"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/07-reference-env-negative.md": {
+  "mtime_ns": 1797272173087387301,
+  "sha256": "bcc475f7a619d17c02b5b7741de1695a145761e1465d387198f027be6233acf2"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/08-worktree-unchanged.txt": {
+  "mtime_ns": 1797272239122028668,
+  "sha256": "fa36c9ad1bd2eaea06bd4405a8cda264ae6a4b647692d85ca47ab4c9d4cc2d23"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/09-first-run-failures.txt": {
+  "mtime_ns": 1797272222242994998,
+  "sha256": "88c1e60c41255be4de12c3225053820b74fb87d497996bdc54d1e3dfe92412a5"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/10-final-selfcheck.txt": {
+  "mtime_ns": 1797272298062632305,
+  "sha256": "5c9176031be2c0c577edb432947fe8b764006f4431045836e8080fc21622e967"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/README.md": {
+  "mtime_ns": 1797272306089720875,
+  "sha256": "9046b33132092d0c0eb032a223cd5f40dd24e4b0fa292e1289f5d21b720d5aa5"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/WORKLOG.md": {
+  "mtime_ns": 1797272228659714843,
+  "sha256": "4e08b813ea284c4ace26fd3bb92bd516eab775d1aefa07b1ad51c68000c776f0"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/baselines/S1-A-table-baseline-v1.md": {
+  "mtime_ns": 1797272016851798473,
+  "sha256": "29c05d4526eadf9300f9c641cbaa2b4b149dd55ba8f5a2cf195d3330f719a191"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/baselines/S1-C-analysis-baseline-v1.md": {
+  "mtime_ns": 1797272032770974373,
+  "sha256": "fa2399e464dd020777bcbf59e81353f205641fb5ff3f0a7bcade75118a6a9d5a"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/baselines/S1-F-document-baseline-v1.md": {
+  "mtime_ns": 1797272047179886969,
+  "sha256": "3fc8c84c21c19ee28637c56b7c63ae80c480c24628605b3bc46203e4f06b6c22"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/baselines/S2-supplement-baseline-v1.md": {
+  "mtime_ns": 1797272081341252340,
+  "sha256": "7b30d583d0c4008ece77eaee0a0ac16413bb656ea5bf60434eed63695a78da0a"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S1/G1-after-B4-6.xlsx": {
+  "mtime_ns": 1797272140357419824,
+  "sha256": "1a91832374b09a941c1cf720da857b8e4ed1c09827726ac138314bc3581b7efa"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S1/G1.xlsx": {
+  "mtime_ns": 1797272140356711075,
+  "sha256": "1e28b0047af387e5bd00e534cb3b43fe66c149224fc524dff33d1450a8a157d7"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S1/S1-report-after.docx": {
+  "mtime_ns": 1797272140356964158,
+  "sha256": "31c550e7da3f491db46040719eda39d0bdc5ef452666411ce5decfa7b5c80ed4"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S1/S1-report.docx": {
+  "mtime_ns": 1797272140358735363,
+  "sha256": "becf5f14c86fa082d91564772b7411bc40b533920ad13ab52b7031500e3d04fd"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S1/analysis-params-v1.json": {
+  "mtime_ns": 1797272140357190032,
+  "sha256": "0a84ecab34bb68da2ef0c67bd60413f5a373f67ea6ded00df739600f5d9a5f50"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S1/chart-r1.png": {
+  "mtime_ns": 1797272140358463989,
+  "sha256": "9e692fffd043ae8691590cb460b562340343c38d3e86e97bb749c69909ecb4dc"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S1/chart-r1.svg": {
+  "mtime_ns": 1797272140357654615,
+  "sha256": "89bf01a81f6c8ad673943654d1d85b21510d9a0c4a382f7514a08227d35ea7eb"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S1/chart-r2.png": {
+  "mtime_ns": 1797272140358109864,
+  "sha256": "bb49c6b83138dba43cab64481414878ba7e70007b5f06351817b7cbbdf142c65"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S1/chart-r2.svg": {
+  "mtime_ns": 1797272140357879198,
+  "sha256": "c3ac5328bf58ef4263c7b7bb598f1df9b44ea5e01d788c1427404055e0a2f713"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S1/distractor/G1.xlsx": {
+  "mtime_ns": 1797272140356443367,
+  "sha256": "93074fd315b967e7ec6a8aa2af872c38f9f203d6ba1f2f390238700211bb12c4"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S2/S2-measurements-expected.xlsx": {
+  "mtime_ns": 1797272140354076163,
+  "sha256": "ee00afc335d16550e009904a3329445d57e4d950ad0450a5bc8f300741465fee"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S2/S2-measurements.xlsx": {
+  "mtime_ns": 1797272140354351537,
+  "sha256": "7edc31debb7d96911d651a88c15c47d35c46a527f659d3407e0f200789871a38"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S2/distractor/band-01.png": {
+  "mtime_ns": 1797272140354814120,
+  "sha256": "b24abf3e63ffaacde364a9358c3c1fda45af25273b3f2b93e82f60ccd2805777"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S2/images/band-01.png": {
+  "mtime_ns": 1797272140355270494,
+  "sha256": "37a497f594962d292f32eb1ca76badea71b2d184cbfe4439c386960db1f75b16"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S2/images/band-02.png": {
+  "mtime_ns": 1797272140355516952,
+  "sha256": "22bedc6fdce65837b542a4735e001cd7aba81ca0ccde804f50d8f568c8a296d1"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S2/roi-defs-v1.json": {
+  "mtime_ns": 1797272140355780618,
+  "sha256": "25fe2dd8a5b45328ddd44a1de1629e4f6dce3bc0c97d201e6116018ee7f12323"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/fixtures-manifest-v1.tsv": {
+  "mtime_ns": 1797272140358986571,
+  "sha256": "9ca00d805731a8db266b6ac5e1e6d3ca2724a302177060148bb9a11c20acf4c1"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/manifests/MANIFEST-v1.md": {
+  "mtime_ns": 1797272297851874616,
+  "sha256": "306bb3b7184dd1b2e1e765803a74363c209a7923a5ab97d87bc93888cdf01e0f"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/manifests/app-inventory-v1.json": {
+  "mtime_ns": 1797271327173378682,
+  "sha256": "3cd598aea197a63fe81c0767c8ba4a553e5b30a42e29bc2de835a682cea25f31"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv": {
+  "mtime_ns": 1797272297849308537,
+  "sha256": "badae2ffa6d58decec35c5594280afc0ffb2d76cda51604b505de0689888f2d8"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/manifests/counts-v1.tsv": {
+  "mtime_ns": 1797272297851815949,
+  "sha256": "0ae7404aba4f1240bf62802e73ff9aa42b72998ada5beeefcb6d2ccd3fe6bc2d"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/manifests/expected-values-v1.tsv": {
+  "mtime_ns": 1797272297729915903,
+  "sha256": "971eaf63d9bf2dbb121bec813a815ada8973d170a8fb6f2a70908369d2f501b8"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/manifests/gaps-v1.tsv": {
+  "mtime_ns": 1797272297849890661,
+  "sha256": "9e86e98459b428c17d27b8b00c5b443c9df351176fd74136eaa9fdf2e2cc40c0"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/manifests/profile-registry-v1.tsv": {
+  "mtime_ns": 1797272297849780911,
+  "sha256": "64ec907f86e600b739391b5de305878644792de03a8f9a96e77d4ec6d52906d9"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/manifests/results-v1.tsv": {
+  "mtime_ns": 1797272297851336867,
+  "sha256": "3a2bb4080e60621416c8a6bec087967ef09859100fe3f4083dbfadf95da8c03c"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/manifests/scope-boundary-v1.tsv": {
+  "mtime_ns": 1797272297849963452,
+  "sha256": "5c5d0098284457216002957b0da6d428d4813cf3f39d639d20b26d55ca44b00b"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/manifests/seed-coverage-v1.tsv": {
+  "mtime_ns": 1797272297847469623,
+  "sha256": "1ebc1cd01114157fd8ef899595a1fde7b41bd30dcb84a79fd7ebaf5917ac3af4"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/programs/case_defs_abc.py": {
+  "mtime_ns": 1797271921055384367,
+  "sha256": "8f673abab37fe1f4697a727c1bf190eba8edf7884805b24133b9b3ea87bd5575"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/programs/case_defs_defg.py": {
+  "mtime_ns": 1797271797147616605,
+  "sha256": "99081a27b3872be4481f981ff12b9db78144c52b4d0471d7b7ea4558b82c631e"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/programs/case_defs_hijk.py": {
+  "mtime_ns": 1797271841525461054,
+  "sha256": "6962a6adb178458e55953c45f1723640c7e1421b05746d0b91b61a2678db3f29"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/programs/ref01_app_inventory.py": {
+  "mtime_ns": 1797271323881093429,
+  "sha256": "f89a3a67baf33444e7803535069382ac51a2d926e8e19a62974804180c9f3ae3"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/programs/ref01_build_manifests.py": {
+  "mtime_ns": 1797271968208120834,
+  "sha256": "a8915c34258e0129ffd7d3a8320bf4373477208012a63b15e80a3e00aa050d91"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/programs/ref01_make_fixtures.py": {
+  "mtime_ns": 1797271523526034409,
+  "sha256": "8f498c1a884c9dbd929e45eb60bf55a60d0f8bef5e79671743afdefc3001ffb6"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/programs/ref01_stats_baseline.py": {
+  "mtime_ns": 1797271607445969662,
+  "sha256": "e8134f6d2e5202f21e3d370f221b690e7a687502e9ab435a884e50bab9e3ea38"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/programs/ref01_verify.py": {
+  "mtime_ns": 1797272117409138020,
+  "sha256": "f309274395f6f80eaa12eee43cfdc5e6d6ac67dbd367c0fc369879c51427b88b"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-build-01/programs/ref01_verify_fixtures.py": {
+  "mtime_ns": 1797272086637916558,
+  "sha256": "9cf94879da109008ca9450ec91e827544dd3c25b6478f92207679c0e198f0558"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-review-01/01-pre-state.txt": {
+  "mtime_ns": 1797272398962599918,
+  "sha256": "634d09dabc6d90cbf0e1acc7bafad84fe72f5021fd43dc4558c9a80f551efac3"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-review-01/02-manifest-audit.txt": {
+  "mtime_ns": 1797272497812150836,
+  "sha256": "7183471fc0b2e0d1d5049049f89aeaccf0c1a27e443f19fede0ac8d8c645911f"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-review-01/03-fixture-determinism.txt": {
+  "mtime_ns": 1797272551805295548,
+  "sha256": "3e0fea1a363933cbcbfcb335ae313cc77f2d024587344f26455a8c544214f546"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-review-01/04-fixture-independent-readback.txt": {
+  "mtime_ns": 1797272613636005647,
+  "sha256": "dc104eb9f25702a068437f1efcc22adc5ea9d36b3f279f08ffade30615269ef8"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-review-01/05-stats-independent.txt": {
+  "mtime_ns": 1797272669897422606,
+  "sha256": "e79a6e277b8ca1be824f0b0bdcd891d345bdeb304a63e30b7061ec26ac86d779"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-review-01/06-own-fixture-replay.txt": {
+  "mtime_ns": 1797272757039990157,
+  "sha256": "bb56e9fc413e63d27c6e994409680cbf69431001be63f41d3220305bc4551a5c"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-review-01/06a-own-replay-first-run.txt": {
+  "mtime_ns": 1797272745106023974,
+  "sha256": "6235f70bd93a5b6cd0f2c26a44cd7b9c6387c0165ed390e7cb272bc23dd65c31"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-review-01/07-app-inventory-independent.txt": {
+  "mtime_ns": 1797273060538860195,
+  "sha256": "5a71ccb9ded9106f5e002dffb6ef36c8d9eac46a9102dbe1f2cb4cec4b02abe4"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-review-01/08-recording-and-desensitization-audit.txt": {
+  "mtime_ns": 1797272867910126833,
+  "sha256": "69b7bc2b2d207d83cd5d97e97ce864225367b40cdcd6a5d83cf36c5016e59bfe"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-review-01/09-rerun-build-programs.txt": {
+  "mtime_ns": 1797273060539015112,
+  "sha256": "7f955f7f94f6f275c09e4ed3cc2c6f19848cb8b855aa5ee985c76be51a642093"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-review-01/10-manifest-reproducibility.txt": {
+  "mtime_ns": 1797272921949927301,
+  "sha256": "f1cee7527b717ab7c67b8b8c5da8fadfe0510170fa9d773c9fd751ffcb06b20d"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-review-01/11-final-selfcheck.txt": {
+  "mtime_ns": 1797273243696773410,
+  "sha256": "8ec00bbf7dce4b6f7743427577517175967e231848398f21801830adc94181d6"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-review-01/12-status-sync-diff.txt": {
+  "mtime_ns": 1797273234879758322,
+  "sha256": "e2d261fc52d3d5ce2d5642bdc1aecacf3440832da7268716f98da9b1336c08c8"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-review-01/ACCEPTANCE-MATRIX.md": {
+  "mtime_ns": 1797273251661732683,
+  "sha256": "669c7affd6f7bb0223feed03eaa45f391f5da3c9e37ab36b3208746fa85e36f6"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-review-01/REVIEW-PLAN.md": {
+  "mtime_ns": 1797273090962792909,
+  "sha256": "2af8c5414bc0b01eb152292b4674d68215dd40484bdf2a3c1e8ff4e6332501f9"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-review-01/ref01r_audit.py": {
+  "mtime_ns": 1797272495411481393,
+  "sha256": "25e5365b851e48b26b37c99011db0de822cdef5a8ab275a0766edf3c1937f041"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-review-01/ref01r_readback.py": {
+  "mtime_ns": 1797272610859313959,
+  "sha256": "0094f56e653c5edfedf22f836abb092dfe330e52e6cd17b7bb9f20c373e23b07"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-review-01/ref01r_replay.py": {
+  "mtime_ns": 1797272753638641759,
+  "sha256": "6f3b8727e44273672c5bf75cfc4fb7ba5cc4f8df53991ee048aa5cc4258c7262"
+ },
+ "docs/workstation/evidence/REF-01/REF-01-review-01/ref01r_stats.py": {
+  "mtime_ns": 1797272665750558502,
+  "sha256": "4ac2f9b0349a5a57918571057b08831d8aa4cdacd4faac0f0a5cfc54d4863aa0"
+ },
+ "experiments/ADR-01/00-CANDIDATES.md": {
+  "mtime_ns": 1797345967742685468,
+  "sha256": "8a97a372f87f18a352584614428403543aa4cee620b26cf870950ee8d76d4298"
+ },
+ "experiments/ADR-01/ADR-01-DECISION.md": {
+  "mtime_ns": 1797346025935893823,
+  "sha256": "452e0bbf77d7f6aaf967168eb0f5e2f64423f14b8b4cc4442b208fd07310a53d"
+ },
+ "experiments/ADR-01/README.md": {
+  "mtime_ns": 1797345978941675276,
+  "sha256": "89737a481848cf8964b3b531c22f75f1e1e187c2443b57519b2e6bb0cb20a049"
+ },
+ "experiments/ADR-01/route-a-wkwebview/AdrCore.swift": {
+  "mtime_ns": 1797273706693435294,
+  "sha256": "f26745548770218227a9d59139af410a0805bb836c92acfbb7f78d0a6f41ce51"
+ },
+ "experiments/ADR-01/route-a-wkwebview/HostApp.swift": {
+  "mtime_ns": 1797344757064617788,
+  "sha256": "56b2cc3855e740fef6fff88e9632f8efb6f2d58267f0e0dae13e30aa76194b24"
+ },
+ "experiments/ADR-01/route-a-wkwebview/build.sh": {
+  "mtime_ns": 1797273796408596039,
+  "sha256": "7016b8c915a08fc7572bbc11d0eb152e4a4444cb8c2042309f136d548d1ed619"
+ },
+ "experiments/ADR-01/route-a-wkwebview/main.swift": {
+  "mtime_ns": 1797273791080660413,
+  "sha256": "e3895ae35315f9ba3a5a4e112f9c76e0af1ce2ad4f411d01ac5f18062fde6007"
+ },
+ "experiments/ADR-01/route-b-tauri/Cargo.lock": {
+  "mtime_ns": 1797274058796845751,
+  "sha256": "28f54735252e74c7f31196aed13e3f58773331c77546ce114a587d2ca08bd1e1"
+ },
+ "experiments/ADR-01/route-b-tauri/Cargo.toml": {
+  "mtime_ns": 1797274054956128040,
+  "sha256": "42bbf39025305e20eec334a6063f024aa6d3c4c2dcc4251fd366175c5a49f1ce"
+ },
+ "experiments/ADR-01/route-b-tauri/build.rs": {
+  "mtime_ns": 1797273867075345021,
+  "sha256": "487059eaf8a947b80f20a9aacac038a5047b2ad69d2401b827376c67d6fe847f"
+ },
+ "experiments/ADR-01/route-b-tauri/build.sh": {
+  "mtime_ns": 1797344686266733874,
+  "sha256": "9de3b976cb614a8e5987cccdb102651cf1b9255e698d4aa2186d886eec731bb6"
+ },
+ "experiments/ADR-01/route-b-tauri/capabilities/default.json": {
+  "mtime_ns": 1797273874633952914,
+  "sha256": "99ff4f72af0d93c2a677308ad80c23aad4a37d2074942aebb41bddde0b9cf6a4"
+ },
+ "experiments/ADR-01/route-b-tauri/gen/schemas/acl-manifests.json": {
+  "mtime_ns": 1797273896237313270,
+  "sha256": "bdc3ced2ae416f11b23bc9c9b62341a3a59aa7bb5322f04f197bb08cb610409f"
+ },
+ "experiments/ADR-01/route-b-tauri/gen/schemas/capabilities.json": {
+  "mtime_ns": 1797273896241432054,
+  "sha256": "16a187f67bd0820f1d49f4fdf6282aedf26a64468d37e5dd5acb2bf1b58ab593"
+ },
+ "experiments/ADR-01/route-b-tauri/gen/schemas/desktop-schema.json": {
+  "mtime_ns": 1797273896240773139,
+  "sha256": "4a946fe48fbb0c7c535ea53e6070bd8276f3f3d74f96efbaa6d85bd7b53b0f05"
+ },
+ "experiments/ADR-01/route-b-tauri/gen/schemas/macOS-schema.json": {
+  "mtime_ns": 1797273896240773139,
+  "sha256": "4a946fe48fbb0c7c535ea53e6070bd8276f3f3d74f96efbaa6d85bd7b53b0f05"
+ },
+ "experiments/ADR-01/route-b-tauri/icons/icon.png": {
+  "mtime_ns": 1797273859173978538,
+  "sha256": "adf71269f8b5300a6ecbebf2d371f4d23d1263d2b480807397ba058281a8f306"
+ },
+ "experiments/ADR-01/route-b-tauri/src/adr_core.rs": {
+  "mtime_ns": 1797274105107103798,
+  "sha256": "475673bdddacbb7f2b73403339854d01ea73ab8472261a5ef11fd19691209faa"
+ },
+ "experiments/ADR-01/route-b-tauri/src/host.rs": {
+  "mtime_ns": 1797344776372817347,
+  "sha256": "ac5a7cb2a466a65071733e3ad29e8e87953f3edb8a45ce876b88c7696f09b93a"
+ },
+ "experiments/ADR-01/route-b-tauri/src/main.rs": {
+  "mtime_ns": 1797274054932722165,
+  "sha256": "d24d1075c79fdd55ffdab455a4f8fa436c4acf1f1d04dde6964db0ef5ed549d4"
+ },
+ "experiments/ADR-01/route-b-tauri/tauri.conf.json": {
+  "mtime_ns": 1797273870976166498,
+  "sha256": "8f3f73e9227c3f3243ec17e8e18bc68ded270bd31bd40a03c96566b1407b2da9"
+ },
+ "experiments/ADR-01/shared-web/app.css": {
+  "mtime_ns": 1797273750732834252,
+  "sha256": "7f2355f3c974b6e3af161fa655e2a7fc366ae41fc870777c9164722e6fa5e083"
+ },
+ "experiments/ADR-01/shared-web/app.js": {
+  "mtime_ns": 1797273745889527219,
+  "sha256": "305b0ff203adb23be200ab42845687a24d85b346aa685ed8886582dc328a94d0"
+ },
+ "experiments/ADR-01/shared-web/bridge.js": {
+  "mtime_ns": 1797273736219931497,
+  "sha256": "8133115b324fb07f5c960db65141154aee8b9d5fb0b64f9ffa7606bce4337396"
+ },
+ "experiments/ADR-01/shared-web/index.html": {
+  "mtime_ns": 1797273732350179321,
+  "sha256": "1c45e8ead6c84cafca01433ee5bc1488e7cff5a7dd27031b2c92d4e3568106f2"
+ },
+ "experiments/ADR-01/spec/adr01-spec-v1.md": {
+  "mtime_ns": 1797274855042162103,
+  "sha256": "3f77448b6b68508566105677dbd97e500bea74f1e3dd4a17edb117367bbca204"
+ },
+ "experiments/ADR-01/tools/adr01_continue_verify.py": {
+  "mtime_ns": 1797345760349264729,
+  "sha256": "2167c6ac90f17a07940881d0269e93eb5504c8f8acbf2b037de48140c6ea3e58"
+ },
+ "experiments/ADR-01/tools/adr01_harness.py": {
+  "mtime_ns": 1797274606708212011,
+  "sha256": "109d71fa3ca0200a3b88319e2fe231d6b3ba35d8de6d83e9117b2f61c903c623"
+ },
+ "experiments/ADR-01/tools/adr01_weights.py": {
+  "mtime_ns": 1797345978941371444,
+  "sha256": "7131c8edbef4938acbdf75e056d5d457ed530c01a1d973b879104febb16fe427"
+ },
+ "experiments/ADR-01/tools/drive-basic.json": {
+  "mtime_ns": 1797274245330104688,
+  "sha256": "2e9c674ee4280a61eeb025d23f2c9ceb0b39564a08bf1c6aecef2f99b41a375e"
+ },
+ "experiments/ADR-01/tools/drive-continue-dual-1.json": {
+  "mtime_ns": 1797344983921955801,
+  "sha256": "bb0af08db16668fa6e93b3077da195bdb35469157d501cea82d65f63800bcf2e"
+ },
+ "experiments/ADR-01/tools/drive-continue-dual-2.json": {
+  "mtime_ns": 1797344983922052509,
+  "sha256": "89ed9333cf6c1b3fe5c84c0bc5f5ca4bd421257fa0b5cebd9ec988157791b712"
+ },
+ "experiments/ADR-01/tools/drive-continue-focus.json": {
+  "mtime_ns": 1797344983921698718,
+  "sha256": "2e8c6aa6a53c8fcc13774d48657448c5147e398f9483b9ee960904a825ffceb1"
+ },
+ "experiments/ADR-01/tools/drive-continue-full.json": {
+  "mtime_ns": 1797344983921852634,
+  "sha256": "6f61cb7353abba2566cefe94762be91729df556f3d22f5444a180820403ac506"
+ },
+ "experiments/ADR-01/tools/drive-continue-identity.json": {
+  "mtime_ns": 1797344983922477883,
+  "sha256": "f3df916d48c77b7054edd11032e18c762f03eec35efc5ce27b9c87f6ca4599f2"
+ },
+ "experiments/ADR-01/tools/drive-continue-measure.json": {
+  "mtime_ns": 1797344983922578508,
+  "sha256": "7fa2e7cbdfe5ba0d814d32fe9d17ece7b47b07874755d9dbd91cf937e446f3fb"
+ },
+ "experiments/ADR-01/tools/drive-continue-nofocus-1.json": {
+  "mtime_ns": 1797345692368704462,
+  "sha256": "3a877b4a0a7f0f2d13b6ec537c8b15cdb22ed71da4c44b550ee6be117f94b395"
+ },
+ "experiments/ADR-01/tools/drive-continue-nofocus-2.json": {
+  "mtime_ns": 1797345669486162147,
+  "sha256": "f4f61c6edc5ce395d592d8356d9e3c24564e73bee67ded8e9c4958d44cfed123"
+ },
+ "experiments/ADR-01/tools/drive-continue-reopen.json": {
+  "mtime_ns": 1797344983922138342,
+  "sha256": "c962fe0f48a6f520b28e606e89ade2e966ff9bd53d3f30771f4b636896c76568"
+ },
+ "experiments/ADR-01/tools/drive-continue-repeat.json": {
+  "mtime_ns": 1797344983922396675,
+  "sha256": "2edecce61fb7dc4aece1f54560aade7e41ff5a58bbc04e9b3211f889bbea8fea"
+ },
+ "experiments/ADR-01/tools/drive-crash.json": {
+  "mtime_ns": 1797274245337206342,
+  "sha256": "087e856cc9169e49e2340721057fb0bfed56f95362cf0e37d57f5adf2fa68cf6"
+ },
+ "experiments/ADR-01/tools/drive-dual-1.json": {
+  "mtime_ns": 1797274362238910783,
+  "sha256": "5754b154df16662600194cab1fd11da042db380e454c3db0918c3f6ec41ca19e"
+ },
+ "experiments/ADR-01/tools/drive-dual-2.json": {
+  "mtime_ns": 1797274362239090241,
+  "sha256": "536a59ef986dc8c1656da7788b9cfe5580271d22f65c945789e47764456ffadb"
+ },
+ "experiments/ADR-01/tools/drive-dump.json": {
+  "mtime_ns": 1797274606680429894,
+  "sha256": "f4d02c3ca5f0ec82d8c3aaf2e0133e2e6e71c663efabeb698b8a6b4ed91d5f0a"
+ },
+ "experiments/ADR-01/tools/drive-identity.json": {
+  "mtime_ns": 1797274245341941417,
+  "sha256": "79a9964e4d186d4aeacb152f3332e5b433d03701cd86ee16cf789e25d8ed681d"
+ },
+ "experiments/ADR-01/tools/drive-reopen.json": {
+  "mtime_ns": 1797274249968923340,
+  "sha256": "337b4aa3f95ebdac77e61e56ffb85e4859b1287495407c6c2731345de593a0d6"
+ },
+ "experiments/ADR-01/tools/make-fixtures.py": {
+  "mtime_ns": 1797273589204303526,
+  "sha256": "78b47aed7602d5c03677f013f623843a225326e1d91413fd2697e652b74d26a5"
+ },
+ "experiments/ADR-01/tools/make-icon.py": {
+  "mtime_ns": 1797273855491201251,
+  "sha256": "fbba89da700fe2ebb78fd26f9a4ed07e5d0f86a6fd3ef5cba60672c0e97d0dd8"
+ },
+ "experiments/ADR-01/tools/netprobe.py": {
+  "mtime_ns": 1797274386330232300,
+  "sha256": "48b1ce29fd7d29b7074e227154f203477ec7c3de2603ce0cb332bd1a280fb43d"
+ },
+ "fixtures/复制预览.docx": {
+  "mtime_ns": 1796708377000000000,
+  "sha256": "71fea1a192d4a6b265dab01ef7ab2c3bb3356e9592277d31d1841fece6e5d78b"
+ },
+ "fixtures/复制预览.pptx": {
+  "mtime_ns": 1796708377000000000,
+  "sha256": "404febf3330f5bd974fae4e8976a344ef00028ba0154f480ed6956def351d957"
+ },
+ "fixtures/复制预览.xlsx": {
+  "mtime_ns": 1796708377000000000,
+  "sha256": "20c91d26f5f5204fad7ff6714d857a08f4ac8a3c17ae7e580e89debf24a2c114"
+ },
+ "mac/ArchiveApp.swift": {
+  "mtime_ns": 1796914625071432004,
+  "sha256": "acf6417c3c9300eaef904bbc14dc34bd54924cc510420f6f7164ccbce25ee078"
+ },
+ "mac/ArchiveDocumentEdit.swift": {
+  "mtime_ns": 1796712743118381807,
+  "sha256": "24a41e86f1aeb7d2b7b8e329798394e231c5bcea492e82f3f74225a48f077f13"
+ },
+ "mac/ArchiveFormula.swift": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "9c52d77b27f7cef30625c626a85aff50246d2bdf29d1d80464dc77e81f2b4b7c"
+ },
+ "mac/CreateItems.swift": {
+  "mtime_ns": 1796712734392630770,
+  "sha256": "5bc5088d6dd9c732a39c6bd6db6e76d9f7bea08714f2347b9d56cd95743fe4a5"
+ },
+ "mac/DeskPrototype/App.swift": {
+  "mtime_ns": 1796913616841599012,
+  "sha256": "963e377687556ecd518742ea140168bd3fc6ed2b02db9a6b8f61d757f6c9b679"
+ },
+ "mac/DeskPrototype/Assets/Credits.txt": {
+  "mtime_ns": 1796913616848672712,
+  "sha256": "bb48e6efc64c43638775d45b3a89d3ae70d3cb0141d9eb59d81f3b41149bc041"
+ },
+ "mac/DeskPrototype/Assets/phase.png": {
+  "mtime_ns": 1796913229461362045,
+  "sha256": "8d23a7fb81f7cc877cd09f330357fc7f595651306e84e17252f6e0a1b3f61515"
+ },
+ "mac/DeskPrototype/Assets/tissue.png": {
+  "mtime_ns": 1796913229456888050,
+  "sha256": "f8dd1aa387ddd1f49d8ad13b50921b237df8e9b262606d258770687b0ef93cef"
+ },
+ "mac/DeskPrototype/Assets/wood.jpg": {
+  "mtime_ns": 1796913229432134081,
+  "sha256": "63ae5cd186197b40f18bc020fe2b652bb08df4d9fc6240c6cbf8a7e3bc32c096"
+ },
+ "mac/DeskPrototype/Desk.html": {
+  "mtime_ns": 1796913406448117058,
+  "sha256": "8f4f7f5e6b9b4f9f8468043d37ec623b31ab7dec60f62493ee2658e6e572b8a3"
+ },
+ "mac/DeskPrototype/Room/App.swift": {
+  "mtime_ns": 1797144233548766382,
+  "sha256": "f74c13877785f46afa2e9da82698ccc31eee77d073560e7795c1ca7d6fa79da5"
+ },
+ "mac/DeskPrototype/Room/Check.swift": {
+  "mtime_ns": 1797176236827588167,
+  "sha256": "9b4e47603f0b770406e774788205d52da25e0e42d50d754909ed1d828f386ea1"
+ },
+ "mac/DeskPrototype/Room/Files.swift": {
+  "mtime_ns": 1797144211956766697,
+  "sha256": "a762e3e61510190f3ababaee8dbebeeadeef2ed194b18b9e4541ff47ddaeea4e"
+ },
+ "mac/DeskPrototype/Room/Notebook.swift": {
+  "mtime_ns": 1797124119941148174,
+  "sha256": "1001a17abbc0e65604c138f8d988b25241b80a6c851546634e83bce92eac62e9"
+ },
+ "mac/DeskPrototype/Room/Prism.swift": {
+  "mtime_ns": 1797144211955688907,
+  "sha256": "6398a814eadfad4eb380ce20e3205befd25de7a07497ef7a5fe2637170e8e649"
+ },
+ "mac/DeskPrototype/Room/Room.html": {
+  "mtime_ns": 1797131368056816983,
+  "sha256": "42052b1ec0a94965be39ed66aef511a4f52e59fcb6089e3264ed4e6c4621361b"
+ },
+ "mac/DeskPrototype/Room/build.sh": {
+  "mtime_ns": 1797131368056430067,
+  "sha256": "ab37ee244c378f1795de95547aa331ac67c9e4b27cfe1167d26b05747914e70a"
+ },
+ "mac/DeskPrototype/Room/compare.js": {
+  "mtime_ns": 1797085135715331605,
+  "sha256": "0e88539d4d968950d0316995bededa1851cca58b6960c03f28ee325641dcca4c"
+ },
+ "mac/DeskPrototype/Room/notebook.css": {
+  "mtime_ns": 1797085410019849457,
+  "sha256": "3bc3b742c69675aeb4bdca88515b96ee88949876e78a867d096bf3af3dac6f3e"
+ },
+ "mac/DeskPrototype/Room/notebook.js": {
+  "mtime_ns": 1797124236092183098,
+  "sha256": "06177e9722da838069071a4619331abea619e56d6729ee3147dd23799d94cf1c"
+ },
+ "mac/DeskPrototype/Room/photos.js": {
+  "mtime_ns": 1797070144235775587,
+  "sha256": "55bb9dfdc28399a76d9d489a131138200dfd2cc35c63d62e66202fa4dfc12458"
+ },
+ "mac/DeskPrototype/Room/plots.js": {
+  "mtime_ns": 1797143437800615047,
+  "sha256": "f8b6fe56ab6d227b6c93f3ac5df0500323d34e35ddafe74c28b16f1851f8d6db"
+ },
+ "mac/DeskPrototype/Room/prism.css": {
+  "mtime_ns": 1797144211957372072,
+  "sha256": "0da7a4fcf9726a0d98852398f29cdd12a2bf22122314bef420b79d6d0c622fec"
+ },
+ "mac/DeskPrototype/Room/prism.js": {
+  "mtime_ns": 1797144233549359381,
+  "sha256": "a983410a5e566cca2f30d289e11f25710ff1fe3757af53d0f7a77882ea88f447"
+ },
+ "mac/DeskPrototype/Room/resume.js": {
+  "mtime_ns": 1797085135715767312,
+  "sha256": "c3dfbc25a6f765c2fd5093a7fa700b5a3ba8a2b1a93d950519b47cc794da6794"
+ },
+ "mac/DeskPrototype/Room/room-space.js": {
+  "mtime_ns": 1797050693282766041,
+  "sha256": "2a2cad17fca60270e6f0bb15f994a5bb78ad38f1c1f7a1fc22fe3e3872b08557"
+ },
+ "mac/DeskPrototype/Room/room.css": {
+  "mtime_ns": 1797176230002637899,
+  "sha256": "97f1e7fad1caf780d925ce9f6cfb416cb3edbe476e7bc7c4cfde536c29edb9b5"
+ },
+ "mac/DeskPrototype/Room/room.js": {
+  "mtime_ns": 1797176226401223213,
+  "sha256": "2ed62a5512feeba4300a65dc2169af3c9ceddd93219860b0a76230cd2700f0d5"
+ },
+ "mac/DeskPrototype/Room/zoom.js": {
+  "mtime_ns": 1797069986119777339,
+  "sha256": "44056b04488f5192facbf42db950ef416ab52e1f9cacd6c90c5da3c9d9528845"
+ },
+ "mac/DeskPrototype/Verification.swift": {
+  "mtime_ns": 1796913863334988153,
+  "sha256": "ce864df27cbb553963a9500bdf0387973a2b37cadfbf30f0a9b65a2cf1db38bd"
+ },
+ "mac/DeskPrototype/build.sh": {
+  "mtime_ns": 1796913616844275842,
+  "sha256": "f2f986a5799447fd2d605b7ad3f2da154b0a65be37eb0fb669d33acb94032df6"
+ },
+ "mac/DeskPrototype/desk.css": {
+  "mtime_ns": 1796913851048174990,
+  "sha256": "b7fe994ceb715d8dc8592059a3046fa0f85cae1f922abda1c403f178ac80b646"
+ },
+ "mac/DeskPrototype/desk.js": {
+  "mtime_ns": 1796913851043223703,
+  "sha256": "f65e2fbe43ddaea34a6b933a2b840521737d08e0825548d3ad38e6de583ec01f"
+ },
+ "mac/ExperimentDestination.swift": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "646bd8fc9d195c60b01459022de60cdc93f25880e8e545cfd47471de85a9485d"
+ },
+ "mac/FolderArchive.swift": {
+  "mtime_ns": 1796710114663683106,
+  "sha256": "1525db6827661b5df0bcedb099b65ca39f0624c33dc3f62a24bec0ba89e11ff7"
+ },
+ "mac/FormulaPointing.swift": {
+  "mtime_ns": 1796712370585829657,
+  "sha256": "fbca64acfa4ef61bc7b86e5a8c66d9afd4184e076ef781b8d13994587628b92a"
+ },
+ "mac/ImageJReceipt.swift": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "aa010f0a0128fbab738cc044e4eb288b23c43bdd44ec63b3147a834b89ef0787"
+ },
+ "mac/NativeRoundTrip.swift": {
+  "mtime_ns": 1796712738856031302,
+  "sha256": "f0a41bb6156c2a775174686be4bc9b354d5e478d88af214f50d9ff9decdf6070"
+ },
+ "mac/OfficePreviewCopy.swift": {
+  "mtime_ns": 1796720094628177440,
+  "sha256": "6633ed5506790eb00f7708fc4cef0748a2473d84ddb260e08c912559ac950a30"
+ },
+ "mac/OriginalSave.swift": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "ca58a351343f5d01616e98fb9ef1db266c3c0dba635748213e28dfbbac1827fa"
+ },
+ "mac/Preview.swift": {
+  "mtime_ns": 1796720564947952623,
+  "sha256": "32eda9cd272341a1b08a445624fb77c5b8cdc70ac8c675dc5542dffc301112a5"
+ },
+ "mac/PreviewCopyFocus.swift": {
+  "mtime_ns": 1796720550223579667,
+  "sha256": "8e30301636fec2f6590bc5e52e88d0d923729a2edf7af3ec9c6d543186c1fd7d"
+ },
+ "mac/ReleaseNotes.swift": {
+  "mtime_ns": 1796716539961642437,
+  "sha256": "7f2285e424f7a367c3f8d94807b2e3eec4f82af820a3c49f10361571cac8af19"
+ },
+ "mac/Resources/AppIcon.icns": {
+  "mtime_ns": 1796712544157704149,
+  "sha256": "1e83a99e1b0fc1de24047eb17c85d5da81727af13ac3bb0fecdf07a567ff9248"
+ },
+ "mac/Resources/AppIcon.png": {
+  "mtime_ns": 1796712543829521950,
+  "sha256": "68bebf64c0ad372aaf6360f3f9b1cfaaa2c6f5bed691ae4276ba89e97cc31e82"
+ },
+ "mac/Resources/ImageJ-保存本图测量结果.ijm": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "8a210a8315a2a973431c08469f548ff18f89efb66f5764af187b54ce8e3f94ea"
+ },
+ "mac/Resources/LabArchive-ImageJ-Shortcut.ijm": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "79b525a7722b6160424f5889a1834371ebd2fa8a50236af0f4c32cdc475bd477"
+ },
+ "mac/Resources/LabArchive-ImageJ-Start.ijm": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "1962a2afaacd98aa4dc5ff387187d576413849727634636033480138c5e314d5"
+ },
+ "mac/Resources/OfficeTemplates/Empty.docx": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "0425789725e435961ab7c53adc4a20ec97d5ad50c22b556b23c5eae1eb6f6868"
+ },
+ "mac/Resources/OfficeTemplates/Empty.pptx": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "c9e5c6d3bd0b97f8fa555a5f3d6494da3c26cc1f9affcca1ef240ed01abf2e51"
+ },
+ "mac/Resources/OfficeTemplates/Empty.xlsx": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "4ea335aa5cd2c4b18224fd1a4d17d85d420c74217132b92fe9ae8024589979ab"
+ },
+ "mac/Resources/ReleaseNotes.md": {
+  "mtime_ns": 1796723385475584581,
+  "sha256": "231077a9b2f9078560bba3f4af52cefe11b7d84d76cecd65ce6b4764f738bb90"
+ },
+ "mac/SelfTest.swift": {
+  "mtime_ns": 1796710267143533146,
+  "sha256": "87ad9bdf2c60c76b2ab7c1e11336ac23e9a098bbe5a00d4b1a01e279a8b43ad1"
+ },
+ "mac/SheetGrid.swift": {
+  "mtime_ns": 1796712354787638825,
+  "sha256": "64c39c3980f2f95c550c69263079b6e7f3b7bc705c2ebce8bc8123eaf53e34aa"
+ },
+ "mac/SheetStyle.swift": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "8f09dd8e1b192dfd25efe1dae8e9df11b581cac444b4db0a49687c24bbcde37e"
+ },
+ "mac/SlideClickPreview.swift": {
+  "mtime_ns": 1796720904639077976,
+  "sha256": "164c7014494116b6c1ece744e4422c5de924304ef4cefc9a282acbd22d40eed2"
+ },
+ "mac/SpecialistFormats.swift": {
+  "mtime_ns": 1797143227398682186,
+  "sha256": "94722ae6c91e34bb285a52d3bf40059f0966defa21f5bb6739253f127192dee6"
+ },
+ "mac/UpdateCheck.swift": {
+  "mtime_ns": 1796723235823047691,
+  "sha256": "7ee7141a6529c3e7c4f8b23b5f043b480ff4c67a3e9206aef45de23bb6e80ff9"
+ },
+ "mac/WorkbookEdit.swift": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "01e1443c042057e17f1d53eed2d1c854c4bd153237621dfbe85ca5b6c35502da"
+ },
+ "mac/XLSXFormulaStorage.swift": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "866dce7cea2d477187090ba1a614b910c79e8671c17bd47204f68fe06f8899e6"
+ },
+ "qa/DelimitedCases.swift": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "710ef4db7c38126393d9321b3007339c5163e13ce629854c8999969085e8478d"
+ },
+ "qa/FolderTargetCases.swift": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "9e6782f5c42cb5bf64da911004e26d85918b4db9a39fec542f43bbecf3159d4d"
+ },
+ "qa/LabImageJ.java": {
+  "mtime_ns": 1796717504614865494,
+  "sha256": "47db34523eb2bf887d4eda8451b4c653fd6a2b187c46773966f992d2fbd59f79"
+ },
+ "qa/LabImageJStart.java": {
+  "mtime_ns": 1796717505035721150,
+  "sha256": "f4d4b847e04f5793202ee1be5bedaf697c85ed51cf5d7c5d40a31d534d0da2e4"
+ },
+ "qa/LinuxAdapters.swift": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "7e65f5d4609401605305d0a1f94eb80b053af97550649d4834b075d7d410c785"
+ },
+ "qa/ReceiptCases.swift": {
+  "mtime_ns": 1796717505765761233,
+  "sha256": "9b4ae096e13695bdac4cc95ed95f203b8f4f664fdea83ce0a82523c5e53edb60"
+ },
+ "qa/build-mac-candidate.py": {
+  "mtime_ns": 1796723384765816671,
+  "sha256": "ed883baed69ffc745de5229f0f3612ed68780d9b318c2496d9f6f594d2a73cfb"
+ },
+ "qa/check-core.sh": {
+  "mtime_ns": 1796717139876843030,
+  "sha256": "15e02812c9c44049ed5c30f9f465610a58f4390950b1426c88d3000116f50c56"
+ },
+ "qa/check-imagej-formats.py": {
+  "mtime_ns": 1796717505920405072,
+  "sha256": "fc133b480e35a839df20a0555357198a94edc8e6a77fea4eacae41fd43074d96"
+ },
+ "qa/check-imagej-spool.py": {
+  "mtime_ns": 1796717506370923663,
+  "sha256": "35d2bca6c140af8af74ddcb091169a6ef926b42d8a392ed7d9e13cb000b3c6d4"
+ },
+ "qa/check-imagej-start.py": {
+  "mtime_ns": 1796717506825608422,
+  "sha256": "15e88992643189531088e4630e7602bf52bc78ee8110323d9e7341e9fa7f4dd3"
+ },
+ "qa/check-linux.sh": {
+  "mtime_ns": 1796717142227465206,
+  "sha256": "7fa9e3049d8348049df8df7f1e63f5c86f40d48bddb831928656f683920c72e7"
+ },
+ "qa/check-refresh-wiring.py": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "5ab62c62863899cb2e3e116378ba23d5b8119b38e40a99e08f49b32f4768b1fb"
+ },
+ "qa/create-copy-fixtures.py": {
+  "mtime_ns": 1796708377000000000,
+  "sha256": "e93e6916d15a86b42f866351343547c48ba56cdc3071d4251e8a4706034de092"
+ },
+ "qa/create-demo-archive.py": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "ed49e04be877f4020571db31107e9534e415afe2c85471ca0556be0ea1b224ad"
+ },
+ "qa/main.swift": {
+  "mtime_ns": 1796717507261413629,
+  "sha256": "9300b350b583ad81f2b7b02393bb75bf32b07471ef40a2864cf0677b4625f887"
+ },
+ "qa/prepare-swift.py": {
+  "mtime_ns": 1796727698981149135,
+  "sha256": "23e6b9deb97836e4b5ecd4a9ab287fad7f73666a439407270943e0d8d3b4c312"
+ },
+ "qa/reproduce-folder-replacement.py": {
+  "mtime_ns": 1796717508195838204,
+  "sha256": "7fa0b5838c5431fe44522f0d49ca4181c960f836ddb3c1dd8cf2657b5668eb13"
+ },
+ "qa/run-imagej.py": {
+  "mtime_ns": 1796717508557922828,
+  "sha256": "7f73174427c56f350f74cb54a86262db5b780b6151d46f015ab9aa45e2ee04fc"
+ },
+ "qa/run-office.py": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "95e122e74b6db6c51e802d8edc6412625c5668d4a15f9c691e96c9c69a9fe536"
+ },
+ "qa/swift-compile.sh": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "801e32dc3b8533f85df85d5a69e4b73c92df002a166ecac79899ecf1a48a9085"
+ },
+ "qa/verify-edited-workbook.py": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "d2ba082e614ebf0d064f8f07276268f3e7177ec58a2c46f9bfa59013aafee07e"
+ },
+ "qa/verify-numeric-workbook.py": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "94353b88eeef7072c9b00371bc162fa063f552e33bfe666faa4fb14c5f7412aa"
+ },
+ "qa/verify-workbook-chain.py": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "647e51fae8c630bfb34b41c3526ed80c80abedd4549a7dda58378dc2031ca793"
+ },
+ "qa/原版软件补验清单.md": {
+  "mtime_ns": 1796708274000000000,
+  "sha256": "1219e0bef3bfc98a5a3451e7ecde3d60c73653adfebdedba1b015b7ea641816c"
+ },
+ "win/Directory.Build.props": {
+  "mtime_ns": 1796728555100255174,
+  "sha256": "3f8aa6eec22a19f02a060015ebda9f414f5b12d2d3761ec4b98c1cff863eb87f"
+ },
+ "win/LabArchive.sln": {
+  "mtime_ns": 1796728476961590129,
+  "sha256": "89d51878eabc4ca236f27ee75a2159580b764196164f533a3e178a3d0a2332bb"
+ },
+ "win/README.md": {
+  "mtime_ns": 1796731345388900578,
+  "sha256": "bd1f1fe5c13cbaab5c39959eb6608fa41c517ca77125bc5d80d6b8e1d5cba41b"
+ },
+ "win/RELEASENOTES.md": {
+  "mtime_ns": 1796731330074726609,
+  "sha256": "5a754e96042294d72cd5dc1972dba75684b1ab9617a5afd40667fe0a5a9ac533"
+ },
+ "win/build/publish.ps1": {
+  "mtime_ns": 1796729513530019126,
+  "sha256": "25b7059b7d267d223933f1e1243822764059cf897dc71cc629689bf5ba99ba31"
+ },
+ "win/global.json": {
+  "mtime_ns": 1796729327625083664,
+  "sha256": "84aa96f48aa20d14456121b5ac5f18967f29f7da504c6f886218c701687f47fa"
+ },
+ "win/src/LabArchive.App/App.xaml": {
+  "mtime_ns": 1796728987132578076,
+  "sha256": "d1dfa47c21f84f5e6c5f1b5b34bf26b1281ed0dd21a66eaa81fce9f193cc84dd"
+ },
+ "win/src/LabArchive.App/App.xaml.cs": {
+  "mtime_ns": 1796729327629437454,
+  "sha256": "5bb073c1950d80db60745856c4395b982ed3fb224f5f9e0d8b95bc6e2bdc6a2e"
+ },
+ "win/src/LabArchive.App/AppInfo.cs": {
+  "mtime_ns": 1796728995351263719,
+  "sha256": "0a6cc63cc9ff810cc45dcb66d2d24335ad7d5d0592a53f8299e5a647cc670f3d"
+ },
+ "win/src/LabArchive.App/LabArchive.App.csproj": {
+  "mtime_ns": 1796729513532002626,
+  "sha256": "e27b27c62906475be95558f5866e750ca9e07d808a7eed94f84f6da3bc54efb8"
+ },
+ "win/src/LabArchive.App/MainWindow.xaml": {
+  "mtime_ns": 1796729051428843077,
+  "sha256": "c471147791287c1a0cb5923db8df94715ebc8f2fb79b497de4d110f97da7d007"
+ },
+ "win/src/LabArchive.App/MainWindow.xaml.cs": {
+  "mtime_ns": 1796728987144458406,
+  "sha256": "99c105bbe1ac0786781890a3724539ace5fd929b4dbf7537493555e1b48dca33"
+ },
+ "win/src/LabArchive.App/app.manifest": {
+  "mtime_ns": 1796728979117784674,
+  "sha256": "3ab91484100b7dbf3e185bfc3a4b49bd838c195a69a53373cab17842dc79d5a5"
+ },
+ "win/src/LabArchive.Core/ArchivePath.cs": {
+  "mtime_ns": 1796728577389004745,
+  "sha256": "ce55e20c2741c11699624444243ba912cfd2237d10dadc53dd5976a694b59874"
+ },
+ "win/src/LabArchive.Core/DelimitedPreview.cs": {
+  "mtime_ns": 1796728823059780504,
+  "sha256": "781a9329a28a0ab02aea16a2459b8540997ac91b1052f9f5d92c5c298346d8e5"
+ },
+ "win/src/LabArchive.Core/DelimitedTable.cs": {
+  "mtime_ns": 1796728724353433592,
+  "sha256": "eb5e0607461377e4f10854e1e9cd94351ff136194dc7494ab96f2091ee3789fe"
+ },
+ "win/src/LabArchive.Core/DirectoryIdentity.cs": {
+  "mtime_ns": 1796728577388997536,
+  "sha256": "ab5b15baa3bcf35d4ddf691c2ec2335fa2075eea3f17eba05f779d1f343b0aa8"
+ },
+ "win/src/LabArchive.Core/Entry.cs": {
+  "mtime_ns": 1796728883997576939,
+  "sha256": "8eca3a49f524778457e93a3a478648f75f07fdf5725c76d1c357df70d678b04e"
+ },
+ "win/src/LabArchive.Core/FileTypes.cs": {
+  "mtime_ns": 1796728590813427709,
+  "sha256": "a76829f44f0532fb42d37dad4934c7a194eb745fc55503e0d0d1dc5b63774ad9"
+ },
+ "win/src/LabArchive.Core/FolderArchive.cs": {
+  "mtime_ns": 1796728625044894428,
+  "sha256": "f22bf1f4340f22af073dec123271d826f437767001a53da5ecaf7a8f56c59ee9"
+ },
+ "win/src/LabArchive.Core/FolderSnapshot.cs": {
+  "mtime_ns": 1796728613934450389,
+  "sha256": "c6fbd51e93dc3cfde00a6635455d83048508f6450b0af1b989206674b703c514"
+ },
+ "win/src/LabArchive.Core/GridAddress.cs": {
+  "mtime_ns": 1796728669271844454,
+  "sha256": "61f04182d368c5c13c4acc2048c6df1884657d80f580c3a497f94a629e40376f"
+ },
+ "win/src/LabArchive.Core/LabArchive.Core.csproj": {
+  "mtime_ns": 1796728555105652089,
+  "sha256": "44e7b6a3985d42018918a00b348bcb5656fa2de5584790816df533cb3ae9e144"
+ },
+ "win/src/LabArchive.Core/NaturalComparer.cs": {
+  "mtime_ns": 1796728562211529194,
+  "sha256": "f761ccc7ad8e534609069aa5266b96a86807113e8246917ee7869bb033688081"
+ },
+ "win/src/LabArchive.Core/ReadIssueException.cs": {
+  "mtime_ns": 1796728562211529527,
+  "sha256": "0fc848318930f502f6f1923c1c738dc54fda8aea8a4d89c1f05336243f046818"
+ },
+ "win/src/LabArchive.Core/TextFile.cs": {
+  "mtime_ns": 1796728675523811947,
+  "sha256": "5d4a05bf3a357ba3fdbd9cda4866684aac81a085aaee1357f2300bd4e8d0f871"
+ },
+ "win/src/LabArchive.Core/TextPreviewReader.cs": {
+  "mtime_ns": 1796728724357183508,
+  "sha256": "51eb32830ec8f89c7389842d7c0a8987d82c2a086e0d8510486b60ec464a9b47"
+ },
+ "win/src/LabArchive.Core/UpdateCheck.cs": {
+  "mtime_ns": 1796729205844192187,
+  "sha256": "e5cb609fd72b03f978fb34298136a0d1601f450e8bea8d8b171c66474d31591a"
+ },
+ "win/src/LabArchive.Core/bin/Debug/net8.0/LabArchive.Core.deps.json": {
+  "mtime_ns": 1796728887102560274,
+  "sha256": "39dcf1975baaeae882a88c6fd0cc8c3b0ee9b0f02ec203a87d9b38b20b8762ff"
+ },
+ "win/src/LabArchive.Core/bin/Debug/net8.0/LabArchive.Core.dll": {
+  "mtime_ns": 1796731357894080158,
+  "sha256": "9c86941939ed52129d2199b8143a74998f9fbee36dc8fb41e8c048bb5c0e516c"
+ },
+ "win/src/LabArchive.Core/bin/Debug/net8.0/LabArchive.Core.pdb": {
+  "mtime_ns": 1796731357887018838,
+  "sha256": "3c5128b96c4897e2df344b83c34bf99aecc719a41be137e1ec1efa4cc6398d0b"
+ },
+ "win/src/LabArchive.Core/obj/Debug/net8.0/.NETCoreApp,Version=v8.0.AssemblyAttributes.cs": {
+  "mtime_ns": 1796728878952040572,
+  "sha256": "3509c0134d01417e72dac88c9162978a33a28868b5b416aa946cabdf0d822198"
+ },
+ "win/src/LabArchive.Core/obj/Debug/net8.0/LabArchive.Core.AssemblyInfo.cs": {
+  "mtime_ns": 1796731356918284238,
+  "sha256": "d782ca317b3025ba3f2b18b157ab864481ee8a5723d99994db0886e45b80a507"
+ },
+ "win/src/LabArchive.Core/obj/Debug/net8.0/LabArchive.Core.AssemblyInfoInputs.cache": {
+  "mtime_ns": 1796731356913992246,
+  "sha256": "cf8532dc5b36537bc3c90f980e10a32687f8de7ef11b1c9fbd0acfd264023bb0"
+ },
+ "win/src/LabArchive.Core/obj/Debug/net8.0/LabArchive.Core.GeneratedMSBuildEditorConfig.editorconfig": {
+  "mtime_ns": 1796728878951609863,
+  "sha256": "57451cc6d946ebcff0a92bb41b56eb520287c235018f6504125f2a82b0cbd260"
+ },
+ "win/src/LabArchive.Core/obj/Debug/net8.0/LabArchive.Core.GlobalUsings.g.cs": {
+  "mtime_ns": 1796728878892087045,
+  "sha256": "addb143f8c43b95f1bb73a0cba7c793281935c4ab8ccabbdf6b04d3e0f809e0e"
+ },
+ "win/src/LabArchive.Core/obj/Debug/net8.0/LabArchive.Core.assets.cache": {
+  "mtime_ns": 1796728878908780040,
+  "sha256": "2c158cd96e8e8d9ee10c60616d15bba9144eeb6c09ad9fa6a072475cb8fb9624"
+ },
+ "win/src/LabArchive.Core/obj/Debug/net8.0/LabArchive.Core.csproj.CoreCompileInputs.cache": {
+  "mtime_ns": 1796729209709283463,
+  "sha256": "212100e1e60da4e3a2fda26642795b30f27c5c02b6347105695091d5a434773b"
+ },
+ "win/src/LabArchive.Core/obj/Debug/net8.0/LabArchive.Core.csproj.FileListAbsolute.txt": {
+  "mtime_ns": 1796728887106569981,
+  "sha256": "c0377edf8ce0ffb9d6075e8568c28eb4f5881fb7aeeeead7f5f9da622846f9d9"
+ },
+ "win/src/LabArchive.Core/obj/Debug/net8.0/LabArchive.Core.dll": {
+  "mtime_ns": 1796731357894080158,
+  "sha256": "9c86941939ed52129d2199b8143a74998f9fbee36dc8fb41e8c048bb5c0e516c"
+ },
+ "win/src/LabArchive.Core/obj/Debug/net8.0/LabArchive.Core.pdb": {
+  "mtime_ns": 1796731357887018838,
+  "sha256": "3c5128b96c4897e2df344b83c34bf99aecc719a41be137e1ec1efa4cc6398d0b"
+ },
+ "win/src/LabArchive.Core/obj/Debug/net8.0/LabArchive.Core.sourcelink.json": {
+  "mtime_ns": 1796731356940691735,
+  "sha256": "c4e196e1591f35fbf6c695a2b693c7e4dd14ba3f5ca990abbd002377f5b88411"
+ },
+ "win/src/LabArchive.Core/obj/Debug/net8.0/ref/LabArchive.Core.dll": {
+  "mtime_ns": 1796731357894144741,
+  "sha256": "8e8141d49cbea23ae8519ab2b97f8656b8f8e4ca8690aa525b3d5a1588c71e5c"
+ },
+ "win/src/LabArchive.Core/obj/Debug/net8.0/refint/LabArchive.Core.dll": {
+  "mtime_ns": 1796731357894144741,
+  "sha256": "8e8141d49cbea23ae8519ab2b97f8656b8f8e4ca8690aa525b3d5a1588c71e5c"
+ },
+ "win/src/LabArchive.Core/obj/LabArchive.Core.csproj.nuget.dgspec.json": {
+  "mtime_ns": 1796728878837367599,
+  "sha256": "80032368b495995851555a70c1fd2c48a1f9c8d6edcd27d12193fe8f5a628522"
+ },
+ "win/src/LabArchive.Core/obj/LabArchive.Core.csproj.nuget.g.props": {
+  "mtime_ns": 1796728415816920832,
+  "sha256": "29d58309e605b486e3267c5a2527ee83bcadf8b29c6260465de6553cf707a2fb"
+ },
+ "win/src/LabArchive.Core/obj/LabArchive.Core.csproj.nuget.g.targets": {
+  "mtime_ns": 1796728415817243624,
+  "sha256": "b14461e0cb1be3f77fcf9fe2fdd62889325ca92523d0f606980ed59eb5c4aa1c"
+ },
+ "win/src/LabArchive.Core/obj/project.assets.json": {
+  "mtime_ns": 1796728878832541976,
+  "sha256": "bfe7bebcf4db961af2fdb07147b8ee95e5921487ae307ce187b36a5391c3ed29"
+ },
+ "win/src/LabArchive.Core/obj/project.nuget.cache": {
+  "mtime_ns": 1796728878836910433,
+  "sha256": "38413bb0095eb3bffc020fcdef95ea596240efdc6e9494c0b252862e512212fe"
+ },
+ "win/tests/LabArchive.Core.Tests/DelimitedTests.cs": {
+  "mtime_ns": 1796729069659007390,
+  "sha256": "eb53660081d434bb24400dcacd0bc97a3a977b34a9ee2f180603389555522b3c"
+ },
+ "win/tests/LabArchive.Core.Tests/IndexerTests.cs": {
+  "mtime_ns": 1796728905417090483,
+  "sha256": "67d6810926877665ebbf2659e2bac470a25197385a91fbb7b2f60c76e2d0e874"
+ },
+ "win/tests/LabArchive.Core.Tests/LabArchive.Core.Tests.csproj": {
+  "mtime_ns": 1796728477397054707,
+  "sha256": "a6df29e115214fa13eeb8ae765b556152abcdc49b942fbe5cac496ad631693a7"
+ },
+ "win/tests/LabArchive.Core.Tests/UpdateCheckTests.cs": {
+  "mtime_ns": 1796729205844192687,
+  "sha256": "799e9e1bfe4c5511ea645ed60fc3de404e5467fde484afeb468d188b2571e6bd"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/CoverletSourceRootsMapping_LabArchive.Core.Tests": {
+  "mtime_ns": 1796728887160482509,
+  "sha256": "1fb1197c6967b16a84a8c8a4620aa20000600356be452ff46185c6512cba05b1"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/LabArchive.Core.Tests.deps.json": {
+  "mtime_ns": 1796728887284485813,
+  "sha256": "fd898417b4b13c1ab828cad498e7764af6dda798fab35f31577a4964ba6c8eef"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/LabArchive.Core.Tests.dll": {
+  "mtime_ns": 1796731358080575726,
+  "sha256": "d84f52218c0ea732236c869e745c4cb7b0babd574ab6e2d3b2d3753a91720e52"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/LabArchive.Core.Tests.pdb": {
+  "mtime_ns": 1796731358078917354,
+  "sha256": "02a45ad2a919af8e7a02820edc7136e76be90fe7da859b9d81dec5e8e92a36bc"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/LabArchive.Core.Tests.runtimeconfig.json": {
+  "mtime_ns": 1796728887299681934,
+  "sha256": "088bcc1a867d80d3923a812855f7ae9297fc8ac3d844cf9a83510bd8d1352af8"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/LabArchive.Core.dll": {
+  "mtime_ns": 1796731357894080158,
+  "sha256": "9c86941939ed52129d2199b8143a74998f9fbee36dc8fb41e8c048bb5c0e516c"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/LabArchive.Core.pdb": {
+  "mtime_ns": 1796731357887018838,
+  "sha256": "3c5128b96c4897e2df344b83c34bf99aecc719a41be137e1ec1efa4cc6398d0b"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/Microsoft.TestPlatform.CommunicationUtilities.dll": {
+  "mtime_ns": 1699439614000000000,
+  "sha256": "f49dbb9a8e6136ea3e753b1986f2e5c0b23a74bb18d6938b75a3834f361c1281"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/Microsoft.TestPlatform.CoreUtilities.dll": {
+  "mtime_ns": 1699439532000000000,
+  "sha256": "ebd9b8f45403ed68bd5b75ef033216967dab2300e8ec6d51dac94b74e4e0398e"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/Microsoft.TestPlatform.CrossPlatEngine.dll": {
+  "mtime_ns": 1699439620000000000,
+  "sha256": "ba72f55bbcac8e906718656e03b311016996d1b2d3f9371c5d5e7936c7e218f8"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/Microsoft.TestPlatform.PlatformAbstractions.dll": {
+  "mtime_ns": 1699439528000000000,
+  "sha256": "a1dbd7f90ad0cb3e1cf636fc3ae66ad18739bdfb97189cc7196e0911904ce54f"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/Microsoft.TestPlatform.Utilities.dll": {
+  "mtime_ns": 1699439570000000000,
+  "sha256": "0430041cdbd566c8d3e791072634e0de06b5690436ec62f7d0d6e5705cf360d3"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/Microsoft.VisualStudio.CodeCoverage.Shim.dll": {
+  "mtime_ns": 1694078620000000000,
+  "sha256": "c5347fca17fbcfac9e2629579f29ee45e8538cf24ac87171d84899ac4d0db65f"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/Microsoft.VisualStudio.TestPlatform.Common.dll": {
+  "mtime_ns": 1699439612000000000,
+  "sha256": "c8b869b598856047d0d6d7fdf4853465a179706cfb03d4b3e7828b6f70d9e6a9"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/Microsoft.VisualStudio.TestPlatform.ObjectModel.dll": {
+  "mtime_ns": 1699439544000000000,
+  "sha256": "d386e1a57f5046b519d6ebbd1df3699cd313f0b27ce83c448019bd520f1d6a7d"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/Newtonsoft.Json.dll": {
+  "mtime_ns": 1616011416000000000,
+  "sha256": "72cf291d4bab0edd08a9b07c6173e1e7ad1abb7ab727fd7044bf6305d7515661"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/NuGet.Frameworks.dll": {
+  "mtime_ns": 1675189540000000000,
+  "sha256": "d72b1c0dcdc1003a32f1114cafd8c6a0d9fabb0dee553a2190fa43d354e0f527"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/cs/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
+  "mtime_ns": 1699439614000000000,
+  "sha256": "355785dfa21e88286f2635da3d2149f9f7c82b1e3b0f98956dd58049415eddb1"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/cs/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
+  "mtime_ns": 1699439532000000000,
+  "sha256": "82ddd17b1fc73b02d628f09d5c1610c657a331f3c51ddb2d51ea7049fdba02af"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/cs/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
+  "mtime_ns": 1699439620000000000,
+  "sha256": "b1bd7d9d8399f9eeaf875bba5e260e4da9081a31cefb4361fffa3e2ab71361de"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/cs/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
+  "mtime_ns": 1699439612000000000,
+  "sha256": "e03229ff09e42018db9dbeda583793e3b05c17dfe1f9b280286c5b9c1841afa9"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/cs/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
+  "mtime_ns": 1699439544000000000,
+  "sha256": "b59e7068838011be992cf961ca877b7db2f54d38bc4d552a3c174e4cb49a1c20"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/de/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
+  "mtime_ns": 1699439614000000000,
+  "sha256": "6aee3f6e9ef58382e4bc4b7354e96c6c5e8aff4d7258c8f56214b30bc3abc552"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/de/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
+  "mtime_ns": 1699439532000000000,
+  "sha256": "f00db8bcde3c269b7a78ac54e7810c0eee33a6842e8a3045c2f860873b8137d2"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/de/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
+  "mtime_ns": 1699439620000000000,
+  "sha256": "6e77f99a20a2ff5567945d7ee77cf4a6d3564059fe5768284813954496e45b65"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/de/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
+  "mtime_ns": 1699439612000000000,
+  "sha256": "1c923d399cc0efc82390165d86e20d3d14d40eb10e30a3d02fece8792413635f"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/de/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
+  "mtime_ns": 1699439544000000000,
+  "sha256": "5f7e21a093be3d0ef5d0a8b00436261af6aa05258ebc24f583a36e3ba4ed81fb"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/es/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
+  "mtime_ns": 1699439614000000000,
+  "sha256": "073b4f88caed7dbb206fb33b1f82296f5bc424a9414bdc7bed56991bd34c5a7a"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/es/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
+  "mtime_ns": 1699439532000000000,
+  "sha256": "84b1253b9e670bcdd55f93a845f96d6c122df97346ec500f803ae88a4f02222c"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/es/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
+  "mtime_ns": 1699439620000000000,
+  "sha256": "e6dce94c65ba95f97d26fa7b566311840055ed68f0a1d1a6ae3a4423b48f69af"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/es/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
+  "mtime_ns": 1699439612000000000,
+  "sha256": "794478597c4e64247c61dbcedaeffae4d6863ec142b48d80b0b2be8a6f59e522"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/es/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
+  "mtime_ns": 1699439544000000000,
+  "sha256": "de851807fd106a1a153bc0a757d5012479b9030c2a81867083becf5de31117f4"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/fr/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
+  "mtime_ns": 1699439614000000000,
+  "sha256": "4bac7e62d8ce739406e8c351f8a16aad29c7a926859abdc57060b8cdb7837bdd"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/fr/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
+  "mtime_ns": 1699439532000000000,
+  "sha256": "5751ad6752c5702daa2b3d2214184700d88ec110a20b685324b9b55dcd1ea0e2"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/fr/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
+  "mtime_ns": 1699439620000000000,
+  "sha256": "ecc5f42ce61eeeee240f666180608e087f633e0bb99156cf8473664ff704f1dd"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/fr/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
+  "mtime_ns": 1699439612000000000,
+  "sha256": "8bca5c794667688b031eeb9284085aa463d429489b0139762644a77c2b29ea1c"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/fr/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
+  "mtime_ns": 1699439544000000000,
+  "sha256": "38c6201875faf8e44f810aaf1c1b366b16265748331fdb280be926e5678d71db"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/it/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
+  "mtime_ns": 1699439614000000000,
+  "sha256": "d3b863c3d5e26553aeccf3f04efed0d7c79d606e64fc420208009bf74ace15b8"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/it/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
+  "mtime_ns": 1699439532000000000,
+  "sha256": "b069af42e3ecca7c36d175e640801e6c14b26eebbd00e2b9cb8cebd7820d4afb"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/it/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
+  "mtime_ns": 1699439620000000000,
+  "sha256": "d0dd3edeab8d2d31d02ad6f8d254dc91265ba02b5d274477daef9aec9efafb8a"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/it/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
+  "mtime_ns": 1699439612000000000,
+  "sha256": "a4210cac0a2091404c7ea6f355bcf7a50006e1542840728bd3f2903977f064bd"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/it/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
+  "mtime_ns": 1699439544000000000,
+  "sha256": "fa650c6d44f8e368d92db4541b84e4a489f8e95dceb9e4b00b4910861bce9af0"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/ja/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
+  "mtime_ns": 1699439614000000000,
+  "sha256": "36365630e31e5359316341c34d845f1775eaacfe9b1b59d10ce8a3f538fec0d3"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/ja/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
+  "mtime_ns": 1699439532000000000,
+  "sha256": "8c3b4e01291cb33675d9f2bff1116787d874573b9e250ab79ffd8a270a1e0fa2"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/ja/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
+  "mtime_ns": 1699439620000000000,
+  "sha256": "332113071a8e17a9dbb0d428e69c51c9f0f4511c05f85b27d217d7478c15d620"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/ja/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
+  "mtime_ns": 1699439612000000000,
+  "sha256": "dcddf062fa4f302cd62d5629ed35ee6eec7ba258160ba08095abc76db3c6f152"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/ja/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
+  "mtime_ns": 1699439544000000000,
+  "sha256": "e5e88c6a6a4fb7cc1e4e16a5d0d1debd788e5d7d63deac054c89d6f92f5f2889"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/ko/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
+  "mtime_ns": 1699439614000000000,
+  "sha256": "b77f62d2ce0f5bf9c2e9b61ca848e41dbe2dadd13846876fae77f8f818cc1219"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/ko/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
+  "mtime_ns": 1699439532000000000,
+  "sha256": "722048171911a0b89595bbe4947f586c9d4617d12fc93be4d9fe12aa20bf08be"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/ko/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
+  "mtime_ns": 1699439620000000000,
+  "sha256": "c6c8133ce38e39e7270645c8acae2cb93b4cf227f7b2b798245b5999ceaded0d"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/ko/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
+  "mtime_ns": 1699439612000000000,
+  "sha256": "8bb3602667f6b77faab345caa3dce431bc0bed697995c223f3ebadc6b9cc1355"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/ko/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
+  "mtime_ns": 1699439544000000000,
+  "sha256": "f6e4169b2e95e19d71ecba14f763f03bfb8e610a2232a7a9734ddb815175618a"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/pl/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
+  "mtime_ns": 1699439614000000000,
+  "sha256": "26581a5a9a04683e61bec781c72bb4d59e145f3fd9b1f93785d09669eeafadbf"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/pl/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
+  "mtime_ns": 1699439532000000000,
+  "sha256": "6ddd4d8d7bd25c7eedb5d888ca9e01ba2ac62ea84735db70f064d87134250f7e"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/pl/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
+  "mtime_ns": 1699439620000000000,
+  "sha256": "bda7b88fba21bc0e0e0fbd36be8deb83250387c88c4ca42ca469c4c89835ffdf"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/pl/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
+  "mtime_ns": 1699439612000000000,
+  "sha256": "5233b9d106721fd388a689bdce6915f52484e002fdd7c32342474a6b42829346"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/pl/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
+  "mtime_ns": 1699439544000000000,
+  "sha256": "dd9da98d62883ef2ee8855996c37dd064b53fc01285b3682952f3abc2d034d1f"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/pt-BR/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
+  "mtime_ns": 1699439614000000000,
+  "sha256": "c3748f86b84b37c8b93e6291cca69cc4662231789c649f4202afbd274b08021c"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/pt-BR/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
+  "mtime_ns": 1699439532000000000,
+  "sha256": "57b2199bc2307fbb08b8601617df3e773d117341613a9f4621229741d5ba931b"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/pt-BR/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
+  "mtime_ns": 1699439620000000000,
+  "sha256": "afca0b30e3441360ef8ee54e491f2f8187712577cd497429e4160526eedec936"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/pt-BR/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
+  "mtime_ns": 1699439612000000000,
+  "sha256": "00a65db9f0f1cba189ec0bedc574e17ea39a56c202bd1e4ea44d4099cc7c8150"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/pt-BR/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
+  "mtime_ns": 1699439544000000000,
+  "sha256": "401601f7ae2087c3bfd59cf30f68eadc58829566e5b16cf31302b3bb8f9cf9f4"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/ru/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
+  "mtime_ns": 1699439614000000000,
+  "sha256": "5af8ae2d24b6653dab05f1f4129e88b66406da3efe2b8a3a90c82786eac2b1c6"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/ru/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
+  "mtime_ns": 1699439532000000000,
+  "sha256": "d2ae1ff91042404532f86c9def3aa66dba13aa8e8ec9980097d60e24544f2478"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/ru/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
+  "mtime_ns": 1699439620000000000,
+  "sha256": "cb1b2641f87d1be038c590a66d4b9ce9293ddbdc739975f2814d693136c81b48"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/ru/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
+  "mtime_ns": 1699439612000000000,
+  "sha256": "605497f7376b6b5500fca4841031e1387e218f29651ff9b4c40532d564296582"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/ru/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
+  "mtime_ns": 1699439544000000000,
+  "sha256": "1e3fbc700d17810be164aae6fccb67fb2f1eda1b6c1ec993503575d6e27b3bd9"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/testhost.dll": {
+  "mtime_ns": 1699439626000000000,
+  "sha256": "a3cd45ba265180096b9b79100f64554dce11c63041e3d1c6ac8227f7f8fb67ae"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/tr/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
+  "mtime_ns": 1699439614000000000,
+  "sha256": "a91bce0dfca97088100abe695bbd1afe4f4cea7e1a7b3ba0d9c01dcabcb4fe53"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/tr/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
+  "mtime_ns": 1699439532000000000,
+  "sha256": "164104b902de7d3d4c7b77604cee70e1ca4174df392f6032f0271374ba98a317"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/tr/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
+  "mtime_ns": 1699439620000000000,
+  "sha256": "bd22f3dd265b5088cc1c480719d6207445888653445a06693e12431bdea7a164"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/tr/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
+  "mtime_ns": 1699439612000000000,
+  "sha256": "3332b4ca04e7a03a55b396659e47f2740d0029da0bd6c3a2d129b1c3dc2778df"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/tr/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
+  "mtime_ns": 1699439544000000000,
+  "sha256": "8f648337a71eceef7f5d316dfc0aa3c4ba45718a0a8332ebeb0f8ea668205424"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/xunit.abstractions.dll": {
+  "mtime_ns": 1535226854000000000,
+  "sha256": "3166dc70323fb30ccf1cedb0fe86f2ad122c46d254542342d90386efc4c9285c"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/xunit.assert.dll": {
+  "mtime_ns": 1697492758000000000,
+  "sha256": "bda69eee8a61eb8262de11b7383f7d064da99677e98a0459da6cd10fe4f969f9"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/xunit.core.dll": {
+  "mtime_ns": 1697492760000000000,
+  "sha256": "aa1e79ca077140995ead8f86d1b091be1697f2639cd40524537b773e9f2facce"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/xunit.execution.dotnet.dll": {
+  "mtime_ns": 1697492760000000000,
+  "sha256": "34a13e030b29902440970ea666c74746a96eefb0359c00809f20478cc7a2b910"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/xunit.runner.reporters.netcoreapp10.dll": {
+  "mtime_ns": 1697162806000000000,
+  "sha256": "e6410390ad2ecee42e61bc2ff76dee3d741529fc0d2ad9c96c39d66a9278d3e5"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/xunit.runner.utility.netcoreapp10.dll": {
+  "mtime_ns": 1697162806000000000,
+  "sha256": "db1cee7898cef2b1955b4eef8ef01dfc4daf87a37a411a9027a32447e7eb3de9"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/xunit.runner.visualstudio.dotnetcore.testadapter.dll": {
+  "mtime_ns": 1697162806000000000,
+  "sha256": "f22578eb8fcf238471bc82a611cd1339a2afe34f27fbbad98e9bd6219f366413"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/zh-Hans/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
+  "mtime_ns": 1699439614000000000,
+  "sha256": "e9a8d58821eb49556b242b973d6758aabc3b31793909fe5502aa6598aa23fe7e"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/zh-Hans/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
+  "mtime_ns": 1699439532000000000,
+  "sha256": "742500a4861972fc87c016f611eca28404179eee6aa9785c974751cab65f691e"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/zh-Hans/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
+  "mtime_ns": 1699439620000000000,
+  "sha256": "ae22fd8a5857baf8f4d7f833df0d93218d9e9c467e5405325e4f1b5a6c28badd"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/zh-Hans/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
+  "mtime_ns": 1699439612000000000,
+  "sha256": "29693b7975d5be24fb8ed12f1716ee3ada3579e462ed66e2c6ee7acbc124b5c1"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/zh-Hans/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
+  "mtime_ns": 1699439544000000000,
+  "sha256": "8ba3114f5389b497b5807ff2b8cce1eac209e2c0fc5b6f7e7c21f51699d36f28"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/zh-Hant/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
+  "mtime_ns": 1699439614000000000,
+  "sha256": "a21d172fbe5b82aee1bd0cbc614eee929c4de26dacff893e06ea08c20267cd1e"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/zh-Hant/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
+  "mtime_ns": 1699439532000000000,
+  "sha256": "7fc7fc0528cd6a3a000b3768eab38ccae06455b39e08449d8ebbfccdd202cfa1"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/zh-Hant/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
+  "mtime_ns": 1699439620000000000,
+  "sha256": "859c26b30976e87c611e80906e09663d946caf2b42b6fd06ff52e77e9b5c9c18"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/zh-Hant/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
+  "mtime_ns": 1699439612000000000,
+  "sha256": "6e86ccbdb497a8df1f9bb965185a77e9d152caf4e2e9b74b34639a0b12f7046a"
+ },
+ "win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/zh-Hant/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
+  "mtime_ns": 1699439544000000000,
+  "sha256": "c25cebb9fb2ea0522311e607d370da90a2dc0298a5180aba0c5c8758b2ab2e55"
+ },
+ "win/tests/LabArchive.Core.Tests/obj/Debug/net8.0/.NETCoreApp,Version=v8.0.AssemblyAttributes.cs": {
+  "mtime_ns": 1796728887142828389,
+  "sha256": "3509c0134d01417e72dac88c9162978a33a28868b5b416aa946cabdf0d822198"
+ },
+ "win/tests/LabArchive.Core.Tests/obj/Debug/net8.0/LabArchi.64461824.Up2Date": {
+  "mtime_ns": 1796731358088308000,
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "win/tests/LabArchive.Core.Tests/obj/Debug/net8.0/LabArchive.Core.Tests.AssemblyInfo.cs": {
+  "mtime_ns": 1796731357972276178,
+  "sha256": "4a96ec5cc5b668b9c724d728ba7f5ab0402eb6768b4fbfd2b6f6c9adf601a340"
+ },
+ "win/tests/LabArchive.Core.Tests/obj/Debug/net8.0/LabArchive.Core.Tests.AssemblyInfoInputs.cache": {
+  "mtime_ns": 1796731357969370767,
+  "sha256": "e7716f18589a46b32a9a7cc8fe67c52cac6a4a65794a4057756022afd2c189ae"
+ },
+ "win/tests/LabArchive.Core.Tests/obj/Debug/net8.0/LabArchive.Core.Tests.GeneratedMSBuildEditorConfig.editorconfig": {
+  "mtime_ns": 1796728887142369139,
+  "sha256": "a226559f5b6ad7ee59aec8ed49557c507054c46d53985aa555509c536e5bad02"
+ },
+ "win/tests/LabArchive.Core.Tests/obj/Debug/net8.0/LabArchive.Core.Tests.GlobalUsings.g.cs": {
+  "mtime_ns": 1796728878894802627,
+  "sha256": "3e651d3b60e36597927bccde0e1a793f2014a69200d9a908a27085c45390775a"
+ },
+ "win/tests/LabArchive.Core.Tests/obj/Debug/net8.0/LabArchive.Core.Tests.assets.cache": {
+  "mtime_ns": 1796728878923975120,
+  "sha256": "76adbfeae1fe961ab41d68c8d5a7aa1f3f08cdf52e950f5f270778fc882b1255"
+ },
+ "win/tests/LabArchive.Core.Tests/obj/Debug/net8.0/LabArchive.Core.Tests.csproj.AssemblyReference.cache": {
+  "mtime_ns": 1796731357935562997,
+  "sha256": "5691c49c3c13075ac52f1260d070575e0d424b4ac0ac99d711cc8a759de4eb9e"
+ },
+ "win/tests/LabArchive.Core.Tests/obj/Debug/net8.0/LabArchive.Core.Tests.csproj.CoreCompileInputs.cache": {
+  "mtime_ns": 1796729209853485845,
+  "sha256": "5e4af28451a339e9a5f66bce566babf5581ab9319ebfcdbdbb77aa91284f93ee"
+ },
+ "win/tests/LabArchive.Core.Tests/obj/Debug/net8.0/LabArchive.Core.Tests.csproj.FileListAbsolute.txt": {
+  "mtime_ns": 1796728887304040017,
+  "sha256": "1ff44f5d70d440a8d63fb4e21dc12346fba8b998d37da309598457a30345f88b"
+ },
+ "win/tests/LabArchive.Core.Tests/obj/Debug/net8.0/LabArchive.Core.Tests.dll": {
+  "mtime_ns": 1796731358080575726,
+  "sha256": "d84f52218c0ea732236c869e745c4cb7b0babd574ab6e2d3b2d3753a91720e52"
+ },
+ "win/tests/LabArchive.Core.Tests/obj/Debug/net8.0/LabArchive.Core.Tests.genruntimeconfig.cache": {
+  "mtime_ns": 1796728887285072438,
+  "sha256": "4689e6a5332367688f306655ee1cd7263e6452215d4078b04078dc513f0f7450"
+ },
+ "win/tests/LabArchive.Core.Tests/obj/Debug/net8.0/LabArchive.Core.Tests.pdb": {
+  "mtime_ns": 1796731358078917354,
+  "sha256": "02a45ad2a919af8e7a02820edc7136e76be90fe7da859b9d81dec5e8e92a36bc"
+ },
+ "win/tests/LabArchive.Core.Tests/obj/Debug/net8.0/LabArchive.Core.Tests.sourcelink.json": {
+  "mtime_ns": 1796731357984464697,
+  "sha256": "c4e196e1591f35fbf6c695a2b693c7e4dd14ba3f5ca990abbd002377f5b88411"
+ },
+ "win/tests/LabArchive.Core.Tests/obj/Debug/net8.0/ref/LabArchive.Core.Tests.dll": {
+  "mtime_ns": 1796731358080624017,
+  "sha256": "be9d9da7f756f00a64891810f5f3e2de67505fea435c8f856127c0515a853f4e"
+ },
+ "win/tests/LabArchive.Core.Tests/obj/Debug/net8.0/refint/LabArchive.Core.Tests.dll": {
+  "mtime_ns": 1796731358080624017,
+  "sha256": "be9d9da7f756f00a64891810f5f3e2de67505fea435c8f856127c0515a853f4e"
+ },
+ "win/tests/LabArchive.Core.Tests/obj/LabArchive.Core.Tests.csproj.nuget.dgspec.json": {
+  "mtime_ns": 1796728878858847011,
+  "sha256": "fe88dad61e68ffdf6910e6a181b9d999db8fe66cdaab7a79b76f8597b65ab342"
+ },
+ "win/tests/LabArchive.Core.Tests/obj/LabArchive.Core.Tests.csproj.nuget.g.props": {
+  "mtime_ns": 1796728476488487371,
+  "sha256": "0e094b3722e11be8f132c719d3ed4a8fb630c9d32306676eb0b449c5dc6d6dca"
+ },
+ "win/tests/LabArchive.Core.Tests/obj/LabArchive.Core.Tests.csproj.nuget.g.targets": {
+  "mtime_ns": 1796728476488797915,
+  "sha256": "875f288e91ef39d39bbf14643e2d61c2cc6b004ac19bb49193cea23f45a2afd0"
+ },
+ "win/tests/LabArchive.Core.Tests/obj/project.assets.json": {
+  "mtime_ns": 1796728878858007011,
+  "sha256": "f0aa2262be78593768dd16efc16692418af26b47229a3a3341c5bd45997021eb"
+ },
+ "win/tests/LabArchive.Core.Tests/obj/project.nuget.cache": {
+  "mtime_ns": 1796728878858575469,
+  "sha256": "511482fceb00544086eedbee59d0529742e5e6e2e9fa051e53efdd8099159081"
+ },
+ "win/version.props": {
+  "mtime_ns": 1796731332786407024,
+  "sha256": "fddd30c0ba3caf9b636056c0cb455666c764fc177cda7d3f2e2cddce0a84ce7d"
+ }
+}

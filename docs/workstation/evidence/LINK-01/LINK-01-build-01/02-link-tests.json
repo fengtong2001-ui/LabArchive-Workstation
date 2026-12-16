@@ -1,0 +1,136 @@
+{
+  "task": "LINK-01",
+  "contractVersion": "1.0.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-16T12:55:02+0800",
+  "pass": 25,
+  "fail": 0,
+  "results": [
+    {
+      "id": "L01_contract_version",
+      "ok": true,
+      "detail": "1.0.0"
+    },
+    {
+      "id": "L02_core_links_pure_memory_stdlib_only",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "L03_no_gui_launch_tokens",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "L04_frozen_contracts_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "L05_core_project_shell_hosts_untouched",
+      "ok": true,
+      "detail": "{\"compared\": 17, \"diffs\": []}"
+    },
+    {
+      "id": "G01_add_three_nodes_and_unrelated",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "G02_links_valid_and_topo_order",
+      "ok": true,
+      "detail": "{\"links\": [\"link-1\", \"link-2\"], \"order\": [\"other\", \"source\", \"analysis\", \"field\"]}"
+    },
+    {
+      "id": "G03_single_modification_marks_only_downstream_stale",
+      "ok": true,
+      "detail": "{\"affected\": [\"analysis\", \"field\"], \"eventErrors\": []}"
+    },
+    {
+      "id": "G04_reference_display_only_and_read_only_value",
+      "ok": true,
+      "detail": "{\"writeCode\": \"read_only\", \"reason\": \"reference_read_only\"}"
+    },
+    {
+      "id": "G05_recompute_analysis_version_binding",
+      "ok": true,
+      "detail": "{\"inputVersions\": {\"source\": \"v2\"}, \"status\": \"succeeded\"}"
+    },
+    {
+      "id": "G06_recompute_field_full_input_vector_and_display_preserved",
+      "ok": true,
+      "detail": "{\"fieldInputs\": {\"analysis\": \"v2\", \"source\": \"v2\"}, \"fieldVersion\": 2}"
+    },
+    {
+      "id": "G07_frozen_snapshot_semantics_and_upgrade",
+      "ok": true,
+      "detail": "{\"snapshotVersion\": 2, \"audit\": {\"type\": \"frozen_upgrade\", \"seq\": 1, \"snapshotId\": \"frozen_analysis\", \"sourceId\": \"analysis\", \"fromSourceVersion\": 2, \"toSourceVersion\": 3, \"snapshotVersion\": 2, \"requestedBy\": \"user:alice\", \"reason\": \"refresh after explicit confirmation\"}}"
+    },
+    {
+      "id": "P01_copy_independent_no_link",
+      "ok": true,
+      "detail": "{\"copyLink\": null, \"src\": {\"B\": [1, 2, 4]}, \"copy\": {\"B\": [9]}}"
+    },
+    {
+      "id": "P02_reference_one_way_display_only_and_stale",
+      "ok": true,
+      "detail": "{\"refLink\": \"link-1\", \"staleBeforeRecompute\": true}"
+    },
+    {
+      "id": "P03_shared_authority_version_check_and_views",
+      "ok": true,
+      "detail": "{\"datasetId\": \"ds-1\", \"views\": [\"share1\", \"src\"], \"version\": 5}"
+    },
+    {
+      "id": "P04_frozen_snapshot_no_propagation_and_upgrade",
+      "ok": true,
+      "detail": "{\"snapshotBefore\": {\"B\": [10]}, \"upgradedVersion\": 2, \"audit\": {\"type\": \"frozen_upgrade\", \"seq\": 1, \"snapshotId\": \"frozen1\", \"sourceId\": \"share1\", \"fromSourceVersion\": 5, \"toSourceVersion\": 6, \"snapshotVersion\": 2, \"requestedBy\": \"user:bob\", \"reason\": \"manual refresh\"}}"
+    },
+    {
+      "id": "T02_20_changes_out_of_order_duplicates_and_unrelated",
+      "ok": true,
+      "detail": "{\"sourceVersion\": 21, \"staleBeforeLatest\": 18, \"appliedResults\": 3, \"staleResults\": 20, \"duplicates\": 2, \"analysisValue\": {\"pValue\": 1.02, \"df\": 4, \"b4\": 23}, \"fieldValue\": {\"text\": \"P = 1.020000\"}, \"otherVersion\": 2, \"events\": 47, \"eventReplayDuplicates\": 47}"
+    },
+    {
+      "id": "T02_latest_valid_display_only",
+      "ok": true,
+      "detail": "{\"analysisVersion\": 2, \"fieldVersion\": 2}"
+    },
+    {
+      "id": "T02_duplicate_events_and_results_deduped",
+      "ok": true,
+      "detail": "{\"events\": 47, \"duplicates\": 47}"
+    },
+    {
+      "id": "T02_unrelated_not_recomputed",
+      "ok": true,
+      "detail": "{\"otherDerivedVersion\": 2, \"otherDerivedComputeCount\": 1}"
+    },
+    {
+      "id": "T03_cycle_detection_path_no_edge_no_state_change",
+      "ok": true,
+      "detail": "{\"path\": [\"C\", \"A\", \"B\", \"C\"], \"selfPath\": [\"A\", \"A\"], \"linksBefore\": 2, \"linksAfter\": 3}"
+    },
+    {
+      "id": "T03_delete_column_invalidates_chain_keeps_last_trusted",
+      "ok": true,
+      "detail": "{\"affected\": [\"analysis\", \"field\"], \"resolveCode\": \"ref_invalidated\", \"lateStatus\": \"stale\"}"
+    },
+    {
+      "id": "T03_explicit_rebind_audited_and_recompute_recovers",
+      "ok": true,
+      "detail": "{\"audit\": 1, \"analysis\": {\"pValue\": 0.2878641347266906}, \"field\": {\"text\": \"P = 0.28786413473\"}}"
+    },
+    {
+      "id": "T03_ambiguous_match_requires_explicit_reselect",
+      "ok": true,
+      "detail": "{\"candidates\": [\"Raw!C2:C4\", \"Raw!C2:D4\"], \"resolve\": \"explicit rebind clears\"}"
+    },
+    {
+      "id": "T03_external_change_conflict_no_overwrite_frozen_survives",
+      "ok": true,
+      "detail": "{\"conflict\": {\"assetId\": \"asset:G1:main\", \"oldFingerprint\": \"sha256:1111111111111111111111111111111111111111111111111111111111111111\", \"newFingerprint\": \"sha256:2222222222222222222222222222222222222222222222222222222222222222\", \"locator\": \"G1-renamed.xlsx\"}, \"affected\": [\"analysis\", \"field\", \"source\"], \"frozenAvailable\": true}"
+    }
+  ]
+}

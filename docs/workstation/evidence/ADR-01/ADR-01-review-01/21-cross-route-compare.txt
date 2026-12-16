@@ -1,0 +1,40 @@
+# 两路线同根同夹具归一化事件对照（验收员独立，锁屏环境）
+root=<TMP>/crossroute
+exit A=0 B=0
+normalized A=27 B=27 identical=True
+files before={"\u7532": ["83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", 252], "\u4e59": ["a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759", 258], "\u4e19": ["0ce4973b39d601fd11157235c4dc59fccdb9a5c27e5e7b1840329937a88f168f", 252]} after={"\u7532": ["83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", 252], "\u4e59": ["a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759", 258], "\u4e19": ["0ce4973b39d601fd11157235c4dc59fccdb9a5c27e5e7b1840329937a88f168f", 252]}
+说明：锁屏下 save 被拒，事件含 no_focus_window；归一化忽略 host.metrics、非 dump 的 host.note 与 app.ready.t_ready_ms。
+
+## 归一化序列 A
+{"docKey": "7b05dc04d056b355", "payload": {"bytes": 252, "cols": 3, "fingerprint": "83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", "locator": "<TMP>/crossroute/甲/记录.md", "rows": 4}, "rev": 0, "type": "doc.opened", "window": "w1"}
+{"docKey": "7b05dc04d056b355", "payload": {"records": 0, "skipped": 0, "torn": false}, "rev": 0, "type": "draft.recovered", "window": "w1"}
+{"docKey": "7b05dc04d056b355", "payload": {"locator": "<TMP>/crossroute/甲/记录.md", "title": "记录.md · 7b05dc04d056b355"}, "rev": 0, "type": "window.opened", "window": "w1"}
+{"docKey": "ab4b1caa3031c504", "payload": {"bytes": 258, "cols": 3, "fingerprint": "a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759", "locator": "<TMP>/crossroute/乙/记录.md", "rows": 4}, "rev": 0, "type": "doc.opened", "window": "w2"}
+{"docKey": "ab4b1caa3031c504", "payload": {"records": 0, "skipped": 0, "torn": false}, "rev": 0, "type": "draft.recovered", "window": "w2"}
+{"docKey": "ab4b1caa3031c504", "payload": {"locator": "<TMP>/crossroute/乙/记录.md", "title": "记录.md · ab4b1caa3031c504"}, "rev": 0, "type": "window.opened", "window": "w2"}
+{"docKey": "", "payload": {"appActive": false, "keyWindow": "", "pagesReady": 2, "windows": 2}, "rev": 0, "type": "app.ready", "window": ""}
+{"docKey": "7b05dc04d056b355", "payload": {"appActive": false, "ok": false}, "rev": 0, "type": "window.focus_request", "window": "w1"}
+{"docKey": "7b05dc04d056b355", "payload": {"c": 2, "kind": "cell", "r": 1}, "rev": 0, "type": "selection.changed", "window": "w1"}
+{"docKey": "7b05dc04d056b355", "payload": {"c": 0, "old": "16.0", "op": "setCell", "r": 0, "value": "101.5"}, "rev": 1, "type": "edit.applied", "window": "w1"}
+{"docKey": "7b05dc04d056b355", "payload": {"old": "评审合成本地文档甲。", "op": "setNote", "text": "评审合成本地文档甲。x"}, "rev": 2, "type": "edit.applied", "window": "w1"}
+{"docKey": "7b05dc04d056b355", "payload": {"end": 4, "kind": "note", "start": 0}, "rev": 2, "type": "selection.changed", "window": "w1"}
+{"docKey": "7b05dc04d056b355", "payload": {"end": 4, "kind": "note", "start": 0}, "rev": 2, "type": "selection.changed", "window": "w1"}
+{"docKey": "7b05dc04d056b355", "payload": {"end": 11, "kind": "note", "start": 11}, "rev": 2, "type": "selection.changed", "window": "w1"}
+{"docKey": "7b05dc04d056b355", "payload": {"text": ""}, "rev": 2, "type": "ime.marked", "window": "w1"}
+{"docKey": "7b05dc04d056b355", "payload": {"text": "zhong"}, "rev": 2, "type": "ime.marked", "window": "w1"}
+{"docKey": "7b05dc04d056b355", "payload": {"text": "评审合成本地文档甲。x中"}, "rev": 2, "type": "ime.committed", "window": "w1"}
+{"docKey": "7b05dc04d056b355", "payload": {"old": "评审合成本地文档甲。x", "op": "setNote", "text": "评审合成本地文档甲。x中"}, "rev": 3, "type": "edit.applied", "window": "w1"}
+{"docKey": "ab4b1caa3031c504", "payload": {"appActive": false, "ok": false}, "rev": 0, "type": "window.focus_request", "window": "w2"}
+{"docKey": "ab4b1caa3031c504", "payload": {"c": 1, "old": "47.0", "op": "setCell", "r": 0, "value": "202.5"}, "rev": 1, "type": "edit.applied", "window": "w2"}
+{"docKey": "", "payload": {"keyWindow": "", "name": "save", "reason": "no_focus_window", "via": "menu"}, "rev": 0, "type": "command.rejected", "window": ""}
+{"docKey": "", "payload": {"kind": "dump", "state": [{"cells": [["101.5", "17.0", "18.0"], ["21.0", "22.0", "23.0"], ["26.0", "27.0", "28.0"], ["31.0", "32.0", "33.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "7b05dc04d056b355", "fingerprint": "83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", "locator": "<TMP>/crossroute/甲/记录.md", "note": "评审合成本地文档甲。x中", "rev": 3, "rows": 4, "selection": {"end": 11, "kind": "note", "start": 11}, "title": "评审合成甲", "undoDepth": 3, "window": "w1"}, {"cells": [["46.0", "202.5", "48.0"], ["51.0", "52.0", "53.0"], ["56.0", "57.0", "58.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "ab4b1caa3031c504", "fingerprint": "a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759", "locator": "<TMP>/crossroute/乙/记录.md", "note": "评审同名不同路径文档乙。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "评审合成乙", "undoDepth": 1, "window": "w2"}]}, "rev": 0, "type": "host.note", "window": ""}
+{"docKey": "7b05dc04d056b355", "payload": {"appActive": false, "ok": false}, "rev": 3, "type": "window.focus_request", "window": "w1"}
+{"docKey": "", "payload": {"keyWindow": "", "name": "undo", "reason": "no_focus_window", "via": "menu"}, "rev": 0, "type": "command.rejected", "window": ""}
+{"docKey": "", "payload": {"keyWindow": "", "name": "save", "reason": "no_focus_window", "via": "key"}, "rev": 0, "type": "command.rejected", "window": ""}
+{"docKey": "", "payload": {"kind": "dump", "state": [{"cells": [["101.5", "17.0", "18.0"], ["21.0", "22.0", "23.0"], ["26.0", "27.0", "28.0"], ["31.0", "32.0", "33.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "7b05dc04d056b355", "fingerprint": "83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", "locator": "<TMP>/crossroute/甲/记录.md", "note": "评审合成本地文档甲。x中", "rev": 3, "rows": 4, "selection": {"end": 11, "kind": "note", "start": 11}, "title": "评审合成甲", "undoDepth": 3, "window": "w1"}, {"cells": [["46.0", "202.5", "48.0"], ["51.0", "52.0", "53.0"], ["56.0", "57.0", "58.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "ab4b1caa3031c504", "fingerprint": "a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759", "locator": "<TMP>/crossroute/乙/记录.md", "note": "评审同名不同路径文档乙。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "评审合成乙", "undoDepth": 1, "window": "w2"}]}, "rev": 0, "type": "host.note", "window": ""}
+{"docKey": "", "payload": {"code": 0, "reason": "drive-quit"}, "rev": 0, "type": "app.exit", "window": ""}
+
+## 断言
+PASS	both_exit0	A=0 B=0
+PASS	normalized_events_identical	A_len=27 B_len=27
+PASS	files_unchanged_locked	

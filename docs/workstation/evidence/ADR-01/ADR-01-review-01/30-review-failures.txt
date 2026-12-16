@@ -1,0 +1,11 @@
+# 验收员自身脚本失败与修正（保留记录，未改被验对象）
+
+本会话只修改验收员自写脚本，未修改应用源码、施工测试、制品或施工证据。
+
+1. `adr01r_lib.py` 首轮 ROOT 取为 `HERE.parents[5]`（多上一级），`adr01r_suite.py boundary` 与 `scenario` 均报 `FileNotFoundError` 退出 1，未启动业务进程。修正为 `HERE.parents[4]`；只改自写库。
+2. `adr01r_suite.py boundary` 首轮对 `shared-web/bridge.js` 扫描命中 `WKWebView` 失败；实为文件头块注释文字，非页面直接调用宿主 API。首修仅处理行注释仍失败；再改为剥离 JS 块注释/行注释后重跑 14 项全 PASS，未放宽对页面直接宿主机/网络调用的检查。
+3. `adr01r_suite.py offline` 首轮断言 `offline_edit_applied` 期望 edits=3，实测 edits=2（步骤为 setCell、select、setNote；select 记 `selection.changed` 而非 `edit.applied`），退出 1。修正自写断言为 edits==2 且 ops==["setCell","setNote"]；清理本会话自建 `/tmp/adr01-review-01/offline-*` 后重跑 12 项全 PASS。
+4. 静态/文档审计首轮使用过窄字面关键词（`fingerprint_mismatch`、`dispose`、`待确认`、`不覆盖`、`不残留`、B 路径 `join("root")` 误写），产生 5 条假阴性。逐条对照 ADR 实际文字（如“身份校验”“原件不被覆盖”“stopLoading”“残留边界”“仍需确认事项”“Path::new(root).join(...)”）修正自写审计词项，重跑 23 项全 PASS；文档本身内容未改动。
+5. 多窗口恢复内联脚本首轮因 f-string 引号语法错误未执行、未产生临时目录；改写字符串拼接后重跑，两路线均 PASS。
+
+环境相关失败不属于脚本缺陷，单列于 `10-scenario-assertions.txt`、`16-blocked-interactions-assertions.txt`、`17-startup-assertions.txt`（锁屏导致 keyWindow 为空、命令被 no_focus_window 拒绝、可操作 0/30）。

@@ -1,0 +1,201 @@
+{
+  "task": "MOD-F",
+  "scenario": "F03 dynamic/frozen graph images, captions, DOCX media",
+  "result": {
+    "dynamicInitial": {
+      "caption": "图 1 两组均值",
+      "bookmark": "fig_1",
+      "pngSha256": "fbbc99fdc80bb89dcbaac5d7a9429a4328ad71bbff00fe154934e4597d5888a8",
+      "version": "r1",
+      "means": [
+        2.0,
+        5.0
+      ]
+    },
+    "frozen": {
+      "caption": "图 2 两组均值（冻结副本，来源 r1）",
+      "bookmark": "fig_2",
+      "pngSha256": "fbbc99fdc80bb89dcbaac5d7a9429a4328ad71bbff00fe154934e4597d5888a8",
+      "version": "r1",
+      "means": [
+        2.0,
+        5.0
+      ]
+    },
+    "dynamicR2": {
+      "caption": "图 1 两组均值",
+      "pngSha256": "4641bda8178efd2439c3c31eac55ac6991c3647b499c7880cd556ac2d16c015b",
+      "version": "r2",
+      "means": [
+        3.0,
+        5.0
+      ]
+    },
+    "dynamicUndoR3": {
+      "pngSha256": "d307c63a596cc1015afc96983576f34b89762d92d5c740aeebb02a5079fbde93",
+      "version": "r3",
+      "means": [
+        2.0,
+        5.0
+      ]
+    },
+    "docxMedia": [
+      "word/media/image1.png",
+      "word/media/image2.png"
+    ],
+    "graphPublicSample": {
+      "dynamic": {
+        "blockId": "img1",
+        "kind": "dynamic",
+        "frozen": false,
+        "stale": false,
+        "caption": "图 1 两组均值",
+        "bookmark": "fig_1",
+        "figureNumber": 1,
+        "bindingVersion": "r3",
+        "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+        "pngSha256": "d307c63a596cc1015afc96983576f34b89762d92d5c740aeebb02a5079fbde93",
+        "series": [
+          {
+            "seriesId": "B",
+            "name": "B",
+            "style": {
+              "pointShape": "circle",
+              "color": "#195BBD",
+              "pointSize": 6.0,
+              "lineWidth": 1.5
+            },
+            "points": [
+              {
+                "row": 2,
+                "value": 1,
+                "state": "value",
+                "plotted": true
+              },
+              {
+                "row": 3,
+                "value": 2,
+                "state": "value",
+                "plotted": true
+              },
+              {
+                "row": 4,
+                "value": 3,
+                "state": "value",
+                "plotted": true
+              }
+            ],
+            "mean": 2.0
+          },
+          {
+            "seriesId": "C",
+            "name": "C",
+            "style": {
+              "pointShape": "circle",
+              "color": "#D9534F",
+              "pointSize": 6.0,
+              "lineWidth": 1.5
+            },
+            "points": [
+              {
+                "row": 2,
+                "value": 4,
+                "state": "value",
+                "plotted": true
+              },
+              {
+                "row": 3,
+                "value": 5,
+                "state": "value",
+                "plotted": true
+              },
+              {
+                "row": 4,
+                "value": 6,
+                "state": "value",
+                "plotted": true
+              }
+            ],
+            "mean": 5.0
+          }
+        ]
+      },
+      "frozen": {
+        "blockId": "img2",
+        "kind": "frozen",
+        "frozen": true,
+        "stale": false,
+        "caption": "图 2 两组均值（冻结副本，来源 r1）",
+        "bookmark": "fig_2",
+        "figureNumber": 2,
+        "bindingVersion": "r1",
+        "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+        "pngSha256": "fbbc99fdc80bb89dcbaac5d7a9429a4328ad71bbff00fe154934e4597d5888a8",
+        "series": [
+          {
+            "seriesId": "B",
+            "name": "B",
+            "style": {
+              "pointShape": "circle",
+              "color": "#195BBD",
+              "pointSize": 6.0,
+              "lineWidth": 1.5
+            },
+            "points": [
+              {
+                "row": 2,
+                "value": 1,
+                "state": "value",
+                "plotted": true
+              },
+              {
+                "row": 3,
+                "value": 2,
+                "state": "value",
+                "plotted": true
+              },
+              {
+                "row": 4,
+                "value": 3,
+                "state": "value",
+                "plotted": true
+              }
+            ],
+            "mean": 2.0
+          },
+          {
+            "seriesId": "C",
+            "name": "C",
+            "style": {
+              "pointShape": "circle",
+              "color": "#D9534F",
+              "pointSize": 6.0,
+              "lineWidth": 1.5
+            },
+            "points": [
+              {
+                "row": 2,
+                "value": 4,
+                "state": "value",
+                "plotted": true
+              },
+              {
+                "row": 3,
+                "value": 5,
+                "state": "value",
+                "plotted": true
+              },
+              {
+                "row": 4,
+                "value": 6,
+                "state": "value",
+                "plotted": true
+              }
+            ],
+            "mean": 5.0
+          }
+        ]
+      }
+    }
+  }
+}

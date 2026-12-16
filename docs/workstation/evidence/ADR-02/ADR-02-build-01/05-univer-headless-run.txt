@@ -1,0 +1,24 @@
+$ sandbox-exec -p '(version 1)(allow default)(deny network*)' node test_adapter.mjs <fixtures> <out>/05-univer-run.json
+cwd=<WORK>/univer-runtime
+rc=0 wall_ms=279.0
+--- stdout ---
+PASS fixture_sha_xlsx | 20c91d26f5f5204fad7ff6714d857a08f4ac8a3c17ae7e580e89debf24a2c114
+PASS fixture_sha_docx | 71fea1a192d4a6b265dab01ef7ab2c3bb3356e9592277d31d1841fece6e5d78b
+PASS fixture_sha_pptx | 404febf3330f5bd974fae4e8976a344ef00028ba0154f480ed6956def351d957
+PASS A1_native_ooxml_blocked | {"复制预览.xlsx":"unsupported_format","复制预览.docx":"unsupported_format","复制预览.pptx":"unsupported_format"}
+PASS A2_select_range | {"selector":"样例!A1:C3","row":0,"column":0,"height":3,"width":3}
+PASS A3_read_values | {"row0":["编号","数值","公式"],"row1":["0007",113,"编号"],"row2":[null,"带\t分隔符","尾"]}
+PASS A3_read_formulas | {"B2":"=18+95","C2":"=A1"}
+PASS A3_formula_ready | formulaReadyMs=23.958125
+PASS A4_invalid_selector | ["not_found","invalid_selector"]
+PASS A5_draft_edit | {"A3":"新增"}
+PASS A6_undo | {"undoOk":true,"A3":null}
+PASS A6_redo | {"redoOk":true,"A3":"新增"}
+PASS A7_reopen_snapshot | {"A3":"新增","B2":113,"A2":"0007"}
+PASS A7_snapshot_nonempty | {"beforeBytes":1270,"snapBytes":1295}
+PASS A8_docs_headless_edit_blocked | {"name":"Error","message":"[redi]: Expect 1 dependency item(s) for id \"engine-render.render-manager.service\" but get 0. Did you forget to register it?"}
+PASS A9_slides_node_preset_unavailable | {"code":"ERR_MODULE_NOT_FOUND","message":"Cannot find package '@univerjs/slides' imported from <WORK>/univer-runtime/a"}
+SUMMARY route=A pass=16 fail=0 rss_mb=155.4 out=<OUT>/05-univer-run.json
+
+--- stderr ---
+

@@ -1,0 +1,73 @@
+# 本卡首轮失败的原始输出（保留原文）
+
+工单 REF-01-build-01　日期 2026-12-15
+
+本文件保留施工过程中三次首轮失败的原始输出。修正后的日志见 `03-fixtures-generate-and-verify.txt`、
+`04-stats-baseline.txt` 与 `05-manifests-build-and-verify.txt`；本文件不覆盖它们。
+三次失败全部是本卡自写程序或自写拆分定义的问题，不是被测对象缺陷，也没有通过放宽断言消除。
+
+## 失败 1　清单构建器的逐字子串校验
+
+命令：
+
+```sh
+python3 docs/workstation/evidence/REF-01/REF-01-build-01/programs/ref01_build_manifests.py \
+  --catalog docs/workstation/catalog.tsv \
+  --inventory docs/workstation/evidence/REF-01/REF-01-build-01/manifests/app-inventory-v1.json \
+  --outdir docs/workstation/evidence/REF-01/REF-01-build-01/manifests
+```
+
+原始输出：
+
+```
+CHECK FAILED: B01-2 操作子句不是原文子串：'打开表格'
+CHECK FAILED: B01-3 操作子句不是原文子串：'打开演示'
+EXIT=1
+```
+
+原因：catalog.tsv 中 B01 的操作原文是「同时打开文字、表格、演示并拖到分屏」，
+「打开表格」「打开演示」不是它的逐字子串。
+修正：只改本卡拆分定义 `programs/case_defs_abc.py`，两个子项改为沿用原文整句，
+并在拟定补充中标明目标组件。构建器校验逻辑未改。
+
+## 失败 2　数值基准的 Simpson 积分精度不足
+
+命令：`python3 docs/workstation/evidence/REF-01/REF-01-build-01/programs/ref01_stats_baseline.py --fixtures <夹具目录>`
+
+原始输出（r1 与 r2 关键行）：
+
+```
+P(自写不完全贝塔)=0.02131164112875673
+P(scipy.stats)   =0.021311641128756727
+P(Simpson 积分)  =0.021311276725267083
+与规划第 04/26 节参考值一致: t=True P=False 均值=True df=True
+
+P(自写不完全贝塔)=0.2878641347266906
+P(scipy.stats)   =0.2878641347266908
+P(Simpson 积分)  =0.287863708469778
+与规划第 04/26 节参考值一致: t=True P=False 均值=True df=True
+```
+
+原因：首版在 `[|t|, |t|+60]` 上直接积分，df=4 的 t 分布重尾被截断，偏差约 3.6e-7，
+超出规划第 26 节容差（1e-10 + 1e-8×|参考值|）。
+修正：改用代换 `x = |t|/u`（u 取 (0,1]）把无穷区间映射到有限区间后重算，
+三方法一致（r1 为 0.021311641128756834，r2 为 0.28786413472668854）。
+自写不完全贝塔与 scipy 的值自始至终一致，说明偏差只来自数值积分方法。
+
+## 失败 3　负测互相干扰导致崩溃
+
+命令：`python3 docs/workstation/evidence/REF-01/REF-01-build-01/programs/ref01_verify_fixtures.py --fixtures <夹具目录> --negative`
+
+原始输出（尾部）：
+
+```
+  File ".../zipfile.py", line 1352, in _RealGetContents
+    raise BadZipFile("Bad magic number for central directory")
+zipfile.BadZipFile: Bad magic number for central directory
+...
+PASS 负测 篡改工作簿被散列检出
+negative_exit=1
+```
+
+原因：负测 1 篡改了工作簿副本，负测 2 又打开同一文件，触发 `BadZipFile`。
+修正：负测 2 改用独立副本。断言未被删除或放宽。

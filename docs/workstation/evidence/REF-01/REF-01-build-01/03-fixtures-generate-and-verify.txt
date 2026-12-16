@@ -1,0 +1,97 @@
+# 夹具生成、可重建性与独立回读（相对仓库根执行；最终版程序）
+cmd_generate=python3 docs/workstation/evidence/REF-01/REF-01-build-01/programs/ref01_make_fixtures.py --out 构建/工作站-M0/REF-01/REF-01-build-01/fixtures
+GENERATED 16 files into 构建/工作站-M0/REF-01/REF-01-build-01/fixtures
+  S1/G1-after-B4-6.xlsx
+  S1/G1.xlsx
+  S1/S1-report-after.docx
+  S1/S1-report.docx
+  S1/analysis-params-v1.json
+  S1/chart-r1.png
+  S1/chart-r1.svg
+  S1/chart-r2.png
+  S1/chart-r2.svg
+  S1/distractor/G1.xlsx
+  S2/S2-measurements-expected.xlsx
+  S2/S2-measurements.xlsx
+  S2/distractor/band-01.png
+  S2/images/band-01.png
+  S2/images/band-02.png
+  S2/roi-defs-v1.json
+generate_exit=0
+cmd_regen=python3 docs/workstation/evidence/REF-01/REF-01-build-01/programs/ref01_make_fixtures.py --out <专属临时目录>/regen
+regen_exit=0
+--- 两次生成逐项散列比较（可重建性） ---
+compared=16 mismatch=0 []
+--- 独立回读校验 ---
+cmd_verify=python3 docs/workstation/evidence/REF-01/REF-01-build-01/programs/ref01_verify_fixtures.py --fixtures 构建/工作站-M0/REF-01/REF-01-build-01/fixtures
+PASS 清单逐项与磁盘一致 | 16 项
+PASS G1 Raw!B2:B4 = 1,2,3 | [1, 2, 3]
+PASS G1 Raw!C2:C4 = 4,5,6 | [4, 5, 6]
+PASS 文本编号 0007 保持文本 | '0007'
+PASS 日期单元格为日期类型 | datetime.datetime(2026, 12, 15, 0, 0)
+PASS 公式文本为 =B4+C4 | '=B4+C4'
+PASS 空单元格 H2 为空 | None
+PASS 公式缓存值 G2 = 9 | 9
+PASS 改数后 B4 = 6 | 6
+PASS 改数后公式缓存值 G2 = 12 | 12
+PASS 改数只影响 B4（公式文本未变） | ['B4']
+PASS 同名干扰工作簿散列不同 | 1e28b0047af3 vs 93074fd315b9
+PASS 干扰工作簿数据不同 | [10, 20, 30]
+PASS 参数记录 r1 P 值与规划第 04 节一致
+PASS 参数记录 r2 P 值与规划第 04 节一致
+PASS 参数记录声明等方差双侧
+PASS 冻结对象绑定 r1
+PASS r1 与 r2 图不同
+PASS SVG 标注 rev
+PASS 动态字段 r1 显示 0.02131164113 | ['P = 0.02131164113', '[[DYN run=run-s1-001 rev=r1 inputs=Raw!B2:B4,Raw!C2:C4 method=ttest_independent_two_sample equal_var=true two_sided=true]]']
+PASS 动态字段 r2 显示 0.28786413473 | ['P = 0.28786413473', '[[DYN run=run-s1-001 rev=r2 inputs=Raw!B2:B4,Raw!C2:C4 method=ttest_independent_two_sample equal_var=true two_sided=true]]']
+PASS 动态字段携带输入引用与 rev
+PASS 冻结字段在改数前后完全相同 | ['P = 0.02131164113（冻结副本，来源 r1）', '[[FROZEN rev=r1 value=0.02131164113 source=run-s1-001]]']
+PASS 冻结字段声明来源 r1
+PASS 文档含两张图
+PASS 动态图随版本变化
+PASS 冻结图副本不变
+PASS 页眉存在 | REF-01 合成样例 S1（页眉）
+PASS S2/images/band-01.png 尺寸 8x4 | 8x4
+PASS S2/images/band-01.png 条带 ROI 像素数与均值 | n=8 mean=200.0
+PASS S2/images/band-01.png 全图均值与面积可手算 | mean=57.5 expect=57.5 area_um2=192.0
+PASS S2/images/band-01.png ROI 物理面积 | area_um2=48.0
+PASS S2/images/band-02.png 尺寸 8x4 | 8x4
+PASS S2/images/band-02.png 条带 ROI 像素数与均值 | n=6 mean=120.0
+PASS S2/images/band-02.png 全图均值与面积可手算 | mean=38.75 expect=38.75 area_um2=192.0
+PASS S2/images/band-02.png ROI 物理面积 | area_um2=36.0
+PASS 同名干扰图在同一 ROI 上给出不同均值 | decoy mean=50.0 vs 原图 200.0
+PASS 同名干扰图全图均值可手算 | mean=25.0 expect=25.0
+PASS 结果表表头 12 列 | ['序号', '图像文件', '图像版本ID', 'ROI', 'X', 'Y', '宽', '高', '面积px', '面积um2', '均值', '标定']
+PASS 第 1 行面积与均值可手算 | [1, 'S2/images/band-01.png', 'img-band-01-v1', 'roi-1', 2, 1, 4, 2, 8, 48.0, 200.0, '2x3um']
+PASS 第 2 行面积与均值可手算 | [2, 'S2/images/band-02.png', 'img-band-02-v1', 'roi-2', 1, 1, 3, 2, 6, 36.0, 120.0, '2x3um']
+PASS 每行携带图像版本 ID 与 ROI
+PASS 初始结果表只有表头 | max_row=1
+TOTAL 43 FAILED 0
+verify_exit=0
+--- 负测（故意错误输入） ---
+cmd_negative=python3 docs/workstation/evidence/REF-01/REF-01-build-01/programs/ref01_verify_fixtures.py --fixtures 构建/工作站-M0/REF-01/REF-01-build-01/fixtures --negative
+negative_exit=0
+PASS 第 2 行面积与均值可手算 | [2, 'S2/images/band-02.png', 'img-band-02-v1', 'roi-2', 1, 1, 3, 2, 6, 36.0, 120.0, '2x3um']
+PASS 每行携带图像版本 ID 与 ROI
+PASS 初始结果表只有表头 | max_row=1
+PASS 负测 篡改工作簿被散列检出
+PASS 负测 文本编号转数字被检出 | 7
+PASS 负测 截断 PNG 解码失败
+PASS 负测 冻结字段被改写可检出 | ['P = 0.02131164113（冻结副本，来源 r1）', '[[FROZEN rev=r2 value=0.28786413473 source=run-s1-001]]']
+PASS 负测 误用干扰工作簿被检出
+PASS 负测 错位 ROI 均值不同 | mean=57.5 n=8
+TOTAL 49 FAILED 0
+--- textutil 独立读取 DOCX（仅结构可读性，不等于参考软件重开） ---
+textutil_exit=0
+REF-01 合成样例 S1 报告
+本文件为可重建的合成测试数据，不含任何真实实验内容。
+两组样本来自工作簿 G1.xlsx 的 Raw!B2:B4 与 Raw!C2:C4。
+P = 0.02131164113
+[[DYN run=run-s1-001 rev=r1 inputs=Raw!B2:B4,Raw!C2:C4 method=ttest_independent_two_sample equal_var=true two_sided=true]]
+
+图 1 两组均值（动态，随输入版本刷新）
+P = 0.02131164113（冻结副本，来源 r1）
+[[FROZEN rev=r1 value=0.02131164113 source=run-s1-001]]
+
+图 2 两组均值（冻结副本，来源 r1，不随改数变化）

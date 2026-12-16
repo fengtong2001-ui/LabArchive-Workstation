@@ -1,0 +1,56 @@
+# 全部自建测试运行后残留与会话状态（脱敏）
+{
+  "session": {
+    "IOConsoleLocked": true,
+    "CGSSessionScreenIsLocked": true,
+    "kCGSSessionOnConsoleKey": true,
+    "kCGSSessionSecureInputPID": 418,
+    "locked_at": "2026-12-15T22:44:16+0800",
+    "managername": "Aqua"
+  },
+  "residue": {
+    "dirs": {
+      "Library/WebKit/local.adr01.routeA": false,
+      "Library/WebKit/local.adr01.routeB": false,
+      "Library/Caches/local.adr01.routeA": false,
+      "Library/Caches/local.adr01.routeB": false,
+      "Library/Saved Application State/local.adr01.routeA.savedState": false,
+      "Library/Saved Application State/local.adr01.routeB.savedState": false
+    },
+    "tmp_adr01": [
+      {
+        "name": "com.apple.WebKit.GPU+local.adr01.routeA",
+        "latest_mtime": "2026-12-15T02:43:29"
+      },
+      {
+        "name": "com.apple.WebKit.GPU+local.adr01.routeB",
+        "latest_mtime": "2026-12-15T02:50:05"
+      },
+      {
+        "name": "com.apple.WebKit.Networking+local.adr01.routeA",
+        "latest_mtime": "2026-12-15T02:53:06"
+      },
+      {
+        "name": "com.apple.WebKit.Networking+local.adr01.routeB",
+        "latest_mtime": "2026-12-15T02:54:30"
+      },
+      {
+        "name": "com.apple.WebKit.WebContent+local.adr01.routeA",
+        "latest_mtime": "2026-12-15T02:43:29"
+      },
+      {
+        "name": "com.apple.WebKit.WebContent+local.adr01.routeB",
+        "latest_mtime": "2026-12-15T02:50:05"
+      },
+      {
+        "name": "local.adr01.routeA",
+        "latest_mtime": "2026-12-15T02:43:29"
+      },
+      {
+        "name": "local.adr01.routeB",
+        "latest_mtime": "2026-12-15T02:50:05"
+      }
+    ],
+    "procs": []
+  }
+}

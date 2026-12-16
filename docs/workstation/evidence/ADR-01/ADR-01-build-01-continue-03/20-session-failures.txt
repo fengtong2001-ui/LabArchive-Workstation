@@ -1,0 +1,25 @@
+# 本续派会话自身的失败与修正（保留原文摘要）
+
+## 1. 路线 B 首轮构建失败（退出码 2）
+命令：bash experiments/ADR-01/route-b-tauri/build.sh 构建/工作站-M0/ADR-01/ADR-01-build-01-continue-03/Adr01RouteB.app 构建/工作站-M0/ADR-01/ADR-01-build-01-continue-03/target
+现象：cargo build 成功（Finished release profile in 58.53s），脚本随后报 `binary not found: 构建/工作站-M0/ADR-01/ADR-01-build-01-continue-03/target/release/adr01-route-b`，退出 2。
+根因：build.sh 将相对 CARGO_TARGET_DIR 传给在 crate 子目录中执行的 cargo，cargo 把产物写到 crate 目录下的同名相对路径；脚本却在仓库根相对路径找二进制。
+修正：只改 experiments/ADR-01/route-b-tauri/build.sh，把 TARGET_DIR 规范为绝对路径后再传给 cargo；把本次误写到 crate 目录的产物移回授权构建目录并删除误建的空/临时父目录。
+完整失败日志（脱敏）：build-route-B-first-run-failed.log；修正后重建 exit=0，日志：build-route-B.log。
+
+## 2. 新复验脚本首轮 core 失败（退出码 1，原始输出见 /tmp 本地日志，已脱敏摘要）
+ASSERTION FAILURES:
+ - A.draft_after_w2_save: first_dump=[{"cells": [["91.0", "12.0", "13.0"], ["21.0", "22.0", "23.0"], ["31.0", "32.0", "33.0"], ["41.0", "42.0", "43.0"], ["51.0", "52.0", "53.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "392e92ae0bf5c42b", "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-continue-verify/focus-A/甲/记录.md", "note": "合成记录，用于宿主离线对照试验。", "rev": 1, "rows": 6, "selection": {"c": 0, "k
+ - B.draft_after_w2_save: first_dump=[{"cells": [["91.0", "12.0", "13.0"], ["21.0", "22.0", "23.0"], ["31.0", "32.0", "33.0"], ["41.0", "42.0", "43.0"], ["51.0", "52.0", "53.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "824b6672d08d110b", "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-continue-verify/focus-B/甲/记录.md", "note": "合成记录，用于宿主离线对照试验。", "rev": 1, "rows": 6, "selection": {"c": 0, "k
+ - boundary check failed
+根因：05 焦点路由脚本有 3 次 dump（w1 编辑后、w2 保存后、最终），断言误把 ds[0] 当成 w2 保存后的状态；实际事件与磁盘均正确。只改自写校验断言取 ds[1]，重跑 focus 退出 0。
+
+## 3. 边界静态扫描首轮失败（仅 harness 误报）
+现象：扫描命中 AdrCore.swift 第 2 行注释、main.swift 第 2/74 行（入口适配层本就允许 import AppKit / NSApplication）、adr_core.rs 第 2 行注释。
+修正：只扫描核心实现文件（AdrCore.swift / adr_core.rs，排除入口 main.swift），并跳过注释行；重跑 boundary 退出 0。未放宽对核心文件代码的检查。
+
+## 4. 跨实例夺焦负测首轮失败（退出码 1）
+根因：首版 drive-continue-nofocus-1.json 只做保存未先改单元格，保存写回字节与原件相同导致 甲 hash 未变；拒绝与恢复聚焦事件本身已通过。
+修正：在该驱动脚本中先经页面提交一次单元格修改再等待夺焦，重跑 nofocus 退出 0（拒绝后未写盘，恢复聚焦后写入）。仅改自写驱动脚本与断言。
+
+注：以上失败均为本轮试验脚本/构建脚本问题，未通过修改应用写入策略、移除断言或伪造结果消除；应用源码在本轮另外修正了规格缺口（见 WORKLOG 第 4 节与 ADR-01-DECISION.md 第 14 节）。

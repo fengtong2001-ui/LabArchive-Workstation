@@ -1,0 +1,52 @@
+# MOD-A 格式适配器验收摘要（tests/grid 断言摘录，脱敏）
+
+能力声明 capabilities():
+{
+  "contractVersion": "1.0.0",
+  "formats": {
+    "xlsx": {
+      "level": "minimal-ooxml-subset",
+      "supported": [
+        "simple worksheets",
+        "inline/shared strings",
+        "numbers",
+        "booleans",
+        "ISO date cells",
+        "formulas with cached values"
+      ],
+      "rejectedWith": [
+        "unsupported_capability for macros/styles/drawings/shared or array formulas/unknown parts"
+      ]
+    },
+    "csv": {
+      "level": "utf8-text",
+      "delimiter": ",",
+      "types": [
+        "text",
+        "empty"
+      ]
+    },
+    "tsv": {
+      "level": "utf8-text",
+      "delimiter": "\t",
+      "types": [
+        "text",
+        "empty"
+      ]
+    }
+  },
+  "unsupportedFormatCode": "unsupported_format",
+  "noEngineSdk": true,
+  "originalWriteEnabled": false
+}
+
+显式降级/不支持格式/宏/复杂夹具/文本往返相关断言：
+- [PASS] Q05_06_unsupported_formats_explicit_unsupported_format | {"docx": [false, "unsupported_format", true], "xls": [false, "unsupported_format", true], "ods": [false, "unsupported_format", true], "pdf": [false, "unsupported_format", true]}
+- [PASS] Q05_07_malformed_xlsx_is_explicit_invalid_request | {"error": "invalid_request"}
+- [PASS] Q05_08_xlsx_macro_part_explicitly_rejected | {"error": "unsupported_capability", "details": {"feature": "macros", "part": "xl/vbaProject.bin", "reason": "unsupported_capability"}}
+- [PASS] Q05_09_complex_fixture_explicit_downgrade_no_data_loss | {"error": "unsupported_capability", "details": {"feature": "unsupported_part", "part": "docProps/app.xml", "reason": "unsupported_capability"}}
+- [PASS] Q05_10_csv_tsv_text_roundtrip_and_typed_export_explicit_rejection | {"csv": {"A1": {"valueType": "text", "value": "0007"}, "B2": {"valueType": "text", "value": "hello, world"}}, "typedCsvError": "unsupported_capability"}
+
+仓库夹具只读核对：fixtures/复制预览.xlsx SHA-256 = 20c91d26f5f5204fad7ff6714d857a08f4ac8a3c17ae7e580e89debf24a2c114（tests/grid Q05_09 断言运行后散列不变）
+adapter 不写磁盘、不导入 editor/core/office SDK；输出字节确定（xlsx zip 固定时间戳）；原件写入仍关闭。
+

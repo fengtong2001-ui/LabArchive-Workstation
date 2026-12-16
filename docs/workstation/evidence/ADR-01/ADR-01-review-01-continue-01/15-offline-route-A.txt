@@ -1,0 +1,47 @@
+# 实际离线沙箱、提交与退出（验收员独立）
+沙箱配置=(version 1)(allow default)(deny network*)
+对照探针（沙箱外） exit=0 out=CONNECT_OK
+对照探针（沙箱内） exit=0 out=CONNECT_FAIL PermissionError [Errno 1] Operation not permitted err=
+
+## 路线 A
+session={"IOConsoleLocked": false, "CGSSessionScreenIsLocked": null, "kCGSSessionOnConsoleKey": true, "managername": "Aqua", "cg": "CGSSessionScreenIsLocked=nil"}
+exit=0
+stderr=(空)
+app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 363, "windows": 2}
+edits=[('w1', 'setCell'), ('w2', 'setCell')] commits=[('w1', {'bytes': 258, 'fingerprint': '0c3fb93ac78e7c888184b681a84a1ca9a4edc8330f116b6038f615a1fc9c6b4d', 'locator': '<TMP>/offline-A/甲/记录.md'}), ('w2', {'bytes': 258, 'fingerprint': '9cc129113cfbbf0b79a6e3b23307cd166a6b18b80fd985f35ec783cc9ebf1e32', 'locator': '<TMP>/offline-A/乙/记录.md'})]
+files before={"甲": ["66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", 258], "乙": ["682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", 258], "丙": ["50228d3c340d22c3f40d3a324ecc67d6d2221d28c7e5d0bbfaea4c0199952c3f", 264]}
+files after={"甲": ["0c3fb93ac78e7c888184b681a84a1ca9a4edc8330f116b6038f615a1fc9c6b4d", 258], "乙": ["9cc129113cfbbf0b79a6e3b23307cd166a6b18b80fd985f35ec783cc9ebf1e32", 258], "丙": ["50228d3c340d22c3f40d3a324ecc67d6d2221d28c7e5d0bbfaea4c0199952c3f", 264]}
+stray=[]
+
+事件：
+1	73	doc.opened	w1	{"bytes": 258, "cols": 3, "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/offline-A/甲/记录.md", "rows": 4}
+2	73	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	149	window.opened	w1	{"locator": "<TMP>/offline-A/甲/记录.md", "title": "记录.md · 2389d0bf168ef3ab"}
+4	150	doc.opened	w2	{"bytes": 258, "cols": 3, "fingerprint": "682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", "locator": "<TMP>/offline-A/乙/记录.md", "rows": 4}
+5	150	draft.recovered	w2	{"records": 0, "skipped": 0, "torn": false}
+6	175	window.opened	w2	{"locator": "<TMP>/offline-A/乙/记录.md", "title": "记录.md · 1dee2ada7198b5d1"}
+7	218	window.key	w2	{"appActive": true}
+8	363	app.ready		{"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 363, "windows": 2}
+9	679	window.key	w1	{"appActive": true}
+10	811	window.focus_request	w1	{"appActive": true, "ok": true}
+11	935	edit.applied	w1	{"c": 0, "old": "101.0", "op": "setCell", "r": 0, "value": "191.5"}
+12	1054	command.routed	w1	{"keyWindow": "w1", "name": "save", "via": "menu"}
+13	1059	commit.done	w1	{"bytes": 258, "fingerprint": "0c3fb93ac78e7c888184b681a84a1ca9a4edc8330f116b6038f615a1fc9c6b4d", "locator": "<TMP>/offline-A/甲/记录.md"}
+14	1181	window.key	w2	{"appActive": true}
+15	1308	window.focus_request	w2	{"appActive": true, "ok": true}
+16	1431	edit.applied	w2	{"c": 1, "old": "202.0", "op": "setCell", "r": 0, "value": "292.5"}
+17	1556	command.routed	w2	{"keyWindow": "w2", "name": "save", "via": "key"}
+18	1558	commit.done	w2	{"bytes": 258, "fingerprint": "9cc129113cfbbf0b79a6e3b23307cd166a6b18b80fd985f35ec783cc9ebf1e32", "locator": "<TMP>/offline-A/乙/记录.md"}
+19	1679	host.note		{"kind": "dump", "state": [{"cells": [["191.5", "102.0", "103.0"], ["104.0", "105.0", "106.0"], ["107.0", "108.0", "109.0"], ["110.0", "111.0", "112.0"]], "cols": 3, "committed": true, "composing": false, "docKey": "2389d0bf168ef3ab", "fingerprint": "0c3fb93ac78e7c888184b681a84a1ca9a4edc8330f116b6038f615a1fc9c6b4d", "locator": "<TMP>/offline-A/甲/记录.md", "note": "验收合成文档甲。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成甲", "undoDepth": 1, "window": "w1"}, {"cells": [["201.0", "292.5", "203.0"], ["204.0", "205.0", "206.0"], ["207.0", "208.0", "209.0"], ["210.0", "211.0", "212.0"]], "cols": 3, "committed": true, "composing": false, "docKey": "1dee2ada7198b5d1", "fingerprint": "9cc129113cfbbf0b79a6e3b23307cd166a6b18b80fd985f35ec783cc9ebf1e32", "locator": "<TMP>/offline-A/乙/记录.md", "note": "验收合成文档乙。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成乙", "undoDepth": 1, "window": "w2"}]}
+20	1803	host.metrics		{"phys_footprint": 29574296, "resident_size": 107151360, "resident_size_peak": 107200512, "windows": 2}
+21	1804	app.exit		{"code": 0, "reason": "drive-quit"}
+
+断言：
+PASS	A.offline_exit0	exit=0 stderr=
+PASS	A.offline_ready_operable	app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 363, "windows": 2}
+PASS	A.offline_edit_applied	edits=[('w1', 'setCell'), ('w2', 'setCell')]
+PASS	A.offline_commands_routed	routed=[('w1', {'keyWindow': 'w1', 'name': 'save', 'via': 'menu'}), ('w2', {'keyWindow': 'w2', 'name': 'save', 'via': 'key'})] rejected=[]
+PASS	A.offline_commit_done	commits=[["w1", {"bytes": 258, "fingerprint": "0c3fb93ac78e7c888184b681a84a1ca9a4edc8330f116b6038f615a1fc9c6b4d", "locator": "<TMP>/offline-A/甲/记录.md"}], ["w2", {"bytes": 258, "fingerprint": "9cc129113cfbbf0b79a6e3b23307cd166a6b18b80fd985f35ec783cc9ebf1e32", "locator": "<TMP>/offline-A/乙/记录.md"}]]
+PASS	A.offline_files_committed	甲_changed=True 乙_changed=True
+PASS	A.offline_no_temp_in_root	stray=[]
+PASS	A.offline_old_doc_untouched	丙_unchanged=True

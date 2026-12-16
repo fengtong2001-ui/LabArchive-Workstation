@@ -1,0 +1,30 @@
+# DEMO-02 环境与文件清单（01-env-and-files）
+
+时间：2026-12-16T23:24:54+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无网络；无新依赖下载/安装；未启动 GUI/Office/WPS/EndNote/Zotero/LibreOffice；未读取/修改用户真实文献库/附件/配置/样本）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：demo/s2/、tests/demo02/、tools/demo02/；交接资料 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；证据目录 docs/workstation/evidence/DEMO-02/DEMO-02-build-01/。
+说明：ImageJ 仅使用仓库隔离目录既有资产 构建/imagej/（gitignored，不随仓库提交、不下载）；测试合成图/合成附件只写在 --workdir 全新临时目录；未修改既有 contracts/core/shell/hosts/editors/adapters/workers/demo/s1/tests/demo01/旧证据/正式应用/夹具；未提交/推送。
+
+## files in demo/s2
+67118d6bd4023f1d5b26c51695d2645f7a7a2e5bc003ce6f40864aae10ab69bb      4618  demo/s2/README.md
+0a66d6f2916e86a6668950a65992c5964a35650f7a0e2c000e65c90ab4170bf4       651  demo/s2/__init__.py
+d11f44ed33ebfd08a731965dd5ff04750a64ed6faad20f198cdde1b92c522005      3919  demo/s2/artifacts.py
+25d814d9552cd1d0dcef76ab877938e54767ed7ff997b9c6b654f0e26a33dc52     27657  demo/s2/citations.py
+2170d3b53cc921df321229d9f72c189b18317b663478642c91c9df33ff438fb3      8250  demo/s2/office.py
+a6a57285024751016ed4b65b5d709b2d3eea310e01612113e58e2789da6c197b     13744  demo/s2/panes.py
+54add4c5a21dc1bb69a89dd04fe3599feb92f11fb8d3aa5305a3127ac27e680d     43989  demo/s2/workflow.py
+
+## files in tests/demo02
+7afd5887f92a00bec4ff0845bb444cf6feea33a8e76293e20348a996ec836dfd      7748  tests/demo02/README.md
+3bec0b6125c2be577b4af793f6bd810a8961f1adcaf245ec934f16d98b5ce9f7       833  tests/demo02/run_tests.py
+
+## files in tools/demo02
+3199d4e6b57e31061ab6d079aaee3681ddd4854262c3c7325f9b2de3fda438d8     88931  tools/demo02/run_demo02_tests.py
+
+## 说明
+- 新增代码均为纯 Python 3.9 标准库 + 既有正式工作台公开层；demo/s2 只做组合根/公开端口编排，不复制业务逻辑、不新建存储层、不改既有模块。
+- 既有模块缺口与有限降级：MOD-C 无 Grouped 表/按组汇总 API（集成层普通 Column 表投影 + 真实 t 检验交叉核对）；MOD-A 无整行原子 API（集成层逐格写同一表+记录级索引）；MOD-F 无原生引文锚点/文本范围替换（继承 CitationPort 有限降级）；MOD-D 无外部文件移动/重连守卫（集成层合成图范围 SHA-256 显式守卫）。详见 ADR-07。
+- 外部 EndNote/Zotero/WPS/Office/ImageJ/Fiji/Prism 桌面重开与原生库/GUI 未验（07-external-unverified.json）；未下载/安装任何依赖。
+- 01 不列自身/证据散列；09 统一列证据散列；原始证据 00-pre-state.json、ADR-07、README/WORKLOG、02–08 见本目录。
+

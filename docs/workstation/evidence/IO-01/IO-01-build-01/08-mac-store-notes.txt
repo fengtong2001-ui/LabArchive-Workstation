@@ -1,0 +1,19 @@
+# IO-01 MAC-01 / STORE-01 证据对照与边界说明
+
+## MAC-01（旧版原件保存，独立复核通过项）对照
+- 原子替换：MAC-01 E2 以 inode 变化验证原子替换（旧实现协调替换未进入回调的环境限制见 MAC-01）；本端口以同目录临时文件 + fsync + 回读校验 + os.replace + 目录 fsync 实现单点写入，S02 实测目标 inode 变化。
+- 备份保护：MAC-01 E2/E7/E9 备份逐字节等于写前原件、备份夹 0700、备份文件保留原件权限（实测 0640）、备份可恢复且原备份不被改写、权限过宽备份夹被拒；本端口 S02/S13/S14 对应验证（备份目录 `.labarchive_backups` 0700、备份模式 0640、恢复后原备份不变、0755 备份夹拒绝）。
+- 冲突保护：MAC-01 E4/E5 过期版本/暂存期外部写入均拒绝且保留外部字节与 inode、不新增备份；本端口 S04（过期指纹→fingerprint_mismatch）、S05（stat 变动→version_conflict）、S06（after_backup 暂存期外部改写→fingerprint_mismatch 并清理备份/临时）验证，错误码遵循冻结 contracts 并带 compare/reload/saveAs 可恢复动作。
+- 取消：MAC-01 E6 目标字节/inode 不变、无备份/暂存；本端口 S07 `run_cancelled`、无 `.labarchive_txn`/备份目录。
+- 链接/越界/权限：MAC-01 E8/E9 符号链接源/备份夹、根外目标、0444/0500/多硬链接/备份夹过宽均拒绝；本端口 S08–S13 分别返回 `permission_denied` 明确 reason（target_not_writable/directory_not_writable/hardlink_not_allowed/symlink_not_allowed/backup_dir_symlink/backup_dir_not_private/out_of_root），目标与根外文件不变。
+- 差异：本端口为无头 Python 平台库，未启动任何 GUI；备份夹命名/位置（同目录 `.labarchive_backups`）和日志状态目录 `.labarchive_txn` 为本卡沙盒设计，不复用旧版应用路径；MAC-01 中 NSFileCoordinator 在本机未进入回调，本端口仅提供 `coordinator(path, rel, op)` 注入缝并验证调用（S15），真实平台协调器未验，不声称替代 NSFileCoordinator/Windows 协调。
+
+## STORE-01（沙盒存储与 T04 故障注入）对照
+- STORE-01 T04 三崩溃阶段（prepare/replace/log_confirm，各 10 次子进程强退）用于草稿/修订日志；本端口将同语义用于原件文件事务：prepare 崩溃无意图/无备份/无目标改动；replace 崩溃后未确认意图按备份回滚；log_confirm 崩溃后确认已持久化、重开幂等回放。本卡 T04_01–03 各 10 轮真实子进程 `os._exit(17)` 结果：{"prepare": {"iterations": 10, "passed": 10}, "replace": {"iterations": 10, "passed": 10}, "log_confirm": {"iterations": 10, "passed": 10}}。
+- 本端口 journal 为 `.labarchive_txn/journal.jsonl` 带 prevHash+checksum 校验链与撕裂尾隔离，记录 intent/item/confirm/rollback/abort/conflict；不修改 `core/project/` 或 STORE-01 存储代码。
+- 多目标：STORE-01 并发/冲突语义在文件端口体现为准备阶段全量冲突检查（无一修改）、多目标逐项 `item` 回执 + `confirm`、中途失败补偿与 `replace` 部分崩溃恢复（M01–M05）；恢复期间遇外部改写停止覆盖并保留双方副本（T04_04 `commit_conflict`/needs_review）。
+
+## 安全边界与未验
+- 所有测试根/文件均为 `--workdir` 下新临时目录；未触碰用户原件、真实实验目录、个人配置或仓库文件；`GLOBAL_ORIGINAL_WRITE_ENABLED = False`，正式应用原件写入保持关闭，待 DEMO-01 在合成项目中接线。
+- 未验：真实 macOS NSFileCoordinator/Windows 协调器、跨进程并发写者锁、磁盘满/断电硬件、不同文件系统/大文件、备份/状态目录自动清理、真实 Word/Office 等其它模块；以注入 OSError/子进程 os._exit 和权限位测试模拟故障。
+

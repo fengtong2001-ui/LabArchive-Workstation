@@ -1,0 +1,11 @@
+{
+  "defaultDelayMs": 120,
+  "steps": [
+    {"step": "focus", "window": "w1"},
+    {"step": "cell", "window": "w1", "r": 0, "c": 0, "value": "505.5"},
+    {"step": "sleep", "ms": 2500},
+    {"step": "command", "window": "w1", "name": "save", "via": "menu"},
+    {"step": "dump"},
+    {"step": "quit"}
+  ]
+}

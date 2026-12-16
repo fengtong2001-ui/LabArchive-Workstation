@@ -1,0 +1,43 @@
+# 12 立项日同码探针复跑与对照（MAC-02-review-01）
+## 立项日证据原文
+--- evidence/probe.swift.txt 末 6 行
+defer{b.releaseGlobally()}
+let i=NSPasteboardItem()
+let png=try Data(contentsOf:URL(fileURLWithPath:CommandLine.arguments[2]))
+print("item:",i.setData(png,forType:.png))
+b.clearContents()
+print("board:",b.writeObjects([i]),"same:",b.data(forType:.png)==png)
+--- evidence/probe.txt 全文
+plain-write-read: true
+coordination callback: false NSCocoaErrorDomain 512 The file “1E8D25CA-8199-4D34-8EB7-83740BFEE612.csv” couldn’t be saved in the folder “probe”.
+item: true
+board: false same: false
+--- evidence/mac.txt 中 preview 段
+12:FAIL: 剪贴板未保留原始 PNG 字节
+15:preview=2
+--- evidence/compare.txt 中 preview 段
+4:== Head ==
+10:FAIL: 剪贴板未保留原始 PNG 字节
+13:preview=2
+14:== Classic ==
+20:FAIL: 剪贴板未保留原始 PNG 字节
+23:preview=2
+
+## 本会话原样复跑立项日探针（不改一行）
+源文件散列: e12b9cce6e9d1e3de78d07a791038e2269c2a2bace289c39c4e831a035a2aac3  WORK/legacy-probe/probe.swift
+与 evidence/probe.swift.txt 相同: YES
+swiftc exit=
+--- 运行（使用本会话自建 PNG rev-A.png 与本会话自建临时目录）
+plain-write-read: true
+coordination callback: true no error 0 
+item: true
+board: true same: true
+legacy-probe exit=0
+--- 再次运行（另一块随机命名板）
+plain-write-read: true
+coordination callback: true no error 0 
+item: true
+board: true same: true
+legacy-probe exit=0
+--- 临时目录残留 CSV 计数
+0

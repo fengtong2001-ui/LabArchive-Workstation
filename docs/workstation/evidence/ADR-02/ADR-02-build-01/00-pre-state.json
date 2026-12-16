@@ -1,0 +1,88 @@
+{
+  "capturedAt": "2026-12-16T11:26:43+08:00",
+  "cwd": "<REPO>",
+  "uname": "macOS-27.2.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "python": "3.9.6",
+  "fixtures": {
+    "复制预览.docx": "71fea1a192d4a6b265dab01ef7ab2c3bb3356e9592277d31d1841fece6e5d78b",
+    "复制预览.pptx": "404febf3330f5bd974fae4e8976a344ef00028ba0154f480ed6956def351d957",
+    "复制预览.xlsx": "20c91d26f5f5204fad7ff6714d857a08f4ac8a3c17ae7e580e89debf24a2c114"
+  },
+  "preexistingDocHashes": {
+    "docs/workstation/tasks.json": "bdd17add3307737e1f0bd490652d55845f3651b06bfc56d7079b8c984bf42def",
+    "docs/workstation/HANDOFF.md": "ef820e10c24db0ae14f24ff80d11d4c22e05ff0025585a2e8be067f9b133ebb9",
+    "docs/workstation/STATUS.md": "3e122f2099c51eb2eee3ef2dde17c0cac5a54a3b0b53bdc6540a1921abae204a",
+    "docs/workstation/PLAN.md": "7e14909545baa8c73ba5e17241d517c13e0c023ea21d338e20291c6639f11710",
+    "docs/workstation/check.py": "f96e86c76b3203d23113d44809ccbe59e1e19f2d7cf7338e8aa5a770024d8b05"
+  },
+  "gitStatus": {
+    "cmd": "git status --short --branch",
+    "rc": 0,
+    "out": "## main...origin/main [behind 2]\n M mac/ArchiveApp.swift\n M mac/SpecialistFormats.swift\n?? AGENTS.md\n?? docs/\n?? experiments/\n?? mac/DeskPrototype/",
+    "err": ""
+  },
+  "head": {
+    "cmd": "git rev-parse HEAD",
+    "rc": 0,
+    "out": "c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0",
+    "err": ""
+  },
+  "branch": {
+    "cmd": "git branch --show-current",
+    "rc": 0,
+    "out": "main",
+    "err": ""
+  },
+  "checkBefore": {
+    "cmd": "python3 docs/workstation/check.py",
+    "rc": 0,
+    "out": "OK 33 tasks, 104 cases, current ADR-02",
+    "err": ""
+  },
+  "disk": {
+    "cmd": "df -k /",
+    "rc": 0,
+    "out": "Filesystem     1024-blocks      Used Available Capacity iused     ifree %iused  Mounted on\n/dev/disk3s1s1   239362496  13436976  28900468    32%  486811 289004680    0%   /",
+    "err": ""
+  },
+  "memoryBytes": 17179869184,
+  "node": {
+    "cmd": "node -v",
+    "rc": 0,
+    "out": "v24.22.3",
+    "err": ""
+  },
+  "npm": {
+    "cmd": "npm -v",
+    "rc": 0,
+    "out": "11.19.1",
+    "err": ""
+  },
+  "univerPreinstalled": {
+    "npmCacheHits": "<HOME>/.npm/_cacache/index-v5/95/90/8bc99a81a5a3be42ff30862d18539ed67a4ea20bf6abff67b4b043d0f36e\n<HOME>/.npm/_cacache/index-v5/95/76/40dbe64f73f5b06da89bab5dbf30ac3062bb2a8490906aab8a1cf5f16a8e\n<HOME>/.npm/_cacache/index-v5/0c/6c/c16707abd8a99375d1df6732616d2f86046d96bded359aac279e16d3bf41\n<HOME>/.npm/_cacache/index-v5/50/28/9d350586275fb94a666e4a27709f0d28737a6f7651a6c0db94b54ba1ebf2\n<HOME>/.npm/_cacache/index-v5/68/3c/fd6d119f45f4b4ea06e8d038ecf1aa829620547f19180eae5e622c753ea8",
+    "apps": "Antigravity.app AppCleaner.app BaiduNetdisk.app ChatGPT.app Clash Verge.app Cursor.app DEVONthink.app DSH NEXT.app DingTalk.app Epic Games Launcher.app Gemini.app ImageJ.app Keynote.app MailMaster.app Microsoft Edge.app Muse.app Numbers.app OpenCode.app Orca.app Pages.app Prism 9.app QQ.app QQMusic.app Safari.app SwitchResX Installer.app TencentMeeting.app UURemote.app Visual Studio Code.app WeChat.app WorkBuddy.app ZCode.app Zenmap.app Zotero.app ego lite.app magpie.app ncat.app nmap.app nping.app wechatwebdevtools.app wpsoffice.app 抖音.app 欢乐麻将.app"
+  },
+  "experimentsBefore": [
+    "ADR-01",
+    "ADR-02"
+  ],
+  "evidenceBefore": [
+    "ADR-01",
+    "ADR-02",
+    "BASE-01",
+    "MAC-01",
+    "MAC-02",
+    "README.md",
+    "REF-01",
+    "S1.json",
+    "UI-WB",
+    "baseline.json",
+    "compare.txt",
+    "dotnet.txt",
+    "mac.txt",
+    "probe.swift.txt",
+    "probe.txt",
+    "room.txt"
+  ]
+}

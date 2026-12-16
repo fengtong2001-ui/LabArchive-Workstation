@@ -1,0 +1,2 @@
+# ref01_app_inventory.py 的标准错误输出
+# 本次运行 stderr 为空（退出码 0）

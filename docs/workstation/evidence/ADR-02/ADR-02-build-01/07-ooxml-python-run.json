@@ -1,0 +1,338 @@
+{
+  "route": "B",
+  "name": "ooxml-python",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "versions": {
+    "openpyxl": "3.1.5",
+    "python-docx": "1.2.0",
+    "python-pptx": "1.0.2",
+    "lxml": "6.2.1",
+    "pillow": "11.3.0",
+    "xlsxwriter": "3.3.6"
+  },
+  "results": [
+    {
+      "id": "fixture_sha_xlsx",
+      "ok": true,
+      "detail": "20c91d26f5f5204fad7ff6714d857a08f4ac8a3c17ae7e580e89debf24a2c114"
+    },
+    {
+      "id": "copy_sha_xlsx",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "fixture_sha_docx",
+      "ok": true,
+      "detail": "71fea1a192d4a6b265dab01ef7ab2c3bb3356e9592277d31d1841fece6e5d78b"
+    },
+    {
+      "id": "copy_sha_docx",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "fixture_sha_pptx",
+      "ok": true,
+      "detail": "404febf3330f5bd974fae4e8976a344ef00028ba0154f480ed6956def351d957"
+    },
+    {
+      "id": "copy_sha_pptx",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "X1_read",
+      "ok": true,
+      "detail": "{'A1': '编号', 'A2': '0007', 'B2': '=18+95', 'B3': '带\\t分隔符', 'C3': '尾'}"
+    },
+    {
+      "id": "X1_describe",
+      "ok": true,
+      "detail": "{'format': 'xlsx', 'sheets': [{'name': '样例', 'dimensions': 'A1:C3', 'max_row': 3, 'max_column': 3}], 'images': 1}"
+    },
+    {
+      "id": "X2_invalid_selector",
+      "ok": true,
+      "detail": "['not_found', 'invalid_selector']"
+    },
+    {
+      "id": "X2_no_write",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "X3_draft_edit",
+      "ok": true,
+      "detail": "{'A3': '新增'}"
+    },
+    {
+      "id": "X4_prepare_readback",
+      "ok": true,
+      "detail": "[{'selector': '样例!A3', 'expected': '新增', 'got': '新增', 'ok': True}]"
+    },
+    {
+      "id": "X4_prepare_source_untouched",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "X4_prepare_parts",
+      "ok": true,
+      "detail": "{'removed': [], 'added': [], 'changed': ['docProps/core.xml', 'xl/drawings/drawing1.xml', 'xl/worksheets/sheet1.xml'], 'same_count': 10, 'before_count': 13, 'after_count': 13}"
+    },
+    {
+      "id": "X4_candidate_fresh_read",
+      "ok": true,
+      "detail": "{'A3': '新增', 'A2': '0007', 'B2': '=18+95', 'images': 1}"
+    },
+    {
+      "id": "X5_commit",
+      "ok": true,
+      "detail": "{'revision': 1, 'old_fingerprint': '20c91d26f5f5204fad7ff6714d857a08f4ac8a3c17ae7e580e89debf24a2c114', 'new_fingerprint': '70c0ec501a765f2dc9efccf6965667b579ac1e44debb839859d400ed39232b2e', 'backup': '<WORK>/run-b/state-xlsx/backups/复制预览.rev0000.42791.bak', 'idempotency_key': 'xlsx-op-1', 'edits': 1}"
+    },
+    {
+      "id": "X5_commit_idempotent",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "id": "X6_reopen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "X7_undo_exact",
+      "ok": true,
+      "detail": "20c91d26f5f5204fad7ff6714d857a08f4ac8a3c17ae7e580e89debf24a2c114"
+    },
+    {
+      "id": "X7_undo_no_revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "X7_reopen_after_undo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "X8_stale_conflict",
+      "ok": true,
+      "detail": "fingerprint_mismatch"
+    },
+    {
+      "id": "D1_read",
+      "ok": true,
+      "detail": "{'format': 'docx', 'paragraphs': ['可选文字', '第二段', ''], 'tables': 0, 'sections': 1, 'inline_shapes': 1}"
+    },
+    {
+      "id": "D2_invalid_selector",
+      "ok": true,
+      "detail": "['not_found', 'not_found']"
+    },
+    {
+      "id": "D3_draft_edit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "D4_prepare_readback",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "D4_prepare_parts",
+      "ok": true,
+      "detail": "{'removed': [], 'added': [], 'changed': ['word/document.xml'], 'same_count': 17, 'before_count': 18, 'after_count': 18}"
+    },
+    {
+      "id": "D4_candidate_fresh_read",
+      "ok": true,
+      "detail": "{'paragraphs': ['可选文字', '第二段（改）', ''], 'inline_shapes': 1}"
+    },
+    {
+      "id": "D5_commit",
+      "ok": true,
+      "detail": "{'revision': 1, 'old_fingerprint': '71fea1a192d4a6b265dab01ef7ab2c3bb3356e9592277d31d1841fece6e5d78b', 'new_fingerprint': 'a6734026f7551398c69575dca450f357b5cba64d8d5c578127db4065a5d5bf42', 'backup': '<WORK>/run-b/state-docx/backups/复制预览.rev0000.42791.bak', 'idempotency_key': 'docx-op-1', 'edits': 1}"
+    },
+    {
+      "id": "D6_reopen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "D7_undo_exact",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "D7_undo_no_revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "D7_reopen_after_undo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "D8_stale_conflict",
+      "ok": true,
+      "detail": "fingerprint_mismatch"
+    },
+    {
+      "id": "P1_read",
+      "ok": true,
+      "detail": "{'format': 'pptx', 'slide_count': 2, 'slides': [{'shape_count': 3, 'shapes': [{'name': 'TextBox 1', 'shape_id': 2, 'shape_type': 'TEXT_BOX (17)', 'has_text_frame': True, 'text': '第乙页｜批次 0007\\n第二段'}, {'name': 'Picture 2', 'shape_id': 3, 'shape_type': 'PICTURE (13)', 'has_text_frame': False, 'text': None}, {'name': 'Picture 2', 'shape_id': 99, 'shape_type': 'PICTURE (13)', 'has_text_frame': False, 'text': None}]}, {'shape_count': 1, 'shapes': [{'name': 'TextBox 1', 'shape_id': 2, 'shape_type': 'TEXT_BOX (17)', 'has_text_frame': True, 'text': '第甲页'}]}]}"
+    },
+    {
+      "id": "P2_invalid_selector",
+      "ok": true,
+      "detail": "['not_found', 'not_found', 'invalid_selector']"
+    },
+    {
+      "id": "P3_draft_edit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P4_prepare_readback",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P4_prepare_parts",
+      "ok": true,
+      "detail": "{'removed': [], 'added': [], 'changed': ['ppt/_rels/presentation.xml.rels', 'ppt/slides/_rels/slide1.xml.rels', 'ppt/slides/_rels/slide2.xml.rels', 'ppt/slides/slide1.xml', 'ppt/slides/slide2.xml'], 'same_count': 36, 'before_count': 41, 'after_count': 41}"
+    },
+    {
+      "id": "P4_candidate_fresh_read",
+      "ok": true,
+      "detail": "{'slides': ['第乙页｜批次 0007\\n第二段（改）', '第甲页'], 'shapes': [3, 1]}"
+    },
+    {
+      "id": "P5_commit",
+      "ok": true,
+      "detail": "{'revision': 1, 'old_fingerprint': '404febf3330f5bd974fae4e8976a344ef00028ba0154f480ed6956def351d957', 'new_fingerprint': '57cb6c3e5ece1a1bff07d5d53065a8f6d85c7f0e0626fba659fdb9934f3193ec', 'backup': '<WORK>/run-b/state-pptx/backups/复制预览.rev0000.42791.bak', 'idempotency_key': 'pptx-op-1', 'edits': 1}"
+    },
+    {
+      "id": "P6_reopen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P7_undo_exact",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P7_undo_no_revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P7_reopen_after_undo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P8_stale_conflict",
+      "ok": true,
+      "detail": "fingerprint_mismatch"
+    }
+  ],
+  "pass": 46,
+  "fail": 0,
+  "timings_ms": {
+    "xlsx": {
+      "open_read": 5.348,
+      "draft_edit": 0.011,
+      "prepare": 4.449,
+      "commit": 1.147,
+      "commit_repeat": 0.001,
+      "reopen_new_session": 1.897,
+      "undo": 1.836
+    },
+    "docx": {
+      "open_read": 3.639,
+      "draft_edit": 0.052,
+      "prepare": 8.251,
+      "commit": 1.007,
+      "undo": 3.591
+    },
+    "pptx": {
+      "open_read": 3.232,
+      "draft_edit": 0.11,
+      "prepare": 5.679,
+      "commit": 0.972,
+      "undo": 2.625
+    }
+  },
+  "part_diffs": {
+    "xlsx": {
+      "removed": [],
+      "added": [],
+      "changed": [
+        "docProps/core.xml",
+        "xl/drawings/drawing1.xml",
+        "xl/worksheets/sheet1.xml"
+      ],
+      "same_count": 10,
+      "before_count": 13,
+      "after_count": 13
+    },
+    "docx": {
+      "removed": [],
+      "added": [],
+      "changed": [
+        "word/document.xml"
+      ],
+      "same_count": 17,
+      "before_count": 18,
+      "after_count": 18
+    },
+    "pptx": {
+      "removed": [],
+      "added": [],
+      "changed": [
+        "ppt/_rels/presentation.xml.rels",
+        "ppt/slides/_rels/slide1.xml.rels",
+        "ppt/slides/_rels/slide2.xml.rels",
+        "ppt/slides/slide1.xml",
+        "ppt/slides/slide2.xml"
+      ],
+      "same_count": 36,
+      "before_count": 41,
+      "after_count": 41
+    }
+  },
+  "limitations": {
+    "xlsx": {
+      "formula_cached_value_after_save": null,
+      "note": "openpyxl does not evaluate formulas; saving drops cached formula values, formula text is kept"
+    },
+    "docx": {
+      "changed_parts": [
+        "word/document.xml"
+      ],
+      "note": "adapter avoids dereferencing section.header/footer; accessing them made python-docx add header1.xml/footer1.xml parts in first run"
+    },
+    "pptx": {
+      "changed_parts": [
+        "ppt/_rels/presentation.xml.rels",
+        "ppt/slides/_rels/slide1.xml.rels",
+        "ppt/slides/_rels/slide2.xml.rels",
+        "ppt/slides/slide1.xml",
+        "ppt/slides/slide2.xml"
+      ],
+      "note": "python-pptx rewrites both slide XMLs and slide relationships even when one shape is edited; no parts lost"
+    }
+  },
+  "max_rss_raw": 92831744,
+  "max_rss_kb": 90656.0,
+  "max_rss_mb": 88.53,
+  "network_used_by_test": false,
+  "gui_used_by_test": false
+}

@@ -1,0 +1,36 @@
+# 15 验收后状态核对（MAC-02-review-01）
+## 分支与 HEAD
+main
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+## 索引清单散列（应与 01-pre-state.txt 相同）
+     100
+fdacf91933d159ff4f79ed75772984024bb3ed493a48955a1c7c3bfd1ed33a8d  -
+## git status --short --branch
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? docs/
+?? mac/DeskPrototype/
+## 未跟踪文件数
+     162
+## 应用源码与快照清单再次比对（恢复副本 vs 工作副本）
+mac swift files listed: 29 identical to worktree: 29 different: 0 [] absent in worktree: 0 []
+all listed files identical to worktree: 129 different: 0 [] absent: 0 []
+COMPARE RESULT: OK
+## 施工证据指纹复核（应与 02 相同）
+首轮比较因 02 文件带一行标题而被判为不同；改为只比较散列行后：
+## 本会话新增文件（仅本卡证据目录与构建子目录）
+      20
+## 每用户临时目录 labarchive-single-* 计数
+count=0
+施工证据 18 个文件散列与验收前逐行一致（无任何改动）
+## 未跟踪文件增量说明
+验收前 143 项，验收后 162 项，增量全部为本会话新建的 docs/workstation/evidence/MAC-02/MAC-02-review-01/ 下的文件；
+构建/工作站-M0/MAC-02/MAC-02-review-01/ 位于 .gitignore 的 构建/ 之内，不计入未跟踪清单。
+
+## 专属临时目录回收
+构建/工作站-M0/MAC-02/MAC-02-review-01/ 已删除：YES
+其中恢复副本、两份 Classic.app、隔离测试二进制、合成夹具与日志均为本会话可再生资源，已随目录删除。
+## 目录残留清点
+0

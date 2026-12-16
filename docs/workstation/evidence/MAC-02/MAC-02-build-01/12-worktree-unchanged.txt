@@ -1,0 +1,80 @@
+== MAC-02-build-01 施工后工作树与基线核对（最终）==
+脱敏：$REPO=仓库根，$MAC02WORK=本卡专属临时目录，$USERTMP=每用户临时目录
+--- 1) 分支与 HEAD ---
+main
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+--- 2) git status --short --branch ---
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? docs/
+?? mac/DeskPrototype/
+--- 3) 索引条目数 ---
+100
+--- 4) 已跟踪文件的两处本地改动（早于本卡，本卡未改）---
+ mac/ArchiveApp.swift        |  2 +
+ mac/SpecialistFormats.swift | 92 ++++++++++++++++++++++++++++++++++++++-------
+ 2 files changed, 80 insertions(+), 14 deletions(-)
+--- 5) 本卡新增文件（全部位于 evidence/MAC-02/MAC-02-build-01/）---
+  docs/workstation/evidence/MAC-02/MAC-02-build-01/01-env-and-session.txt
+  docs/workstation/evidence/MAC-02/MAC-02-build-01/02-snapshot-restore.txt
+  docs/workstation/evidence/MAC-02/MAC-02-build-01/03-build-sign-version.txt
+  docs/workstation/evidence/MAC-02/MAC-02-build-01/04-independent-probe.txt
+  docs/workstation/evidence/MAC-02/MAC-02-build-01/05-preview-copy-self-test.txt
+  docs/workstation/evidence/MAC-02/MAC-02-build-01/06-harness-compile.txt
+  docs/workstation/evidence/MAC-02/MAC-02-build-01/07-harness-all.txt
+  docs/workstation/evidence/MAC-02/MAC-02-build-01/08-harness-per-case-exit.txt
+  docs/workstation/evidence/MAC-02/MAC-02-build-01/09-release-timing-observation.txt
+  docs/workstation/evidence/MAC-02/MAC-02-build-01/10-probe-first-run.txt
+  docs/workstation/evidence/MAC-02/MAC-02-build-01/11-harness-first-compile.txt
+  docs/workstation/evidence/MAC-02/MAC-02-build-01/12-worktree-unchanged.txt
+  docs/workstation/evidence/MAC-02/MAC-02-build-01/13-legacy-comparison.txt
+  docs/workstation/evidence/MAC-02/MAC-02-build-01/WORKLOG.md
+  docs/workstation/evidence/MAC-02/MAC-02-build-01/mac02-clipboard-harness.swift
+  docs/workstation/evidence/MAC-02/MAC-02-build-01/mac02-pasteboard-probe.swift
+  docs/workstation/evidence/MAC-02/MAC-02-build-01/mac02-residue-probe.swift
+--- 6) 本卡在授权范围外的新增（应为空）---
+以下 4 项为 docs/ 下立项日已存在的未跟踪文件（PDF、HTML 与两个交接包），早于本卡，不属于本卡新增；
+因路径含中文，git 以八进制转义加引号输出，故未被按前缀过滤。
+"docs/workstation/<规划书>.pdf"
+"docs/workstation/<工作台>.html"
+"docs/<交接包>-v1.0.zip"
+"docs/<交接包>-v1.1.zip"
+除上述既有文件外，本卡在 docs/workstation/evidence/MAC-02/ 之外无任何新增文件。
+--- 7) 应用源码与夹具散列（与恢复副本一致，本卡未改）---
+164c7014494116b6c1ece744e4422c5de924304ef4cefc9a282acbd22d40eed2  mac/SlideClickPreview.swift
+acf6417c3c9300eaef904bbc14dc34bd54924cc510420f6f7164ccbce25ee078  mac/ArchiveApp.swift
+6633ed5506790eb00f7708fc4cef0748a2473d84ddb260e08c912559ac950a30  mac/OfficePreviewCopy.swift
+32eda9cd272341a1b08a445624fb77c5b8cdc70ac8c675dc5542dffc301112a5  mac/Preview.swift
+--- 8) check.py --baseline ---
+OK 32 tasks, 104 cases, current MAC-02
+BASELINE MATCH 122 listed files (additions not checked)
+baseline_exit=0
+--- 9) 专属临时目录（施工结束前由本会话删除）---
+MAC02WORK entries: 19
+  Classic.app
+  Classic2.app
+  fixtures
+  known.png
+  legacy-probe
+  legacy-probe-run
+  legacy-probe.swift
+  mac02-clipboard-harness
+  mac02-pasteboard-probe
+  mac02-residue-probe
+  restore
+  run-C1
+  run-C2
+  run-C3
+  run-C4
+  run-C5
+  run-C6
+  run-C7
+  run-all
+--- 10) 每用户临时目录 labarchive-single-* 计数 ---
+labarchive-single-*: 0
+--- 11) 本卡隔离测试二进制散列 ---
+7612ac52f21b88b0a84e7690e4ae9ea329d210e87299362f07f19e940f8d4e2f  mac02-clipboard-harness
+28db97b49c44074053be5ec818ba37dde5057a479f98ea64fd3b3ddba96f82ff  mac02-pasteboard-probe
+4d709a29078af638e58c948fedd29d15776107c14208e28c0ededca5e8e53c51  mac02-residue-probe

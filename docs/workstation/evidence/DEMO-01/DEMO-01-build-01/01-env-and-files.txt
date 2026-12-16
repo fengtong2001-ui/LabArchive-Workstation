@@ -1,0 +1,24 @@
+# DEMO-01 环境与文件清单
+
+时间：2026-12-16T14:47:54+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无网络；无 GUI/Office/WPS/录屏；未安装依赖）
+范围：demo/s1/、tests/demo01/、tools/demo01/；所有测试写入仅发生在 --workdir 下的临时合成根。
+
+## files in demo
+2ec7f5be2e1785b3b3c51b54485aedf163c54257d824c346b6dcb7dba054e8ac      92  demo/__init__.py
+4f091947026d18fd3cf557bb5c6ffaaf3dbe9d93d7443289d2ae89c3cacf6094    5559  demo/s1/README.md
+4ac3edfb8867d01bed2787f9f7ee510eeb154962a20d670dc1a627f835d474bb     606  demo/s1/__init__.py
+18325af3bcc6e58fee4ff1cb01cd0d5e6f55b44985904338e9cc2c87db7d8037   10099  demo/s1/artifacts.py
+601b7fd9c1de7950ba4706ad944db1f75d1a8a6e02171c078148db1c7cabc4b0    2594  demo/s1/bindings.py
+b5fefe600ee43598efeacc9e53eef50fd6703bfe610ced31bce9b3b074d78972   10432  demo/s1/panes.py
+a89999b93149614c4bee14b19ff29b8f685b306746f054b91f513789f7659765    4969  demo/s1/services.py
+b61996df373a9bd71ba461c7dc381e9f6c1d9c7efa967231166771270dd90a8a   39550  demo/s1/workflow.py
+
+## files in tests/demo01
+4b67e932c2dc6faee6fc837eb3f77a061cde88ce075c8096be4297a52873eeae    8223  tests/demo01/README.md
+19dc240ca6b610bb777554c3071932061679981df8516478e1687fd87ce9d407     833  tests/demo01/run_tests.py
+
+## files in tools/demo01
+8db2d301b196dc8b7686ffc07151c5b7f350ff480315fa4c3261cb64c7cea2fa    1708  tools/demo01/crash_child.py
+d67f7c002d4340f6a5913aace79ecc8b4615473e0b3afd2499752c6afb51944e  103660  tools/demo01/run_demo01_tests.py
+

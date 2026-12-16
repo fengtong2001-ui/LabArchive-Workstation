@@ -1,0 +1,52 @@
+MAC-01-build-01 步骤1：与立项日 evidence 下两次旧版日志分别比较
+说明：旧日志原文来自 docs/workstation/evidence/mac.txt 与 docs/workstation/evidence/compare.txt（立项日 2026-12-14）。
+本卡未修改旧日志；下面「本次实测」取自本卡 05-coordination-probe.txt 与 06-folder-self-test.txt。
+
+== 旧日志 A：evidence/mac.txt（Classic 1.0.5）==
+旧（mac.txt 原文）:
+  FAIL: 无法协调原文件的写入，未覆盖。（未能将文件“待保存.csv”保存到文件夹“原件保存验证”中。）
+  PASS: archive group order, multiword path and name search, type filters and current-folder selection
+  PASS: keyboard formula reference context, reversed ranges, and reference locks
+  PASS: XLSX styles with blank cells, formula preservation, relative fills and 13 added formula cases
+  folder=2
+本次实测（普通桌面会话，退出码 0）:
+  PASS: original save, undo backup bytes, repeat saves, permission retention, stale snapshot/writer conflict, XLSX integrity and backup symlink refusal
+  PASS: Prism surgical edits, protected cells, FCS and FlowJo reference checks, 5 formula/typing cases, Excel OOXML roundtrip
+  PASS: WPS guarded round trips; Prism routed directly to native app
+  PASS: folder grouping, original bytes, collision, same folder skip, symlink and out-of-root guards, new nested folder + six file types, exact Office template bytes, filename validation, duplicates, Excel and CSV preview
+  folder_self_test_exit=0
+差异：立项日在「原件写入协调」处中断（首个失败点），其后的 Prism/FCS/FlowJo、WPS 往返、分组汇总三段断言未达；
+本次同一断言全部通过，且无未达断言。旧日志中已 PASS 的前三段本次同样 PASS（无回归）。
+
+== 旧日志 B：evidence/compare.txt（独立检出的 Git HEAD 构建 + Classic，两版同目录复跑）==
+旧（compare.txt 原文）:
+  == Head ==   FAIL: 无法协调原文件的写入，未覆盖。（未能将文件“待保存.csv”保存到文件夹“原件保存验证”中。）  folder=2
+  == Classic == FAIL: 无法协调原文件的写入，未覆盖。（未能将文件“待保存.csv”保存到文件夹“原件保存验证”中。）  folder=2
+本次实测：只复建了 Classic（来自已验收 BASE-01 快照，未检出 HEAD 版本，未覆盖工作树）。
+  同一失败点未复现，folder_self_test_exit=0。
+差异：立项日 Head 与 Classic 在同一执行环境中失败位置相同，指向执行环境；
+本次在普通桌面会话中该失败点不再出现，因此不构成本卡的独立缺陷报告。
+
+== 独立探针对照 ==
+立项日探针（evidence/probe.txt 原文）:
+  plain-write-read: true
+  coordination callback: false NSCocoaErrorDomain 512 The file “<UUID>.csv” couldn’t be saved in the folder “probe”.
+  item: true
+  board: false same: false
+本次同码复跑（05-coordination-probe.txt）:
+  plain-write-read: true
+  coordination callback: true no error 0
+  item: true
+  board: true same: true
+本次本卡新探针（05-coordination-probe.txt）:
+  plain-write-read: true
+  sync-coordination callback: true domain: none code: 0 elapsed_ms: 13
+  bg-coordination callback: true timed_out: false domain: none code: 0 elapsed_ms: 1
+  read-coordination callback: true domain: none code: 0
+差异：立项日环境 NSFileCoordinator 未进入回调并返回 NSCocoaErrorDomain 512；
+本次普通桌面会话回调进入、无错误、无超时。命名剪贴板行为本次亦可用（属 MAC-02 范围，本卡不据此签 MAC-02）。
+
+== 会话条件差异（本次实测）==
+  launchctl managername = Aqua；/dev/console 属主 = 当前用户；WindowServer 运行中；无 SSH_CONNECTION/SSH_TTY；
+  uid=501 且 euid=uid（未提权、未索取额外权限）；应用为 ad-hoc 签名、无 entitlements、TeamIdentifier=not set。
+结论：立项日失败未在本卡的普通桌面会话复现；MAC-01 的写入路径本轮不置 BLOCKED。

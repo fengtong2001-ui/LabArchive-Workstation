@@ -1,0 +1,381 @@
+{
+  "task": "SHELL-01",
+  "scenario": "section 33 close fill/reorder/reopen",
+  "summary": {
+    "ops": [
+      {
+        "op": "initial",
+        "order": [
+          "p-strip",
+          "p-image",
+          "p-table"
+        ],
+        "focus": {
+          "focusedPaneId": "p-strip",
+          "focusTarget": "pane:p-strip",
+          "focusVisible": true,
+          "reason": "pane.opened",
+          "layers": []
+        },
+        "rects": {
+          "p-strip": {
+            "x": 0,
+            "y": 0,
+            "width": 480,
+            "height": 900
+          },
+          "p-image": {
+            "x": 480,
+            "y": 0,
+            "width": 480,
+            "height": 900
+          },
+          "p-table": {
+            "x": 960,
+            "y": 0,
+            "width": 480,
+            "height": 900
+          }
+        },
+        "subscribers": {
+          "strip": 1,
+          "image": 1,
+          "table": 1,
+          "prism": 0
+        }
+      },
+      {
+        "op": "close strip",
+        "order": [
+          "p-image",
+          "p-table"
+        ],
+        "focus": {
+          "focusedPaneId": "p-image",
+          "focusTarget": "pane:p-image",
+          "focusVisible": true,
+          "reason": "pane.closed.focus_moved",
+          "layers": []
+        },
+        "rects": {
+          "p-image": {
+            "x": 0,
+            "y": 0,
+            "width": 720,
+            "height": 900
+          },
+          "p-table": {
+            "x": 720,
+            "y": 0,
+            "width": 720,
+            "height": 900
+          }
+        },
+        "subscribers": {
+          "strip": 0,
+          "image": 1,
+          "table": 1,
+          "prism": 0
+        }
+      },
+      {
+        "op": "open prism",
+        "order": [
+          "p-image",
+          "p-table",
+          "p-prism"
+        ],
+        "focus": {
+          "focusedPaneId": "p-image",
+          "focusTarget": "pane:p-image",
+          "focusVisible": true,
+          "reason": "pane.closed.focus_moved",
+          "layers": []
+        },
+        "rects": {
+          "p-image": {
+            "x": 0,
+            "y": 0,
+            "width": 480,
+            "height": 900
+          },
+          "p-table": {
+            "x": 480,
+            "y": 0,
+            "width": 480,
+            "height": 900
+          },
+          "p-prism": {
+            "x": 960,
+            "y": 0,
+            "width": 480,
+            "height": 900
+          }
+        },
+        "subscribers": {
+          "strip": 0,
+          "image": 1,
+          "table": 1,
+          "prism": 1
+        }
+      },
+      {
+        "op": "drag prism to 1",
+        "order": [
+          "p-image",
+          "p-prism",
+          "p-table"
+        ],
+        "focus": {
+          "focusedPaneId": "p-image",
+          "focusTarget": "pane:p-image",
+          "focusVisible": true,
+          "reason": "pane.closed.focus_moved",
+          "layers": []
+        },
+        "rects": {
+          "p-image": {
+            "x": 0,
+            "y": 0,
+            "width": 480,
+            "height": 900
+          },
+          "p-prism": {
+            "x": 480,
+            "y": 0,
+            "width": 480,
+            "height": 900
+          },
+          "p-table": {
+            "x": 960,
+            "y": 0,
+            "width": 480,
+            "height": 900
+          }
+        },
+        "subscribers": {
+          "strip": 0,
+          "image": 1,
+          "table": 1,
+          "prism": 1
+        }
+      },
+      {
+        "op": "esc cancel drag",
+        "order": [
+          "p-image",
+          "p-prism",
+          "p-table"
+        ],
+        "focus": {
+          "focusedPaneId": "p-image",
+          "focusTarget": "pane:p-image",
+          "focusVisible": true,
+          "reason": "pane.closed.focus_moved",
+          "layers": []
+        },
+        "rects": {
+          "p-image": {
+            "x": 0,
+            "y": 0,
+            "width": 480,
+            "height": 900
+          },
+          "p-prism": {
+            "x": 480,
+            "y": 0,
+            "width": 480,
+            "height": 900
+          },
+          "p-table": {
+            "x": 960,
+            "y": 0,
+            "width": 480,
+            "height": 900
+          }
+        },
+        "subscribers": {
+          "strip": 0,
+          "image": 1,
+          "table": 1,
+          "prism": 1
+        }
+      },
+      {
+        "op": "drag table to 1",
+        "order": [
+          "p-image",
+          "p-table",
+          "p-prism"
+        ],
+        "focus": {
+          "focusedPaneId": "p-image",
+          "focusTarget": "pane:p-image",
+          "focusVisible": true,
+          "reason": "pane.closed.focus_moved",
+          "layers": []
+        },
+        "rects": {
+          "p-image": {
+            "x": 0,
+            "y": 0,
+            "width": 480,
+            "height": 900
+          },
+          "p-table": {
+            "x": 480,
+            "y": 0,
+            "width": 480,
+            "height": 900
+          },
+          "p-prism": {
+            "x": 960,
+            "y": 0,
+            "width": 480,
+            "height": 900
+          }
+        },
+        "subscribers": {
+          "strip": 0,
+          "image": 1,
+          "table": 1,
+          "prism": 1
+        }
+      },
+      {
+        "op": "close all",
+        "order": [],
+        "focus": {
+          "focusedPaneId": null,
+          "focusTarget": null,
+          "focusVisible": false,
+          "reason": "all_panes_closed",
+          "layers": []
+        },
+        "rects": {},
+        "subscribers": {
+          "strip": 0,
+          "image": 0,
+          "table": 0,
+          "prism": 0
+        }
+      },
+      {
+        "op": "reopen table",
+        "order": [
+          "p-table2"
+        ],
+        "focus": {
+          "focusedPaneId": "p-table2",
+          "focusTarget": "pane:p-table2",
+          "focusVisible": true,
+          "reason": "pane.opened",
+          "layers": []
+        },
+        "rects": {
+          "p-table2": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900
+          }
+        },
+        "subscribers": {
+          "strip": 0,
+          "image": 0,
+          "table": 1,
+          "prism": 0
+        }
+      },
+      {
+        "op": "grid 4 panes",
+        "order": [
+          "p-table2",
+          "p-image2",
+          "p-prism2",
+          "p-strip2"
+        ],
+        "focus": {
+          "focusedPaneId": "p-table2",
+          "focusTarget": "pane:p-table2",
+          "focusVisible": true,
+          "reason": "pane.opened",
+          "layers": []
+        },
+        "rects": {
+          "p-table2": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 900
+          },
+          "p-image2": {
+            "x": 360,
+            "y": 0,
+            "width": 360,
+            "height": 900
+          },
+          "p-prism2": {
+            "x": 720,
+            "y": 0,
+            "width": 360,
+            "height": 900
+          },
+          "p-strip2": {
+            "x": 1080,
+            "y": 0,
+            "width": 360,
+            "height": 900
+          }
+        },
+        "subscribers": {
+          "strip": 1,
+          "image": 1,
+          "table": 1,
+          "prism": 1
+        }
+      },
+      {
+        "op": "grid close first compacts",
+        "order": [
+          "p-image2",
+          "p-prism2",
+          "p-strip2"
+        ],
+        "focus": {
+          "focusedPaneId": "p-image2",
+          "focusTarget": "pane:p-image2",
+          "focusVisible": true,
+          "reason": "pane.closed.focus_moved",
+          "layers": []
+        },
+        "rects": {
+          "p-image2": {
+            "x": 0,
+            "y": 0,
+            "width": 480,
+            "height": 900
+          },
+          "p-prism2": {
+            "x": 480,
+            "y": 0,
+            "width": 480,
+            "height": 900
+          },
+          "p-strip2": {
+            "x": 960,
+            "y": 0,
+            "width": 480,
+            "height": 900
+          }
+        },
+        "subscribers": {
+          "strip": 1,
+          "image": 1,
+          "table": 0,
+          "prism": 1
+        }
+      }
+    ]
+  }
+}

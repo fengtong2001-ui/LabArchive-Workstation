@@ -1,0 +1,23 @@
+# ADR-01-smoke-01 收尾核对
+time=2026-12-16T11:08:39+08:00
+$ python3 docs/workstation/check.py --sync  -> exit 0
+OK 33 tasks, 104 cases, current ADR-02
+$ python3 docs/workstation/check.py  -> exit 0
+OK 33 tasks, 104 cases, current ADR-02
+$ python3 docs/workstation/check.py --baseline  -> exit 0
+OK 33 tasks, 104 cases, current ADR-02
+BASELINE MATCH 122 listed files (additions not checked)
+$ git status --short --branch  -> exit 0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? docs/
+?? experiments/
+?? mac/DeskPrototype/
+$ git diff --stat  -> exit 0
+mac/ArchiveApp.swift        |  2 +
+ mac/SpecialistFormats.swift | 92 ++++++++++++++++++++++++++++++++++++++-------
+ 2 files changed, 80 insertions(+), 14 deletions(-)
+host.rs sha256=c508f2b79342d2767c2080527382e73864dc0c105006b174b4ca7de47ef3aeef
+smoke evidence files=19

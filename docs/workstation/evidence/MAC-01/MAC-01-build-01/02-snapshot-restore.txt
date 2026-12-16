@@ -1,0 +1,27 @@
+MAC-01-build-01 步骤1：从已验收 BASE-01 快照恢复到全新目录（来源：构建/工作站-M0/BASE-01/20261215-snapshot-v1）
+
+--- 01-snapshot-hash.txt ---
+== snapshot archive hash ==
+source-snapshot.tar.gz: OK
+shasum_exit=0
+
+--- 02-restore.txt ---
+== restore ==
+archive sha256 OK: a6e4d6aa70367616c28de1900243d8ee2aac6dcecc9e9801aad66bb09e214aad
+restored files: 129
+listed: 129 restored: 129
+missing: 0 []
+extra: 0 []
+hash/mode/size mismatches: 0
+RESTORE VERIFIED OK
+restore_exit=0
+
+--- 03-verify.txt ---
+== verify_snapshot ==
+listed: 129 present: 129
+missing: 0
+unexplained extra: 0
+hash/mode/size mismatches: 0
+VERIFY OK: zero unexplained differences
+verify_exit=0
+

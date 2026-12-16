@@ -1,0 +1,16 @@
+MAC-01-build-01 步骤3：逐用例单独运行的原始退出码，以及每用户临时目录残留清点
+
+--- 20-per-case-exit.txt ---
+== per-case runs with individual exit codes ==
+case=C1 exit=0   result: PASS (10/10 assertions) case=C1
+case=C2 exit=0   result: PASS (13/13 assertions) case=C2
+case=C3 exit=0   result: PASS (10/10 assertions) case=C3
+case=C4 exit=0   result: PASS (9/9 assertions) case=C4
+case=C5 exit=0   result: PASS (6/6 assertions) case=C5
+case=C6 exit=0   result: PASS (10/10 assertions) case=C6
+case=C7 exit=0   result: PASS (12/12 assertions) case=C7
+== user temp LabArchive leftovers after all runs ==
+drwxr-xr-x@    4 USER  staff       128 Dec  8 17:47:58 2026 FolderArchiveTest-5ADEF355-ECDE-43D3-B829-15E78F986790
+drwx------@    2 USER  staff        64 Dec 12 03:35:04 2026 LabArchive-edit-C0FADE34-3FB6-466B-AE39-DCF92F4C85EA
+leftover_count=2
+

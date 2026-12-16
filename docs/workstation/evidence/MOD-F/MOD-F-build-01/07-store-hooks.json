@@ -1,0 +1,16 @@
+{
+  "task": "MOD-F",
+  "scenario": "STORE-01 snapshot hooks",
+  "result": {
+    "commit": "r2",
+    "replay": true,
+    "originalHashUnchanged": true,
+    "logTypes": [
+      "project.init",
+      "asset.register",
+      "session.open",
+      "draft.edit",
+      "revision.commit"
+    ]
+  }
+}

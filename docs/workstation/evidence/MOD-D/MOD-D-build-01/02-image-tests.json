@@ -1,0 +1,272 @@
+{
+  "task": "MOD-D",
+  "contractVersion": "1.0.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-16T15:32:08+0800",
+  "pass": 30,
+  "fail": 0,
+  "scope": "ImageJ1 1.54p headless helper: D01-D03 both internal profiles, Q02, REF-01 S2 cross-check, PNG/TIFF adapter, no GUI",
+  "engineStats": {
+    "pid": 17123,
+    "alive": true,
+    "startupMs": 55.274,
+    "callCount": 83,
+    "callTimesMs": [
+      55.162,
+      0.3721,
+      27.4936,
+      2.621,
+      1.9776,
+      0.4383,
+      5.6006,
+      0.9084,
+      0.5694,
+      5.4147,
+      0.252,
+      0.5151,
+      1.1082,
+      0.5773,
+      0.1994,
+      0.3903,
+      0.4562,
+      0.7442,
+      0.4405,
+      0.3585,
+      0.15,
+      0.383,
+      0.4187,
+      0.4244,
+      0.3247,
+      0.3394,
+      0.1123,
+      0.2544,
+      0.41,
+      0.1122,
+      0.2983,
+      0.2563,
+      0.3369,
+      0.4312,
+      0.1173,
+      0.2589,
+      0.2715,
+      0.2539,
+      0.3742,
+      0.1064,
+      0.2442,
+      0.3008,
+      0.3136,
+      0.2471,
+      0.0952,
+      0.2213,
+      0.235,
+      0.1026,
+      0.3712,
+      0.0983,
+      0.2217,
+      0.29,
+      0.2638,
+      0.2158,
+      0.0934,
+      0.2028,
+      0.2206,
+      0.0896,
+      0.2083,
+      0.3944,
+      0.1115,
+      0.214,
+      0.2536,
+      0.2525,
+      0.2035,
+      0.3699,
+      0.1004,
+      0.2123,
+      0.3003,
+      0.2595,
+      0.2087,
+      0.5289,
+      0.3902,
+      0.4099,
+      0.1014,
+      0.0965,
+      0.0928,
+      0.2143,
+      0.1927,
+      0.1996,
+      0.2115,
+      0.2013,
+      0.1805
+    ],
+    "meanHotMs": 0.8025231707317073,
+    "maxMs": 55.162,
+    "rssKb": 80608,
+    "helper": {
+      "helper": "ij-helper/1.0.0",
+      "imagejVersion": "1.54p",
+      "imagejVersionFull": "1.54p99",
+      "javaVersion": "21.0.13.1",
+      "javaVendor": "Eclipse Adoptium",
+      "javaVmName": "OpenJDK 64-Bit Server VM",
+      "headless": true,
+      "javaAwtHeadless": "true",
+      "appleUiElement": "true",
+      "loadedImages": [],
+      "forbiddenGuiApisLoaded": "none"
+    },
+    "javaPath": "<REPO>/构建/imagej/jre-21/Contents/Home/bin/java",
+    "jarPath": "<REPO>/构建/imagej/ij-1.54p.jar",
+    "helperClasses": "<REPO>/构建/imagej/helper"
+  },
+  "results": [
+    {
+      "id": "B01_contract_version_and_schema_defs",
+      "ok": true,
+      "detail": "{\"contractVersion\": \"1.0.0\", \"defs\": 60}"
+    },
+    {
+      "id": "B02_frozen_contracts_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B03_protected_existing_files_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 1100, \"diffs\": []}"
+    },
+    {
+      "id": "B04_ref01_s2_reference_fixtures_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 6, \"diffs\": []}"
+    },
+    {
+      "id": "B05_editors_image_pure_stdlib_no_fs_java_gui_network",
+      "ok": true,
+      "detail": "{\"badImports\": [], \"forbiddenTokenHits\": [], \"fsImports\": []}"
+    },
+    {
+      "id": "B06_adapters_image_formats_pure_stdlib_no_gui_network",
+      "ok": true,
+      "detail": "{\"badImports\": [], \"workersImageDraftRemoved\": true, \"externalImageJOpen\": \"unverified (internal profiles only; ImageJ/Fiji not launched)\"}"
+    },
+    {
+      "id": "B07_imagej_helper_assets_present_and_no_forbidden_gui_macro_apis",
+      "ok": true,
+      "detail": "{\"assets\": {\"java\": true, \"jar\": true, \"helperClass\": true, \"helperSource\": true}, \"forbiddenApiHits\": [], \"jarBytes\": 2586953, \"jarSha256\": \"2e1a09961dfb41cee66ddc821b2577a41a072566ce45a49bae69267099741e20\"}"
+    },
+    {
+      "id": "B08_error_codes_exist_in_frozen_contract",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "P01_helper_ping_headless_imagej_version_and_flags",
+      "ok": true,
+      "detail": "{\"startupMs\": 55.274, \"helper\": {\"helper\": \"ij-helper/1.0.0\", \"imagejVersion\": \"1.54p\", \"imagejVersionFull\": \"1.54p99\", \"javaVersion\": \"21.0.13.1\", \"javaVendor\": \"Eclipse Adoptium\", \"javaVmName\": \"OpenJDK 64-Bit Server VM\", \"headless\": true, \"javaAwtHeadless\": \"true\", \"appleUiElement\": \"true\", \"loadedImages\": [], \"forbiddenGuiApisLoaded\": \"none\"}}"
+    },
+    {
+      "id": "P02_helper_missing_file_returns_pact_not_found_no_gui",
+      "ok": true,
+      "detail": "{\"errorCode\": \"not_found\", \"reason\": \"image_file_not_found\", \"schemaErrors\": []}"
+    },
+    {
+      "id": "P03_tiff_roundtrip_and_threshold_particle_ellipse_polygon_ops",
+      "ok": true,
+      "detail": "{\"tiffSaved\": true, \"tiffHashSame\": true, \"threshold\": {\"imageId\": \"p03-band\", \"low\": 100.0, \"high\": 255.0, \"insideCount\": 8, \"outsideCount\": 24, \"totalPixels\": 32, \"insideFraction\": 0.25, \"insideMean\": 200.0, \"outsideMean\": 10.0, \"rawPixelHash\": \"e54d17c655c402ea3e31e846706b3c46553fd7832b61734b5f8c34ee425f5df5\", \"maskClass\": \"ij.process.ByteProcessor\"}, \"particles\": {\"count\": 1, \"totalAreaPx\": 8.0}, \"ellipseAreaPx\": 28, \"polygonAreaPx\": 21}"
+    },
+    {
+      "id": "P04_tiff_16bit_roundtrip_raw_hash_measurement_identical",
+      "ok": true,
+      "detail": "{\"tiffSaved\": true, \"tiffBytes\": 249, \"bitDepth\": 16, \"rawHashSame\": true, \"srcMean\": 3.0, \"tiffMean\": 3.0, \"srcAreaUm2\": 24.0, \"tiffAreaUm2\": 24.0}"
+    },
+    {
+      "id": "D01_classic_01_16bit_display_brightness_contrast_window_raw_hash_preserved_restore",
+      "ok": true,
+      "detail": "{\"profile\": \"imagej-classic\", \"displayBitDepth\": 8, \"rawHash\": \"a344f1e837cf3e15\", \"displayHashInitial\": \"sha256:81f9456ee0bb909b7fb7c887c21c21f9fc45430e881dd5d92450609410fc3936\", \"displayHashChanged\": \"sha256:ec8cef7b7f97c4c528485e6f6277741bff1b113562859b91b93b6be4437b931a\", \"displayHashRestored\": \"sha256:81f9456ee0bb909b7fb7c887c21c21f9fc45430e881dd5d92450609410fc3936\", \"previewBytes\": 4, \"previewMatchesFile\": true, \"rawHashUnchanged\": true, \"stateRestored\": true, \"historyKinds\": [\"display.adjust_brightness\", \"display.adjust_contrast\", \"display.window\"]}"
+    },
+    {
+      "id": "D01_classic_02_raw_pixel_edit_separate_from_display_state",
+      "ok": true,
+      "detail": "{\"profile\": \"imagej-classic\", \"rawHashBefore\": \"a344f1e837cf3e15\", \"rawHashAfter\": \"761982ebdd992877\", \"originalHashKept\": true, \"imageVersion\": \"r2\", \"displayUnchanged\": true}"
+    },
+    {
+      "id": "D01_fiji_01_16bit_display_brightness_contrast_window_raw_hash_preserved_restore",
+      "ok": true,
+      "detail": "{\"profile\": \"fiji\", \"displayBitDepth\": 16, \"rawHash\": \"a344f1e837cf3e15\", \"displayHashInitial\": \"sha256:e2dd81c849cb1cf97d7282471ab549c9e3a59d133b1107f327469c52abea5fc6\", \"displayHashChanged\": \"sha256:ec89ba6a6bcd2a465498f6fa269ed5dca335657a37b4778ad3551d80d1d0909b\", \"displayHashRestored\": \"sha256:e2dd81c849cb1cf97d7282471ab549c9e3a59d133b1107f327469c52abea5fc6\", \"previewBytes\": 8, \"previewMatchesFile\": true, \"rawHashUnchanged\": true, \"stateRestored\": true, \"historyKinds\": [\"display.adjust_brightness\", \"display.adjust_contrast\", \"display.window\"]}"
+    },
+    {
+      "id": "D01_fiji_02_raw_pixel_edit_separate_from_display_state",
+      "ok": true,
+      "detail": "{\"profile\": \"fiji\", \"rawHashBefore\": \"a344f1e837cf3e15\", \"rawHashAfter\": \"761982ebdd992877\", \"originalHashKept\": true, \"imageVersion\": \"r2\", \"displayUnchanged\": true}"
+    },
+    {
+      "id": "D02_classic_01_full_and_sub_roi_hand_checked_metrics_and_row_metadata",
+      "ok": true,
+      "detail": "{\"profile\": \"imagej-classic\", \"full\": {\"areaPx\": 4, \"areaUm2\": 24.0, \"mean\": 3.0, \"stdDev\": 2.581988897471611, \"min\": 0.0, \"max\": 6.0, \"intDen\": 72.0, \"rawIntDen\": 12.0}, \"topRow\": {\"areaPx\": 2, \"areaUm2\": 12.0, \"mean\": 1.0, \"stdDev\": 1.4142135623730951, \"min\": 0.0, \"max\": 2.0, \"intDen\": 12.0, \"rawIntDen\": 2.0}, \"imagejResultsTable\": {\"Area\": 24.0, \"Mean\": 3.0, \"StdDev\": 2.581988897471611, \"Min\": 0.0, \"Max\": 6.0, \"X\": 2.0, \"Y\": 3.0, \"XM\": 2.333333333333333, \"YM\": 4.0, \"IntDen\": 72.0, \"RawIntDen\": 12.0}, \"metadata\": {\"imageVersion\": \"r1\", \"roi\": [0, 0, 2, 2], \"calibration\": {\"pixelWidth\": 2.0, \"pixelHeight\": 3.0, \"pixelArea\": 6.0, \"unit\": \"um\", \"unitLabel\": \"µm\", \"imagejUnit\": \"µm\", \"axes\": [\"x-right\", \"y-down\"], \"origin\": \"top-left pixel edge\"}}, \"tableColumns\": [\"rowId\", \"sequence\", \"label\", \"imageFile\", \"imageId\", \"imageVersion\", \"profile\", \"roiId\", \"roiKind\", \"roi\", \"x\", \"y\", \"width\", \"height\", \"areaPx\", \"areaUm2\", \"mean\", \"stdDev\", \"min\", \"max\", \"intDen\", \"rawIntDen\", \"unitLabel\", \"frame\", \"channel\", \"calibration\", \"coordinateSystem\"]}"
+    },
+    {
+      "id": "D02_classic_02_locate_result_original_image_roi_ellipse_and_invalid_roi",
+      "ok": true,
+      "detail": "{\"profile\": \"imagej-classic\", \"locateFull\": {\"imageId\": \"d02-imagej-classic\", \"imageVersion\": \"r1\", \"roi\": [0, 0, 2, 2], \"available\": true, \"stale\": false}, \"locateSub\": {\"roi\": [0, 0, 2, 1], \"roiId\": \"top-row\"}, \"ellipse\": {\"areaPx\": 4, \"mean\": 3.0}, \"badRoiError\": [\"validation_failed\", \"roi_out_of_bounds\"], \"badLocateError\": \"not_found\"}"
+    },
+    {
+      "id": "D02_fiji_01_full_and_sub_roi_hand_checked_metrics_and_row_metadata",
+      "ok": true,
+      "detail": "{\"profile\": \"fiji\", \"full\": {\"areaPx\": 4, \"areaUm2\": 24.0, \"mean\": 3.0, \"stdDev\": 2.581988897471611, \"min\": 0.0, \"max\": 6.0, \"intDen\": 72.0, \"rawIntDen\": 12.0}, \"topRow\": {\"areaPx\": 2, \"areaUm2\": 12.0, \"mean\": 1.0, \"stdDev\": 1.4142135623730951, \"min\": 0.0, \"max\": 2.0, \"intDen\": 12.0, \"rawIntDen\": 2.0}, \"imagejResultsTable\": {\"Area\": 24.0, \"Mean\": 3.0, \"StdDev\": 2.581988897471611, \"Min\": 0.0, \"Max\": 6.0, \"X\": 2.0, \"Y\": 3.0, \"XM\": 2.333333333333333, \"YM\": 4.0, \"IntDen\": 72.0, \"RawIntDen\": 12.0}, \"metadata\": {\"imageVersion\": \"r1\", \"roi\": [0, 0, 2, 2], \"calibration\": {\"pixelWidth\": 2.0, \"pixelHeight\": 3.0, \"pixelArea\": 6.0, \"unit\": \"um\", \"unitLabel\": \"µm\", \"imagejUnit\": \"µm\", \"axes\": [\"x-right\", \"y-down\"], \"origin\": \"top-left pixel edge\"}}, \"tableColumns\": [\"rowId\", \"sequence\", \"label\", \"imageFile\", \"imageId\", \"imageVersion\", \"profile\", \"roiId\", \"roiKind\", \"roi\", \"x\", \"y\", \"width\", \"height\", \"areaPx\", \"areaUm2\", \"mean\", \"stdDev\", \"min\", \"max\", \"intDen\", \"rawIntDen\", \"unitLabel\", \"frame\", \"channel\", \"calibration\", \"coordinateSystem\"]}"
+    },
+    {
+      "id": "D02_fiji_02_locate_result_original_image_roi_ellipse_and_invalid_roi",
+      "ok": true,
+      "detail": "{\"profile\": \"fiji\", \"locateFull\": {\"imageId\": \"d02-fiji\", \"imageVersion\": \"r1\", \"roi\": [0, 0, 2, 2], \"available\": true, \"stale\": false}, \"locateSub\": {\"roi\": [0, 0, 2, 1], \"roiId\": \"top-row\"}, \"ellipse\": {\"areaPx\": 4, \"mean\": 3.0}, \"badRoiError\": [\"validation_failed\", \"roi_out_of_bounds\"], \"badLocateError\": \"not_found\"}"
+    },
+    {
+      "id": "D03_classic_01_calibration_rotation_display_independent_physical_area_scaling",
+      "ok": true,
+      "detail": "{\"profile\": \"imagej-classic\", \"initial\": {\"areaPx\": 6, \"areaUm2\": 36.0, \"mean\": 3.5}, \"afterRotateAndDisplay\": {\"areaPx\": 6, \"areaUm2\": 36.0, \"mean\": 3.5}, \"renderShapeAfterRotate\": [2, 3], \"displayChanged\": true, \"rescaledAreaUm2\": 120.0, \"oldRowCalibration\": {\"pixelWidth\": 2.0, \"pixelHeight\": 3.0, \"pixelArea\": 6.0, \"unit\": \"um\", \"unitLabel\": \"µm\", \"imagejUnit\": \"µm\", \"axes\": [\"x-right\", \"y-down\"], \"origin\": \"top-left pixel edge\"}, \"subRoi\": {\"areaPx\": 2, \"areaUm2\": 40.0, \"mean\": 2.5}, \"resetCalibration\": {\"pixelWidth\": 1.0, \"pixelHeight\": 1.0, \"pixelArea\": 1.0, \"unit\": \"um\", \"unitLabel\": \"µm\", \"imagejUnit\": \"µm\", \"axes\": [\"x-right\", \"y-down\"], \"origin\": \"top-left pixel edge\"}}"
+    },
+    {
+      "id": "D03_classic_02_profile_capability_classic_8bit_no_frame_channel",
+      "ok": true,
+      "detail": "{\"profile\": \"imagej-classic\", \"displayBitDepth\": 8, \"supportsFrameChannel\": false, \"referenceKind\": \"internal-profile\", \"frameChannelError\": [\"unsupported_capability\", \"frame_channel_not_supported\"]}"
+    },
+    {
+      "id": "D03_fiji_01_calibration_rotation_display_independent_physical_area_scaling",
+      "ok": true,
+      "detail": "{\"profile\": \"fiji\", \"initial\": {\"areaPx\": 6, \"areaUm2\": 36.0, \"mean\": 3.5}, \"afterRotateAndDisplay\": {\"areaPx\": 6, \"areaUm2\": 36.0, \"mean\": 3.5}, \"renderShapeAfterRotate\": [2, 3], \"displayChanged\": true, \"rescaledAreaUm2\": 120.0, \"oldRowCalibration\": {\"pixelWidth\": 2.0, \"pixelHeight\": 3.0, \"pixelArea\": 6.0, \"unit\": \"um\", \"unitLabel\": \"µm\", \"imagejUnit\": \"µm\", \"axes\": [\"x-right\", \"y-down\"], \"origin\": \"top-left pixel edge\"}, \"subRoi\": {\"areaPx\": 2, \"areaUm2\": 40.0, \"mean\": 2.5}, \"resetCalibration\": {\"pixelWidth\": 1.0, \"pixelHeight\": 1.0, \"pixelArea\": 1.0, \"unit\": \"um\", \"unitLabel\": \"µm\", \"imagejUnit\": \"µm\", \"axes\": [\"x-right\", \"y-down\"], \"origin\": \"top-left pixel edge\"}}"
+    },
+    {
+      "id": "D03_fiji_02_profile_capability_fiji_16bit_frame_channel_recorded",
+      "ok": true,
+      "detail": "{\"profile\": \"fiji\", \"displayBitDepth\": 16, \"supportsFrameChannel\": true, \"referenceKind\": \"internal-profile\", \"frameChannel\": {\"ok\": true, \"frame\": 2, \"channel\": 1}, \"rowFrameChannel\": [2, 1]}"
+    },
+    {
+      "id": "Q02_classic_01_q02_four_pixels_2x3um_mean3_area24_brightness_unchanged",
+      "ok": true,
+      "detail": "{\"profile\": \"imagej-classic\", \"mean\": 3.0, \"areaPx\": 4, \"areaUm2\": 24.0, \"min\": 0.0, \"max\": 6.0, \"intDen\": 72.0, \"rawIntDen\": 12.0, \"afterBrightness\": {\"mean\": 3.0, \"areaUm2\": 24.0}, \"displayChanged\": true, \"rawHashUnchanged\": true, \"locate\": {\"imageVersion\": \"r1\", \"roi\": [0, 0, 2, 2]}, \"imagejResultsTable\": {\"Area\": 24.0, \"Mean\": 3.0, \"StdDev\": 2.581988897471611, \"Min\": 0.0, \"Max\": 6.0, \"X\": 2.0, \"Y\": 3.0, \"XM\": 2.333333333333333, \"YM\": 4.0, \"IntDen\": 72.0, \"RawIntDen\": 12.0}}"
+    },
+    {
+      "id": "Q02_fiji_01_q02_four_pixels_2x3um_mean3_area24_brightness_unchanged",
+      "ok": true,
+      "detail": "{\"profile\": \"fiji\", \"mean\": 3.0, \"areaPx\": 4, \"areaUm2\": 24.0, \"min\": 0.0, \"max\": 6.0, \"intDen\": 72.0, \"rawIntDen\": 12.0, \"afterBrightness\": {\"mean\": 3.0, \"areaUm2\": 24.0}, \"displayChanged\": true, \"rawHashUnchanged\": true, \"locate\": {\"imageVersion\": \"r1\", \"roi\": [0, 0, 2, 2]}, \"imagejResultsTable\": {\"Area\": 24.0, \"Mean\": 3.0, \"StdDev\": 2.581988897471611, \"Min\": 0.0, \"Max\": 6.0, \"X\": 2.0, \"Y\": 3.0, \"XM\": 2.333333333333333, \"YM\": 4.0, \"IntDen\": 72.0, \"RawIntDen\": 12.0}}"
+    },
+    {
+      "id": "Q02_03_both_profiles_same_q02_values_and_display_bitdepth_diff",
+      "ok": true,
+      "detail": "{\"classic\": {\"mean\": 3.0, \"areaPx\": 4, \"areaUm2\": 24.0, \"rawIntDen\": 12.0, \"intDen\": 72.0, \"imagejResultsTable\": {\"Area\": 24.0, \"Mean\": 3.0, \"StdDev\": 2.581988897471611, \"Min\": 0.0, \"Max\": 6.0, \"X\": 2.0, \"Y\": 3.0, \"XM\": 2.333333333333333, \"YM\": 4.0, \"IntDen\": 72.0, \"RawIntDen\": 12.0}, \"displayPreviewBytes\": 4}, \"fiji\": {\"mean\": 3.0, \"areaPx\": 4, \"areaUm2\": 24.0, \"rawIntDen\": 12.0, \"intDen\": 72.0, \"imagejResultsTable\": {\"Area\": 24.0, \"Mean\": 3.0, \"StdDev\": 2.581988897471611, \"Min\": 0.0, \"Max\": 6.0, \"X\": 2.0, \"Y\": 3.0, \"XM\": 2.333333333333333, \"YM\": 4.0, \"IntDen\": 72.0, \"RawIntDen\": 12.0}, \"displayPreviewBytes\": 8}}"
+    },
+    {
+      "id": "A01_adapter_png_roundtrip_8bit_16bit_and_explicit_rejections",
+      "ok": true,
+      "detail": "{\"eight\": {\"sha\": \"6eac051b4b5827a05b5b15b13526622c472b69edd17d0c31043654d81e9cef42\", \"hash\": \"755262166d6912f799f90ca86258a388f4bae6a2bd8eb18b5fca296f3d0042de\"}, \"sixteen\": {\"sha\": \"6127cef5aed970601c7feaf74557afe7644f5bf3f5e8b22ccbabb48afe8d92ad\", \"hash\": \"603e86f6f5f7245f09628a97b81a31c3535cfda65e37985feb80aced60f5843e\"}, \"rejections\": {\"format\": \"unsupported_format\", \"corrupt\": \"invalid_request\", \"rgb\": \"unsupported_capability\"}, \"capabilities\": {\"contractVersion\": \"1.0.0\", \"formats\": {\"png\": {\"level\": \"minimal-grayscale-png\", \"supported\": [\"8-bit grayscale (color type 0)\", \"16-bit grayscale (color type 0)\", \"non-interlaced\", \"PNG filters 0-4 on read\"], \"rejectedWith\": {\"unsupported_format\": [\"non-png formats\"], \"unsupported_capability\": [\"rgb/rgba/palette/grayscale-alpha\", \"bit depths 1/2/4\", \"interlaced Adam7\"]}}}, \"externalImageJOpen\": \"unverified (internal profiles only; ImageJ/Fiji not launched)\", \"noEngineSdk\": true, \"originalWriteEnabled\": false}}"
+    },
+    {
+      "id": "A02_ref01_s2_band_fixtures_imagej_outputs_match_independent_baseline",
+      "ok": true,
+      "detail": "{\"band01Full\": {\"mean\": 57.5, \"areaUm2\": 192.0, \"areaPx\": 32}, \"band01Roi\": {\"mean\": 200.0, \"areaUm2\": 48.0, \"areaPx\": 8, \"resultsTable\": {\"Area\": 48.0, \"Mean\": 200.0, \"StdDev\": 0.0, \"Min\": 200.0, \"Max\": 200.0, \"X\": 8.0, \"Y\": 6.0, \"XM\": 8.0, \"YM\": 6.0, \"IntDen\": 9600.0, \"RawIntDen\": 1600.0}}, \"band02Full\": {\"mean\": 38.75, \"areaUm2\": 192.0}, \"band02Roi\": {\"mean\": 120.0, \"areaUm2\": 36.0}, \"decoy\": {\"sameName\": \"band-01.png\", \"roiMean\": 50.0, \"fullMean\": 25.0, \"hashDiffers\": true}}"
+    },
+    {
+      "id": "Z01_engine_close_leaves_no_java_helper_process_and_temp_cleanup",
+      "ok": true,
+      "detail": "{\"residualProcesses\": [], \"alive\": false}"
+    }
+  ]
+}

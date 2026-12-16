@@ -1,0 +1,3 @@
+MAC-01-review-01 步骤2/3：独立保存路径 harness 编译（与恢复副本同一份 mac 源一起编译；脱敏：$REPO=仓库根，$WORK=$REPO/构建/工作站-M0/MAC-01/MAC-01-review-01）
+cmd: xcrun --sdk macosx swiftc -parse-as-library -swift-version 5 -O -D LAB_DESK_ROOM -sdk $(xcrun --sdk macosx --show-sdk-path) -target arm64-apple-macos13.0 $WORK/restore/mac/*.swift docs/workstation/evidence/MAC-01/MAC-01-review-01/mac01r-save-harness.swift -o $WORK/mac01r-save-harness
+compile_exit=0

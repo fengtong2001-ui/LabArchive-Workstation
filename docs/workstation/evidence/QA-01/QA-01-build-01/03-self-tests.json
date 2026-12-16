@@ -1,0 +1,173 @@
+{
+  "task": "QA-01",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-16T13:11:33+0800",
+  "pass": 7,
+  "fail": 0,
+  "results": [
+    {
+      "id": "S01_full_m1_clean_run",
+      "ok": true,
+      "detail": "{\"rc\": 0, \"counts\": {\"total\": 6, \"pass\": 6, \"fail\": 0, \"envUnavailable\": 0}, \"assertions\": {\"passed\": 215, \"failed\": 0}, \"steps\": {\"arch-checker\": null, \"contracts\": 97, \"shell\": 46, \"store\": 27, \"links\": 25, \"arch\": 20}, \"logsOk\": true}"
+    },
+    {
+      "id": "S02_failure_localization",
+      "ok": true,
+      "detail": "{\"rc\": 1, \"reasons\": [\"exit_code_mismatch\", \"summary_missing\", \"failed_assertions\"], \"failedAssertions\": [{\"assertionId\": \"SYNTH_ASSERT\", \"detail\": \"expected 2 got 3\"}], \"location\": {\"kind\": \"traceback\", \"file\": \"tests/m1/fixtures/failing_step.py\", \"line\": 7}, \"testFailures\": 1}"
+    },
+    {
+      "id": "S03_summary_count_mismatch_localized",
+      "ok": true,
+      "detail": "{\"rc\": 1, \"reasons\": [{\"code\": \"summary_mismatch\", \"field\": \"pass\", \"expected\": 5, \"got\": 1}], \"passCount\": 1}"
+    },
+    {
+      "id": "S04_env_unavailable_separate_from_failure",
+      "ok": true,
+      "detail": "{\"rc\": 2, \"counts\": {\"total\": 1, \"pass\": 0, \"fail\": 0, \"envUnavailable\": 1}, \"envIssues\": [\"missing_step_script\"], \"testFailures\": 0}"
+    },
+    {
+      "id": "S05_preflight_nonempty_workdir_env_unavailable",
+      "ok": true,
+      "detail": "{\"rc\": 2, \"stdoutTail\": [\"preflight: ENV_UNAVAILABLE\", \"  [ENV] workdir_not_empty: workdir must be a fresh/empty directory: <TMP>/work/s05/dirty_work\", \"ENVIRONMENT ISSUES (reported separately from test failures): 1\", \"  [ENV] - workdir_not_empty: workdir must be a fresh/empty directory: <TMP>/work/s05/dirty_work\", \"TEST FAILURES: none\", \"RESULT: M1 ENV_UNAVAILABLE (0/0 steps PASS, failures=0, envUnavailable=0; assertions passed=0 failed=0) exit=2\"]}"
+    },
+    {
+      "id": "S06_preflight_nonempty_outdir_env_unavailable",
+      "ok": true,
+      "detail": "{\"rc\": 2, \"stdoutTail\": [\"preflight: ENV_UNAVAILABLE\", \"  [ENV] out_dir_not_empty: out_dir must be a fresh/empty directory: <TMP>/work/s06/dirty_out\", \"ENVIRONMENT ISSUES (reported separately from test failures): 1\", \"  [ENV] - out_dir_not_empty: out_dir must be a fresh/empty directory: <TMP>/work/s06/dirty_out\", \"TEST FAILURES: none\", \"RESULT: M1 ENV_UNAVAILABLE (0/0 steps PASS, failures=0, envUnavailable=0; assertions passed=0 failed=0) exit=2\"]}"
+    },
+    {
+      "id": "S07_default_config_has_six_m1_steps",
+      "ok": true,
+      "detail": "{\"steps\": [\"arch-checker\", \"contracts\", \"shell\", \"store\", \"links\", \"arch\"]}"
+    }
+  ],
+  "details": {
+    "S01": {
+      "rc": 0,
+      "stdoutTail": [
+        "  [PASS] contracts (contracts) exit=0 pass=97 fail=0 56ms log=_logs/contracts.log",
+        "  [PASS] shell (shell) exit=0 pass=46 fail=0 84ms log=_logs/shell.log",
+        "  [PASS] store (store) exit=0 pass=27 fail=0 1287ms log=_logs/store.log",
+        "  [PASS] links (links) exit=0 pass=25 fail=0 72ms log=_logs/links.log",
+        "  [PASS] arch (arch) exit=0 pass=20 fail=0 3244ms log=_logs/arch.log",
+        "ENVIRONMENT ISSUES (reported separately from test failures): none",
+        "TEST FAILURES: none",
+        "RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0"
+      ],
+      "counts": {
+        "total": 6,
+        "pass": 6,
+        "fail": 0,
+        "envUnavailable": 0
+      },
+      "assertions": {
+        "passed": 215,
+        "failed": 0
+      },
+      "steps": {
+        "arch-checker": null,
+        "contracts": 97,
+        "shell": 46,
+        "store": 27,
+        "links": 25,
+        "arch": 20
+      }
+    },
+    "S02": {
+      "rc": 1,
+      "reasons": [
+        "exit_code_mismatch",
+        "summary_missing",
+        "failed_assertions"
+      ],
+      "failedAssertions": [
+        {
+          "assertionId": "SYNTH_ASSERT",
+          "detail": "expected 2 got 3"
+        }
+      ],
+      "location": {
+        "kind": "traceback",
+        "file": "tests/m1/fixtures/failing_step.py",
+        "line": 7
+      },
+      "stdoutTail": [
+        "preflight: ok",
+        "steps:",
+        "  [FAIL] synthetic-fail (fixture) exit=1 17ms log=_logs/synthetic-fail.log",
+        "    failureLocation: tests/m1/fixtures/failing_step.py:7",
+        "    reason: exit_code_mismatch(expected=0 got=1)",
+        "    reason: summary_missing pattern not found: SUMMARY QA-FIX pass=(\\d+) fail=(\\d+)",
+        "    reason: failed_assertions ",
+        "    failedAssertion: SYNTH_ASSERT | expected 2 got 3",
+        "ENVIRONMENT ISSUES (reported separately from test failures): none",
+        "TEST FAILURES: 1",
+        "  [FAIL] synthetic-fail reasons=exit_code_mismatch,summary_missing,failed_assertions",
+        "RESULT: M1 FAIL (0/1 steps PASS, failures=1, envUnavailable=0; assertions passed=0 failed=0) exit=1"
+      ]
+    },
+    "S03": {
+      "rc": 1,
+      "mismatchReasons": [
+        {
+          "code": "summary_mismatch",
+          "field": "pass",
+          "expected": 5,
+          "got": 1
+        }
+      ],
+      "stdoutTail": [
+        "    failureLocation: tests/m1/fixtures/summary_mismatch_step.py [summary_mismatch]",
+        "    reason: summary_mismatch(pass expected=5 got=1)",
+        "ENVIRONMENT ISSUES (reported separately from test failures): none",
+        "TEST FAILURES: 1",
+        "  [FAIL] summary-mismatch reasons=summary_mismatch",
+        "RESULT: M1 FAIL (0/1 steps PASS, failures=1, envUnavailable=0; assertions passed=1 failed=0) exit=1"
+      ]
+    },
+    "S04": {
+      "rc": 2,
+      "envIssues": [
+        {
+          "kind": "environment",
+          "code": "missing_step_script",
+          "stepId": "env-missing",
+          "detail": "script not found: tests/m1/fixtures/does-not-exist.py"
+        }
+      ],
+      "stdoutTail": [
+        "preflight: ok",
+        "steps:",
+        "  [ENV_UNAVAILABLE] env-missing (fixture) exit=None 0ms log=_logs/env-missing.log",
+        "    envIssue: missing_step_script | script not found: tests/m1/fixtures/does-not-exist.py",
+        "ENVIRONMENT ISSUES (reported separately from test failures): 1",
+        "  [ENV] env-missing missing_step_script: script not found: tests/m1/fixtures/does-not-exist.py",
+        "TEST FAILURES: none",
+        "RESULT: M1 ENV_UNAVAILABLE (0/1 steps PASS, failures=0, envUnavailable=1; assertions passed=0 failed=0) exit=2"
+      ]
+    },
+    "S05": {
+      "rc": 2,
+      "stdoutTail": [
+        "preflight: ENV_UNAVAILABLE",
+        "  [ENV] workdir_not_empty: workdir must be a fresh/empty directory: <TMP>/work/s05/dirty_work",
+        "ENVIRONMENT ISSUES (reported separately from test failures): 1",
+        "  [ENV] - workdir_not_empty: workdir must be a fresh/empty directory: <TMP>/work/s05/dirty_work",
+        "TEST FAILURES: none",
+        "RESULT: M1 ENV_UNAVAILABLE (0/0 steps PASS, failures=0, envUnavailable=0; assertions passed=0 failed=0) exit=2"
+      ]
+    },
+    "S06": {
+      "rc": 2,
+      "stdoutTail": [
+        "preflight: ENV_UNAVAILABLE",
+        "  [ENV] out_dir_not_empty: out_dir must be a fresh/empty directory: <TMP>/work/s06/dirty_out",
+        "ENVIRONMENT ISSUES (reported separately from test failures): 1",
+        "  [ENV] - out_dir_not_empty: out_dir must be a fresh/empty directory: <TMP>/work/s06/dirty_out",
+        "TEST FAILURES: none",
+        "RESULT: M1 ENV_UNAVAILABLE (0/0 steps PASS, failures=0, envUnavailable=0; assertions passed=0 failed=0) exit=2"
+      ]
+    }
+  }
+}

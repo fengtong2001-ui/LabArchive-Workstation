@@ -1,0 +1,241 @@
+{
+  "task": "SHELL-01",
+  "contractVersion": "1.0.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-16T12:26:51+0800",
+  "pass": 46,
+  "fail": 0,
+  "results": [
+    {
+      "id": "B01_contract_version_frozen",
+      "ok": true,
+      "detail": "1.0.0"
+    },
+    {
+      "id": "B02_fixtures_same_name_distinct",
+      "ok": true,
+      "detail": "{\"name\": \"记录.md\", \"shaA\": \"997d794c59b2\", \"shaB\": \"ef0385d14d62\"}"
+    },
+    {
+      "id": "B03_shell_no_os_ui_engine_imports",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "B04_hosts_headless_no_gui_network_engine",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "B05_no_gui_launch_tokens",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "B06_error_envelope_pact_compatible",
+      "ok": true,
+      "detail": "{\"code\": \"invalid_command\", \"reason\": \"no_focus\", \"schemaErrors\": []}"
+    },
+    {
+      "id": "B07_keymap_no_conflicts_and_reject_duplicate",
+      "ok": true,
+      "detail": "{\"bindings\": 16, \"conflicts\": [], \"duplicateRejected\": true}"
+    },
+    {
+      "id": "B08_keymap_normalization",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "T01_rounds_50_ok",
+      "ok": true,
+      "detail": "{\"rounds\": 50, \"edits\": 50, \"saves\": 10, \"undos\": 16, \"redos\": 8}"
+    },
+    {
+      "id": "T01_zero_cross_write",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "id": "T01_zero_lost_chars",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "id": "T01_zero_wrong_undo",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "id": "T01_counts",
+      "ok": true,
+      "detail": "{\"edits\": 50, \"saves\": 10, \"undos\": 16, \"redos\": 8, \"saveA\": 5, \"saveB\": 5}"
+    },
+    {
+      "id": "T01_final_drafts_and_disk",
+      "ok": true,
+      "detail": "{\"sameDisplayName\": \"记录.md\", \"draftLenA\": 112, \"draftLenB\": 156}"
+    },
+    {
+      "id": "T01_close_pane_keeps_others",
+      "ok": true,
+      "detail": "{\"order\": [\"pA1\", \"pB1\", \"pB2\"], \"focus\": \"pB2\", \"subA\": 1, \"subB\": 2}"
+    },
+    {
+      "id": "T01_close_one_pane_edit_isolated",
+      "ok": true,
+      "detail": "{\"order\": [\"pA1\", \"pB1\", \"pB2\"], \"shaBUnchanged\": true}"
+    },
+    {
+      "id": "T01_close_last_view_keeps_session",
+      "ok": true,
+      "detail": "{\"order\": [\"pB1\", \"pB2\"], \"subA\": 0}"
+    },
+    {
+      "id": "T01_reopen_reads_current_session",
+      "ok": true,
+      "detail": "{\"order\": [\"pB1\", \"pB2\", \"pane-1\"], \"paneId\": \"pane-1\", \"focus\": \"pane-1\"}"
+    },
+    {
+      "id": "T06_keyboard_focus_visible",
+      "ok": true,
+      "detail": "[\"pB\", \"pA\", \"pB\", \"pA\"]"
+    },
+    {
+      "id": "T06_ime_composition_suppresses_shortcuts",
+      "ok": true,
+      "detail": "{\"suppressed\": [true, true, true, true, true], \"buffer\": \"zhongwen\", \"contentUnchanged\": true}"
+    },
+    {
+      "id": "T06_ime_commit_inserts_once",
+      "ok": true,
+      "detail": "{\"content\": \"# 实验记录（甲）\\n样本 A-01：初始记录。\\n中文\", \"revision\": 1}"
+    },
+    {
+      "id": "T06_ime_cancel_no_edit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "T06_keyboard_save_current_only",
+      "ok": true,
+      "detail": "{\"fileA\": \"baseline+中文\", \"fileBUnchanged\": true}"
+    },
+    {
+      "id": "T06_keyboard_undo_redo",
+      "ok": true,
+      "detail": "{\"draft\": true, \"diskStillSaved\": true}"
+    },
+    {
+      "id": "T06_keyboard_redo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "T06_undo_targets_focused_session_only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "T06_save_B_only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "T06_esc_layer_order_and_focus_return",
+      "ok": true,
+      "detail": "[[\"panel\", \"dialog\"], [\"panel\"], [], []]"
+    },
+    {
+      "id": "T06_esc_cancels_drag",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "T06_keyboard_reorder",
+      "ok": true,
+      "detail": "{\"afterRight\": [\"pB\", \"pA\"], \"afterLeft\": [\"pA\", \"pB\"]}"
+    },
+    {
+      "id": "T06_keyboard_close_pane_keeps_session",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "T06_keyboard_reopen_pane",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "T06_shortcut_conflict_detection",
+      "ok": true,
+      "detail": "{\"existing\": \"file.save\"}"
+    },
+    {
+      "id": "T06_no_shortcut_conflicts_all_defaults",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "T06_focus_visible_all_keyboard_ops",
+      "ok": true,
+      "detail": "{\"loggedOps\": 36, \"invisibleCount\": 0}"
+    },
+    {
+      "id": "L01_initial_three_panes",
+      "ok": true,
+      "detail": "{\"p-strip\": {\"x\": 0, \"y\": 0, \"width\": 480, \"height\": 900}, \"p-image\": {\"x\": 480, \"y\": 0, \"width\": 480, \"height\": 900}, \"p-table\": {\"x\": 960, \"y\": 0, \"width\": 480, \"height\": 900}}"
+    },
+    {
+      "id": "L01_close_pane_shifts_left",
+      "ok": true,
+      "detail": "{\"order\": [\"p-image\", \"p-table\"], \"rects\": {\"p-image\": {\"x\": 0, \"y\": 0, \"width\": 720, \"height\": 900}, \"p-table\": {\"x\": 720, \"y\": 0, \"width\": 720, \"height\": 900}}}"
+    },
+    {
+      "id": "L01_new_pane_defaults_right",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L01_drag_reorder_moves_pane",
+      "ok": true,
+      "detail": "{\"order\": [\"p-image\", \"p-prism\", \"p-table\"], \"rects\": {\"p-image\": {\"x\": 0, \"y\": 0, \"width\": 480, \"height\": 900}, \"p-prism\": {\"x\": 480, \"y\": 0, \"width\": 480, \"height\": 900}, \"p-table\": {\"x\": 960, \"y\": 0, \"width\": 480, \"height\": 900}}}"
+    },
+    {
+      "id": "L01_esc_cancels_drag_no_reorder",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L01_drag_reorder_second",
+      "ok": true,
+      "detail": "[\"p-image\", \"p-table\", \"p-prism\"]"
+    },
+    {
+      "id": "L01_close_all_panes_keeps_sessions",
+      "ok": true,
+      "detail": "{\"sessions\": [\"sess-image\", \"sess-prism\", \"sess-strip\", \"sess-table\"], \"focus\": {\"focusedPaneId\": null, \"focusTarget\": null, \"focusVisible\": false, \"reason\": \"all_panes_closed\", \"layers\": []}}"
+    },
+    {
+      "id": "L01_reopen_table_reads_current_and_saves",
+      "ok": true,
+      "detail": "{\"order\": [\"p-table2\"], \"contentLen\": 31}"
+    },
+    {
+      "id": "L01_grid_4_rects_nonnegative_no_overlap",
+      "ok": true,
+      "detail": "{\"p-table2\": {\"x\": 0, \"y\": 0, \"width\": 720, \"height\": 450}, \"p-image2\": {\"x\": 720, \"y\": 0, \"width\": 720, \"height\": 450}, \"p-prism2\": {\"x\": 0, \"y\": 450, \"width\": 720, \"height\": 450}, \"p-strip2\": {\"x\": 720, \"y\": 450, \"width\": 720, \"height\": 450}}"
+    },
+    {
+      "id": "L01_grid_close_compacts_slots",
+      "ok": true,
+      "detail": "{\"p-image2\": {\"x\": 0, \"y\": 0, \"width\": 720, \"height\": 450}, \"p-prism2\": {\"x\": 720, \"y\": 0, \"width\": 720, \"height\": 450}, \"p-strip2\": {\"x\": 0, \"y\": 450, \"width\": 720, \"height\": 450}}"
+    },
+    {
+      "id": "B09_repo_fixtures_untouched",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

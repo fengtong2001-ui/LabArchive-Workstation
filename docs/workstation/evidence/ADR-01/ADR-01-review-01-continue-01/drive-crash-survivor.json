@@ -1,0 +1,13 @@
+{
+  "defaultDelayMs": 100,
+  "steps": [
+    {"step": "sleep", "ms": 500},
+    {"step": "focus", "window": "w1"},
+    {"step": "cell", "window": "w1", "r": 0, "c": 0, "value": "404.5"},
+    {"step": "sleep", "ms": 2500},
+    {"step": "note", "window": "w1", "text": "验收幸存实例继续"},
+    {"step": "sleep", "ms": 800},
+    {"step": "dump"},
+    {"step": "quit"}
+  ]
+}

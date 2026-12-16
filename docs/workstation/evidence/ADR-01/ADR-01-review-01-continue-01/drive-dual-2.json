@@ -1,0 +1,14 @@
+{
+  "defaultDelayMs": 100,
+  "steps": [
+    {"step": "sleep", "ms": 600},
+    {"step": "cell", "window": "w1", "r": 0, "c": 0, "value": "401.5"},
+    {"step": "cell", "window": "w2", "r": 0, "c": 0, "value": "402.5"},
+    {"step": "dump"},
+    {"step": "sleep", "ms": 1200},
+    {"step": "note", "window": "w1", "text": "验收实例二手记"},
+    {"step": "dump"},
+    {"step": "sleep", "ms": 500},
+    {"step": "quit"}
+  ]
+}

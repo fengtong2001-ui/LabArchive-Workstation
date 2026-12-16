@@ -1,0 +1,135 @@
+{
+  "task": "MOD-C",
+  "scenario": "Q01 numeric baseline and worker boundary diagnostics",
+  "result": {
+    "r1Equal": {
+      "mean1": 2.0,
+      "mean2": 5.0,
+      "variance1": 1.0,
+      "variance2": 1.0,
+      "difference": -3.0,
+      "t": -3.6742346141747673,
+      "df": 4,
+      "pValue": 0.02131164112875673,
+      "ciLow": -5.26695793552752,
+      "ciHigh": -0.7330420644724804,
+      "tCritical": 2.7764451051977943
+    },
+    "r2Equal": {
+      "mean1": 3.0,
+      "mean2": 5.0,
+      "variance1": 7.0,
+      "variance2": 1.0,
+      "difference": -2.0,
+      "t": -1.224744871391589,
+      "df": 4,
+      "pValue": 0.2878641347266906,
+      "ciLow": -6.533915871055039,
+      "ciHigh": 2.533915871055039,
+      "tCritical": 2.7764451051977943
+    },
+    "r1Welch": {
+      "mean1": 2.0,
+      "mean2": 5.0,
+      "variance1": 1.0,
+      "variance2": 1.0,
+      "difference": -3.0,
+      "t": -3.6742346141747673,
+      "df": 4.0,
+      "pValue": 0.02131164112875673,
+      "ciLow": -5.26695793552752,
+      "ciHigh": -0.7330420644724804,
+      "tCritical": 2.7764451051977943
+    },
+    "r2Welch": {
+      "mean1": 3.0,
+      "mean2": 5.0,
+      "variance1": 7.0,
+      "variance2": 1.0,
+      "difference": -2.0,
+      "t": -1.224744871391589,
+      "df": 2.56,
+      "pValue": 0.3213418550431948,
+      "ciLow": -7.740656389274687,
+      "ciHigh": 3.7406563892746867,
+      "tCritical": 3.515419735592765
+    },
+    "refBaseline": {
+      "source": "docs/workstation/evidence/REF-01/REF-01-build-01/manifests/expected-values-v1.tsv; REF-01-review-01/05-stats-independent.txt",
+      "r1_equal": {
+        "t": "-3.6742346141747673",
+        "df": "4",
+        "p": "0.02131164112875673",
+        "ci": [
+          "-5.2669579355275165",
+          "-0.7330420644724831"
+        ]
+      },
+      "r2_equal": {
+        "t": "-1.224744871391589",
+        "df": "4",
+        "p": "0.2878641347266906",
+        "ci": [
+          "-6.533915871055034",
+          "2.533915871055034"
+        ]
+      },
+      "r1_welch": {
+        "t": "-3.6742346141747673",
+        "df": "4.0",
+        "p": "0.02131164112875673"
+      },
+      "r2_welch": {
+        "t": "-1.224744871391589",
+        "df": "2.56",
+        "p": "0.3213418550431948"
+      },
+      "welch_ci_note": "no independent Welch CI baseline in REF-01; structural check only"
+    },
+    "excluded": {
+      "values": {
+        "mean1": 1.5,
+        "mean2": 5.0,
+        "variance1": 0.5,
+        "variance2": 1.0,
+        "difference": -3.5,
+        "t": -4.2,
+        "df": 3,
+        "pValue": 0.024632078176939243,
+        "ciLow": -6.152038587736425,
+        "ciHigh": -0.847961412263575,
+        "tCritical": 3.18244630528371
+      },
+      "exclusions": [
+        {
+          "column": "B",
+          "row": 4,
+          "value": 3
+        }
+      ],
+      "emptyCells": []
+    },
+    "empty": {
+      "values": {
+        "mean1": 1.5,
+        "mean2": 5.0,
+        "variance1": 0.5,
+        "variance2": 1.0,
+        "difference": -3.5,
+        "t": -4.2,
+        "df": 3,
+        "pValue": 0.024632078176939243,
+        "ciLow": -6.152038587736425,
+        "ciHigh": -0.847961412263575,
+        "tCritical": 3.18244630528371
+      },
+      "exclusions": [],
+      "emptyCells": [
+        {
+          "column": "B",
+          "row": 4
+        }
+      ]
+    }
+  }
+}

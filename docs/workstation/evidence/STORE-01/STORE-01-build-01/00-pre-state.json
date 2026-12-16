@@ -1,0 +1,74 @@
+{
+  "capturedAt": "2026-12-16T12:32:25+08:00",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "python": "3.9.6",
+  "gitStatus": {
+    "cmd": "git status --short --branch",
+    "rc": 0,
+    "out": "## main...origin/main [behind 2]\n M mac/ArchiveApp.swift\n M mac/SpecialistFormats.swift\n?? AGENTS.md\n?? contracts/\n?? docs/\n?? experiments/\n?? hosts/\n?? mac/DeskPrototype/\n?? shell/\n?? tests/",
+    "err": ""
+  },
+  "head": {
+    "cmd": "git rev-parse HEAD",
+    "rc": 0,
+    "out": "c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0",
+    "err": ""
+  },
+  "branch": {
+    "cmd": "git branch --show-current",
+    "rc": 0,
+    "out": "main",
+    "err": ""
+  },
+  "checkBefore": {
+    "cmd": "python3 docs/workstation/check.py",
+    "rc": 0,
+    "out": "OK 33 tasks, 104 cases, current STORE-01",
+    "err": ""
+  },
+  "tasks": {
+    "cmd": "python3 -c \"import json; d=json.load(open('docs/workstation/tasks.json')); print([(t['id'],t['state']) for t in d['tasks'] if t['id'] in ('SHELL-01','STORE-01')]); print('current',d['current'])\"",
+    "rc": 0,
+    "out": "[('SHELL-01', 'DONE'), ('STORE-01', 'TODO')]\ncurrent STORE-01",
+    "err": ""
+  },
+  "contractsFrozenCheck": {
+    "compared": 56,
+    "diff": []
+  },
+  "existingCore": {
+    "cmd": "ls -la core 2>&1",
+    "rc": 1,
+    "out": "ls: core: No such file or directory",
+    "err": ""
+  },
+  "existingTestsStore": {
+    "cmd": "ls -la tests/store 2>&1",
+    "rc": 1,
+    "out": "ls: tests/store: No such file or directory",
+    "err": ""
+  },
+  "shellHostsHashes": {
+    "shell/README.md": "02e3db7b04a71d6315e15dac2596373eb704f905f0eda5c8216c0eff2a0a899d",
+    "shell/__init__.py": "2d2c601d926a91b3a22cc41aa2d04294f5ad89f9fa5cd581810b57ca44beb465",
+    "shell/errors.py": "87bdabcba21e56e825644724d5fa4f81ee7b02a0f9554e11f058151660ff9c6d",
+    "shell/focus.py": "60295662eeb7a98db5884711a6364950c883f53107a242703ba7a7be6b22cb9e",
+    "shell/keymap.py": "317a6b06beb135e2512ba69d76240d2e664c9cd764229439ea8d8e40104f8064",
+    "shell/layout.py": "044f8e2544b051b3d505edec40984540ebaef94da9c6c0cb8ceadc5463080736",
+    "shell/workbench.py": "7dd8f4dc150eb8f5608b4ab712b5b2be35a2f9a0a3573a647f1f045b8d01e056",
+    "hosts/README.md": "423f802e72b5ca2145c1971744060a319b4e90e0f7b6dae3f6f624dae85ba7de",
+    "hosts/__init__.py": "ebd279b5044dc9fcfc97c8c35c3771b8a5b0cefa1fd58180b84edfe25f6562fe",
+    "hosts/headless/__init__.py": "d739c64433d3eacceec56d82a6a3407d0d80b0e6697534eea991441570f90b10",
+    "hosts/headless/editors.py": "2c46fa4fd89c05a5570d7f6fd3078fa81987eabc231d130c2873f6da9121b99c",
+    "hosts/headless/host.py": "b44d14381a1c73b6b3115f001a258071cf79d0148fc4338fc329a13bd22baecb"
+  },
+  "env": {
+    "python3": "/usr/bin/python3",
+    "node": "<HOME>/.local/bin/node",
+    "npm": "<HOME>/.local/bin/npm",
+    "tsc": "",
+    "dotnet": "",
+    "git": "/usr/bin/git"
+  }
+}

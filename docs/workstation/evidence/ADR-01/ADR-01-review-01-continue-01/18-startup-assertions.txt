@@ -1,0 +1,4 @@
+PASS	A.startup_valid_exit0	valid=30/30 nonzero=0
+PASS	A.startup_operable	operable=30/30
+PASS	B.startup_valid_exit0	valid=30/30 nonzero=0
+FAIL	B.startup_operable	operable=0/30

@@ -1,0 +1,54 @@
+# FIX-DOCVER-01 修复后 tests/document 完整输出
+
+命令：python3 tests/document/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+退出码：0
+
+PASS B01_contract_version | 1.0.0
+PASS B02_frozen_contracts_unchanged | {"compared": 56, "diffs": []}
+PASS B03_protected_existing_files_unchanged | {"compared": 605, "diffs": []}
+PASS B04_ref01_document_reference_evidence_unchanged | {"diffs": []}
+PASS B05_document_editor_stdlib_only_no_worker_core_ui | {"badImports": [], "forbiddenHits": []}
+PASS B06_docx_adapter_stdlib_only_no_editor_core_ui | {"badImports": [], "forbiddenHits": []}
+PASS B07_no_direct_filesystem_imports_in_document_editor_adapter
+PASS B08_error_codes_exist_in_frozen_contract
+PASS B09_docx_capabilities_mark_external_word_reopen_unverified | {"externalWordReopen": "unverified (not installed/approved; structure/zip checks only)"}
+PASS F01_01_style_hierarchy_resolution_and_cycle_rejection | {"h3Chain": ["Normal", "Heading1", "Heading2", "Heading3"], "h3Level": 3, "cycleError": "invalid_command"}
+PASS F01_02_chinese_text_insert_cursor_undo_redo | {"text": "实验记录：中文输入测试 2026", "undoText": "实验记录 2026"}
+PASS F01_03_invalid_style_rejected | {"error": "invalid_request"}
+PASS F01_04_paragraph_styles_order_and_style_change | {"order": ["标题段落", "一级标题", "二级标题", "正文段落"], "style": "Heading3"}
+PASS F01_05_split_paragraph_preserves_style_and_order | {"first": "实验记录", "second": "：中文输入测试 2026"}
+PASS F01_06_heading_keep_with_next_not_orphaned | {"headPage": 2, "followPage": 2, "pages": 2}
+PASS F01_07_cross_page_paste_preserves_content_breaks_styles_and_undo | {"beforePages": 2, "afterPages": 3, "undoPages": 2, "inserted": 5}
+PASS F01_08_page_breaks_legal_no_blank_pages | {"pages3": 3, "topPages": 1}
+PASS F01_09_delete_block_removes_attached_comment_and_undo_restores | {"commentsAfterDelete": 1}
+PASS F02_01_inline_dynamic_field_precision_11_decimals_and_source_metadata | {"display": "P = 0.02131164113", "locate": {"fieldId": "fld1", "display": "P = 0.02131164113", "sourceRefs": ["Raw!B2:B4", "Raw!C2:C4"], "inputVersion": "r1", "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10", "method": "ttest_independent_two_sample", "parameters": {"equal_variance": true, "alternati
+PASS F02_02_frozen_field_keeps_source_version_and_marked_display | {"display": "P = 0.02131164113（冻结副本，来源 r1）", "frozen": true}
+PASS F02_03_source_change_marks_dynamic_field_stale_without_showing_old_value | {"staleDisplay": "P = [待刷新：绑定 r1，源 r2]", "staleValue": null, "para": "统计结果：P = [待刷新：绑定 r1，源 r2]"}
+PASS F02_04_refresh_dynamic_updates_value_version_and_locate_precision | {"display": "P = 0.28786413473", "locate": {"fieldId": "fld1", "display": "P = 0.28786413473", "sourceRefs": ["Raw!B2:B4", "Raw!C2:C4"], "inputVersion": "r2", "inputDigest": "sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462", "method": "ttest_independent_two_sample", "parameters": {"equal_variance": true, "alternati
+PASS F02_05_source_undo_refresh_restores_dynamic_value_frozen_unchanged | {"dynamicVersion": "r3", "frozenVersion": "r1"}
+PASS F02_06_reopen_preserves_dynamic_frozen_fields_and_locators | {"dynamic": "P = 0.02131164113", "frozen": "P = 0.02131164113（冻结副本，来源 r1）"}
+PASS F02_07_reopened_frozen_field_readable_after_new_source_update | {"frozen": "P = 0.02131164113（冻结副本，来源 r1）", "dynamic": "P = 0.28786413473"}
+PASS F03_01_dynamic_graph_insert_caption_bookmark_and_png | {"caption": "图 1 两组均值", "figure": 1, "png": {"width": 96, "height": 64, "sha256": "fbbc99fdc80bb89dcbaac5d7a9429a4328ad71bbff00fe154934e4597d5888a8", "bytes": 300}, "means": [2.0, 5.0]}
+PASS F03_02_frozen_copy_separate_caption_bookmark_and_same_bytes | {"captions": ["图 1 两组均值", "图 2 两组均值（冻结副本，来源 r1）"], "bookmarks": ["fig_1", "fig_2"]}
+PASS F03_03_source_change_marks_dynamic_image_stale_frozen_unchanged | {"dynamicStale": true, "dynamicCaption": "图 1 两组均值（待刷新：绑定 r1，源 r2）", "frozenSha": "fbbc99fdc80b"}
+PASS F03_04_refresh_dynamic_updates_graph_version_and_png_preserving_frozen | {"dynamic": {"version": "r2", "sha": "4641bda8178e", "means": [3.0, 5.0]}, "frozen": {"version": "r1", "sha": "fbbc99fdc80b", "means": [2.0, 5.0]}}
+PASS F03_05_undo_source_refresh_restores_dynamic_graph_frozen_still_r1 | {"dynamic": {"version": "r3", "sha": "d307c63a596c", "means": [2.0, 5.0]}, "frozen": {"version": "r1", "sha": "fbbc99fdc80b"}}
+PASS F03_06_docx_export_contains_two_visible_png_images_and_reopens | {"parts": ["word/media/image1.png", "word/media/image2.png"], "reopenedImages": [["图 1 两组均值", "d307c63a59"], ["图 2 两组均值（冻结副本，来源 r1）", "fbbc99fdc8"]]}
+PASS F03_07_invalid_graph_binding_rejected | {"error": "invalid_request"}
+PASS Q06_01_report_structure_order_styles_figures_bookmarks | {"figures": [1, 2], "bookmarks": ["title", "methods", "results", "fig_1", "fig_2", "tbl_1"], "pages": 4, "comments": 2}
+PASS Q06_02_cross_page_table_splits_and_pages_nonempty | {"pageCount": 4, "tableSplits": [{"tableId": "t1", "startPage": 3, "endPage": 4, "pageRows": [{"page": 3, "rows": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}, {"page": 4, "rows": [13, 14, 15]}]}]}
+PASS Q06_03_internal_reopen_matches_order_pages_figures_bookmarks_styles | {"reopenPages": 4, "reopenBookmarks": ["title", "methods", "results", "fig_1", "fig_2", "tbl_1"]}
+PASS Q06_04_reopened_frozen_objects_readable_and_separate_after_update | {"dynamicField": "P = 0.28786413473", "frozenField": "P = 0.02131164113（冻结副本，来源 r1）", "images": [["图 1 两组均值（动态）", "r2", "4641bda817"], ["图 2 两组均值（冻结副本，来源 r1）", "r1", "fbbc99fdc8"]]}
+PASS Q06_05_docx_zip_parts_required_images_and_visible_drawings | {"parts": ["[Content_Types].xml", "_rels/.rels", "word/_rels/document.xml.rels", "word/comments.xml", "word/document.xml", "word/header1.xml", "word/media/image1.png", "word/media/image2.png", "word/styles.xml"], "mediaHashes": {"word/media/image1.png": "4641bda8178efd2439c3c31eac55ac6991c3647b499c7880cd556ac2d16c015b", "word/media/image2
+PASS Q06_06_docx_xml_structure_chinese_styles_header_comments_bookmarks_table | {"bookmarksInDocx": {"title": true, "methods": true, "results": true, "fig_1": true, "fig_2": true, "tbl_1": true}, "rows": 16, "hasChinese": true}
+PASS Q06_07_adapter_read_docx_structure_roundtrip | {"paragraphs": 7, "images": 2, "tables": 1, "comments": [{"commentId": "c1", "author": "审稿人甲", "initials": "甲", "text": "请核对检验方法与排除项。", "targetBlockId": "p3"}, {"commentId": "c2", "author": "审稿人乙", "initials": "乙", "text": "P 值字段需能双击定位到 Raw!B2:B4。", "targetBlockId": "p6"}], "bookmarks": ["title", "methods", "results", "fig_1", "fig_2", "t
+PASS Q06_08_unknown_docx_parts_preserved_opaque_roundtrip | {"opaquePartPreserved": true}
+PASS Q06_09_unsupported_formats_macros_tracked_changes_malformed_rejected | {"pdf": "unsupported_format", "malformed": "invalid_request", "macro": true, "tracked": true}
+PASS ST01_open_document_from_store_restores_fields_comments_header_graph | {"header": "存储页眉", "comments": 1, "bookmarks": ["fig_1"]}
+PASS ST02_document_draft_persisted_sandbox_only | {"draftRev": 1}
+PASS ST03_resume_draft_commit_idempotent_original_write_closed | {"commit": "r2", "replay": true, "gate": "read_only"}
+PASS FIXDOC_01_from_snapshot_restores_version_counter_from_version | {"beforeVersion": "r5", "beforeCounter": 5, "reopenedCounter": 5, "r15Counter": 15, "legacy": ["r1", 1]}
+PASS FIXDOC_02_reopened_publish_source_version_increments_no_regression | {"baseVersion": "r5", "publishVersion": "r6", "returnedVersion": "r6", "versionCounter": 6, "fieldDisplay": "P = [待刷新：绑定 r1，源 r2]", "graphStale": true}
+PASS FIXDOC_03_reopened_refresh_dynamic_version_continues_monotonic | {"publishVersion": "r6", "refreshVersion": "r7", "returnedVersion": "r7", "versionCounter": 7, "versionSequence": ["r5", "r6", "r7"], "fieldDisplay": "P = 0.28786413473", "fieldVersion": "r2"}
+SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0
+

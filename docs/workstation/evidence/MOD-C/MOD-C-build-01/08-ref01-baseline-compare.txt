@@ -1,0 +1,41 @@
+# MOD-C Q01 / REF-01 独立数值基准对照（由最终运行 03 结果实时生成）
+
+数值判定规则（PLAN 第 26 节）：|actual-reference| <= 1e-10 + 1e-8*|reference|，未舍入比较。
+REF-01 基准文件：docs/workstation/evidence/REF-01/REF-01-build-01/manifests/expected-values-v1.tsv；独立复核：docs/workstation/evidence/REF-01/REF-01-review-01/05-stats-independent.txt。
+PLAN 参考值：第 04/26 节（t r1=-3.674234614175, r2=-1.224744871392；P r1≈0.02131164113, r2≈0.28786413473）。
+
+## r1 等方差（S1 初始 B=[1,2,3], C=[4,5,6]）
+r1 equal t                             actual=-3.6742346141747673 ref=-3.6742346141747673 (REF t) |diff|=0 tol=3.68e-08 PASS=True
+r1 equal t (PLAN)                      actual=-3.6742346141747673 ref=-3.674234614175 (PLAN) |diff|=2.33e-13 tol=3.68e-08 PASS=True
+r1 equal P                             actual=0.02131164112875673 ref=0.02131164112875673 (REF p_own) |diff|=0 tol=3.13e-10 PASS=True
+r1 equal P (PLAN)                      actual=0.02131164112875673 ref=0.02131164113 (PLAN) |diff|=1.24e-12 tol=3.13e-10 PASS=True
+r1 equal CI low                        actual=-5.26695793552752 ref=-5.2669579355275165 (REF ci_low) |diff|=3.55e-15 tol=5.28e-08 PASS=True
+r1 equal CI high                       actual=-0.7330420644724804 ref=-0.7330420644724831 (REF ci_high) |diff|=2.66e-15 tol=7.43e-09 PASS=True
+r1 equal df=4 (expected 4) mean1=2.0 mean2=5.0
+
+## r2 等方差（B4 3→6: B=[1,2,6], C=[4,5,6]）
+r2 equal t                             actual=-1.224744871391589 ref=-1.224744871391589 (REF t) |diff|=0 tol=1.23e-08 PASS=True
+r2 equal t (PLAN)                      actual=-1.224744871391589 ref=-1.224744871392 (PLAN) |diff|=4.11e-13 tol=1.23e-08 PASS=True
+r2 equal P                             actual=0.2878641347266906 ref=0.2878641347266906 (REF p_own) |diff|=0 tol=2.98e-09 PASS=True
+r2 equal P (PLAN)                      actual=0.2878641347266906 ref=0.28786413473 (PLAN) |diff|=3.31e-12 tol=2.98e-09 PASS=True
+r2 equal CI low                        actual=-6.533915871055039 ref=-6.533915871055034 (REF ci_low) |diff|=5.33e-15 tol=6.54e-08 PASS=True
+r2 equal CI high                       actual=2.533915871055039 ref=2.533915871055034 (REF ci_high) |diff|=5.33e-15 tol=2.54e-08 PASS=True
+r2 equal df=4 (expected 4) mean1=3.0 mean2=5.0
+
+## r1 Welch
+r1 Welch t                             actual=-3.6742346141747673 ref=-3.6742346141747673 (REF welch t) |diff|=0 tol=3.68e-08 PASS=True
+r1 Welch df                            actual=4.0 ref=4.0 (REF welch df) |diff|=0 tol=4.01e-08 PASS=True
+r1 Welch P                             actual=0.02131164112875673 ref=0.02131164112875673 (REF welch p_own) |diff|=0 tol=3.13e-10 PASS=True
+
+## r2 Welch
+r2 Welch t                             actual=-1.224744871391589 ref=-1.224744871391589 (REF welch t) |diff|=0 tol=1.23e-08 PASS=True
+r2 Welch df                            actual=2.56 ref=2.56 (REF welch df) |diff|=0 tol=2.57e-08 PASS=True
+r2 Welch P                             actual=0.3213418550431948 ref=0.3213418550431948 (REF welch p_own) |diff|=0 tol=3.31e-09 PASS=True
+r2 Welch CI actual=[-7.740656389274687, 3.7406563892746867] -> REF-01 expected-values-v1.tsv 未提供 Welch CI 基准：未验（仅结构核对有限且包含差值 -2.0，见 Q01_06）。
+
+## 排除 B4（REF-01 排除基准）
+excluded B4 t                          actual=-4.2 ref=-4.2 (REF review t) |diff|=0 tol=4.21e-08 PASS=True
+excluded B4 P                          actual=0.024632078176939243 ref=0.024632078176939243 (REF review P) |diff|=0 tol=3.46e-10 PASS=True
+excluded B4 values={'mean1': 1.5, 'mean2': 5.0, 'variance1': 0.5, 'variance2': 1.0, 'difference': -3.5, 't': -4.2, 'df': 3, 'pValue': 0.024632078176939243, 'ciLow': -6.152038587736425, 'ciHigh': -0.847961412263575, 'tCritical': 3.18244630528371} exclusions=[{'column': 'B', 'row': 4, 'value': 3}] emptyCells=[]
+empty B4 values={'mean1': 1.5, 'mean2': 5.0, 'variance1': 0.5, 'variance2': 1.0, 'difference': -3.5, 't': -4.2, 'df': 3, 'pValue': 0.024632078176939243, 'ciLow': -6.152038587736425, 'ciHigh': -0.847961412263575, 'tCritical': 3.18244630528371} exclusions=[] emptyCells=[{'column': 'B', 'row': 4}]
+

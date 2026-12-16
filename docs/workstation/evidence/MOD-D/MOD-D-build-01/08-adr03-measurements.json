@@ -1,0 +1,240 @@
+{
+  "task": "ADR-03",
+  "capturedAt": "2026-12-16T15:31:55+08:00",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "python": "3.9.6",
+  "assets": {
+    "jre": {
+      "path": "构建/imagej/jre-21",
+      "version": "Temurin 21.0.13.1+2-LTS",
+      "source": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_aarch64_mac_hotspot_21.0.13.1_2.tar.gz",
+      "tarSha256": "848feb1906c7de79de4f8391636042193fbd46eff86e26299506c4656f62c260",
+      "archiveBytes": 47946379,
+      "extracted": {
+        "bytes": 157357904,
+        "files": 262,
+        "mb": 150.068
+      }
+    },
+    "ijJar": {
+      "path": "构建/imagej/ij-1.54p.jar",
+      "maven": "net.imagej:ij:1.54p",
+      "source": "https://repo1.maven.org/maven2/net/imagej/ij/1.54p/ij-1.54p.jar",
+      "sha1Official": "5a677e50910599433e65f4b5bb390e5cd1f794dd",
+      "sha1Computed": "5a677e50910599433e65f4b5bb390e5cd1f794dd",
+      "sha256": "2e1a09961dfb41cee66ddc821b2577a41a072566ce45a49bae69267099741e20",
+      "bytes": 2586953
+    },
+    "helper": {
+      "classesPath": "构建/imagej/helper",
+      "sourcePath": "adapters/imagej/helper/ImageJHelper.java",
+      "sourceSha256": "80391a3cffd8dbc0a59ba32023ab16a099999799e990cde8b075b05cd19fdf5b",
+      "classes": {
+        "bytes": 33725,
+        "files": 3,
+        "mb": 0.032
+      }
+    },
+    "licenses": {
+      "ImageJ1": "public domain (net.imagej:ij:1.54p)",
+      "Temurin": "GPLv2 with Classpath Exception (binary JRE, unmodified)",
+      "Fiji": "not bundled/downloaded; external optional only"
+    }
+  },
+  "helperPing": {
+    "helper": "ij-helper/1.0.0",
+    "imagejVersion": "1.54p",
+    "imagejVersionFull": "1.54p99",
+    "javaVersion": "21.0.13.1",
+    "javaVendor": "Eclipse Adoptium",
+    "javaVmName": "OpenJDK 64-Bit Server VM",
+    "headless": true,
+    "javaAwtHeadless": "true",
+    "appleUiElement": "true",
+    "loadedImages": [],
+    "forbiddenGuiApisLoaded": "none"
+  },
+  "coldStart": {
+    "runs": [
+      {
+        "run": 1,
+        "ok": true,
+        "wallMs": 293.584,
+        "engineStartupMs": 287.402,
+        "rssKbAfterPing": 51840,
+        "imagejVersion": "1.54p",
+        "javaVersion": "21.0.13.1",
+        "headless": true,
+        "javaAwtHeadless": "true",
+        "appleUiElement": "true"
+      },
+      {
+        "run": 2,
+        "ok": true,
+        "wallMs": 60.269,
+        "engineStartupMs": 58.49,
+        "rssKbAfterPing": 51616,
+        "imagejVersion": "1.54p",
+        "javaVersion": "21.0.13.1",
+        "headless": true,
+        "javaAwtHeadless": "true",
+        "appleUiElement": "true"
+      },
+      {
+        "run": 3,
+        "ok": true,
+        "wallMs": 56.9,
+        "engineStartupMs": 55.329,
+        "rssKbAfterPing": 51648,
+        "imagejVersion": "1.54p",
+        "javaVersion": "21.0.13.1",
+        "headless": true,
+        "javaAwtHeadless": "true",
+        "appleUiElement": "true"
+      }
+    ],
+    "wallMs": [
+      293.584,
+      60.269,
+      56.9
+    ],
+    "medianWallMs": 60.269,
+    "engineStartupMs": [
+      287.402,
+      58.49,
+      55.329
+    ]
+  },
+  "hotCalls": {
+    "warmupOk": true,
+    "count": 30,
+    "rpcMsSorted": [
+      0.227,
+      0.2353,
+      0.2383,
+      0.2411,
+      0.2459,
+      0.253,
+      0.2719,
+      0.2746,
+      0.2785,
+      0.2815,
+      0.2916,
+      0.2992,
+      0.3,
+      0.3006,
+      0.3106,
+      0.3148,
+      0.3216,
+      0.3231,
+      0.3275,
+      0.3308,
+      0.351,
+      0.3629,
+      0.3661,
+      0.376,
+      0.3948,
+      0.4028,
+      0.4407,
+      0.4795,
+      0.5095,
+      0.5583
+    ],
+    "rpcMeanMs": 0.3303,
+    "rpcMedianMs": 0.3127,
+    "rpcP95Ms": 0.5095,
+    "rpcMaxMs": 0.5583,
+    "wallMeanMs": 0.618,
+    "wallMedianMs": 0.5936,
+    "wallP95Ms": 0.7916,
+    "wallMaxMs": 0.962,
+    "callCountBeforeTimed": 6,
+    "callCountAfter": 42
+  },
+  "memory": {
+    "rssKbAfterPing": 51840,
+    "rssKbAfterWarmup": 58240,
+    "rssKbAfterHotCalls": 67264,
+    "heapOption": "-Xmx256m",
+    "note": "RSS measured with ps -o rss= on the helper JVM process"
+  },
+  "actualImageJOutputs": {
+    "q02Baseline": {
+      "Area": 24.0,
+      "Mean": 3.0,
+      "StdDev": 2.581988897471611,
+      "Min": 0.0,
+      "Max": 6.0,
+      "X": 2.0,
+      "Y": 3.0,
+      "XM": 2.333333333333333,
+      "YM": 4.0,
+      "IntDen": 72.0,
+      "RawIntDen": 12.0
+    },
+    "q02Values": {
+      "areaPx": 4,
+      "areaUm2": 24.0,
+      "mean": 3.0,
+      "stdDev": 2.581988897471611,
+      "min": 0.0,
+      "max": 6.0,
+      "intDen": 72.0,
+      "rawIntDen": 12.0,
+      "integratedDensity": 72.0,
+      "sum": 12.0,
+      "centroid": {
+        "x": 1.1666666666666665,
+        "y": 1.3333333333333333,
+        "unit": "pixel",
+        "xCalibrated": 2.333333333333333,
+        "yCalibrated": 4.0,
+        "calibratedUnit": "µm"
+      },
+      "roiCenter": {
+        "x": 1.0,
+        "y": 1.0,
+        "unit": "pixel",
+        "xCalibrated": 2.0,
+        "yCalibrated": 3.0
+      }
+    },
+    "q02AfterBrightnessMean": 3.0,
+    "q02AfterBrightnessAreaUm2": 24.0,
+    "q02DisplayChanged": true,
+    "q02RawHashAfterBrightness": "603e86f6f5f7245f09628a97b81a31c3535cfda65e37985feb80aced60f5843e",
+    "band01Full": {
+      "Area": 192.0,
+      "Mean": 57.5,
+      "StdDev": 83.58885556217137,
+      "Min": 10.0,
+      "Max": 200.0,
+      "X": 8.0,
+      "Y": 6.0,
+      "XM": 8.0,
+      "YM": 6.0,
+      "IntDen": 11040.0,
+      "RawIntDen": 1840.0
+    },
+    "band01Roi": {
+      "Area": 48.0,
+      "Mean": 200.0,
+      "StdDev": 0.0,
+      "Min": 200.0,
+      "Max": 200.0,
+      "X": 8.0,
+      "Y": 6.0,
+      "XM": 8.0,
+      "YM": 6.0,
+      "IntDen": 9600.0,
+      "RawIntDen": 1600.0
+    },
+    "helperImageJVersion": "1.54p"
+  },
+  "helperCallStats": {
+    "callCount": 42,
+    "aliveBeforeClose": true
+  },
+  "residualHelperProcesses": []
+}

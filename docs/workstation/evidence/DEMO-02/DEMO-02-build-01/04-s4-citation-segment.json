@@ -1,0 +1,5144 @@
+{
+  "task": "DEMO-02",
+  "scenario": "S4 MOD-J citation segment inside MOD-F for endnote + zotero: import/duplicate merge/undo/redo redirection -> page-locator citations -> numeric/author-year style switch isolation -> locate <-> attachments/bibliography -> snapshot reopen",
+  "result": {
+    "endnote": {
+      "profile": "endnote",
+      "defaultStyle": "numeric",
+      "otherStyle": "author-year",
+      "imports": {
+        "ris": {
+          "ok": true,
+          "counts": {
+            "records": 2,
+            "imported": 2,
+            "duplicates": 0,
+            "invalid": 0
+          },
+          "importedEntryIds": [
+            "ref-0001",
+            "ref-0002"
+          ],
+          "duplicates": [],
+          "invalid": []
+        },
+        "bibtex": {
+          "ok": true,
+          "counts": {
+            "records": 2,
+            "imported": 2,
+            "duplicates": 1,
+            "invalid": 0
+          },
+          "importedEntryIds": [
+            "ref-0003",
+            "ref-0004"
+          ],
+          "duplicates": [
+            {
+              "recordIndex": 1,
+              "format": "bibtex",
+              "sourceName": "s4-refs.bib",
+              "recordKey": "smith2020duplicate",
+              "reason": "duplicate_match",
+              "matchKeys": [
+                "doi:10.1000/demo02.wb.2020.001",
+                "title-year-author:wb band densitometry in synthetic gels|2020|smith"
+              ],
+              "matchedEntryIds": [
+                "ref-0001"
+              ],
+              "title": "WB band densitometry in synthetic gels",
+              "year": "2020",
+              "identifiers": {
+                "DOI": "10.1000/demo02.wb.2020.001",
+                "ISBN": "978-0-0000-0002-1",
+                "PMID": "90000002"
+              },
+              "action": "imported"
+            }
+          ],
+          "invalid": []
+        },
+        "findDuplicates": {
+          "ok": true,
+          "contractVersion": "1.0.0",
+          "sessionId": "refs-s2-endnote",
+          "groups": [
+            {
+              "entryIds": [
+                "ref-0001",
+                "ref-0003"
+              ],
+              "matchKeys": [
+                "doi:10.1000/demo02.wb.2020.001",
+                "title-year-author:wb band densitometry in synthetic gels|2020|smith"
+              ],
+              "reason": "duplicate_match"
+            }
+          ],
+          "count": 1,
+          "libraryVersion": "r3"
+        },
+        "entriesAfterImport": {
+          "ref-0001": {
+            "entryId": "ref-0001",
+            "title": "WB band densitometry in synthetic gels",
+            "year": "2020",
+            "authors": [
+              "Smith",
+              "张三"
+            ],
+            "identifiers": {
+              "DOI": "10.1000/demo02.wb.2020.001",
+              "ISSN": "2345-6789",
+              "ISBN": "978-0-0000-0002-1",
+              "PMID": "90000002"
+            },
+            "abstract": "RIS abstract: synthetic WB band measurement in a controlled gel.",
+            "tags": [
+              "synthetic-WB",
+              "duplicate-copy"
+            ],
+            "source": {
+              "batchId": "batch-0001",
+              "format": "ris",
+              "sourceName": "s4-ris.ris",
+              "recordIndex": 1,
+              "recordKey": "",
+              "recordSha256": "e0a3b121312be6e205c49e122e44389665e5bbc1764a80deeee91128b33fb624"
+            }
+          },
+          "ref-0002": {
+            "entryId": "ref-0002",
+            "title": "灰度条带测量的可复现流程",
+            "year": "2021",
+            "authors": [
+              "李娜",
+              "王小明"
+            ],
+            "identifiers": {
+              "DOI": "10.1000/demo02.cn.2021.002",
+              "URL": "https://example.invalid/demo02/cn-2021"
+            },
+            "abstract": "",
+            "tags": [
+              "中文文献"
+            ],
+            "source": {
+              "batchId": "batch-0001",
+              "format": "ris",
+              "sourceName": "s4-ris.ris",
+              "recordIndex": 2,
+              "recordKey": "",
+              "recordSha256": "841b0da380f6de8c362e73bb6f391fe92da7eaf45ac8120fcf1bcfa7b4140c94"
+            }
+          },
+          "ref-0004": {
+            "entryId": "ref-0004",
+            "title": "Band intensity calibration in synthetic blots",
+            "year": "2020",
+            "authors": [
+              "Smith",
+              "Doe"
+            ],
+            "identifiers": {
+              "DOI": "10.1000/demo02.wb.2020.004"
+            },
+            "abstract": "",
+            "tags": [],
+            "source": {
+              "batchId": "batch-0002",
+              "format": "bibtex",
+              "sourceName": "s4-refs.bib",
+              "recordIndex": 2,
+              "recordKey": "smith2020calibration",
+              "recordSha256": "e6c65fbdb9ccd6e230123c1746ca33abd83d58c6f517b07dc3defd2f7b3d5671"
+            }
+          }
+        }
+      },
+      "attachmentsInitial": {
+        "primary": {
+          "attachmentId": "att-0001",
+          "entryId": "ref-0001",
+          "kind": "metadata",
+          "label": "primary-supplement.pdf",
+          "filename": "primary-supplement.pdf",
+          "mediaType": "application/pdf",
+          "sizeBytes": 321,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sandboxRef": "",
+          "metadata": {}
+        },
+        "duplicate": {
+          "attachmentId": "att-0002",
+          "entryId": "ref-0003",
+          "kind": "sandbox-ref",
+          "label": "duplicate-extra.png",
+          "filename": "duplicate-extra.png",
+          "mediaType": "image/png",
+          "sizeBytes": 38,
+          "sha256": "1178efa189d89815e3ff97424e44d091c3aa241f3d1d8a5ae1febeb1ae181746",
+          "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+          "metadata": {}
+        },
+        "ref2": {
+          "attachmentId": "att-0003",
+          "entryId": "ref-0002",
+          "kind": "metadata",
+          "label": "cn-methods.txt",
+          "filename": "cn-methods.txt",
+          "mediaType": "text/plain",
+          "sizeBytes": 128,
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "sandboxRef": "",
+          "metadata": {}
+        },
+        "ref4": {
+          "attachmentId": "att-0004",
+          "entryId": "ref-0004",
+          "kind": "metadata",
+          "label": "calibration-note.pdf",
+          "filename": "calibration-note.pdf",
+          "mediaType": "application/pdf",
+          "sizeBytes": 99,
+          "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "sandboxRef": "",
+          "metadata": {}
+        }
+      },
+      "citationsBeforeMerge": {
+        "order": [
+          "cit-0001",
+          "cit-0002",
+          "cit-0003",
+          "cit-0004"
+        ],
+        "displays": {
+          "cit-0001": "[1, p. 20]",
+          "cit-0002": "[2, pp. 10-12]",
+          "cit-0003": "[3, p. 5]",
+          "cit-0004": "[4, p. 3]"
+        },
+        "bibliography": [
+          "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+          "[2] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+          "[3] 李娜, 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002.",
+          "[4] Smith A., Doe J. (2020). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004."
+        ],
+        "positions": {
+          "cit-0001": 1,
+          "cit-0002": 2,
+          "cit-0003": 3,
+          "cit-0004": 4
+        },
+        "locateC3": {
+          "ok": true,
+          "citationId": "cit-0001",
+          "blockId": "p5",
+          "entryId": "ref-0003",
+          "resolvedEntryId": "ref-0003",
+          "redirected": false,
+          "aliasChain": [],
+          "page": "20",
+          "pageLabel": "p. 20",
+          "position": 1,
+          "number": 1,
+          "displayText": "[1, p. 20]",
+          "suffix": "",
+          "yearLabel": "2020",
+          "attachments": [
+            {
+              "attachmentId": "att-0002",
+              "entryId": "ref-0003",
+              "kind": "sandbox-ref",
+              "label": "duplicate-extra.png",
+              "filename": "duplicate-extra.png",
+              "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+              "sha256": "1178efa189d89815e3ff97424e44d091c3aa241f3d1d8a5ae1febeb1ae181746",
+              "mergedFromEntryId": null
+            }
+          ],
+          "citations": [],
+          "bibliographyItem": {
+            "entryId": "ref-0003",
+            "text": "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+            "number": 1,
+            "position": 1
+          },
+          "entry": {
+            "entryId": "ref-0003",
+            "title": "WB band densitometry in synthetic gels",
+            "year": "2020"
+          },
+          "collectionIds": [],
+          "tags": [],
+          "bibliographyCount": 4
+        },
+        "locateEntryRef3": {
+          "ok": true,
+          "redirected": false,
+          "aliasChain": [],
+          "resolvedId": "ref-0003",
+          "requestedId": "ref-0003",
+          "attachments": [
+            {
+              "attachmentId": "att-0002",
+              "entryId": "ref-0003",
+              "kind": "sandbox-ref",
+              "label": "duplicate-extra.png",
+              "filename": "duplicate-extra.png",
+              "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+              "sha256": "1178efa189d89815e3ff97424e44d091c3aa241f3d1d8a5ae1febeb1ae181746",
+              "mergedFromEntryId": null
+            }
+          ],
+          "citations": [
+            {
+              "citationId": "cit-0001",
+              "entryId": "ref-0003",
+              "resolvedEntryId": "ref-0003",
+              "page": "20",
+              "displayText": "[1, p. 20]",
+              "blockId": "p5"
+            }
+          ],
+          "bibliographyItem": {
+            "entryId": "ref-0003",
+            "text": "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+            "number": 1,
+            "position": 1
+          },
+          "entry": {
+            "entryId": "ref-0003",
+            "title": "WB band densitometry in synthetic gels",
+            "year": "2020"
+          },
+          "collectionIds": [
+            "col-0001"
+          ],
+          "tags": [
+            "duplicate-copy"
+          ],
+          "bibliographyCount": 4
+        }
+      },
+      "mergeUndoRedo": {
+        "mergeResult": {
+          "primaryId": "ref-0001",
+          "duplicateId": "ref-0003",
+          "alias": "ref-0003",
+          "filledFields": [
+            "identifiers.ISBN",
+            "identifiers.PMID"
+          ],
+          "identifierConflicts": [],
+          "movedAttachmentIds": [
+            "att-0002"
+          ],
+          "collectionsChanged": [
+            "col-0001"
+          ],
+          "attachmentsPrimary": [
+            {
+              "attachmentId": "att-0001",
+              "entryId": "ref-0001",
+              "kind": "metadata",
+              "label": "primary-supplement.pdf",
+              "filename": "primary-supplement.pdf",
+              "mediaType": "application/pdf",
+              "sizeBytes": 321,
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "sandboxRef": "",
+              "metadata": {}
+            },
+            {
+              "attachmentId": "att-0002",
+              "entryId": "ref-0001",
+              "kind": "sandbox-ref",
+              "label": "duplicate-extra.png",
+              "filename": "duplicate-extra.png",
+              "mediaType": "image/png",
+              "sizeBytes": 38,
+              "sha256": "1178efa189d89815e3ff97424e44d091c3aa241f3d1d8a5ae1febeb1ae181746",
+              "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+              "metadata": {},
+              "mergedFromEntryId": "ref-0003"
+            }
+          ]
+        },
+        "merged": {
+          "order": [
+            "cit-0001",
+            "cit-0002",
+            "cit-0003",
+            "cit-0004"
+          ],
+          "displays": {
+            "cit-0001": "[1, p. 20]",
+            "cit-0002": "[1, pp. 10-12]",
+            "cit-0003": "[2, p. 5]",
+            "cit-0004": "[3, p. 3]"
+          },
+          "bibliography": [
+            "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+            "[2] 李娜, 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002.",
+            "[3] Smith A., Doe J. (2020). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004."
+          ],
+          "activeEntries": [
+            "ref-0001",
+            "ref-0002",
+            "ref-0004"
+          ],
+          "aliases": {
+            "ref-0003": "ref-0001"
+          },
+          "primaryEntry": {
+            "entryId": "ref-0001",
+            "title": "WB band densitometry in synthetic gels",
+            "year": "2020",
+            "authors": [
+              "Smith",
+              "张三"
+            ],
+            "identifiers": {
+              "DOI": "10.1000/demo02.wb.2020.001",
+              "ISSN": "2345-6789",
+              "ISBN": "978-0-0000-0002-1",
+              "PMID": "90000002"
+            },
+            "abstract": "RIS abstract: synthetic WB band measurement in a controlled gel.",
+            "tags": [
+              "synthetic-WB",
+              "duplicate-copy"
+            ],
+            "source": {
+              "batchId": "batch-0001",
+              "format": "ris",
+              "sourceName": "s4-ris.ris",
+              "recordIndex": 1,
+              "recordKey": "",
+              "recordSha256": "e0a3b121312be6e205c49e122e44389665e5bbc1764a80deeee91128b33fb624"
+            }
+          },
+          "locateC3": {
+            "ok": true,
+            "citationId": "cit-0001",
+            "blockId": "p5",
+            "entryId": "ref-0003",
+            "resolvedEntryId": "ref-0001",
+            "redirected": true,
+            "aliasChain": [
+              "ref-0003"
+            ],
+            "page": "20",
+            "pageLabel": "p. 20",
+            "position": 1,
+            "number": 1,
+            "displayText": "[1, p. 20]",
+            "suffix": "",
+            "yearLabel": "2020",
+            "attachments": [
+              {
+                "attachmentId": "att-0001",
+                "entryId": "ref-0001",
+                "kind": "metadata",
+                "label": "primary-supplement.pdf",
+                "filename": "primary-supplement.pdf",
+                "sandboxRef": "",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "mergedFromEntryId": null
+              },
+              {
+                "attachmentId": "att-0002",
+                "entryId": "ref-0001",
+                "kind": "sandbox-ref",
+                "label": "duplicate-extra.png",
+                "filename": "duplicate-extra.png",
+                "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+                "sha256": "1178efa189d89815e3ff97424e44d091c3aa241f3d1d8a5ae1febeb1ae181746",
+                "mergedFromEntryId": "ref-0003"
+              }
+            ],
+            "citations": [],
+            "bibliographyItem": {
+              "entryId": "ref-0001",
+              "text": "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+              "number": 1,
+              "position": 1
+            },
+            "entry": {
+              "entryId": "ref-0001",
+              "title": "WB band densitometry in synthetic gels",
+              "year": "2020"
+            },
+            "collectionIds": [],
+            "tags": [],
+            "bibliographyCount": 3
+          },
+          "locateC1": {
+            "ok": true,
+            "citationId": "cit-0002",
+            "blockId": "p9",
+            "entryId": "ref-0001",
+            "resolvedEntryId": "ref-0001",
+            "redirected": false,
+            "aliasChain": [],
+            "page": "10-12",
+            "pageLabel": "pp. 10-12",
+            "position": 2,
+            "number": 1,
+            "displayText": "[1, pp. 10-12]",
+            "suffix": "",
+            "yearLabel": "2020",
+            "attachments": [
+              {
+                "attachmentId": "att-0001",
+                "entryId": "ref-0001",
+                "kind": "metadata",
+                "label": "primary-supplement.pdf",
+                "filename": "primary-supplement.pdf",
+                "sandboxRef": "",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "mergedFromEntryId": null
+              },
+              {
+                "attachmentId": "att-0002",
+                "entryId": "ref-0001",
+                "kind": "sandbox-ref",
+                "label": "duplicate-extra.png",
+                "filename": "duplicate-extra.png",
+                "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+                "sha256": "1178efa189d89815e3ff97424e44d091c3aa241f3d1d8a5ae1febeb1ae181746",
+                "mergedFromEntryId": "ref-0003"
+              }
+            ],
+            "citations": [],
+            "bibliographyItem": {
+              "entryId": "ref-0001",
+              "text": "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+              "number": 1,
+              "position": 1
+            },
+            "entry": {
+              "entryId": "ref-0001",
+              "title": "WB band densitometry in synthetic gels",
+              "year": "2020"
+            },
+            "collectionIds": [],
+            "tags": [],
+            "bibliographyCount": 3
+          },
+          "locateEntryRef3": {
+            "ok": true,
+            "redirected": true,
+            "aliasChain": [
+              "ref-0003"
+            ],
+            "resolvedId": "ref-0001",
+            "requestedId": "ref-0003",
+            "attachments": [
+              {
+                "attachmentId": "att-0001",
+                "entryId": "ref-0001",
+                "kind": "metadata",
+                "label": "primary-supplement.pdf",
+                "filename": "primary-supplement.pdf",
+                "sandboxRef": "",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "mergedFromEntryId": null
+              },
+              {
+                "attachmentId": "att-0002",
+                "entryId": "ref-0001",
+                "kind": "sandbox-ref",
+                "label": "duplicate-extra.png",
+                "filename": "duplicate-extra.png",
+                "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+                "sha256": "1178efa189d89815e3ff97424e44d091c3aa241f3d1d8a5ae1febeb1ae181746",
+                "mergedFromEntryId": "ref-0003"
+              }
+            ],
+            "citations": [
+              {
+                "citationId": "cit-0001",
+                "entryId": "ref-0003",
+                "resolvedEntryId": "ref-0001",
+                "page": "20",
+                "displayText": "[1, p. 20]",
+                "blockId": "p5"
+              },
+              {
+                "citationId": "cit-0002",
+                "entryId": "ref-0001",
+                "resolvedEntryId": "ref-0001",
+                "page": "10-12",
+                "displayText": "[1, pp. 10-12]",
+                "blockId": "p9"
+              }
+            ],
+            "bibliographyItem": {
+              "entryId": "ref-0001",
+              "text": "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+              "number": 1,
+              "position": 1
+            },
+            "entry": {
+              "entryId": "ref-0001",
+              "title": "WB band densitometry in synthetic gels",
+              "year": "2020"
+            },
+            "collectionIds": [
+              "col-0001"
+            ],
+            "tags": [
+              "synthetic-WB",
+              "duplicate-copy"
+            ],
+            "bibliographyCount": 3
+          },
+          "locateEntryRef1": {
+            "ok": true,
+            "redirected": false,
+            "aliasChain": [],
+            "resolvedId": "ref-0001",
+            "requestedId": "ref-0001",
+            "attachments": [
+              {
+                "attachmentId": "att-0001",
+                "entryId": "ref-0001",
+                "kind": "metadata",
+                "label": "primary-supplement.pdf",
+                "filename": "primary-supplement.pdf",
+                "sandboxRef": "",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "mergedFromEntryId": null
+              },
+              {
+                "attachmentId": "att-0002",
+                "entryId": "ref-0001",
+                "kind": "sandbox-ref",
+                "label": "duplicate-extra.png",
+                "filename": "duplicate-extra.png",
+                "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+                "sha256": "1178efa189d89815e3ff97424e44d091c3aa241f3d1d8a5ae1febeb1ae181746",
+                "mergedFromEntryId": "ref-0003"
+              }
+            ],
+            "citations": [
+              {
+                "citationId": "cit-0001",
+                "entryId": "ref-0003",
+                "resolvedEntryId": "ref-0001",
+                "page": "20",
+                "displayText": "[1, p. 20]",
+                "blockId": "p5"
+              },
+              {
+                "citationId": "cit-0002",
+                "entryId": "ref-0001",
+                "resolvedEntryId": "ref-0001",
+                "page": "10-12",
+                "displayText": "[1, pp. 10-12]",
+                "blockId": "p9"
+              }
+            ],
+            "bibliographyItem": {
+              "entryId": "ref-0001",
+              "text": "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+              "number": 1,
+              "position": 1
+            },
+            "entry": {
+              "entryId": "ref-0001",
+              "title": "WB band densitometry in synthetic gels",
+              "year": "2020"
+            },
+            "collectionIds": [
+              "col-0001"
+            ],
+            "tags": [
+              "synthetic-WB",
+              "duplicate-copy"
+            ],
+            "bibliographyCount": 3
+          },
+          "refreshChangedIds": [
+            "cit-0002",
+            "cit-0003",
+            "cit-0004"
+          ]
+        },
+        "undo": {
+          "ok": true,
+          "displays": {
+            "cit-0001": "[1, p. 20]",
+            "cit-0002": "[2, pp. 10-12]",
+            "cit-0003": "[3, p. 5]",
+            "cit-0004": "[4, p. 3]"
+          },
+          "bibliography": [
+            "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+            "[2] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+            "[3] 李娜, 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002.",
+            "[4] Smith A., Doe J. (2020). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004."
+          ],
+          "activeEntries": [
+            "ref-0001",
+            "ref-0002",
+            "ref-0003",
+            "ref-0004"
+          ],
+          "aliases": {},
+          "locateC3": {
+            "ok": true,
+            "citationId": "cit-0001",
+            "blockId": "p5",
+            "entryId": "ref-0003",
+            "resolvedEntryId": "ref-0003",
+            "redirected": false,
+            "aliasChain": [],
+            "page": "20",
+            "pageLabel": "p. 20",
+            "position": 1,
+            "number": 1,
+            "displayText": "[1, p. 20]",
+            "suffix": "",
+            "yearLabel": "2020",
+            "attachments": [
+              {
+                "attachmentId": "att-0002",
+                "entryId": "ref-0003",
+                "kind": "sandbox-ref",
+                "label": "duplicate-extra.png",
+                "filename": "duplicate-extra.png",
+                "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+                "sha256": "1178efa189d89815e3ff97424e44d091c3aa241f3d1d8a5ae1febeb1ae181746",
+                "mergedFromEntryId": null
+              }
+            ],
+            "citations": [],
+            "bibliographyItem": {
+              "entryId": "ref-0003",
+              "text": "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+              "number": 1,
+              "position": 1
+            },
+            "entry": {
+              "entryId": "ref-0003",
+              "title": "WB band densitometry in synthetic gels",
+              "year": "2020"
+            },
+            "collectionIds": [],
+            "tags": [],
+            "bibliographyCount": 4
+          },
+          "refreshChangedIds": [
+            "cit-0002",
+            "cit-0003",
+            "cit-0004"
+          ]
+        },
+        "redo": {
+          "ok": true,
+          "displays": {
+            "cit-0001": "[1, p. 20]",
+            "cit-0002": "[1, pp. 10-12]",
+            "cit-0003": "[2, p. 5]",
+            "cit-0004": "[3, p. 3]"
+          },
+          "bibliography": [
+            "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+            "[2] 李娜, 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002.",
+            "[3] Smith A., Doe J. (2020). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004."
+          ],
+          "activeEntries": [
+            "ref-0001",
+            "ref-0002",
+            "ref-0004"
+          ],
+          "aliases": {
+            "ref-0003": "ref-0001"
+          },
+          "locateC3": {
+            "ok": true,
+            "citationId": "cit-0001",
+            "blockId": "p5",
+            "entryId": "ref-0003",
+            "resolvedEntryId": "ref-0001",
+            "redirected": true,
+            "aliasChain": [
+              "ref-0003"
+            ],
+            "page": "20",
+            "pageLabel": "p. 20",
+            "position": 1,
+            "number": 1,
+            "displayText": "[1, p. 20]",
+            "suffix": "",
+            "yearLabel": "2020",
+            "attachments": [
+              {
+                "attachmentId": "att-0001",
+                "entryId": "ref-0001",
+                "kind": "metadata",
+                "label": "primary-supplement.pdf",
+                "filename": "primary-supplement.pdf",
+                "sandboxRef": "",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "mergedFromEntryId": null
+              },
+              {
+                "attachmentId": "att-0002",
+                "entryId": "ref-0001",
+                "kind": "sandbox-ref",
+                "label": "duplicate-extra.png",
+                "filename": "duplicate-extra.png",
+                "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+                "sha256": "1178efa189d89815e3ff97424e44d091c3aa241f3d1d8a5ae1febeb1ae181746",
+                "mergedFromEntryId": "ref-0003"
+              }
+            ],
+            "citations": [],
+            "bibliographyItem": {
+              "entryId": "ref-0001",
+              "text": "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+              "number": 1,
+              "position": 1
+            },
+            "entry": {
+              "entryId": "ref-0001",
+              "title": "WB band densitometry in synthetic gels",
+              "year": "2020"
+            },
+            "collectionIds": [],
+            "tags": [],
+            "bibliographyCount": 3
+          },
+          "refreshChangedIds": [
+            "cit-0002",
+            "cit-0003",
+            "cit-0004"
+          ]
+        }
+      },
+      "styleSwitch": {
+        "librarySnapshotEqualAfterSwitch": true,
+        "librarySnapshotEqualAfterSwitchBack": true,
+        "styleBefore": "numeric",
+        "styleAfter": "author-year",
+        "styleBack": "numeric",
+        "displaysBefore": {
+          "cit-0001": "[1, p. 20]",
+          "cit-0002": "[1, pp. 10-12]",
+          "cit-0003": "[2, p. 5]",
+          "cit-0004": "[3, p. 3]"
+        },
+        "displaysAfter": {
+          "cit-0001": "(Smith & 张三, 2020b, p. 20)",
+          "cit-0002": "(Smith & 张三, 2020b, pp. 10-12)",
+          "cit-0003": "(李娜 & 王小明, 2021, p. 5)",
+          "cit-0004": "(Smith & Doe, 2020a, p. 3)"
+        },
+        "displaysAfterBack": {
+          "cit-0001": "[1, p. 20]",
+          "cit-0002": "[1, pp. 10-12]",
+          "cit-0003": "[2, p. 5]",
+          "cit-0004": "[3, p. 3]"
+        },
+        "bibliographyBefore": [
+          "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+          "[2] 李娜, 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002.",
+          "[3] Smith A., Doe J. (2020). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004."
+        ],
+        "bibliographyAfter": [
+          "Smith, A., & Doe, J. (2020a). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004.",
+          "Smith, A., & 张三 (2020b). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+          "李娜, & 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002."
+        ],
+        "bibliographyAfterBack": [
+          "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+          "[2] 李娜, 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002.",
+          "[3] Smith A., Doe J. (2020). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004."
+        ],
+        "citationBlockIdsBefore": [
+          "p5",
+          "p15",
+          "p16",
+          "p17"
+        ],
+        "citationBlockIdsAfter": [
+          "p18",
+          "p19",
+          "p20",
+          "p21"
+        ],
+        "citationBlockIdsBack": [
+          "p22",
+          "p23",
+          "p24",
+          "p25"
+        ],
+        "proseCommentsHeaderUnchanged": true,
+        "blockCountBefore": 8,
+        "blockCountAfter": 8,
+        "blockCountBack": 8,
+        "proseBlocksBefore": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "id": "p1",
+              "style": "Title",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "S4 引文段：WB 测量与样式切换"
+                }
+              ],
+              "text": "S4 引文段：WB 测量与样式切换",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p2",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "引言：本段为合成引文段示例，不含真实研究内容。"
+                }
+              ],
+              "text": "引言：本段为合成引文段示例，不含真实研究内容。",
+              "bookmark": null,
+              "commentRefs": [
+                "c1"
+              ],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p3",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "方法：批量导入 RIS/BibTeX，合并重复条目并插入带页码引文。"
+                }
+              ],
+              "text": "方法：批量导入 RIS/BibTeX，合并重复条目并插入带页码引文。",
+              "bookmark": "methods",
+              "commentRefs": [
+                "c2"
+              ],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p4",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "结果：同一正文引文可双向追溯到条目、附件与书目。"
+                }
+              ],
+              "text": "结果：同一正文引文可双向追溯到条目、附件与书目。",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            }
+          ],
+          "comments": [
+            {
+              "commentId": "c1",
+              "author": "审阅者",
+              "initials": "R",
+              "text": "引文样式切换不得修改本批注与正文。",
+              "targetBlockId": "p2"
+            },
+            {
+              "commentId": "c2",
+              "author": "作者",
+              "initials": "A",
+              "text": "合并后旧引文应重定向且可撤销。",
+              "targetBlockId": "p3"
+            }
+          ],
+          "header": {
+            "text": "S4 引文段合成报告 · 页眉",
+            "style": "Header"
+          }
+        },
+        "commentsBefore": [
+          {
+            "commentId": "c1",
+            "author": "审阅者",
+            "initials": "R",
+            "text": "引文样式切换不得修改本批注与正文。",
+            "targetBlockId": "p2"
+          },
+          {
+            "commentId": "c2",
+            "author": "作者",
+            "initials": "A",
+            "text": "合并后旧引文应重定向且可撤销。",
+            "targetBlockId": "p3"
+          }
+        ],
+        "headerBefore": {
+          "text": "S4 引文段合成报告 · 页眉",
+          "style": "Header"
+        },
+        "paragraphOrderBefore": [
+          "p1",
+          "p2",
+          "p5",
+          "p3",
+          "p15",
+          "p4",
+          "p16",
+          "p17"
+        ],
+        "paragraphOrderAfter": [
+          "p1",
+          "p2",
+          "p22",
+          "p3",
+          "p23",
+          "p4",
+          "p24",
+          "p25"
+        ]
+      },
+      "snapshotReopen": {
+        "libSnapshotEqual": true,
+        "docSnapshotEqual": true,
+        "libFinalSnapshot": {
+          "schema": "references.library.v1",
+          "sessionId": "refs-s2-endnote",
+          "libraryId": "lib-s2-endnote",
+          "profile": "endnote",
+          "version": "r18",
+          "entries": {
+            "ref-0001": {
+              "entryType": "article-journal",
+              "entryTypeRaw": "JOUR",
+              "title": "WB band densitometry in synthetic gels",
+              "authors": [
+                {
+                  "family": "Smith",
+                  "given": "Alice",
+                  "literal": false,
+                  "raw": "Smith, Alice"
+                },
+                {
+                  "family": "张三",
+                  "given": "",
+                  "literal": true,
+                  "raw": "张三"
+                }
+              ],
+              "year": "2020",
+              "containerTitle": "Journal of Synthetic Imaging",
+              "volume": "12",
+              "issue": "3",
+              "pages": "10-20",
+              "publisher": "",
+              "place": "",
+              "edition": "",
+              "identifiers": {
+                "DOI": "10.1000/demo02.wb.2020.001",
+                "ISSN": "2345-6789",
+                "ISBN": "978-0-0000-0002-1",
+                "PMID": "90000002"
+              },
+              "abstract": "RIS abstract: synthetic WB band measurement in a controlled gel.",
+              "language": "",
+              "keywords": [
+                "densitometry",
+                "synthetic-WB"
+              ],
+              "tags": [
+                "synthetic-WB",
+                "duplicate-copy"
+              ],
+              "source": {
+                "batchId": "batch-0001",
+                "format": "ris",
+                "sourceName": "s4-ris.ris",
+                "recordIndex": 1,
+                "recordKey": "",
+                "recordSha256": "e0a3b121312be6e205c49e122e44389665e5bbc1764a80deeee91128b33fb624"
+              },
+              "entryId": "ref-0001"
+            },
+            "ref-0002": {
+              "entryType": "article-journal",
+              "entryTypeRaw": "JOUR",
+              "title": "灰度条带测量的可复现流程",
+              "authors": [
+                {
+                  "family": "李娜",
+                  "given": "",
+                  "literal": true,
+                  "raw": "李娜"
+                },
+                {
+                  "family": "王小明",
+                  "given": "",
+                  "literal": true,
+                  "raw": "王小明"
+                }
+              ],
+              "year": "2021",
+              "containerTitle": "合成实验方法",
+              "volume": "3",
+              "issue": "1",
+              "pages": "5-9",
+              "publisher": "",
+              "place": "",
+              "edition": "",
+              "identifiers": {
+                "DOI": "10.1000/demo02.cn.2021.002",
+                "URL": "https://example.invalid/demo02/cn-2021"
+              },
+              "abstract": "",
+              "language": "",
+              "keywords": [
+                "灰度"
+              ],
+              "tags": [
+                "中文文献"
+              ],
+              "source": {
+                "batchId": "batch-0001",
+                "format": "ris",
+                "sourceName": "s4-ris.ris",
+                "recordIndex": 2,
+                "recordKey": "",
+                "recordSha256": "841b0da380f6de8c362e73bb6f391fe92da7eaf45ac8120fcf1bcfa7b4140c94"
+              },
+              "entryId": "ref-0002"
+            },
+            "ref-0004": {
+              "entryType": "article-journal",
+              "entryTypeRaw": "article",
+              "title": "Band intensity calibration in synthetic blots",
+              "authors": [
+                {
+                  "family": "Smith",
+                  "given": "Alice",
+                  "literal": false,
+                  "raw": "Smith, Alice"
+                },
+                {
+                  "family": "Doe",
+                  "given": "Jane",
+                  "literal": false,
+                  "raw": "Doe, Jane"
+                }
+              ],
+              "year": "2020",
+              "containerTitle": "Journal of Synthetic Imaging",
+              "volume": "12",
+              "issue": "4",
+              "pages": "30-38",
+              "publisher": "",
+              "place": "",
+              "edition": "",
+              "identifiers": {
+                "DOI": "10.1000/demo02.wb.2020.004"
+              },
+              "abstract": "",
+              "language": "",
+              "keywords": [],
+              "tags": [],
+              "source": {
+                "batchId": "batch-0002",
+                "format": "bibtex",
+                "sourceName": "s4-refs.bib",
+                "recordIndex": 2,
+                "recordKey": "smith2020calibration",
+                "recordSha256": "e6c65fbdb9ccd6e230123c1746ca33abd83d58c6f517b07dc3defd2f7b3d5671"
+              },
+              "entryId": "ref-0004"
+            }
+          },
+          "aliases": {
+            "ref-0003": "ref-0001"
+          },
+          "attachments": {
+            "att-0001": {
+              "attachmentId": "att-0001",
+              "entryId": "ref-0001",
+              "kind": "metadata",
+              "label": "primary-supplement.pdf",
+              "filename": "primary-supplement.pdf",
+              "mediaType": "application/pdf",
+              "sizeBytes": 321,
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "sandboxRef": "",
+              "metadata": {}
+            },
+            "att-0002": {
+              "attachmentId": "att-0002",
+              "entryId": "ref-0001",
+              "kind": "sandbox-ref",
+              "label": "duplicate-extra.png",
+              "filename": "duplicate-extra.png",
+              "mediaType": "image/png",
+              "sizeBytes": 38,
+              "sha256": "1178efa189d89815e3ff97424e44d091c3aa241f3d1d8a5ae1febeb1ae181746",
+              "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+              "metadata": {},
+              "mergedFromEntryId": "ref-0003"
+            },
+            "att-0003": {
+              "attachmentId": "att-0003",
+              "entryId": "ref-0002",
+              "kind": "metadata",
+              "label": "cn-methods.txt",
+              "filename": "cn-methods.txt",
+              "mediaType": "text/plain",
+              "sizeBytes": 128,
+              "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "sandboxRef": "",
+              "metadata": {}
+            },
+            "att-0004": {
+              "attachmentId": "att-0004",
+              "entryId": "ref-0004",
+              "kind": "metadata",
+              "label": "calibration-note.pdf",
+              "filename": "calibration-note.pdf",
+              "mediaType": "application/pdf",
+              "sizeBytes": 99,
+              "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "sandboxRef": "",
+              "metadata": {}
+            }
+          },
+          "collections": {
+            "col-0001": {
+              "collectionId": "col-0001",
+              "name": "S2 WB 引文",
+              "parentId": null,
+              "entryIds": [
+                "ref-0001",
+                "ref-0002",
+                "ref-0004"
+              ]
+            }
+          },
+          "collectionOrder": [
+            "col-0001"
+          ],
+          "importBatches": {
+            "batch-0001": {
+              "batchId": "batch-0001",
+              "format": "ris",
+              "sourceName": "s4-ris.ris",
+              "profile": "endnote",
+              "recordCount": 2,
+              "importedCount": 2,
+              "duplicateCount": 0,
+              "invalidCount": 0,
+              "importedEntryIds": [
+                "ref-0001",
+                "ref-0002"
+              ],
+              "duplicates": [],
+              "invalid": [],
+              "warnings": [],
+              "parseErrorCount": 0
+            },
+            "batch-0002": {
+              "batchId": "batch-0002",
+              "format": "bibtex",
+              "sourceName": "s4-refs.bib",
+              "profile": "endnote",
+              "recordCount": 2,
+              "importedCount": 2,
+              "duplicateCount": 1,
+              "invalidCount": 0,
+              "importedEntryIds": [
+                "ref-0003",
+                "ref-0004"
+              ],
+              "duplicates": [
+                {
+                  "recordIndex": 1,
+                  "format": "bibtex",
+                  "sourceName": "s4-refs.bib",
+                  "recordKey": "smith2020duplicate",
+                  "reason": "duplicate_match",
+                  "matchKeys": [
+                    "doi:10.1000/demo02.wb.2020.001",
+                    "title-year-author:wb band densitometry in synthetic gels|2020|smith"
+                  ],
+                  "matchedEntryIds": [
+                    "ref-0001"
+                  ],
+                  "title": "WB band densitometry in synthetic gels",
+                  "year": "2020",
+                  "identifiers": {
+                    "DOI": "10.1000/demo02.wb.2020.001",
+                    "ISBN": "978-0-0000-0002-1",
+                    "PMID": "90000002"
+                  },
+                  "action": "imported"
+                }
+              ],
+              "invalid": [],
+              "warnings": [],
+              "parseErrorCount": 0
+            }
+          },
+          "mergeLog": [
+            {
+              "mergeId": "merge-0001",
+              "primaryId": "ref-0001",
+              "duplicateId": "ref-0003",
+              "alias": "ref-0003",
+              "filledFields": [
+                "identifiers.ISBN",
+                "identifiers.PMID"
+              ],
+              "identifierConflicts": [],
+              "movedAttachmentIds": [
+                "att-0002"
+              ],
+              "collectionsChanged": [
+                "col-0001"
+              ],
+              "primaryAttachments": [
+                "att-0001",
+                "att-0002"
+              ]
+            }
+          ],
+          "idSeed": {
+            "entry": 4,
+            "attachment": 4,
+            "collection": 1,
+            "batch": 2,
+            "merge": 1
+          }
+        },
+        "portFinalSnapshot": {
+          "schema": "references.citation_port.v1",
+          "sessionId": "port-s4-endnote",
+          "profile": "endnote",
+          "style": "numeric",
+          "version": "r10",
+          "anchors": [
+            {
+              "citationId": "cit-0001",
+              "entryId": "ref-0003",
+              "resolvedEntryId": "ref-0001",
+              "page": "20",
+              "pageLabel": "p. 20",
+              "blockId": "p22",
+              "displayText": "[1, p. 20]",
+              "position": 1,
+              "number": 1,
+              "yearLabel": "2020",
+              "suffix": ""
+            },
+            {
+              "citationId": "cit-0002",
+              "entryId": "ref-0001",
+              "resolvedEntryId": "ref-0001",
+              "page": "10-12",
+              "pageLabel": "pp. 10-12",
+              "blockId": "p23",
+              "displayText": "[1, pp. 10-12]",
+              "position": 2,
+              "number": 1,
+              "yearLabel": "2020",
+              "suffix": ""
+            },
+            {
+              "citationId": "cit-0003",
+              "entryId": "ref-0002",
+              "resolvedEntryId": "ref-0002",
+              "page": "5",
+              "pageLabel": "p. 5",
+              "blockId": "p24",
+              "displayText": "[2, p. 5]",
+              "position": 3,
+              "number": 2,
+              "yearLabel": "2021",
+              "suffix": ""
+            },
+            {
+              "citationId": "cit-0004",
+              "entryId": "ref-0004",
+              "resolvedEntryId": "ref-0004",
+              "page": "3",
+              "pageLabel": "p. 3",
+              "blockId": "p25",
+              "displayText": "[3, p. 3]",
+              "position": 4,
+              "number": 3,
+              "yearLabel": "2020",
+              "suffix": ""
+            }
+          ],
+          "bibliography": [
+            {
+              "entryId": "ref-0001",
+              "number": 1,
+              "position": 1,
+              "text": "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+              "yearLabel": "2020",
+              "suffix": ""
+            },
+            {
+              "entryId": "ref-0002",
+              "number": 2,
+              "position": 2,
+              "text": "[2] 李娜, 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002.",
+              "yearLabel": "2021",
+              "suffix": ""
+            },
+            {
+              "entryId": "ref-0004",
+              "number": 3,
+              "position": 3,
+              "text": "[3] Smith A., Doe J. (2020). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004.",
+              "yearLabel": "2020",
+              "suffix": ""
+            }
+          ],
+          "anchorCounter": 4,
+          "versionCounter": 10
+        },
+        "docProseCommentsHeaderEqual": true,
+        "style": "numeric",
+        "citations": [
+          "cit-0001",
+          "cit-0002",
+          "cit-0003",
+          "cit-0004"
+        ],
+        "displays": {
+          "cit-0001": "[1, p. 20]",
+          "cit-0002": "[1, pp. 10-12]",
+          "cit-0003": "[2, p. 5]",
+          "cit-0004": "[3, p. 3]"
+        },
+        "bibliography": [
+          "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+          "[2] 李娜, 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002.",
+          "[3] Smith A., Doe J. (2020). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004."
+        ],
+        "allCitationBlocksPresent": true,
+        "locateC3": {
+          "ok": true,
+          "citationId": "cit-0001",
+          "blockId": "p22",
+          "entryId": "ref-0003",
+          "resolvedEntryId": "ref-0001",
+          "redirected": true,
+          "aliasChain": [
+            "ref-0003"
+          ],
+          "page": "20",
+          "pageLabel": "p. 20",
+          "position": 1,
+          "number": 1,
+          "displayText": "[1, p. 20]",
+          "suffix": "",
+          "yearLabel": "2020",
+          "attachments": [
+            {
+              "attachmentId": "att-0001",
+              "entryId": "ref-0001",
+              "kind": "metadata",
+              "label": "primary-supplement.pdf",
+              "filename": "primary-supplement.pdf",
+              "sandboxRef": "",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "mergedFromEntryId": null
+            },
+            {
+              "attachmentId": "att-0002",
+              "entryId": "ref-0001",
+              "kind": "sandbox-ref",
+              "label": "duplicate-extra.png",
+              "filename": "duplicate-extra.png",
+              "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+              "sha256": "1178efa189d89815e3ff97424e44d091c3aa241f3d1d8a5ae1febeb1ae181746",
+              "mergedFromEntryId": "ref-0003"
+            }
+          ],
+          "citations": [],
+          "bibliographyItem": {
+            "entryId": "ref-0001",
+            "text": "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+            "number": 1,
+            "position": 1
+          },
+          "entry": {
+            "entryId": "ref-0001",
+            "title": "WB band densitometry in synthetic gels",
+            "year": "2020"
+          },
+          "collectionIds": [],
+          "tags": [],
+          "bibliographyCount": 3
+        },
+        "locateEntryRef3": {
+          "ok": true,
+          "redirected": true,
+          "aliasChain": [
+            "ref-0003"
+          ],
+          "resolvedId": "ref-0001",
+          "requestedId": "ref-0003",
+          "attachments": [
+            {
+              "attachmentId": "att-0001",
+              "entryId": "ref-0001",
+              "kind": "metadata",
+              "label": "primary-supplement.pdf",
+              "filename": "primary-supplement.pdf",
+              "sandboxRef": "",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "mergedFromEntryId": null
+            },
+            {
+              "attachmentId": "att-0002",
+              "entryId": "ref-0001",
+              "kind": "sandbox-ref",
+              "label": "duplicate-extra.png",
+              "filename": "duplicate-extra.png",
+              "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+              "sha256": "1178efa189d89815e3ff97424e44d091c3aa241f3d1d8a5ae1febeb1ae181746",
+              "mergedFromEntryId": "ref-0003"
+            }
+          ],
+          "citations": [
+            {
+              "citationId": "cit-0001",
+              "entryId": "ref-0003",
+              "resolvedEntryId": "ref-0001",
+              "page": "20",
+              "displayText": "[1, p. 20]",
+              "blockId": "p22"
+            },
+            {
+              "citationId": "cit-0002",
+              "entryId": "ref-0001",
+              "resolvedEntryId": "ref-0001",
+              "page": "10-12",
+              "displayText": "[1, pp. 10-12]",
+              "blockId": "p23"
+            }
+          ],
+          "bibliographyItem": {
+            "entryId": "ref-0001",
+            "text": "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+            "number": 1,
+            "position": 1
+          },
+          "entry": {
+            "entryId": "ref-0001",
+            "title": "WB band densitometry in synthetic gels",
+            "year": "2020"
+          },
+          "collectionIds": [
+            "col-0001"
+          ],
+          "tags": [
+            "synthetic-WB",
+            "duplicate-copy"
+          ],
+          "bibliographyCount": 3
+        },
+        "locateEntryRef1": {
+          "ok": true,
+          "redirected": false,
+          "aliasChain": [],
+          "resolvedId": "ref-0001",
+          "requestedId": "ref-0001",
+          "attachments": [
+            {
+              "attachmentId": "att-0001",
+              "entryId": "ref-0001",
+              "kind": "metadata",
+              "label": "primary-supplement.pdf",
+              "filename": "primary-supplement.pdf",
+              "sandboxRef": "",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "mergedFromEntryId": null
+            },
+            {
+              "attachmentId": "att-0002",
+              "entryId": "ref-0001",
+              "kind": "sandbox-ref",
+              "label": "duplicate-extra.png",
+              "filename": "duplicate-extra.png",
+              "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+              "sha256": "1178efa189d89815e3ff97424e44d091c3aa241f3d1d8a5ae1febeb1ae181746",
+              "mergedFromEntryId": "ref-0003"
+            }
+          ],
+          "citations": [
+            {
+              "citationId": "cit-0001",
+              "entryId": "ref-0003",
+              "resolvedEntryId": "ref-0001",
+              "page": "20",
+              "displayText": "[1, p. 20]",
+              "blockId": "p22"
+            },
+            {
+              "citationId": "cit-0002",
+              "entryId": "ref-0001",
+              "resolvedEntryId": "ref-0001",
+              "page": "10-12",
+              "displayText": "[1, pp. 10-12]",
+              "blockId": "p23"
+            }
+          ],
+          "bibliographyItem": {
+            "entryId": "ref-0001",
+            "text": "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+            "number": 1,
+            "position": 1
+          },
+          "entry": {
+            "entryId": "ref-0001",
+            "title": "WB band densitometry in synthetic gels",
+            "year": "2020"
+          },
+          "collectionIds": [
+            "col-0001"
+          ],
+          "tags": [
+            "synthetic-WB",
+            "duplicate-copy"
+          ],
+          "bibliographyCount": 3
+        },
+        "locateEntryRef2": {
+          "ok": true,
+          "redirected": false,
+          "aliasChain": [],
+          "resolvedId": "ref-0002",
+          "requestedId": "ref-0002",
+          "attachments": [
+            {
+              "attachmentId": "att-0003",
+              "entryId": "ref-0002",
+              "kind": "metadata",
+              "label": "cn-methods.txt",
+              "filename": "cn-methods.txt",
+              "sandboxRef": "",
+              "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "mergedFromEntryId": null
+            }
+          ],
+          "citations": [
+            {
+              "citationId": "cit-0003",
+              "entryId": "ref-0002",
+              "resolvedEntryId": "ref-0002",
+              "page": "5",
+              "displayText": "[2, p. 5]",
+              "blockId": "p24"
+            }
+          ],
+          "bibliographyItem": {
+            "entryId": "ref-0002",
+            "text": "[2] 李娜, 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002.",
+            "number": 2,
+            "position": 2
+          },
+          "entry": {
+            "entryId": "ref-0002",
+            "title": "灰度条带测量的可复现流程",
+            "year": "2021"
+          },
+          "collectionIds": [
+            "col-0001"
+          ],
+          "tags": [
+            "中文文献"
+          ],
+          "bibliographyCount": 3
+        },
+        "styleSwitchAfterReopenOk": true,
+        "displaysAfterReopenSwitch": {
+          "cit-0001": "(Smith & 张三, 2020b, p. 20)",
+          "cit-0002": "(Smith & 张三, 2020b, pp. 10-12)",
+          "cit-0003": "(李娜 & 王小明, 2021, p. 5)",
+          "cit-0004": "(Smith & Doe, 2020a, p. 3)"
+        },
+        "bibliographyAfterReopenSwitch": [
+          "Smith, A., & Doe, J. (2020a). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004.",
+          "Smith, A., & 张三 (2020b). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+          "李娜, & 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002."
+        ],
+        "librarySnapshotEqualAfterReopenSwitch": true,
+        "reopenStyleSwitchedBackOk": true,
+        "reopenDisplaysBack": {
+          "cit-0001": "[1, p. 20]",
+          "cit-0002": "[1, pp. 10-12]",
+          "cit-0003": "[2, p. 5]",
+          "cit-0004": "[3, p. 3]"
+        },
+        "reopenBibliographyBack": [
+          "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+          "[2] 李娜, 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002.",
+          "[3] Smith A., Doe J. (2020). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004."
+        ],
+        "originalLibrarySnapshotUnchangedByReopenSwitch": true,
+        "originalDocumentSnapshotUnchangedByReopenSwitch": true
+      },
+      "attachmentFileSha256": "1178efa189d89815e3ff97424e44d091c3aa241f3d1d8a5ae1febeb1ae181746",
+      "attachmentFileUnchanged": true,
+      "finalComputedState": {
+        "librarySnapshot": {
+          "schema": "references.library.v1",
+          "sessionId": "refs-s2-endnote",
+          "libraryId": "lib-s2-endnote",
+          "profile": "endnote",
+          "version": "r18",
+          "entries": {
+            "ref-0001": {
+              "entryType": "article-journal",
+              "entryTypeRaw": "JOUR",
+              "title": "WB band densitometry in synthetic gels",
+              "authors": [
+                {
+                  "family": "Smith",
+                  "given": "Alice",
+                  "literal": false,
+                  "raw": "Smith, Alice"
+                },
+                {
+                  "family": "张三",
+                  "given": "",
+                  "literal": true,
+                  "raw": "张三"
+                }
+              ],
+              "year": "2020",
+              "containerTitle": "Journal of Synthetic Imaging",
+              "volume": "12",
+              "issue": "3",
+              "pages": "10-20",
+              "publisher": "",
+              "place": "",
+              "edition": "",
+              "identifiers": {
+                "DOI": "10.1000/demo02.wb.2020.001",
+                "ISSN": "2345-6789",
+                "ISBN": "978-0-0000-0002-1",
+                "PMID": "90000002"
+              },
+              "abstract": "RIS abstract: synthetic WB band measurement in a controlled gel.",
+              "language": "",
+              "keywords": [
+                "densitometry",
+                "synthetic-WB"
+              ],
+              "tags": [
+                "synthetic-WB",
+                "duplicate-copy"
+              ],
+              "source": {
+                "batchId": "batch-0001",
+                "format": "ris",
+                "sourceName": "s4-ris.ris",
+                "recordIndex": 1,
+                "recordKey": "",
+                "recordSha256": "e0a3b121312be6e205c49e122e44389665e5bbc1764a80deeee91128b33fb624"
+              },
+              "entryId": "ref-0001"
+            },
+            "ref-0002": {
+              "entryType": "article-journal",
+              "entryTypeRaw": "JOUR",
+              "title": "灰度条带测量的可复现流程",
+              "authors": [
+                {
+                  "family": "李娜",
+                  "given": "",
+                  "literal": true,
+                  "raw": "李娜"
+                },
+                {
+                  "family": "王小明",
+                  "given": "",
+                  "literal": true,
+                  "raw": "王小明"
+                }
+              ],
+              "year": "2021",
+              "containerTitle": "合成实验方法",
+              "volume": "3",
+              "issue": "1",
+              "pages": "5-9",
+              "publisher": "",
+              "place": "",
+              "edition": "",
+              "identifiers": {
+                "DOI": "10.1000/demo02.cn.2021.002",
+                "URL": "https://example.invalid/demo02/cn-2021"
+              },
+              "abstract": "",
+              "language": "",
+              "keywords": [
+                "灰度"
+              ],
+              "tags": [
+                "中文文献"
+              ],
+              "source": {
+                "batchId": "batch-0001",
+                "format": "ris",
+                "sourceName": "s4-ris.ris",
+                "recordIndex": 2,
+                "recordKey": "",
+                "recordSha256": "841b0da380f6de8c362e73bb6f391fe92da7eaf45ac8120fcf1bcfa7b4140c94"
+              },
+              "entryId": "ref-0002"
+            },
+            "ref-0004": {
+              "entryType": "article-journal",
+              "entryTypeRaw": "article",
+              "title": "Band intensity calibration in synthetic blots",
+              "authors": [
+                {
+                  "family": "Smith",
+                  "given": "Alice",
+                  "literal": false,
+                  "raw": "Smith, Alice"
+                },
+                {
+                  "family": "Doe",
+                  "given": "Jane",
+                  "literal": false,
+                  "raw": "Doe, Jane"
+                }
+              ],
+              "year": "2020",
+              "containerTitle": "Journal of Synthetic Imaging",
+              "volume": "12",
+              "issue": "4",
+              "pages": "30-38",
+              "publisher": "",
+              "place": "",
+              "edition": "",
+              "identifiers": {
+                "DOI": "10.1000/demo02.wb.2020.004"
+              },
+              "abstract": "",
+              "language": "",
+              "keywords": [],
+              "tags": [],
+              "source": {
+                "batchId": "batch-0002",
+                "format": "bibtex",
+                "sourceName": "s4-refs.bib",
+                "recordIndex": 2,
+                "recordKey": "smith2020calibration",
+                "recordSha256": "e6c65fbdb9ccd6e230123c1746ca33abd83d58c6f517b07dc3defd2f7b3d5671"
+              },
+              "entryId": "ref-0004"
+            }
+          },
+          "aliases": {
+            "ref-0003": "ref-0001"
+          },
+          "attachments": {
+            "att-0001": {
+              "attachmentId": "att-0001",
+              "entryId": "ref-0001",
+              "kind": "metadata",
+              "label": "primary-supplement.pdf",
+              "filename": "primary-supplement.pdf",
+              "mediaType": "application/pdf",
+              "sizeBytes": 321,
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "sandboxRef": "",
+              "metadata": {}
+            },
+            "att-0002": {
+              "attachmentId": "att-0002",
+              "entryId": "ref-0001",
+              "kind": "sandbox-ref",
+              "label": "duplicate-extra.png",
+              "filename": "duplicate-extra.png",
+              "mediaType": "image/png",
+              "sizeBytes": 38,
+              "sha256": "1178efa189d89815e3ff97424e44d091c3aa241f3d1d8a5ae1febeb1ae181746",
+              "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+              "metadata": {},
+              "mergedFromEntryId": "ref-0003"
+            },
+            "att-0003": {
+              "attachmentId": "att-0003",
+              "entryId": "ref-0002",
+              "kind": "metadata",
+              "label": "cn-methods.txt",
+              "filename": "cn-methods.txt",
+              "mediaType": "text/plain",
+              "sizeBytes": 128,
+              "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "sandboxRef": "",
+              "metadata": {}
+            },
+            "att-0004": {
+              "attachmentId": "att-0004",
+              "entryId": "ref-0004",
+              "kind": "metadata",
+              "label": "calibration-note.pdf",
+              "filename": "calibration-note.pdf",
+              "mediaType": "application/pdf",
+              "sizeBytes": 99,
+              "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "sandboxRef": "",
+              "metadata": {}
+            }
+          },
+          "collections": {
+            "col-0001": {
+              "collectionId": "col-0001",
+              "name": "S2 WB 引文",
+              "parentId": null,
+              "entryIds": [
+                "ref-0001",
+                "ref-0002",
+                "ref-0004"
+              ]
+            }
+          },
+          "collectionOrder": [
+            "col-0001"
+          ],
+          "importBatches": {
+            "batch-0001": {
+              "batchId": "batch-0001",
+              "format": "ris",
+              "sourceName": "s4-ris.ris",
+              "profile": "endnote",
+              "recordCount": 2,
+              "importedCount": 2,
+              "duplicateCount": 0,
+              "invalidCount": 0,
+              "importedEntryIds": [
+                "ref-0001",
+                "ref-0002"
+              ],
+              "duplicates": [],
+              "invalid": [],
+              "warnings": [],
+              "parseErrorCount": 0
+            },
+            "batch-0002": {
+              "batchId": "batch-0002",
+              "format": "bibtex",
+              "sourceName": "s4-refs.bib",
+              "profile": "endnote",
+              "recordCount": 2,
+              "importedCount": 2,
+              "duplicateCount": 1,
+              "invalidCount": 0,
+              "importedEntryIds": [
+                "ref-0003",
+                "ref-0004"
+              ],
+              "duplicates": [
+                {
+                  "recordIndex": 1,
+                  "format": "bibtex",
+                  "sourceName": "s4-refs.bib",
+                  "recordKey": "smith2020duplicate",
+                  "reason": "duplicate_match",
+                  "matchKeys": [
+                    "doi:10.1000/demo02.wb.2020.001",
+                    "title-year-author:wb band densitometry in synthetic gels|2020|smith"
+                  ],
+                  "matchedEntryIds": [
+                    "ref-0001"
+                  ],
+                  "title": "WB band densitometry in synthetic gels",
+                  "year": "2020",
+                  "identifiers": {
+                    "DOI": "10.1000/demo02.wb.2020.001",
+                    "ISBN": "978-0-0000-0002-1",
+                    "PMID": "90000002"
+                  },
+                  "action": "imported"
+                }
+              ],
+              "invalid": [],
+              "warnings": [],
+              "parseErrorCount": 0
+            }
+          },
+          "mergeLog": [
+            {
+              "mergeId": "merge-0001",
+              "primaryId": "ref-0001",
+              "duplicateId": "ref-0003",
+              "alias": "ref-0003",
+              "filledFields": [
+                "identifiers.ISBN",
+                "identifiers.PMID"
+              ],
+              "identifierConflicts": [],
+              "movedAttachmentIds": [
+                "att-0002"
+              ],
+              "collectionsChanged": [
+                "col-0001"
+              ],
+              "primaryAttachments": [
+                "att-0001",
+                "att-0002"
+              ]
+            }
+          ],
+          "idSeed": {
+            "entry": 4,
+            "attachment": 4,
+            "collection": 1,
+            "batch": 2,
+            "merge": 1
+          }
+        },
+        "docSnapshot": {
+          "schema": "doc.document.v1",
+          "sessionId": "doc-s4-endnote",
+          "documentId": "doc-s4-endnote",
+          "title": "S4 引文段合成报告",
+          "version": "r46",
+          "pageUnits": 48,
+          "pageCapacity": 18,
+          "styles": {
+            "Normal": {
+              "basedOn": null,
+              "fontSize": 11,
+              "bold": false,
+              "italic": false,
+              "level": 0,
+              "keepWithNext": false,
+              "pageBreakBefore": false
+            },
+            "Title": {
+              "basedOn": "Normal",
+              "fontSize": 20,
+              "bold": true,
+              "italic": false,
+              "level": 0,
+              "keepWithNext": true,
+              "pageBreakBefore": false
+            },
+            "Heading1": {
+              "basedOn": "Normal",
+              "fontSize": 16,
+              "bold": true,
+              "italic": false,
+              "level": 1,
+              "keepWithNext": true,
+              "pageBreakBefore": false
+            },
+            "Heading2": {
+              "basedOn": "Heading1",
+              "fontSize": 14,
+              "bold": true,
+              "italic": false,
+              "level": 2,
+              "keepWithNext": true,
+              "pageBreakBefore": false
+            },
+            "Heading3": {
+              "basedOn": "Heading2",
+              "fontSize": 12,
+              "bold": true,
+              "italic": false,
+              "level": 3,
+              "keepWithNext": true,
+              "pageBreakBefore": false
+            },
+            "Caption": {
+              "basedOn": "Normal",
+              "fontSize": 10,
+              "bold": false,
+              "italic": true,
+              "level": 0,
+              "keepWithNext": false,
+              "pageBreakBefore": false
+            },
+            "TableText": {
+              "basedOn": "Normal",
+              "fontSize": 10,
+              "bold": false,
+              "italic": false,
+              "level": 0,
+              "keepWithNext": false,
+              "pageBreakBefore": false
+            },
+            "DynField": {
+              "basedOn": "Normal",
+              "fontSize": 11,
+              "bold": false,
+              "italic": false,
+              "level": 0,
+              "keepWithNext": false,
+              "pageBreakBefore": false
+            },
+            "FrozenField": {
+              "basedOn": "Normal",
+              "fontSize": 11,
+              "bold": false,
+              "italic": false,
+              "level": 0,
+              "keepWithNext": false,
+              "pageBreakBefore": false
+            },
+            "Header": {
+              "basedOn": "Normal",
+              "fontSize": 9,
+              "bold": false,
+              "italic": true,
+              "level": 0,
+              "keepWithNext": false,
+              "pageBreakBefore": false
+            }
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "id": "p1",
+              "style": "Title",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "S4 引文段：WB 测量与样式切换"
+                }
+              ],
+              "text": "S4 引文段：WB 测量与样式切换",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p2",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "引言：本段为合成引文段示例，不含真实研究内容。"
+                }
+              ],
+              "text": "引言：本段为合成引文段示例，不含真实研究内容。",
+              "bookmark": null,
+              "commentRefs": [
+                "c1"
+              ],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p22",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "[1, p. 20]"
+                }
+              ],
+              "text": "[1, p. 20]",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p3",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "方法：批量导入 RIS/BibTeX，合并重复条目并插入带页码引文。"
+                }
+              ],
+              "text": "方法：批量导入 RIS/BibTeX，合并重复条目并插入带页码引文。",
+              "bookmark": "methods",
+              "commentRefs": [
+                "c2"
+              ],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p23",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "[1, pp. 10-12]"
+                }
+              ],
+              "text": "[1, pp. 10-12]",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p4",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "结果：同一正文引文可双向追溯到条目、附件与书目。"
+                }
+              ],
+              "text": "结果：同一正文引文可双向追溯到条目、附件与书目。",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p24",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "[2, p. 5]"
+                }
+              ],
+              "text": "[2, p. 5]",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p25",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "[3, p. 3]"
+                }
+              ],
+              "text": "[3, p. 3]",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            }
+          ],
+          "fields": {},
+          "comments": [
+            {
+              "commentId": "c1",
+              "author": "审阅者",
+              "initials": "R",
+              "text": "引文样式切换不得修改本批注与正文。",
+              "targetBlockId": "p2"
+            },
+            {
+              "commentId": "c2",
+              "author": "作者",
+              "initials": "A",
+              "text": "合并后旧引文应重定向且可撤销。",
+              "targetBlockId": "p3"
+            }
+          ],
+          "header": {
+            "text": "S4 引文段合成报告 · 页眉",
+            "style": "Header"
+          },
+          "sources": {},
+          "bookmarks": [
+            "methods"
+          ]
+        },
+        "portSnapshot": {
+          "schema": "references.citation_port.v1",
+          "sessionId": "port-s4-endnote",
+          "profile": "endnote",
+          "style": "numeric",
+          "version": "r10",
+          "anchors": [
+            {
+              "citationId": "cit-0001",
+              "entryId": "ref-0003",
+              "resolvedEntryId": "ref-0001",
+              "page": "20",
+              "pageLabel": "p. 20",
+              "blockId": "p22",
+              "displayText": "[1, p. 20]",
+              "position": 1,
+              "number": 1,
+              "yearLabel": "2020",
+              "suffix": ""
+            },
+            {
+              "citationId": "cit-0002",
+              "entryId": "ref-0001",
+              "resolvedEntryId": "ref-0001",
+              "page": "10-12",
+              "pageLabel": "pp. 10-12",
+              "blockId": "p23",
+              "displayText": "[1, pp. 10-12]",
+              "position": 2,
+              "number": 1,
+              "yearLabel": "2020",
+              "suffix": ""
+            },
+            {
+              "citationId": "cit-0003",
+              "entryId": "ref-0002",
+              "resolvedEntryId": "ref-0002",
+              "page": "5",
+              "pageLabel": "p. 5",
+              "blockId": "p24",
+              "displayText": "[2, p. 5]",
+              "position": 3,
+              "number": 2,
+              "yearLabel": "2021",
+              "suffix": ""
+            },
+            {
+              "citationId": "cit-0004",
+              "entryId": "ref-0004",
+              "resolvedEntryId": "ref-0004",
+              "page": "3",
+              "pageLabel": "p. 3",
+              "blockId": "p25",
+              "displayText": "[3, p. 3]",
+              "position": 4,
+              "number": 3,
+              "yearLabel": "2020",
+              "suffix": ""
+            }
+          ],
+          "bibliography": [
+            {
+              "entryId": "ref-0001",
+              "number": 1,
+              "position": 1,
+              "text": "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+              "yearLabel": "2020",
+              "suffix": ""
+            },
+            {
+              "entryId": "ref-0002",
+              "number": 2,
+              "position": 2,
+              "text": "[2] 李娜, 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002.",
+              "yearLabel": "2021",
+              "suffix": ""
+            },
+            {
+              "entryId": "ref-0004",
+              "number": 3,
+              "position": 3,
+              "text": "[3] Smith A., Doe J. (2020). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004.",
+              "yearLabel": "2020",
+              "suffix": ""
+            }
+          ],
+          "anchorCounter": 4,
+          "versionCounter": 10
+        },
+        "finalDisplays": {
+          "cit-0001": "[1, p. 20]",
+          "cit-0002": "[1, pp. 10-12]",
+          "cit-0003": "[2, p. 5]",
+          "cit-0004": "[3, p. 3]"
+        },
+        "finalBibliography": [
+          "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+          "[2] 李娜, 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002.",
+          "[3] Smith A., Doe J. (2020). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004."
+        ],
+        "finalCitationIds": [
+          "p22",
+          "p23",
+          "p24",
+          "p25"
+        ],
+        "finalParts": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "id": "p1",
+              "style": "Title",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "S4 引文段：WB 测量与样式切换"
+                }
+              ],
+              "text": "S4 引文段：WB 测量与样式切换",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p2",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "引言：本段为合成引文段示例，不含真实研究内容。"
+                }
+              ],
+              "text": "引言：本段为合成引文段示例，不含真实研究内容。",
+              "bookmark": null,
+              "commentRefs": [
+                "c1"
+              ],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p22",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "[1, p. 20]"
+                }
+              ],
+              "text": "[1, p. 20]",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p3",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "方法：批量导入 RIS/BibTeX，合并重复条目并插入带页码引文。"
+                }
+              ],
+              "text": "方法：批量导入 RIS/BibTeX，合并重复条目并插入带页码引文。",
+              "bookmark": "methods",
+              "commentRefs": [
+                "c2"
+              ],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p23",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "[1, pp. 10-12]"
+                }
+              ],
+              "text": "[1, pp. 10-12]",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p4",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "结果：同一正文引文可双向追溯到条目、附件与书目。"
+                }
+              ],
+              "text": "结果：同一正文引文可双向追溯到条目、附件与书目。",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p24",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "[2, p. 5]"
+                }
+              ],
+              "text": "[2, p. 5]",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p25",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "[3, p. 3]"
+                }
+              ],
+              "text": "[3, p. 3]",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            }
+          ],
+          "comments": [
+            {
+              "commentId": "c1",
+              "author": "审阅者",
+              "initials": "R",
+              "text": "引文样式切换不得修改本批注与正文。",
+              "targetBlockId": "p2"
+            },
+            {
+              "commentId": "c2",
+              "author": "作者",
+              "initials": "A",
+              "text": "合并后旧引文应重定向且可撤销。",
+              "targetBlockId": "p3"
+            }
+          ],
+          "header": {
+            "text": "S4 引文段合成报告 · 页眉",
+            "style": "Header"
+          },
+          "paragraphTexts": [
+            {
+              "id": "p1",
+              "text": "S4 引文段：WB 测量与样式切换",
+              "style": "Title",
+              "bookmark": null
+            },
+            {
+              "id": "p2",
+              "text": "引言：本段为合成引文段示例，不含真实研究内容。",
+              "style": "Normal",
+              "bookmark": null
+            },
+            {
+              "id": "p22",
+              "text": "[1, p. 20]",
+              "style": "Normal",
+              "bookmark": null
+            },
+            {
+              "id": "p3",
+              "text": "方法：批量导入 RIS/BibTeX，合并重复条目并插入带页码引文。",
+              "style": "Normal",
+              "bookmark": "methods"
+            },
+            {
+              "id": "p23",
+              "text": "[1, pp. 10-12]",
+              "style": "Normal",
+              "bookmark": null
+            },
+            {
+              "id": "p4",
+              "text": "结果：同一正文引文可双向追溯到条目、附件与书目。",
+              "style": "Normal",
+              "bookmark": null
+            },
+            {
+              "id": "p24",
+              "text": "[2, p. 5]",
+              "style": "Normal",
+              "bookmark": null
+            },
+            {
+              "id": "p25",
+              "text": "[3, p. 3]",
+              "style": "Normal",
+              "bookmark": null
+            }
+          ]
+        }
+      }
+    },
+    "zotero": {
+      "profile": "zotero",
+      "defaultStyle": "author-year",
+      "otherStyle": "numeric",
+      "imports": {
+        "ris": {
+          "ok": true,
+          "counts": {
+            "records": 2,
+            "imported": 2,
+            "duplicates": 0,
+            "invalid": 0
+          },
+          "importedEntryIds": [
+            "ref-0001",
+            "ref-0002"
+          ],
+          "duplicates": [],
+          "invalid": []
+        },
+        "bibtex": {
+          "ok": true,
+          "counts": {
+            "records": 2,
+            "imported": 2,
+            "duplicates": 1,
+            "invalid": 0
+          },
+          "importedEntryIds": [
+            "ref-0003",
+            "ref-0004"
+          ],
+          "duplicates": [
+            {
+              "recordIndex": 1,
+              "format": "bibtex",
+              "sourceName": "s4-refs.bib",
+              "recordKey": "smith2020duplicate",
+              "reason": "duplicate_match",
+              "matchKeys": [
+                "doi:10.1000/demo02.wb.2020.001",
+                "title-year-author:wb band densitometry in synthetic gels|2020|smith"
+              ],
+              "matchedEntryIds": [
+                "ref-0001"
+              ],
+              "title": "WB band densitometry in synthetic gels",
+              "year": "2020",
+              "identifiers": {
+                "DOI": "10.1000/demo02.wb.2020.001",
+                "ISBN": "978-0-0000-0002-1",
+                "PMID": "90000002"
+              },
+              "action": "imported"
+            }
+          ],
+          "invalid": []
+        },
+        "findDuplicates": {
+          "ok": true,
+          "contractVersion": "1.0.0",
+          "sessionId": "refs-s2-zotero",
+          "groups": [
+            {
+              "entryIds": [
+                "ref-0001",
+                "ref-0003"
+              ],
+              "matchKeys": [
+                "doi:10.1000/demo02.wb.2020.001",
+                "title-year-author:wb band densitometry in synthetic gels|2020|smith"
+              ],
+              "reason": "duplicate_match"
+            }
+          ],
+          "count": 1,
+          "libraryVersion": "r3"
+        },
+        "entriesAfterImport": {
+          "ref-0001": {
+            "entryId": "ref-0001",
+            "title": "WB band densitometry in synthetic gels",
+            "year": "2020",
+            "authors": [
+              "Smith",
+              "张三"
+            ],
+            "identifiers": {
+              "DOI": "10.1000/demo02.wb.2020.001",
+              "ISSN": "2345-6789",
+              "ISBN": "978-0-0000-0002-1",
+              "PMID": "90000002"
+            },
+            "abstract": "RIS abstract: synthetic WB band measurement in a controlled gel.",
+            "tags": [
+              "synthetic-WB",
+              "duplicate-copy"
+            ],
+            "source": {
+              "batchId": "batch-0001",
+              "format": "ris",
+              "sourceName": "s4-ris.ris",
+              "recordIndex": 1,
+              "recordKey": "",
+              "recordSha256": "e0a3b121312be6e205c49e122e44389665e5bbc1764a80deeee91128b33fb624"
+            }
+          },
+          "ref-0002": {
+            "entryId": "ref-0002",
+            "title": "灰度条带测量的可复现流程",
+            "year": "2021",
+            "authors": [
+              "李娜",
+              "王小明"
+            ],
+            "identifiers": {
+              "DOI": "10.1000/demo02.cn.2021.002",
+              "URL": "https://example.invalid/demo02/cn-2021"
+            },
+            "abstract": "",
+            "tags": [
+              "中文文献"
+            ],
+            "source": {
+              "batchId": "batch-0001",
+              "format": "ris",
+              "sourceName": "s4-ris.ris",
+              "recordIndex": 2,
+              "recordKey": "",
+              "recordSha256": "841b0da380f6de8c362e73bb6f391fe92da7eaf45ac8120fcf1bcfa7b4140c94"
+            }
+          },
+          "ref-0004": {
+            "entryId": "ref-0004",
+            "title": "Band intensity calibration in synthetic blots",
+            "year": "2020",
+            "authors": [
+              "Smith",
+              "Doe"
+            ],
+            "identifiers": {
+              "DOI": "10.1000/demo02.wb.2020.004"
+            },
+            "abstract": "",
+            "tags": [],
+            "source": {
+              "batchId": "batch-0002",
+              "format": "bibtex",
+              "sourceName": "s4-refs.bib",
+              "recordIndex": 2,
+              "recordKey": "smith2020calibration",
+              "recordSha256": "e6c65fbdb9ccd6e230123c1746ca33abd83d58c6f517b07dc3defd2f7b3d5671"
+            }
+          }
+        }
+      },
+      "attachmentsInitial": {
+        "primary": {
+          "attachmentId": "att-0001",
+          "entryId": "ref-0001",
+          "kind": "metadata",
+          "label": "primary-supplement.pdf",
+          "filename": "primary-supplement.pdf",
+          "mediaType": "application/pdf",
+          "sizeBytes": 321,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sandboxRef": "",
+          "metadata": {}
+        },
+        "duplicate": {
+          "attachmentId": "att-0002",
+          "entryId": "ref-0003",
+          "kind": "sandbox-ref",
+          "label": "duplicate-extra.png",
+          "filename": "duplicate-extra.png",
+          "mediaType": "image/png",
+          "sizeBytes": 37,
+          "sha256": "2db991b1c2ad75a5442fba7994a5caafdede0fb384f9e88f48529933e6572e46",
+          "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+          "metadata": {}
+        },
+        "ref2": {
+          "attachmentId": "att-0003",
+          "entryId": "ref-0002",
+          "kind": "metadata",
+          "label": "cn-methods.txt",
+          "filename": "cn-methods.txt",
+          "mediaType": "text/plain",
+          "sizeBytes": 128,
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "sandboxRef": "",
+          "metadata": {}
+        },
+        "ref4": {
+          "attachmentId": "att-0004",
+          "entryId": "ref-0004",
+          "kind": "metadata",
+          "label": "calibration-note.pdf",
+          "filename": "calibration-note.pdf",
+          "mediaType": "application/pdf",
+          "sizeBytes": 99,
+          "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "sandboxRef": "",
+          "metadata": {}
+        }
+      },
+      "citationsBeforeMerge": {
+        "order": [
+          "cit-0001",
+          "cit-0002",
+          "cit-0003",
+          "cit-0004"
+        ],
+        "displays": {
+          "cit-0001": "(Smith & 张三, 2020c, p. 20)",
+          "cit-0002": "(Smith & 张三, 2020b, pp. 10-12)",
+          "cit-0003": "(李娜 & 王小明, 2021, p. 5)",
+          "cit-0004": "(Smith & Doe, 2020a, p. 3)"
+        },
+        "bibliography": [
+          "Smith, A., & Doe, J. (2020a). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004.",
+          "Smith, A., & 张三 (2020b). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+          "Smith, A., & 张三 (2020c). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+          "李娜, & 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002."
+        ],
+        "positions": {
+          "cit-0001": 1,
+          "cit-0002": 2,
+          "cit-0003": 3,
+          "cit-0004": 4
+        },
+        "locateC3": {
+          "ok": true,
+          "citationId": "cit-0001",
+          "blockId": "p10",
+          "entryId": "ref-0003",
+          "resolvedEntryId": "ref-0003",
+          "redirected": false,
+          "aliasChain": [],
+          "page": "20",
+          "pageLabel": "p. 20",
+          "position": 1,
+          "number": 1,
+          "displayText": "(Smith & 张三, 2020c, p. 20)",
+          "suffix": "c",
+          "yearLabel": "2020c",
+          "attachments": [
+            {
+              "attachmentId": "att-0002",
+              "entryId": "ref-0003",
+              "kind": "sandbox-ref",
+              "label": "duplicate-extra.png",
+              "filename": "duplicate-extra.png",
+              "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+              "sha256": "2db991b1c2ad75a5442fba7994a5caafdede0fb384f9e88f48529933e6572e46",
+              "mergedFromEntryId": null
+            }
+          ],
+          "citations": [],
+          "bibliographyItem": {
+            "entryId": "ref-0003",
+            "text": "Smith, A., & 张三 (2020c). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+            "number": null,
+            "position": 3
+          },
+          "entry": {
+            "entryId": "ref-0003",
+            "title": "WB band densitometry in synthetic gels",
+            "year": "2020"
+          },
+          "collectionIds": [],
+          "tags": [],
+          "bibliographyCount": 4
+        },
+        "locateEntryRef3": {
+          "ok": true,
+          "redirected": false,
+          "aliasChain": [],
+          "resolvedId": "ref-0003",
+          "requestedId": "ref-0003",
+          "attachments": [
+            {
+              "attachmentId": "att-0002",
+              "entryId": "ref-0003",
+              "kind": "sandbox-ref",
+              "label": "duplicate-extra.png",
+              "filename": "duplicate-extra.png",
+              "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+              "sha256": "2db991b1c2ad75a5442fba7994a5caafdede0fb384f9e88f48529933e6572e46",
+              "mergedFromEntryId": null
+            }
+          ],
+          "citations": [
+            {
+              "citationId": "cit-0001",
+              "entryId": "ref-0003",
+              "resolvedEntryId": "ref-0003",
+              "page": "20",
+              "displayText": "(Smith & 张三, 2020c, p. 20)",
+              "blockId": "p10"
+            }
+          ],
+          "bibliographyItem": {
+            "entryId": "ref-0003",
+            "text": "Smith, A., & 张三 (2020c). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+            "number": null,
+            "position": 3
+          },
+          "entry": {
+            "entryId": "ref-0003",
+            "title": "WB band densitometry in synthetic gels",
+            "year": "2020"
+          },
+          "collectionIds": [
+            "col-0001"
+          ],
+          "tags": [
+            "duplicate-copy"
+          ],
+          "bibliographyCount": 4
+        }
+      },
+      "mergeUndoRedo": {
+        "mergeResult": {
+          "primaryId": "ref-0001",
+          "duplicateId": "ref-0003",
+          "alias": "ref-0003",
+          "filledFields": [
+            "identifiers.ISBN",
+            "identifiers.PMID"
+          ],
+          "identifierConflicts": [],
+          "movedAttachmentIds": [
+            "att-0002"
+          ],
+          "collectionsChanged": [
+            "col-0001"
+          ],
+          "attachmentsPrimary": [
+            {
+              "attachmentId": "att-0001",
+              "entryId": "ref-0001",
+              "kind": "metadata",
+              "label": "primary-supplement.pdf",
+              "filename": "primary-supplement.pdf",
+              "mediaType": "application/pdf",
+              "sizeBytes": 321,
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "sandboxRef": "",
+              "metadata": {}
+            },
+            {
+              "attachmentId": "att-0002",
+              "entryId": "ref-0001",
+              "kind": "sandbox-ref",
+              "label": "duplicate-extra.png",
+              "filename": "duplicate-extra.png",
+              "mediaType": "image/png",
+              "sizeBytes": 37,
+              "sha256": "2db991b1c2ad75a5442fba7994a5caafdede0fb384f9e88f48529933e6572e46",
+              "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+              "metadata": {},
+              "mergedFromEntryId": "ref-0003"
+            }
+          ]
+        },
+        "merged": {
+          "order": [
+            "cit-0001",
+            "cit-0002",
+            "cit-0003",
+            "cit-0004"
+          ],
+          "displays": {
+            "cit-0001": "(Smith & 张三, 2020b, p. 20)",
+            "cit-0002": "(Smith & 张三, 2020b, pp. 10-12)",
+            "cit-0003": "(李娜 & 王小明, 2021, p. 5)",
+            "cit-0004": "(Smith & Doe, 2020a, p. 3)"
+          },
+          "bibliography": [
+            "Smith, A., & Doe, J. (2020a). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004.",
+            "Smith, A., & 张三 (2020b). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+            "李娜, & 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002."
+          ],
+          "activeEntries": [
+            "ref-0001",
+            "ref-0002",
+            "ref-0004"
+          ],
+          "aliases": {
+            "ref-0003": "ref-0001"
+          },
+          "primaryEntry": {
+            "entryId": "ref-0001",
+            "title": "WB band densitometry in synthetic gels",
+            "year": "2020",
+            "authors": [
+              "Smith",
+              "张三"
+            ],
+            "identifiers": {
+              "DOI": "10.1000/demo02.wb.2020.001",
+              "ISSN": "2345-6789",
+              "ISBN": "978-0-0000-0002-1",
+              "PMID": "90000002"
+            },
+            "abstract": "RIS abstract: synthetic WB band measurement in a controlled gel.",
+            "tags": [
+              "synthetic-WB",
+              "duplicate-copy"
+            ],
+            "source": {
+              "batchId": "batch-0001",
+              "format": "ris",
+              "sourceName": "s4-ris.ris",
+              "recordIndex": 1,
+              "recordKey": "",
+              "recordSha256": "e0a3b121312be6e205c49e122e44389665e5bbc1764a80deeee91128b33fb624"
+            }
+          },
+          "locateC3": {
+            "ok": true,
+            "citationId": "cit-0001",
+            "blockId": "p12",
+            "entryId": "ref-0003",
+            "resolvedEntryId": "ref-0001",
+            "redirected": true,
+            "aliasChain": [
+              "ref-0003"
+            ],
+            "page": "20",
+            "pageLabel": "p. 20",
+            "position": 1,
+            "number": 1,
+            "displayText": "(Smith & 张三, 2020b, p. 20)",
+            "suffix": "b",
+            "yearLabel": "2020b",
+            "attachments": [
+              {
+                "attachmentId": "att-0001",
+                "entryId": "ref-0001",
+                "kind": "metadata",
+                "label": "primary-supplement.pdf",
+                "filename": "primary-supplement.pdf",
+                "sandboxRef": "",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "mergedFromEntryId": null
+              },
+              {
+                "attachmentId": "att-0002",
+                "entryId": "ref-0001",
+                "kind": "sandbox-ref",
+                "label": "duplicate-extra.png",
+                "filename": "duplicate-extra.png",
+                "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+                "sha256": "2db991b1c2ad75a5442fba7994a5caafdede0fb384f9e88f48529933e6572e46",
+                "mergedFromEntryId": "ref-0003"
+              }
+            ],
+            "citations": [],
+            "bibliographyItem": {
+              "entryId": "ref-0001",
+              "text": "Smith, A., & 张三 (2020b). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+              "number": null,
+              "position": 2
+            },
+            "entry": {
+              "entryId": "ref-0001",
+              "title": "WB band densitometry in synthetic gels",
+              "year": "2020"
+            },
+            "collectionIds": [],
+            "tags": [],
+            "bibliographyCount": 3
+          },
+          "locateC1": {
+            "ok": true,
+            "citationId": "cit-0002",
+            "blockId": "p11",
+            "entryId": "ref-0001",
+            "resolvedEntryId": "ref-0001",
+            "redirected": false,
+            "aliasChain": [],
+            "page": "10-12",
+            "pageLabel": "pp. 10-12",
+            "position": 2,
+            "number": 2,
+            "displayText": "(Smith & 张三, 2020b, pp. 10-12)",
+            "suffix": "b",
+            "yearLabel": "2020b",
+            "attachments": [
+              {
+                "attachmentId": "att-0001",
+                "entryId": "ref-0001",
+                "kind": "metadata",
+                "label": "primary-supplement.pdf",
+                "filename": "primary-supplement.pdf",
+                "sandboxRef": "",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "mergedFromEntryId": null
+              },
+              {
+                "attachmentId": "att-0002",
+                "entryId": "ref-0001",
+                "kind": "sandbox-ref",
+                "label": "duplicate-extra.png",
+                "filename": "duplicate-extra.png",
+                "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+                "sha256": "2db991b1c2ad75a5442fba7994a5caafdede0fb384f9e88f48529933e6572e46",
+                "mergedFromEntryId": "ref-0003"
+              }
+            ],
+            "citations": [],
+            "bibliographyItem": {
+              "entryId": "ref-0001",
+              "text": "Smith, A., & 张三 (2020b). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+              "number": null,
+              "position": 2
+            },
+            "entry": {
+              "entryId": "ref-0001",
+              "title": "WB band densitometry in synthetic gels",
+              "year": "2020"
+            },
+            "collectionIds": [],
+            "tags": [],
+            "bibliographyCount": 3
+          },
+          "locateEntryRef3": {
+            "ok": true,
+            "redirected": true,
+            "aliasChain": [
+              "ref-0003"
+            ],
+            "resolvedId": "ref-0001",
+            "requestedId": "ref-0003",
+            "attachments": [
+              {
+                "attachmentId": "att-0001",
+                "entryId": "ref-0001",
+                "kind": "metadata",
+                "label": "primary-supplement.pdf",
+                "filename": "primary-supplement.pdf",
+                "sandboxRef": "",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "mergedFromEntryId": null
+              },
+              {
+                "attachmentId": "att-0002",
+                "entryId": "ref-0001",
+                "kind": "sandbox-ref",
+                "label": "duplicate-extra.png",
+                "filename": "duplicate-extra.png",
+                "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+                "sha256": "2db991b1c2ad75a5442fba7994a5caafdede0fb384f9e88f48529933e6572e46",
+                "mergedFromEntryId": "ref-0003"
+              }
+            ],
+            "citations": [
+              {
+                "citationId": "cit-0001",
+                "entryId": "ref-0003",
+                "resolvedEntryId": "ref-0001",
+                "page": "20",
+                "displayText": "(Smith & 张三, 2020b, p. 20)",
+                "blockId": "p12"
+              },
+              {
+                "citationId": "cit-0002",
+                "entryId": "ref-0001",
+                "resolvedEntryId": "ref-0001",
+                "page": "10-12",
+                "displayText": "(Smith & 张三, 2020b, pp. 10-12)",
+                "blockId": "p11"
+              }
+            ],
+            "bibliographyItem": {
+              "entryId": "ref-0001",
+              "text": "Smith, A., & 张三 (2020b). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+              "number": null,
+              "position": 2
+            },
+            "entry": {
+              "entryId": "ref-0001",
+              "title": "WB band densitometry in synthetic gels",
+              "year": "2020"
+            },
+            "collectionIds": [
+              "col-0001"
+            ],
+            "tags": [
+              "synthetic-WB",
+              "duplicate-copy"
+            ],
+            "bibliographyCount": 3
+          },
+          "locateEntryRef1": {
+            "ok": true,
+            "redirected": false,
+            "aliasChain": [],
+            "resolvedId": "ref-0001",
+            "requestedId": "ref-0001",
+            "attachments": [
+              {
+                "attachmentId": "att-0001",
+                "entryId": "ref-0001",
+                "kind": "metadata",
+                "label": "primary-supplement.pdf",
+                "filename": "primary-supplement.pdf",
+                "sandboxRef": "",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "mergedFromEntryId": null
+              },
+              {
+                "attachmentId": "att-0002",
+                "entryId": "ref-0001",
+                "kind": "sandbox-ref",
+                "label": "duplicate-extra.png",
+                "filename": "duplicate-extra.png",
+                "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+                "sha256": "2db991b1c2ad75a5442fba7994a5caafdede0fb384f9e88f48529933e6572e46",
+                "mergedFromEntryId": "ref-0003"
+              }
+            ],
+            "citations": [
+              {
+                "citationId": "cit-0001",
+                "entryId": "ref-0003",
+                "resolvedEntryId": "ref-0001",
+                "page": "20",
+                "displayText": "(Smith & 张三, 2020b, p. 20)",
+                "blockId": "p12"
+              },
+              {
+                "citationId": "cit-0002",
+                "entryId": "ref-0001",
+                "resolvedEntryId": "ref-0001",
+                "page": "10-12",
+                "displayText": "(Smith & 张三, 2020b, pp. 10-12)",
+                "blockId": "p11"
+              }
+            ],
+            "bibliographyItem": {
+              "entryId": "ref-0001",
+              "text": "Smith, A., & 张三 (2020b). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+              "number": null,
+              "position": 2
+            },
+            "entry": {
+              "entryId": "ref-0001",
+              "title": "WB band densitometry in synthetic gels",
+              "year": "2020"
+            },
+            "collectionIds": [
+              "col-0001"
+            ],
+            "tags": [
+              "synthetic-WB",
+              "duplicate-copy"
+            ],
+            "bibliographyCount": 3
+          },
+          "refreshChangedIds": [
+            "cit-0001"
+          ]
+        },
+        "undo": {
+          "ok": true,
+          "displays": {
+            "cit-0001": "(Smith & 张三, 2020c, p. 20)",
+            "cit-0002": "(Smith & 张三, 2020b, pp. 10-12)",
+            "cit-0003": "(李娜 & 王小明, 2021, p. 5)",
+            "cit-0004": "(Smith & Doe, 2020a, p. 3)"
+          },
+          "bibliography": [
+            "Smith, A., & Doe, J. (2020a). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004.",
+            "Smith, A., & 张三 (2020b). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+            "Smith, A., & 张三 (2020c). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+            "李娜, & 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002."
+          ],
+          "activeEntries": [
+            "ref-0001",
+            "ref-0002",
+            "ref-0003",
+            "ref-0004"
+          ],
+          "aliases": {},
+          "locateC3": {
+            "ok": true,
+            "citationId": "cit-0001",
+            "blockId": "p13",
+            "entryId": "ref-0003",
+            "resolvedEntryId": "ref-0003",
+            "redirected": false,
+            "aliasChain": [],
+            "page": "20",
+            "pageLabel": "p. 20",
+            "position": 1,
+            "number": 1,
+            "displayText": "(Smith & 张三, 2020c, p. 20)",
+            "suffix": "c",
+            "yearLabel": "2020c",
+            "attachments": [
+              {
+                "attachmentId": "att-0002",
+                "entryId": "ref-0003",
+                "kind": "sandbox-ref",
+                "label": "duplicate-extra.png",
+                "filename": "duplicate-extra.png",
+                "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+                "sha256": "2db991b1c2ad75a5442fba7994a5caafdede0fb384f9e88f48529933e6572e46",
+                "mergedFromEntryId": null
+              }
+            ],
+            "citations": [],
+            "bibliographyItem": {
+              "entryId": "ref-0003",
+              "text": "Smith, A., & 张三 (2020c). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+              "number": null,
+              "position": 3
+            },
+            "entry": {
+              "entryId": "ref-0003",
+              "title": "WB band densitometry in synthetic gels",
+              "year": "2020"
+            },
+            "collectionIds": [],
+            "tags": [],
+            "bibliographyCount": 4
+          },
+          "refreshChangedIds": [
+            "cit-0001"
+          ]
+        },
+        "redo": {
+          "ok": true,
+          "displays": {
+            "cit-0001": "(Smith & 张三, 2020b, p. 20)",
+            "cit-0002": "(Smith & 张三, 2020b, pp. 10-12)",
+            "cit-0003": "(李娜 & 王小明, 2021, p. 5)",
+            "cit-0004": "(Smith & Doe, 2020a, p. 3)"
+          },
+          "bibliography": [
+            "Smith, A., & Doe, J. (2020a). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004.",
+            "Smith, A., & 张三 (2020b). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+            "李娜, & 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002."
+          ],
+          "activeEntries": [
+            "ref-0001",
+            "ref-0002",
+            "ref-0004"
+          ],
+          "aliases": {
+            "ref-0003": "ref-0001"
+          },
+          "locateC3": {
+            "ok": true,
+            "citationId": "cit-0001",
+            "blockId": "p14",
+            "entryId": "ref-0003",
+            "resolvedEntryId": "ref-0001",
+            "redirected": true,
+            "aliasChain": [
+              "ref-0003"
+            ],
+            "page": "20",
+            "pageLabel": "p. 20",
+            "position": 1,
+            "number": 1,
+            "displayText": "(Smith & 张三, 2020b, p. 20)",
+            "suffix": "b",
+            "yearLabel": "2020b",
+            "attachments": [
+              {
+                "attachmentId": "att-0001",
+                "entryId": "ref-0001",
+                "kind": "metadata",
+                "label": "primary-supplement.pdf",
+                "filename": "primary-supplement.pdf",
+                "sandboxRef": "",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "mergedFromEntryId": null
+              },
+              {
+                "attachmentId": "att-0002",
+                "entryId": "ref-0001",
+                "kind": "sandbox-ref",
+                "label": "duplicate-extra.png",
+                "filename": "duplicate-extra.png",
+                "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+                "sha256": "2db991b1c2ad75a5442fba7994a5caafdede0fb384f9e88f48529933e6572e46",
+                "mergedFromEntryId": "ref-0003"
+              }
+            ],
+            "citations": [],
+            "bibliographyItem": {
+              "entryId": "ref-0001",
+              "text": "Smith, A., & 张三 (2020b). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+              "number": null,
+              "position": 2
+            },
+            "entry": {
+              "entryId": "ref-0001",
+              "title": "WB band densitometry in synthetic gels",
+              "year": "2020"
+            },
+            "collectionIds": [],
+            "tags": [],
+            "bibliographyCount": 3
+          },
+          "refreshChangedIds": [
+            "cit-0001"
+          ]
+        }
+      },
+      "styleSwitch": {
+        "librarySnapshotEqualAfterSwitch": true,
+        "librarySnapshotEqualAfterSwitchBack": true,
+        "styleBefore": "author-year",
+        "styleAfter": "numeric",
+        "styleBack": "author-year",
+        "displaysBefore": {
+          "cit-0001": "(Smith & 张三, 2020b, p. 20)",
+          "cit-0002": "(Smith & 张三, 2020b, pp. 10-12)",
+          "cit-0003": "(李娜 & 王小明, 2021, p. 5)",
+          "cit-0004": "(Smith & Doe, 2020a, p. 3)"
+        },
+        "displaysAfter": {
+          "cit-0001": "[1, p. 20]",
+          "cit-0002": "[1, pp. 10-12]",
+          "cit-0003": "[2, p. 5]",
+          "cit-0004": "[3, p. 3]"
+        },
+        "displaysAfterBack": {
+          "cit-0001": "(Smith & 张三, 2020b, p. 20)",
+          "cit-0002": "(Smith & 张三, 2020b, pp. 10-12)",
+          "cit-0003": "(李娜 & 王小明, 2021, p. 5)",
+          "cit-0004": "(Smith & Doe, 2020a, p. 3)"
+        },
+        "bibliographyBefore": [
+          "Smith, A., & Doe, J. (2020a). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004.",
+          "Smith, A., & 张三 (2020b). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+          "李娜, & 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002."
+        ],
+        "bibliographyAfter": [
+          "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+          "[2] 李娜, 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002.",
+          "[3] Smith A., Doe J. (2020). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004."
+        ],
+        "bibliographyAfterBack": [
+          "Smith, A., & Doe, J. (2020a). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004.",
+          "Smith, A., & 张三 (2020b). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+          "李娜, & 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002."
+        ],
+        "citationBlockIdsBefore": [
+          "p14",
+          "p11",
+          "p8",
+          "p9"
+        ],
+        "citationBlockIdsAfter": [
+          "p15",
+          "p16",
+          "p17",
+          "p18"
+        ],
+        "citationBlockIdsBack": [
+          "p19",
+          "p20",
+          "p21",
+          "p22"
+        ],
+        "proseCommentsHeaderUnchanged": true,
+        "blockCountBefore": 8,
+        "blockCountAfter": 8,
+        "blockCountBack": 8,
+        "proseBlocksBefore": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "id": "p1",
+              "style": "Title",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "S4 引文段：WB 测量与样式切换"
+                }
+              ],
+              "text": "S4 引文段：WB 测量与样式切换",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p2",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "引言：本段为合成引文段示例，不含真实研究内容。"
+                }
+              ],
+              "text": "引言：本段为合成引文段示例，不含真实研究内容。",
+              "bookmark": null,
+              "commentRefs": [
+                "c1"
+              ],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p3",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "方法：批量导入 RIS/BibTeX，合并重复条目并插入带页码引文。"
+                }
+              ],
+              "text": "方法：批量导入 RIS/BibTeX，合并重复条目并插入带页码引文。",
+              "bookmark": "methods",
+              "commentRefs": [
+                "c2"
+              ],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p4",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "结果：同一正文引文可双向追溯到条目、附件与书目。"
+                }
+              ],
+              "text": "结果：同一正文引文可双向追溯到条目、附件与书目。",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            }
+          ],
+          "comments": [
+            {
+              "commentId": "c1",
+              "author": "审阅者",
+              "initials": "R",
+              "text": "引文样式切换不得修改本批注与正文。",
+              "targetBlockId": "p2"
+            },
+            {
+              "commentId": "c2",
+              "author": "作者",
+              "initials": "A",
+              "text": "合并后旧引文应重定向且可撤销。",
+              "targetBlockId": "p3"
+            }
+          ],
+          "header": {
+            "text": "S4 引文段合成报告 · 页眉",
+            "style": "Header"
+          }
+        },
+        "commentsBefore": [
+          {
+            "commentId": "c1",
+            "author": "审阅者",
+            "initials": "R",
+            "text": "引文样式切换不得修改本批注与正文。",
+            "targetBlockId": "p2"
+          },
+          {
+            "commentId": "c2",
+            "author": "作者",
+            "initials": "A",
+            "text": "合并后旧引文应重定向且可撤销。",
+            "targetBlockId": "p3"
+          }
+        ],
+        "headerBefore": {
+          "text": "S4 引文段合成报告 · 页眉",
+          "style": "Header"
+        },
+        "paragraphOrderBefore": [
+          "p1",
+          "p2",
+          "p14",
+          "p3",
+          "p11",
+          "p4",
+          "p8",
+          "p9"
+        ],
+        "paragraphOrderAfter": [
+          "p1",
+          "p2",
+          "p19",
+          "p3",
+          "p20",
+          "p4",
+          "p21",
+          "p22"
+        ]
+      },
+      "snapshotReopen": {
+        "libSnapshotEqual": true,
+        "docSnapshotEqual": true,
+        "libFinalSnapshot": {
+          "schema": "references.library.v1",
+          "sessionId": "refs-s2-zotero",
+          "libraryId": "lib-s2-zotero",
+          "profile": "zotero",
+          "version": "r18",
+          "entries": {
+            "ref-0001": {
+              "entryType": "article-journal",
+              "entryTypeRaw": "JOUR",
+              "title": "WB band densitometry in synthetic gels",
+              "authors": [
+                {
+                  "family": "Smith",
+                  "given": "Alice",
+                  "literal": false,
+                  "raw": "Smith, Alice"
+                },
+                {
+                  "family": "张三",
+                  "given": "",
+                  "literal": true,
+                  "raw": "张三"
+                }
+              ],
+              "year": "2020",
+              "containerTitle": "Journal of Synthetic Imaging",
+              "volume": "12",
+              "issue": "3",
+              "pages": "10-20",
+              "publisher": "",
+              "place": "",
+              "edition": "",
+              "identifiers": {
+                "DOI": "10.1000/demo02.wb.2020.001",
+                "ISSN": "2345-6789",
+                "ISBN": "978-0-0000-0002-1",
+                "PMID": "90000002"
+              },
+              "abstract": "RIS abstract: synthetic WB band measurement in a controlled gel.",
+              "language": "",
+              "keywords": [
+                "densitometry",
+                "synthetic-WB"
+              ],
+              "tags": [
+                "synthetic-WB",
+                "duplicate-copy"
+              ],
+              "source": {
+                "batchId": "batch-0001",
+                "format": "ris",
+                "sourceName": "s4-ris.ris",
+                "recordIndex": 1,
+                "recordKey": "",
+                "recordSha256": "e0a3b121312be6e205c49e122e44389665e5bbc1764a80deeee91128b33fb624"
+              },
+              "entryId": "ref-0001"
+            },
+            "ref-0002": {
+              "entryType": "article-journal",
+              "entryTypeRaw": "JOUR",
+              "title": "灰度条带测量的可复现流程",
+              "authors": [
+                {
+                  "family": "李娜",
+                  "given": "",
+                  "literal": true,
+                  "raw": "李娜"
+                },
+                {
+                  "family": "王小明",
+                  "given": "",
+                  "literal": true,
+                  "raw": "王小明"
+                }
+              ],
+              "year": "2021",
+              "containerTitle": "合成实验方法",
+              "volume": "3",
+              "issue": "1",
+              "pages": "5-9",
+              "publisher": "",
+              "place": "",
+              "edition": "",
+              "identifiers": {
+                "DOI": "10.1000/demo02.cn.2021.002",
+                "URL": "https://example.invalid/demo02/cn-2021"
+              },
+              "abstract": "",
+              "language": "",
+              "keywords": [
+                "灰度"
+              ],
+              "tags": [
+                "中文文献"
+              ],
+              "source": {
+                "batchId": "batch-0001",
+                "format": "ris",
+                "sourceName": "s4-ris.ris",
+                "recordIndex": 2,
+                "recordKey": "",
+                "recordSha256": "841b0da380f6de8c362e73bb6f391fe92da7eaf45ac8120fcf1bcfa7b4140c94"
+              },
+              "entryId": "ref-0002"
+            },
+            "ref-0004": {
+              "entryType": "article-journal",
+              "entryTypeRaw": "article",
+              "title": "Band intensity calibration in synthetic blots",
+              "authors": [
+                {
+                  "family": "Smith",
+                  "given": "Alice",
+                  "literal": false,
+                  "raw": "Smith, Alice"
+                },
+                {
+                  "family": "Doe",
+                  "given": "Jane",
+                  "literal": false,
+                  "raw": "Doe, Jane"
+                }
+              ],
+              "year": "2020",
+              "containerTitle": "Journal of Synthetic Imaging",
+              "volume": "12",
+              "issue": "4",
+              "pages": "30-38",
+              "publisher": "",
+              "place": "",
+              "edition": "",
+              "identifiers": {
+                "DOI": "10.1000/demo02.wb.2020.004"
+              },
+              "abstract": "",
+              "language": "",
+              "keywords": [],
+              "tags": [],
+              "source": {
+                "batchId": "batch-0002",
+                "format": "bibtex",
+                "sourceName": "s4-refs.bib",
+                "recordIndex": 2,
+                "recordKey": "smith2020calibration",
+                "recordSha256": "e6c65fbdb9ccd6e230123c1746ca33abd83d58c6f517b07dc3defd2f7b3d5671"
+              },
+              "entryId": "ref-0004"
+            }
+          },
+          "aliases": {
+            "ref-0003": "ref-0001"
+          },
+          "attachments": {
+            "att-0001": {
+              "attachmentId": "att-0001",
+              "entryId": "ref-0001",
+              "kind": "metadata",
+              "label": "primary-supplement.pdf",
+              "filename": "primary-supplement.pdf",
+              "mediaType": "application/pdf",
+              "sizeBytes": 321,
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "sandboxRef": "",
+              "metadata": {}
+            },
+            "att-0002": {
+              "attachmentId": "att-0002",
+              "entryId": "ref-0001",
+              "kind": "sandbox-ref",
+              "label": "duplicate-extra.png",
+              "filename": "duplicate-extra.png",
+              "mediaType": "image/png",
+              "sizeBytes": 37,
+              "sha256": "2db991b1c2ad75a5442fba7994a5caafdede0fb384f9e88f48529933e6572e46",
+              "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+              "metadata": {},
+              "mergedFromEntryId": "ref-0003"
+            },
+            "att-0003": {
+              "attachmentId": "att-0003",
+              "entryId": "ref-0002",
+              "kind": "metadata",
+              "label": "cn-methods.txt",
+              "filename": "cn-methods.txt",
+              "mediaType": "text/plain",
+              "sizeBytes": 128,
+              "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "sandboxRef": "",
+              "metadata": {}
+            },
+            "att-0004": {
+              "attachmentId": "att-0004",
+              "entryId": "ref-0004",
+              "kind": "metadata",
+              "label": "calibration-note.pdf",
+              "filename": "calibration-note.pdf",
+              "mediaType": "application/pdf",
+              "sizeBytes": 99,
+              "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "sandboxRef": "",
+              "metadata": {}
+            }
+          },
+          "collections": {
+            "col-0001": {
+              "collectionId": "col-0001",
+              "name": "S2 WB 引文",
+              "parentId": null,
+              "entryIds": [
+                "ref-0001",
+                "ref-0002",
+                "ref-0004"
+              ]
+            }
+          },
+          "collectionOrder": [
+            "col-0001"
+          ],
+          "importBatches": {
+            "batch-0001": {
+              "batchId": "batch-0001",
+              "format": "ris",
+              "sourceName": "s4-ris.ris",
+              "profile": "zotero",
+              "recordCount": 2,
+              "importedCount": 2,
+              "duplicateCount": 0,
+              "invalidCount": 0,
+              "importedEntryIds": [
+                "ref-0001",
+                "ref-0002"
+              ],
+              "duplicates": [],
+              "invalid": [],
+              "warnings": [],
+              "parseErrorCount": 0
+            },
+            "batch-0002": {
+              "batchId": "batch-0002",
+              "format": "bibtex",
+              "sourceName": "s4-refs.bib",
+              "profile": "zotero",
+              "recordCount": 2,
+              "importedCount": 2,
+              "duplicateCount": 1,
+              "invalidCount": 0,
+              "importedEntryIds": [
+                "ref-0003",
+                "ref-0004"
+              ],
+              "duplicates": [
+                {
+                  "recordIndex": 1,
+                  "format": "bibtex",
+                  "sourceName": "s4-refs.bib",
+                  "recordKey": "smith2020duplicate",
+                  "reason": "duplicate_match",
+                  "matchKeys": [
+                    "doi:10.1000/demo02.wb.2020.001",
+                    "title-year-author:wb band densitometry in synthetic gels|2020|smith"
+                  ],
+                  "matchedEntryIds": [
+                    "ref-0001"
+                  ],
+                  "title": "WB band densitometry in synthetic gels",
+                  "year": "2020",
+                  "identifiers": {
+                    "DOI": "10.1000/demo02.wb.2020.001",
+                    "ISBN": "978-0-0000-0002-1",
+                    "PMID": "90000002"
+                  },
+                  "action": "imported"
+                }
+              ],
+              "invalid": [],
+              "warnings": [],
+              "parseErrorCount": 0
+            }
+          },
+          "mergeLog": [
+            {
+              "mergeId": "merge-0001",
+              "primaryId": "ref-0001",
+              "duplicateId": "ref-0003",
+              "alias": "ref-0003",
+              "filledFields": [
+                "identifiers.ISBN",
+                "identifiers.PMID"
+              ],
+              "identifierConflicts": [],
+              "movedAttachmentIds": [
+                "att-0002"
+              ],
+              "collectionsChanged": [
+                "col-0001"
+              ],
+              "primaryAttachments": [
+                "att-0001",
+                "att-0002"
+              ]
+            }
+          ],
+          "idSeed": {
+            "entry": 4,
+            "attachment": 4,
+            "collection": 1,
+            "batch": 2,
+            "merge": 1
+          }
+        },
+        "portFinalSnapshot": {
+          "schema": "references.citation_port.v1",
+          "sessionId": "port-s4-zotero",
+          "profile": "zotero",
+          "style": "author-year",
+          "version": "r10",
+          "anchors": [
+            {
+              "citationId": "cit-0001",
+              "entryId": "ref-0003",
+              "resolvedEntryId": "ref-0001",
+              "page": "20",
+              "pageLabel": "p. 20",
+              "blockId": "p19",
+              "displayText": "(Smith & 张三, 2020b, p. 20)",
+              "position": 1,
+              "number": 1,
+              "yearLabel": "2020b",
+              "suffix": "b"
+            },
+            {
+              "citationId": "cit-0002",
+              "entryId": "ref-0001",
+              "resolvedEntryId": "ref-0001",
+              "page": "10-12",
+              "pageLabel": "pp. 10-12",
+              "blockId": "p20",
+              "displayText": "(Smith & 张三, 2020b, pp. 10-12)",
+              "position": 2,
+              "number": 2,
+              "yearLabel": "2020b",
+              "suffix": "b"
+            },
+            {
+              "citationId": "cit-0003",
+              "entryId": "ref-0002",
+              "resolvedEntryId": "ref-0002",
+              "page": "5",
+              "pageLabel": "p. 5",
+              "blockId": "p21",
+              "displayText": "(李娜 & 王小明, 2021, p. 5)",
+              "position": 3,
+              "number": 3,
+              "yearLabel": "2021",
+              "suffix": ""
+            },
+            {
+              "citationId": "cit-0004",
+              "entryId": "ref-0004",
+              "resolvedEntryId": "ref-0004",
+              "page": "3",
+              "pageLabel": "p. 3",
+              "blockId": "p22",
+              "displayText": "(Smith & Doe, 2020a, p. 3)",
+              "position": 4,
+              "number": 4,
+              "yearLabel": "2020a",
+              "suffix": "a"
+            }
+          ],
+          "bibliography": [
+            {
+              "entryId": "ref-0004",
+              "number": null,
+              "position": 1,
+              "text": "Smith, A., & Doe, J. (2020a). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004.",
+              "yearLabel": "2020a",
+              "suffix": "a"
+            },
+            {
+              "entryId": "ref-0001",
+              "number": null,
+              "position": 2,
+              "text": "Smith, A., & 张三 (2020b). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+              "yearLabel": "2020b",
+              "suffix": "b"
+            },
+            {
+              "entryId": "ref-0002",
+              "number": null,
+              "position": 3,
+              "text": "李娜, & 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002.",
+              "yearLabel": "2021",
+              "suffix": ""
+            }
+          ],
+          "anchorCounter": 4,
+          "versionCounter": 10
+        },
+        "docProseCommentsHeaderEqual": true,
+        "style": "author-year",
+        "citations": [
+          "cit-0001",
+          "cit-0002",
+          "cit-0003",
+          "cit-0004"
+        ],
+        "displays": {
+          "cit-0001": "(Smith & 张三, 2020b, p. 20)",
+          "cit-0002": "(Smith & 张三, 2020b, pp. 10-12)",
+          "cit-0003": "(李娜 & 王小明, 2021, p. 5)",
+          "cit-0004": "(Smith & Doe, 2020a, p. 3)"
+        },
+        "bibliography": [
+          "Smith, A., & Doe, J. (2020a). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004.",
+          "Smith, A., & 张三 (2020b). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+          "李娜, & 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002."
+        ],
+        "allCitationBlocksPresent": true,
+        "locateC3": {
+          "ok": true,
+          "citationId": "cit-0001",
+          "blockId": "p19",
+          "entryId": "ref-0003",
+          "resolvedEntryId": "ref-0001",
+          "redirected": true,
+          "aliasChain": [
+            "ref-0003"
+          ],
+          "page": "20",
+          "pageLabel": "p. 20",
+          "position": 1,
+          "number": 1,
+          "displayText": "(Smith & 张三, 2020b, p. 20)",
+          "suffix": "b",
+          "yearLabel": "2020b",
+          "attachments": [
+            {
+              "attachmentId": "att-0001",
+              "entryId": "ref-0001",
+              "kind": "metadata",
+              "label": "primary-supplement.pdf",
+              "filename": "primary-supplement.pdf",
+              "sandboxRef": "",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "mergedFromEntryId": null
+            },
+            {
+              "attachmentId": "att-0002",
+              "entryId": "ref-0001",
+              "kind": "sandbox-ref",
+              "label": "duplicate-extra.png",
+              "filename": "duplicate-extra.png",
+              "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+              "sha256": "2db991b1c2ad75a5442fba7994a5caafdede0fb384f9e88f48529933e6572e46",
+              "mergedFromEntryId": "ref-0003"
+            }
+          ],
+          "citations": [],
+          "bibliographyItem": {
+            "entryId": "ref-0001",
+            "text": "Smith, A., & 张三 (2020b). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+            "number": null,
+            "position": 2
+          },
+          "entry": {
+            "entryId": "ref-0001",
+            "title": "WB band densitometry in synthetic gels",
+            "year": "2020"
+          },
+          "collectionIds": [],
+          "tags": [],
+          "bibliographyCount": 3
+        },
+        "locateEntryRef3": {
+          "ok": true,
+          "redirected": true,
+          "aliasChain": [
+            "ref-0003"
+          ],
+          "resolvedId": "ref-0001",
+          "requestedId": "ref-0003",
+          "attachments": [
+            {
+              "attachmentId": "att-0001",
+              "entryId": "ref-0001",
+              "kind": "metadata",
+              "label": "primary-supplement.pdf",
+              "filename": "primary-supplement.pdf",
+              "sandboxRef": "",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "mergedFromEntryId": null
+            },
+            {
+              "attachmentId": "att-0002",
+              "entryId": "ref-0001",
+              "kind": "sandbox-ref",
+              "label": "duplicate-extra.png",
+              "filename": "duplicate-extra.png",
+              "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+              "sha256": "2db991b1c2ad75a5442fba7994a5caafdede0fb384f9e88f48529933e6572e46",
+              "mergedFromEntryId": "ref-0003"
+            }
+          ],
+          "citations": [
+            {
+              "citationId": "cit-0001",
+              "entryId": "ref-0003",
+              "resolvedEntryId": "ref-0001",
+              "page": "20",
+              "displayText": "(Smith & 张三, 2020b, p. 20)",
+              "blockId": "p19"
+            },
+            {
+              "citationId": "cit-0002",
+              "entryId": "ref-0001",
+              "resolvedEntryId": "ref-0001",
+              "page": "10-12",
+              "displayText": "(Smith & 张三, 2020b, pp. 10-12)",
+              "blockId": "p20"
+            }
+          ],
+          "bibliographyItem": {
+            "entryId": "ref-0001",
+            "text": "Smith, A., & 张三 (2020b). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+            "number": null,
+            "position": 2
+          },
+          "entry": {
+            "entryId": "ref-0001",
+            "title": "WB band densitometry in synthetic gels",
+            "year": "2020"
+          },
+          "collectionIds": [
+            "col-0001"
+          ],
+          "tags": [
+            "synthetic-WB",
+            "duplicate-copy"
+          ],
+          "bibliographyCount": 3
+        },
+        "locateEntryRef1": {
+          "ok": true,
+          "redirected": false,
+          "aliasChain": [],
+          "resolvedId": "ref-0001",
+          "requestedId": "ref-0001",
+          "attachments": [
+            {
+              "attachmentId": "att-0001",
+              "entryId": "ref-0001",
+              "kind": "metadata",
+              "label": "primary-supplement.pdf",
+              "filename": "primary-supplement.pdf",
+              "sandboxRef": "",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "mergedFromEntryId": null
+            },
+            {
+              "attachmentId": "att-0002",
+              "entryId": "ref-0001",
+              "kind": "sandbox-ref",
+              "label": "duplicate-extra.png",
+              "filename": "duplicate-extra.png",
+              "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+              "sha256": "2db991b1c2ad75a5442fba7994a5caafdede0fb384f9e88f48529933e6572e46",
+              "mergedFromEntryId": "ref-0003"
+            }
+          ],
+          "citations": [
+            {
+              "citationId": "cit-0001",
+              "entryId": "ref-0003",
+              "resolvedEntryId": "ref-0001",
+              "page": "20",
+              "displayText": "(Smith & 张三, 2020b, p. 20)",
+              "blockId": "p19"
+            },
+            {
+              "citationId": "cit-0002",
+              "entryId": "ref-0001",
+              "resolvedEntryId": "ref-0001",
+              "page": "10-12",
+              "displayText": "(Smith & 张三, 2020b, pp. 10-12)",
+              "blockId": "p20"
+            }
+          ],
+          "bibliographyItem": {
+            "entryId": "ref-0001",
+            "text": "Smith, A., & 张三 (2020b). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+            "number": null,
+            "position": 2
+          },
+          "entry": {
+            "entryId": "ref-0001",
+            "title": "WB band densitometry in synthetic gels",
+            "year": "2020"
+          },
+          "collectionIds": [
+            "col-0001"
+          ],
+          "tags": [
+            "synthetic-WB",
+            "duplicate-copy"
+          ],
+          "bibliographyCount": 3
+        },
+        "locateEntryRef2": {
+          "ok": true,
+          "redirected": false,
+          "aliasChain": [],
+          "resolvedId": "ref-0002",
+          "requestedId": "ref-0002",
+          "attachments": [
+            {
+              "attachmentId": "att-0003",
+              "entryId": "ref-0002",
+              "kind": "metadata",
+              "label": "cn-methods.txt",
+              "filename": "cn-methods.txt",
+              "sandboxRef": "",
+              "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "mergedFromEntryId": null
+            }
+          ],
+          "citations": [
+            {
+              "citationId": "cit-0003",
+              "entryId": "ref-0002",
+              "resolvedEntryId": "ref-0002",
+              "page": "5",
+              "displayText": "(李娜 & 王小明, 2021, p. 5)",
+              "blockId": "p21"
+            }
+          ],
+          "bibliographyItem": {
+            "entryId": "ref-0002",
+            "text": "李娜, & 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002.",
+            "number": null,
+            "position": 3
+          },
+          "entry": {
+            "entryId": "ref-0002",
+            "title": "灰度条带测量的可复现流程",
+            "year": "2021"
+          },
+          "collectionIds": [
+            "col-0001"
+          ],
+          "tags": [
+            "中文文献"
+          ],
+          "bibliographyCount": 3
+        },
+        "styleSwitchAfterReopenOk": true,
+        "displaysAfterReopenSwitch": {
+          "cit-0001": "[1, p. 20]",
+          "cit-0002": "[1, pp. 10-12]",
+          "cit-0003": "[2, p. 5]",
+          "cit-0004": "[3, p. 3]"
+        },
+        "bibliographyAfterReopenSwitch": [
+          "[1] Smith A., 张三 (2020). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+          "[2] 李娜, 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002.",
+          "[3] Smith A., Doe J. (2020). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004."
+        ],
+        "librarySnapshotEqualAfterReopenSwitch": true,
+        "reopenStyleSwitchedBackOk": true,
+        "reopenDisplaysBack": {
+          "cit-0001": "(Smith & 张三, 2020b, p. 20)",
+          "cit-0002": "(Smith & 张三, 2020b, pp. 10-12)",
+          "cit-0003": "(李娜 & 王小明, 2021, p. 5)",
+          "cit-0004": "(Smith & Doe, 2020a, p. 3)"
+        },
+        "reopenBibliographyBack": [
+          "Smith, A., & Doe, J. (2020a). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004.",
+          "Smith, A., & 张三 (2020b). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+          "李娜, & 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002."
+        ],
+        "originalLibrarySnapshotUnchangedByReopenSwitch": true,
+        "originalDocumentSnapshotUnchangedByReopenSwitch": true
+      },
+      "attachmentFileSha256": "2db991b1c2ad75a5442fba7994a5caafdede0fb384f9e88f48529933e6572e46",
+      "attachmentFileUnchanged": true,
+      "finalComputedState": {
+        "librarySnapshot": {
+          "schema": "references.library.v1",
+          "sessionId": "refs-s2-zotero",
+          "libraryId": "lib-s2-zotero",
+          "profile": "zotero",
+          "version": "r18",
+          "entries": {
+            "ref-0001": {
+              "entryType": "article-journal",
+              "entryTypeRaw": "JOUR",
+              "title": "WB band densitometry in synthetic gels",
+              "authors": [
+                {
+                  "family": "Smith",
+                  "given": "Alice",
+                  "literal": false,
+                  "raw": "Smith, Alice"
+                },
+                {
+                  "family": "张三",
+                  "given": "",
+                  "literal": true,
+                  "raw": "张三"
+                }
+              ],
+              "year": "2020",
+              "containerTitle": "Journal of Synthetic Imaging",
+              "volume": "12",
+              "issue": "3",
+              "pages": "10-20",
+              "publisher": "",
+              "place": "",
+              "edition": "",
+              "identifiers": {
+                "DOI": "10.1000/demo02.wb.2020.001",
+                "ISSN": "2345-6789",
+                "ISBN": "978-0-0000-0002-1",
+                "PMID": "90000002"
+              },
+              "abstract": "RIS abstract: synthetic WB band measurement in a controlled gel.",
+              "language": "",
+              "keywords": [
+                "densitometry",
+                "synthetic-WB"
+              ],
+              "tags": [
+                "synthetic-WB",
+                "duplicate-copy"
+              ],
+              "source": {
+                "batchId": "batch-0001",
+                "format": "ris",
+                "sourceName": "s4-ris.ris",
+                "recordIndex": 1,
+                "recordKey": "",
+                "recordSha256": "e0a3b121312be6e205c49e122e44389665e5bbc1764a80deeee91128b33fb624"
+              },
+              "entryId": "ref-0001"
+            },
+            "ref-0002": {
+              "entryType": "article-journal",
+              "entryTypeRaw": "JOUR",
+              "title": "灰度条带测量的可复现流程",
+              "authors": [
+                {
+                  "family": "李娜",
+                  "given": "",
+                  "literal": true,
+                  "raw": "李娜"
+                },
+                {
+                  "family": "王小明",
+                  "given": "",
+                  "literal": true,
+                  "raw": "王小明"
+                }
+              ],
+              "year": "2021",
+              "containerTitle": "合成实验方法",
+              "volume": "3",
+              "issue": "1",
+              "pages": "5-9",
+              "publisher": "",
+              "place": "",
+              "edition": "",
+              "identifiers": {
+                "DOI": "10.1000/demo02.cn.2021.002",
+                "URL": "https://example.invalid/demo02/cn-2021"
+              },
+              "abstract": "",
+              "language": "",
+              "keywords": [
+                "灰度"
+              ],
+              "tags": [
+                "中文文献"
+              ],
+              "source": {
+                "batchId": "batch-0001",
+                "format": "ris",
+                "sourceName": "s4-ris.ris",
+                "recordIndex": 2,
+                "recordKey": "",
+                "recordSha256": "841b0da380f6de8c362e73bb6f391fe92da7eaf45ac8120fcf1bcfa7b4140c94"
+              },
+              "entryId": "ref-0002"
+            },
+            "ref-0004": {
+              "entryType": "article-journal",
+              "entryTypeRaw": "article",
+              "title": "Band intensity calibration in synthetic blots",
+              "authors": [
+                {
+                  "family": "Smith",
+                  "given": "Alice",
+                  "literal": false,
+                  "raw": "Smith, Alice"
+                },
+                {
+                  "family": "Doe",
+                  "given": "Jane",
+                  "literal": false,
+                  "raw": "Doe, Jane"
+                }
+              ],
+              "year": "2020",
+              "containerTitle": "Journal of Synthetic Imaging",
+              "volume": "12",
+              "issue": "4",
+              "pages": "30-38",
+              "publisher": "",
+              "place": "",
+              "edition": "",
+              "identifiers": {
+                "DOI": "10.1000/demo02.wb.2020.004"
+              },
+              "abstract": "",
+              "language": "",
+              "keywords": [],
+              "tags": [],
+              "source": {
+                "batchId": "batch-0002",
+                "format": "bibtex",
+                "sourceName": "s4-refs.bib",
+                "recordIndex": 2,
+                "recordKey": "smith2020calibration",
+                "recordSha256": "e6c65fbdb9ccd6e230123c1746ca33abd83d58c6f517b07dc3defd2f7b3d5671"
+              },
+              "entryId": "ref-0004"
+            }
+          },
+          "aliases": {
+            "ref-0003": "ref-0001"
+          },
+          "attachments": {
+            "att-0001": {
+              "attachmentId": "att-0001",
+              "entryId": "ref-0001",
+              "kind": "metadata",
+              "label": "primary-supplement.pdf",
+              "filename": "primary-supplement.pdf",
+              "mediaType": "application/pdf",
+              "sizeBytes": 321,
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "sandboxRef": "",
+              "metadata": {}
+            },
+            "att-0002": {
+              "attachmentId": "att-0002",
+              "entryId": "ref-0001",
+              "kind": "sandbox-ref",
+              "label": "duplicate-extra.png",
+              "filename": "duplicate-extra.png",
+              "mediaType": "image/png",
+              "sizeBytes": 37,
+              "sha256": "2db991b1c2ad75a5442fba7994a5caafdede0fb384f9e88f48529933e6572e46",
+              "sandboxRef": "sandbox/attachments/duplicate-extra.png",
+              "metadata": {},
+              "mergedFromEntryId": "ref-0003"
+            },
+            "att-0003": {
+              "attachmentId": "att-0003",
+              "entryId": "ref-0002",
+              "kind": "metadata",
+              "label": "cn-methods.txt",
+              "filename": "cn-methods.txt",
+              "mediaType": "text/plain",
+              "sizeBytes": 128,
+              "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "sandboxRef": "",
+              "metadata": {}
+            },
+            "att-0004": {
+              "attachmentId": "att-0004",
+              "entryId": "ref-0004",
+              "kind": "metadata",
+              "label": "calibration-note.pdf",
+              "filename": "calibration-note.pdf",
+              "mediaType": "application/pdf",
+              "sizeBytes": 99,
+              "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "sandboxRef": "",
+              "metadata": {}
+            }
+          },
+          "collections": {
+            "col-0001": {
+              "collectionId": "col-0001",
+              "name": "S2 WB 引文",
+              "parentId": null,
+              "entryIds": [
+                "ref-0001",
+                "ref-0002",
+                "ref-0004"
+              ]
+            }
+          },
+          "collectionOrder": [
+            "col-0001"
+          ],
+          "importBatches": {
+            "batch-0001": {
+              "batchId": "batch-0001",
+              "format": "ris",
+              "sourceName": "s4-ris.ris",
+              "profile": "zotero",
+              "recordCount": 2,
+              "importedCount": 2,
+              "duplicateCount": 0,
+              "invalidCount": 0,
+              "importedEntryIds": [
+                "ref-0001",
+                "ref-0002"
+              ],
+              "duplicates": [],
+              "invalid": [],
+              "warnings": [],
+              "parseErrorCount": 0
+            },
+            "batch-0002": {
+              "batchId": "batch-0002",
+              "format": "bibtex",
+              "sourceName": "s4-refs.bib",
+              "profile": "zotero",
+              "recordCount": 2,
+              "importedCount": 2,
+              "duplicateCount": 1,
+              "invalidCount": 0,
+              "importedEntryIds": [
+                "ref-0003",
+                "ref-0004"
+              ],
+              "duplicates": [
+                {
+                  "recordIndex": 1,
+                  "format": "bibtex",
+                  "sourceName": "s4-refs.bib",
+                  "recordKey": "smith2020duplicate",
+                  "reason": "duplicate_match",
+                  "matchKeys": [
+                    "doi:10.1000/demo02.wb.2020.001",
+                    "title-year-author:wb band densitometry in synthetic gels|2020|smith"
+                  ],
+                  "matchedEntryIds": [
+                    "ref-0001"
+                  ],
+                  "title": "WB band densitometry in synthetic gels",
+                  "year": "2020",
+                  "identifiers": {
+                    "DOI": "10.1000/demo02.wb.2020.001",
+                    "ISBN": "978-0-0000-0002-1",
+                    "PMID": "90000002"
+                  },
+                  "action": "imported"
+                }
+              ],
+              "invalid": [],
+              "warnings": [],
+              "parseErrorCount": 0
+            }
+          },
+          "mergeLog": [
+            {
+              "mergeId": "merge-0001",
+              "primaryId": "ref-0001",
+              "duplicateId": "ref-0003",
+              "alias": "ref-0003",
+              "filledFields": [
+                "identifiers.ISBN",
+                "identifiers.PMID"
+              ],
+              "identifierConflicts": [],
+              "movedAttachmentIds": [
+                "att-0002"
+              ],
+              "collectionsChanged": [
+                "col-0001"
+              ],
+              "primaryAttachments": [
+                "att-0001",
+                "att-0002"
+              ]
+            }
+          ],
+          "idSeed": {
+            "entry": 4,
+            "attachment": 4,
+            "collection": 1,
+            "batch": 2,
+            "merge": 1
+          }
+        },
+        "docSnapshot": {
+          "schema": "doc.document.v1",
+          "sessionId": "doc-s4-zotero",
+          "documentId": "doc-s4-zotero",
+          "title": "S4 引文段合成报告",
+          "version": "r40",
+          "pageUnits": 48,
+          "pageCapacity": 18,
+          "styles": {
+            "Normal": {
+              "basedOn": null,
+              "fontSize": 11,
+              "bold": false,
+              "italic": false,
+              "level": 0,
+              "keepWithNext": false,
+              "pageBreakBefore": false
+            },
+            "Title": {
+              "basedOn": "Normal",
+              "fontSize": 20,
+              "bold": true,
+              "italic": false,
+              "level": 0,
+              "keepWithNext": true,
+              "pageBreakBefore": false
+            },
+            "Heading1": {
+              "basedOn": "Normal",
+              "fontSize": 16,
+              "bold": true,
+              "italic": false,
+              "level": 1,
+              "keepWithNext": true,
+              "pageBreakBefore": false
+            },
+            "Heading2": {
+              "basedOn": "Heading1",
+              "fontSize": 14,
+              "bold": true,
+              "italic": false,
+              "level": 2,
+              "keepWithNext": true,
+              "pageBreakBefore": false
+            },
+            "Heading3": {
+              "basedOn": "Heading2",
+              "fontSize": 12,
+              "bold": true,
+              "italic": false,
+              "level": 3,
+              "keepWithNext": true,
+              "pageBreakBefore": false
+            },
+            "Caption": {
+              "basedOn": "Normal",
+              "fontSize": 10,
+              "bold": false,
+              "italic": true,
+              "level": 0,
+              "keepWithNext": false,
+              "pageBreakBefore": false
+            },
+            "TableText": {
+              "basedOn": "Normal",
+              "fontSize": 10,
+              "bold": false,
+              "italic": false,
+              "level": 0,
+              "keepWithNext": false,
+              "pageBreakBefore": false
+            },
+            "DynField": {
+              "basedOn": "Normal",
+              "fontSize": 11,
+              "bold": false,
+              "italic": false,
+              "level": 0,
+              "keepWithNext": false,
+              "pageBreakBefore": false
+            },
+            "FrozenField": {
+              "basedOn": "Normal",
+              "fontSize": 11,
+              "bold": false,
+              "italic": false,
+              "level": 0,
+              "keepWithNext": false,
+              "pageBreakBefore": false
+            },
+            "Header": {
+              "basedOn": "Normal",
+              "fontSize": 9,
+              "bold": false,
+              "italic": true,
+              "level": 0,
+              "keepWithNext": false,
+              "pageBreakBefore": false
+            }
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "id": "p1",
+              "style": "Title",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "S4 引文段：WB 测量与样式切换"
+                }
+              ],
+              "text": "S4 引文段：WB 测量与样式切换",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p2",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "引言：本段为合成引文段示例，不含真实研究内容。"
+                }
+              ],
+              "text": "引言：本段为合成引文段示例，不含真实研究内容。",
+              "bookmark": null,
+              "commentRefs": [
+                "c1"
+              ],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p19",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "(Smith & 张三, 2020b, p. 20)"
+                }
+              ],
+              "text": "(Smith & 张三, 2020b, p. 20)",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p3",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "方法：批量导入 RIS/BibTeX，合并重复条目并插入带页码引文。"
+                }
+              ],
+              "text": "方法：批量导入 RIS/BibTeX，合并重复条目并插入带页码引文。",
+              "bookmark": "methods",
+              "commentRefs": [
+                "c2"
+              ],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p20",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "(Smith & 张三, 2020b, pp. 10-12)"
+                }
+              ],
+              "text": "(Smith & 张三, 2020b, pp. 10-12)",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p4",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "结果：同一正文引文可双向追溯到条目、附件与书目。"
+                }
+              ],
+              "text": "结果：同一正文引文可双向追溯到条目、附件与书目。",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p21",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "(李娜 & 王小明, 2021, p. 5)"
+                }
+              ],
+              "text": "(李娜 & 王小明, 2021, p. 5)",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p22",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "(Smith & Doe, 2020a, p. 3)"
+                }
+              ],
+              "text": "(Smith & Doe, 2020a, p. 3)",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            }
+          ],
+          "fields": {},
+          "comments": [
+            {
+              "commentId": "c1",
+              "author": "审阅者",
+              "initials": "R",
+              "text": "引文样式切换不得修改本批注与正文。",
+              "targetBlockId": "p2"
+            },
+            {
+              "commentId": "c2",
+              "author": "作者",
+              "initials": "A",
+              "text": "合并后旧引文应重定向且可撤销。",
+              "targetBlockId": "p3"
+            }
+          ],
+          "header": {
+            "text": "S4 引文段合成报告 · 页眉",
+            "style": "Header"
+          },
+          "sources": {},
+          "bookmarks": [
+            "methods"
+          ]
+        },
+        "portSnapshot": {
+          "schema": "references.citation_port.v1",
+          "sessionId": "port-s4-zotero",
+          "profile": "zotero",
+          "style": "author-year",
+          "version": "r10",
+          "anchors": [
+            {
+              "citationId": "cit-0001",
+              "entryId": "ref-0003",
+              "resolvedEntryId": "ref-0001",
+              "page": "20",
+              "pageLabel": "p. 20",
+              "blockId": "p19",
+              "displayText": "(Smith & 张三, 2020b, p. 20)",
+              "position": 1,
+              "number": 1,
+              "yearLabel": "2020b",
+              "suffix": "b"
+            },
+            {
+              "citationId": "cit-0002",
+              "entryId": "ref-0001",
+              "resolvedEntryId": "ref-0001",
+              "page": "10-12",
+              "pageLabel": "pp. 10-12",
+              "blockId": "p20",
+              "displayText": "(Smith & 张三, 2020b, pp. 10-12)",
+              "position": 2,
+              "number": 2,
+              "yearLabel": "2020b",
+              "suffix": "b"
+            },
+            {
+              "citationId": "cit-0003",
+              "entryId": "ref-0002",
+              "resolvedEntryId": "ref-0002",
+              "page": "5",
+              "pageLabel": "p. 5",
+              "blockId": "p21",
+              "displayText": "(李娜 & 王小明, 2021, p. 5)",
+              "position": 3,
+              "number": 3,
+              "yearLabel": "2021",
+              "suffix": ""
+            },
+            {
+              "citationId": "cit-0004",
+              "entryId": "ref-0004",
+              "resolvedEntryId": "ref-0004",
+              "page": "3",
+              "pageLabel": "p. 3",
+              "blockId": "p22",
+              "displayText": "(Smith & Doe, 2020a, p. 3)",
+              "position": 4,
+              "number": 4,
+              "yearLabel": "2020a",
+              "suffix": "a"
+            }
+          ],
+          "bibliography": [
+            {
+              "entryId": "ref-0004",
+              "number": null,
+              "position": 1,
+              "text": "Smith, A., & Doe, J. (2020a). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004.",
+              "yearLabel": "2020a",
+              "suffix": "a"
+            },
+            {
+              "entryId": "ref-0001",
+              "number": null,
+              "position": 2,
+              "text": "Smith, A., & 张三 (2020b). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+              "yearLabel": "2020b",
+              "suffix": "b"
+            },
+            {
+              "entryId": "ref-0002",
+              "number": null,
+              "position": 3,
+              "text": "李娜, & 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002.",
+              "yearLabel": "2021",
+              "suffix": ""
+            }
+          ],
+          "anchorCounter": 4,
+          "versionCounter": 10
+        },
+        "finalDisplays": {
+          "cit-0001": "(Smith & 张三, 2020b, p. 20)",
+          "cit-0002": "(Smith & 张三, 2020b, pp. 10-12)",
+          "cit-0003": "(李娜 & 王小明, 2021, p. 5)",
+          "cit-0004": "(Smith & Doe, 2020a, p. 3)"
+        },
+        "finalBibliography": [
+          "Smith, A., & Doe, J. (2020a). Band intensity calibration in synthetic blots. Journal of Synthetic Imaging, 12(4), 30-38. https://doi.org/10.1000/demo02.wb.2020.004.",
+          "Smith, A., & 张三 (2020b). WB band densitometry in synthetic gels. Journal of Synthetic Imaging, 12(3), 10-20. https://doi.org/10.1000/demo02.wb.2020.001.",
+          "李娜, & 王小明 (2021). 灰度条带测量的可复现流程. 合成实验方法, 3(1), 5-9. https://doi.org/10.1000/demo02.cn.2021.002."
+        ],
+        "finalCitationIds": [
+          "p19",
+          "p20",
+          "p21",
+          "p22"
+        ],
+        "finalParts": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "id": "p1",
+              "style": "Title",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "S4 引文段：WB 测量与样式切换"
+                }
+              ],
+              "text": "S4 引文段：WB 测量与样式切换",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p2",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "引言：本段为合成引文段示例，不含真实研究内容。"
+                }
+              ],
+              "text": "引言：本段为合成引文段示例，不含真实研究内容。",
+              "bookmark": null,
+              "commentRefs": [
+                "c1"
+              ],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p19",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "(Smith & 张三, 2020b, p. 20)"
+                }
+              ],
+              "text": "(Smith & 张三, 2020b, p. 20)",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p3",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "方法：批量导入 RIS/BibTeX，合并重复条目并插入带页码引文。"
+                }
+              ],
+              "text": "方法：批量导入 RIS/BibTeX，合并重复条目并插入带页码引文。",
+              "bookmark": "methods",
+              "commentRefs": [
+                "c2"
+              ],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p20",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "(Smith & 张三, 2020b, pp. 10-12)"
+                }
+              ],
+              "text": "(Smith & 张三, 2020b, pp. 10-12)",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p4",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "结果：同一正文引文可双向追溯到条目、附件与书目。"
+                }
+              ],
+              "text": "结果：同一正文引文可双向追溯到条目、附件与书目。",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p21",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "(李娜 & 王小明, 2021, p. 5)"
+                }
+              ],
+              "text": "(李娜 & 王小明, 2021, p. 5)",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            },
+            {
+              "type": "paragraph",
+              "id": "p22",
+              "style": "Normal",
+              "runs": [
+                {
+                  "type": "text",
+                  "text": "(Smith & Doe, 2020a, p. 3)"
+                }
+              ],
+              "text": "(Smith & Doe, 2020a, p. 3)",
+              "bookmark": null,
+              "commentRefs": [],
+              "pageBreakBefore": false
+            }
+          ],
+          "comments": [
+            {
+              "commentId": "c1",
+              "author": "审阅者",
+              "initials": "R",
+              "text": "引文样式切换不得修改本批注与正文。",
+              "targetBlockId": "p2"
+            },
+            {
+              "commentId": "c2",
+              "author": "作者",
+              "initials": "A",
+              "text": "合并后旧引文应重定向且可撤销。",
+              "targetBlockId": "p3"
+            }
+          ],
+          "header": {
+            "text": "S4 引文段合成报告 · 页眉",
+            "style": "Header"
+          },
+          "paragraphTexts": [
+            {
+              "id": "p1",
+              "text": "S4 引文段：WB 测量与样式切换",
+              "style": "Title",
+              "bookmark": null
+            },
+            {
+              "id": "p2",
+              "text": "引言：本段为合成引文段示例，不含真实研究内容。",
+              "style": "Normal",
+              "bookmark": null
+            },
+            {
+              "id": "p19",
+              "text": "(Smith & 张三, 2020b, p. 20)",
+              "style": "Normal",
+              "bookmark": null
+            },
+            {
+              "id": "p3",
+              "text": "方法：批量导入 RIS/BibTeX，合并重复条目并插入带页码引文。",
+              "style": "Normal",
+              "bookmark": "methods"
+            },
+            {
+              "id": "p20",
+              "text": "(Smith & 张三, 2020b, pp. 10-12)",
+              "style": "Normal",
+              "bookmark": null
+            },
+            {
+              "id": "p4",
+              "text": "结果：同一正文引文可双向追溯到条目、附件与书目。",
+              "style": "Normal",
+              "bookmark": null
+            },
+            {
+              "id": "p21",
+              "text": "(李娜 & 王小明, 2021, p. 5)",
+              "style": "Normal",
+              "bookmark": null
+            },
+            {
+              "id": "p22",
+              "text": "(Smith & Doe, 2020a, p. 3)",
+              "style": "Normal",
+              "bookmark": null
+            }
+          ]
+        }
+      }
+    }
+  }
+}

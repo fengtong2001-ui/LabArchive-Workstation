@@ -1,0 +1,26 @@
+{
+  "task": "STORE-01",
+  "scenario": "torn/corrupt log tail quarantine and recovery",
+  "cases": [
+    {
+      "case": "partial_tail",
+      "ok": true,
+      "torn": {
+        "offset": 3429,
+        "bytes": 65,
+        "validEntries": 5,
+        "quarantineFile": "log.jsonl.torn.3429"
+      }
+    },
+    {
+      "case": "bad_checksum_tail",
+      "ok": true,
+      "torn": {
+        "offset": 3424,
+        "bytes": 231,
+        "validEntries": 5,
+        "quarantineFile": "log.jsonl.torn.3424"
+      }
+    }
+  ]
+}

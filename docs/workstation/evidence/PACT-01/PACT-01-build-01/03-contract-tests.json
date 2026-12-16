@@ -1,0 +1,496 @@
+{
+  "task": "PACT-01",
+  "contractVersion": "1.0.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-16T12:13:06+0800",
+  "pass": 97,
+  "fail": 0,
+  "results": [
+    {
+      "id": "M01_version_consistent",
+      "ok": true,
+      "detail": "{\"VERSION\": \"1.0.0\", \"manifest\": \"1.0.0\", \"schema\": \"1.0.0\", \"errors\": \"1.0.0\", \"ports\": \"1.0.0\"}"
+    },
+    {
+      "id": "M02_manifest_identity",
+      "ok": true,
+      "detail": "{\"contractId\": \"labarchive.workstation.contracts\", \"status\": \"frozen-v1\"}"
+    },
+    {
+      "id": "M03_manifest_files_exist",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "M04_required_defs_present",
+      "ok": true,
+      "detail": "{\"def_count\": 60, \"missing\": []}"
+    },
+    {
+      "id": "M05_no_engine_sdk_types",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "M06_types_reference_synced",
+      "ok": true,
+      "detail": "{\"missing\": []}"
+    },
+    {
+      "id": "E01_error_catalog_unique_valid",
+      "ok": true,
+      "detail": "{\"count\": 25, \"bad\": []}"
+    },
+    {
+      "id": "E02_error_schema_synced",
+      "ok": true,
+      "detail": "{\"codes\": 25, \"actions\": [\"cancel\", \"compare\", \"none\", \"reconnect\", \"reload\", \"reselect\", \"retry\", \"saveAs\"]}"
+    },
+    {
+      "id": "E03_error_required_fields",
+      "ok": true,
+      "detail": "[\"actions\", \"code\", \"message\", \"recoverable\", \"scope\", \"traceId\"]"
+    },
+    {
+      "id": "E04_timeout_and_permission_denied_covered",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "P01_ports_cover_plan_section08",
+      "ok": true,
+      "detail": "{\"families\": 7, \"intents\": 12, \"bad\": []}"
+    },
+    {
+      "id": "X01_v1_examples_schema_valid",
+      "ok": true,
+      "detail": "{\"count\": 37, \"bad\": []}"
+    },
+    {
+      "id": "X02_every_intent_has_request_and_success_example",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "X03_objectref_apply_samples",
+      "ok": true,
+      "detail": "{\"objref\": {\"projectId\": \"proj:lab:001\", \"assetId\": \"asset:G1:main\", \"objectId\": \"cell:Raw!B4\", \"kind\": \"cell\", \"selector\": {\"kind\": \"sheet.cell\", \"sheet\": \"Raw\", \"cell\": \"B4\"}, \"revision\": \"r7\"}, \"apply\": {\"baseRev\": \"r7\", \"nextRev\": \"r8\", \"changedRange\": {\"assetId\": \"asset:G1:main\", \"range\": \"Raw!B4\", \"selector\": {\"kind\": \"sheet.cell\", \"sheet\": \"Raw\", \"cell\": \"B4\"}}}}"
+    },
+    {
+      "id": "X04_apply_conflict_sample",
+      "ok": true,
+      "detail": "[\"compare\", \"reload\", \"saveAs\"]"
+    },
+    {
+      "id": "X05_additive_v11_examples_valid",
+      "ok": true,
+      "detail": "{\"bad\": []}"
+    },
+    {
+      "id": "X06_additive_examples_are_truly_optional",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "X07_negative_schema_cases_detected",
+      "ok": true,
+      "detail": "[[\"missing_required_nextRev\", true, [\"$: missing required property 'nextRev'\"]], [\"wrong_type_baseRev\", true, [\"$.baseRev: expected type ['string'], got int\"]], [\"unknown_error_code\", true, [\"$.error.code: value 'made_up' not in enum ['unsupported_version', 'unsupported_capability', 'unsupported_format', 'unsupported_operation', 'invalid_request', 'invalid_ref', 'not_found', 'ref_invalidated', 'stale_revision', 'version_conflict', 'frozen_target', 'read_only', 'permission_denied', 'invalid_command', 'type_mismatch', 'cycle_detected', 'run_cancelled', 'timeout', 'resource_exhausted', 'validation_failed', 'fingerprint_mismatch', 'commit_conflict', 'idempotency_conflict', 'session_disposed', 'internal_error']\"]], [\"unknown_selector\", true, [\"$.ref.selector: oneOf matched 0 branches (expected "
+    },
+    {
+      "id": "C01_legacy_v1_consumer_reads_all_v1_examples",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "C02_legacy_ignores_unknown_optional_fields_same_projection",
+      "ok": true,
+      "detail": "{\"apply\": {\"nextRev\": \"r8\", \"transactionId\": \"tx17\", \"range\": \"Raw!B4\", \"inverseOp\": \"set\", \"inverseValue\": 3, \"idempotentReplay\": false, \"eventCount\": 1, \"firstEventNextRev\": \"r8\"}, \"open_session\": \"sess-1\", \"error_code\": \"ref_invalidated\"}"
+    },
+    {
+      "id": "C03_legacy_known_fields_values",
+      "ok": true,
+      "detail": "{\"nextRev\": \"r8\", \"transactionId\": \"tx17\", \"range\": \"Raw!B4\", \"inverseOp\": \"set\", \"inverseValue\": 3, \"idempotentReplay\": false, \"eventCount\": 1, \"firstEventNextRev\": \"r8\"}"
+    },
+    {
+      "id": "C04_legacy_rejects_new_major",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C05_legacy_rejects_missing_version",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C06_unknown_required_capability_returns_unsupported",
+      "ok": true,
+      "detail": "{\"code\": \"unsupported_capability\", \"category\": \"Unsupported\", \"recoverable\": false, \"actions\": [\"none\"], \"traceId\": \"trace-0001\", \"currentRev\": null}"
+    },
+    {
+      "id": "C07_unknown_optional_capability_ignored",
+      "ok": true,
+      "detail": "sess-1"
+    },
+    {
+      "id": "R01_capabilities.open_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_open_fields",
+      "ok": true,
+      "detail": "{\"sessionId\": \"sess-1\", \"currentRevision\": \"r7\", \"readOnly\": false}"
+    },
+    {
+      "id": "R02_selection.resolve_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_resolve_range_fields",
+      "ok": true,
+      "detail": "{\"sheet\": \"Raw\", \"range\": \"B2:B4\", \"startRow\": 2, \"startColumn\": 2, \"endRow\": 4, \"endColumn\": 2}"
+    },
+    {
+      "id": "R03_apply_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_apply_success_fields",
+      "ok": true,
+      "detail": "{\"nextRev\": \"r8\", \"transactionId\": \"tx17\", \"changedRange\": {\"assetId\": \"asset:G1:main\", \"range\": \"Raw!B4\", \"selector\": {\"kind\": \"sheet.cell\", \"sheet\": \"Raw\", \"cell\": \"B4\"}}}"
+    },
+    {
+      "id": "R04_apply_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_apply_idempotent_replay",
+      "ok": true,
+      "detail": "{\"idempotentReplay\": true, \"nextRev\": \"r8\"}"
+    },
+    {
+      "id": "R05_apply_version_conflict_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_apply_conflict_fields",
+      "ok": true,
+      "detail": "[\"compare\", \"reload\", \"saveAs\"]"
+    },
+    {
+      "id": "R06_apply_frozen_target_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_frozen_target_refused",
+      "ok": true,
+      "detail": "frozen_target"
+    },
+    {
+      "id": "R07_apply_type_mismatch_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_type_mismatch_refused",
+      "ok": true,
+      "detail": "type_mismatch"
+    },
+    {
+      "id": "R08_capabilities.open_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_open_readonly",
+      "ok": true,
+      "detail": "read_only_handle"
+    },
+    {
+      "id": "R09_apply_read_only_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_read_only_refused",
+      "ok": true,
+      "detail": "read_only"
+    },
+    {
+      "id": "R10_dispose_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R11_selection.resolve_not_found_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_resolve_missing_not_found",
+      "ok": true,
+      "detail": "not_found"
+    },
+    {
+      "id": "R12_selection.resolve_ref_invalidated_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_resolve_invalidated_explicit",
+      "ok": true,
+      "detail": "[\"compare\", \"reload\", \"reselect\"]"
+    },
+    {
+      "id": "R13_undo_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_undo_fields",
+      "ok": true,
+      "detail": "{\"nextRev\": \"r9\", \"transactionId\": \"tx18\", \"undoneTransactionId\": \"tx17\"}"
+    },
+    {
+      "id": "R14_undo_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_undo_duplicate_no_new_mutation",
+      "ok": true,
+      "detail": "{\"nextRev\": \"r9\"}"
+    },
+    {
+      "id": "R15_link.create_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R16_link.create_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_link_create_success",
+      "ok": true,
+      "detail": "[\"link-1\", \"link-2\"]"
+    },
+    {
+      "id": "R17_link.create_cycle_detected_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_link_cycle_path",
+      "ok": true,
+      "detail": "[\"chart:chart-1\", \"cell:Raw!B4\", \"analysis:run-s1-001:pValue\", \"chart:chart-1\"]"
+    },
+    {
+      "id": "R18_link.unlink_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_unlink_success",
+      "ok": true,
+      "detail": "{\"remaining\": [\"link-2\"]}"
+    },
+    {
+      "id": "R19_run.start_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_run_start_running",
+      "ok": true,
+      "detail": "{\"asset:G1:main\": \"r9\"}"
+    },
+    {
+      "id": "R_run_complete_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_run_success_binds_version_and_current",
+      "ok": true,
+      "detail": "{\"status\": \"succeeded\", \"outputs\": [\"pValue\", \"tStatistic\", \"df\"]}"
+    },
+    {
+      "id": "R20_run.start_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_stale_run_start_uses_r7",
+      "ok": true,
+      "detail": "{\"asset:G1:main\": \"r7\"}"
+    },
+    {
+      "id": "R_stale_result_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_stale_result_history_only",
+      "ok": true,
+      "detail": "{\"status\": \"stale\", \"currentResult\": \"run-s1-001\"}"
+    },
+    {
+      "id": "R21_run.start_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R22_run.cancel_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_cancel_confirmed",
+      "ok": true,
+      "detail": "cancelled"
+    },
+    {
+      "id": "R_cancelled_run_not_applied",
+      "ok": true,
+      "detail": "cancelled"
+    },
+    {
+      "id": "R23_run.cancel_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_cancel_finished_alreadyFinished",
+      "ok": true,
+      "detail": "alreadyFinished"
+    },
+    {
+      "id": "R24_prepare_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_prepare_success",
+      "ok": true,
+      "detail": "backup:r9:001"
+    },
+    {
+      "id": "R25_prepare_validation_failed_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_prepare_empty_candidate_fails",
+      "ok": true,
+      "detail": "validation_failed"
+    },
+    {
+      "id": "R26_commit_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_commit_success",
+      "ok": true,
+      "detail": "{\"previousRevision\": \"r9\", \"committedRevision\": \"r10\", \"transactionId\": \"tx19\"}"
+    },
+    {
+      "id": "R27_commit_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_commit_idempotent_replay",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "id": "R28_commit_idempotency_conflict_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_commit_idempotency_conflict",
+      "ok": true,
+      "detail": "idempotency_conflict"
+    },
+    {
+      "id": "R29_prepare_fingerprint_mismatch_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_prepare_fingerprint_mismatch",
+      "ok": true,
+      "detail": "[\"compare\", \"reload\", \"saveAs\"]"
+    },
+    {
+      "id": "R30_snapshot_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_snapshot_recoverable_view",
+      "ok": true,
+      "detail": "snap-1"
+    },
+    {
+      "id": "R_events_monotonic_unique",
+      "ok": true,
+      "detail": "[1, 2, 3, 4, 5, 6, 7, 8, 9]"
+    },
+    {
+      "id": "R_event_reconnect_after_seq",
+      "ok": true,
+      "detail": "[2, 3, 4, 5, 6, 7, 8, 9]"
+    },
+    {
+      "id": "R_event_duplicate_dedupe",
+      "ok": true,
+      "detail": "{\"count\": 8}"
+    },
+    {
+      "id": "R31_snapshot_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_event_gap_triggers_snapshot",
+      "ok": true,
+      "detail": "{\"last_seq\": 2, \"seen_seq\": 4}"
+    },
+    {
+      "id": "R32_dispose_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_dispose_releases",
+      "ok": true,
+      "detail": "{\"subscriptions\": 2, \"handles\": 1, \"timers\": 0}"
+    },
+    {
+      "id": "R33_apply_session_disposed_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_disposed_session_refused",
+      "ok": true,
+      "detail": "session_disposed"
+    },
+    {
+      "id": "R_legacy_consumer_replays_responses",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

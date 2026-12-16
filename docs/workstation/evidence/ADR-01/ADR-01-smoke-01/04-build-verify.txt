@@ -1,0 +1,16 @@
+# ADR-01-smoke-01 新目录构建校验（A/B）
+构建目录=构建/工作站-M0/ADR-01/ADR-01-smoke-01
+
+## 路线 A
+app=构建/工作站-M0/ADR-01/ADR-01-smoke-01/Adr01RouteA.app
+CFBundleShortVersionString=0.1 CFBundleVersion=1 bundle_id=local.adr01.routeA
+binary_bytes=304080
+binary_sha256=7d60f26567f014439f36fbc856dd36385f3c90487a4c4375b3dad95a56c9d0d6
+codesign --verify --strict exit=0
+
+## 路线 B
+app=构建/工作站-M0/ADR-01/ADR-01-smoke-01/Adr01RouteB.app
+CFBundleShortVersionString=0.1 CFBundleVersion=1 bundle_id=local.adr01.routeB
+binary_bytes=7121088
+binary_sha256=be2645af1547c6f12aaca50d12db50b4d66c8769df886bc3219ff8a991dc3154
+codesign --verify --strict exit=0

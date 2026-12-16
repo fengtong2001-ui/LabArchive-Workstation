@@ -1,0 +1,95 @@
+# 最终工作树与被保护文件核对（脱敏）
+
+## git_status
+exit=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? docs/
+?? experiments/
+?? mac/DeskPrototype/
+
+## git_head
+exit=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+## git_branch
+exit=0
+main
+
+## git_index
+sha256=a3055e38f5130c01bc840850516a81f7100db810bfbd0dfd7e0fbe4bb67a65e1 lines=100
+
+## protected_manifest
+checked=555 missing=0 changed=0
+
+## reviewer_evidence_files
+count=54
+  01-pre-state.txt
+  02-build-route-A.log
+  03-build-route-B.log
+  04-build-verify.txt
+  10-scenario-assertions.txt
+  10-scenario-route-A.txt
+  10-scenario-route-B.txt
+  11-boundary.txt
+  12-after-scenario-state.txt
+  13-offline-assertions.txt
+  13-offline-route-A.txt
+  13-offline-route-B.txt
+  14-dual-assertions.txt
+  14-dual-route-A.txt
+  14-dual-route-B.txt
+  15-crash-assertions.txt
+  15-crash-route-A.txt
+  15-crash-route-B.txt
+  15b-multiwindow-recovery.txt
+  16-blocked-interactions-assertions.txt
+  16-close-blocked-route-A.txt
+  16-close-blocked-route-B.txt
+  16-identity-blocked-route-A.txt
+  16-identity-blocked-route-B.txt
+  17-measure-startup.txt
+  17-startup-assertions.txt
+  17-startup-raw.json
+  18-measure-memory.txt
+  18-memory-assertions.txt
+  18-memory-raw.json
+  19-weights-recompute.json
+  19-weights-recompute.txt
+  20-final-residue.txt
+  21-cross-route-compare.txt
+  22-static-doc-audit.txt
+  30-review-failures.txt
+  ACCEPTANCE-MATRIX.md
+  REVIEW-PLAN.md
+  adr01r_fixtures.py
+  adr01r_lib.py
+  adr01r_netprobe.py
+  adr01r_suite.py
+  drive-close-attempt.json
+  drive-crash-survivor.json
+  drive-crash-victim.json
+  drive-dual-1.json
+  drive-dual-2.json
+  drive-full.json
+  drive-identity.json
+  drive-measure.json
+  drive-mr.json
+  drive-offline.json
+  drive-recover-dump.json
+  pre-manifest.json
+
+## reviewer_build_dir
+exists=True
+Adr01RouteA.app exists=True
+Adr01RouteB.app exists=True
+
+## 交接校验命令与退出码
+python3 docs/workstation/check.py --sync  exit=0  (OK 32 tasks, 104 cases, current ADR-01)
+python3 docs/workstation/check.py         exit=0  (OK 32 tasks, 104 cases, current ADR-01)
+python3 docs/workstation/check.py --baseline exit=0 (BASELINE MATCH 122 listed files)
+
+## 最终检查
+STATUS 当前 ADR-01 状态 BLOCKED；tasks.json 仅 ADR-01 一条按工单变更（其它任务逐字段未变）。

@@ -1,0 +1,24 @@
+== MAC-02-build-01 隔离 harness 编译（补充回收记录后；首轮失败原文见 11-harness-first-compile.txt）==
+脱敏：$REPO=仓库根，$MAC02WORK=本卡专属临时目录
+--- 0) harness 源码静态核实：不含 NSPasteboard.general / PreviewClipboard 的实际调用 ---
+全部命中行均为注释或 print 文案，无任何实际调用：
+  354: print("harness: named-pasteboard-only; NSPasteboard.general 从不创建、读取、写入或清空")
+  382: print("cleanup: 本 harness 未创建、未读取、未写入、未清空 NSPasteboard.general")
+  384: print("uncovered: 通用剪贴板（未触碰，不作断言）；UI 层 PreviewClipboard.board；Quick Look 渲染；")
+另：grep 'PreviewClipboard\.' 的全部命中为第 10 行注释与第 384 行 print 文案，
+无任何实际成员访问；harness 不调用该类型。
+本卡三个隔离测试源文件（mac02-pasteboard-probe.swift、mac02-clipboard-harness.swift、
+mac02-residue-probe.swift）中 NSPasteboard.general 的全部命中均为注释或 print 文案，
+无任何实际创建、读取、写入或清空调用。
+--- 1) 编译命令 ---
+xcrun --sdk macosx swiftc -parse-as-library -swift-version 5 -O -D LAB_DESK_ROOM \
+  -sdk "$(xcrun --sdk macosx --show-sdk-path)" -target arm64-apple-macos13.0 \
+  $MAC02WORK/restore/mac/*.swift $REPO/docs/workstation/evidence/MAC-02/MAC-02-build-01/mac02-clipboard-harness.swift \
+  -o $MAC02WORK/mac02-clipboard-harness
+harness_compile_exit=0
+--- 2) 产物 ---
+binary: $MAC02WORK/mac02-clipboard-harness  size=4834280 bytes
+7612ac52f21b88b0a84e7690e4ae9ea329d210e87299362f07f19e940f8d4e2f  (harness 二进制)
+--- 3) 说明 ---
+harness 与恢复副本同一份 mac/*.swift 一起编译；-D LAB_DESK_ROOM 仅去掉 @main App 入口。
+写入断言全部经过 mac/SlideClickPreview.swift 的 OfficeImageClipboard.write，未复写写入逻辑。

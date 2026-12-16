@@ -1,0 +1,283 @@
+{
+  "task": "MOD-G",
+  "scenario": "G01 page management insert/duplicate/drag/delete/undo",
+  "result": {
+    "initialOrder": [
+      "s1",
+      "s2",
+      "s3"
+    ],
+    "duplicate": {
+      "source": "s2",
+      "new": "s4",
+      "index": 2,
+      "shapeIds": [
+        "sh7",
+        "sh8"
+      ],
+      "placeholderIds": [
+        "ph7",
+        "ph8"
+      ],
+      "paragraphIds": [
+        "para7",
+        "para8"
+      ],
+      "notesId": "n4",
+      "idMap": {
+        "sh3": "sh7",
+        "sh3:placeholderId": "ph7",
+        "para3": "para7",
+        "sh4": "sh8",
+        "sh4:placeholderId": "ph8",
+        "para4": "para8",
+        "s2": "s4",
+        "n2": "n4"
+      }
+    },
+    "move": {
+      "slideId": "s4",
+      "from": 2,
+      "to": 0,
+      "orderAfter": [
+        "s4",
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "undoOrder": [
+        "s1",
+        "s2",
+        "s4",
+        "s3"
+      ],
+      "redoOrder": [
+        "s4",
+        "s1",
+        "s2",
+        "s3"
+      ]
+    },
+    "delete": {
+      "slideId": "s2",
+      "afterDelete": [
+        "s4",
+        "s1",
+        "s3"
+      ],
+      "afterUndo": [
+        "s4",
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "restoredShapeIds": [
+        "sh3",
+        "sh4"
+      ],
+      "restoredNotesId": "n2"
+    },
+    "thumbnailsFinal": [
+      {
+        "index": 0,
+        "slideId": "s4",
+        "title": "乙页标题",
+        "layoutId": "layout1",
+        "masterId": "master1",
+        "notesId": "n4",
+        "notes": "副本备注",
+        "shapeIds": [
+          "sh7",
+          "sh8"
+        ],
+        "placeholders": [
+          {
+            "placeholderId": "ph7",
+            "placeholderType": "title",
+            "shapeId": "sh7",
+            "text": "乙页标题"
+          },
+          {
+            "placeholderId": "ph8",
+            "placeholderType": "body",
+            "shapeId": "sh8",
+            "text": "乙页正文"
+          }
+        ],
+        "shapeCount": 2
+      },
+      {
+        "index": 1,
+        "slideId": "s1",
+        "title": "甲页标题",
+        "layoutId": "layout1",
+        "masterId": "master1",
+        "notesId": "n1",
+        "notes": "甲页备注",
+        "shapeIds": [
+          "sh1",
+          "sh2"
+        ],
+        "placeholders": [
+          {
+            "placeholderId": "ph1",
+            "placeholderType": "title",
+            "shapeId": "sh1",
+            "text": "甲页标题"
+          },
+          {
+            "placeholderId": "ph2",
+            "placeholderType": "body",
+            "shapeId": "sh2",
+            "text": "甲页正文"
+          }
+        ],
+        "shapeCount": 2
+      },
+      {
+        "index": 2,
+        "slideId": "s2",
+        "title": "乙页标题",
+        "layoutId": "layout1",
+        "masterId": "master1",
+        "notesId": "n2",
+        "notes": "乙页备注",
+        "shapeIds": [
+          "sh3",
+          "sh4"
+        ],
+        "placeholders": [
+          {
+            "placeholderId": "ph3",
+            "placeholderType": "title",
+            "shapeId": "sh3",
+            "text": "乙页标题"
+          },
+          {
+            "placeholderId": "ph4",
+            "placeholderType": "body",
+            "shapeId": "sh4",
+            "text": "乙页正文"
+          }
+        ],
+        "shapeCount": 2
+      },
+      {
+        "index": 3,
+        "slideId": "s3",
+        "title": "丙页标题",
+        "layoutId": "layout1",
+        "masterId": "master1",
+        "notesId": "n3",
+        "notes": "丙页备注",
+        "shapeIds": [
+          "sh5",
+          "sh6"
+        ],
+        "placeholders": [
+          {
+            "placeholderId": "ph5",
+            "placeholderType": "title",
+            "shapeId": "sh5",
+            "text": "丙页标题"
+          },
+          {
+            "placeholderId": "ph6",
+            "placeholderType": "body",
+            "shapeId": "sh6",
+            "text": "丙页正文"
+          }
+        ],
+        "shapeCount": 2
+      }
+    ],
+    "structure": {
+      "masters": [
+        {
+          "masterId": "master1",
+          "name": "实验档案母版",
+          "theme": {
+            "name": "LabArchive",
+            "colors": {
+              "accent1": "#195BBD",
+              "accent2": "#D9534F",
+              "text1": "#202733",
+              "background1": "#FFFFFF"
+            }
+          },
+          "placeholders": [
+            {
+              "placeholderId": "m-ph-title",
+              "placeholderType": "title",
+              "idx": 1,
+              "x": 457200,
+              "y": 365760,
+              "width": 11277600,
+              "height": 1143000,
+              "style": {
+                "fontSize": 32.0,
+                "bold": true,
+                "italic": false,
+                "color": "#202733"
+              }
+            },
+            {
+              "placeholderId": "m-ph-body",
+              "placeholderType": "body",
+              "idx": 2,
+              "x": 457200,
+              "y": 1828800,
+              "width": 11277600,
+              "height": 4114800,
+              "style": {
+                "fontSize": 18.0,
+                "bold": false,
+                "italic": false,
+                "color": "#202733"
+              }
+            }
+          ]
+        }
+      ],
+      "layouts": [
+        {
+          "layoutId": "layout1",
+          "masterId": "master1",
+          "name": "标题和内容",
+          "placeholders": [
+            {
+              "placeholderId": "l-ph-title",
+              "placeholderType": "title",
+              "idx": 1,
+              "x": 457200,
+              "y": 365760,
+              "width": 11277600,
+              "height": 1143000,
+              "style": {
+                "fontSize": 32.0,
+                "bold": true,
+                "italic": false,
+                "color": "#202733"
+              }
+            },
+            {
+              "placeholderId": "l-ph-body",
+              "placeholderType": "body",
+              "idx": 2,
+              "x": 457200,
+              "y": 1828800,
+              "width": 11277600,
+              "height": 4114800,
+              "style": {
+                "fontSize": 18.0,
+                "bold": false,
+                "italic": false,
+                "color": "#202733"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

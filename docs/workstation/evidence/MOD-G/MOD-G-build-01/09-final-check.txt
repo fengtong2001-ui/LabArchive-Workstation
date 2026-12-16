@@ -1,0 +1,160 @@
+# MOD-G-build-01 最终检查（09-final-check）
+
+日期：2026-12-16T16:16:05+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-G-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；Python：3.9.6
+
+## 1. tests/slides final runs (fresh workdir/out-dir A/B)
+command: python3 tests/slides/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+A rc=0; B rc=0
+A tail:
+PASS ST03_resume_draft_commit_idempotent_original_write_closed | {"commit": "r2", "replay": true, "gate": "read_only", "slides": 2}
+PASS ST04_store_unattached_and_idempotency_conflict_errors_schema_valid | {"noStore": {"reason": "no_store"}, "conflict": {"reason": "idempotency_conflict"}}
+SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0
+B tail:
+PASS ST03_resume_draft_commit_idempotent_original_write_closed | {"commit": "r2", "replay": true, "gate": "read_only", "slides": 2}
+PASS ST04_store_unattached_and_idempotency_conflict_errors_schema_valid | {"noStore": {"reason": "no_store"}, "conflict": {"reason": "idempotency_conflict"}}
+SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0
+02-slide-tests A/B equal after removing ranAt = True
+03-07 scenario JSON A/B equal = True
+pass=57 fail=0 assertions=57
+
+## 2. QA-01 M1 regression (unchanged 6 steps)
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 60ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 90ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1335ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 74ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3975ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 3. ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 176 (python=92, js/ts=1), imports checked: 420, resolved edges: 109
+layer file counts: adapters=23, contracts=51, core=11, editors=31, hosts=10, shell=7, tests=37, workers=6
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 34 tasks, 104 cases, current MOD-G
+
+## check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 34 tasks, 104 cases, current MOD-G
+
+## check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 34 tasks, 104 cases, current MOD-G
+BASELINE MATCH 122 listed files (additions not checked)
+
+## git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? demo/
+?? docs/
+?? editors/
+?? experiments/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+?? workers/
+
+## git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+## git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+## git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+## pycache check (new dirs; must be empty)
+$ find editors/slides adapters/slide_formats tests/slides tools/slides docs/workstation/evidence/MOD-G -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+## ImageJHelper process check (must be empty)
+$ pgrep -f '[I]mageJHelper' || true
+rc=0
+(no output)
+
+## Office process check (must be empty; WPS Finder appex pre-existing excluded)
+$ ps -axo comm= | grep -Ei '/soffice$|powerpnt|Microsoft PowerPoint|OnlyOffice' || true
+rc=0
+(no output)
+
+## task/evidence check
+$ python3 -c "import json,os; d=json.load(open('docs/workstation/tasks.json')); t=[x for x in d['tasks'] if x['id']=='MOD-G'][0]; print('MOD-G',t['state'],t.get('owner'),len(t.get('evidence',[])),repr(t.get('reviewer'))); print('evidenceAllExist',all(os.path.isfile('docs/workstation/'+p) for p in t.get('evidence',[]))); print('current',d['current'],'tasks',len(d['tasks'])); print([(x['id'],x['state']) for x in d['tasks'] if x['id'] in ('MOD-D','MOD-G','FIX-DOCVER-01','DEMO-01','STORE-01')])"
+rc=0
+MOD-G REVIEW 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-G-build-01，2026-12-16） 14 ''
+evidenceAllExist True
+current MOD-G tasks 34
+[('STORE-01', 'DONE'), ('DEMO-01', 'DONE'), ('FIX-DOCVER-01', 'DONE'), ('MOD-D', 'DONE'), ('MOD-G', 'REVIEW')]
+
+## frozen contracts 56 files
+rc=0
+compared 56 diffs []
+
+## MOD-G prestate protected files / reference fixtures / new dirs
+protected compared=1142 diffs=[]
+reference compared=4 diffs=[]
+existenceBefore={'editors/slides': False, 'adapters/slide_formats': False, 'tests/slides': False, 'tools/slides': False, 'docs/workstation/evidence/MOD-G': False, 'docs/workstation/evidence/MOD-G/MOD-G-build-01': False}
+new dirs exist now={'editors/slides': True, 'adapters/slide_formats': True, 'tests/slides': True, 'tools/slides': True, 'docs/workstation/evidence/MOD-G/MOD-G-build-01': True}
+workers/ new dirs=['__init__.py', 'stats']
+
+## 01-env-and-files.txt hash consistency
+mismatched: none
+
+## repository leftover .labarchive_txn/.labarchive_backups check
+hits: none
+
+## sanitization / pycache scan (before writing this file; self-file written sanitized)
+hits: none
+
+## evidence files (14 total; self-hash omitted for 09-final-check.txt)
+2ce5949c4f84bae28d11c9ef74d82d38aec35f5073d7da9fc5a1b9256f0d0224  00-pre-state.json  160898 bytes
+b6887021e5b71f11d1ebd12378d40490ba219f95bd9d28452799d5108aefe2e2  01-env-and-files.txt  2859 bytes
+1eb2e02cd519ab4a54e8d2436d5f984f30da114477334f7a1557fbd34d1a8601  02-slide-tests.json  33634 bytes
+f993ce9be68107de6ca5b98f629f3c737285c3679153e5b707205e3ab9e389c0  02-slide-tests.txt  15655 bytes
+c4da0eb28afd06907c953e45c70bc54cd690d505a809d76502355bf34efe20c5  03-g01-page-management.json  6411 bytes
+7a91b12e8e1059f0abfe33494462788d208f6253c7cb4849b57396137efbdf01  04-g02-object-editing.json  7670 bytes
+a4b3a250a8b9b8c1ef5786b405c70a12f77e60eee9a2cc906a6b7bff03b59067  05-g03-charts-dynamic-frozen.json  35150 bytes
+9e33827842de3fe0c7a5e50f587c57f7c2c24589f29d0b33d4c6111ed5c32987  06-pptx-adapter-roundtrip.json  29079 bytes
+4085039c6efa4fdd747e925ef9833b0512f0588eb583b54fb9cea4b54232702d  07-structure-store-reopen.json  4337 bytes
+ecafd608e8feadc8cc69ecc024b77dafe7cb6bdd0aa211f542231c7235bfa21e  08-boundary-static.json  3076 bytes
+(this file)  09-final-check.txt
+39d80f5a0ee10807cff40d5e849ff727475c1512a38c10a3798582b9b93ad258  ADR-04-slide-model-and-pptx-adapter.md  10910 bytes
+0290d5000cabbfcef988a5a393cd894a24d547060f1f43949ce94f6e238f721f  README.md  15157 bytes
+44a3324ee0a11f94b205814cbfebb635b27b1ad4ff9f2670983d54ae860fce15  WORKLOG.md  9280 bytes
+
+## scope / boundary confirmation
+- Route: own headless editors/slides model (stable page/shape/group/placeholder/paragraph/notes IDs; G01 page management; G02 multi-select/align/distribute/group/text/undo granularity; G03 dynamic/frozen scientific charts with source tracing and reopen; snapshots/store hooks) + pure-stdlib lightweight PPTX OOXML subset adapter with explicit limited degradation (deterministic ZIP, standard parts, alt-text metadata for stable IDs and dynamic/frozen chart state, preserved opaque parts, explicit unsupported_capability rejection).
+- New delivery: editors/slides/ (session.py, imaging.py, envelope.py, __init__.py, README.md); adapters/slide_formats/ (pptx_subset.py, __init__.py, envelope.py, README.md); tests/slides/ (run_tests.py, README.md); tools/slides/run_slides_tests.py (57 assertions); docs/workstation/evidence/MOD-G/MOD-G-build-01/ (14 files incl ADR-04, README, WORKLOG, 02-09).
+- Task docs modified: docs/workstation/tasks.json (MOD-G REVIEW owner/evidence 14/resume, reviewer empty, current=MOD-G, 34 tasks), HANDOFF.md (top MOD-G REVIEW entry above old entries), STATUS.md rebuilt by check.py --sync.
+- Untouched: contracts/ 56 frozen hashes, existing core/shell/hosts/editors/adapters/workers files, existing test suites, tools/arch, old evidence incl MOD-D/REF-01/fixtures (reference hashes unchanged), formal app source, branches/index (staged empty); no commit/push/publish; no GUI/Office/WPS/LibreOffice/ImageJ/Java helper launched; no downloads/installs/new dependencies; no repository files deleted; no __pycache__/repo leftover state dirs; tests wrote only temp workdir/out-dir.
+- Task state: MOD-G REVIEW owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-G-build-01，2026-12-16）, evidence=14 files, reviewer empty (DONE not claimed), current=MOD-G; MOD-D/FIX-DOCVER-01/DEMO-01/MOD-F/IO-01 remain DONE.
+- Limitations/unverified: real Microsoft PowerPoint/WPS/LibreOffice Impress/ONLYOFFICE reopen/render/font layout unverified (none downloaded/installed/launched); G04 master/layout/theme editing, G05 slideshow/speaker view/notes view, G06 picture crop/native tables, G07 animations/transitions, G08 media/exchange, comments/tracked changes/external links/macros not implemented; no GUI/IME/clipboard/recording/drag interaction; no Windows/Linux, concurrency, large-file or PLAN section 27 P95 performance gates; slides.presentation.v1 is internal initial schema (frozen PACT contracts unchanged); PPTX reopen does not carry source-history dictionary (shape binding/summary/image snapshot keeps traceable source version with versionAvailable=true; subsequent publish/refresh still updates only dynamic chart); reference fixture 复制预览.pptx rejected explicitly with unsupported_capability/external_links due external linked image (fixture unchanged); existing pre-installed WPS Finder appex processes are not launched by this task.
+- Final results: tests/slides A rc=0 B rc=0 (57 PASS / 0 FAIL, A/B equal after removing ranAt, 03-07 equal); M1 regression rc=0 (6/6 PASS, 215 assertions); arch checker rc=0 (0 violations, 176 files, 92 py, 1 JS-TS, 420 imports, 109 edges); check.py 3 modes exit 0 (34 tasks, 104 cases, current MOD-G; BASELINE MATCH 122)

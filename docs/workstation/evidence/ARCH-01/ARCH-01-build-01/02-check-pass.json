@@ -1,0 +1,220 @@
+{
+  "tool": "tools/arch/check_deps.py",
+  "task": "ARCH-01",
+  "rulesVersion": 1,
+  "root": "<REPO>",
+  "scannedRoots": [
+    "contracts",
+    "core",
+    "shell",
+    "hosts",
+    "editors",
+    "adapters",
+    "workers",
+    "tests"
+  ],
+  "presentRoots": [
+    "contracts",
+    "core",
+    "shell",
+    "hosts",
+    "tests"
+  ],
+  "absentRoots": [
+    "editors",
+    "adapters",
+    "workers"
+  ],
+  "summary": {
+    "ok": true,
+    "violations": 0,
+    "violationsByCode": {},
+    "filesScanned": 90,
+    "pythonFiles": 28,
+    "jsTsFiles": 1,
+    "importsChecked": 149,
+    "resolvedEdges": 38,
+    "layerFileCounts": {
+      "contracts": 51,
+      "core": 11,
+      "shell": 7,
+      "hosts": 5,
+      "editors": 0,
+      "adapters": 0,
+      "workers": 0,
+      "tests": 16
+    },
+    "cycleCount": 0
+  },
+  "violations": [],
+  "cycles": [],
+  "legacyExceptions": [
+    {
+      "path": "mac/",
+      "configuredPath": "mac/",
+      "layer": "legacy-macos-app",
+      "exists": true,
+      "fileCount": 60,
+      "pythonFiles": 0,
+      "reason": "旧版 macOS Swift/AppKit 应用源码，既有 BASE-01 基线，单目录混合宿主/界面/存储，不按新工作台分层",
+      "owner": "legacy BASE-01 snapshot",
+      "removal": "仅在新宿主替换完成后随旧版退役评估，不在 ARCH-01 一次性搬迁",
+      "plannedTask": "M5/M6 退役评估（WIN-01/REL-01）",
+      "checkedByNewRules": false
+    },
+    {
+      "path": "win/",
+      "configuredPath": "win/",
+      "layer": "legacy-windows-app",
+      "exists": true,
+      "fileCount": 165,
+      "pythonFiles": 0,
+      "reason": "旧版 Windows .NET/WinUI 源码，既有基线且未实机验证",
+      "owner": "legacy BASE-01 snapshot",
+      "removal": "随旧版 Windows 退役评估",
+      "plannedTask": "WIN-01 / REL-01",
+      "checkedByNewRules": false
+    },
+    {
+      "path": "qa/",
+      "configuredPath": "qa/",
+      "layer": "legacy-qa-scripts",
+      "exists": true,
+      "fileCount": 25,
+      "pythonFiles": 14,
+      "reason": "旧版构建/复验脚本与 Swift/Java 测试辅助，属旧应用工程工具",
+      "owner": "legacy QA scripts",
+      "removal": "由 QA-01 接入新工作台检查后逐步替换，不搬旧文件",
+      "plannedTask": "QA-01",
+      "checkedByNewRules": false
+    },
+    {
+      "path": "experiments/",
+      "configuredPath": "experiments/",
+      "layer": "research-experiments",
+      "exists": true,
+      "fileCount": 64,
+      "pythonFiles": 11,
+      "reason": "ADR-01/ADR-02 独立试验与证据脚本，一次性研究代码，不属于正式分层",
+      "owner": "ADR-01 / ADR-02",
+      "removal": "保留研究证据，不纳入正式工作台构建",
+      "plannedTask": "保留（不迁入正式层）",
+      "checkedByNewRules": false
+    }
+  ],
+  "rules": {
+    "layers": {
+      "contracts": {
+        "role": "版本化数据结构、错误码、兼容样例",
+        "forbidden": "UI 框架、数据库实现、平台对象、任何其他工作台层",
+        "allowedFirstParty": [
+          "contracts"
+        ],
+        "allowedStdlib": [
+          "__future__",
+          "collections",
+          "dataclasses",
+          "enum",
+          "hashlib",
+          "json",
+          "re",
+          "typing"
+        ]
+      },
+      "core": {
+        "role": "领域核心（core/project、core/links 等）",
+        "forbidden": "UI/宿主/编辑器/适配器/知识库外旧代码；跨领域核心互引",
+        "allowedFirstParty": [
+          "contracts",
+          "$self"
+        ],
+        "forbidOtherCoreDomains": true
+      },
+      "editors": {
+        "role": "各编辑器视图/命令/短期选区（editors/<id>）",
+        "forbidden": "编辑器互引、核心/宿主/适配器/旧代码",
+        "allowedFirstParty": [
+          "contracts",
+          "$self"
+        ],
+        "forbidPeerEditors": true,
+        "crossEditorCode": "EDITOR_CROSS_IMPORT"
+      },
+      "shell": {
+        "role": "窗格、焦点、菜单与命令路由、布局偏好",
+        "forbidden": "统计计算、文件序列化、核心/宿主/适配器/旧代码",
+        "allowedFirstParty": [
+          "contracts",
+          "shell"
+        ],
+        "allowedStdlib": [
+          "__future__",
+          "collections",
+          "dataclasses",
+          "enum",
+          "functools",
+          "itertools",
+          "math",
+          "typing"
+        ]
+      },
+      "hosts": {
+        "role": "宿主系统能力与资源授权（hosts/<host>）",
+        "forbidden": "直接实现一套分析/联动、反向依赖核心/编辑器/适配器/旧代码",
+        "allowedFirstParty": [
+          "contracts",
+          "hosts",
+          "shell"
+        ]
+      },
+      "adapters": {
+        "role": "外部格式/SDK 适配器（adapters/<engine>）",
+        "forbidden": "持有跨模块业务状态、UI/宿主/其他适配器",
+        "allowedFirstParty": [
+          "contracts",
+          "$self"
+        ]
+      },
+      "workers": {
+        "role": "对不可变输入执行计算（workers/<domain>）",
+        "forbidden": "任意文件写权限、UI/宿主/编辑器/适配器",
+        "allowedFirstParty": [
+          "contracts",
+          "$self"
+        ]
+      },
+      "tests": {
+        "role": "契约/端到端/边界测试与测试辅助",
+        "forbidden": "依赖真实实验目录、个人配置或旧版 mac/win/qa/experiments 模块",
+        "allowedFirstParty": [
+          "contracts",
+          "core",
+          "shell",
+          "hosts",
+          "editors",
+          "adapters",
+          "workers",
+          "tests"
+        ]
+      }
+    },
+    "violations": {
+      "LAYER_NOT_WHITELISTED": "First-party import is outside the source layer whitelist.",
+      "EDITOR_CROSS_IMPORT": "An editor under editors/<id> imports another editor under editors/<other>.",
+      "CORE_DOMAIN_IMPORT": "A core domain under core/<a> imports a different core domain under core/<b>.",
+      "LEGACY_IMPORT": "New workbench code imports legacy code (mac/win/qa/experiments) instead of a workbench layer.",
+      "IMPORT_CYCLE": "Workbench modules form an import cycle; cycle path is reported.",
+      "STDLIB_NOT_WHITELISTED": "Standard-library import is not in the layer/global stdlib whitelist.",
+      "EXTERNAL_FORBIDDEN": "Import matches a forbidden external module (GUI/network/database/office engine).",
+      "EXTERNAL_NOT_WHITELISTED": "External import is not in allowedExternal.",
+      "UNRESOLVED_IMPORT": "Relative/first-party import does not resolve to a file under the scanned root.",
+      "PARSE_ERROR": "A scanned Python file could not be parsed for imports."
+    },
+    "legacyExceptionPaths": [
+      "mac",
+      "win",
+      "qa",
+      "experiments"
+    ]
+  }
+}

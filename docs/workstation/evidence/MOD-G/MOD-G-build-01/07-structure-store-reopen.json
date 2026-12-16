@@ -1,0 +1,172 @@
+{
+  "task": "MOD-G",
+  "scenario": "structure/snapshot/STORE hooks",
+  "result": {
+    "structure": {
+      "masters": [
+        {
+          "masterId": "master1",
+          "name": "实验档案母版",
+          "theme": {
+            "name": "LabArchive",
+            "colors": {
+              "accent1": "#195BBD",
+              "accent2": "#D9534F",
+              "text1": "#202733",
+              "background1": "#FFFFFF"
+            }
+          },
+          "placeholders": [
+            {
+              "placeholderId": "m-ph-title",
+              "placeholderType": "title",
+              "idx": 1,
+              "x": 457200,
+              "y": 365760,
+              "width": 11277600,
+              "height": 1143000,
+              "style": {
+                "fontSize": 32.0,
+                "bold": true,
+                "italic": false,
+                "color": "#202733"
+              }
+            },
+            {
+              "placeholderId": "m-ph-body",
+              "placeholderType": "body",
+              "idx": 2,
+              "x": 457200,
+              "y": 1828800,
+              "width": 11277600,
+              "height": 4114800,
+              "style": {
+                "fontSize": 18.0,
+                "bold": false,
+                "italic": false,
+                "color": "#202733"
+              }
+            }
+          ]
+        }
+      ],
+      "layouts": [
+        {
+          "layoutId": "layout1",
+          "masterId": "master1",
+          "name": "标题和内容",
+          "placeholders": [
+            {
+              "placeholderId": "l-ph-title",
+              "placeholderType": "title",
+              "idx": 1,
+              "x": 457200,
+              "y": 365760,
+              "width": 11277600,
+              "height": 1143000,
+              "style": {
+                "fontSize": 32.0,
+                "bold": true,
+                "italic": false,
+                "color": "#202733"
+              }
+            },
+            {
+              "placeholderId": "l-ph-body",
+              "placeholderType": "body",
+              "idx": 2,
+              "x": 457200,
+              "y": 1828800,
+              "width": 11277600,
+              "height": 4114800,
+              "style": {
+                "fontSize": 18.0,
+                "bold": false,
+                "italic": false,
+                "color": "#202733"
+              }
+            }
+          ]
+        }
+      ],
+      "slides": [
+        {
+          "index": 0,
+          "slideId": "s1",
+          "title": "结构标题",
+          "layoutId": "layout1",
+          "masterId": "master1",
+          "notesId": "n1",
+          "notes": "结构备注",
+          "shapeIds": [
+            "sh1",
+            "sh2"
+          ],
+          "placeholders": [
+            {
+              "placeholderId": "ph1",
+              "placeholderType": "title",
+              "shapeId": "sh1",
+              "text": "结构标题"
+            },
+            {
+              "placeholderId": "ph2",
+              "placeholderType": "body",
+              "shapeId": "sh2",
+              "text": "结构正文"
+            }
+          ],
+          "shapeCount": 2
+        },
+        {
+          "index": 1,
+          "slideId": "s2",
+          "title": "第二页",
+          "layoutId": "layout1",
+          "masterId": "master1",
+          "notesId": "n2",
+          "notes": "",
+          "shapeIds": [
+            "sh3",
+            "sh4"
+          ],
+          "placeholders": [
+            {
+              "placeholderId": "ph3",
+              "placeholderType": "title",
+              "shapeId": "sh3",
+              "text": "第二页"
+            },
+            {
+              "placeholderId": "ph4",
+              "placeholderType": "body",
+              "shapeId": "sh4",
+              "text": "占位"
+            }
+          ],
+          "shapeCount": 2
+        }
+      ]
+    },
+    "snapshotVersionRegression": {
+      "before": "r7",
+      "reopen": "r8",
+      "next": "r8",
+      "r15Counter": 16,
+      "r15Next": "r16"
+    },
+    "storeAudit": {
+      "commit": "r2",
+      "replay": true,
+      "originalHashUnchanged": true,
+      "logTypes": [
+        "project.init",
+        "asset.register",
+        "session.open",
+        "draft.edit",
+        "revision.commit",
+        "draft.edit"
+      ]
+    }
+  }
+}

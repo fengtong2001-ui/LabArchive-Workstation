@@ -1,0 +1,28 @@
+PASS	A.exit0	exit=0 stderr=
+PASS	A.ready_app_active_key	app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 657, "windows": 2}
+PASS	A.focus_ok	focus_requests=[["w1", {"appActive": true, "ok": true}], ["w2", {"appActive": true, "ok": true}], ["w1", {"appActive": true, "ok": true}]]
+PASS	A.window_key	window.key=[('w2', True), ('w1', True), ('w2', True), ('w1', True)]
+PASS	A.route_only_keywindow	routed=[('w2', 'save', 'menu'), ('w1', 'undo', 'menu'), ('w1', 'save', 'key')] rejected=[]
+PASS	A.selection	kinds=['cell', 'note', 'note', 'note']
+PASS	A.ime_composition_silent	marked=2 committed=1 between=['ime.marked', 'ime.marked', 'host.note']
+PASS	A.ime_committed_text	committed=['验收合成文档甲。q中']
+PASS	A.ime_native_path	ime_path=[{'kind': 'ime-path', 'path': 'native-input-client'}]
+PASS	A.keyboard_edit_and_undo	edits=[('edit.applied', 'w1', 'setCell'), ('edit.applied', 'w1', 'setNote'), ('edit.applied', 'w1', 'setNote'), ('edit.applied', 'w2', 'setCell'), ('edit.undone', 'w1', None)]
+PASS	A.draft_isolation	first_dump w1_committed=False w2_committed=True w1_c00=121.5 w2_c01=232.5 w2_note='验收合成文档乙。'
+PASS	A.final_state	w1_note='验收合成文档甲。q' w2_note='验收合成文档乙。' w1_committed=True w2_committed=True w1_c00=121.5 w2_c01=232.5
+PASS	A.files	changed甲=True changed乙=True 丙_unchanged=True
+PASS	A.saved_content	char_start='ADR01-DOC 1\ntitle=验收合成甲\nrows=4\ncols=3\ncell=0,0=121.5\ncell=0,1=102.0\ncell=0,2=103.0\ncell=1,0=104.0\ncell=1,1=105.0\ncell=1,'
+PASS	B.exit0	exit=0 stderr=
+FAIL	B.ready_app_active_key	app.ready={"appActive": false, "keyWindow": "", "pagesReady": 2, "t_ready_ms": 417, "windows": 2}
+PASS	B.focus_ok	focus_requests=[["w1", {"appActive": true, "ok": true}], ["w2", {"appActive": true, "ok": true}], ["w1", {"appActive": true, "ok": true}]]
+PASS	B.window_key	window.key=[('w1', True), ('w2', True), ('w1', True)]
+PASS	B.route_only_keywindow	routed=[('w2', 'save', 'menu'), ('w1', 'undo', 'menu'), ('w1', 'save', 'key')] rejected=[]
+PASS	B.selection	kinds=['cell', 'note', 'note', 'note']
+PASS	B.ime_composition_silent	marked=2 committed=1 between=['ime.marked', 'ime.marked', 'host.note']
+PASS	B.ime_committed_text	committed=['验收合成文档甲。q中']
+PASS	B.ime_native_path	ime_path=[{'kind': 'ime-path', 'path': 'native-input-client'}]
+PASS	B.keyboard_edit_and_undo	edits=[('edit.applied', 'w1', 'setCell'), ('edit.applied', 'w1', 'setNote'), ('edit.applied', 'w1', 'setNote'), ('edit.applied', 'w2', 'setCell'), ('edit.undone', 'w1', None)]
+PASS	B.draft_isolation	first_dump w1_committed=False w2_committed=True w1_c00=121.5 w2_c01=232.5 w2_note='验收合成文档乙。'
+PASS	B.final_state	w1_note='验收合成文档甲。q' w2_note='验收合成文档乙。' w1_committed=True w2_committed=True w1_c00=121.5 w2_c01=232.5
+PASS	B.files	changed甲=True changed乙=True 丙_unchanged=True
+PASS	B.saved_content	char_start='ADR01-DOC 1\ntitle=验收合成甲\nrows=4\ncols=3\ncell=0,0=121.5\ncell=0,1=102.0\ncell=0,2=103.0\ncell=1,0=104.0\ncell=1,1=105.0\ncell=1,'

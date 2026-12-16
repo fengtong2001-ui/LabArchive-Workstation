@@ -1,0 +1,27 @@
+# MOD-F 环境与文件清单
+
+时间：2026-12-16T14:05:11+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无网络；未启动 GUI；未安装 python-docx/Office SDK 等依赖）
+范围：editors/document/、adapters/doc_formats/、tests/document/、tools/document/；结构/基准参考 REF-01 证据（未改动）。
+
+## files in editors/document
+3d9cdc82ef953cb1e1a28727c213f7b255036d5dd58fdab9bbd2566035d2baab    4905  editors/document/README.md
+d1be8cac1ce6ddf7f73dbfc70e188768695f99fee4b732b938da1c2a6c0d7787     560  editors/document/__init__.py
+0baf75c27b3caac2df339414eefcf8dc56b2ce9ce0d0c34432b1b436a66aa125    1157  editors/document/envelope.py
+997f8a520b3dbafd6211db64cf59a7969e194f2e873a6ba2fbb8a8abfdfb4b06    5762  editors/document/imaging.py
+76317c35b0a83dca1db9fe7ca23d55e0e817849abc8c81c710304c7abe4cabf5    6373  editors/document/layout.py
+92ef82b13322c9da996cd61f7cf61f09e56335ca0c37f292df4023b52fa055ef   55759  editors/document/session.py
+
+## files in adapters/doc_formats
+6bec20730a98a3247639f27dd380d3795eda65bcb33e82d07a7aacb69847e08f    2513  adapters/doc_formats/README.md
+1ab258a353dc082d2c06592cc8eafa52da3ff12ccef3399af1d585f24f53eea9    4922  adapters/doc_formats/__init__.py
+2f515977336a8272b03110ba1abb8104dfe5238128d89bb04cbda4e1d4279661   32022  adapters/doc_formats/docx_subset.py
+54e5345944ae069d0f7e25f02983aaefd18187c68c87afa4b0294be9dca2d63d    1156  adapters/doc_formats/envelope.py
+
+## files in tests/document
+7c6f562b5f94e974278f7bfe3055578a2e2680cf68585a2b88b64437fb6b992c    6416  tests/document/README.md
+7a77d9b42c918f468d4ed076954210ff76ff86d29b41db2f5362d82b96e8e178     900  tests/document/run_tests.py
+
+## files in tools/document
+6faa07fdcf79671364ba3003a61856a463b6f83703f75e3de310af0de5533d9b   56329  tools/document/run_document_tests.py
+

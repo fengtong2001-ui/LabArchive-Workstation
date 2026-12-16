@@ -1,0 +1,43 @@
+# 最终自检（相对仓库根执行；全部命令与退出码）
+date_utc=2026-12-14T18:18:16Z
+
+## 1 夹具生成
+make_fixtures_exit=0
+## 2 夹具独立回读与负测
+verify_fixtures_exit=0
+TOTAL 49 FAILED 0
+## 3 数值基准
+stats_exit=0
+r1_r2_一致行数=2
+## 4 配置静态登记
+app_inventory_exit=0
+inventory_与已留证一致= True
+## 5 清单构建
+SEEDS 104 WEIGHT 338 CASES 478 PROFILE_ROWS 16 GAPS 10
+build_manifests_exit=0
+## 6 总校验
+verify_exit=0
+TOTAL 35 FAILED 0
+## 7 证据目录夹具快照一致性
+snapshot_compared=16 mismatch=0
+## 8 看板与基线
+OK 32 tasks, 104 cases, current REF-01
+sync_exit=0
+OK 32 tasks, 104 cases, current REF-01
+check_exit=0
+OK 32 tasks, 104 cases, current REF-01
+BASELINE MATCH 122 listed files (additions not checked)
+baseline_exit=0
+## 9 脱敏终检
+personal_path_hits=0
+secret_hits=0
+## 10 工作副本
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? docs/
+?? mac/DeskPrototype/
+mac/ArchiveApp.swift
+mac/SpecialistFormats.swift
+tracked_diff_count=2

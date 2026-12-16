@@ -1,0 +1,156 @@
+{
+  "task": "MOD-F",
+  "scenario": "Q06 report Chinese/header/comment/cross-page table/figures/bookmarks/styles + DOCX structure",
+  "result": {
+    "report": {
+      "title": "实验档案科研工作站 S1 报告",
+      "paragraphCount": 7,
+      "pageCount": 4,
+      "figureNumbers": [
+        1,
+        2
+      ],
+      "bookmarks": [
+        "title",
+        "methods",
+        "results",
+        "fig_1",
+        "fig_2",
+        "tbl_1"
+      ],
+      "comments": [
+        {
+          "commentId": "c1",
+          "author": "审稿人甲",
+          "initials": "甲",
+          "text": "请核对检验方法与排除项。",
+          "targetBlockId": "p3"
+        },
+        {
+          "commentId": "c2",
+          "author": "审稿人乙",
+          "initials": "乙",
+          "text": "P 值字段需能双击定位到 Raw!B2:B4。",
+          "targetBlockId": "p6"
+        }
+      ],
+      "header": "实验档案工作站 · S1 合成报告（页眉）",
+      "tableRows": 16,
+      "tableSplits": [
+        {
+          "tableId": "t1",
+          "startPage": 3,
+          "endPage": 4,
+          "pageRows": [
+            {
+              "page": 3,
+              "rows": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12
+              ]
+            },
+            {
+              "page": 4,
+              "rows": [
+                13,
+                14,
+                15
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "reopen": {
+      "pages": 4,
+      "bookmarks": [
+        "title",
+        "methods",
+        "results",
+        "fig_1",
+        "fig_2",
+        "tbl_1"
+      ],
+      "dynamicField": "P = 0.28786413473",
+      "frozenField": "P = 0.02131164113（冻结副本，来源 r1）",
+      "images": [
+        [
+          "图 1 两组均值（动态）",
+          "r2",
+          "4641bda8178efd2439c3c31eac55ac6991c3647b499c7880cd556ac2d16c015b"
+        ],
+        [
+          "图 2 两组均值（冻结副本，来源 r1）",
+          "r1",
+          "fbbc99fdc80bb89dcbaac5d7a9429a4328ad71bbff00fe154934e4597d5888a8"
+        ]
+      ]
+    },
+    "docx": {
+      "parts": [
+        "[Content_Types].xml",
+        "_rels/.rels",
+        "word/_rels/document.xml.rels",
+        "word/comments.xml",
+        "word/document.xml",
+        "word/header1.xml",
+        "word/media/image1.png",
+        "word/media/image2.png",
+        "word/styles.xml"
+      ],
+      "pngHashes": {
+        "word/media/image1.png": "4641bda8178efd2439c3c31eac55ac6991c3647b499c7880cd556ac2d16c015b",
+        "word/media/image2.png": "fbbc99fdc80bb89dcbaac5d7a9429a4328ad71bbff00fe154934e4597d5888a8"
+      },
+      "xmlLevel": "structure/part-level only; external Word/WPS reopen unverified",
+      "capabilities": {
+        "contractVersion": "1.0.0",
+        "formats": {
+          "docx": {
+            "level": "minimal-ooxml-subset",
+            "supported": [
+              "paragraphs with pStyle basedOn hierarchy",
+              "East Asian text",
+              "page-break paragraphs",
+              "bookmarks",
+              "comments",
+              "header text",
+              "tables (rows/cells/header)",
+              "inline PNG images with relationships/media"
+            ],
+            "preserved": [
+              "unknown opaque parts retained in preservedParts on read and written back when provided to serialize_snapshot"
+            ],
+            "rejectedWith": {
+              "unsupported_capability": [
+                "macros/vbaProject",
+                "tracked revisions",
+                "complex fields/fldChar/instrText",
+                "footnotes/endnotes",
+                "nested tables",
+                "altChunk"
+              ],
+              "unsupported_format": [
+                "doc/docm/pdf/rtf/odt and other formats"
+              ]
+            }
+          }
+        },
+        "externalWordReopen": "unverified (not installed/approved; structure/zip checks only)",
+        "noEngineSdk": true,
+        "originalWriteEnabled": false
+      }
+    }
+  }
+}

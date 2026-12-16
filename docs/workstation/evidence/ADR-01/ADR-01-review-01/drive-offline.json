@@ -1,0 +1,10 @@
+{
+  "defaultDelayMs": 120,
+  "steps": [
+    {"step": "cell", "window": "w1", "r": 0, "c": 0, "value": "555.5"},
+    {"step": "select", "window": "w1", "kind": "cell", "r": 0, "c": 1},
+    {"step": "note", "window": "w1", "text": "离线页内编辑"},
+    {"step": "sleep", "ms": 300},
+    {"step": "quit"}
+  ]
+}

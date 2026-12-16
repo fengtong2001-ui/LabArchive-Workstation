@@ -1,0 +1,2471 @@
+{
+  "task": "DEMO-02",
+  "scenario": "S2 synthetic WB images via headless ImageJ -> same MOD-A worksheet (dedup same image+ROI, cross-image same coords appended) -> pane close continue -> Prism grouped summary -> slides dynamic/frozen charts + snapshot reopen -> source move/decoy rejection/explicit reconnect",
+  "result": {
+    "initialRows": {
+      "row2": {
+        "recordId": "m-0001",
+        "sequence": 1,
+        "rowNumber": 2,
+        "prismRow": 2,
+        "imageKey": "band-01",
+        "imageId": "img-band-01-v1",
+        "imageVersion": "r1",
+        "imageFile": "band-01.png",
+        "sourcePath": "images/band-01.png",
+        "sourceSha256": "37a497f594962d292f32eb1ca76badea71b2d184cbfe4439c386960db1f75b16",
+        "rawPixelHash": "e54d17c655c402ea3e31e846706b3c46553fd7832b61734b5f8c34ee425f5df5",
+        "imageResultRowId": "row-0001",
+        "roiId": "roi-1",
+        "roiKind": "rectangle",
+        "rect": [
+          2,
+          1,
+          4,
+          2
+        ],
+        "x": 2,
+        "y": 1,
+        "width": 4,
+        "height": 2,
+        "coordinateSystem": {
+          "origin": "top-left",
+          "xAxis": "right",
+          "yAxis": "down",
+          "unit": "pixel",
+          "boundsMode": "x>=0,y>=0,x+w<=imageWidth,y+h<=imageHeight",
+          "pixelConvention": "integer grid; pixel (x,y) covers [x,x+1) x [y,y+1)"
+        },
+        "calibration": {
+          "pixelWidth": 2.0,
+          "pixelHeight": 3.0,
+          "pixelArea": 6.0,
+          "unit": "um",
+          "unitLabel": "µm",
+          "imagejUnit": "µm",
+          "axes": [
+            "x-right",
+            "y-down"
+          ],
+          "origin": "top-left pixel edge"
+        },
+        "calibrationLabel": "2x3um",
+        "areaPx": 8,
+        "areaUm2": 48.0,
+        "mean": 200.0,
+        "stdDev": 0.0,
+        "min": 200.0,
+        "max": 200.0,
+        "intDen": 9600.0,
+        "rawIntDen": 1600.0,
+        "values": {
+          "areaPx": 8,
+          "areaUm2": 48.0,
+          "mean": 200.0,
+          "stdDev": 0.0,
+          "min": 200.0,
+          "max": 200.0,
+          "intDen": 9600.0,
+          "rawIntDen": 1600.0,
+          "integratedDensity": 9600.0,
+          "sum": 1600.0,
+          "centroid": {
+            "x": 4.0,
+            "y": 2.0,
+            "unit": "pixel",
+            "xCalibrated": 8.0,
+            "yCalibrated": 6.0,
+            "calibratedUnit": "µm"
+          },
+          "roiCenter": {
+            "x": 4.0,
+            "y": 2.0,
+            "unit": "pixel",
+            "xCalibrated": 8.0,
+            "yCalibrated": 6.0
+          }
+        },
+        "resultsTable": {
+          "Area": 48.0,
+          "Mean": 200.0,
+          "StdDev": 0.0,
+          "Min": 200.0,
+          "Max": 200.0,
+          "X": 8.0,
+          "Y": 6.0,
+          "XM": 8.0,
+          "YM": 6.0,
+          "IntDen": 9600.0,
+          "RawIntDen": 1600.0
+        },
+        "imagejVersion": "1.54p",
+        "engine": {
+          "name": "labarchive.adapters.imagej",
+          "version": "1.0.0",
+          "imagejVersion": "1.54p"
+        },
+        "runId": "imagej-run-0001"
+      },
+      "row3": {
+        "recordId": "m-0002",
+        "sequence": 2,
+        "rowNumber": 3,
+        "prismRow": 2,
+        "imageKey": "band-02",
+        "imageId": "img-band-02-v1",
+        "imageVersion": "r1",
+        "imageFile": "band-02.png",
+        "sourcePath": "images/band-02.png",
+        "sourceSha256": "22bedc6fdce65837b542a4735e001cd7aba81ca0ccde804f50d8f568c8a296d1",
+        "rawPixelHash": "2b566e10e155a5105dbd984f65f3a5e6b9c74e62969d2af82f02e0a85823b116",
+        "imageResultRowId": "row-0001",
+        "roiId": "roi-2",
+        "roiKind": "rectangle",
+        "rect": [
+          1,
+          1,
+          3,
+          2
+        ],
+        "x": 1,
+        "y": 1,
+        "width": 3,
+        "height": 2,
+        "coordinateSystem": {
+          "origin": "top-left",
+          "xAxis": "right",
+          "yAxis": "down",
+          "unit": "pixel",
+          "boundsMode": "x>=0,y>=0,x+w<=imageWidth,y+h<=imageHeight",
+          "pixelConvention": "integer grid; pixel (x,y) covers [x,x+1) x [y,y+1)"
+        },
+        "calibration": {
+          "pixelWidth": 2.0,
+          "pixelHeight": 3.0,
+          "pixelArea": 6.0,
+          "unit": "um",
+          "unitLabel": "µm",
+          "imagejUnit": "µm",
+          "axes": [
+            "x-right",
+            "y-down"
+          ],
+          "origin": "top-left pixel edge"
+        },
+        "calibrationLabel": "2x3um",
+        "areaPx": 6,
+        "areaUm2": 36.0,
+        "mean": 120.0,
+        "stdDev": 0.0,
+        "min": 120.0,
+        "max": 120.0,
+        "intDen": 4320.0,
+        "rawIntDen": 720.0,
+        "values": {
+          "areaPx": 6,
+          "areaUm2": 36.0,
+          "mean": 120.0,
+          "stdDev": 0.0,
+          "min": 120.0,
+          "max": 120.0,
+          "intDen": 4320.0,
+          "rawIntDen": 720.0,
+          "integratedDensity": 4320.0,
+          "sum": 720.0,
+          "centroid": {
+            "x": 2.5,
+            "y": 2.0,
+            "unit": "pixel",
+            "xCalibrated": 5.0,
+            "yCalibrated": 6.0,
+            "calibratedUnit": "µm"
+          },
+          "roiCenter": {
+            "x": 2.5,
+            "y": 2.0,
+            "unit": "pixel",
+            "xCalibrated": 5.0,
+            "yCalibrated": 6.0
+          }
+        },
+        "resultsTable": {
+          "Area": 36.0,
+          "Mean": 120.0,
+          "StdDev": 0.0,
+          "Min": 120.0,
+          "Max": 120.0,
+          "X": 5.0,
+          "Y": 6.0,
+          "XM": 5.0,
+          "YM": 6.0,
+          "IntDen": 4320.0,
+          "RawIntDen": 720.0
+        },
+        "imagejVersion": "1.54p",
+        "engine": {
+          "name": "labarchive.adapters.imagej",
+          "version": "1.0.0",
+          "imagejVersion": "1.54p"
+        },
+        "runId": "imagej-run-0001"
+      }
+    },
+    "crossImageRow": {
+      "recordId": "m-0003",
+      "sequence": 3,
+      "rowNumber": 4,
+      "prismRow": 3,
+      "imageKey": "band-02",
+      "imageId": "img-band-02-v1",
+      "imageVersion": "r1",
+      "imageFile": "band-02.png",
+      "sourcePath": "images/band-02.png",
+      "sourceSha256": "22bedc6fdce65837b542a4735e001cd7aba81ca0ccde804f50d8f568c8a296d1",
+      "rawPixelHash": "2b566e10e155a5105dbd984f65f3a5e6b9c74e62969d2af82f02e0a85823b116",
+      "imageResultRowId": "row-0002",
+      "roiId": "roi-3",
+      "roiKind": "rectangle",
+      "rect": [
+        2,
+        1,
+        4,
+        2
+      ],
+      "x": 2,
+      "y": 1,
+      "width": 4,
+      "height": 2,
+      "coordinateSystem": {
+        "origin": "top-left",
+        "xAxis": "right",
+        "yAxis": "down",
+        "unit": "pixel",
+        "boundsMode": "x>=0,y>=0,x+w<=imageWidth,y+h<=imageHeight",
+        "pixelConvention": "integer grid; pixel (x,y) covers [x,x+1) x [y,y+1)"
+      },
+      "calibration": {
+        "pixelWidth": 2.0,
+        "pixelHeight": 3.0,
+        "pixelArea": 6.0,
+        "unit": "um",
+        "unitLabel": "µm",
+        "imagejUnit": "µm",
+        "axes": [
+          "x-right",
+          "y-down"
+        ],
+        "origin": "top-left pixel edge"
+      },
+      "calibrationLabel": "2x3um",
+      "areaPx": 8,
+      "areaUm2": 48.0,
+      "mean": 70.0,
+      "stdDev": 53.45224838248488,
+      "min": 20.0,
+      "max": 120.0,
+      "intDen": 3360.0,
+      "rawIntDen": 560.0,
+      "values": {
+        "areaPx": 8,
+        "areaUm2": 48.0,
+        "mean": 70.0,
+        "stdDev": 53.45224838248488,
+        "min": 20.0,
+        "max": 120.0,
+        "intDen": 3360.0,
+        "rawIntDen": 560.0,
+        "integratedDensity": 3360.0,
+        "sum": 560.0,
+        "centroid": {
+          "x": 3.2857142857142856,
+          "y": 2.0,
+          "unit": "pixel",
+          "xCalibrated": 6.571428571428571,
+          "yCalibrated": 6.0,
+          "calibratedUnit": "µm"
+        },
+        "roiCenter": {
+          "x": 4.0,
+          "y": 2.0,
+          "unit": "pixel",
+          "xCalibrated": 8.0,
+          "yCalibrated": 6.0
+        }
+      },
+      "resultsTable": {
+        "Area": 48.0,
+        "Mean": 70.0,
+        "StdDev": 53.45224838248488,
+        "Min": 20.0,
+        "Max": 120.0,
+        "X": 8.0,
+        "Y": 6.0,
+        "XM": 6.571428571428571,
+        "YM": 6.0,
+        "IntDen": 3360.0,
+        "RawIntDen": 560.0
+      },
+      "imagejVersion": "1.54p",
+      "engine": {
+        "name": "labarchive.adapters.imagej",
+        "version": "1.0.0",
+        "imagejVersion": "1.54p"
+      },
+      "runId": "imagej-run-0002"
+    },
+    "row5": {
+      "recordId": "m-0004",
+      "sequence": 4,
+      "rowNumber": 5,
+      "prismRow": 3,
+      "imageKey": "band-01",
+      "imageId": "img-band-01-v1",
+      "imageVersion": "r1",
+      "imageFile": "band-01.png",
+      "sourcePath": "images/band-01.png",
+      "sourceSha256": "37a497f594962d292f32eb1ca76badea71b2d184cbfe4439c386960db1f75b16",
+      "rawPixelHash": "e54d17c655c402ea3e31e846706b3c46553fd7832b61734b5f8c34ee425f5df5",
+      "imageResultRowId": "row-0002",
+      "roiId": "roi-full-b1",
+      "roiKind": "rectangle",
+      "rect": [
+        0,
+        0,
+        8,
+        4
+      ],
+      "x": 0,
+      "y": 0,
+      "width": 8,
+      "height": 4,
+      "coordinateSystem": {
+        "origin": "top-left",
+        "xAxis": "right",
+        "yAxis": "down",
+        "unit": "pixel",
+        "boundsMode": "x>=0,y>=0,x+w<=imageWidth,y+h<=imageHeight",
+        "pixelConvention": "integer grid; pixel (x,y) covers [x,x+1) x [y,y+1)"
+      },
+      "calibration": {
+        "pixelWidth": 2.0,
+        "pixelHeight": 3.0,
+        "pixelArea": 6.0,
+        "unit": "um",
+        "unitLabel": "µm",
+        "imagejUnit": "µm",
+        "axes": [
+          "x-right",
+          "y-down"
+        ],
+        "origin": "top-left pixel edge"
+      },
+      "calibrationLabel": "2x3um",
+      "areaPx": 32,
+      "areaUm2": 192.0,
+      "mean": 57.5,
+      "stdDev": 83.58885556217137,
+      "min": 10.0,
+      "max": 200.0,
+      "intDen": 11040.0,
+      "rawIntDen": 1840.0,
+      "values": {
+        "areaPx": 32,
+        "areaUm2": 192.0,
+        "mean": 57.5,
+        "stdDev": 83.58885556217137,
+        "min": 10.0,
+        "max": 200.0,
+        "intDen": 11040.0,
+        "rawIntDen": 1840.0,
+        "integratedDensity": 11040.0,
+        "sum": 1840.0,
+        "centroid": {
+          "x": 4.0,
+          "y": 2.0,
+          "unit": "pixel",
+          "xCalibrated": 8.0,
+          "yCalibrated": 6.0,
+          "calibratedUnit": "µm"
+        },
+        "roiCenter": {
+          "x": 4.0,
+          "y": 2.0,
+          "unit": "pixel",
+          "xCalibrated": 8.0,
+          "yCalibrated": 6.0
+        }
+      },
+      "resultsTable": {
+        "Area": 192.0,
+        "Mean": 57.5,
+        "StdDev": 83.58885556217137,
+        "Min": 10.0,
+        "Max": 200.0,
+        "X": 8.0,
+        "Y": 6.0,
+        "XM": 8.0,
+        "YM": 6.0,
+        "IntDen": 11040.0,
+        "RawIntDen": 1840.0
+      },
+      "imagejVersion": "1.54p",
+      "engine": {
+        "name": "labarchive.adapters.imagej",
+        "version": "1.0.0",
+        "imagejVersion": "1.54p"
+      },
+      "runId": "imagej-run-0002"
+    },
+    "groupSummaryFinal": {
+      "groups": [
+        {
+          "imageKey": "band-01",
+          "imageId": "img-band-01-v1",
+          "columnId": "grp-band-01",
+          "seriesId": "grp-band-01",
+          "n": 2,
+          "values": [
+            200.0,
+            57.5
+          ],
+          "mean": 128.75,
+          "sampleSd": 100.76271631908303,
+          "rowNumbers": [
+            2,
+            5
+          ],
+          "recordIds": [
+            "m-0001",
+            "m-0004"
+          ]
+        },
+        {
+          "imageKey": "band-02",
+          "imageId": "img-band-02-v1",
+          "columnId": "grp-band-02",
+          "seriesId": "grp-band-02",
+          "n": 2,
+          "values": [
+            120.0,
+            70.0
+          ],
+          "mean": 95.0,
+          "sampleSd": 35.35533905932738,
+          "rowNumbers": [
+            3,
+            4
+          ],
+          "recordIds": [
+            "m-0002",
+            "m-0003"
+          ]
+        }
+      ],
+      "rowCount": 4,
+      "prismDocumentVersion": "r5",
+      "prismInputDigest": "sha256:9a1565bf8a57889f033cfa876b9abee72697cf46b43f1b443b6e88d4b4f546b0",
+      "prismAnalysis": {
+        "ok": true,
+        "resultVersion": "r5",
+        "method": "ttest_independent_two_sample",
+        "sampleSizes": {
+          "grp-band-01": 2,
+          "grp-band-02": 2
+        },
+        "mean1": 128.75,
+        "mean2": 95.0,
+        "variance1": 10153.125,
+        "variance2": 1250.0,
+        "pValue": 0.6986389414600231,
+        "inputDigest": "sha256:9a1565bf8a57889f033cfa876b9abee72697cf46b43f1b443b6e88d4b4f546b0"
+      },
+      "prismGraphVersion": "r5",
+      "prismGraphResultVersion": "r5"
+    },
+    "row5Locate": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "rowNumber": 5,
+      "record": {
+        "recordId": "m-0004",
+        "sequence": 4,
+        "rowNumber": 5,
+        "prismRow": 3,
+        "imageKey": "band-01",
+        "imageId": "img-band-01-v1",
+        "imageVersion": "r1",
+        "imageFile": "band-01.png",
+        "sourcePath": "images/band-01.png",
+        "sourceSha256": "37a497f594962d292f32eb1ca76badea71b2d184cbfe4439c386960db1f75b16",
+        "rawPixelHash": "e54d17c655c402ea3e31e846706b3c46553fd7832b61734b5f8c34ee425f5df5",
+        "imageResultRowId": "row-0002",
+        "roiId": "roi-full-b1",
+        "roiKind": "rectangle",
+        "rect": [
+          0,
+          0,
+          8,
+          4
+        ],
+        "x": 0,
+        "y": 0,
+        "width": 8,
+        "height": 4,
+        "coordinateSystem": {
+          "origin": "top-left",
+          "xAxis": "right",
+          "yAxis": "down",
+          "unit": "pixel",
+          "boundsMode": "x>=0,y>=0,x+w<=imageWidth,y+h<=imageHeight",
+          "pixelConvention": "integer grid; pixel (x,y) covers [x,x+1) x [y,y+1)"
+        },
+        "calibration": {
+          "pixelWidth": 2.0,
+          "pixelHeight": 3.0,
+          "pixelArea": 6.0,
+          "unit": "um",
+          "unitLabel": "µm",
+          "imagejUnit": "µm",
+          "axes": [
+            "x-right",
+            "y-down"
+          ],
+          "origin": "top-left pixel edge"
+        },
+        "calibrationLabel": "2x3um",
+        "areaPx": 32,
+        "areaUm2": 192.0,
+        "mean": 57.5,
+        "stdDev": 83.58885556217137,
+        "min": 10.0,
+        "max": 200.0,
+        "intDen": 11040.0,
+        "rawIntDen": 1840.0,
+        "values": {
+          "areaPx": 32,
+          "areaUm2": 192.0,
+          "mean": 57.5,
+          "stdDev": 83.58885556217137,
+          "min": 10.0,
+          "max": 200.0,
+          "intDen": 11040.0,
+          "rawIntDen": 1840.0,
+          "integratedDensity": 11040.0,
+          "sum": 1840.0,
+          "centroid": {
+            "x": 4.0,
+            "y": 2.0,
+            "unit": "pixel",
+            "xCalibrated": 8.0,
+            "yCalibrated": 6.0,
+            "calibratedUnit": "µm"
+          },
+          "roiCenter": {
+            "x": 4.0,
+            "y": 2.0,
+            "unit": "pixel",
+            "xCalibrated": 8.0,
+            "yCalibrated": 6.0
+          }
+        },
+        "resultsTable": {
+          "Area": 192.0,
+          "Mean": 57.5,
+          "StdDev": 83.58885556217137,
+          "Min": 10.0,
+          "Max": 200.0,
+          "X": 8.0,
+          "Y": 6.0,
+          "XM": 8.0,
+          "YM": 6.0,
+          "IntDen": 11040.0,
+          "RawIntDen": 1840.0
+        },
+        "imagejVersion": "1.54p",
+        "engine": {
+          "name": "labarchive.adapters.imagej",
+          "version": "1.0.0",
+          "imagejVersion": "1.54p"
+        },
+        "runId": "imagej-run-0002"
+      },
+      "gridRow": {
+        "序号": 4,
+        "图像文件": "band-01.png",
+        "图像版本ID": "img-band-01-v1",
+        "ROI": "roi-full-b1",
+        "X": 0,
+        "Y": 0,
+        "宽": 8,
+        "高": 4,
+        "面积px": 32,
+        "面积um2": 192.0,
+        "均值": 57.5,
+        "标定": "2x3um",
+        "来源路径": "images/band-01.png",
+        "原始像素SHA256": "e54d17c655c402ea3e31e846706b3c46553fd7832b61734b5f8c34ee425f5df5",
+        "图像修订": "r1"
+      },
+      "trace": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "rowId": "row-0002",
+        "imageId": "img-band-01-v1",
+        "imageFile": "band-01.png",
+        "imageVersion": "r1",
+        "profile": "imagej-classic",
+        "roiId": "roi-full-b1",
+        "roi": {
+          "roiId": "roi-full-b1",
+          "name": "roi-full-b1",
+          "kind": "rectangle",
+          "imageId": "img-band-01-v1",
+          "x": 0,
+          "y": 0,
+          "width": 8,
+          "height": 4,
+          "rect": [
+            0,
+            0,
+            8,
+            4
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 8,
+            "height": 4
+          },
+          "coordinateSystem": {
+            "origin": "top-left",
+            "xAxis": "right",
+            "yAxis": "down",
+            "unit": "pixel",
+            "boundsMode": "x>=0,y>=0,x+w<=imageWidth,y+h<=imageHeight",
+            "pixelConvention": "integer grid; pixel (x,y) covers [x,x+1) x [y,y+1)"
+          }
+        },
+        "rect": [
+          0,
+          0,
+          8,
+          4
+        ],
+        "x": 0,
+        "y": 0,
+        "width": 8,
+        "height": 4,
+        "coordinateSystem": {
+          "origin": "top-left",
+          "xAxis": "right",
+          "yAxis": "down",
+          "unit": "pixel",
+          "boundsMode": "x>=0,y>=0,x+w<=imageWidth,y+h<=imageHeight",
+          "pixelConvention": "integer grid; pixel (x,y) covers [x,x+1) x [y,y+1)"
+        },
+        "frame": 0,
+        "channel": 0,
+        "calibration": {
+          "pixelWidth": 2.0,
+          "pixelHeight": 3.0,
+          "pixelArea": 6.0,
+          "unit": "um",
+          "unitLabel": "µm",
+          "imagejUnit": "µm",
+          "axes": [
+            "x-right",
+            "y-down"
+          ],
+          "origin": "top-left pixel edge"
+        },
+        "currentImageId": "img-band-01-v1",
+        "currentImageVersion": "r1",
+        "available": true,
+        "stale": false,
+        "values": {
+          "areaPx": 32,
+          "areaUm2": 192.0,
+          "mean": 57.5,
+          "stdDev": 83.58885556217137,
+          "min": 10.0,
+          "max": 200.0,
+          "intDen": 11040.0,
+          "rawIntDen": 1840.0,
+          "integratedDensity": 11040.0,
+          "sum": 1840.0,
+          "centroid": {
+            "x": 4.0,
+            "y": 2.0,
+            "unit": "pixel",
+            "xCalibrated": 8.0,
+            "yCalibrated": 6.0,
+            "calibratedUnit": "µm"
+          },
+          "roiCenter": {
+            "x": 4.0,
+            "y": 2.0,
+            "unit": "pixel",
+            "xCalibrated": 8.0,
+            "yCalibrated": 6.0
+          }
+        },
+        "row": {
+          "rowId": "row-0002",
+          "sequence": 2,
+          "label": "roi-full-b1#2",
+          "imageId": "img-band-01-v1",
+          "imageFile": "band-01.png",
+          "imageVersion": "r1",
+          "profile": "imagej-classic",
+          "roiId": "roi-full-b1",
+          "roiKind": "rectangle",
+          "roi": {
+            "roiId": "roi-full-b1",
+            "name": "roi-full-b1",
+            "kind": "rectangle",
+            "imageId": "img-band-01-v1",
+            "x": 0,
+            "y": 0,
+            "width": 8,
+            "height": 4,
+            "rect": [
+              0,
+              0,
+              8,
+              4
+            ],
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 8,
+              "height": 4
+            },
+            "coordinateSystem": {
+              "origin": "top-left",
+              "xAxis": "right",
+              "yAxis": "down",
+              "unit": "pixel",
+              "boundsMode": "x>=0,y>=0,x+w<=imageWidth,y+h<=imageHeight",
+              "pixelConvention": "integer grid; pixel (x,y) covers [x,x+1) x [y,y+1)"
+            }
+          },
+          "rect": [
+            0,
+            0,
+            8,
+            4
+          ],
+          "x": 0,
+          "y": 0,
+          "width": 8,
+          "height": 4,
+          "coordinateSystem": {
+            "origin": "top-left",
+            "xAxis": "right",
+            "yAxis": "down",
+            "unit": "pixel",
+            "boundsMode": "x>=0,y>=0,x+w<=imageWidth,y+h<=imageHeight",
+            "pixelConvention": "integer grid; pixel (x,y) covers [x,x+1) x [y,y+1)"
+          },
+          "frame": 0,
+          "channel": 0,
+          "calibration": {
+            "pixelWidth": 2.0,
+            "pixelHeight": 3.0,
+            "pixelArea": 6.0,
+            "unit": "um",
+            "unitLabel": "µm",
+            "imagejUnit": "µm",
+            "axes": [
+              "x-right",
+              "y-down"
+            ],
+            "origin": "top-left pixel edge"
+          },
+          "unitLabel": "µm",
+          "areaUnit": "um^2",
+          "method": "imagej.measure_roi",
+          "runId": "imagej-run-0002",
+          "requestId": "s2-image-band-01-req-0002",
+          "engine": {
+            "name": "labarchive.adapters.imagej",
+            "version": "1.0.0",
+            "imagejVersion": "1.54p"
+          },
+          "inputDigest": "sha256:77d086000c02155dad17ffcda5498e10b76e4fa79f917b534c7aa35879222104",
+          "paramsDigest": "sha256:a0ff818a9ae85622a58968cea266b4f2b3201134fe60a2a8621e9c60d33095e3",
+          "rawPixelHash": "e54d17c655c402ea3e31e846706b3c46553fd7832b61734b5f8c34ee425f5df5",
+          "imagejVersion": "1.54p",
+          "values": {
+            "areaPx": 32,
+            "areaUm2": 192.0,
+            "mean": 57.5,
+            "stdDev": 83.58885556217137,
+            "min": 10.0,
+            "max": 200.0,
+            "intDen": 11040.0,
+            "rawIntDen": 1840.0,
+            "integratedDensity": 11040.0,
+            "sum": 1840.0,
+            "centroid": {
+              "x": 4.0,
+              "y": 2.0,
+              "unit": "pixel",
+              "xCalibrated": 8.0,
+              "yCalibrated": 6.0,
+              "calibratedUnit": "µm"
+            },
+            "roiCenter": {
+              "x": 4.0,
+              "y": 2.0,
+              "unit": "pixel",
+              "xCalibrated": 8.0,
+              "yCalibrated": 6.0
+            }
+          },
+          "resultsTable": {
+            "Area": 192.0,
+            "Mean": 57.5,
+            "StdDev": 83.58885556217137,
+            "Min": 10.0,
+            "Max": 200.0,
+            "X": 8.0,
+            "Y": 6.0,
+            "XM": 8.0,
+            "YM": 6.0,
+            "IntDen": 11040.0,
+            "RawIntDen": 1840.0
+          },
+          "resultsTableColumns": [
+            "Area",
+            "Mean",
+            "StdDev",
+            "Min",
+            "Max",
+            "X",
+            "Y",
+            "XM",
+            "YM",
+            "IntDen",
+            "RawIntDen"
+          ],
+          "resultsTableRowString": "1\t192\t57.500\t83.589\t10\t200\t8\t6\t8\t6\t11040\t1840",
+          "areaPx": 32,
+          "areaUm2": 192.0,
+          "mean": 57.5,
+          "stdDev": 83.58885556217137,
+          "min": 10.0,
+          "max": 200.0,
+          "intDen": 11040.0,
+          "rawIntDen": 1840.0,
+          "integratedDensity": 11040.0,
+          "sum": 1840.0,
+          "centroid": {
+            "x": 4.0,
+            "y": 2.0,
+            "unit": "pixel",
+            "xCalibrated": 8.0,
+            "yCalibrated": 6.0,
+            "calibratedUnit": "µm"
+          },
+          "roiCenter": {
+            "x": 4.0,
+            "y": 2.0,
+            "unit": "pixel",
+            "xCalibrated": 8.0,
+            "yCalibrated": 6.0
+          }
+        }
+      },
+      "prism": {
+        "column": "grp-band-01",
+        "row": 3,
+        "value": 57.5
+      },
+      "group": {
+        "imageKey": "band-01",
+        "imageId": "img-band-01-v1",
+        "columnId": "grp-band-01",
+        "seriesId": "grp-band-01",
+        "n": 2,
+        "values": [
+          200.0,
+          57.5
+        ],
+        "mean": 128.75,
+        "sampleSd": 100.76271631908303,
+        "rowNumbers": [
+          2,
+          5
+        ],
+        "recordIds": [
+          "m-0001",
+          "m-0004"
+        ]
+      },
+      "source": {
+        "imageKey": "band-01",
+        "imageId": "img-band-01-v1",
+        "locator": "images/band-01.png",
+        "initialLocator": "images/band-01.png",
+        "fileSha256": "37a497f594962d292f32eb1ca76badea71b2d184cbfe4439c386960db1f75b16",
+        "rawPixelHash": "e54d17c655c402ea3e31e846706b3c46553fd7832b61734b5f8c34ee425f5df5",
+        "imageVersion": "r1",
+        "measurementCount": 2,
+        "reconnectCount": 0
+      }
+    },
+    "finalRecords": [
+      {
+        "recordId": "m-0001",
+        "sequence": 1,
+        "rowNumber": 2,
+        "prismRow": 2,
+        "imageKey": "band-01",
+        "imageId": "img-band-01-v1",
+        "imageVersion": "r1",
+        "imageFile": "band-01.png",
+        "sourcePath": "images/band-01.png",
+        "sourceSha256": "37a497f594962d292f32eb1ca76badea71b2d184cbfe4439c386960db1f75b16",
+        "rawPixelHash": "e54d17c655c402ea3e31e846706b3c46553fd7832b61734b5f8c34ee425f5df5",
+        "imageResultRowId": "row-0001",
+        "roiId": "roi-1",
+        "roiKind": "rectangle",
+        "rect": [
+          2,
+          1,
+          4,
+          2
+        ],
+        "x": 2,
+        "y": 1,
+        "width": 4,
+        "height": 2,
+        "coordinateSystem": {
+          "origin": "top-left",
+          "xAxis": "right",
+          "yAxis": "down",
+          "unit": "pixel",
+          "boundsMode": "x>=0,y>=0,x+w<=imageWidth,y+h<=imageHeight",
+          "pixelConvention": "integer grid; pixel (x,y) covers [x,x+1) x [y,y+1)"
+        },
+        "calibration": {
+          "pixelWidth": 2.0,
+          "pixelHeight": 3.0,
+          "pixelArea": 6.0,
+          "unit": "um",
+          "unitLabel": "µm",
+          "imagejUnit": "µm",
+          "axes": [
+            "x-right",
+            "y-down"
+          ],
+          "origin": "top-left pixel edge"
+        },
+        "calibrationLabel": "2x3um",
+        "areaPx": 8,
+        "areaUm2": 48.0,
+        "mean": 200.0,
+        "stdDev": 0.0,
+        "min": 200.0,
+        "max": 200.0,
+        "intDen": 9600.0,
+        "rawIntDen": 1600.0,
+        "values": {
+          "areaPx": 8,
+          "areaUm2": 48.0,
+          "mean": 200.0,
+          "stdDev": 0.0,
+          "min": 200.0,
+          "max": 200.0,
+          "intDen": 9600.0,
+          "rawIntDen": 1600.0,
+          "integratedDensity": 9600.0,
+          "sum": 1600.0,
+          "centroid": {
+            "x": 4.0,
+            "y": 2.0,
+            "unit": "pixel",
+            "xCalibrated": 8.0,
+            "yCalibrated": 6.0,
+            "calibratedUnit": "µm"
+          },
+          "roiCenter": {
+            "x": 4.0,
+            "y": 2.0,
+            "unit": "pixel",
+            "xCalibrated": 8.0,
+            "yCalibrated": 6.0
+          }
+        },
+        "resultsTable": {
+          "Area": 48.0,
+          "Mean": 200.0,
+          "StdDev": 0.0,
+          "Min": 200.0,
+          "Max": 200.0,
+          "X": 8.0,
+          "Y": 6.0,
+          "XM": 8.0,
+          "YM": 6.0,
+          "IntDen": 9600.0,
+          "RawIntDen": 1600.0
+        },
+        "imagejVersion": "1.54p",
+        "engine": {
+          "name": "labarchive.adapters.imagej",
+          "version": "1.0.0",
+          "imagejVersion": "1.54p"
+        },
+        "runId": "imagej-run-0001"
+      },
+      {
+        "recordId": "m-0002",
+        "sequence": 2,
+        "rowNumber": 3,
+        "prismRow": 2,
+        "imageKey": "band-02",
+        "imageId": "img-band-02-v1",
+        "imageVersion": "r1",
+        "imageFile": "band-02.png",
+        "sourcePath": "images/band-02.png",
+        "sourceSha256": "22bedc6fdce65837b542a4735e001cd7aba81ca0ccde804f50d8f568c8a296d1",
+        "rawPixelHash": "2b566e10e155a5105dbd984f65f3a5e6b9c74e62969d2af82f02e0a85823b116",
+        "imageResultRowId": "row-0001",
+        "roiId": "roi-2",
+        "roiKind": "rectangle",
+        "rect": [
+          1,
+          1,
+          3,
+          2
+        ],
+        "x": 1,
+        "y": 1,
+        "width": 3,
+        "height": 2,
+        "coordinateSystem": {
+          "origin": "top-left",
+          "xAxis": "right",
+          "yAxis": "down",
+          "unit": "pixel",
+          "boundsMode": "x>=0,y>=0,x+w<=imageWidth,y+h<=imageHeight",
+          "pixelConvention": "integer grid; pixel (x,y) covers [x,x+1) x [y,y+1)"
+        },
+        "calibration": {
+          "pixelWidth": 2.0,
+          "pixelHeight": 3.0,
+          "pixelArea": 6.0,
+          "unit": "um",
+          "unitLabel": "µm",
+          "imagejUnit": "µm",
+          "axes": [
+            "x-right",
+            "y-down"
+          ],
+          "origin": "top-left pixel edge"
+        },
+        "calibrationLabel": "2x3um",
+        "areaPx": 6,
+        "areaUm2": 36.0,
+        "mean": 120.0,
+        "stdDev": 0.0,
+        "min": 120.0,
+        "max": 120.0,
+        "intDen": 4320.0,
+        "rawIntDen": 720.0,
+        "values": {
+          "areaPx": 6,
+          "areaUm2": 36.0,
+          "mean": 120.0,
+          "stdDev": 0.0,
+          "min": 120.0,
+          "max": 120.0,
+          "intDen": 4320.0,
+          "rawIntDen": 720.0,
+          "integratedDensity": 4320.0,
+          "sum": 720.0,
+          "centroid": {
+            "x": 2.5,
+            "y": 2.0,
+            "unit": "pixel",
+            "xCalibrated": 5.0,
+            "yCalibrated": 6.0,
+            "calibratedUnit": "µm"
+          },
+          "roiCenter": {
+            "x": 2.5,
+            "y": 2.0,
+            "unit": "pixel",
+            "xCalibrated": 5.0,
+            "yCalibrated": 6.0
+          }
+        },
+        "resultsTable": {
+          "Area": 36.0,
+          "Mean": 120.0,
+          "StdDev": 0.0,
+          "Min": 120.0,
+          "Max": 120.0,
+          "X": 5.0,
+          "Y": 6.0,
+          "XM": 5.0,
+          "YM": 6.0,
+          "IntDen": 4320.0,
+          "RawIntDen": 720.0
+        },
+        "imagejVersion": "1.54p",
+        "engine": {
+          "name": "labarchive.adapters.imagej",
+          "version": "1.0.0",
+          "imagejVersion": "1.54p"
+        },
+        "runId": "imagej-run-0001"
+      },
+      {
+        "recordId": "m-0003",
+        "sequence": 3,
+        "rowNumber": 4,
+        "prismRow": 3,
+        "imageKey": "band-02",
+        "imageId": "img-band-02-v1",
+        "imageVersion": "r1",
+        "imageFile": "band-02.png",
+        "sourcePath": "images/band-02.png",
+        "sourceSha256": "22bedc6fdce65837b542a4735e001cd7aba81ca0ccde804f50d8f568c8a296d1",
+        "rawPixelHash": "2b566e10e155a5105dbd984f65f3a5e6b9c74e62969d2af82f02e0a85823b116",
+        "imageResultRowId": "row-0002",
+        "roiId": "roi-3",
+        "roiKind": "rectangle",
+        "rect": [
+          2,
+          1,
+          4,
+          2
+        ],
+        "x": 2,
+        "y": 1,
+        "width": 4,
+        "height": 2,
+        "coordinateSystem": {
+          "origin": "top-left",
+          "xAxis": "right",
+          "yAxis": "down",
+          "unit": "pixel",
+          "boundsMode": "x>=0,y>=0,x+w<=imageWidth,y+h<=imageHeight",
+          "pixelConvention": "integer grid; pixel (x,y) covers [x,x+1) x [y,y+1)"
+        },
+        "calibration": {
+          "pixelWidth": 2.0,
+          "pixelHeight": 3.0,
+          "pixelArea": 6.0,
+          "unit": "um",
+          "unitLabel": "µm",
+          "imagejUnit": "µm",
+          "axes": [
+            "x-right",
+            "y-down"
+          ],
+          "origin": "top-left pixel edge"
+        },
+        "calibrationLabel": "2x3um",
+        "areaPx": 8,
+        "areaUm2": 48.0,
+        "mean": 70.0,
+        "stdDev": 53.45224838248488,
+        "min": 20.0,
+        "max": 120.0,
+        "intDen": 3360.0,
+        "rawIntDen": 560.0,
+        "values": {
+          "areaPx": 8,
+          "areaUm2": 48.0,
+          "mean": 70.0,
+          "stdDev": 53.45224838248488,
+          "min": 20.0,
+          "max": 120.0,
+          "intDen": 3360.0,
+          "rawIntDen": 560.0,
+          "integratedDensity": 3360.0,
+          "sum": 560.0,
+          "centroid": {
+            "x": 3.2857142857142856,
+            "y": 2.0,
+            "unit": "pixel",
+            "xCalibrated": 6.571428571428571,
+            "yCalibrated": 6.0,
+            "calibratedUnit": "µm"
+          },
+          "roiCenter": {
+            "x": 4.0,
+            "y": 2.0,
+            "unit": "pixel",
+            "xCalibrated": 8.0,
+            "yCalibrated": 6.0
+          }
+        },
+        "resultsTable": {
+          "Area": 48.0,
+          "Mean": 70.0,
+          "StdDev": 53.45224838248488,
+          "Min": 20.0,
+          "Max": 120.0,
+          "X": 8.0,
+          "Y": 6.0,
+          "XM": 6.571428571428571,
+          "YM": 6.0,
+          "IntDen": 3360.0,
+          "RawIntDen": 560.0
+        },
+        "imagejVersion": "1.54p",
+        "engine": {
+          "name": "labarchive.adapters.imagej",
+          "version": "1.0.0",
+          "imagejVersion": "1.54p"
+        },
+        "runId": "imagej-run-0002"
+      },
+      {
+        "recordId": "m-0005",
+        "sequence": 4,
+        "rowNumber": 5,
+        "prismRow": 3,
+        "imageKey": "band-01",
+        "imageId": "img-band-01-v1",
+        "imageVersion": "r1",
+        "imageFile": "band-01.png",
+        "sourcePath": "images/band-01.png",
+        "sourceSha256": "37a497f594962d292f32eb1ca76badea71b2d184cbfe4439c386960db1f75b16",
+        "rawPixelHash": "e54d17c655c402ea3e31e846706b3c46553fd7832b61734b5f8c34ee425f5df5",
+        "imageResultRowId": "row-0003",
+        "roiId": "roi-full-b1-repeat",
+        "roiKind": "rectangle",
+        "rect": [
+          0,
+          0,
+          8,
+          4
+        ],
+        "x": 0,
+        "y": 0,
+        "width": 8,
+        "height": 4,
+        "coordinateSystem": {
+          "origin": "top-left",
+          "xAxis": "right",
+          "yAxis": "down",
+          "unit": "pixel",
+          "boundsMode": "x>=0,y>=0,x+w<=imageWidth,y+h<=imageHeight",
+          "pixelConvention": "integer grid; pixel (x,y) covers [x,x+1) x [y,y+1)"
+        },
+        "calibration": {
+          "pixelWidth": 2.0,
+          "pixelHeight": 3.0,
+          "pixelArea": 6.0,
+          "unit": "um",
+          "unitLabel": "µm",
+          "imagejUnit": "µm",
+          "axes": [
+            "x-right",
+            "y-down"
+          ],
+          "origin": "top-left pixel edge"
+        },
+        "calibrationLabel": "2x3um",
+        "areaPx": 32,
+        "areaUm2": 192.0,
+        "mean": 57.5,
+        "stdDev": 83.58885556217137,
+        "min": 10.0,
+        "max": 200.0,
+        "intDen": 11040.0,
+        "rawIntDen": 1840.0,
+        "values": {
+          "areaPx": 32,
+          "areaUm2": 192.0,
+          "mean": 57.5,
+          "stdDev": 83.58885556217137,
+          "min": 10.0,
+          "max": 200.0,
+          "intDen": 11040.0,
+          "rawIntDen": 1840.0,
+          "integratedDensity": 11040.0,
+          "sum": 1840.0,
+          "centroid": {
+            "x": 4.0,
+            "y": 2.0,
+            "unit": "pixel",
+            "xCalibrated": 8.0,
+            "yCalibrated": 6.0,
+            "calibratedUnit": "µm"
+          },
+          "roiCenter": {
+            "x": 4.0,
+            "y": 2.0,
+            "unit": "pixel",
+            "xCalibrated": 8.0,
+            "yCalibrated": 6.0
+          }
+        },
+        "resultsTable": {
+          "Area": 192.0,
+          "Mean": 57.5,
+          "StdDev": 83.58885556217137,
+          "Min": 10.0,
+          "Max": 200.0,
+          "X": 8.0,
+          "Y": 6.0,
+          "XM": 8.0,
+          "YM": 6.0,
+          "IntDen": 11040.0,
+          "RawIntDen": 1840.0
+        },
+        "imagejVersion": "1.54p",
+        "engine": {
+          "name": "labarchive.adapters.imagej",
+          "version": "1.0.0",
+          "imagejVersion": "1.54p"
+        },
+        "runId": "imagej-run-0003"
+      }
+    ],
+    "finalSheetRows": [
+      {
+        "序号": 1,
+        "图像文件": "band-01.png",
+        "图像版本ID": "img-band-01-v1",
+        "ROI": "roi-1",
+        "X": 2,
+        "Y": 1,
+        "宽": 4,
+        "高": 2,
+        "面积px": 8,
+        "面积um2": 48.0,
+        "均值": 200.0,
+        "标定": "2x3um",
+        "来源路径": "images/band-01.png",
+        "原始像素SHA256": "e54d17c655c402ea3e31e846706b3c46553fd7832b61734b5f8c34ee425f5df5",
+        "图像修订": "r1"
+      },
+      {
+        "序号": 2,
+        "图像文件": "band-02.png",
+        "图像版本ID": "img-band-02-v1",
+        "ROI": "roi-2",
+        "X": 1,
+        "Y": 1,
+        "宽": 3,
+        "高": 2,
+        "面积px": 6,
+        "面积um2": 36.0,
+        "均值": 120.0,
+        "标定": "2x3um",
+        "来源路径": "images/band-02.png",
+        "原始像素SHA256": "2b566e10e155a5105dbd984f65f3a5e6b9c74e62969d2af82f02e0a85823b116",
+        "图像修订": "r1"
+      },
+      {
+        "序号": 3,
+        "图像文件": "band-02.png",
+        "图像版本ID": "img-band-02-v1",
+        "ROI": "roi-3",
+        "X": 2,
+        "Y": 1,
+        "宽": 4,
+        "高": 2,
+        "面积px": 8,
+        "面积um2": 48.0,
+        "均值": 70.0,
+        "标定": "2x3um",
+        "来源路径": "images/band-02.png",
+        "原始像素SHA256": "2b566e10e155a5105dbd984f65f3a5e6b9c74e62969d2af82f02e0a85823b116",
+        "图像修订": "r1"
+      },
+      {
+        "序号": 4,
+        "图像文件": "band-01.png",
+        "图像版本ID": "img-band-01-v1",
+        "ROI": "roi-full-b1-repeat",
+        "X": 0,
+        "Y": 0,
+        "宽": 8,
+        "高": 4,
+        "面积px": 32,
+        "面积um2": 192.0,
+        "均值": 57.5,
+        "标定": "2x3um",
+        "来源路径": "images/band-01.png",
+        "原始像素SHA256": "e54d17c655c402ea3e31e846706b3c46553fd7832b61734b5f8c34ee425f5df5",
+        "图像修订": "r1"
+      }
+    ],
+    "finalGroupSummary": {
+      "groups": [
+        {
+          "imageKey": "band-01",
+          "imageId": "img-band-01-v1",
+          "columnId": "grp-band-01",
+          "seriesId": "grp-band-01",
+          "n": 2,
+          "values": [
+            200.0,
+            57.5
+          ],
+          "mean": 128.75,
+          "sampleSd": 100.76271631908303,
+          "rowNumbers": [
+            2,
+            5
+          ],
+          "recordIds": [
+            "m-0001",
+            "m-0005"
+          ]
+        },
+        {
+          "imageKey": "band-02",
+          "imageId": "img-band-02-v1",
+          "columnId": "grp-band-02",
+          "seriesId": "grp-band-02",
+          "n": 2,
+          "values": [
+            120.0,
+            70.0
+          ],
+          "mean": 95.0,
+          "sampleSd": 35.35533905932738,
+          "rowNumbers": [
+            3,
+            4
+          ],
+          "recordIds": [
+            "m-0002",
+            "m-0003"
+          ]
+        }
+      ],
+      "rowCount": 4,
+      "prismDocumentVersion": "r9",
+      "prismInputDigest": "sha256:9a1565bf8a57889f033cfa876b9abee72697cf46b43f1b443b6e88d4b4f546b0",
+      "prismAnalysis": {
+        "ok": true,
+        "resultVersion": "r9",
+        "method": "ttest_independent_two_sample",
+        "sampleSizes": {
+          "grp-band-01": 2,
+          "grp-band-02": 2
+        },
+        "mean1": 128.75,
+        "mean2": 95.0,
+        "variance1": 10153.125,
+        "variance2": 1250.0,
+        "pValue": 0.6986389414600231,
+        "inputDigest": "sha256:9a1565bf8a57889f033cfa876b9abee72697cf46b43f1b443b6e88d4b4f546b0"
+      },
+      "prismGraphVersion": "r9",
+      "prismGraphResultVersion": "r9"
+    },
+    "stateLogs": {
+      "append": [
+        {
+          "rowNumber": 2,
+          "recordId": "m-0001",
+          "imageKey": "band-01",
+          "mean": 200.0
+        },
+        {
+          "rowNumber": 3,
+          "recordId": "m-0002",
+          "imageKey": "band-02",
+          "mean": 120.0
+        },
+        {
+          "rowNumber": 4,
+          "recordId": "m-0003",
+          "imageKey": "band-02",
+          "mean": 70.0
+        },
+        {
+          "rowNumber": 5,
+          "recordId": "m-0004",
+          "imageKey": "band-01",
+          "mean": 57.5
+        },
+        {
+          "rowNumber": 5,
+          "recordId": "m-0005",
+          "imageKey": "band-01",
+          "mean": 57.5
+        }
+      ],
+      "remove": [
+        {
+          "operation": "undo",
+          "rowNumber": 5
+        },
+        {
+          "operation": "delete",
+          "rowNumber": 5
+        }
+      ],
+      "duplicateAttempts": [
+        {
+          "imageKey": "band-01",
+          "rect": [
+            2,
+            1,
+            4,
+            2
+          ],
+          "roiId": "roi-dup",
+          "duplicate": true,
+          "rowNumber": 2,
+          "recordId": "m-0001",
+          "appended": false
+        }
+      ],
+      "prismAnalysisEvents": [
+        {
+          "counts": {
+            "band-01": 1,
+            "band-02": 0
+          },
+          "prismDocumentVersion": "r2",
+          "status": "insufficient_samples",
+          "reason": "not_analyzed"
+        },
+        {
+          "counts": {
+            "band-01": 1,
+            "band-02": 1
+          },
+          "prismDocumentVersion": "r3",
+          "status": "insufficient_samples",
+          "reason": "not_analyzed"
+        },
+        {
+          "counts": {
+            "band-01": 1,
+            "band-02": 2
+          },
+          "prismDocumentVersion": "r4",
+          "status": "insufficient_samples",
+          "reason": "not_analyzed"
+        },
+        {
+          "counts": {
+            "band-01": 2,
+            "band-02": 2
+          },
+          "prismDocumentVersion": "r5",
+          "status": "succeeded",
+          "resultVersion": "r5",
+          "sampleSizes": {
+            "grp-band-01": 2,
+            "grp-band-02": 2
+          },
+          "mean1": 128.75,
+          "mean2": 95.0,
+          "variance1": 10153.125,
+          "variance2": 1250.0,
+          "pValue": 0.6986389414600231
+        },
+        {
+          "counts": {
+            "band-01": 1,
+            "band-02": 2
+          },
+          "prismDocumentVersion": "r6",
+          "status": "insufficient_samples",
+          "reason": "insufficient_samples"
+        },
+        {
+          "counts": {
+            "band-01": 2,
+            "band-02": 2
+          },
+          "prismDocumentVersion": "r7",
+          "status": "succeeded",
+          "resultVersion": "r7",
+          "sampleSizes": {
+            "grp-band-01": 2,
+            "grp-band-02": 2
+          },
+          "mean1": 128.75,
+          "mean2": 95.0,
+          "variance1": 10153.125,
+          "variance2": 1250.0,
+          "pValue": 0.6986389414600231
+        },
+        {
+          "counts": {
+            "band-01": 1,
+            "band-02": 2
+          },
+          "prismDocumentVersion": "r8",
+          "status": "insufficient_samples",
+          "reason": "insufficient_samples"
+        },
+        {
+          "counts": {
+            "band-01": 2,
+            "band-02": 2
+          },
+          "prismDocumentVersion": "r9",
+          "status": "succeeded",
+          "resultVersion": "r9",
+          "sampleSizes": {
+            "grp-band-01": 2,
+            "grp-band-02": 2
+          },
+          "mean1": 128.75,
+          "mean2": 95.0,
+          "variance1": 10153.125,
+          "variance2": 1250.0,
+          "pValue": 0.6986389414600231
+        }
+      ]
+    },
+    "slides": {
+      "state": {
+        "presentationVersion": "r26",
+        "slideOrder": [
+          "s1",
+          "s2",
+          "s3"
+        ],
+        "thumbnails": [
+          {
+            "slideId": "s1",
+            "title": "S2 WB 灰度测量与汇报",
+            "order": 1
+          },
+          {
+            "slideId": "s2",
+            "title": "结果摘要与动态/冻结图",
+            "order": 2
+          },
+          {
+            "slideId": "s3",
+            "title": "方法与边界",
+            "order": 3
+          }
+        ],
+        "charts": [
+          {
+            "slideId": "s2",
+            "shapeId": "sh7",
+            "name": "WB 动态图",
+            "chartMode": "dynamic",
+            "frozen": false,
+            "sourceId": "prism:s2:wb-grouped",
+            "bindingVersion": "r9",
+            "sourceVersion": "r9",
+            "inputDigest": "sha256:9a1565bf8a57889f033cfa876b9abee72697cf46b43f1b443b6e88d4b4f546b0",
+            "pngSha256": "a77e2b1999f7d4ef6867e0a340467b0408d799810ba1a7c8017c20a117d41864",
+            "frame": {
+              "x": 500000,
+              "y": 1600000,
+              "width": 3500000,
+              "height": 2200000
+            },
+            "stale": false,
+            "pendingVersion": null,
+            "analysisSummary": {
+              "method": "ttest_independent_two_sample",
+              "methodLabel": "independent two-sample t-test (two-sided, equal variance)",
+              "parameters": {
+                "equal_variance": true,
+                "alternative": "two-sided",
+                "alpha": 0.05,
+                "confidenceLevel": 0.95
+              },
+              "values": {
+                "mean1": 128.75,
+                "mean2": 95.0,
+                "variance1": 10153.125,
+                "variance2": 1250.0,
+                "difference": 33.75,
+                "t": 0.4469684125892593,
+                "df": 2,
+                "pValue": 0.6986389414600231,
+                "ciLow": -291.13767782901243,
+                "ciHigh": 358.63767782901243,
+                "tCritical": 4.302652729749463
+              },
+              "sampleSizes": {
+                "grp-band-01": 2,
+                "grp-band-02": 2
+              },
+              "exclusions": [],
+              "emptyCells": [],
+              "inputDigest": "sha256:9a1565bf8a57889f033cfa876b9abee72697cf46b43f1b443b6e88d4b4f546b0",
+              "resultVersion": "r9",
+              "engine": {
+                "name": "labarchive.workers.stats.ttest",
+                "version": "1.0.0"
+              },
+              "precision": {
+                "numericFormat": "IEEE-754 float64 (Python float)",
+                "rounding": "unrounded; display formatting belongs to consumers",
+                "toleranceRule": "abs(actual-reference) <= 1e-10 + 1e-8*abs(reference)",
+                "pValue": "two-sided Student t via regularized incomplete beta (Lentz continued fraction)",
+                "tCritical": "bisection on two-sided p-value to <=1e-13"
+              }
+            },
+            "zIndex": 3
+          },
+          {
+            "slideId": "s2",
+            "shapeId": "sh8",
+            "name": "WB 冻结图",
+            "chartMode": "frozen",
+            "frozen": true,
+            "sourceId": "prism:s2:wb-grouped",
+            "bindingVersion": "r3",
+            "sourceVersion": "r3",
+            "inputDigest": "sha256:522bc9e3ab5860ec83f2c5e01c2c6dee15ca3518afa66abf9c5a30a220066fcd",
+            "pngSha256": "be1563fb1715b71c7072be93dc163114e840a4e4678f6ba65db1b5959a07e178",
+            "frame": {
+              "x": 4300000,
+              "y": 1600000,
+              "width": 3500000,
+              "height": 2200000
+            },
+            "stale": false,
+            "pendingVersion": null,
+            "analysisSummary": {},
+            "zIndex": 4
+          }
+        ],
+        "located": {
+          "sh7": {
+            "ok": true,
+            "chartMode": "dynamic",
+            "frozen": false,
+            "sourceVersion": "r9",
+            "bindingVersion": "r9",
+            "currentSourceVersion": "r9",
+            "pngSha256": "a77e2b1999f7d4ef6867e0a340467b0408d799810ba1a7c8017c20a117d41864",
+            "stdStale": false,
+            "analysisSummary": {
+              "method": "ttest_independent_two_sample",
+              "methodLabel": "independent two-sample t-test (two-sided, equal variance)",
+              "parameters": {
+                "equal_variance": true,
+                "alternative": "two-sided",
+                "alpha": 0.05,
+                "confidenceLevel": 0.95
+              },
+              "values": {
+                "mean1": 128.75,
+                "mean2": 95.0,
+                "variance1": 10153.125,
+                "variance2": 1250.0,
+                "difference": 33.75,
+                "t": 0.4469684125892593,
+                "df": 2,
+                "pValue": 0.6986389414600231,
+                "ciLow": -291.13767782901243,
+                "ciHigh": 358.63767782901243,
+                "tCritical": 4.302652729749463
+              },
+              "sampleSizes": {
+                "grp-band-01": 2,
+                "grp-band-02": 2
+              },
+              "exclusions": [],
+              "emptyCells": [],
+              "inputDigest": "sha256:9a1565bf8a57889f033cfa876b9abee72697cf46b43f1b443b6e88d4b4f546b0",
+              "resultVersion": "r9",
+              "engine": {
+                "name": "labarchive.workers.stats.ttest",
+                "version": "1.0.0"
+              },
+              "precision": {
+                "numericFormat": "IEEE-754 float64 (Python float)",
+                "rounding": "unrounded; display formatting belongs to consumers",
+                "toleranceRule": "abs(actual-reference) <= 1e-10 + 1e-8*abs(reference)",
+                "pValue": "two-sided Student t via regularized incomplete beta (Lentz continued fraction)",
+                "tCritical": "bisection on two-sided p-value to <=1e-13"
+              }
+            },
+            "sourceTrace": {
+              "sourceId": "prism:s2:wb-grouped",
+              "version": "r9",
+              "versionAvailable": true,
+              "entry": {
+                "sourceId": "prism:s2:wb-grouped",
+                "resultVersion": "r9",
+                "inputDigest": "sha256:9a1565bf8a57889f033cfa876b9abee72697cf46b43f1b443b6e88d4b4f546b0",
+                "graph": {
+                  "schema": "prism.graph.v1",
+                  "graphId": "graph-s2",
+                  "title": "S2 WB 均值按图分组",
+                  "dataVersion": "r9",
+                  "resultVersion": "r9",
+                  "inputDigest": "sha256:9a1565bf8a57889f033cfa876b9abee72697cf46b43f1b443b6e88d4b4f546b0",
+                  "styleRevision": 0,
+                  "series": [
+                    {
+                      "seriesId": "grp-band-01",
+                      "name": "band-01.png",
+                      "points": [
+                        {
+                          "row": 2,
+                          "state": "value",
+                          "value": 200.0,
+                          "plotted": true
+                        },
+                        {
+                          "row": 3,
+                          "state": "value",
+                          "value": 57.5,
+                          "plotted": true
+                        }
+                      ],
+                      "style": {
+                        "pointShape": "circle",
+                        "color": "#195BBD",
+                        "pointSize": 6.0,
+                        "lineWidth": 1.5
+                      }
+                    },
+                    {
+                      "seriesId": "grp-band-02",
+                      "name": "band-02.png",
+                      "points": [
+                        {
+                          "row": 2,
+                          "state": "value",
+                          "value": 120.0,
+                          "plotted": true
+                        },
+                        {
+                          "row": 3,
+                          "state": "value",
+                          "value": 70.0,
+                          "plotted": true
+                        }
+                      ],
+                      "style": {
+                        "pointShape": "circle",
+                        "color": "#D9534F",
+                        "pointSize": 6.0,
+                        "lineWidth": 1.5
+                      }
+                    }
+                  ],
+                  "analysisSummary": {
+                    "method": "ttest_independent_two_sample",
+                    "methodLabel": "independent two-sample t-test (two-sided, equal variance)",
+                    "parameters": {
+                      "equal_variance": true,
+                      "alternative": "two-sided",
+                      "alpha": 0.05,
+                      "confidenceLevel": 0.95
+                    },
+                    "values": {
+                      "mean1": 128.75,
+                      "mean2": 95.0,
+                      "variance1": 10153.125,
+                      "variance2": 1250.0,
+                      "difference": 33.75,
+                      "t": 0.4469684125892593,
+                      "df": 2,
+                      "pValue": 0.6986389414600231,
+                      "ciLow": -291.13767782901243,
+                      "ciHigh": 358.63767782901243,
+                      "tCritical": 4.302652729749463
+                    },
+                    "sampleSizes": {
+                      "grp-band-01": 2,
+                      "grp-band-02": 2
+                    },
+                    "exclusions": [],
+                    "emptyCells": [],
+                    "inputDigest": "sha256:9a1565bf8a57889f033cfa876b9abee72697cf46b43f1b443b6e88d4b4f546b0",
+                    "resultVersion": "r9",
+                    "engine": {
+                      "name": "labarchive.workers.stats.ttest",
+                      "version": "1.0.0"
+                    },
+                    "precision": {
+                      "numericFormat": "IEEE-754 float64 (Python float)",
+                      "rounding": "unrounded; display formatting belongs to consumers",
+                      "toleranceRule": "abs(actual-reference) <= 1e-10 + 1e-8*abs(reference)",
+                      "pValue": "two-sided Student t via regularized incomplete beta (Lentz continued fraction)",
+                      "tCritical": "bisection on two-sided p-value to <=1e-13"
+                    }
+                  }
+                }
+              },
+              "currentSourceVersion": "r9",
+              "frozenAtVersion": null,
+              "traceable": true
+            },
+            "frame": {
+              "x": 500000,
+              "y": 1600000,
+              "width": 3500000,
+              "height": 2200000
+            }
+          },
+          "sh8": {
+            "ok": true,
+            "chartMode": "frozen",
+            "frozen": true,
+            "sourceVersion": "r3",
+            "bindingVersion": "r3",
+            "currentSourceVersion": "r9",
+            "pngSha256": "be1563fb1715b71c7072be93dc163114e840a4e4678f6ba65db1b5959a07e178",
+            "stdStale": false,
+            "analysisSummary": {},
+            "sourceTrace": {
+              "sourceId": "prism:s2:wb-grouped",
+              "version": "r3",
+              "versionAvailable": true,
+              "entry": {
+                "sourceId": "prism:s2:wb-grouped",
+                "resultVersion": "r3",
+                "inputDigest": "sha256:522bc9e3ab5860ec83f2c5e01c2c6dee15ca3518afa66abf9c5a30a220066fcd",
+                "graph": {
+                  "schema": "prism.graph.v1",
+                  "graphId": "graph-s2",
+                  "title": "S2 WB 均值按图分组",
+                  "dataVersion": "r3",
+                  "resultVersion": null,
+                  "inputDigest": "sha256:522bc9e3ab5860ec83f2c5e01c2c6dee15ca3518afa66abf9c5a30a220066fcd",
+                  "styleRevision": 0,
+                  "series": [
+                    {
+                      "seriesId": "grp-band-01",
+                      "name": "band-01.png",
+                      "points": [
+                        {
+                          "row": 2,
+                          "state": "value",
+                          "value": 200.0,
+                          "plotted": true
+                        }
+                      ],
+                      "style": {
+                        "pointShape": "circle",
+                        "color": "#195BBD",
+                        "pointSize": 6.0,
+                        "lineWidth": 1.5
+                      }
+                    },
+                    {
+                      "seriesId": "grp-band-02",
+                      "name": "band-02.png",
+                      "points": [
+                        {
+                          "row": 2,
+                          "state": "value",
+                          "value": 120.0,
+                          "plotted": true
+                        }
+                      ],
+                      "style": {
+                        "pointShape": "circle",
+                        "color": "#D9534F",
+                        "pointSize": 6.0,
+                        "lineWidth": 1.5
+                      }
+                    }
+                  ],
+                  "analysisSummary": null
+                }
+              },
+              "currentSourceVersion": "r9",
+              "frozenAtVersion": "r3",
+              "traceable": true
+            },
+            "frame": {
+              "x": 4300000,
+              "y": 1600000,
+              "width": 3500000,
+              "height": 2200000
+            }
+          }
+        },
+        "summaryText": "S2 测量摘要（4 行；按图像分组）\nband-01: n=2 均值=128.75 SD=100.7627163 值=[200, 57.5]\nband-02: n=2 均值=95 SD=35.35533906 值=[120, 70]",
+        "dynamicChartId": "sh7",
+        "frozenChartId": "sh8",
+        "frozenInitial": {
+          "shapeId": "sh8",
+          "sourceVersion": "r3",
+          "bindingVersion": "r3",
+          "pngSha256": "be1563fb1715b71c7072be93dc163114e840a4e4678f6ba65db1b5959a07e178",
+          "analysisSummary": {},
+          "graphData": {
+            "schema": "prism.graph.v1",
+            "resultVersion": null,
+            "inputDigest": "sha256:522bc9e3ab5860ec83f2c5e01c2c6dee15ca3518afa66abf9c5a30a220066fcd",
+            "dataVersion": "r3",
+            "series": [
+              {
+                "seriesId": "grp-band-01",
+                "name": "band-01.png",
+                "style": {
+                  "pointShape": "circle",
+                  "color": "#195BBD",
+                  "pointSize": 6.0,
+                  "lineWidth": 1.5
+                },
+                "points": [
+                  {
+                    "row": 2,
+                    "value": 200.0,
+                    "state": "value",
+                    "plotted": true
+                  }
+                ],
+                "mean": 200.0
+              },
+              {
+                "seriesId": "grp-band-02",
+                "name": "band-02.png",
+                "style": {
+                  "pointShape": "circle",
+                  "color": "#D9534F",
+                  "pointSize": 6.0,
+                  "lineWidth": 1.5
+                },
+                "points": [
+                  {
+                    "row": 2,
+                    "value": 120.0,
+                    "state": "value",
+                    "plotted": true
+                  }
+                ],
+                "mean": 120.0
+              }
+            ],
+            "analysisSummary": {}
+          },
+          "frame": {
+            "x": 4300000,
+            "y": 1600000,
+            "width": 3500000,
+            "height": 2200000
+          },
+          "sourceTrace": {
+            "sourceId": "prism:s2:wb-grouped",
+            "version": "r3",
+            "versionAvailable": true,
+            "entry": {
+              "sourceId": "prism:s2:wb-grouped",
+              "resultVersion": "r3",
+              "inputDigest": "sha256:522bc9e3ab5860ec83f2c5e01c2c6dee15ca3518afa66abf9c5a30a220066fcd",
+              "graph": {
+                "schema": "prism.graph.v1",
+                "graphId": "graph-s2",
+                "title": "S2 WB 均值按图分组",
+                "dataVersion": "r3",
+                "resultVersion": null,
+                "inputDigest": "sha256:522bc9e3ab5860ec83f2c5e01c2c6dee15ca3518afa66abf9c5a30a220066fcd",
+                "styleRevision": 0,
+                "series": [
+                  {
+                    "seriesId": "grp-band-01",
+                    "name": "band-01.png",
+                    "points": [
+                      {
+                        "row": 2,
+                        "state": "value",
+                        "value": 200.0,
+                        "plotted": true
+                      }
+                    ],
+                    "style": {
+                      "pointShape": "circle",
+                      "color": "#195BBD",
+                      "pointSize": 6.0,
+                      "lineWidth": 1.5
+                    }
+                  },
+                  {
+                    "seriesId": "grp-band-02",
+                    "name": "band-02.png",
+                    "points": [
+                      {
+                        "row": 2,
+                        "state": "value",
+                        "value": 120.0,
+                        "plotted": true
+                      }
+                    ],
+                    "style": {
+                      "pointShape": "circle",
+                      "color": "#D9534F",
+                      "pointSize": 6.0,
+                      "lineWidth": 1.5
+                    }
+                  }
+                ],
+                "analysisSummary": null
+              }
+            },
+            "currentSourceVersion": "r3",
+            "frozenAtVersion": "r3",
+            "traceable": true
+          }
+        }
+      },
+      "located": {
+        "sh7": {
+          "ok": true,
+          "chartMode": "dynamic",
+          "frozen": false,
+          "sourceVersion": "r9",
+          "bindingVersion": "r9",
+          "currentSourceVersion": "r9",
+          "pngSha256": "a77e2b1999f7d4ef6867e0a340467b0408d799810ba1a7c8017c20a117d41864",
+          "analysisSummary": {
+            "method": "ttest_independent_two_sample",
+            "methodLabel": "independent two-sample t-test (two-sided, equal variance)",
+            "parameters": {
+              "equal_variance": true,
+              "alternative": "two-sided",
+              "alpha": 0.05,
+              "confidenceLevel": 0.95
+            },
+            "values": {
+              "mean1": 128.75,
+              "mean2": 95.0,
+              "variance1": 10153.125,
+              "variance2": 1250.0,
+              "difference": 33.75,
+              "t": 0.4469684125892593,
+              "df": 2,
+              "pValue": 0.6986389414600231,
+              "ciLow": -291.13767782901243,
+              "ciHigh": 358.63767782901243,
+              "tCritical": 4.302652729749463
+            },
+            "sampleSizes": {
+              "grp-band-01": 2,
+              "grp-band-02": 2
+            },
+            "exclusions": [],
+            "emptyCells": [],
+            "inputDigest": "sha256:9a1565bf8a57889f033cfa876b9abee72697cf46b43f1b443b6e88d4b4f546b0",
+            "resultVersion": "r9",
+            "engine": {
+              "name": "labarchive.workers.stats.ttest",
+              "version": "1.0.0"
+            },
+            "precision": {
+              "numericFormat": "IEEE-754 float64 (Python float)",
+              "rounding": "unrounded; display formatting belongs to consumers",
+              "toleranceRule": "abs(actual-reference) <= 1e-10 + 1e-8*abs(reference)",
+              "pValue": "two-sided Student t via regularized incomplete beta (Lentz continued fraction)",
+              "tCritical": "bisection on two-sided p-value to <=1e-13"
+            }
+          },
+          "frame": {
+            "x": 500000,
+            "y": 1600000,
+            "width": 3500000,
+            "height": 2200000
+          },
+          "stale": false,
+          "pendingVersion": null,
+          "sourceTrace": {
+            "sourceId": "prism:s2:wb-grouped",
+            "version": "r9",
+            "versionAvailable": true,
+            "entry": {
+              "sourceId": "prism:s2:wb-grouped",
+              "resultVersion": "r9",
+              "inputDigest": "sha256:9a1565bf8a57889f033cfa876b9abee72697cf46b43f1b443b6e88d4b4f546b0",
+              "graph": {
+                "schema": "prism.graph.v1",
+                "graphId": "graph-s2",
+                "title": "S2 WB 均值按图分组",
+                "dataVersion": "r9",
+                "resultVersion": "r9",
+                "inputDigest": "sha256:9a1565bf8a57889f033cfa876b9abee72697cf46b43f1b443b6e88d4b4f546b0",
+                "styleRevision": 0,
+                "series": [
+                  {
+                    "seriesId": "grp-band-01",
+                    "name": "band-01.png",
+                    "points": [
+                      {
+                        "row": 2,
+                        "state": "value",
+                        "value": 200.0,
+                        "plotted": true
+                      },
+                      {
+                        "row": 3,
+                        "state": "value",
+                        "value": 57.5,
+                        "plotted": true
+                      }
+                    ],
+                    "style": {
+                      "pointShape": "circle",
+                      "color": "#195BBD",
+                      "pointSize": 6.0,
+                      "lineWidth": 1.5
+                    }
+                  },
+                  {
+                    "seriesId": "grp-band-02",
+                    "name": "band-02.png",
+                    "points": [
+                      {
+                        "row": 2,
+                        "state": "value",
+                        "value": 120.0,
+                        "plotted": true
+                      },
+                      {
+                        "row": 3,
+                        "state": "value",
+                        "value": 70.0,
+                        "plotted": true
+                      }
+                    ],
+                    "style": {
+                      "pointShape": "circle",
+                      "color": "#D9534F",
+                      "pointSize": 6.0,
+                      "lineWidth": 1.5
+                    }
+                  }
+                ],
+                "analysisSummary": {
+                  "method": "ttest_independent_two_sample",
+                  "methodLabel": "independent two-sample t-test (two-sided, equal variance)",
+                  "parameters": {
+                    "equal_variance": true,
+                    "alternative": "two-sided",
+                    "alpha": 0.05,
+                    "confidenceLevel": 0.95
+                  },
+                  "values": {
+                    "mean1": 128.75,
+                    "mean2": 95.0,
+                    "variance1": 10153.125,
+                    "variance2": 1250.0,
+                    "difference": 33.75,
+                    "t": 0.4469684125892593,
+                    "df": 2,
+                    "pValue": 0.6986389414600231,
+                    "ciLow": -291.13767782901243,
+                    "ciHigh": 358.63767782901243,
+                    "tCritical": 4.302652729749463
+                  },
+                  "sampleSizes": {
+                    "grp-band-01": 2,
+                    "grp-band-02": 2
+                  },
+                  "exclusions": [],
+                  "emptyCells": [],
+                  "inputDigest": "sha256:9a1565bf8a57889f033cfa876b9abee72697cf46b43f1b443b6e88d4b4f546b0",
+                  "resultVersion": "r9",
+                  "engine": {
+                    "name": "labarchive.workers.stats.ttest",
+                    "version": "1.0.0"
+                  },
+                  "precision": {
+                    "numericFormat": "IEEE-754 float64 (Python float)",
+                    "rounding": "unrounded; display formatting belongs to consumers",
+                    "toleranceRule": "abs(actual-reference) <= 1e-10 + 1e-8*abs(reference)",
+                    "pValue": "two-sided Student t via regularized incomplete beta (Lentz continued fraction)",
+                    "tCritical": "bisection on two-sided p-value to <=1e-13"
+                  }
+                }
+              }
+            },
+            "currentSourceVersion": "r9",
+            "frozenAtVersion": null,
+            "traceable": true
+          }
+        },
+        "sh8": {
+          "ok": true,
+          "chartMode": "frozen",
+          "frozen": true,
+          "sourceVersion": "r3",
+          "bindingVersion": "r3",
+          "currentSourceVersion": "r9",
+          "pngSha256": "be1563fb1715b71c7072be93dc163114e840a4e4678f6ba65db1b5959a07e178",
+          "analysisSummary": {},
+          "frame": {
+            "x": 4300000,
+            "y": 1600000,
+            "width": 3500000,
+            "height": 2200000
+          },
+          "stale": false,
+          "pendingVersion": null,
+          "sourceTrace": {
+            "sourceId": "prism:s2:wb-grouped",
+            "version": "r3",
+            "versionAvailable": true,
+            "entry": {
+              "sourceId": "prism:s2:wb-grouped",
+              "resultVersion": "r3",
+              "inputDigest": "sha256:522bc9e3ab5860ec83f2c5e01c2c6dee15ca3518afa66abf9c5a30a220066fcd",
+              "graph": {
+                "schema": "prism.graph.v1",
+                "graphId": "graph-s2",
+                "title": "S2 WB 均值按图分组",
+                "dataVersion": "r3",
+                "resultVersion": null,
+                "inputDigest": "sha256:522bc9e3ab5860ec83f2c5e01c2c6dee15ca3518afa66abf9c5a30a220066fcd",
+                "styleRevision": 0,
+                "series": [
+                  {
+                    "seriesId": "grp-band-01",
+                    "name": "band-01.png",
+                    "points": [
+                      {
+                        "row": 2,
+                        "state": "value",
+                        "value": 200.0,
+                        "plotted": true
+                      }
+                    ],
+                    "style": {
+                      "pointShape": "circle",
+                      "color": "#195BBD",
+                      "pointSize": 6.0,
+                      "lineWidth": 1.5
+                    }
+                  },
+                  {
+                    "seriesId": "grp-band-02",
+                    "name": "band-02.png",
+                    "points": [
+                      {
+                        "row": 2,
+                        "state": "value",
+                        "value": 120.0,
+                        "plotted": true
+                      }
+                    ],
+                    "style": {
+                      "pointShape": "circle",
+                      "color": "#D9534F",
+                      "pointSize": 6.0,
+                      "lineWidth": 1.5
+                    }
+                  }
+                ],
+                "analysisSummary": null
+              }
+            },
+            "currentSourceVersion": "r9",
+            "frozenAtVersion": "r3",
+            "traceable": true
+          }
+        }
+      },
+      "summaryText": "S2 测量摘要（4 行；按图像分组）\nband-01: n=2 均值=128.75 SD=100.7627163 值=[200, 57.5]\nband-02: n=2 均值=95 SD=35.35533906 值=[120, 70]",
+      "snapshotReopenEqual": true,
+      "reopenChars": 24453,
+      "reopenLocationsEqual": true
+    },
+    "sourceGuard": {
+      "sourceSummaryFinal": {
+        "imageKey": "band-01",
+        "imageId": "img-band-01-v1",
+        "locator": "moved/band-01.png",
+        "initialLocator": "images/band-01.png",
+        "fileSha256": "37a497f594962d292f32eb1ca76badea71b2d184cbfe4439c386960db1f75b16",
+        "rawPixelHash": "e54d17c655c402ea3e31e846706b3c46553fd7832b61734b5f8c34ee425f5df5",
+        "imageVersion": "r1",
+        "measurementCount": 2,
+        "reconnectCount": 2
+      },
+      "sourceEvents": [
+        {
+          "event": "external_move",
+          "imageKey": "band-01",
+          "fromLocator": "images/band-01.png",
+          "toLocation": "moved/band-01.png",
+          "recordedLocatorKept": "images/band-01.png"
+        },
+        {
+          "event": "reconnect_rejected",
+          "imageKey": "band-01",
+          "candidate": "images/band-01.png",
+          "expectedSha256": "37a497f594962d292f32eb1ca76badea71b2d184cbfe4439c386960db1f75b16",
+          "actualSha256": "b24abf3e63ffaacde364a9358c3c1fda45af25273b3f2b93e82f60ccd2805777",
+          "reason": "source_identity_mismatch"
+        },
+        {
+          "event": "explicit_reconnect",
+          "imageKey": "band-01",
+          "previousLocator": "images/band-01.png",
+          "locator": "moved/band-01.png",
+          "sha256": "37a497f594962d292f32eb1ca76badea71b2d184cbfe4439c386960db1f75b16",
+          "actor": "integrator",
+          "remeasured": false
+        }
+      ],
+      "sourceCheckLog": [
+        {
+          "imageKey": "band-01",
+          "locator": "images/band-01.png",
+          "traceId": "s2-source-0001",
+          "result": "linked"
+        },
+        {
+          "imageKey": "band-01",
+          "locator": "images/band-01.png",
+          "traceId": "s2-source-0002",
+          "result": "source_unavailable"
+        },
+        {
+          "imageKey": "band-01",
+          "locator": "images/band-01.png",
+          "traceId": "s2-source-0003",
+          "result": "source_modified"
+        },
+        {
+          "imageKey": "band-01",
+          "locator": "moved/band-01.png",
+          "traceId": "s2-source-0007",
+          "result": "linked"
+        }
+      ],
+      "decupledDecoy": {
+        "imageId": "img-band-01-DECOY",
+        "imageFile": "band-01.png",
+        "mean": 50.0,
+        "areaUm2": 48.0,
+        "rawPixelHash": "905a570f716a94d0fc28bb33b00631054e7371213277bb27486c411a04705f87"
+      }
+    },
+    "close": {
+      "closed": true,
+      "alreadyClosed": null
+    },
+    "closeStats": {
+      "callCount": 13,
+      "alive": false,
+      "helper": {
+        "helper": "ij-helper/1.0.0",
+        "imagejVersion": "1.54p",
+        "imagejVersionFull": "1.54p99",
+        "javaVersion": "21.0.13.1",
+        "javaVendor": "Eclipse Adoptium",
+        "javaVmName": "OpenJDK 64-Bit Server VM",
+        "headless": true,
+        "javaAwtHeadless": "true",
+        "appleUiElement": "true",
+        "loadedImages": [],
+        "forbiddenGuiApisLoaded": "none"
+      }
+    }
+  }
+}

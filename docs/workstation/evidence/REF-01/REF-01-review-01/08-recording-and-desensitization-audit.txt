@@ -1,0 +1,32 @@
+=== 08-recording-and-desensitization-audit（修订版，含准确退出码） 2026-12-14T18:27:47Z ===
+--- 1 施工证据目录中是否存在录制/媒体文件（mov/mp4/mkv/avi/m4v/webm/gif/tiff/bmp/jpg）---
+   命中文件数 = 0（0 表示无任何录制或照片）
+--- 2 施工证据中 PNG 清单（均为合成夹具图）---
+   docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S2/distractor/band-01.png 77 bytes
+   docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S2/images/band-01.png 77 bytes
+   docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S2/images/band-02.png 77 bytes
+   docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S1/chart-r2.png 196 bytes
+   docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S1/chart-r1.png 196 bytes
+--- 3 个人绝对路径扫描 ---
+   命中 0（grep 退出码 1）
+--- 4 密钥/凭据字样扫描 ---
+   命中行：
+docs/workstation/evidence/REF-01/REF-01-build-01/10-final-selfcheck.txt:33:secret_hits=0
+--- 5 施工证据文件类型统计 ---
+     11 txt
+      9 tsv
+      9 py
+      8 md
+      5 xlsx
+      5 png
+      3 json
+      2 svg
+      2 docx
+--- 6 施工证据文件总数 ---
+   54 个文件
+--- 7 校验器与基线 ---
+OK 32 tasks, 104 cases, current REF-01
+BASELINE MATCH 122 listed files (additions not checked)
+   baseline_exit=0
+OK 32 tasks, 104 cases, current REF-01
+   check_exit=0

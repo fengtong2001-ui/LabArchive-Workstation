@@ -1,0 +1,160 @@
+{
+  "route": "A",
+  "name": "univer-headless",
+  "node": "v24.22.3",
+  "platform": "darwin arm64",
+  "packages": {
+    "@univerjs/presets": "1.0.4",
+    "@univerjs/preset-sheets-node-core": "1.0.4",
+    "@univerjs/preset-docs-node-core": "1.0.4"
+  },
+  "bridge_note": "sheets workbook constructed by test harness from fixture-derived cells; Univer OSS has no native xlsx/docx/pptx import/export",
+  "results": [
+    {
+      "id": "fixture_sha_xlsx",
+      "ok": true,
+      "detail": "20c91d26f5f5204fad7ff6714d857a08f4ac8a3c17ae7e580e89debf24a2c114"
+    },
+    {
+      "id": "fixture_sha_docx",
+      "ok": true,
+      "detail": "71fea1a192d4a6b265dab01ef7ab2c3bb3356e9592277d31d1841fece6e5d78b"
+    },
+    {
+      "id": "fixture_sha_pptx",
+      "ok": true,
+      "detail": "404febf3330f5bd974fae4e8976a344ef00028ba0154f480ed6956def351d957"
+    },
+    {
+      "id": "A1_native_ooxml_blocked",
+      "ok": true,
+      "detail": "{\"复制预览.xlsx\":\"unsupported_format\",\"复制预览.docx\":\"unsupported_format\",\"复制预览.pptx\":\"unsupported_format\"}"
+    },
+    {
+      "id": "A2_select_range",
+      "ok": true,
+      "detail": "{\"selector\":\"样例!A1:C3\",\"row\":0,\"column\":0,\"height\":3,\"width\":3}"
+    },
+    {
+      "id": "A3_read_values",
+      "ok": true,
+      "detail": "{\"row0\":[\"编号\",\"数值\",\"公式\"],\"row1\":[\"0007\",113,\"编号\"],\"row2\":[null,\"带\\t分隔符\",\"尾\"]}"
+    },
+    {
+      "id": "A3_read_formulas",
+      "ok": true,
+      "detail": "{\"B2\":\"=18+95\",\"C2\":\"=A1\"}"
+    },
+    {
+      "id": "A3_formula_ready",
+      "ok": true,
+      "detail": "formulaReadyMs=23.958125"
+    },
+    {
+      "id": "A4_invalid_selector",
+      "ok": true,
+      "detail": "[\"not_found\",\"invalid_selector\"]"
+    },
+    {
+      "id": "A5_draft_edit",
+      "ok": true,
+      "detail": "{\"A3\":\"新增\"}"
+    },
+    {
+      "id": "A6_undo",
+      "ok": true,
+      "detail": "{\"undoOk\":true,\"A3\":null}"
+    },
+    {
+      "id": "A6_redo",
+      "ok": true,
+      "detail": "{\"redoOk\":true,\"A3\":\"新增\"}"
+    },
+    {
+      "id": "A7_reopen_snapshot",
+      "ok": true,
+      "detail": "{\"A3\":\"新增\",\"B2\":113,\"A2\":\"0007\"}"
+    },
+    {
+      "id": "A7_snapshot_nonempty",
+      "ok": true,
+      "detail": "{\"beforeBytes\":1270,\"snapBytes\":1295}"
+    },
+    {
+      "id": "A8_docs_headless_edit_blocked",
+      "ok": true,
+      "detail": "{\"name\":\"Error\",\"message\":\"[redi]: Expect 1 dependency item(s) for id \\\"engine-render.render-manager.service\\\" but get 0. Did you forget to register it?\"}"
+    },
+    {
+      "id": "A9_slides_node_preset_unavailable",
+      "ok": true,
+      "detail": "{\"code\":\"ERR_MODULE_NOT_FOUND\",\"message\":\"Cannot find package '@univerjs/slides' imported from <WORK>/univer-runtime/a\"}"
+    }
+  ],
+  "pass": 16,
+  "fail": 0,
+  "timings_ms": {
+    "sheets_create": 22.816,
+    "formula_ready_ms": 23.958,
+    "select_range": 0.07,
+    "read_range": 0.116,
+    "draft_edit": 1.513,
+    "undo": 0.254,
+    "redo": 0.178,
+    "save_snapshot": 0.052,
+    "reopen_snapshot": 1.276
+  },
+  "capabilities": {
+    "native_ooxml_io": {
+      "status": "BLOCKED",
+      "reason": "no open-source exchange package; Pro exchange-node is commercial (not installed)"
+    },
+    "sheets_headless": {
+      "status": "PASS_LIMITED_SCOPE",
+      "scope": "in-memory model only; created from fixture-derived cells, not native xlsx; no layout/UI/render",
+      "selection": true,
+      "read": true,
+      "formulas": true,
+      "edit": true,
+      "undo_redo": true,
+      "snapshot_reopen": true
+    },
+    "docs_headless": {
+      "status": "BLOCKED",
+      "read_dataStream": true,
+      "edit_error": {
+        "name": "Error",
+        "message": "[redi]: Expect 1 dependency item(s) for id \"engine-render.render-manager.service\" but get 0. Did you forget to register it?"
+      },
+      "reason": "Univer Docs Node preset 1.0.4 throws QuantityCheckError: missing engine-render.render-manager.service on edit command"
+    },
+    "slides_headless": {
+      "status": "UNSUPPORTED",
+      "reason": "not installed in pinned node preset set (ERR_MODULE_NOT_FOUND)"
+    }
+  },
+  "native_outcomes": {
+    "复制预览.xlsx": {
+      "ok": true,
+      "code": "unsupported_format",
+      "message": "open-source preset set has no OOXML exchange; @univerjs-pro/exchange-node not installed (ERR_MODULE_NOT_FOUND); Pro SDK uses \"Univer Office SDK Licensing\" (commercial)"
+    },
+    "复制预览.docx": {
+      "ok": true,
+      "code": "unsupported_format",
+      "message": "open-source preset set has no OOXML exchange; @univerjs-pro/exchange-node not installed (ERR_MODULE_NOT_FOUND); Pro SDK uses \"Univer Office SDK Licensing\" (commercial)"
+    },
+    "复制预览.pptx": {
+      "ok": true,
+      "code": "unsupported_format",
+      "message": "open-source preset set has no OOXML exchange; @univerjs-pro/exchange-node not installed (ERR_MODULE_NOT_FOUND); Pro SDK uses \"Univer Office SDK Licensing\" (commercial)"
+    }
+  },
+  "memory": {
+    "rss_after_sheets": 162562048,
+    "rss_final": 162955264,
+    "heapUsed": 43734256
+  },
+  "network_used_by_test": false,
+  "gui_used_by_test": false
+}

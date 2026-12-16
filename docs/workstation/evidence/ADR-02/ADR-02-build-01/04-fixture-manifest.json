@@ -1,0 +1,132 @@
+{
+  "fixtures": {
+    "xlsx": {
+      "path": "fixtures/复制预览.xlsx",
+      "sha256": "20c91d26f5f5204fad7ff6714d857a08f4ac8a3c17ae7e580e89debf24a2c114",
+      "sheets": [
+        "样例"
+      ],
+      "dimensions": "A1:C3",
+      "cells": {
+        "A1": {
+          "value": "编号",
+          "type": "s"
+        },
+        "B1": {
+          "value": "数值",
+          "type": "s"
+        },
+        "C1": {
+          "value": "公式",
+          "type": "s"
+        },
+        "A2": {
+          "value": "0007",
+          "type": "s"
+        },
+        "B2": {
+          "value": "=18+95",
+          "type": "f"
+        },
+        "C2": {
+          "value": "=A1",
+          "type": "f"
+        },
+        "B3": {
+          "value": "带\t分隔符",
+          "type": "s"
+        },
+        "C3": {
+          "value": "尾",
+          "type": "s"
+        }
+      },
+      "images": 1
+    },
+    "docx": {
+      "path": "fixtures/复制预览.docx",
+      "sha256": "71fea1a192d4a6b265dab01ef7ab2c3bb3356e9592277d31d1841fece6e5d78b",
+      "paragraphs": [
+        "可选文字",
+        "第二段",
+        ""
+      ],
+      "paragraph_runs": [
+        [
+          "可选文字"
+        ],
+        [
+          "第二段"
+        ],
+        [
+          ""
+        ]
+      ],
+      "tables": 0,
+      "sections": 1,
+      "inline_shapes": 1
+    },
+    "pptx": {
+      "path": "fixtures/复制预览.pptx",
+      "sha256": "404febf3330f5bd974fae4e8976a344ef00028ba0154f480ed6956def351d957",
+      "slide_count": 2,
+      "slides": [
+        {
+          "index": 0,
+          "shape_count": 3,
+          "shapes": [
+            {
+              "shape_id": 2,
+              "name": "TextBox 1",
+              "shape_type": "TEXT_BOX (17)",
+              "has_text_frame": true,
+              "text": "第乙页｜批次 0007\n第二段",
+              "paragraph_runs": [
+                [
+                  "第乙页｜批次 0007"
+                ],
+                [
+                  "第二段"
+                ]
+              ]
+            },
+            {
+              "shape_id": 3,
+              "name": "Picture 2",
+              "shape_type": "PICTURE (13)",
+              "has_text_frame": false,
+              "text": null,
+              "paragraph_runs": null
+            },
+            {
+              "shape_id": 99,
+              "name": "Picture 2",
+              "shape_type": "PICTURE (13)",
+              "has_text_frame": false,
+              "text": null,
+              "paragraph_runs": null
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "shape_count": 1,
+          "shapes": [
+            {
+              "shape_id": 2,
+              "name": "TextBox 1",
+              "shape_type": "TEXT_BOX (17)",
+              "has_text_frame": true,
+              "text": "第甲页",
+              "paragraph_runs": [
+                [
+                  "第甲页"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

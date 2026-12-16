@@ -1,0 +1,156 @@
+# 09 隔离 harness 全量运行（MAC-02-review-01，最终版含 R9）
+## 命令
+mac02r-harness-final <数据目录> all
+## 数据目录内容与散列
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  invalid-empty.bin
+ec9df2336ec98d5a0a00ab47719b63cf2090f5ef56128a6df1c3f1cd4055a047  invalid-random.bin
+d1ec0708adc82bae6e0fc618838d6841c7f00b86a7f8e7fbe94cd2b47eb94eb0  invalid-text.bin
+2de6da6b40d823e317cc45163880b2edb1eb62304a75b21766227c4e8a51d118  invalid-zip.bin
+9a15ccc2b45a06d273652ef81519ff7a4923cef6df4a63f7bc7c9d36997095e1  rev-A.png
+ce2cf471a65ffc67deb738228a151fd19793dfc43b35fc18dfef234b0438b466  rev-B.png
+de99fddf89e87dfc89bfcb3cbabd457bf88cf926abc64f26725a98eaea91be0c  rev-C.png
+f9343cd245b6c561bf6b5b138968190ac7875b9fed25d69c26c5c1f7113ba1cd  rev-alpha.png
+f93fdfe532383c4247b3eff5f99fb0a09dabee6eccc35290fda3600804fb6f3a  source.jpg
+553625328007d782951c4e92e59956a4602e437b1002c1c81a8b0750e1afa795  source.tiff
+## 运行
+== R1 ==
+  写入路径: OfficeImageClipboard.write（应用接口）
+  board=labarchive.mac02r.r1.8F744A91-33C1-40E6-A8A2-DE23E8C5429A isGeneral=false initChangeCount=0 initTypes=[]
+PASS [R1] write 返回 true
+PASS [R1] 板上可读类型含 public.png
+  readable-types=["Apple PNG pasteboard type", "NeXT TIFF v4.0 pasteboard type", "public.png", "public.tiff"]
+PASS [R1] 回读非空
+PASS [R1] 回读字节长度等于源（8380）
+PASS [R1] 回读 SHA-256 等于源（9a15ccc2b45a06d273652ef81519ff7a4923cef6df4a63f7bc7c9d36997095e1）
+PASS [R1] 回读逐字节等于源
+PASS [R1] 回读不等于另一张 PNG B
+PASS [R1] 源可解码
+PASS [R1] 回读可解码
+  source-bitmap=w=64 h=48 bpc=8 bpp=32 rowBytes=256 alpha=noneSkipLast rawBytes=12288 rawSha=2ebf036c4562882413f0c81ce658adc96aaf2ef7a379f2521e9cef270c7b4ed2
+  readback-bitmap=w=64 h=48 bpc=8 bpp=32 rowBytes=256 alpha=noneSkipLast rawBytes=12288 rawSha=2ebf036c4562882413f0c81ce658adc96aaf2ef7a379f2521e9cef270c7b4ed2
+PASS [R1] 解码尺寸为 64x48
+PASS [R1] 解码尺寸与源一致
+PASS [R1] 原始像素字节长度一致（12288）
+PASS [R1] 原始像素逐字节一致
+PASS [R1] alpha 语义与源一致（noneSkipLast）
+  released=yes
+== R2 ==
+  写入路径: OfficeImageClipboard.write（应用接口）
+  board=labarchive.mac02r.r2.08B23C32-F354-4186-B7C0-CAB27E2FDAA6 isGeneral=false initChangeCount=0 initTypes=[]
+PASS [R2] write 返回 true
+PASS [R2] 回读非空
+PASS [R2] 回读字节长度等于源（907）
+PASS [R2] 回读 SHA-256 等于源（f9343cd245b6c561bf6b5b138968190ac7875b9fed25d69c26c5c1f7113ba1cd）
+PASS [R2] 回读逐字节等于源
+PASS [R2] 回读可解码
+  source-bitmap=w=16 h=16 bpc=8 bpp=32 rowBytes=64 alpha=last rawBytes=1024 rawSha=911be7aa50e1bcced0b43664ca0ec56af6b281bd4d0a0c51067c3e0b576bfa9a
+  readback-bitmap=w=16 h=16 bpc=8 bpp=32 rowBytes=64 alpha=last rawBytes=1024 rawSha=911be7aa50e1bcced0b43664ca0ec56af6b281bd4d0a0c51067c3e0b576bfa9a
+PASS [R2] 解码尺寸为 16x16
+PASS [R2] 保留透明通道（alpha 为 last 或 premultipliedLast）
+PASS [R2] alpha 语义与源一致
+PASS [R2] 原始像素逐字节一致
+PASS [R2] 原始像素含非 255 alpha（确实带透明）
+  released=yes
+== R3 ==
+  写入路径: OfficeImageClipboard.write（应用接口），同一命名板两次写入
+  board=labarchive.mac02r.r3.2D9A2CEF-6242-4344-AB24-20EC0FF90445 isGeneral=false initChangeCount=0 initTypes=[]
+PASS [R3] 第一次写入 A 返回 true
+PASS [R3] 第一次回读等于 A
+PASS [R3] 第二次写入 B 返回 true
+PASS [R3] changeCount 递增（1 -> 2）
+PASS [R3] 第二次回读非空
+PASS [R3] 第二次回读等于 B
+PASS [R3] 第二次回读不等于 A（无旧图残留）
+PASS [R3] 第二次回读 SHA-256 等于 B（ce2cf471a65ffc67deb738228a151fd19793dfc43b35fc18dfef234b0438b466）
+  A-bitmap=w=64 h=48 bpc=8 bpp=32 rowBytes=256 alpha=noneSkipLast rawBytes=12288 rawSha=2ebf036c4562882413f0c81ce658adc96aaf2ef7a379f2521e9cef270c7b4ed2
+  B-bitmap=w=96 h=32 bpc=8 bpp=32 rowBytes=384 alpha=noneSkipLast rawBytes=12288 rawSha=d020836b8a332b1cdd8331e57dd7a9a9950620c72f147ad9834d9adb2016fa37
+  readback2-bitmap=w=96 h=32 bpc=8 bpp=32 rowBytes=384 alpha=noneSkipLast rawBytes=12288 rawSha=d020836b8a332b1cdd8331e57dd7a9a9950620c72f147ad9834d9adb2016fa37
+PASS [R3] 第二次回读解码尺寸为 B 的 96x32
+PASS [R3] 第二次回读原始像素等于 B
+PASS [R3] 第二次回读原始像素不等于 A
+  released=yes
+== R4 ==
+  写入路径: OfficeImageClipboard.write（应用接口），空输入
+  board=labarchive.mac02r.r4.E7282313-A376-4EB4-B259-E8EDADFE887D isGeneral=false initChangeCount=0 initTypes=[]
+PASS [R4] 预置写入 A 返回 true
+PASS [R4] 空输入 write 返回 false（不谎报成功）
+PASS [R4] 空输入未改变 changeCount（1）
+PASS [R4] 空输入后板上类型不变 ["Apple PNG pasteboard type", "NeXT TIFF v4.0 pasteboard type", "public.png", "public.tiff"]
+PASS [R4] 空输入后板上仍为 A（未被清空或写入空数据）
+  released=yes
+== R5 ==
+  写入路径: OfficeImageClipboard.write（应用接口），三种无效输入
+  board=labarchive.mac02r.r5.4159E99D-65C8-4D4B-9769-B8D425B255DE isGeneral=false initChangeCount=0 initTypes=[]
+PASS [R5] 预置写入 A 返回 true
+PASS [R5] UTF-8 文本 write 返回 false（不谎报成功）
+PASS [R5] UTF-8 文本 未改变 changeCount
+PASS [R5] UTF-8 文本 未新增类型
+PASS [R5] UTF-8 文本 板上仍为 A
+PASS [R5] 伪随机 512 字节 write 返回 false（不谎报成功）
+PASS [R5] 伪随机 512 字节 未改变 changeCount
+PASS [R5] 伪随机 512 字节 未新增类型
+PASS [R5] 伪随机 512 字节 板上仍为 A
+PASS [R5] ZIP 文件头 write 返回 false（不谎报成功）
+PASS [R5] ZIP 文件头 未改变 changeCount
+PASS [R5] ZIP 文件头 未新增类型
+PASS [R5] ZIP 文件头 板上仍为 A
+  released=yes
+== R6 ==
+  写入路径: OfficeImageClipboard.write（应用接口），第二、第三命名板干扰
+  board=labarchive.mac02r.r6a.AD9BED89-BB3B-43BC-BD9C-AC0A7004C0AE isGeneral=false initChangeCount=0 initTypes=[]
+  board=labarchive.mac02r.r6b.5122A8BA-998B-40F4-8C90-634A02BB0042 isGeneral=false initChangeCount=0 initTypes=[]
+  board=labarchive.mac02r.r6c.FCC1FADE-8419-46A6-AC48-989E783F1CDF isGeneral=false initChangeCount=0 initTypes=[]
+PASS [R6] 三个板名互不相同
+PASS [R6] 写入 A 到板 A 返回 true
+PASS [R6] 写入 B 到板 B 返回 true
+PASS [R6] 板 B 写入后板 A 的 changeCount 未变（1）
+PASS [R6] 板 A 仍为 A
+PASS [R6] 板 B 为 B
+PASS [R6] 板 A 与板 B 内容不同
+PASS [R6] 板 B 替换为 C 返回 true
+PASS [R6] 板 B 替换后板 A 的 changeCount 仍未变
+PASS [R6] 板 B 替换后板 A 仍为 A
+PASS [R6] 板 B 现为 C
+PASS [R6] 写入 A 到板 C 返回 true
+PASS [R6] 板 C 写入后板 A 仍为 A
+PASS [R6] 板 C 写入后板 B 仍为 C
+PASS [R6] 板 A 的 changeCount 仍未变
+  released=yes（三块）
+== R7 ==
+  写入路径: OfficeImageClipboard.write（应用接口），非 PNG 源
+  board=labarchive.mac02r.r7-tiff.50FE8283-EEB1-48F1-BEAD-BFE4D4D4CBB0 isGeneral=false initChangeCount=0 initTypes=[]
+PASS [R7] TIFF write 返回 true
+  TIFF readable-types=["Apple PNG pasteboard type", "NeXT TIFF v4.0 pasteboard type", "public.png", "public.tiff"]
+PASS [R7] TIFF 源类型 public.tiff 原字节回读
+PASS [R7] TIFF 板上另有 public.png 表示
+PASS [R7] TIFF 附加 public.png 可解码
+  TIFF attached-png-bytes=262 sha=b3c76973eedf4ada6f9475cf05c14a7a2ad159a2fd01f4ee854fa13951c31599
+  released=yes
+  board=labarchive.mac02r.r7-jpeg.28261307-2EEF-4C16-9A06-F927D0DDF6DB isGeneral=false initChangeCount=0 initTypes=[]
+PASS [R7] JPEG write 返回 true
+  JPEG readable-types=["Apple PNG pasteboard type", "CorePasteboardFlavorType 0x4A504547", "NeXT TIFF v4.0 pasteboard type", "public.jpeg", "public.png", "public.tiff"]
+PASS [R7] JPEG 源类型 public.jpeg 原字节回读
+PASS [R7] JPEG 板上另有 public.png 表示
+PASS [R7] JPEG 附加 public.png 可解码
+  JPEG attached-png-bytes=3606 sha=222039ce71db5ec2a4135178639b51cd55fcd48b6b3d7d9ca8d0032557fe381a
+  released=yes
+== R8 ==
+  回收验证：本 harness 自建命名板释放后同名板应为空
+  board=labarchive.mac02r.r8.652AFDFB-F44A-42F4-A20E-0BAE9AB286D5 isGeneral=false
+PASS [R8] 写入 A 返回 true
+PASS [R8] 释放前回读等于 A
+PASS [R8] 释放后同名板可读类型为空
+PASS [R8] 释放后同名板读不到 public.png
+  released=yes
+== R9 ==
+  观察用例：截断 PNG（损坏的受支持格式，不属本卡必过断言，仅记录事实）
+  board=labarchive.mac02r.r9.AE8B36B3-2D31-4605-B518-FA5A57FC9A46 isGeneral=false initChangeCount=0 initTypes=[]
+  truncated-bytes=2095 sha=962998ac21484bf84fa40f57f8a325a705718413f956dd5871234411878b0e39
+  write-returned=true
+  readback-bytes=2095 readback-sha=962998ac21484bf84fa40f57f8a325a705718413f956dd5871234411878b0e39
+  readback-equals-written=true
+  readback-decodable=false
+PASS [R9] 若返回 true，则板上字节与写入字节一致（写入不篡改数据）
+  released=yes
+TOTAL assertions=82 failures=0
+all exit=0

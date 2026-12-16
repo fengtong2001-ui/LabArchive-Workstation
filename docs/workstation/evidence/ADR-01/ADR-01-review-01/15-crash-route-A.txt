@@ -1,0 +1,45 @@
+route=A session={"IOConsoleLocked": true, "CGSSessionScreenIsLocked": true, "kCGSSessionOnConsoleKey": true, "kCGSSessionSecureInputPID": 418, "locked_at": "2026-12-15T22:44:16+0800", "managername": "Aqua"}
+victim pid=11469 exit=-9 journal_records_before_kill=2
+survivor pid=11470 exit=0
+clean_recovered=[{'records': 2, 'skipped': 0, 'torn': False}] exit=0
+torn_recovered=[{'records': 2, 'skipped': 0, 'torn': True}] exit=0
+files before={"\u7532": ["83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", 252], "\u4e59": ["a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759", 258], "\u4e19": ["0ce4973b39d601fd11157235c4dc59fccdb9a5c27e5e7b1840329937a88f168f", 252]} after={"\u7532": ["83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", 252], "\u4e59": ["a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759", 258], "\u4e19": ["0ce4973b39d601fd11157235c4dc59fccdb9a5c27e5e7b1840329937a88f168f", 252]}
+说明：只对自建 victim PID 发 SIGKILL；撕裂尾行由验收员向自建临时 journal 追加截断字节构造。
+
+## survivor 事件
+1	83	doc.opened	w1	{"bytes": 258, "cols": 3, "fingerprint": "a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759", "locator": "<TMP>/crash-A/乙/记录.md", "rows": 4}
+2	84	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	169	window.opened	w1	{"locator": "<TMP>/crash-A/乙/记录.md", "title": "记录.md · 9bbab772a810b1fa"}
+4	349	app.ready		{"appActive": false, "keyWindow": "", "pagesReady": 1, "t_ready_ms": 349, "windows": 1}
+5	1279	edit.applied	w1	{"c": 0, "old": "46.0", "op": "setCell", "r": 0, "value": "404.5"}
+6	4112	edit.applied	w1	{"old": "评审同名不同路径文档乙。", "op": "setNote", "text": "幸存实例继续"}
+7	5151	host.note		{"kind": "dump", "state": [{"cells": [["404.5", "47.0", "48.0"], ["51.0", "52.0", "53.0"], ["56.0", "57.0", "58.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "9bbab772a810b1fa", "fingerprint": "a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759", "locator": "<TMP>/crash-A/乙/记录.md", "note": "幸存实例继续", "rev": 2, "rows": 4, "selection": {"kind": "none"}, "title": "评审合成乙", "undoDepth": 2, "window": "w1"}]}
+8	5255	host.metrics		{"phys_footprint": 26002584, "resident_size": 100139008, "resident_size_peak": 100384768, "windows": 1}
+9	5255	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## clean recovery 事件
+1	95	doc.opened	w1	{"bytes": 252, "cols": 3, "fingerprint": "83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", "locator": "<TMP>/crash-A/甲/记录.md", "rows": 4}
+2	96	draft.recovered	w1	{"records": 2, "skipped": 0, "torn": false}
+3	174	window.opened	w1	{"locator": "<TMP>/crash-A/甲/记录.md", "title": "记录.md · 382b6a07802eb65e"}
+4	296	app.ready		{"appActive": false, "keyWindow": "", "pagesReady": 1, "t_ready_ms": 296, "windows": 1}
+5	606	host.note		{"kind": "dump", "state": [{"cells": [["303.5", "17.0", "18.0"], ["21.0", "22.0", "23.0"], ["26.0", "27.0", "28.0"], ["31.0", "32.0", "33.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "382b6a07802eb65e", "fingerprint": "83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", "locator": "<TMP>/crash-A/甲/记录.md", "note": "崩溃前草稿", "rev": 2, "rows": 4, "selection": {"kind": "none"}, "title": "评审合成甲", "undoDepth": 2, "window": "w1"}]}
+6	1013	host.metrics		{"phys_footprint": 26215576, "resident_size": 100483072, "resident_size_peak": 100483072, "windows": 1}
+7	1014	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## torn recovery 事件
+1	82	doc.opened	w1	{"bytes": 252, "cols": 3, "fingerprint": "83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", "locator": "<TMP>/crash-A/甲/记录.md", "rows": 4}
+2	82	draft.recovered	w1	{"records": 2, "skipped": 0, "torn": true}
+3	157	window.opened	w1	{"locator": "<TMP>/crash-A/甲/记录.md", "title": "记录.md · 382b6a07802eb65e"}
+4	281	app.ready		{"appActive": false, "keyWindow": "", "pagesReady": 1, "t_ready_ms": 281, "windows": 1}
+5	591	host.note		{"kind": "dump", "state": [{"cells": [["303.5", "17.0", "18.0"], ["21.0", "22.0", "23.0"], ["26.0", "27.0", "28.0"], ["31.0", "32.0", "33.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "382b6a07802eb65e", "fingerprint": "83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", "locator": "<TMP>/crash-A/甲/记录.md", "note": "崩溃前草稿", "rev": 2, "rows": 4, "selection": {"kind": "none"}, "title": "评审合成甲", "undoDepth": 2, "window": "w1"}]}
+6	997	host.metrics		{"phys_footprint": 26297520, "resident_size": 100352000, "resident_size_peak": 100368384, "windows": 1}
+7	997	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## 断言
+PASS	A.victim_edit_before_kill	journal_records=2
+PASS	A.victim_sigkilled	killed_alive=True exit=-9
+PASS	A.survivor_alive_after_kill	survivor_poll_after_0.3s=True
+PASS	A.survivor_completed	exit=0 state=['404.5', '幸存实例继续']
+PASS	A.clean_recovery	exit=0 recovered=[{'records': 2, 'skipped': 0, 'torn': False}] state=('303.5', '崩溃前草稿', 2)
+PASS	A.torn_recovery	exit=0 recovered=[{'records': 2, 'skipped': 0, 'torn': True}] state=('303.5', '崩溃前草稿')
+PASS	A.crash_files_untouched	甲_unchanged=True 乙_unchanged=True 丙_unchanged=True

@@ -1,0 +1,24 @@
+# command: bash experiments/ADR-01/route-a-wkwebview/build.sh 构建/工作站-M0/ADR-01/ADR-01-review-01/Adr01RouteA.app
+# exit=0 wall=3.56s
+## stdout
+built 构建/工作站-M0/ADR-01/ADR-01-review-01/Adr01RouteA.app
+
+## stderr
+<REPO>/experiments/ADR-01/route-a-wkwebview/AdrCore.swift:153:9: warning: no calls to throwing functions occur within 'try' expression [#UnnecessaryEffectMarker]
+151 |         h.write(data)
+152 |         h.write(Data("\n".utf8))
+153 |         try? h.closeFile()
+    |         `- warning: no calls to throwing functions occur within 'try' expression [#UnnecessaryEffectMarker]
+154 |         return rec
+155 |     }
+
+<REPO>/experiments/ADR-01/route-a-wkwebview/AdrCore.swift:234:20: warning: no calls to throwing functions occur within 'try' expression [#UnnecessaryEffectMarker]
+232 |     }
+233 | 
+234 |     func close() { try? handle.closeFile() }
+    |                    `- warning: no calls to throwing functions occur within 'try' expression [#UnnecessaryEffectMarker]
+235 | }
+236 | 
+
+[#UnnecessaryEffectMarker]: <https://docs.swift.org/compiler/documentation/diagnostics/unnecessary-effect-marker>
+

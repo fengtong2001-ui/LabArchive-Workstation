@@ -1,0 +1,88 @@
+{
+  "task": "MOD-C",
+  "scenario": "C02 S1 equal-variance vs Welch parameters and metadata",
+  "result": {
+    "r1Equal": {
+      "mean1": 2.0,
+      "mean2": 5.0,
+      "variance1": 1.0,
+      "variance2": 1.0,
+      "difference": -3.0,
+      "t": -3.6742346141747673,
+      "df": 4,
+      "pValue": 0.02131164112875673,
+      "ciLow": -5.26695793552752,
+      "ciHigh": -0.7330420644724804,
+      "tCritical": 2.7764451051977943
+    },
+    "r1Welch": {
+      "mean1": 2.0,
+      "mean2": 5.0,
+      "variance1": 1.0,
+      "variance2": 1.0,
+      "difference": -3.0,
+      "t": -3.6742346141747673,
+      "df": 4.0,
+      "pValue": 0.02131164112875673,
+      "ciLow": -5.26695793552752,
+      "ciHigh": -0.7330420644724804,
+      "tCritical": 2.7764451051977943
+    },
+    "r2Equal": {
+      "mean1": 3.0,
+      "mean2": 5.0,
+      "variance1": 7.0,
+      "variance2": 1.0,
+      "difference": -2.0,
+      "t": -1.224744871391589,
+      "df": 4,
+      "pValue": 0.2878641347266906,
+      "ciLow": -6.533915871055039,
+      "ciHigh": 2.533915871055039,
+      "tCritical": 2.7764451051977943
+    },
+    "r2Welch": {
+      "mean1": 3.0,
+      "mean2": 5.0,
+      "variance1": 7.0,
+      "variance2": 1.0,
+      "difference": -2.0,
+      "t": -1.224744871391589,
+      "df": 2.56,
+      "pValue": 0.3213418550431948,
+      "ciLow": -7.740656389274687,
+      "ciHigh": 3.7406563892746867,
+      "tCritical": 3.515419735592765
+    },
+    "metadata": {
+      "method": "ttest_independent_two_sample",
+      "methodLabel": "independent two-sample t-test (two-sided, equal variance)",
+      "parameters": {
+        "equal_variance": true,
+        "alternative": "two-sided",
+        "alpha": 0.05,
+        "confidenceLevel": 0.95
+      },
+      "engine": {
+        "name": "labarchive.workers.stats.ttest",
+        "version": "1.0.0"
+      },
+      "precision": {
+        "numericFormat": "IEEE-754 float64 (Python float)",
+        "rounding": "unrounded; display formatting belongs to consumers",
+        "toleranceRule": "abs(actual-reference) <= 1e-10 + 1e-8*abs(reference)",
+        "pValue": "two-sided Student t via regularized incomplete beta (Lentz continued fraction)",
+        "tCritical": "bisection on two-sided p-value to <=1e-13"
+      },
+      "inputDigest_r1": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+      "inputDigest_r2": "sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462",
+      "paramsDigest_equal": "sha256:e74345ce6280e0c7819cc6afba9f759b583115ecf893bfe1142154129cfd3731",
+      "paramsDigest_welch": "sha256:e3bfa25bddeec67bd088f439a7f52a82e3c9b3ec3f73efa9d9e23aa83487e9f4"
+    },
+    "undoRestored": {
+      "B4": 3,
+      "pValue": 0.02131164112875673,
+      "version": "r4"
+    }
+  }
+}

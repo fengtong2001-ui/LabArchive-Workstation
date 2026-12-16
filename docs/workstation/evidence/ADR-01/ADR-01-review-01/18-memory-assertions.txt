@@ -1,0 +1,2 @@
+PASS	A.memory_complete	exit0=30 metrics1=30
+PASS	B.memory_complete	exit0=30 metrics1=30

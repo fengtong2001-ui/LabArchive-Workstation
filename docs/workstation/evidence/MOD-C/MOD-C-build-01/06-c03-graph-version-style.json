@@ -1,0 +1,168 @@
+{
+  "task": "MOD-C",
+  "scenario": "C03 graph/model/styles, edit/undo same version, frozen and reopen",
+  "result": {
+    "styleB": {
+      "pointShape": "square",
+      "color": "#D9534F",
+      "pointSize": 8.0,
+      "lineWidth": 2.0
+    },
+    "frozenP": 0.02131164112875673,
+    "r1": {
+      "pValue": 0.02131164112875673,
+      "version": "r4",
+      "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10"
+    },
+    "r2": {
+      "pValue": 0.2878641347266906,
+      "version": "r5",
+      "inputDigest": "sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462"
+    },
+    "graphPublic": {
+      "schema": "prism.graph.v1",
+      "graphId": "graph-s1",
+      "title": "S1 Graph",
+      "dataVersion": "r5",
+      "resultVersion": "r5",
+      "inputDigest": "sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462",
+      "styleRevision": 1,
+      "series": [
+        {
+          "seriesId": "B",
+          "name": "B",
+          "points": [
+            {
+              "row": 2,
+              "state": "value",
+              "value": 1,
+              "plotted": true
+            },
+            {
+              "row": 3,
+              "state": "value",
+              "value": 2,
+              "plotted": true
+            },
+            {
+              "row": 4,
+              "state": "value",
+              "value": 6,
+              "plotted": true
+            }
+          ],
+          "style": {
+            "pointShape": "square",
+            "color": "#D9534F",
+            "pointSize": 8.0,
+            "lineWidth": 2.0
+          }
+        },
+        {
+          "seriesId": "C",
+          "name": "C",
+          "points": [
+            {
+              "row": 2,
+              "state": "value",
+              "value": 4,
+              "plotted": true
+            },
+            {
+              "row": 3,
+              "state": "value",
+              "value": 5,
+              "plotted": true
+            },
+            {
+              "row": 4,
+              "state": "value",
+              "value": 6,
+              "plotted": true
+            }
+          ],
+          "style": {
+            "pointShape": "circle",
+            "color": "#D9534F",
+            "pointSize": 6.0,
+            "lineWidth": 1.5
+          }
+        }
+      ],
+      "analysisSummary": {
+        "method": "ttest_independent_two_sample",
+        "methodLabel": "independent two-sample t-test (two-sided, equal variance)",
+        "parameters": {
+          "equal_variance": true,
+          "alternative": "two-sided",
+          "alpha": 0.05,
+          "confidenceLevel": 0.95
+        },
+        "values": {
+          "mean1": 3.0,
+          "mean2": 5.0,
+          "variance1": 7.0,
+          "variance2": 1.0,
+          "difference": -2.0,
+          "t": -1.224744871391589,
+          "df": 4,
+          "pValue": 0.2878641347266906,
+          "ciLow": -6.533915871055039,
+          "ciHigh": 2.533915871055039,
+          "tCritical": 2.7764451051977943
+        },
+        "sampleSizes": {
+          "B": 3,
+          "C": 3
+        },
+        "exclusions": [],
+        "emptyCells": [],
+        "inputDigest": "sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462",
+        "resultVersion": "r5",
+        "engine": {
+          "name": "labarchive.workers.stats.ttest",
+          "version": "1.0.0"
+        },
+        "precision": {
+          "numericFormat": "IEEE-754 float64 (Python float)",
+          "rounding": "unrounded; display formatting belongs to consumers",
+          "toleranceRule": "abs(actual-reference) <= 1e-10 + 1e-8*abs(reference)",
+          "pValue": "two-sided Student t via regularized incomplete beta (Lentz continued fraction)",
+          "tCritical": "bisection on two-sided p-value to <=1e-13"
+        }
+      }
+    },
+    "fieldPublic": {
+      "field": "pValue",
+      "value": 0.2878641347266906,
+      "display": "0.28786413473",
+      "kind": "number",
+      "unit": null,
+      "source": {
+        "tableId": "table-s1",
+        "columns": [
+          "B",
+          "C"
+        ],
+        "inputDigest": "sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462",
+        "documentVersion": "r5",
+        "resultVersion": "r5"
+      }
+    },
+    "reopen": {
+      "pValue": 0.2878641347266906,
+      "version": "r5",
+      "style": {
+        "pointShape": "square",
+        "color": "#D9534F",
+        "pointSize": 8.0,
+        "lineWidth": 2.0
+      },
+      "params": {
+        "equal_variance": true,
+        "alternative": "two-sided",
+        "alpha": 0.05
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "time": "2026-12-16T00:16:58+08:00",
+  "git_status": "## main...origin/main [behind 2]\n M mac/ArchiveApp.swift\n M mac/SpecialistFormats.swift\n?? AGENTS.md\n?? docs/\n?? experiments/\n?? mac/DeskPrototype/",
+  "git_head": "c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0",
+  "git_index_sha256": "3cfd7c3f54e07e046d0f0ed593d208ccc111b4340434cc7b3d5faec021bd73e6",
+  "host_rs_sha256": "c508f2b79342d2767c2080527382e73864dc0c105006b174b4ca7de47ef3aeef",
+  "build_dir": "构建/工作站-M0/ADR-01/ADR-01-smoke-01",
+  "smoke_state": "GUI_NOT_RUN_YET",
+  "disk": "Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on\n/dev/disk3s5   228Gi   169Gi    28Gi    86%    2.3M  294M    1%   /System/Volumes/Data"
+}

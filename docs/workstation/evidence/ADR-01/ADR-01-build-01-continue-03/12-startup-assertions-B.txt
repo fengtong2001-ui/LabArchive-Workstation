@@ -1,0 +1,2 @@
+PASS	B.startup_all_ready	valid=30/30 nonzero_exits=0
+PASS	B.startup_operable	operable=30/30

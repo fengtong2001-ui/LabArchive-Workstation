@@ -1,0 +1,84 @@
+{
+ "schema": 1,
+ "note": "REF-01 合成样例的分析参数记录；数值为本卡独立计算基准，不代表任何参考软件输出",
+ "run_id": "run-s1-001",
+ "method": "ttest_independent_two_sample",
+ "params": {
+  "equal_variance": true,
+  "alternative": "two-sided",
+  "alpha": 0.05,
+  "order": [
+   "B组",
+   "C组"
+  ]
+ },
+ "input_refs": [
+  {
+   "object": "Raw!B2:B4",
+   "revision": "r1",
+   "values": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "object": "Raw!C2:C4",
+   "revision": "r1",
+   "values": [
+    4,
+    5,
+    6
+   ]
+  }
+ ],
+ "revisions": {
+  "r1": {
+   "B组": [
+    1,
+    2,
+    3
+   ],
+   "C组": [
+    4,
+    5,
+    6
+   ]
+  },
+  "r2": {
+   "B组": [
+    1,
+    2,
+    6
+   ],
+   "C组": [
+    4,
+    5,
+    6
+   ],
+   "change": "Raw!B4 3 -> 6"
+  }
+ },
+ "expected": {
+  "r1": {
+   "mean_B": 2.0,
+   "mean_C": 5.0,
+   "df": 4,
+   "t": -3.674234614175,
+   "p_two_sided": 0.02131164113
+  },
+  "r2": {
+   "mean_B": 3.0,
+   "mean_C": 5.0,
+   "df": 4,
+   "t": -1.224744871392,
+   "p_two_sided": 0.28786413473
+  }
+ },
+ "frozen": {
+  "field": "P 值冻结副本",
+  "bound_revision": "r1",
+  "value": 0.02131164113
+ },
+ "engine": "未核验（本卡不执行参考软件计算）"
+}

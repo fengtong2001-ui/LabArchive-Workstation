@@ -1,0 +1,574 @@
+{
+  "task": "MOD-J",
+  "scenario": "J03 duplicate fixture merge/undo/redo/alias redirect/attachments both profiles",
+  "result": {
+    "endnote": {
+      "profile": "endnote",
+      "defaultStyle": "numeric",
+      "duplicateImportReport": [
+        {
+          "recordIndex": 1,
+          "format": "bibtex",
+          "sourceName": "duplicate-bib.bib",
+          "recordKey": "chen2019dup",
+          "reason": "duplicate_match",
+          "matchKeys": [
+            "doi:10.1000/dup.2019.001",
+            "title-year-author:duplicate study of synthetic data|2019|chen"
+          ],
+          "matchedEntryIds": [
+            "ref-0001"
+          ],
+          "title": "Duplicate Study of Synthetic Data",
+          "year": "2019",
+          "identifiers": {
+            "DOI": "10.1000/dup.2019.001",
+            "ISBN": "978-0-0000-0000-1",
+            "PMID": "87654321"
+          },
+          "action": "imported"
+        }
+      ],
+      "findDuplicatesBefore": [
+        {
+          "entryIds": [
+            "ref-0001",
+            "ref-0002"
+          ],
+          "matchKeys": [
+            "doi:10.1000/dup.2019.001",
+            "title-year-author:duplicate study of synthetic data|2019|chen"
+          ],
+          "reason": "duplicate_match"
+        }
+      ],
+      "merge": {
+        "mergeId": "merge-0001",
+        "primaryId": "ref-0001",
+        "duplicateId": "ref-0002",
+        "alias": "ref-0002",
+        "filledFields": [
+          "abstract",
+          "identifiers.ISBN",
+          "identifiers.PMID"
+        ],
+        "identifierConflicts": [],
+        "movedAttachmentIds": [
+          "att-0002",
+          "att-0003"
+        ],
+        "collectionsChanged": [
+          "col-0001",
+          "col-0002"
+        ],
+        "primaryAttachments": [
+          "att-0001",
+          "att-0002",
+          "att-0003"
+        ]
+      },
+      "mergeLogAfterMerge": [
+        {
+          "mergeId": "merge-0001",
+          "primaryId": "ref-0001",
+          "duplicateId": "ref-0002",
+          "alias": "ref-0002",
+          "filledFields": [
+            "abstract",
+            "identifiers.ISBN",
+            "identifiers.PMID"
+          ],
+          "identifierConflicts": [],
+          "movedAttachmentIds": [
+            "att-0002",
+            "att-0003"
+          ],
+          "collectionsChanged": [
+            "col-0001",
+            "col-0002"
+          ],
+          "primaryAttachments": [
+            "att-0001",
+            "att-0002",
+            "att-0003"
+          ]
+        }
+      ],
+      "attachmentsBefore": {
+        "att-0001": {
+          "attachmentId": "att-0001",
+          "entryId": "ref-0001",
+          "kind": "metadata",
+          "label": "primary.pdf",
+          "filename": "primary.pdf",
+          "mediaType": "application/pdf",
+          "sizeBytes": 321,
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "sandboxRef": "",
+          "metadata": {}
+        },
+        "att-0002": {
+          "attachmentId": "att-0002",
+          "entryId": "ref-0002",
+          "kind": "sandbox-ref",
+          "label": "duplicate sandbox",
+          "filename": "dup-b.pdf",
+          "mediaType": "application/pdf",
+          "sizeBytes": 38,
+          "sha256": "1178efa189d89815e3ff97424e44d091c3aa241f3d1d8a5ae1febeb1ae181746",
+          "sandboxRef": "sandbox/duplicates/dup-b.pdf",
+          "metadata": {}
+        },
+        "att-0003": {
+          "attachmentId": "att-0003",
+          "entryId": "ref-0002",
+          "kind": "metadata",
+          "label": "duplicate-extra.png",
+          "filename": "duplicate-extra.png",
+          "mediaType": "image/png",
+          "sizeBytes": 654,
+          "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "sandboxRef": "",
+          "metadata": {}
+        }
+      },
+      "attachmentsAfterMerge": {
+        "att-0001": {
+          "attachmentId": "att-0001",
+          "entryId": "ref-0001",
+          "kind": "metadata",
+          "label": "primary.pdf",
+          "filename": "primary.pdf",
+          "mediaType": "application/pdf",
+          "sizeBytes": 321,
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "sandboxRef": "",
+          "metadata": {}
+        },
+        "att-0002": {
+          "attachmentId": "att-0002",
+          "entryId": "ref-0001",
+          "kind": "sandbox-ref",
+          "label": "duplicate sandbox",
+          "filename": "dup-b.pdf",
+          "mediaType": "application/pdf",
+          "sizeBytes": 38,
+          "sha256": "1178efa189d89815e3ff97424e44d091c3aa241f3d1d8a5ae1febeb1ae181746",
+          "sandboxRef": "sandbox/duplicates/dup-b.pdf",
+          "metadata": {},
+          "mergedFromEntryId": "ref-0002"
+        },
+        "att-0003": {
+          "attachmentId": "att-0003",
+          "entryId": "ref-0001",
+          "kind": "metadata",
+          "label": "duplicate-extra.png",
+          "filename": "duplicate-extra.png",
+          "mediaType": "image/png",
+          "sizeBytes": 654,
+          "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "sandboxRef": "",
+          "metadata": {},
+          "mergedFromEntryId": "ref-0002"
+        }
+      },
+      "attachmentsAfterUndo": {
+        "att-0001": {
+          "attachmentId": "att-0001",
+          "entryId": "ref-0001",
+          "kind": "metadata",
+          "label": "primary.pdf",
+          "filename": "primary.pdf",
+          "mediaType": "application/pdf",
+          "sizeBytes": 321,
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "sandboxRef": "",
+          "metadata": {}
+        },
+        "att-0002": {
+          "attachmentId": "att-0002",
+          "entryId": "ref-0002",
+          "kind": "sandbox-ref",
+          "label": "duplicate sandbox",
+          "filename": "dup-b.pdf",
+          "mediaType": "application/pdf",
+          "sizeBytes": 38,
+          "sha256": "1178efa189d89815e3ff97424e44d091c3aa241f3d1d8a5ae1febeb1ae181746",
+          "sandboxRef": "sandbox/duplicates/dup-b.pdf",
+          "metadata": {}
+        },
+        "att-0003": {
+          "attachmentId": "att-0003",
+          "entryId": "ref-0002",
+          "kind": "metadata",
+          "label": "duplicate-extra.png",
+          "filename": "duplicate-extra.png",
+          "mediaType": "image/png",
+          "sizeBytes": 654,
+          "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "sandboxRef": "",
+          "metadata": {}
+        }
+      },
+      "collectionsAfterMerge": {
+        "col-0001": [
+          "ref-0001"
+        ]
+      },
+      "citationsBeforeMerge": {
+        "cit-0001": "[1, p. 10]",
+        "cit-0002": "[2, p. 15]"
+      },
+      "citationsAfterMerge": {
+        "cit-0001": "[1, p. 10]",
+        "cit-0002": "[1, p. 15]"
+      },
+      "citationsAfterUndo": {
+        "cit-0001": "[1, p. 10]",
+        "cit-0002": "[2, p. 15]"
+      },
+      "citationsAfterRedo": {
+        "cit-0001": "[1, p. 10]",
+        "cit-0002": "[1, p. 15]"
+      },
+      "documentTextsAfterMerge": [
+        [
+          "p1",
+          "Introduction paragraph about synthetic literature."
+        ],
+        [
+          "p4",
+          "[1, p. 10]"
+        ],
+        [
+          "p2",
+          "Methods paragraph with a comment."
+        ],
+        [
+          "p6",
+          "[1, p. 15]"
+        ],
+        [
+          "p3",
+          "Results paragraph."
+        ]
+      ],
+      "documentTextsAfterUndo": [
+        [
+          "p1",
+          "Introduction paragraph about synthetic literature."
+        ],
+        [
+          "p4",
+          "[1, p. 10]"
+        ],
+        [
+          "p2",
+          "Methods paragraph with a comment."
+        ],
+        [
+          "p7",
+          "[2, p. 15]"
+        ],
+        [
+          "p3",
+          "Results paragraph."
+        ]
+      ],
+      "undo": {
+        "ok": true,
+        "undone": true,
+        "libraryVersion": "r15"
+      },
+      "redo": {
+        "ok": true,
+        "redone": true,
+        "libraryVersion": "r16"
+      }
+    },
+    "zotero": {
+      "profile": "zotero",
+      "defaultStyle": "author-year",
+      "duplicateImportReport": [
+        {
+          "recordIndex": 1,
+          "format": "bibtex",
+          "sourceName": "duplicate-bib.bib",
+          "recordKey": "chen2019dup",
+          "reason": "duplicate_match",
+          "matchKeys": [
+            "doi:10.1000/dup.2019.001",
+            "title-year-author:duplicate study of synthetic data|2019|chen"
+          ],
+          "matchedEntryIds": [
+            "ref-0001"
+          ],
+          "title": "Duplicate Study of Synthetic Data",
+          "year": "2019",
+          "identifiers": {
+            "DOI": "10.1000/dup.2019.001",
+            "ISBN": "978-0-0000-0000-1",
+            "PMID": "87654321"
+          },
+          "action": "imported"
+        }
+      ],
+      "findDuplicatesBefore": [
+        {
+          "entryIds": [
+            "ref-0001",
+            "ref-0002"
+          ],
+          "matchKeys": [
+            "doi:10.1000/dup.2019.001",
+            "title-year-author:duplicate study of synthetic data|2019|chen"
+          ],
+          "reason": "duplicate_match"
+        }
+      ],
+      "merge": {
+        "mergeId": "merge-0001",
+        "primaryId": "ref-0001",
+        "duplicateId": "ref-0002",
+        "alias": "ref-0002",
+        "filledFields": [
+          "abstract",
+          "identifiers.ISBN",
+          "identifiers.PMID"
+        ],
+        "identifierConflicts": [],
+        "movedAttachmentIds": [
+          "att-0002",
+          "att-0003"
+        ],
+        "collectionsChanged": [
+          "col-0001",
+          "col-0002"
+        ],
+        "primaryAttachments": [
+          "att-0001",
+          "att-0002",
+          "att-0003"
+        ]
+      },
+      "mergeLogAfterMerge": [
+        {
+          "mergeId": "merge-0001",
+          "primaryId": "ref-0001",
+          "duplicateId": "ref-0002",
+          "alias": "ref-0002",
+          "filledFields": [
+            "abstract",
+            "identifiers.ISBN",
+            "identifiers.PMID"
+          ],
+          "identifierConflicts": [],
+          "movedAttachmentIds": [
+            "att-0002",
+            "att-0003"
+          ],
+          "collectionsChanged": [
+            "col-0001",
+            "col-0002"
+          ],
+          "primaryAttachments": [
+            "att-0001",
+            "att-0002",
+            "att-0003"
+          ]
+        }
+      ],
+      "attachmentsBefore": {
+        "att-0001": {
+          "attachmentId": "att-0001",
+          "entryId": "ref-0001",
+          "kind": "metadata",
+          "label": "primary.pdf",
+          "filename": "primary.pdf",
+          "mediaType": "application/pdf",
+          "sizeBytes": 321,
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "sandboxRef": "",
+          "metadata": {}
+        },
+        "att-0002": {
+          "attachmentId": "att-0002",
+          "entryId": "ref-0002",
+          "kind": "sandbox-ref",
+          "label": "duplicate sandbox",
+          "filename": "dup-b.pdf",
+          "mediaType": "application/pdf",
+          "sizeBytes": 37,
+          "sha256": "2db991b1c2ad75a5442fba7994a5caafdede0fb384f9e88f48529933e6572e46",
+          "sandboxRef": "sandbox/duplicates/dup-b.pdf",
+          "metadata": {}
+        },
+        "att-0003": {
+          "attachmentId": "att-0003",
+          "entryId": "ref-0002",
+          "kind": "metadata",
+          "label": "duplicate-extra.png",
+          "filename": "duplicate-extra.png",
+          "mediaType": "image/png",
+          "sizeBytes": 654,
+          "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "sandboxRef": "",
+          "metadata": {}
+        }
+      },
+      "attachmentsAfterMerge": {
+        "att-0001": {
+          "attachmentId": "att-0001",
+          "entryId": "ref-0001",
+          "kind": "metadata",
+          "label": "primary.pdf",
+          "filename": "primary.pdf",
+          "mediaType": "application/pdf",
+          "sizeBytes": 321,
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "sandboxRef": "",
+          "metadata": {}
+        },
+        "att-0002": {
+          "attachmentId": "att-0002",
+          "entryId": "ref-0001",
+          "kind": "sandbox-ref",
+          "label": "duplicate sandbox",
+          "filename": "dup-b.pdf",
+          "mediaType": "application/pdf",
+          "sizeBytes": 37,
+          "sha256": "2db991b1c2ad75a5442fba7994a5caafdede0fb384f9e88f48529933e6572e46",
+          "sandboxRef": "sandbox/duplicates/dup-b.pdf",
+          "metadata": {},
+          "mergedFromEntryId": "ref-0002"
+        },
+        "att-0003": {
+          "attachmentId": "att-0003",
+          "entryId": "ref-0001",
+          "kind": "metadata",
+          "label": "duplicate-extra.png",
+          "filename": "duplicate-extra.png",
+          "mediaType": "image/png",
+          "sizeBytes": 654,
+          "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "sandboxRef": "",
+          "metadata": {},
+          "mergedFromEntryId": "ref-0002"
+        }
+      },
+      "attachmentsAfterUndo": {
+        "att-0001": {
+          "attachmentId": "att-0001",
+          "entryId": "ref-0001",
+          "kind": "metadata",
+          "label": "primary.pdf",
+          "filename": "primary.pdf",
+          "mediaType": "application/pdf",
+          "sizeBytes": 321,
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "sandboxRef": "",
+          "metadata": {}
+        },
+        "att-0002": {
+          "attachmentId": "att-0002",
+          "entryId": "ref-0002",
+          "kind": "sandbox-ref",
+          "label": "duplicate sandbox",
+          "filename": "dup-b.pdf",
+          "mediaType": "application/pdf",
+          "sizeBytes": 37,
+          "sha256": "2db991b1c2ad75a5442fba7994a5caafdede0fb384f9e88f48529933e6572e46",
+          "sandboxRef": "sandbox/duplicates/dup-b.pdf",
+          "metadata": {}
+        },
+        "att-0003": {
+          "attachmentId": "att-0003",
+          "entryId": "ref-0002",
+          "kind": "metadata",
+          "label": "duplicate-extra.png",
+          "filename": "duplicate-extra.png",
+          "mediaType": "image/png",
+          "sizeBytes": 654,
+          "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "sandboxRef": "",
+          "metadata": {}
+        }
+      },
+      "collectionsAfterMerge": {
+        "col-0001": [
+          "ref-0001"
+        ]
+      },
+      "citationsBeforeMerge": {
+        "cit-0001": "(Chen & 李娜, 2019a, p. 10)",
+        "cit-0002": "(Chen & 李娜, 2019b, p. 15)"
+      },
+      "citationsAfterMerge": {
+        "cit-0001": "(Chen & 李娜, 2019, p. 10)",
+        "cit-0002": "(Chen & 李娜, 2019, p. 15)"
+      },
+      "citationsAfterUndo": {
+        "cit-0001": "(Chen & 李娜, 2019a, p. 10)",
+        "cit-0002": "(Chen & 李娜, 2019b, p. 15)"
+      },
+      "citationsAfterRedo": {
+        "cit-0001": "(Chen & 李娜, 2019, p. 10)",
+        "cit-0002": "(Chen & 李娜, 2019, p. 15)"
+      },
+      "documentTextsAfterMerge": [
+        [
+          "p1",
+          "Introduction paragraph about synthetic literature."
+        ],
+        [
+          "p7",
+          "(Chen & 李娜, 2019, p. 10)"
+        ],
+        [
+          "p2",
+          "Methods paragraph with a comment."
+        ],
+        [
+          "p8",
+          "(Chen & 李娜, 2019, p. 15)"
+        ],
+        [
+          "p3",
+          "Results paragraph."
+        ]
+      ],
+      "documentTextsAfterUndo": [
+        [
+          "p1",
+          "Introduction paragraph about synthetic literature."
+        ],
+        [
+          "p9",
+          "(Chen & 李娜, 2019a, p. 10)"
+        ],
+        [
+          "p2",
+          "Methods paragraph with a comment."
+        ],
+        [
+          "p10",
+          "(Chen & 李娜, 2019b, p. 15)"
+        ],
+        [
+          "p3",
+          "Results paragraph."
+        ]
+      ],
+      "undo": {
+        "ok": true,
+        "undone": true,
+        "libraryVersion": "r15"
+      },
+      "redo": {
+        "ok": true,
+        "redone": true,
+        "libraryVersion": "r16"
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "task": "STORE-01",
+  "scenario": "concurrent stale rejection and idempotency",
+  "boundary": {
+    "logEntries": 5,
+    "originalUntouched": true
+  },
+  "concurrency": {
+    "draftIsolation": {
+      "s1": "初始\\nA",
+      "s2": "初始\\nB"
+    },
+    "staleConflict": {
+      "code": "version_conflict",
+      "message": "expected base 'r1' / session base 'r1' does not match current 'r2'",
+      "scope": {
+        "summary": "expected base 'r1' / session base 'r1' does not match current 'r2'",
+        "reason": "stale_base_revision"
+      },
+      "recoverable": true,
+      "actions": [
+        "compare",
+        "reload",
+        "saveAs"
+      ],
+      "traceId": "store-0002",
+      "reason": "stale_base_revision",
+      "details": {
+        "expectedBaseRev": "r1",
+        "sessionBaseRev": "r1",
+        "currentRev": "r2",
+        "sessionId": "sess-2",
+        "reason": "stale_base_revision"
+      }
+    },
+    "race": {
+      "winners": 1,
+      "conflicts": 7,
+      "revision": "r4",
+      "winnerIndex": 7,
+      "winnerContent": "初始\nAC线程7"
+    },
+    "sameKey": {
+      "fresh": 1,
+      "replays": 7,
+      "revision": "r5"
+    },
+    "finalRevision": "r5"
+  }
+}

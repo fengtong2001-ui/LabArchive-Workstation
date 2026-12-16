@@ -1,0 +1,1052 @@
+{
+  "task": "MOD-G",
+  "scenario": "G03 dynamic/frozen scientific charts and reopen",
+  "result": {
+    "dynamicShapeId": "sh3",
+    "frozenShapeId": "sh4",
+    "frames": {
+      "dynamic": {
+        "x": 300000,
+        "y": 1600000,
+        "width": 4000000,
+        "height": 2500000
+      },
+      "frozen": {
+        "x": 4600000,
+        "y": 1600000,
+        "width": 4000000,
+        "height": 2500000
+      }
+    },
+    "initial": {
+      "dynamic": {
+        "slideId": "s1",
+        "shapeId": "sh3",
+        "name": "动态图",
+        "chartMode": "dynamic",
+        "frozen": false,
+        "sourceId": "run-s1-001",
+        "bindingVersion": "r1",
+        "sourceVersion": "r1",
+        "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+        "pngSha256": "917f80d97ad08f8eb3ccd5de5efa1b13253faa9f74afa6fb52957b7e17997e7e",
+        "frame": {
+          "x": 300000,
+          "y": 1600000,
+          "width": 4000000,
+          "height": 2500000
+        },
+        "stale": false,
+        "pendingVersion": null,
+        "analysisSummary": {
+          "method": "ttest_independent_two_sample",
+          "methodLabel": "independent two-sample t-test (two-sided, equal variance)",
+          "parameters": {
+            "equal_variance": true,
+            "alternative": "two-sided",
+            "alpha": 0.05,
+            "confidenceLevel": 0.95
+          },
+          "values": {
+            "mean1": 2.0,
+            "mean2": 5.0,
+            "variance1": 1.0,
+            "variance2": 1.0,
+            "difference": -3.0,
+            "t": -3.6742346141747673,
+            "df": 4,
+            "pValue": 0.02131164112875673,
+            "ciLow": -5.26695793552752,
+            "ciHigh": -0.7330420644724804,
+            "tCritical": 2.7764451051977943
+          },
+          "sampleSizes": {
+            "B": 3,
+            "C": 3
+          },
+          "exclusions": [],
+          "emptyCells": [],
+          "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+          "resultVersion": "r1",
+          "engine": {
+            "name": "labarchive.workers.stats.ttest",
+            "version": "1.0.0"
+          },
+          "precision": {
+            "numericFormat": "IEEE-754 float64 (Python float)",
+            "rounding": "unrounded; display formatting belongs to consumers",
+            "toleranceRule": "abs(actual-reference) <= 1e-10 + 1e-8*abs(reference)",
+            "pValue": "two-sided Student t via regularized incomplete beta (Lentz continued fraction)",
+            "tCritical": "bisection on two-sided p-value to <=1e-13"
+          }
+        },
+        "zIndex": 3
+      },
+      "frozen": {
+        "slideId": "s1",
+        "shapeId": "sh4",
+        "name": "冻结图",
+        "chartMode": "frozen",
+        "frozen": true,
+        "sourceId": "run-s1-001",
+        "bindingVersion": "r1",
+        "sourceVersion": "r1",
+        "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+        "pngSha256": "917f80d97ad08f8eb3ccd5de5efa1b13253faa9f74afa6fb52957b7e17997e7e",
+        "frame": {
+          "x": 4600000,
+          "y": 1600000,
+          "width": 4000000,
+          "height": 2500000
+        },
+        "stale": false,
+        "pendingVersion": null,
+        "analysisSummary": {
+          "method": "ttest_independent_two_sample",
+          "methodLabel": "independent two-sample t-test (two-sided, equal variance)",
+          "parameters": {
+            "equal_variance": true,
+            "alternative": "two-sided",
+            "alpha": 0.05,
+            "confidenceLevel": 0.95
+          },
+          "values": {
+            "mean1": 2.0,
+            "mean2": 5.0,
+            "variance1": 1.0,
+            "variance2": 1.0,
+            "difference": -3.0,
+            "t": -3.6742346141747673,
+            "df": 4,
+            "pValue": 0.02131164112875673,
+            "ciLow": -5.26695793552752,
+            "ciHigh": -0.7330420644724804,
+            "tCritical": 2.7764451051977943
+          },
+          "sampleSizes": {
+            "B": 3,
+            "C": 3
+          },
+          "exclusions": [],
+          "emptyCells": [],
+          "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+          "resultVersion": "r1",
+          "engine": {
+            "name": "labarchive.workers.stats.ttest",
+            "version": "1.0.0"
+          },
+          "precision": {
+            "numericFormat": "IEEE-754 float64 (Python float)",
+            "rounding": "unrounded; display formatting belongs to consumers",
+            "toleranceRule": "abs(actual-reference) <= 1e-10 + 1e-8*abs(reference)",
+            "pValue": "two-sided Student t via regularized incomplete beta (Lentz continued fraction)",
+            "tCritical": "bisection on two-sided p-value to <=1e-13"
+          }
+        },
+        "zIndex": 4
+      }
+    },
+    "publishR2": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "sessionId": "slides-g03",
+      "presentationVersion": "r4",
+      "sourceId": "run-s1-001",
+      "sourceVersion": "r2",
+      "staleCharts": [
+        {
+          "slideId": "s1",
+          "shapeId": "sh3",
+          "boundVersion": "r1",
+          "currentVersion": "r2"
+        }
+      ]
+    },
+    "refreshR2": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "sessionId": "slides-g03",
+      "presentationVersion": "r5",
+      "updatedCharts": [
+        {
+          "slideId": "s1",
+          "shapeId": "sh3",
+          "fromVersion": "r1",
+          "toVersion": "r2",
+          "pngSha256": "ecbc78496b688d35046d121e661a77f773b928f648103fe8712eeaca465d1d06",
+          "frame": {
+            "x": 300000,
+            "y": 1600000,
+            "width": 4000000,
+            "height": 2500000
+          }
+        }
+      ],
+      "frozenUntouched": [
+        {
+          "slideId": "s1",
+          "shapeId": "sh4",
+          "chartMode": "frozen",
+          "frozen": true,
+          "bindingVersion": "r1",
+          "pngSha256": "917f80d97ad08f8eb3ccd5de5efa1b13253faa9f74afa6fb52957b7e17997e7e",
+          "frame": {
+            "x": 4600000,
+            "y": 1600000,
+            "width": 4000000,
+            "height": 2500000
+          }
+        }
+      ],
+      "errors": []
+    },
+    "locateDynamic": {
+      "chartMode": "dynamic",
+      "frozen": false,
+      "bindingVersion": "r2",
+      "sourceVersion": "r2",
+      "currentSourceVersion": "r2",
+      "inputDigest": "sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462",
+      "pngSha256": "ecbc78496b688d35046d121e661a77f773b928f648103fe8712eeaca465d1d06",
+      "frame": {
+        "x": 300000,
+        "y": 1600000,
+        "width": 4000000,
+        "height": 2500000
+      },
+      "stale": false,
+      "pendingVersion": null,
+      "analysisSummary": {
+        "method": "ttest_independent_two_sample",
+        "methodLabel": "independent two-sample t-test (two-sided, equal variance)",
+        "parameters": {
+          "equal_variance": true,
+          "alternative": "two-sided",
+          "alpha": 0.05,
+          "confidenceLevel": 0.95
+        },
+        "values": {
+          "mean1": 3.0,
+          "mean2": 5.0,
+          "variance1": 7.0,
+          "variance2": 1.0,
+          "difference": -2.0,
+          "t": -1.224744871391589,
+          "df": 4,
+          "pValue": 0.2878641347266906,
+          "ciLow": -6.533915871055039,
+          "ciHigh": 2.533915871055039,
+          "tCritical": 2.7764451051977943
+        },
+        "sampleSizes": {
+          "B": 3,
+          "C": 3
+        },
+        "exclusions": [],
+        "emptyCells": [],
+        "inputDigest": "sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462",
+        "resultVersion": "r2",
+        "engine": {
+          "name": "labarchive.workers.stats.ttest",
+          "version": "1.0.0"
+        },
+        "precision": {
+          "numericFormat": "IEEE-754 float64 (Python float)",
+          "rounding": "unrounded; display formatting belongs to consumers",
+          "toleranceRule": "abs(actual-reference) <= 1e-10 + 1e-8*abs(reference)",
+          "pValue": "two-sided Student t via regularized incomplete beta (Lentz continued fraction)",
+          "tCritical": "bisection on two-sided p-value to <=1e-13"
+        }
+      }
+    },
+    "locateFrozen": {
+      "chartMode": "frozen",
+      "frozen": true,
+      "bindingVersion": "r1",
+      "sourceVersion": "r1",
+      "currentSourceVersion": "r2",
+      "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+      "pngSha256": "917f80d97ad08f8eb3ccd5de5efa1b13253faa9f74afa6fb52957b7e17997e7e",
+      "frame": {
+        "x": 4600000,
+        "y": 1600000,
+        "width": 4000000,
+        "height": 2500000
+      },
+      "stale": false,
+      "pendingVersion": null,
+      "analysisSummary": {
+        "method": "ttest_independent_two_sample",
+        "methodLabel": "independent two-sample t-test (two-sided, equal variance)",
+        "parameters": {
+          "equal_variance": true,
+          "alternative": "two-sided",
+          "alpha": 0.05,
+          "confidenceLevel": 0.95
+        },
+        "values": {
+          "mean1": 2.0,
+          "mean2": 5.0,
+          "variance1": 1.0,
+          "variance2": 1.0,
+          "difference": -3.0,
+          "t": -3.6742346141747673,
+          "df": 4,
+          "pValue": 0.02131164112875673,
+          "ciLow": -5.26695793552752,
+          "ciHigh": -0.7330420644724804,
+          "tCritical": 2.7764451051977943
+        },
+        "sampleSizes": {
+          "B": 3,
+          "C": 3
+        },
+        "exclusions": [],
+        "emptyCells": [],
+        "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+        "resultVersion": "r1",
+        "engine": {
+          "name": "labarchive.workers.stats.ttest",
+          "version": "1.0.0"
+        },
+        "precision": {
+          "numericFormat": "IEEE-754 float64 (Python float)",
+          "rounding": "unrounded; display formatting belongs to consumers",
+          "toleranceRule": "abs(actual-reference) <= 1e-10 + 1e-8*abs(reference)",
+          "pValue": "two-sided Student t via regularized incomplete beta (Lentz continued fraction)",
+          "tCritical": "bisection on two-sided p-value to <=1e-13"
+        }
+      }
+    },
+    "locateTraces": {
+      "dynamic": {
+        "sourceId": "run-s1-001",
+        "version": "r2",
+        "versionAvailable": true,
+        "entry": {
+          "sourceId": "run-s1-001",
+          "resultVersion": "r2",
+          "inputDigest": "sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462",
+          "value": 0.2878641347266906,
+          "method": "ttest_independent_two_sample",
+          "parameters": {
+            "equal_variance": true,
+            "alternative": "two-sided",
+            "alpha": 0.05,
+            "confidenceLevel": 0.95
+          },
+          "inputRefs": [
+            {
+              "locator": "Raw!B2:B4"
+            },
+            {
+              "locator": "Raw!C2:C4"
+            }
+          ],
+          "sourceLocator": "Raw!B2:B4",
+          "graph": {
+            "schema": "prism.graph.v1",
+            "graphId": "graph-s1",
+            "title": "S1 Graph",
+            "dataVersion": "r2",
+            "resultVersion": "r2",
+            "inputDigest": "sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462",
+            "styleRevision": 0,
+            "series": [
+              {
+                "seriesId": "B",
+                "name": "B",
+                "points": [
+                  {
+                    "row": 2,
+                    "state": "value",
+                    "value": 1,
+                    "plotted": true
+                  },
+                  {
+                    "row": 3,
+                    "state": "value",
+                    "value": 2,
+                    "plotted": true
+                  },
+                  {
+                    "row": 4,
+                    "state": "value",
+                    "value": 6,
+                    "plotted": true
+                  }
+                ],
+                "style": {
+                  "pointShape": "circle",
+                  "color": "#195BBD",
+                  "pointSize": 6.0,
+                  "lineWidth": 1.5
+                }
+              },
+              {
+                "seriesId": "C",
+                "name": "C",
+                "points": [
+                  {
+                    "row": 2,
+                    "state": "value",
+                    "value": 4,
+                    "plotted": true
+                  },
+                  {
+                    "row": 3,
+                    "state": "value",
+                    "value": 5,
+                    "plotted": true
+                  },
+                  {
+                    "row": 4,
+                    "state": "value",
+                    "value": 6,
+                    "plotted": true
+                  }
+                ],
+                "style": {
+                  "pointShape": "circle",
+                  "color": "#D9534F",
+                  "pointSize": 6.0,
+                  "lineWidth": 1.5
+                }
+              }
+            ],
+            "analysisSummary": {
+              "method": "ttest_independent_two_sample",
+              "methodLabel": "independent two-sample t-test (two-sided, equal variance)",
+              "parameters": {
+                "equal_variance": true,
+                "alternative": "two-sided",
+                "alpha": 0.05,
+                "confidenceLevel": 0.95
+              },
+              "values": {
+                "mean1": 3.0,
+                "mean2": 5.0,
+                "variance1": 7.0,
+                "variance2": 1.0,
+                "difference": -2.0,
+                "t": -1.224744871391589,
+                "df": 4,
+                "pValue": 0.2878641347266906,
+                "ciLow": -6.533915871055039,
+                "ciHigh": 2.533915871055039,
+                "tCritical": 2.7764451051977943
+              },
+              "sampleSizes": {
+                "B": 3,
+                "C": 3
+              },
+              "exclusions": [],
+              "emptyCells": [],
+              "inputDigest": "sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462",
+              "resultVersion": "r2",
+              "engine": {
+                "name": "labarchive.workers.stats.ttest",
+                "version": "1.0.0"
+              },
+              "precision": {
+                "numericFormat": "IEEE-754 float64 (Python float)",
+                "rounding": "unrounded; display formatting belongs to consumers",
+                "toleranceRule": "abs(actual-reference) <= 1e-10 + 1e-8*abs(reference)",
+                "pValue": "two-sided Student t via regularized incomplete beta (Lentz continued fraction)",
+                "tCritical": "bisection on two-sided p-value to <=1e-13"
+              }
+            }
+          }
+        },
+        "currentSourceVersion": "r2",
+        "frozenAtVersion": null,
+        "traceable": true
+      },
+      "frozen": {
+        "sourceId": "run-s1-001",
+        "version": "r1",
+        "versionAvailable": true,
+        "entry": {
+          "sourceId": "run-s1-001",
+          "resultVersion": "r1",
+          "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+          "graph": {
+            "schema": "prism.graph.v1",
+            "resultVersion": "r1",
+            "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+            "dataVersion": "r1",
+            "series": [
+              {
+                "seriesId": "B",
+                "name": "B",
+                "style": {
+                  "pointShape": "circle",
+                  "color": "#195BBD",
+                  "pointSize": 6.0,
+                  "lineWidth": 1.5
+                },
+                "points": [
+                  {
+                    "row": 2,
+                    "value": 1,
+                    "state": "value",
+                    "plotted": true
+                  },
+                  {
+                    "row": 3,
+                    "value": 2,
+                    "state": "value",
+                    "plotted": true
+                  },
+                  {
+                    "row": 4,
+                    "value": 3,
+                    "state": "value",
+                    "plotted": true
+                  }
+                ],
+                "mean": 2.0
+              },
+              {
+                "seriesId": "C",
+                "name": "C",
+                "style": {
+                  "pointShape": "circle",
+                  "color": "#D9534F",
+                  "pointSize": 6.0,
+                  "lineWidth": 1.5
+                },
+                "points": [
+                  {
+                    "row": 2,
+                    "value": 4,
+                    "state": "value",
+                    "plotted": true
+                  },
+                  {
+                    "row": 3,
+                    "value": 5,
+                    "state": "value",
+                    "plotted": true
+                  },
+                  {
+                    "row": 4,
+                    "value": 6,
+                    "state": "value",
+                    "plotted": true
+                  }
+                ],
+                "mean": 5.0
+              }
+            ],
+            "analysisSummary": {
+              "method": "ttest_independent_two_sample",
+              "methodLabel": "independent two-sample t-test (two-sided, equal variance)",
+              "parameters": {
+                "equal_variance": true,
+                "alternative": "two-sided",
+                "alpha": 0.05,
+                "confidenceLevel": 0.95
+              },
+              "values": {
+                "mean1": 2.0,
+                "mean2": 5.0,
+                "variance1": 1.0,
+                "variance2": 1.0,
+                "difference": -3.0,
+                "t": -3.6742346141747673,
+                "df": 4,
+                "pValue": 0.02131164112875673,
+                "ciLow": -5.26695793552752,
+                "ciHigh": -0.7330420644724804,
+                "tCritical": 2.7764451051977943
+              },
+              "sampleSizes": {
+                "B": 3,
+                "C": 3
+              },
+              "exclusions": [],
+              "emptyCells": [],
+              "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+              "resultVersion": "r1",
+              "engine": {
+                "name": "labarchive.workers.stats.ttest",
+                "version": "1.0.0"
+              },
+              "precision": {
+                "numericFormat": "IEEE-754 float64 (Python float)",
+                "rounding": "unrounded; display formatting belongs to consumers",
+                "toleranceRule": "abs(actual-reference) <= 1e-10 + 1e-8*abs(reference)",
+                "pValue": "two-sided Student t via regularized incomplete beta (Lentz continued fraction)",
+                "tCritical": "bisection on two-sided p-value to <=1e-13"
+              }
+            }
+          },
+          "recordedFrom": "chart-binding"
+        },
+        "currentSourceVersion": "r2",
+        "frozenAtVersion": "r1",
+        "traceable": true
+      }
+    },
+    "reopen": {
+      "version": "r7",
+      "counter": 7,
+      "dynamic": {
+        "slideId": "s1",
+        "shapeId": "sh3",
+        "name": "动态图",
+        "chartMode": "dynamic",
+        "frozen": false,
+        "sourceId": "run-s1-001",
+        "bindingVersion": "r2",
+        "sourceVersion": "r2",
+        "inputDigest": "sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462",
+        "pngSha256": "ecbc78496b688d35046d121e661a77f773b928f648103fe8712eeaca465d1d06",
+        "frame": {
+          "x": 300000,
+          "y": 1600000,
+          "width": 4000000,
+          "height": 2500000
+        },
+        "stale": false,
+        "pendingVersion": null,
+        "analysisSummary": {
+          "method": "ttest_independent_two_sample",
+          "methodLabel": "independent two-sample t-test (two-sided, equal variance)",
+          "parameters": {
+            "equal_variance": true,
+            "alternative": "two-sided",
+            "alpha": 0.05,
+            "confidenceLevel": 0.95
+          },
+          "values": {
+            "mean1": 3.0,
+            "mean2": 5.0,
+            "variance1": 7.0,
+            "variance2": 1.0,
+            "difference": -2.0,
+            "t": -1.224744871391589,
+            "df": 4,
+            "pValue": 0.2878641347266906,
+            "ciLow": -6.533915871055039,
+            "ciHigh": 2.533915871055039,
+            "tCritical": 2.7764451051977943
+          },
+          "sampleSizes": {
+            "B": 3,
+            "C": 3
+          },
+          "exclusions": [],
+          "emptyCells": [],
+          "inputDigest": "sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462",
+          "resultVersion": "r2",
+          "engine": {
+            "name": "labarchive.workers.stats.ttest",
+            "version": "1.0.0"
+          },
+          "precision": {
+            "numericFormat": "IEEE-754 float64 (Python float)",
+            "rounding": "unrounded; display formatting belongs to consumers",
+            "toleranceRule": "abs(actual-reference) <= 1e-10 + 1e-8*abs(reference)",
+            "pValue": "two-sided Student t via regularized incomplete beta (Lentz continued fraction)",
+            "tCritical": "bisection on two-sided p-value to <=1e-13"
+          }
+        },
+        "zIndex": 3
+      },
+      "frozen": {
+        "slideId": "s1",
+        "shapeId": "sh4",
+        "name": "冻结图",
+        "chartMode": "frozen",
+        "frozen": true,
+        "sourceId": "run-s1-001",
+        "bindingVersion": "r1",
+        "sourceVersion": "r1",
+        "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+        "pngSha256": "917f80d97ad08f8eb3ccd5de5efa1b13253faa9f74afa6fb52957b7e17997e7e",
+        "frame": {
+          "x": 4600000,
+          "y": 1600000,
+          "width": 4000000,
+          "height": 2500000
+        },
+        "stale": false,
+        "pendingVersion": null,
+        "analysisSummary": {
+          "method": "ttest_independent_two_sample",
+          "methodLabel": "independent two-sample t-test (two-sided, equal variance)",
+          "parameters": {
+            "equal_variance": true,
+            "alternative": "two-sided",
+            "alpha": 0.05,
+            "confidenceLevel": 0.95
+          },
+          "values": {
+            "mean1": 2.0,
+            "mean2": 5.0,
+            "variance1": 1.0,
+            "variance2": 1.0,
+            "difference": -3.0,
+            "t": -3.6742346141747673,
+            "df": 4,
+            "pValue": 0.02131164112875673,
+            "ciLow": -5.26695793552752,
+            "ciHigh": -0.7330420644724804,
+            "tCritical": 2.7764451051977943
+          },
+          "sampleSizes": {
+            "B": 3,
+            "C": 3
+          },
+          "exclusions": [],
+          "emptyCells": [],
+          "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+          "resultVersion": "r1",
+          "engine": {
+            "name": "labarchive.workers.stats.ttest",
+            "version": "1.0.0"
+          },
+          "precision": {
+            "numericFormat": "IEEE-754 float64 (Python float)",
+            "rounding": "unrounded; display formatting belongs to consumers",
+            "toleranceRule": "abs(actual-reference) <= 1e-10 + 1e-8*abs(reference)",
+            "pValue": "two-sided Student t via regularized incomplete beta (Lentz continued fraction)",
+            "tCritical": "bisection on two-sided p-value to <=1e-13"
+          }
+        },
+        "zIndex": 4
+      }
+    },
+    "reopenPublishR3": {
+      "publish": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "slides-g03",
+        "presentationVersion": "r6",
+        "sourceId": "run-s1-001",
+        "sourceVersion": "r3",
+        "staleCharts": [
+          {
+            "slideId": "s1",
+            "shapeId": "sh3",
+            "boundVersion": "r2",
+            "currentVersion": "r3"
+          }
+        ]
+      },
+      "refresh": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "slides-g03",
+        "presentationVersion": "r7",
+        "updatedCharts": [
+          {
+            "slideId": "s1",
+            "shapeId": "sh3",
+            "fromVersion": "r2",
+            "toVersion": "r3",
+            "pngSha256": "6effd35d30b92dfddd254521e5af1d8bf0ee3d03f60bf9a8054c01573e4728d1",
+            "frame": {
+              "x": 300000,
+              "y": 1600000,
+              "width": 4000000,
+              "height": 2500000
+            }
+          }
+        ],
+        "frozenUntouched": [
+          {
+            "slideId": "s1",
+            "shapeId": "sh4",
+            "chartMode": "frozen",
+            "frozen": true,
+            "bindingVersion": "r1",
+            "pngSha256": "917f80d97ad08f8eb3ccd5de5efa1b13253faa9f74afa6fb52957b7e17997e7e",
+            "frame": {
+              "x": 4600000,
+              "y": 1600000,
+              "width": 4000000,
+              "height": 2500000
+            }
+          }
+        ],
+        "errors": []
+      },
+      "dynamic": {
+        "slideId": "s1",
+        "shapeId": "sh3",
+        "name": "动态图",
+        "chartMode": "dynamic",
+        "frozen": false,
+        "sourceId": "run-s1-001",
+        "bindingVersion": "r3",
+        "sourceVersion": "r3",
+        "inputDigest": "sha256:7398f467e59cd37975309889700da124ad45c9a95efcb00ef70d85431c688d9d",
+        "pngSha256": "6effd35d30b92dfddd254521e5af1d8bf0ee3d03f60bf9a8054c01573e4728d1",
+        "frame": {
+          "x": 300000,
+          "y": 1600000,
+          "width": 4000000,
+          "height": 2500000
+        },
+        "stale": false,
+        "pendingVersion": null,
+        "analysisSummary": {
+          "method": "ttest_independent_two_sample",
+          "methodLabel": "independent two-sample t-test (two-sided, equal variance)",
+          "parameters": {
+            "equal_variance": true,
+            "alternative": "two-sided",
+            "alpha": 0.05,
+            "confidenceLevel": 0.95
+          },
+          "values": {
+            "mean1": 3.0,
+            "mean2": 5.666666666666667,
+            "variance1": 7.0,
+            "variance2": 4.333333333333333,
+            "difference": -2.666666666666667,
+            "t": -1.371988681140071,
+            "df": 4,
+            "pValue": 0.24198153056802107,
+            "ciLow": -8.063105949029012,
+            "ciHigh": 2.729772615695679,
+            "tCritical": 2.7764451051977943
+          },
+          "sampleSizes": {
+            "B": 3,
+            "C": 3
+          },
+          "exclusions": [],
+          "emptyCells": [],
+          "inputDigest": "sha256:7398f467e59cd37975309889700da124ad45c9a95efcb00ef70d85431c688d9d",
+          "resultVersion": "r3",
+          "engine": {
+            "name": "labarchive.workers.stats.ttest",
+            "version": "1.0.0"
+          },
+          "precision": {
+            "numericFormat": "IEEE-754 float64 (Python float)",
+            "rounding": "unrounded; display formatting belongs to consumers",
+            "toleranceRule": "abs(actual-reference) <= 1e-10 + 1e-8*abs(reference)",
+            "pValue": "two-sided Student t via regularized incomplete beta (Lentz continued fraction)",
+            "tCritical": "bisection on two-sided p-value to <=1e-13"
+          }
+        },
+        "zIndex": 3
+      },
+      "frozen": {
+        "slideId": "s1",
+        "shapeId": "sh4",
+        "name": "冻结图",
+        "chartMode": "frozen",
+        "frozen": true,
+        "sourceId": "run-s1-001",
+        "bindingVersion": "r1",
+        "sourceVersion": "r1",
+        "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+        "pngSha256": "917f80d97ad08f8eb3ccd5de5efa1b13253faa9f74afa6fb52957b7e17997e7e",
+        "frame": {
+          "x": 4600000,
+          "y": 1600000,
+          "width": 4000000,
+          "height": 2500000
+        },
+        "stale": false,
+        "pendingVersion": null,
+        "analysisSummary": {
+          "method": "ttest_independent_two_sample",
+          "methodLabel": "independent two-sample t-test (two-sided, equal variance)",
+          "parameters": {
+            "equal_variance": true,
+            "alternative": "two-sided",
+            "alpha": 0.05,
+            "confidenceLevel": 0.95
+          },
+          "values": {
+            "mean1": 2.0,
+            "mean2": 5.0,
+            "variance1": 1.0,
+            "variance2": 1.0,
+            "difference": -3.0,
+            "t": -3.6742346141747673,
+            "df": 4,
+            "pValue": 0.02131164112875673,
+            "ciLow": -5.26695793552752,
+            "ciHigh": -0.7330420644724804,
+            "tCritical": 2.7764451051977943
+          },
+          "sampleSizes": {
+            "B": 3,
+            "C": 3
+          },
+          "exclusions": [],
+          "emptyCells": [],
+          "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+          "resultVersion": "r1",
+          "engine": {
+            "name": "labarchive.workers.stats.ttest",
+            "version": "1.0.0"
+          },
+          "precision": {
+            "numericFormat": "IEEE-754 float64 (Python float)",
+            "rounding": "unrounded; display formatting belongs to consumers",
+            "toleranceRule": "abs(actual-reference) <= 1e-10 + 1e-8*abs(reference)",
+            "pValue": "two-sided Student t via regularized incomplete beta (Lentz continued fraction)",
+            "tCritical": "bisection on two-sided p-value to <=1e-13"
+          }
+        },
+        "zIndex": 4
+      },
+      "frozenLocate": {
+        "chartMode": "frozen",
+        "frozen": true,
+        "bindingVersion": "r1",
+        "sourceVersion": "r1",
+        "currentSourceVersion": "r3",
+        "sourceTrace": {
+          "sourceId": "run-s1-001",
+          "version": "r1",
+          "versionAvailable": true,
+          "entry": {
+            "sourceId": "run-s1-001",
+            "resultVersion": "r1",
+            "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+            "graph": {
+              "schema": "prism.graph.v1",
+              "resultVersion": "r1",
+              "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+              "dataVersion": "r1",
+              "series": [
+                {
+                  "seriesId": "B",
+                  "name": "B",
+                  "style": {
+                    "pointShape": "circle",
+                    "color": "#195BBD",
+                    "pointSize": 6.0,
+                    "lineWidth": 1.5
+                  },
+                  "points": [
+                    {
+                      "row": 2,
+                      "value": 1,
+                      "state": "value",
+                      "plotted": true
+                    },
+                    {
+                      "row": 3,
+                      "value": 2,
+                      "state": "value",
+                      "plotted": true
+                    },
+                    {
+                      "row": 4,
+                      "value": 3,
+                      "state": "value",
+                      "plotted": true
+                    }
+                  ],
+                  "mean": 2.0
+                },
+                {
+                  "seriesId": "C",
+                  "name": "C",
+                  "style": {
+                    "pointShape": "circle",
+                    "color": "#D9534F",
+                    "pointSize": 6.0,
+                    "lineWidth": 1.5
+                  },
+                  "points": [
+                    {
+                      "row": 2,
+                      "value": 4,
+                      "state": "value",
+                      "plotted": true
+                    },
+                    {
+                      "row": 3,
+                      "value": 5,
+                      "state": "value",
+                      "plotted": true
+                    },
+                    {
+                      "row": 4,
+                      "value": 6,
+                      "state": "value",
+                      "plotted": true
+                    }
+                  ],
+                  "mean": 5.0
+                }
+              ],
+              "analysisSummary": {
+                "method": "ttest_independent_two_sample",
+                "methodLabel": "independent two-sample t-test (two-sided, equal variance)",
+                "parameters": {
+                  "equal_variance": true,
+                  "alternative": "two-sided",
+                  "alpha": 0.05,
+                  "confidenceLevel": 0.95
+                },
+                "values": {
+                  "mean1": 2.0,
+                  "mean2": 5.0,
+                  "variance1": 1.0,
+                  "variance2": 1.0,
+                  "difference": -3.0,
+                  "t": -3.6742346141747673,
+                  "df": 4,
+                  "pValue": 0.02131164112875673,
+                  "ciLow": -5.26695793552752,
+                  "ciHigh": -0.7330420644724804,
+                  "tCritical": 2.7764451051977943
+                },
+                "sampleSizes": {
+                  "B": 3,
+                  "C": 3
+                },
+                "exclusions": [],
+                "emptyCells": [],
+                "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+                "resultVersion": "r1",
+                "engine": {
+                  "name": "labarchive.workers.stats.ttest",
+                  "version": "1.0.0"
+                },
+                "precision": {
+                  "numericFormat": "IEEE-754 float64 (Python float)",
+                  "rounding": "unrounded; display formatting belongs to consumers",
+                  "toleranceRule": "abs(actual-reference) <= 1e-10 + 1e-8*abs(reference)",
+                  "pValue": "two-sided Student t via regularized incomplete beta (Lentz continued fraction)",
+                  "tCritical": "bisection on two-sided p-value to <=1e-13"
+                }
+              }
+            },
+            "recordedFrom": "chart-binding"
+          },
+          "currentSourceVersion": "r3",
+          "frozenAtVersion": "r1",
+          "traceable": true
+        }
+      }
+    },
+    "missingSource": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "sessionId": "slides-g03-err",
+      "presentationVersion": "r3",
+      "updatedCharts": [],
+      "frozenUntouched": [],
+      "errors": [
+        {
+          "shapeId": "sh3",
+          "reason": "source_missing"
+        }
+      ]
+    }
+  }
+}

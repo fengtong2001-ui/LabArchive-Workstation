@@ -1,0 +1,12 @@
+# Route B 首轮运行失败记录（保留，未覆盖修正后的日志）
+
+日期 2026-12-16；命令与修正后相同，使用临时 venv 运行 experiments/ADR-02/adapters/ooxml-python/test_adapter.py。
+结果：pass=45 fail=1。首轮失败暴露两处本卡自写适配器/测试问题（均未改应用源码、未放宽 Preservation 断言）：
+
+1. D4_prepare_parts 失败：removed=[]，added=["word/footer1.xml","word/header1.xml"]，changed=["[Content_Types].xml","word/_rels/document.xml.rels","word/document.xml"]。
+   根因：adapter.describe() 读取了 section.header.paragraphs / footer.paragraphs，python-docx 在保存时把缺失的页眉/页脚部件实际物化并写入。
+   修正：只改适配器读取路径，describe() 不再解引用 header/footer；测试 D1 改为断言段落/节/图片计数，D4 保持只允许 word/document.xml 变化的严格部件断言。
+2. 资源字段命名错误：首轮把 ru_maxrss 的 KB 值写进 max_rss_mb 字段（打印 91584.0）。修正：拆为 max_rss_kb 与 max_rss_mb（ru_maxrss 原始值另存）。
+
+首轮失败断言原文：
+FAIL D4_prepare_parts | {'removed': [], 'added': ['word/footer1.xml', 'word/header1.xml'], 'changed': ['[Content_Types].xml', 'word/_rels/document.xml.rels', 'word/document.xml'], 'same_count': 15, 'before_count': 18, 'after_count': 20}

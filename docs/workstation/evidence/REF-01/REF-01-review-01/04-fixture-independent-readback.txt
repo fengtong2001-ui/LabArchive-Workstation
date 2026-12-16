@@ -1,0 +1,52 @@
+PASS S1/G1.xlsx 含 Raw 表 :: ['Raw']
+PASS Raw!B2:B4 = 1,2,3 :: [1, 2, 3]
+PASS Raw!C2:C4 = 4,5,6 :: [4, 5, 6]
+PASS Raw!E2 为文本 0007（不被转成数字） :: ('0007', 's', '0007')
+PASS Raw!F2 为日期 2026-12-15 :: (datetime.datetime(2026, 12, 15, 0, 0), 'd', datetime.datetime(2026, 12, 15, 0, 0))
+PASS Raw!G2 为公式 =B4+C4 :: ('=B4+C4', 'f', 9)
+PASS Raw!G2 缓存值 = 9 :: ('=B4+C4', 'f', 9)
+PASS Raw!H2 为空单元格 :: None
+PASS 改数后 Raw!B4 = 6 :: (6, 'n', 6)
+PASS 改数后其余数据格不变（B2,B3,C2:C4）
+PASS 改数后 G2 缓存值 = 12 :: ('=B4+C4', 'f', 12)
+PASS 改数后 E2 仍为文本 0007
+PASS 改数只改动 B4 与 G2（公式文本不变） :: 差异格 ['B4']
+PASS 干扰工作簿与目标同名不同内容
+INFO 干扰工作簿 B=[10, 20, 30] C=[40, 50, 60]
+PASS 干扰工作簿数据为 r1 的线性变换（B=10x, C=10x） :: [10, 20, 30] [40, 50, 60]
+INFO analysis-params = {"schema": 1, "note": "REF-01 合成样例的分析参数记录；数值为本卡独立计算基准，不代表任何参考软件输出", "run_id": "run-s1-001", "method": "ttest_independent_two_sample", "params": {"equal_variance": true, "alternative": "two-sided", "alpha": 0.05, "order": ["B组", "C组"]}, "input_refs": [{"object": "Raw!B2:B4", "revision": "r1", "values": [1, 2, 3]}, {"object": "Raw!C2:C4", "revision": "r1", "values": [4, 5, 6]}], "revisions": {"r1": {"B组": [1, 2, 3], "C组": [4, 5, 6]}, "r2": {"B组": [1, 2, 6], "C组": [4, 5, 6], "change": "Raw!B4 3 -> 6"}}, "expected": {"r1": {"mean_B": 2.0, "mean_C": 5.0, "df": 4, "t": -3.674234614175, "p_two_sided": 0.02131164113}, "r2": {"mean_B": 3.0, "mean_C": 5.0, "df": 4, "t": -1.224744871392, "p_two_sided": 0.28786413473}}, "frozen": {"field": "P 值冻结副本", "bound_revision": "r1", "value": 0.02131164113}, "engine": "未核验（本卡不执行参考软件计算）"}
+PASS 分析参数含等方差/双侧/先 B 后 C
+PASS 两份文档均含动态字段与冻结字段段落（各含值段与标记段） :: dyn 2/2 frozen 2/2
+PASS 冻结字段段落改数前后逐字相同 :: ['P = 0.02131164113（冻结副本，来源 r1）', '[[FROZEN rev=r1 value=0.02131164113 source=run-s1-001]]'] vs ['P = 0.02131164113（冻结副本，来源 r1）', '[[FROZEN rev=r1 value=0.02131164113 source=run-s1-001]]']
+PASS 动态字段段落改数前后不同 :: ['P = 0.02131164113', '[[DYN run=run-s1-001 rev=r1 inputs=Raw!B2:B4,Raw!C2:C4 method=ttest_independent_two_sample equal_var=true two_sided=true]]'] -> ['P = 0.28786413473', '[[DYN run=run-s1-001 rev=r2 inputs=Raw!B2:B4,Raw!C2:C4 method=ttest_independent_two_sample equal_var=true two_sided=true]]']
+PASS 动态字段 r1 文本含 0.02131164113 :: ['P = 0.02131164113', '[[DYN run=run-s1-001 rev=r1 inputs=Raw!B2:B4,Raw!C2:C4 method=ttest_independent_two_sample equal_var=true two_sided=true]]']
+PASS 动态字段 r2 文本含 0.28786413473 :: ['P = 0.28786413473', '[[DYN run=run-s1-001 rev=r2 inputs=Raw!B2:B4,Raw!C2:C4 method=ttest_independent_two_sample equal_var=true two_sided=true]]']
+PASS 冻结字段文本含 r1 与 0.02131164113 :: ['P = 0.02131164113（冻结副本，来源 r1）', '[[FROZEN rev=r1 value=0.02131164113 source=run-s1-001]]']
+PASS 动态字段标记含 rev=r1 / rev=r2
+PASS 冻结字段标记在两份文档中均为 rev=r1
+PASS 两份文档均含冻结图副本
+PASS 冻结图副本改数前后逐字节相同 :: sha 9e692fffd043ae86 vs 9e692fffd043ae86
+PASS 动态图改数前后不同（r1 -> r2）
+PASS 改数后文档不再含 r1 动态图部件 :: ['word/media/chart-r1-frozen.png', 'word/media/chart-r2.png']
+PASS r1 文档 图片引用均可解析到实际部件
+PASS r2 文档 图片引用均可解析到实际部件
+INFO chart-r1.png 200x120
+INFO chart-r2.png 200x120
+INFO roi-defs = {"schema": 1, "note": "REF-01 合成样例的 ROI 与标定定义；像素值可手算复核", "calibration": {"pixel_width_um": 2.0, "pixel_height_um": 3.0, "pixel_area_um2": 6.0}, "images": [{"file": "S2/images/band-01.png", "version_id": "img-band-01-v1", "width": 8, "height": 4, "bit_depth": 8, "background": 10, "band": 200, "band_rect": [2, 1, 4, 2]}, {"file": "S2/images/band-02.png", "version_id": "img-band-02-v1", "width": 8, "height": 4, "bit_depth": 8, "background": 20, "band": 120, "band_rect": [1, 1, 3, 2]}], "distractor": {"file": "S2/distractor/band-01.png", "version_id": "img-band-01-DECOY", "width": 8, "height": 4, "bit_depth": 8, "background": 10, "band": 90, "band_rect": [4, 1, 3, 2], "note": "与 band-01.png 同名不同内容，用于验证不得误连"}, "rois": [{"roi_id": "roi-1", "image": "S2/images/band-01.png", "image_version_id": "img-band-01-v1", "rect": [2, 1, 4, 2]}, {"roi_id": "roi-2", "image": "S2/images/band-02.png", "image_version_id": "img-band-02-v1", "rect": [1, 1, 3, 2]}]}
+PASS 标定像素面积 = 6 μm²（2×3） :: 6.0
+PASS S2 images/band-01.png ROI(2, 1, 4, 2) 像素数 8 均值 200.0000 :: 实测 n=8 mean=200.0
+PASS S2 images/band-01.png 全图像素数 32 均值 57.5000 :: 实测 n=32 mean=57.5
+PASS S2 images/band-01.png 全图面积 = 192 μm²
+PASS S2 images/band-02.png ROI(1, 1, 3, 2) 像素数 6 均值 120.0000 :: 实测 n=6 mean=120.0
+PASS S2 images/band-02.png 全图像素数 32 均值 38.7500 :: 实测 n=32 mean=38.75
+PASS S2 images/band-02.png 全图面积 = 192 μm²
+PASS S2 distractor/band-01.png ROI(2, 1, 4, 2) 像素数 8 均值 50.0000 :: 实测 n=8 mean=50.0
+PASS S2 distractor/band-01.png 全图像素数 32 均值 25.0000 :: 实测 n=32 mean=25.0
+PASS S2 distractor/band-01.png 全图面积 = 192 μm²
+PASS S2 干扰图与原图同名不同内容
+INFO S2 结果表表头 = ['序号', '图像文件', '图像版本ID', 'ROI', 'X', 'Y', '宽', '高', '面积px', '面积um2', '均值', '标定']
+PASS S2 初始结果表仅表头（无数据行） :: max_row=1
+INFO S2 预期行 = [[1, 'S2/images/band-01.png', 'img-band-01-v1', 'roi-1', 2, 1, 4, 2, 8, 48.0, 200.0, '2x3um'], [2, 'S2/images/band-02.png', 'img-band-02-v1', 'roi-2', 1, 1, 3, 2, 6, 36.0, 120.0, '2x3um']]
+PASS S2 预期结果表含两行追加记录 :: 2
+
+READBACK 43/43 通过

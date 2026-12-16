@@ -1,0 +1,13 @@
+# QA-01 runner 自测输出
+
+命令：`python3 tests/m1/self_test.py --workdir <fresh>/work --out-dir <fresh>/out`
+退出码：0
+
+PASS S01_full_m1_clean_run | {"rc": 0, "counts": {"total": 6, "pass": 6, "fail": 0, "envUnavailable": 0}, "assertions": {"passed": 215, "failed": 0}, "steps": {"arch-checker": null, "contracts": 97, "shell": 46, "store": 27, "links": 25, "arch": 20}, "logsOk": true}
+PASS S02_failure_localization | {"rc": 1, "reasons": ["exit_code_mismatch", "summary_missing", "failed_assertions"], "failedAssertions": [{"assertionId": "SYNTH_ASSERT", "detail": "expected 2 got 3"}], "location": {"kind": "traceback", "file": "tests/m1/fixtures/failing_step.py", "line": 7}, "testFailures": 1}
+PASS S03_summary_count_mismatch_localized | {"rc": 1, "reasons": [{"code": "summary_mismatch", "field": "pass", "expected": 5, "got": 1}], "passCount": 1}
+PASS S04_env_unavailable_separate_from_failure | {"rc": 2, "counts": {"total": 1, "pass": 0, "fail": 0, "envUnavailable": 1}, "envIssues": ["missing_step_script"], "testFailures": 0}
+PASS S05_preflight_nonempty_workdir_env_unavailable | {"rc": 2, "stdoutTail": ["preflight: ENV_UNAVAILABLE", "  [ENV] workdir_not_empty: workdir must be a fresh/empty directory: <TMP>/work/s05/dirty_work", "ENVIRONMENT ISSUES (reported separately from test failures): 1", "  [ENV] - workdir_n
+PASS S06_preflight_nonempty_outdir_env_unavailable | {"rc": 2, "stdoutTail": ["preflight: ENV_UNAVAILABLE", "  [ENV] out_dir_not_empty: out_dir must be a fresh/empty directory: <TMP>/work/s06/dirty_out", "ENVIRONMENT ISSUES (reported separately from test failures): 1", "  [ENV] - out_dir_no
+PASS S07_default_config_has_six_m1_steps | {"steps": ["arch-checker", "contracts", "shell", "store", "links", "arch"]}
+SUMMARY QA-01-SELF pass=7 fail=0

@@ -1,0 +1,96 @@
+{
+  "task": "MOD-D",
+  "scenario": "D03 calibration/rotation/display independence, scaling, profile capability differences; both profiles",
+  "result": {
+    "imagej-classic": {
+      "initial": {
+        "areaPx": 6,
+        "areaUm2": 36.0,
+        "mean": 3.5,
+        "stdDev": 1.8708286933869707,
+        "intDen": 126.0,
+        "rawIntDen": 21.0
+      },
+      "afterRotateAndDisplay": {
+        "areaPx": 6,
+        "areaUm2": 36.0,
+        "mean": 3.5
+      },
+      "renderShapeAfterRotate": [
+        2,
+        3
+      ],
+      "rescaledAreaUm2": 120.0,
+      "oldRowCalibration": {
+        "pixelWidth": 2.0,
+        "pixelHeight": 3.0,
+        "pixelArea": 6.0,
+        "unit": "um",
+        "unitLabel": "µm",
+        "imagejUnit": "µm",
+        "axes": [
+          "x-right",
+          "y-down"
+        ],
+        "origin": "top-left pixel edge"
+      },
+      "subRoi": {
+        "areaPx": 2,
+        "areaUm2": 40.0,
+        "mean": 2.5
+      },
+      "profileCapabilities": {
+        "profileId": "imagej-classic",
+        "displayBitDepth": 8,
+        "supportsFrameChannel": false,
+        "referenceKind": "internal-profile",
+        "referenceStatus": "内部配置档（无头模拟），非实机 ImageJ/Fiji 验收；计算引擎为隔离目录 ImageJ1 1.54p headless helper；本机 ImageJ.app 1.53 未启动，Fiji 未安装；未启动任何 GUI/外部程序/插件。"
+      }
+    },
+    "fiji": {
+      "initial": {
+        "areaPx": 6,
+        "areaUm2": 36.0,
+        "mean": 3.5,
+        "stdDev": 1.8708286933869707,
+        "intDen": 126.0,
+        "rawIntDen": 21.0
+      },
+      "afterRotateAndDisplay": {
+        "areaPx": 6,
+        "areaUm2": 36.0,
+        "mean": 3.5
+      },
+      "renderShapeAfterRotate": [
+        2,
+        3
+      ],
+      "rescaledAreaUm2": 120.0,
+      "oldRowCalibration": {
+        "pixelWidth": 2.0,
+        "pixelHeight": 3.0,
+        "pixelArea": 6.0,
+        "unit": "um",
+        "unitLabel": "µm",
+        "imagejUnit": "µm",
+        "axes": [
+          "x-right",
+          "y-down"
+        ],
+        "origin": "top-left pixel edge"
+      },
+      "subRoi": {
+        "areaPx": 2,
+        "areaUm2": 40.0,
+        "mean": 2.5
+      },
+      "profileCapabilities": {
+        "profileId": "fiji",
+        "displayBitDepth": 16,
+        "supportsFrameChannel": true,
+        "referenceKind": "internal-profile",
+        "referenceStatus": "内部配置档（无头模拟），非实机 ImageJ/Fiji 验收；计算引擎为隔离目录 ImageJ1 1.54p headless helper；本机 ImageJ.app 1.53 未启动，Fiji 未安装；未启动任何 GUI/外部程序/插件。"
+      }
+    }
+  }
+}

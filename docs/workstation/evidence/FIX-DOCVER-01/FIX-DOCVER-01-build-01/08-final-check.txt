@@ -1,0 +1,168 @@
+# FIX-DOCVER-01-build-01 最终检查（08-final-check）
+
+日期：2026-12-16T15:04:08+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 FIX-DOCVER-01-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；Python：3.9.6
+
+## 1. tests/document final runs (fresh workdir/out-dir A/B)
+command: python3 tests/document/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+A rc=0; B rc=0
+A tail:
+PASS ST03_resume_draft_commit_idempotent_original_write_closed | {"commit": "r2", "replay": true, "gate": "read_only"}
+PASS FIXDOC_01_from_snapshot_restores_version_counter_from_version | {"beforeVersion": "r5", "beforeCounter": 5, "reopenedCounter": 5, "r15Counter": 15, "legacy": ["r1", 1]}
+PASS FIXDOC_02_reopened_publish_source_version_increments_no_regression | {"baseVersion": "r5", "publishVersion": "r6", "returnedVersion": "r6", "versionCounter": 6, "fieldDisplay": "P = [待刷新：绑定 r1，源 r2]", "graphStale": true}
+PASS FIXDOC_03_reopened_refresh_dynamic_version_continues_monotonic | {"publishVersion": "r6", "refreshVersion": "r7", "returnedVersion": "r7", "versionCounter": 7, "versionSequence": ["r5", "r6", "r7"], "fieldDisplay": "P = 0.28786413473", "fieldVersion": "r2"}
+SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0
+B tail:
+PASS ST03_resume_draft_commit_idempotent_original_write_closed | {"commit": "r2", "replay": true, "gate": "read_only"}
+PASS FIXDOC_01_from_snapshot_restores_version_counter_from_version | {"beforeVersion": "r5", "beforeCounter": 5, "reopenedCounter": 5, "r15Counter": 15, "legacy": ["r1", 1]}
+PASS FIXDOC_02_reopened_publish_source_version_increments_no_regression | {"baseVersion": "r5", "publishVersion": "r6", "returnedVersion": "r6", "versionCounter": 6, "fieldDisplay": "P = [待刷新：绑定 r1，源 r2]", "graphStale": true}
+PASS FIXDOC_03_reopened_refresh_dynamic_version_continues_monotonic | {"publishVersion": "r6", "refreshVersion": "r7", "returnedVersion": "r7", "versionCounter": 7, "versionSequence": ["r5", "r6", "r7"], "fieldDisplay": "P = 0.28786413473", "fieldVersion": "r2"}
+SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0
+A/B equal after removing ranAt = True
+evidence 04 equals fresh A = True; evidence 05 equals fresh fix-docver json = True
+pass=47 fail=0 assertions=47; FIXDOC ids=['FIXDOC_01_from_snapshot_restores_version_counter_from_version', 'FIXDOC_02_reopened_publish_source_version_increments_no_regression', 'FIXDOC_03_reopened_refresh_dynamic_version_continues_monotonic']; all FIXDOC ok=True
+
+## 2. tests/demo01 final runs (fresh workdir/out-dir A/B)
+command: python3 tests/demo01/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+A rc=0; B rc=0
+A tail:
+PASS T06_02_ime_commit_chinese_undo_redo_and_ime_cancel_real_document | {"beforeCommit": "正文：", "afterCommit": "正文：中文", "afterUndo": "正文：", "afterRedo": "正文：中文", "undoApplied": 1, "redoApplied": 1, "imeCancelLeavesContent": true}
+PASS T06_03_save_only_focused_dialog_escape_and_keyboard_cycle_focus_visible | {"savesAfterDoc": {"doc": 1, "grid": 0}, "savesAfterGrid": {"doc": 1, "grid": 1}, "dialogEscapeFocus": "pDoc", "dialogOk": true, "keyboardCycleOk": true}
+SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0
+B tail:
+PASS T06_02_ime_commit_chinese_undo_redo_and_ime_cancel_real_document | {"beforeCommit": "正文：", "afterCommit": "正文：中文", "afterUndo": "正文：", "afterRedo": "正文：中文", "undoApplied": 1, "redoApplied": 1, "imeCancelLeavesContent": true}
+PASS T06_03_save_only_focused_dialog_escape_and_keyboard_cycle_focus_visible | {"savesAfterDoc": {"doc": 1, "grid": 0}, "savesAfterGrid": {"doc": 1, "grid": 1}, "dialogEscapeFocus": "pDoc", "dialogOk": true, "keyboardCycleOk": true}
+SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0
+A/B equal after removing ranAt = True; evidence 06 equals fresh A = True
+pass=35 fail=0 assertions=35; B03 ok=True; T02_03 ok=True detail={"docField": "P = 0.28786413473", "docFieldVersion": "r21", "docVersionBeforePublish": "r15", "docVersionAfterPublish": "r17", "docVersionMonotonic": true, "docUntouchedDuringEdits": true, "frozen": "P = 0.02131164113（冻结副本，来源 r1）", "unrelatedComputeCount": 0, "unrelatedVersion": 1, "distractorUnchanged": true, "originalsUnchanged": true}
+
+## 3. QA-01 M1 regression (unchanged 6 steps)
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+preflight: ok
+steps:
+  [PASS] arch-checker (arch) exit=0 173ms log=_logs/arch-checker.log
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 54ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 80ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1204ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 69ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3598ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 4. ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 149 (python=73, js/ts=1), imports checked: 337, resolved edges: 92
+layer file counts: adapters=10, contracts=51, core=11, editors=21, hosts=10, shell=7, tests=33, workers=6
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 34 tasks, 104 cases, current FIX-DOCVER-01
+
+## check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 34 tasks, 104 cases, current FIX-DOCVER-01
+
+## check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 34 tasks, 104 cases, current FIX-DOCVER-01
+BASELINE MATCH 122 listed files (additions not checked)
+
+## git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? demo/
+?? docs/
+?? editors/
+?? experiments/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+?? workers/
+
+## git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+## git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+## git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+## pycache check
+$ find editors/document tests/document tools/document demo tests/demo01 tools/demo01 hosts/fileio tests/fileio tests/m1 tests/contracts tests/shell tests/store tests/links tests/arch -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+## task/reviewer check
+$ python3 -c "import json,os; d=json.load(open('docs/workstation/tasks.json')); print([(t['id'],t['state'],t.get('owner'),len(t.get('evidence',[])),bool(t.get('reviewer')),all(os.path.isfile('docs/workstation/'+p) for p in t.get('evidence',[]))) for t in d['tasks'] if t['id'] in ('MOD-F','IO-01','DEMO-01','FIX-DOCVER-01')]); print('current',d['current'],'tasks',len(d['tasks']))"
+rc=0
+[('IO-01', 'DONE', '叮咚鸡 DeepSeek V4.1 Flash 1214（工单 IO-01-build-01，2026-12-16）', 13, True, True), ('MOD-F', 'DONE', '叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-F-build-01，2026-12-16）', 13, True, True), ('DEMO-01', 'DONE', '叮咚鸡 DeepSeek V4.1 Flash 1214（工单 DEMO-01-build-01，2026-12-16）', 13, True, True), ('FIX-DOCVER-01', 'REVIEW', '叮咚鸡 DeepSeek V4.1 Flash 1214（工单 FIX-DOCVER-01-build-01，2026-12-16）', 13, False, True)]
+current FIX-DOCVER-01 tasks 34
+
+## frozen contracts 56 files
+rc=0
+compared 56 diffs []
+
+## FIX prestate protected files and allowed scope
+protected compared=1083; unexpected diffs=[]; authorized tests/demo01 updates=['tests/demo01/README.md', 'tools/demo01/run_demo01_tests.py']
+scope files initial=['editors/document/session.py', 'tests/document/README.md', 'tests/document/run_tests.py', 'tools/document/run_document_tests.py']
+scope changed=['editors/document/session.py', 'tests/document/README.md', 'tools/document/run_document_tests.py']; scope unchanged=['tests/document/run_tests.py']
+existenceBefore={'docs/workstation/evidence/FIX-DOCVER-01': False}
+
+## DEMO-01 closure evidence
+old evidence files=13 ['00-pre-state.json', '01-env-and-files.txt', '02-demo01-tests.json', '02-demo01-tests.txt', '03-s1-main-flow.json', '04-s1-confirm-io.json', '05-s1-export-verify.json', '06-s1-reopen-locate.json', '07-t01-t02.json', '08-t03-to-t06.json', '09-final-check.txt', 'README.md', 'WORKLOG.md']
+DEMO-01 state=DONE evidence=13 reviewerPresent=True current=FIX-DOCVER-01 tasks=34
+
+## repository leftover .labarchive_txn/.labarchive_backups check
+hits: none
+
+## sanitization / pycache scan (before writing this file; self-file written sanitized)
+hits: none
+
+## evidence files (13 total; self-hash omitted for 08-final-check.txt)
+34a12efadd6dae5de5c01114fd00f29220165cfdb8c871951ba88c1eae443c8b  00-pre-state.json  153274 bytes
+a7020eee631b85478c0a6770a7db4e0344b0fa1e825a3783d162a948401b3327  01-reproduction-before.txt  519 bytes
+97b95c76f8b6bc8c7571463fe69d7f38f681041e75875c0f22394b5f29eea04f  02-document-tests-before.txt  7598 bytes
+06a45c763be34ed6ac2c2b339b63244372e10751d3912d665bc8a353c25d2c30  03-change-diff.txt  6319 bytes
+e72b0ccf4d75d6421032a9ba23f589bb4603685d7b0cbcef596fd3ab06efd7a2  04-fix-document-tests.json  12238 bytes
+aecca5e5f363a78ededdff9fefd3aeab62d2923eac073d0dbae1e5d295a0be04  04-fix-document-tests.txt  8298 bytes
+eea8ac4d2c72988955b2af773e2c7d7641e92024a39abd9198e300ead7592eb3  05-fix-docver-regression.json  533 bytes
+088ed1039eb2e8038c99927fb6866a2fc783cea884ef066fa4a185b8a1d45392  06-demo01-regression.json  19710 bytes
+9241241d4687cd4abdd6fdd2db141ff1efa1b516491a5bf07520e83d6dc02f82  06-demo01-regression.txt  12401 bytes
+4a88114d9a0de514cba96e44a8196ec5aac29730762975e244a037ebe88feba5  07-m1-arch-check.txt  2396 bytes
+(this file)  08-final-check.txt
+aa75c012dc2f99e7f62e98c2f26aa7cc1ccccc4b6fa60c826d8d45912b9ee675  README.md  9156 bytes
+c1dba4e62001ae45f553d79dfb468a42500ce9e4555d942b0c7cd77c0b328c48  WORKLOG.md  10521 bytes
+
+## scope / boundary confirmation
+- Product code changed: editors/document/session.py (only from_snapshot restores version_counter from snapshot version sequence); to_snapshot structure/other methods/contracts/other modules unchanged
+- Tests/docs changed: tools/document/run_document_tests.py (FIXDOC_01-03 + 08-fix-docver output), tests/document/README.md (47 PASS); tools/demo01/run_demo01_tests.py (B03 authorized FIX-DOCVER-01 scope only + session.py-changed assertion; T02_03 monotonic r15->r17 expectation), tests/demo01/README.md (docs); tests/document/run_tests.py and demo/s1/ unchanged
+- Task docs modified: docs/workstation/tasks.json (DEMO-01 DONE limited with exact reviewer text and 13 evidence preserved; new FIX-DOCVER-01 REVIEW owner/evidence/resume; current FIX-DOCVER-01; 34 tasks), HANDOFF.md (FIX-DOCVER-01 entry + DEMO-01 DONE closure above old entries), STATUS.md rebuilt
+- Untouched: contracts/ (56 frozen hashes), other core/shell/hosts/editors/adapters/workers files, tools/arch/, other existing tests (contracts/shell/store/links/arch/m1/grid/prism/fileio), old evidence incl DEMO-01 13 files, formal app source, branches/index (empty cached diff); no commit/push/publish; no GUI/Office/recording/network/dependency install; no repository files deleted; no __pycache__ or repository status/backup dirs; tests only wrote in temp --workdir roots
+- Task state: DEMO-01 DONE (limited) reviewer exact text recorded, 13 evidence files preserved/unchanged; FIX-DOCVER-01 REVIEW owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 FIX-DOCVER-01-build-01，2026-12-16）, evidence=13 files, reviewer empty (DONE not claimed); current=FIX-DOCVER-01; MOD-F/IO-01 remain DONE
+- Limitations: only internal snapshot/STORE reopen version counter and publish_source/refresh_dynamic monotonicity verified; DOCX format/external Word/WPS/Excel reopen remain unverified (MOD-F limitation); no GUI/concurrency/extreme failure/performance validation; no snapshot format change/migration
+- Final results: tests/document exit 0/0 (47 PASS / 0 FAIL, A/B deterministic after ranAt); tests/demo01 exit 0/0 (35 PASS / 0 FAIL, A/B deterministic after ranAt); M1 regression exit 0 (6/6 PASS, 215 assertions); arch checker exit 0 (0 violations, 149 files, 337 imports, 92 edges); check.py 3 modes exit 0 (34 tasks, 104 cases, current FIX-DOCVER-01; BASELINE MATCH 122)

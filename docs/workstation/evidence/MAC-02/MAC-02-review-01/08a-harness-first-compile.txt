@@ -1,0 +1,45 @@
+# 首轮编译失败原文（保留）
+说明：本文件为原始失败输出，事后仅把绝对个人路径替换为 EVID / WORK，错误原文与行号未改动。
+# 08 隔离 harness 编译（MAC-02-review-01）
+## 命令（与恢复副本同一份 mac 源一起编译，-D LAB_DESK_ROOM 仅去掉 @main 入口）
+xcrun --sdk macosx swiftc -parse-as-library -swift-version 5 -O -D LAB_DESK_ROOM -sdk <SDK> -target arm64-apple-macos13.0 restore/mac/*.swift mac02r-harness.swift -o mac02r-harness
+## 参与编译的 mac 源文件数
+      22
+## 编译
+EVID/mac02r-harness.swift:44:29: error: 'CFData?' is not convertible to 'Data'
+ 42 |           let image = CGImageSourceCreateImageAtIndex(src, 0, nil),
+ 43 |           let provider = image.dataProvider else { return nil }
+ 44 |     let raw = provider.data as Data
+    |                             |- error: 'CFData?' is not convertible to 'Data'
+    |                             `- note: did you mean to use 'as!' to force downcast?
+ 45 |     let alpha: String
+ 46 |     switch image.alphaInfo {
+swiftc exit=
+## 产物散列
+shasum: WORK/mac02r-harness: No such file or directory
+89cbcd778f4628d042ede1189ca490486128d1ba739b54b601c6a7ed0d60f143  EVID/mac02r-harness.swift
+## 静态核实：harness 源码中是否存在绕过应用接口的写入调用
+(无：本 harness 不直接调用写入 API，写入全部经 OfficeImageClipboard.write)
+## 静态核实：harness 写入调用点
+3:// 所有「写入」断言都实际经过应用接口 OfficeImageClipboard.write（mac/SlideClickPreview.swift），
+114:                print("  写入路径: OfficeImageClipboard.write（应用接口）")
+116:                let wrote = OfficeImageClipboard.write(pngA, to: board)
+145:                print("  写入路径: OfficeImageClipboard.write（应用接口）")
+147:                let wrote = OfficeImageClipboard.write(pngAlpha, to: board)
+173:                print("  写入路径: OfficeImageClipboard.write（应用接口），同一命名板两次写入")
+175:                let w1 = OfficeImageClipboard.write(pngA, to: board)
+180:                let w2 = OfficeImageClipboard.write(pngB, to: board)
+203:                print("  写入路径: OfficeImageClipboard.write（应用接口），空输入")
+205:                let pre = OfficeImageClipboard.write(pngA, to: board)
+209:                let ok = OfficeImageClipboard.write(invalidEmpty, to: board)
+218:                print("  写入路径: OfficeImageClipboard.write（应用接口），三种无效输入")
+220:                let pre = OfficeImageClipboard.write(pngA, to: board)
+225:                    let ok = OfficeImageClipboard.write(data, to: board)
+235:                print("  写入路径: OfficeImageClipboard.write（应用接口），第二、第三命名板干扰")
+240:                mac02r_check(c, "写入 A 到板 A 返回 true", OfficeImageClipboard.write(pngA, to: boardA))
+242:                mac02r_check(c, "写入 B 到板 B 返回 true", OfficeImageClipboard.write(pngB, to: boardB))
+247:                mac02r_check(c, "板 B 替换为 C 返回 true", OfficeImageClipboard.write(pngC, to: boardB))
+251:                mac02r_check(c, "写入 A 到板 C 返回 true", OfficeImageClipboard.write(pngA, to: boardC))
+259:                print("  写入路径: OfficeImageClipboard.write（应用接口），非 PNG 源")
+262:                    let ok = OfficeImageClipboard.write(data, to: board)
+284:                mac02r_check(c, "写入 A 返回 true", OfficeImageClipboard.write(pngA, to: board))

@@ -1,0 +1,53 @@
+$ sandbox-exec -p '(version 1)(allow default)(deny network*)' py-venv/bin/python experiments/ADR-02/adapters/ooxml-python/test_adapter.py --fixtures <fixtures> --workdir <WORK>/run-b --out <out>/07-ooxml-python-run.json
+rc=0 wall_ms=277.8
+--- stdout ---
+PASS fixture_sha_xlsx | 20c91d26f5f5204fad7ff6714d857a08f4ac8a3c17ae7e580e89debf24a2c114
+PASS copy_sha_xlsx
+PASS fixture_sha_docx | 71fea1a192d4a6b265dab01ef7ab2c3bb3356e9592277d31d1841fece6e5d78b
+PASS copy_sha_docx
+PASS fixture_sha_pptx | 404febf3330f5bd974fae4e8976a344ef00028ba0154f480ed6956def351d957
+PASS copy_sha_pptx
+PASS X1_read | {'A1': '编号', 'A2': '0007', 'B2': '=18+95', 'B3': '带\t分隔符', 'C3': '尾'}
+PASS X1_describe | {'format': 'xlsx', 'sheets': [{'name': '样例', 'dimensions': 'A1:C3', 'max_row': 3, 'max_column': 3}], 'images': 1}
+PASS X2_invalid_selector | ['not_found', 'invalid_selector']
+PASS X2_no_write
+PASS X3_draft_edit | {'A3': '新增'}
+PASS X4_prepare_readback | [{'selector': '样例!A3', 'expected': '新增', 'got': '新增', 'ok': True}]
+PASS X4_prepare_source_untouched
+PASS X4_prepare_parts | {'removed': [], 'added': [], 'changed': ['docProps/core.xml', 'xl/drawings/drawing1.xml', 'xl/worksheets/sheet1.xml'], 'same_count': 10, 'before_count': 13, 'after_count': 13}
+PASS X4_candidate_fresh_read | {'A3': '新增', 'A2': '0007', 'B2': '=18+95', 'images': 1}
+PASS X5_commit | {'revision': 1, 'old_fingerprint': '20c91d26f5f5204fad7ff6714d857a08f4ac8a3c17ae7e580e89debf24a2c114', 'new_fingerprint': '70c0ec501a765f2dc9efccf6965667b579ac1e44debb839859d400ed39232b2e', 'backup': '<WORK>/run-b/st
+PASS X5_commit_idempotent | 1
+PASS X6_reopen
+PASS X7_undo_exact | 20c91d26f5f5204fad7ff6714d857a08f4ac8a3c17ae7e580e89debf24a2c114
+PASS X7_undo_no_revision
+PASS X7_reopen_after_undo
+PASS X8_stale_conflict | fingerprint_mismatch
+PASS D1_read | {'format': 'docx', 'paragraphs': ['可选文字', '第二段', ''], 'tables': 0, 'sections': 1, 'inline_shapes': 1}
+PASS D2_invalid_selector | ['not_found', 'not_found']
+PASS D3_draft_edit
+PASS D4_prepare_readback
+PASS D4_prepare_parts | {'removed': [], 'added': [], 'changed': ['word/document.xml'], 'same_count': 17, 'before_count': 18, 'after_count': 18}
+PASS D4_candidate_fresh_read | {'paragraphs': ['可选文字', '第二段（改）', ''], 'inline_shapes': 1}
+PASS D5_commit | {'revision': 1, 'old_fingerprint': '71fea1a192d4a6b265dab01ef7ab2c3bb3356e9592277d31d1841fece6e5d78b', 'new_fingerprint': 'a6734026f7551398c69575dca450f357b5cba64d8d5c578127db4065a5d5bf42', 'backup': '<WORK>/run-b/st
+PASS D6_reopen
+PASS D7_undo_exact
+PASS D7_undo_no_revision
+PASS D7_reopen_after_undo
+PASS D8_stale_conflict | fingerprint_mismatch
+PASS P1_read | {'format': 'pptx', 'slide_count': 2, 'slides': [{'shape_count': 3, 'shapes': [{'name': 'TextBox 1', 'shape_id': 2, 'shape_type': 'TEXT_BOX (17)', 'has_text_frame': True, 'text': '第乙页｜批次 0007\n第二段'}, {'name': 'Picture 2', 'shape_id': 3, 'shape_type': 'PICTURE (13)', 'has_text_frame': False, 'text': N
+PASS P2_invalid_selector | ['not_found', 'not_found', 'invalid_selector']
+PASS P3_draft_edit
+PASS P4_prepare_readback
+PASS P4_prepare_parts | {'removed': [], 'added': [], 'changed': ['ppt/_rels/presentation.xml.rels', 'ppt/slides/_rels/slide1.xml.rels', 'ppt/slides/_rels/slide2.xml.rels', 'ppt/slides/slide1.xml', 'ppt/slides/slide2.xml'], 'same_count': 36, 'before_count': 41, 'after_count': 41}
+PASS P4_candidate_fresh_read | {'slides': ['第乙页｜批次 0007\n第二段（改）', '第甲页'], 'shapes': [3, 1]}
+PASS P5_commit | {'revision': 1, 'old_fingerprint': '404febf3330f5bd974fae4e8976a344ef00028ba0154f480ed6956def351d957', 'new_fingerprint': '57cb6c3e5ece1a1bff07d5d53065a8f6d85c7f0e0626fba659fdb9934f3193ec', 'backup': '<WORK>/run-b/st
+PASS P6_reopen
+PASS P7_undo_exact
+PASS P7_undo_no_revision
+PASS P7_reopen_after_undo
+PASS P8_stale_conflict | fingerprint_mismatch
+SUMMARY route=B pass=46 fail=0 max_rss_kb=90656.0 max_rss_mb=88.53 out=<OUT>/07-ooxml-python-run.json
+
+--- stderr ---
+

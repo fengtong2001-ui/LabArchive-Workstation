@@ -1,0 +1,17 @@
+MAC-01-build-01 环境与会话记录（脱敏：$REPO=仓库根，$MAC01WORK=本卡专属临时目录，$USERTMP=每用户临时目录，USER=当前用户名）
+
+--- 04-env.txt ---
+== env ==
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+arm64
+swift-driver version: 1.168.6 Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+Target: arm64-apple-macosx27.2.0
+session=Aqua
+uid=501 euid_same=yes
+console_user=USER
+windowserver_pid=414
+ssh_env=[]
+restore_path_len=73
+

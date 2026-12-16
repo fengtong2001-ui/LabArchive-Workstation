@@ -1,0 +1,85 @@
+{
+  "task": "MOD-J",
+  "contractVersion": "1.0.0",
+  "boundaryChecks": [
+    {
+      "id": "B01_contract_config_versions",
+      "ok": true,
+      "detail": "{\"contractVersion\": \"1.0.0\", \"referenceSchema\": \"references.library.v1\", \"citationPortSchema\": \"references.citation_port.v1\"}"
+    },
+    {
+      "id": "B02_frozen_contracts_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B03_protected_existing_files_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 1191, \"diffs\": []}"
+    },
+    {
+      "id": "B04_reference_fixtures_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 6, \"diffs\": []}"
+    },
+    {
+      "id": "B05_references_editor_stdlib_only_no_fs_gui_peer_imports_no_private_access",
+      "ok": true,
+      "detail": "{\"badImports\": [], \"forbiddenTokens\": [], \"fsOrPrivateHits\": []}"
+    },
+    {
+      "id": "B06_no_gui_reference_or_office_processes_started",
+      "ok": true,
+      "detail": "{\"processes\": \"\"}"
+    },
+    {
+      "id": "B07_git_index_empty_no_staged_changes",
+      "ok": true,
+      "detail": "{\"staged\": \"\"}"
+    },
+    {
+      "id": "B08_error_responses_schema_valid_for_public_error_paths",
+      "ok": true,
+      "detail": "{\"checked\": 8, \"schemaValid\": true, \"codes\": [\"not_found\", \"not_found\", \"not_found\", \"not_found\", \"not_found\", \"not_found\", \"not_found\", \"validation_failed\"], \"invalidImportCounts\": {\"records\": 1, \"imported\": 0, \"duplicates\": 0, \"invalid\": 1}}"
+    },
+    {
+      "id": "B09_single_shared_implementation_and_public_port_only_composition",
+      "ok": true,
+      "detail": "{\"files\": [\"__init__.py\", \"authors.py\", \"bibtex.py\", \"citation_port.py\", \"envelope.py\", \"profiles.py\", \"ris.py\", \"session.py\", \"styles.py\"], \"sharedInterfaces\": {\"entryIdScheme\": \"ref-NNNN (stable, same across both profiles; aliases redirect after merge)\", \"attachmentRefSchema\": [\"attachmentId\", \"entryId\", \"kind\", \"label\", \"filename\", \"mediaType\", \"sizeBytes\", \"sha256\", \"sandboxRef\"], \"citationRenderInterface\": [\"render(citations, entries_by_id, style)\", \"CitationPort.insert_citation\", \"CitationPort.set_citation_style\", \"CitationPort.locate_entry\", \"CitationPort.locate_citation\"], \"styles\": [\"numeric\", \"author-year\"], \"importFormats\": [\"ris\", \"bibtex\"], \"sharedSessionImplementation\": \"editors/references/session.py ReferenceSession\", \"sharedPortImplementation\": \"editors/references/citation_port.py CitationPort\"}, \"noSqliteUsage\": true}"
+    },
+    {
+      "id": "C01_two_profiles_share_interfaces_and_capability_diff_declared",
+      "ok": true,
+      "detail": "{\"profiles\": {\"endnote\": {\"label\": \"EndNote 风格参考配置\", \"default\": \"numeric\", \"native\": [\".enl\", \".enlp\", \".sqlite\", \"EndNote XML/library folder\"]}, \"zotero\": {\"label\": \"Zotero 风格参考配置\", \"default\": \"author-year\", \"native\": [\"zotero.sqlite\", \"Zotero RDF/JSON export\", \"storage/ attachments\"]}}, \"summary\": {\"capabilities\": 11, \"byStatus\": {\"supported\": 7, \"limited_degradation\": 1, \"unsupported\": 2, \"unverified_external\": 1}, \"profiles\": 2, \"citationStyles\": [\"numeric\", \"author-year\"]}, \"shared\": {\"entryIdScheme\": \"ref-NNNN (stable, same across both profiles; aliases redirect after merge)\", \"attachmentRefSchema\": [\"attachmentId\", \"entryId\", \"kind\", \"label\", \"filename\", \"mediaType\", \"sizeBytes\", \"sha256\", \"sandboxRef\"], \"citationRenderInterface\": [\"render(citations, entries_by_id, style)\", \"CitationPort.insert_citation\", \"CitationPort.set_citation_style\", \"CitationPort.locate_entry\", \"CitationPort.locate_citation\"], \"styles\": [\"numeric\", \"author-year\"], \"importFormats\": [\"ris\", \"bibtex\"], \"sharedSessionImplementation\": \"editors/references/session.py ReferenceSession\", \"sharedPortImplementation\": \"editors/references/citation_port.py CitationPort\"}}"
+    },
+    {
+      "id": "C02_style_specs_page_rules_and_same_year_disambiguation_units",
+      "ok": true,
+      "detail": "{\"pageCases\": {\"none\": null, \"empty\": null, \"single\": \"p. 5\", \"prefixed\": \"p. 5\", \"range\": \"pp. 5-7\", \"range_double\": \"pp. 5-7\", \"range_en\": \"pp. 5-7\", \"list\": \"pp. 12, 14\", \"text\": \"p. Section 2\"}, \"suffixes\": {\"ref-1\": \"a\", \"ref-2\": \"b\", \"ref-3\": \"\", \"ref-4\": \"\"}, \"styleSpecs\": {\"numeric\": \"数字序（numeric）\", \"author-year\": \"作者年份制（author-year）\"}, \"decode\": \"Café Österreich çava\"}"
+    },
+    {
+      "id": "C03_external_desktop_and_native_libraries_explicitly_unverified",
+      "ok": true,
+      "detail": "{\"report\": {\"verified\": false, \"policy\": \"headless boundary: no EndNote/Zotero/Office/WPS/GUI launch; no user library/attachment/config read or write; no network\", \"softwareStatement\": \"EndNote and Zotero desktop software are not installed/downloaded/launched by this card; native library files and user configs were not accessed\", \"profiles\": {\"endnote\": {\"profileId\": \"endnote\", \"label\": \"EndNote 风格参考配置\", \"desktopSoftware\": \"EndNote desktop (not launched/verified)\", \"nativeLibraries\": [\".enl\", \".enlp\", \".sqlite\", \"EndNote XML\"], \"unverifiedCapabilities\": [\"real EndNote desktop open/import/export\", \"EndNote styles/filters\", \"Word plugin citation fields\", \"EndNote sync/login\", \"PDF annotations\"], \"verified\": false, \"reason\": \"headless_boundary_forbids_launching_gui_reference_software_or_reading_user_libraries\", \"requiredForVerification\": \"owner-approved isolated desktop window/VM and sandboxed library copies\", \"currentEvidence\": \"internal profile tests only (RIS/BibTeX, citation port, merge/undo)\"}, \"zotero\": {\"profileId\": \"zotero\", \"label\": \"Zotero 风格参考配置\", \"desktopSoftware\": \"Zotero desktop (not launched/verified)\", \"nativeLibraries\": [\"zotero.sqlite\", \"storage/\", \"Zotero RDF/JSON\"]..."
+    }
+  ],
+  "summary": {
+    "pass": 46,
+    "fail": 0
+  },
+  "capabilitySummary": {
+    "capabilities": 11,
+    "byStatus": {
+      "supported": 7,
+      "limited_degradation": 1,
+      "unsupported": 2,
+      "unverified_external": 1
+    },
+    "profiles": 2,
+    "citationStyles": [
+      "numeric",
+      "author-year"
+    ]
+  },
+  "unverifiedExternalVerified": false
+}

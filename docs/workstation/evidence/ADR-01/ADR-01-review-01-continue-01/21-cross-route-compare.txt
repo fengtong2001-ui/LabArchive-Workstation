@@ -1,0 +1,32 @@
+# 两路线归一化事件对照（本会话独立实测：同一数据根路径、各自重置夹具与 .adr01 后重跑同一驱动）
+归一化：忽略 seq/t_mono_ms/instance/host；忽略 host.metrics 与非 dump host.note；app.ready 去掉 t_ready_ms；路径根替换为 <ROOT>。
+fixture_sha256={"甲": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "乙": "682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", "丙": "50228d3c340d22c3f40d3a324ecc67d6d2221d28c7e5d0bbfaea4c0199952c3f"}
+session={"IOConsoleLocked": false, "CGSSessionScreenIsLocked": null, "kCGSSessionOnConsoleKey": true, "managername": "Aqua", "cg": "CGSSessionScreenIsLocked=nil"}
+原始序列：A 事件数=34 B 事件数=33 完全一致=False 差异数=27
+A app.ready 前 window.key=[["w2", {"appActive": true}]]；B app.ready 前 window.key=[]
+去除 A 在 app.ready 前额外发出的启动激活 window.key 后：A 事件数=33 B 事件数=33 完全一致=False 差异数=1
+A exit=0 events=37 stderr=
+B exit=0 events=36 stderr=
+
+## 对齐后差异
+DIFF index=6
+  A={"docKey": "", "payload": {"appActive": true, "keyWindow": "w2", "pagesReady": 2, "windows": 2}, "rev": 0, "type": "app.ready", "window": ""}
+  B={"docKey": "", "payload": {"appActive": false, "keyWindow": "", "pagesReady": 2, "windows": 2}, "rev": 0, "type": "app.ready", "window": ""}
+
+## 原始索引差异（因 A 多 1 条启动 window.key 而整体错位）
+DIFF index=6
+  A={"docKey": "cf48f2182ccef2e5", "payload": {"appActive": true}, "rev": 0, "type": "window.key", "window": "w2"}
+  B={"docKey": "", "payload": {"appActive": false, "keyWindow": "", "pagesReady": 2, "windows": 2}, "rev": 0, "type": "app.ready", "window": ""}
+DIFF index=7
+  A={"docKey": "", "payload": {"appActive": true, "keyWindow": "w2", "pagesReady": 2, "windows": 2}, "rev": 0, "type": "app.ready", "window": ""}
+  B={"docKey": "a3aa30d3f9b11378", "payload": {"appActive": true}, "rev": 0, "type": "window.key", "window": "w1"}
+DIFF index=8
+  A={"docKey": "a3aa30d3f9b11378", "payload": {"appActive": true}, "rev": 0, "type": "window.key", "window": "w1"}
+  B={"docKey": "a3aa30d3f9b11378", "payload": {"appActive": true, "ok": true}, "rev": 0, "type": "window.focus_request", "window": "w1"}
+DIFF index=9
+  A={"docKey": "a3aa30d3f9b11378", "payload": {"appActive": true, "ok": true}, "rev": 0, "type": "window.focus_request", "window": "w1"}
+  B={"docKey": "a3aa30d3f9b11378", "payload": {"c": 1, "kind": "cell", "r": 1}, "rev": 0, "type": "selection.changed", "window": "w1"}
+... 其余为同一错位，共 27 处；对齐后仅剩上节所列差异。
+
+A 事件类型序列=['doc.opened', 'draft.recovered', 'window.opened', 'doc.opened', 'draft.recovered', 'window.opened', 'window.key', 'app.ready', 'window.key', 'window.focus_request', 'selection.changed', 'edit.applied', 'edit.applied', 'selection.changed', 'selection.changed', 'selection.changed', 'ime.marked', 'ime.marked', 'ime.committed', 'edit.applied', 'window.key', 'window.focus_request', 'edit.applied', 'command.routed', 'commit.done', 'host.note', 'window.key', 'window.focus_request', 'command.routed', 'edit.undone', 'command.routed', 'commit.done', 'host.note', 'app.exit']
+B 事件类型序列=['doc.opened', 'draft.recovered', 'window.opened', 'doc.opened', 'draft.recovered', 'window.opened', 'app.ready', 'window.key', 'window.focus_request', 'selection.changed', 'edit.applied', 'edit.applied', 'selection.changed', 'selection.changed', 'selection.changed', 'ime.marked', 'ime.marked', 'ime.committed', 'edit.applied', 'window.key', 'window.focus_request', 'edit.applied', 'command.routed', 'commit.done', 'host.note', 'window.key', 'window.focus_request', 'command.routed', 'edit.undone', 'command.routed', 'commit.done', 'host.note', 'app.exit']

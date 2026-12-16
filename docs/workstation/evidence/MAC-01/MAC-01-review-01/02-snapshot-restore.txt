@@ -1,0 +1,21 @@
+MAC-01-review-01 步骤1：快照独立恢复与自写比对（脱敏：$REPO=仓库根，$WORK=构建/工作站-M0/MAC-01/MAC-01-review-01）
+note: 首次用系统 tar 在 umask=077 下解包，权限位被掩码为 0600/0700（散列与大小全部一致），属本会话解包方式问题；改用 umask 000 重新解包后复算。
+cmd: (umask 000 && tar -xzf $SNAP/source-snapshot.tar.gz -C $WORK/restore)
+cmd: python3 docs/workstation/evidence/MAC-01/MAC-01-review-01/mac01r_compare.py $SNAP $WORK/restore $REPO
+== compare output ==
+archive_sha256_recorded: a6e4d6aa70367616c28de1900243d8ee2aac6dcecc9e9801aad66bb09e214aad
+archive_sha256_actual  : a6e4d6aa70367616c28de1900243d8ee2aac6dcecc9e9801aad66bb09e214aad
+members_total: 129 files: 129 dirs: 0
+bad_members: 0 []
+members_with_nonzero_uid_or_gid: 0
+pax_header_keys: ['path']
+restored_files: 129 listed_files: 129
+restored_symlinks: 0 []
+missing: 0 []
+extra: 0 []
+hash_mode_size_mismatch: 0
+manifest_sha256_lines: 129 checked: 129 bad: 0 []
+mac_swift_in_restore: 22 identical_to_workcopy: 22 diffs: []
+mode_distribution: {'0600': 47, '0644': 80, '0755': 2}
+RESULT: ALL CONSISTENT
+compare_exit=0

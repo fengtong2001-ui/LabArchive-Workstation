@@ -1,0 +1,16 @@
+PASS	A.identity_exit0	exit=0 stderr=
+PASS	A.identity_external_modified_after_open	base=66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951 orig=66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951 ext=dc1b8a3dc6de49485c64484b203c54e561b6e62787b78836326a402bc7955653 modified=True
+PASS	A.identity_fingerprint_mismatch_rejected	expected reason=fingerprint_mismatch diskFingerprint=dc1b8a3dc6de49485c64484b203c54e561b6e62787b78836326a402bc7955653; actual reject=[{"diskFingerprint": "dc1b8a3dc6de49485c64484b203c54e561b6e62787b78836326a402bc7955653", "reason": "fingerprint_mismatch"}] routed=[{"keyWindow": "w1", "name": "save", "via": "menu"}]
+PASS	A.identity_no_commit_done	routed=[{"keyWindow": "w1", "name": "save", "via": "menu"}] commits=[]
+PASS	A.identity_no_overwrite	disk_sha=dc1b8a3dc6de49485c64484b203c54e561b6e62787b78836326a402bc7955653 ext_sha=dc1b8a3dc6de49485c64484b203c54e561b6e62787b78836326a402bc7955653
+PASS	A.identity_draft_kept	state_c00=505.5 committed=False
+PASS	A.identity_other_files_unchanged	
+PASS	A.identity_focus_ok	focus=[["w1", {"appActive": true, "ok": true}]]
+PASS	B.identity_exit0	exit=0 stderr=
+PASS	B.identity_external_modified_after_open	base=66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951 orig=66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951 ext=dc1b8a3dc6de49485c64484b203c54e561b6e62787b78836326a402bc7955653 modified=True
+PASS	B.identity_fingerprint_mismatch_rejected	expected reason=fingerprint_mismatch diskFingerprint=dc1b8a3dc6de49485c64484b203c54e561b6e62787b78836326a402bc7955653; actual reject=[{"diskFingerprint": "dc1b8a3dc6de49485c64484b203c54e561b6e62787b78836326a402bc7955653", "reason": "fingerprint_mismatch"}] routed=[{"keyWindow": "w1", "name": "save", "via": "menu"}]
+PASS	B.identity_no_commit_done	routed=[{"keyWindow": "w1", "name": "save", "via": "menu"}] commits=[]
+PASS	B.identity_no_overwrite	disk_sha=dc1b8a3dc6de49485c64484b203c54e561b6e62787b78836326a402bc7955653 ext_sha=dc1b8a3dc6de49485c64484b203c54e561b6e62787b78836326a402bc7955653
+PASS	B.identity_draft_kept	state_c00=505.5 committed=False
+PASS	B.identity_other_files_unchanged	
+PASS	B.identity_focus_ok	focus=[["w1", {"appActive": true, "ok": true}]]

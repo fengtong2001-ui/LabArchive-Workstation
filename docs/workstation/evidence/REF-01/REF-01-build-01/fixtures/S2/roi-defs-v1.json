@@ -1,0 +1,81 @@
+{
+ "schema": 1,
+ "note": "REF-01 合成样例的 ROI 与标定定义；像素值可手算复核",
+ "calibration": {
+  "pixel_width_um": 2.0,
+  "pixel_height_um": 3.0,
+  "pixel_area_um2": 6.0
+ },
+ "images": [
+  {
+   "file": "S2/images/band-01.png",
+   "version_id": "img-band-01-v1",
+   "width": 8,
+   "height": 4,
+   "bit_depth": 8,
+   "background": 10,
+   "band": 200,
+   "band_rect": [
+    2,
+    1,
+    4,
+    2
+   ]
+  },
+  {
+   "file": "S2/images/band-02.png",
+   "version_id": "img-band-02-v1",
+   "width": 8,
+   "height": 4,
+   "bit_depth": 8,
+   "background": 20,
+   "band": 120,
+   "band_rect": [
+    1,
+    1,
+    3,
+    2
+   ]
+  }
+ ],
+ "distractor": {
+  "file": "S2/distractor/band-01.png",
+  "version_id": "img-band-01-DECOY",
+  "width": 8,
+  "height": 4,
+  "bit_depth": 8,
+  "background": 10,
+  "band": 90,
+  "band_rect": [
+   4,
+   1,
+   3,
+   2
+  ],
+  "note": "与 band-01.png 同名不同内容，用于验证不得误连"
+ },
+ "rois": [
+  {
+   "roi_id": "roi-1",
+   "image": "S2/images/band-01.png",
+   "image_version_id": "img-band-01-v1",
+   "rect": [
+    2,
+    1,
+    4,
+    2
+   ]
+  },
+  {
+   "roi_id": "roi-2",
+   "image": "S2/images/band-02.png",
+   "image_version_id": "img-band-02-v1",
+   "rect": [
+    1,
+    1,
+    3,
+    2
+   ]
+  }
+ ]
+}

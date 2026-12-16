@@ -1,0 +1,27 @@
+# 验收员独立冷启动测量 N=30/路线
+外部计时：spawn 到事件日志首次解析 app.ready（monotonic）
+可操作判定：app.ready 时 pagesReady==2 且 keyWindow 非空且 appActive==true
+P95 下标=ceil(0.95*N)-1=28（N=30 为升序第 29 个）
+
+## 路线 A
+session={"IOConsoleLocked": true, "CGSSessionScreenIsLocked": true, "kCGSSessionOnConsoleKey": true, "kCGSSessionSecureInputPID": 418, "locked_at": "2026-12-15T22:44:16+0800", "managername": "Aqua"}
+外部计时(ms)=[314.88, 325.79, 321.97, 329.79, 323.56, 328.33, 324.78, 325.78, 320.74, 329.45, 324.29, 324.88, 329.47, 309.57, 324.36, 322.44, 324.15, 325.02, 322.93, 327.08, 330.95, 326.27, 325.18, 323.54, 313.31, 327.0, 323.8, 324.34, 319.2, 319.25]
+自报 t_ready_ms=[310, 304, 307, 306, 305, 309, 310, 306, 303, 312, 305, 305, 310, 299, 307, 304, 307, 304, 303, 312, 312, 306, 308, 302, 301, 308, 305, 305, 300, 302]
+退出码=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+app.ready payload keyWindow/appActive/pagesReady=[["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2]]
+有效=30 可操作=0/30
+min=309.57 median=324.35 P95=329.79 max=330.95
+自报 min=299 median=305.5 max=312
+说明：当前会话锁屏，keyWindow 为空且 appActive=false，可操作判定失败；计时仅作锁定环境观测，不作为通过依据。
+
+## 路线 B
+session={"IOConsoleLocked": true, "CGSSessionScreenIsLocked": true, "kCGSSessionOnConsoleKey": true, "kCGSSessionSecureInputPID": 418, "locked_at": "2026-12-15T22:44:16+0800", "managername": "Aqua"}
+外部计时(ms)=[335.51, 251.53, 255.59, 253.35, 251.16, 257.24, 249.83, 252.97, 255.61, 241.45, 250.03, 255.87, 254.43, 253.65, 251.72, 253.8, 258.35, 258.13, 251.72, 251.76, 258.65, 254.65, 251.91, 251.44, 261.09, 249.19, 250.38, 244.54, 251.13, 254.06]
+自报 t_ready_ms=[323, 234, 234, 232, 232, 237, 230, 234, 235, 232, 231, 234, 235, 232, 233, 236, 238, 236, 234, 233, 238, 234, 231, 232, 238, 231, 231, 232, 231, 232]
+退出码=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+app.ready payload keyWindow/appActive/pagesReady=[["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2], ["", false, 2]]
+有效=30 可操作=0/30
+min=241.45 median=253.16 P95=261.09 max=335.51
+自报 min=230 median=233.5 max=323
+说明：当前会话锁屏，keyWindow 为空且 appActive=false，可操作判定失败；计时仅作锁定环境观测，不作为通过依据。
+

@@ -1,0 +1,9 @@
+# 证据目录夹具快照与构建目录逐字节一致性（相对仓库根执行）
+cmd_copy=cp -R 构建/工作站-M0/REF-01/REF-01-build-01/fixtures/. docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/
+snapshot_files=16 mismatch=0 []
+cmd_verify_snapshot=python3 docs/workstation/evidence/REF-01/REF-01-build-01/programs/ref01_verify_fixtures.py --fixtures docs/workstation/evidence/REF-01/REF-01-build-01/fixtures --negative
+PASS 负测 冻结字段被改写可检出 | ['P = 0.02131164113（冻结副本，来源 r1）', '[[FROZEN rev=r2 value=0.28786413473 source=run-s1-001]]']
+PASS 负测 误用干扰工作簿被检出
+PASS 负测 错位 ROI 均值不同 | mean=57.5 n=8
+TOTAL 49 FAILED 0
+snapshot_verify_exit=0

@@ -1,0 +1,8 @@
+PASS	A.identity_exit0	exit=0
+PASS	A.identity_rejected	rejected=[{"diskFingerprint": "59c9c1e261f55f1ef83a83431ae267d4d53073fa2db993b8a4fc97371d4585ee", "reason": "fingerprint_mismatch"}]
+PASS	A.identity_no_write	甲_after=59c9c1e261f55f1ef83a83431ae267d4d53073fa2db993b8a4fc97371d4585ee mid=59c9c1e261f55f1ef83a83431ae267d4d53073fa2db993b8a4fc97371d4585ee
+PASS	A.identity_draft_kept	state_rev=1 committed=False
+PASS	B.identity_exit0	exit=0
+PASS	B.identity_rejected	rejected=[{"diskFingerprint": "59c9c1e261f55f1ef83a83431ae267d4d53073fa2db993b8a4fc97371d4585ee", "reason": "fingerprint_mismatch"}]
+PASS	B.identity_no_write	甲_after=59c9c1e261f55f1ef83a83431ae267d4d53073fa2db993b8a4fc97371d4585ee mid=59c9c1e261f55f1ef83a83431ae267d4d53073fa2db993b8a4fc97371d4585ee
+PASS	B.identity_draft_kept	state_rev=1 committed=False

@@ -1,0 +1,56 @@
+退出码 A=0 B=0
+归一化事件数 A=24 B=24
+
+归一化事件序列完全相同: True
+
+## 归一化序列 A
+{"docKey": "df5a8b0e398b1bb8", "payload": {"bytes": 354, "cols": 3, "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-harness/cmp/甲/记录.md", "rows": 6}, "rev": 0, "type": "doc.opened", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"records": 0, "skipped": 0, "torn": false}, "rev": 0, "type": "draft.recovered", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"locator": "/tmp/adr01-harness/cmp/甲/记录.md", "title": "记录.md · df5a8b0e398b1bb8"}, "rev": 0, "type": "window.opened", "window": "w1"}
+{"docKey": "7b9bc12e37b0bca1", "payload": {"bytes": 381, "cols": 3, "fingerprint": "8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590", "locator": "/tmp/adr01-harness/cmp/乙/记录.md", "rows": 6}, "rev": 0, "type": "doc.opened", "window": "w2"}
+{"docKey": "7b9bc12e37b0bca1", "payload": {"records": 0, "skipped": 0, "torn": false}, "rev": 0, "type": "draft.recovered", "window": "w2"}
+{"docKey": "7b9bc12e37b0bca1", "payload": {"locator": "/tmp/adr01-harness/cmp/乙/记录.md", "title": "记录.md · 7b9bc12e37b0bca1"}, "rev": 0, "type": "window.opened", "window": "w2"}
+{"docKey": "", "payload": {"appActive": false, "keyWindow": "", "pagesReady": 2, "windows": 2}, "rev": 0, "type": "app.ready", "window": ""}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"appActive": false, "ok": false}, "rev": 0, "type": "window.focus_request", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"c": 2, "kind": "cell", "r": 1}, "rev": 0, "type": "selection.changed", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"c": 0, "old": "11.0", "op": "setCell", "r": 0, "value": "99.0"}, "rev": 1, "type": "edit.applied", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"old": "合成记录，用于宿主离线对照试验。", "op": "setNote", "text": "合成记录，用于宿主离线对照试验。a"}, "rev": 2, "type": "edit.applied", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"text": ""}, "rev": 2, "type": "ime.marked", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"text": "ni"}, "rev": 2, "type": "ime.marked", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"text": "合成记录，用于宿主离线对照试验。a你"}, "rev": 2, "type": "ime.committed", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"old": "合成记录，用于宿主离线对照试验。a", "op": "setNote", "text": "合成记录，用于宿主离线对照试验。a你"}, "rev": 3, "type": "edit.applied", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"keyWindow": "", "name": "save", "via": "page"}, "rev": 3, "type": "command.routed", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"bytes": 358, "fingerprint": "42893db92aec81e294dfbb0a7de93e0fb1b501b41f074855156567847b74aa64", "locator": "/tmp/adr01-harness/cmp/甲/记录.md"}, "rev": 3, "type": "commit.done", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"keyWindow": "", "name": "undo", "via": "page"}, "rev": 3, "type": "command.routed", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"undone": "setNote"}, "rev": 4, "type": "edit.undone", "window": "w1"}
+{"docKey": "", "payload": {"keyWindow": "", "name": "save", "reason": "no_focus_window", "via": "menu"}, "rev": 0, "type": "command.rejected", "window": ""}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"keyWindow": "", "name": "save", "via": "key"}, "rev": 4, "type": "command.routed", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"bytes": 355, "fingerprint": "c2be27ca348b13d58c29d905b68a6822431e7fa4269b027ac7d4228073a78ae1", "locator": "/tmp/adr01-harness/cmp/甲/记录.md"}, "rev": 4, "type": "commit.done", "window": "w1"}
+{"docKey": "", "payload": {"kind": "dump", "state": [{"cells": [["99.0", "12.0", "13.0"], ["21.0", "22.0", "23.0"], ["31.0", "32.0", "33.0"], ["41.0", "42.0", "43.0"], ["51.0", "52.0", "53.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": true, "composing": false, "docKey": "df5a8b0e398b1bb8", "fingerprint": "c2be27ca348b13d58c29d905b68a6822431e7fa4269b027ac7d4228073a78ae1", "locator": "/tmp/adr01-harness/cmp/甲/记录.md", "note": "合成记录，用于宿主离线对照试验。a", "rev": 4, "rows": 6, "selection": {"c": 2, "kind": "cell", "r": 1}, "title": "合成记录甲", "undoDepth": 2, "window": "w1"}, {"cells": [["111.0", "112.0", "113.0"], ["121.0", "122.0", "123.0"], ["131.0", "132.0", "133.0"], ["141.0", "142.0", "143.0"], ["151.0", "152.0", "153.0"], ["161.0", "162.0", "163.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "7b9bc12e37b0bca1", "fingerprint": "8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590", "locator": "/tmp/adr01-harness/cmp/乙/记录.md", "note": "同名不同路径的干扰文档，用于身份核对。", "rev": 0, "rows": 6, "selection": {"kind": "none"}, "title": "合成记录乙", "undoDepth": 0, "window": "w2"}]}, "rev": 0, "type": "host.note", "window": ""}
+{"docKey": "", "payload": {"code": 0, "reason": "drive-quit"}, "rev": 0, "type": "app.exit", "window": ""}
+
+## 归一化序列 B
+{"docKey": "df5a8b0e398b1bb8", "payload": {"bytes": 354, "cols": 3, "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-harness/cmp/甲/记录.md", "rows": 6}, "rev": 0, "type": "doc.opened", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"records": 0, "skipped": 0, "torn": false}, "rev": 0, "type": "draft.recovered", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"locator": "/tmp/adr01-harness/cmp/甲/记录.md", "title": "记录.md · df5a8b0e398b1bb8"}, "rev": 0, "type": "window.opened", "window": "w1"}
+{"docKey": "7b9bc12e37b0bca1", "payload": {"bytes": 381, "cols": 3, "fingerprint": "8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590", "locator": "/tmp/adr01-harness/cmp/乙/记录.md", "rows": 6}, "rev": 0, "type": "doc.opened", "window": "w2"}
+{"docKey": "7b9bc12e37b0bca1", "payload": {"records": 0, "skipped": 0, "torn": false}, "rev": 0, "type": "draft.recovered", "window": "w2"}
+{"docKey": "7b9bc12e37b0bca1", "payload": {"locator": "/tmp/adr01-harness/cmp/乙/记录.md", "title": "记录.md · 7b9bc12e37b0bca1"}, "rev": 0, "type": "window.opened", "window": "w2"}
+{"docKey": "", "payload": {"appActive": false, "keyWindow": "", "pagesReady": 2, "windows": 2}, "rev": 0, "type": "app.ready", "window": ""}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"appActive": false, "ok": false}, "rev": 0, "type": "window.focus_request", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"c": 2, "kind": "cell", "r": 1}, "rev": 0, "type": "selection.changed", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"c": 0, "old": "11.0", "op": "setCell", "r": 0, "value": "99.0"}, "rev": 1, "type": "edit.applied", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"old": "合成记录，用于宿主离线对照试验。", "op": "setNote", "text": "合成记录，用于宿主离线对照试验。a"}, "rev": 2, "type": "edit.applied", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"text": ""}, "rev": 2, "type": "ime.marked", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"text": "ni"}, "rev": 2, "type": "ime.marked", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"text": "合成记录，用于宿主离线对照试验。a你"}, "rev": 2, "type": "ime.committed", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"old": "合成记录，用于宿主离线对照试验。a", "op": "setNote", "text": "合成记录，用于宿主离线对照试验。a你"}, "rev": 3, "type": "edit.applied", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"keyWindow": "", "name": "save", "via": "page"}, "rev": 3, "type": "command.routed", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"bytes": 358, "fingerprint": "42893db92aec81e294dfbb0a7de93e0fb1b501b41f074855156567847b74aa64", "locator": "/tmp/adr01-harness/cmp/甲/记录.md"}, "rev": 3, "type": "commit.done", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"keyWindow": "", "name": "undo", "via": "page"}, "rev": 3, "type": "command.routed", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"undone": "setNote"}, "rev": 4, "type": "edit.undone", "window": "w1"}
+{"docKey": "", "payload": {"keyWindow": "", "name": "save", "reason": "no_focus_window", "via": "menu"}, "rev": 0, "type": "command.rejected", "window": ""}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"keyWindow": "", "name": "save", "via": "key"}, "rev": 4, "type": "command.routed", "window": "w1"}
+{"docKey": "df5a8b0e398b1bb8", "payload": {"bytes": 355, "fingerprint": "c2be27ca348b13d58c29d905b68a6822431e7fa4269b027ac7d4228073a78ae1", "locator": "/tmp/adr01-harness/cmp/甲/记录.md"}, "rev": 4, "type": "commit.done", "window": "w1"}
+{"docKey": "", "payload": {"kind": "dump", "state": [{"cells": [["99.0", "12.0", "13.0"], ["21.0", "22.0", "23.0"], ["31.0", "32.0", "33.0"], ["41.0", "42.0", "43.0"], ["51.0", "52.0", "53.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": true, "composing": false, "docKey": "df5a8b0e398b1bb8", "fingerprint": "c2be27ca348b13d58c29d905b68a6822431e7fa4269b027ac7d4228073a78ae1", "locator": "/tmp/adr01-harness/cmp/甲/记录.md", "note": "合成记录，用于宿主离线对照试验。a", "rev": 4, "rows": 6, "selection": {"c": 2, "kind": "cell", "r": 1}, "title": "合成记录甲", "undoDepth": 2, "window": "w1"}, {"cells": [["111.0", "112.0", "113.0"], ["121.0", "122.0", "123.0"], ["131.0", "132.0", "133.0"], ["141.0", "142.0", "143.0"], ["151.0", "152.0", "153.0"], ["161.0", "162.0", "163.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "7b9bc12e37b0bca1", "fingerprint": "8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590", "locator": "/tmp/adr01-harness/cmp/乙/记录.md", "note": "同名不同路径的干扰文档，用于身份核对。", "rev": 0, "rows": 6, "selection": {"kind": "none"}, "title": "合成记录乙", "undoDepth": 0, "window": "w2"}]}, "rev": 0, "type": "host.note", "window": ""}
+{"docKey": "", "payload": {"code": 0, "reason": "drive-quit"}, "rev": 0, "type": "app.exit", "window": ""}

@@ -1,0 +1,42 @@
+{
+  "task": "MOD-D",
+  "scenario": "D01 16-bit grayscale display brightness/contrast/window separate from raw pixels, restore, both profiles",
+  "result": {
+    "imagej-classic": {
+      "imageBitDepth": 16,
+      "imageWidth": 2,
+      "imageHeight": 2,
+      "displayBitDepth": 8,
+      "initialRawHash": "a344f1e837cf3e15c73bc47246c16b9fd58b101bde7f1fce326ba1afc8b5bc59",
+      "displayHashInitial": "sha256:81f9456ee0bb909b7fb7c887c21c21f9fc45430e881dd5d92450609410fc3936",
+      "displayHashChanged": "sha256:ec8cef7b7f97c4c528485e6f6277741bff1b113562859b91b93b6be4437b931a",
+      "displayHashRestored": "sha256:81f9456ee0bb909b7fb7c887c21c21f9fc45430e881dd5d92450609410fc3936",
+      "previewFileBytes": 4,
+      "rawEditVersion": "r2",
+      "rawEditHash": "761982ebdd992877d2b408c30e4444e739e5b8cabb3d1e5ffd3126cc8bd2801a",
+      "historyKinds": [
+        "display.adjust_brightness",
+        "display.adjust_contrast",
+        "display.window"
+      ]
+    },
+    "fiji": {
+      "imageBitDepth": 16,
+      "imageWidth": 2,
+      "imageHeight": 2,
+      "displayBitDepth": 16,
+      "initialRawHash": "a344f1e837cf3e15c73bc47246c16b9fd58b101bde7f1fce326ba1afc8b5bc59",
+      "displayHashInitial": "sha256:e2dd81c849cb1cf97d7282471ab549c9e3a59d133b1107f327469c52abea5fc6",
+      "displayHashChanged": "sha256:ec89ba6a6bcd2a465498f6fa269ed5dca335657a37b4778ad3551d80d1d0909b",
+      "displayHashRestored": "sha256:e2dd81c849cb1cf97d7282471ab549c9e3a59d133b1107f327469c52abea5fc6",
+      "previewFileBytes": 8,
+      "rawEditVersion": "r2",
+      "rawEditHash": "761982ebdd992877d2b408c30e4444e739e5b8cabb3d1e5ffd3126cc8bd2801a",
+      "historyKinds": [
+        "display.adjust_brightness",
+        "display.adjust_contrast",
+        "display.window"
+      ]
+    }
+  }
+}

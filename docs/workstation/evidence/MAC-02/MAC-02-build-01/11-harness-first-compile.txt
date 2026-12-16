@@ -1,0 +1,33 @@
+== MAC-02-build-01 隔离 harness 编译（与恢复副本 mac/*.swift 同源）==
+脱敏：$MAC02WORK=本卡专属临时目录
+--- 0) harness 源码静态核实：不含 NSPasteboard.general 调用 ---
+9://   * 绝不创建、读取、写入或清空 NSPasteboard.general（通用剪贴板）；
+10://   * 不调用 PreviewClipboard.board（该属性在 UI 路径下会返回通用剪贴板）；
+345:        print("harness: named-pasteboard-only; NSPasteboard.general 从不创建、读取、写入或清空")
+368:        print("uncovered: 通用剪贴板（未触碰，不作断言）；UI 层 PreviewClipboard.board；Quick Look 渲染；")
+--- 1) 编译命令 ---
+xcrun --sdk macosx swiftc -parse-as-library -swift-version 5 -O -D LAB_DESK_ROOM -sdk $(xcrun --sdk macosx --show-sdk-path) -target arm64-apple-macos13.0 <restore>/mac/*.swift mac02-clipboard-harness.swift -o mac02-clipboard-harness
+$REPO/docs/workstation/evidence/MAC-02/MAC-02-build-01/mac02-clipboard-harness.swift:76:25: error: 'CGDataProviderCopyData' has been replaced by property 'CGDataProvider.data'
+ 74 |               let img = CGImageSourceCreateImageAtIndex(src, 0, nil),
+ 75 |               let provider = img.dataProvider,
+ 76 |               let raw = CGDataProviderCopyData(provider) as Data? else { return nil }
+    |                         `- error: 'CGDataProviderCopyData' has been replaced by property 'CGDataProvider.data'
+ 77 |         return Decoded(width: img.width, height: img.height,
+ 78 |                       bitsPerPixel: img.bitsPerPixel, bytesPerRow: img.bytesPerRow,
+
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/CoreGraphics.framework/Headers/CGDataProvider.h:186:32: note: 'CGDataProviderCopyData' was obsoleted in Swift 3
+184 |    underlying data is too large to fit in memory). */
+185 | 
+186 | CG_EXTERN CFDataRef __nullable CGDataProviderCopyData(
+    |                                `- note: 'CGDataProviderCopyData' was obsoleted in Swift 3
+187 |     CGDataProviderRef cg_nullable provider)
+188 |     API_AVAILABLE(macos(10.3), ios(2.0));
+
+$REPO/docs/workstation/evidence/MAC-02/MAC-02-build-01/mac02-clipboard-harness.swift:267:79: error: value of type 'NSPasteboard.Name' has no member 'hasPrefix'
+265 |         let ba = newBoard("c6a")
+266 |         let bb = newBoard("c6b")
+267 |         check(ba.name != bb.name, "两块命名板名称不同", "a=\(ba.name.hasPrefix("labarchive.mac02.harness.c6a.")) b=\(bb.name.hasPrefix("labarchive.mac02.harness.c6b."))")
+    |                                                             `- error: value of type 'NSPasteboard.Name' has no member 'hasPrefix'
+268 |         let okA = OfficeImageClipboard.write(a, to: ba)
+269 |         check(okA, "板A write(A) 返回 true", "actual=\(okA)")
+harness_compile_exit=1

@@ -1,0 +1,28 @@
+route=A exit=0
+root=<TMP>/offline-A
+
+## 事件（21 条）
+1	65	doc.opened	w1	{"bytes": 258, "cols": 3, "fingerprint": "ef87fa0cf1ea99d761b873360d5382948ae358ad36a7caa8d3fe6beb61f5a79d", "locator": "<TMP>/offline-A/甲/记录.md", "rows": 4}
+2	66	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	145	window.opened	w1	{"locator": "<TMP>/offline-A/甲/记录.md", "title": "记录.md · f67774261829dbb6"}
+4	145	doc.opened	w2	{"bytes": 258, "cols": 3, "fingerprint": "7cf56fc4c8bf88d9f069e768e84f09938a1a80fbde28ea371bcb2a85be7405fc", "locator": "<TMP>/offline-A/乙/记录.md", "rows": 4}
+5	145	draft.recovered	w2	{"records": 0, "skipped": 0, "torn": false}
+6	171	window.opened	w2	{"locator": "<TMP>/offline-A/乙/记录.md", "title": "记录.md · 856b9979d736e2ed"}
+7	218	window.key	w2	{"appActive": true}
+8	367	app.ready		{"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 367, "windows": 2}
+9	684	window.key	w1	{"appActive": true}
+10	810	window.focus_request	w1	{"appActive": true, "ok": true}
+11	935	edit.applied	w1	{"c": 0, "old": "101.0", "op": "setCell", "r": 0, "value": "191.5"}
+12	1057	command.routed	w1	{"keyWindow": "w1", "name": "save", "via": "menu"}
+13	1060	commit.done	w1	{"bytes": 258, "fingerprint": "b52b7644e5eb750eb0b4d2873655c9afbf7c236e13f053ab37b48bc7038c8efb", "locator": "<TMP>/offline-A/甲/记录.md"}
+14	1187	window.key	w2	{"appActive": true}
+15	1318	window.focus_request	w2	{"appActive": true, "ok": true}
+16	1445	edit.applied	w2	{"c": 1, "old": "201.5", "op": "setCell", "r": 0, "value": "292.5"}
+17	1573	command.routed	w2	{"keyWindow": "w2", "name": "save", "via": "key"}
+18	1576	commit.done	w2	{"bytes": 258, "fingerprint": "dd0afe8376bb982c1c7b71b22a644c86516b9f91afafeae7269fe514b1f2a7fb", "locator": "<TMP>/offline-A/乙/记录.md"}
+19	1699	host.note		{"kind": "dump", "state": [{"cells": [["191.5", "101.5", "102.5"], ["110.5", "111.5", "112.5"], ["120.5", "121.5", "122.5"], ["130.5", "131.5", "132.5"]], "cols": 3, "committed": true, "composing": false, "docKey": "f67774261829dbb6", "fingerprint": "b52b7644e5eb750eb0b4d2873655c9afbf7c236e13f053ab37b48bc7038c8efb", "locator": "<TMP>/offline-A/甲/记录.md", "note": "验收合成文档甲。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成甲", "undoDepth": 1, "window": "w1"}, {"cells": [["201.0", "292.5", "202.5"], ["210.5", "211.5", "212.5"], ["220.5", "221.5", "222.5"], ["230.5", "231.5", "232.5"]], "cols": 3, "committed": true, "composing": false, "docKey": "856b9979d736e2ed", "fingerprint": "dd0afe8376bb982c1c7b71b22a644c86516b9f91afafeae7269fe514b1f2a7fb", "locator": "<TMP>/offline-A/乙/记录.md", "note": "验收合成文档乙。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成乙", "undoDepth": 1, "window": "w2"}]}
+20	1825	host.metrics		{"phys_footprint": 30229656, "resident_size": 107331584, "resident_size_peak": 107331584, "windows": 2}
+21	1826	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## stderr
+(空)

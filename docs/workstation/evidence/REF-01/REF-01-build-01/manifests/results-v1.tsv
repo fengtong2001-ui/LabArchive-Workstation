@@ -1,0 +1,479 @@
+case_id	profile	ref_version	platform	build	fixture_sha256	function	interaction	visual	roundtrip	evidence	reviewer	date
+A01-1	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A01-2	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A01-3	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A01-4	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A02-1	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A02-2	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A02-3	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A02-4	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A03-1	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A03-2	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A03-3	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A03-4	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A03-5	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A04-1	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A04-2	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A04-3	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A04-4	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A05-1	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A05-2	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A05-3	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A05-4	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A06-1	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A06-2	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A06-3	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A06-4	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A07-1	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A07-2	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A07-3	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A07-4	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A07-5	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A07-6	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A08-1	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A08-2	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A08-3	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+A08-4	Excel	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B01-1	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B01-2	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B01-3	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B01-4	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B01-5	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B01-6	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B02-1	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B02-2	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B02-3	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B02-4	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B02-5	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B03-1	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B03-2	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B03-3	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B03-4	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B03-5	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B03-6	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B04-1	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B04-2	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B04-3	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B04-4	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B05-1	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B05-2	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B05-3	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B06-1	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B06-2	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B06-3	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B06-4	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B06-5	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B07-1	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B07-2	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B07-3	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B07-4	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B07-5	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B07-6	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B07-7	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B07-8	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B07-9	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B07-10	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B08-1	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B08-2	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B08-3	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B08-4	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+B08-5	WPS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C01-1	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C01-2	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C01-3	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C01-4	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C01-5	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C02-1	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C02-2	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C02-3	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C02-4	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C03-1	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C03-2	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C03-3	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C03-4	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C04-1	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C04-2	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C04-3	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C04-4	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C04-5	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C05-1	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C05-2	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C05-3	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C05-4	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C06-1	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C06-2	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C06-3	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C06-4	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C06-5	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C06-6	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C07-1	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C07-2	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C07-3	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C07-4	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C07-5	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C08-1	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C08-2	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C08-3	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C08-4	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+C08-5	Prism	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D01-ImageJ-1	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D01-ImageJ-2	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D01-ImageJ-3	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D01-ImageJ-4	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D01-Fiji-1	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D01-Fiji-2	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D01-Fiji-3	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D01-Fiji-4	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D02-ImageJ-1	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D02-ImageJ-2	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D02-ImageJ-3	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D02-ImageJ-4	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D02-Fiji-1	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D02-Fiji-2	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D02-Fiji-3	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D02-Fiji-4	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D03-ImageJ-1	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D03-ImageJ-2	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D03-ImageJ-3	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D03-ImageJ-4	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D03-ImageJ-5	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D03-Fiji-1	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D03-Fiji-2	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D03-Fiji-3	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D03-Fiji-4	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D03-Fiji-5	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D04-ImageJ-1	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D04-ImageJ-2	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D04-ImageJ-3	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D04-ImageJ-4	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D04-ImageJ-5	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D04-ImageJ-6	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D04-Fiji-1	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D04-Fiji-2	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D04-Fiji-3	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D04-Fiji-4	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D04-Fiji-5	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D04-Fiji-6	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D05-ImageJ-1	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D05-ImageJ-2	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D05-ImageJ-3	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D05-ImageJ-4	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D05-ImageJ-5	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D05-Fiji-1	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D05-Fiji-2	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D05-Fiji-3	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D05-Fiji-4	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D05-Fiji-5	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D06-ImageJ-1	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D06-ImageJ-2	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D06-ImageJ-3	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D06-ImageJ-4	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D06-Fiji-1	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D06-Fiji-2	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D06-Fiji-3	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D06-Fiji-4	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D07-ImageJ-1	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D07-ImageJ-2	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D07-ImageJ-3	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D07-ImageJ-4	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D07-Fiji-1	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D07-Fiji-2	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D07-Fiji-3	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D07-Fiji-4	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D08-ImageJ-1	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D08-ImageJ-2	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D08-ImageJ-3	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D08-ImageJ-4	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D08-ImageJ-5	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D08-ImageJ-6	ImageJ	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D08-Fiji-1	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D08-Fiji-2	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D08-Fiji-3	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D08-Fiji-4	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D08-Fiji-5	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+D08-Fiji-6	Fiji	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E01-1	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E01-2	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E01-3	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E02-1	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E02-2	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E02-3	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E02-4	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E02-5	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E03-1	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E03-2	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E03-3	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E03-4	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E04-1	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E04-2	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E04-3	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E04-4	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E05-1	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E05-2	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E05-3	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E05-4	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E06-1	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E06-2	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E06-3	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E06-4	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E07-1	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E07-2	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E07-3	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E07-4	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E08-1	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E08-2	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E08-3	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+E08-4	Origin	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F01-1	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F01-2	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F01-3	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F01-4	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F01-5	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F01-6	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F02-1	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F02-2	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F02-3	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F02-4	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F03-1	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F03-2	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F03-3	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F03-4	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F03-5	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F04-1	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F04-2	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F04-3	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F04-4	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F04-5	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F05-1	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F05-2	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F05-3	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F05-4	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F05-5	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F06-1	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F06-2	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F06-3	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F06-4	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F06-5	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F06-6	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F07-1	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F07-2	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F07-3	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F07-4	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F07-5	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F08-1	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F08-2	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F08-3	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F08-4	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F08-5	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+F08-6	Word	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	见 manifests/fixtures-manifest 引用	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G01-1	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G01-2	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G01-3	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G01-4	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G01-5	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G01-6	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G02-1	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G02-2	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G02-3	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G02-4	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G02-5	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G02-6	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G03-1	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G03-2	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G03-3	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G03-4	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G04-1	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G04-2	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G04-3	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G04-4	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G04-5	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G05-1	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G05-2	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G05-3	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G05-4	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G06-1	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G06-2	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G06-3	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G06-4	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G07-1	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G07-2	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G07-3	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G07-4	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G08-1	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G08-2	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G08-3	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+G08-4	PowerPoint	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H01-1	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H01-2	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H01-3	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H01-4	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H02-1	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H02-2	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H02-3	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H02-4	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H03-1	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H03-2	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H03-3	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H03-4	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H04-1	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H04-2	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H04-3	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H04-4	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H04-5	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H05-1	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H05-2	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H05-3	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H06-1	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H06-2	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H06-3	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H06-4	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H06-5	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H07-1	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H07-2	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H07-3	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H07-4	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H07-5	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H07-6	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H08-1	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H08-2	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H08-3	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+H08-4	FlowJo	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I01-1	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I01-2	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I01-3	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I01-4	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I01-5	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I01-6	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I02-1	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I02-2	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I02-3	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I02-4	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I03-1	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I03-2	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I03-3	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I03-4	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I03-5	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I04-1	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I04-2	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I04-3	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I04-4	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I05-1	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I05-2	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I05-3	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I05-4	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I06-1	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I06-2	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I06-3	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I06-4	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I07-1	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I07-2	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I07-3	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I07-4	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I07-5	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I08-1	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I08-2	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I08-3	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I08-4	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+I08-5	SPSS	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J01-EndNote-1	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J01-EndNote-2	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J01-EndNote-3	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J01-EndNote-4	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J01-EndNote-5	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J01-Zotero-1	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J01-Zotero-2	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J01-Zotero-3	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J01-Zotero-4	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J01-Zotero-5	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J02-EndNote-1	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J02-EndNote-2	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J02-EndNote-3	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J02-EndNote-4	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J02-Zotero-1	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J02-Zotero-2	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J02-Zotero-3	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J02-Zotero-4	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J03-EndNote-1	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J03-EndNote-2	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J03-EndNote-3	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J03-Zotero-1	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J03-Zotero-2	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J03-Zotero-3	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J04-EndNote-1	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J04-EndNote-2	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J04-EndNote-3	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J04-EndNote-4	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J04-Zotero-1	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J04-Zotero-2	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J04-Zotero-3	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J04-Zotero-4	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J05-EndNote-1	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J05-EndNote-2	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J05-EndNote-3	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J05-EndNote-4	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J05-Zotero-1	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J05-Zotero-2	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J05-Zotero-3	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J05-Zotero-4	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J06-EndNote-1	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J06-EndNote-2	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J06-EndNote-3	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J06-EndNote-4	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J06-EndNote-5	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J06-Zotero-1	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J06-Zotero-2	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J06-Zotero-3	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J06-Zotero-4	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J06-Zotero-5	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J07-EndNote-1	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J07-EndNote-2	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J07-EndNote-3	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J07-EndNote-4	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J07-Zotero-1	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J07-Zotero-2	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J07-Zotero-3	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J07-Zotero-4	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J08-EndNote-1	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J08-EndNote-2	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J08-EndNote-3	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J08-EndNote-4	EndNote	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J08-Zotero-1	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J08-Zotero-2	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J08-Zotero-3	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+J08-Zotero-4	Zotero	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K01-1	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K01-2	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K01-3	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K01-4	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K02-1	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K02-2	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K02-3	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K02-4	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K02-5	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K02-6	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K02-7	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K03-1	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K03-2	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K03-3	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K03-4	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K04-1	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K04-2	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K04-3	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K04-4	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K05-1	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K05-2	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K05-3	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K05-4	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K06-1	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K06-2	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K06-3	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K06-4	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K06-5	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K07-1	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K07-2	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K07-3	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K07-4	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K07-5	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K08-1	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K08-2	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15
+K08-3	Illustrator	未核验	macOS 27.2.1 arm64	无（被测模块未实现）	未生成	UNTESTED	UNTESTED	UNTESTED	UNTESTED	evidence/REF-01/REF-01-build-01/manifests/case-map-v1.tsv	待独立验收	2026-12-15

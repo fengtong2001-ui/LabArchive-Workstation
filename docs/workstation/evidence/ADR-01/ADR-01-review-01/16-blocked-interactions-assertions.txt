@@ -1,0 +1,16 @@
+PASS	A.identity_exit0	exit=0
+FAIL	A.identity_fingerprint_mismatch_rejected	expected reason=fingerprint_mismatch; actual reject=[{'keyWindow': '', 'name': 'save', 'reason': 'no_focus_window', 'via': 'menu'}] routed=[]
+PASS	A.identity_no_overwrite	disk_sha=44f6d4b6152d67f721e26faaf053c8899678397816a5f6335e7a6809560a004e ext_sha=44f6d4b6152d67f721e26faaf053c8899678397816a5f6335e7a6809560a004e
+PASS	A.identity_draft_kept	state_c00=505.5 committed=False
+PASS	A.identity_other_files_unchanged	
+PASS	A.close_exit0	exit=0
+FAIL	A.close_command_routed_window_closed	expected window.closed=1; actual closed=0 reject=[{'keyWindow': '', 'name': 'close', 'reason': 'no_focus_window', 'via': 'menu'}]
+PASS	A.close_files_unchanged	
+PASS	B.identity_exit0	exit=0
+FAIL	B.identity_fingerprint_mismatch_rejected	expected reason=fingerprint_mismatch; actual reject=[{'keyWindow': '', 'name': 'save', 'reason': 'no_focus_window', 'via': 'menu'}] routed=[]
+PASS	B.identity_no_overwrite	disk_sha=44f6d4b6152d67f721e26faaf053c8899678397816a5f6335e7a6809560a004e ext_sha=44f6d4b6152d67f721e26faaf053c8899678397816a5f6335e7a6809560a004e
+PASS	B.identity_draft_kept	state_c00=505.5 committed=False
+PASS	B.identity_other_files_unchanged	
+PASS	B.close_exit0	exit=0
+FAIL	B.close_command_routed_window_closed	expected window.closed=1; actual closed=0 reject=[{'keyWindow': '', 'name': 'close', 'reason': 'no_focus_window', 'via': 'menu'}]
+PASS	B.close_files_unchanged	

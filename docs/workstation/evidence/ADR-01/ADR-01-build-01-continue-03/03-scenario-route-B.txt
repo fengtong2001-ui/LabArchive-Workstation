@@ -1,0 +1,62 @@
+route=B exit=0
+root=<TMP>/scenario-B
+
+## 文件散列（运行前 -> 运行后）
+甲 before=7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c(354) after=c2be27ca348b13d58c29d905b68a6822431e7fa4269b027ac7d4228073a78ae1(355) changed=True
+乙 before=8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590(381) after=f79d9308e63415b4bd2d6253fa1717bf07fb0699acd8e5a3b2034dcd621855a4(380) changed=True
+丙 before=a62b40a42edb0cb55062f4cca7d88ee66feecfc0d1555c72c3be7bda8a194b25(375) after=a62b40a42edb0cb55062f4cca7d88ee66feecfc0d1555c72c3be7bda8a194b25(375) changed=False
+
+## 事件（37 条）
+1	103	doc.opened	w1	{"bytes": 354, "cols": 3, "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-continue-verify/scenario-B/甲/记录.md", "rows": 6}
+2	103	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	214	window.opened	w1	{"locator": "/tmp/adr01-continue-verify/scenario-B/甲/记录.md", "title": "记录.md · fe2b31be1fb609bc"}
+4	214	doc.opened	w2	{"bytes": 381, "cols": 3, "fingerprint": "8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590", "locator": "/tmp/adr01-continue-verify/scenario-B/乙/记录.md", "rows": 6}
+5	214	draft.recovered	w2	{"records": 0, "skipped": 0, "torn": false}
+6	249	window.opened	w2	{"locator": "/tmp/adr01-continue-verify/scenario-B/乙/记录.md", "title": "记录.md · 0481c48fc2870f38"}
+7	416	window.key	w2	{"appActive": true}
+8	416	app.ready		{"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 416, "windows": 2}
+9	851	window.key	w1	{"appActive": true}
+10	851	window.focus_request	w1	{"appActive": true, "ok": true}
+11	1007	selection.changed	w1	{"c": 2, "kind": "cell", "r": 1}
+12	1161	edit.applied	w1	{"c": 0, "old": "11.0", "op": "setCell", "r": 0, "value": "99.0"}
+13	1485	edit.applied	w1	{"old": "合成记录，用于宿主离线对照试验。", "op": "setNote", "text": "合成记录，用于宿主离线对照试验。a"}
+14	1634	selection.changed	w1	{"end": 3, "kind": "note", "start": 0}
+15	1634	selection.changed	w1	{"end": 3, "kind": "note", "start": 0}
+16	1785	selection.changed	w1	{"end": 17, "kind": "note", "start": 17}
+17	1939	host.note	w1	{"kind": "ime-path-attempt", "path": "native-input-client"}
+18	1941	ime.marked	w1	{"text": ""}
+19	1941	ime.marked	w1	{"text": "ni"}
+20	2244	host.note	w1	{"kind": "ime-path", "path": "native-input-client"}
+21	2252	ime.committed	w1	{"text": "合成记录，用于宿主离线对照试验。a你"}
+22	2252	edit.applied	w1	{"old": "合成记录，用于宿主离线对照试验。a", "op": "setNote", "text": "合成记录，用于宿主离线对照试验。a你"}
+23	2525	window.key	w2	{"appActive": true}
+24	2525	window.focus_request	w2	{"appActive": true, "ok": true}
+25	2683	edit.applied	w2	{"c": 1, "old": "112.0", "op": "setCell", "r": 0, "value": "77.0"}
+26	2835	command.routed	w2	{"keyWindow": "w2", "name": "save", "via": "menu"}
+27	2837	commit.done	w2	{"bytes": 380, "fingerprint": "f79d9308e63415b4bd2d6253fa1717bf07fb0699acd8e5a3b2034dcd621855a4", "locator": "/tmp/adr01-continue-verify/scenario-B/乙/记录.md"}
+28	2989	host.note		{"kind": "dump", "state": [{"cells": [["99.0", "12.0", "13.0"], ["21.0", "22.0", "23.0"], ["31.0", "32.0", "33.0"], ["41.0", "42.0", "43.0"], ["51.0", "52.0", "53.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "fe2b31be1fb609bc", "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-continue-verify/scenario-B/甲/记录.md", "note": "合成记录，用于宿主离线对照试验。a你", "rev": 3, "rows": 6, "selection": {"end": 17, "kind": "note", "start": 17}, "title": "合成记录甲", "undoDepth": 3, "window": "w1"}, {"cells": [["111.0", "77.0", "113.0"], ["121.0", "122.0", "123.0"], ["131.0", "132.0", "133.0"], ["141.0", "142.0", "143.0"], ["151.0", "152.0", "153.0"], ["161.0", "162.0", "163.0"]], "cols": 3, "committed": true, "composing": false, "docKey": "0481c48fc2870f38", "fingerprint": "f79d9308e63415b4bd2d6253fa1717bf07fb0699acd8e5a3b2034dcd621855a4", "locator": "/tmp/adr01-continue-verify/scenario-B/乙/记录.md", "note": "同名不同路径的干扰文档，用于身份核对。", "rev": 1, "rows": 6, "selection": {"kind": "none"}, "title": "合成记录乙", "undoDepth": 1, "window": "w2"}]}
+29	3272	window.key	w1	{"appActive": true}
+30	3272	window.focus_request	w1	{"appActive": true, "ok": true}
+31	3427	command.routed	w1	{"keyWindow": "w1", "name": "undo", "via": "menu"}
+32	3428	edit.undone	w1	{"undone": "setNote"}
+33	3584	command.routed	w1	{"keyWindow": "w1", "name": "save", "via": "key"}
+34	3584	commit.done	w1	{"bytes": 355, "fingerprint": "c2be27ca348b13d58c29d905b68a6822431e7fa4269b027ac7d4228073a78ae1", "locator": "/tmp/adr01-continue-verify/scenario-B/甲/记录.md"}
+35	3738	host.note		{"kind": "dump", "state": [{"cells": [["99.0", "12.0", "13.0"], ["21.0", "22.0", "23.0"], ["31.0", "32.0", "33.0"], ["41.0", "42.0", "43.0"], ["51.0", "52.0", "53.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": true, "composing": false, "docKey": "fe2b31be1fb609bc", "fingerprint": "c2be27ca348b13d58c29d905b68a6822431e7fa4269b027ac7d4228073a78ae1", "locator": "/tmp/adr01-continue-verify/scenario-B/甲/记录.md", "note": "合成记录，用于宿主离线对照试验。a", "rev": 4, "rows": 6, "selection": {"end": 17, "kind": "note", "start": 17}, "title": "合成记录甲", "undoDepth": 2, "window": "w1"}, {"cells": [["111.0", "77.0", "113.0"], ["121.0", "122.0", "123.0"], ["131.0", "132.0", "133.0"], ["141.0", "142.0", "143.0"], ["151.0", "152.0", "153.0"], ["161.0", "162.0", "163.0"]], "cols": 3, "committed": true, "composing": false, "docKey": "0481c48fc2870f38", "fingerprint": "f79d9308e63415b4bd2d6253fa1717bf07fb0699acd8e5a3b2034dcd621855a4", "locator": "/tmp/adr01-continue-verify/scenario-B/乙/记录.md", "note": "同名不同路径的干扰文档，用于身份核对。", "rev": 1, "rows": 6, "selection": {"kind": "none"}, "title": "合成记录乙", "undoDepth": 1, "window": "w2"}]}
+36	3889	host.metrics		{"phys_footprint": 34571464, "resident_size": 120209408, "resident_size_peak": 121176064, "windows": 2}
+37	3890	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## 断言
+PASS	B.exit0	exit=0
+PASS	B.focus	focus_requests=[{"appActive": true, "ok": true}, {"appActive": true, "ok": true}, {"appActive": true, "ok": true}]
+PASS	B.window.key	window.key=[('w2', True), ('w1', True), ('w2', True), ('w1', True)]
+PASS	B.route.keyWindow	routed=[["w2", {"keyWindow": "w2", "name": "save", "via": "menu"}], ["w1", {"keyWindow": "w1", "name": "undo", "via": "menu"}], ["w1", {"keyWindow": "w1", "name": "save", "via": "key"}]]
+PASS	B.no_reject	
+PASS	B.selection	selection kinds=['cell', 'note']
+PASS	B.ime.composition_silent	marked=2 committed=1 between_types=['ime.marked', 'ime.marked', 'host.note']
+PASS	B.ime.committed_text	
+PASS	B.draft_isolation	first_dump w1_committed=False w2_committed=True
+PASS	B.final_state	w1_note='合成记录，用于宿主离线对照试验。a' w2_note='同名不同路径的干扰文档，用于身份核对。'
+PASS	B.files	changed甲=True changed乙=True 丙_unchanged=True
+
+## stderr
+(空)

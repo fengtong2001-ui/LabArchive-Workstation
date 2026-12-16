@@ -1,0 +1,47 @@
+== MAC-02-build-01 命名板释放时机观察（仅本卡自建命名板）==
+脱敏：$MAC02WORK=本卡专属临时目录
+--- 0) 源码依据 ---
+mac/ArchiveApp.swift 自检成功路径：
+                    let board=NSPasteboard(name:.init("labarchive.previewcopy."+UUID().uuidString))
+                    defer{board.releaseGlobally()}
+                    guard OfficeImageClipboard.write(bytes,to:board),board.data(forType:.png)==bytes else{
+                        throw ReadIssue("剪贴板未保留原始 PNG 字节")
+                    }
+                    print("PASS named macOS clipboard holds exact PNG; user clipboard untouched")
+                    exit(0)
+                }catch{fputs("FAIL: "+error.localizedDescription+"\n",stderr);exit(2)}
+  说明：defer{board.releaseGlobally()} 位于 do 块内；成功路径调用 exit(0) 直接终止进程，defer 不执行。
+  本探针只观察该释放时机是否留下可读内容，不修改应用源码、不修改断言。
+--- 1) 编译 ---
+residue_compile_exit=0
+--- 2) 进程 A 写入后不释放直接退出 ---
+board_name_len=61 prefix=labarchive.mac02.residue.
+residue-write: name_prefix_ok=true write=true bytes=715 sha256=ffd66a28810a4cd2ceb421c77a338e9ecfae99720cb34a8e7cae44977a2f0676 changeCount=1
+residue-write: 本进程不调用 releaseGlobally()，直接退出（复现自检成功路径的释放时机）
+probe-finished: true
+write_exit=0
+--- 3) 进程 B 读同名板并释放 ---
+residue-check: types=["Apple PNG pasteboard type", "NeXT TIFF v4.0 pasteboard type", "public.png", "public.tiff"]
+residue-check: data_present=true bytes=715 sha256=ffd66a28810a4cd2ceb421c77a338e9ecfae99720cb34a8e7cae44977a2f0676
+residue-check: bytes_equal_source=true changeCount=1
+residue-check: released by this probe
+probe-finished: true
+check_exit=0
+--- 4) 进程 C 再次读同名板（释放后应为空）---
+residue-check: types=[]
+residue-check: data_present=false bytes=-1 sha256=none
+residue-check: bytes_equal_source=false changeCount=2
+residue-check: released by this probe
+probe-finished: true
+check2_exit=0
+
+--- 5) 本卡运行产生的应用自检命名板残留（登记，不代修、不触碰通用剪贴板）---
+本卡共运行 --preview-copy-self-test 三次（Classic 第 1、2 次，Classic2 第 3 次，见 05）。
+【推断，非直接观测】按第 0 段的源码依据与第 2–4 段在本卡自建命名板上复现的机制，
+名称为 labarchive.previewcopy.<随机 UUID>、内容为本卡测试 PNG（715 字节，
+sha256=ffd66a28810a4cd2ceb421c77a338e9ecfae99720cb34a8e7cae44977a2f0676）的命名板，
+即最多 3 个。本卡未直接观测到这些应用自检板（名称随机，无法在不枚举粘贴板、
+不触碰通用剪贴板的前提下定位），因此上述为源码依据加机制复现得出的推断，
+不是对应用自检板的实测读回。不代修、不清理，仅如实登记为待独立验收判断的残留。
+本卡自建的命名板（探针 1 块、harness 8 块、residue 探针 1 块）已全部在本进程内释放，
+见 04、07、08 的 cleanup 段。

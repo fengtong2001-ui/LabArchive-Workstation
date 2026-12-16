@@ -1,0 +1,24 @@
+route=A session={"IOConsoleLocked": true, "CGSSessionScreenIsLocked": true, "kCGSSessionOnConsoleKey": true, "kCGSSessionSecureInputPID": 418, "locked_at": "2026-12-15T22:44:16+0800", "managername": "Aqua"}
+外部改动后 external_sha=44f6d4b6152d67f721e26faaf053c8899678397816a5f6335e7a6809560a004e 运行后 disk_sha=44f6d4b6152d67f721e26faaf053c8899678397816a5f6335e7a6809560a004e
+期望：command.rejected reason=fingerprint_mismatch 且不写盘。
+实测：reject=[{'keyWindow': '', 'name': 'save', 'reason': 'no_focus_window', 'via': 'menu'}] routed=[]
+草稿状态={"c00": "505.5", "committed": false, "rev": 1}
+说明：锁屏环境无 keyWindow，save 在焦点路由阶段即被 no_focus_window 拒绝，未进入身份校验；不能据此判定身份校验通过。
+
+## 事件
+1	64	doc.opened	w1	{"bytes": 252, "cols": 3, "fingerprint": "44f6d4b6152d67f721e26faaf053c8899678397816a5f6335e7a6809560a004e", "locator": "<TMP>/identity-A/甲/记录.md", "rows": 4}
+2	64	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	135	window.opened	w1	{"locator": "<TMP>/identity-A/甲/记录.md", "title": "记录.md · bc5bf818ad0713f4"}
+4	304	app.ready		{"appActive": false, "keyWindow": "", "pagesReady": 1, "t_ready_ms": 304, "windows": 1}
+5	611	edit.applied	w1	{"c": 0, "old": "16.0", "op": "setCell", "r": 0, "value": "505.5"}
+6	962	command.rejected		{"keyWindow": "", "name": "save", "reason": "no_focus_window", "via": "menu"}
+7	1089	host.note		{"kind": "dump", "state": [{"cells": [["505.5", "17.0", "18.0"], ["21.0", "22.0", "23.0"], ["26.0", "27.0", "28.0"], ["31.0", "32.0", "33.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "bc5bf818ad0713f4", "fingerprint": "44f6d4b6152d67f721e26faaf053c8899678397816a5f6335e7a6809560a004e", "locator": "<TMP>/identity-A/甲/记录.md", "note": "评审合成本地文档甲。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "外部改动甲", "undoDepth": 1, "window": "w1"}]}
+8	1215	host.metrics		{"phys_footprint": 26199168, "resident_size": 100220928, "resident_size_peak": 100253696, "windows": 1}
+9	1215	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## 断言
+PASS	A.identity_exit0	exit=0
+FAIL	A.identity_fingerprint_mismatch_rejected	expected reason=fingerprint_mismatch; actual reject=[{'keyWindow': '', 'name': 'save', 'reason': 'no_focus_window', 'via': 'menu'}] routed=[]
+PASS	A.identity_no_overwrite	disk_sha=44f6d4b6152d67f721e26faaf053c8899678397816a5f6335e7a6809560a004e ext_sha=44f6d4b6152d67f721e26faaf053c8899678397816a5f6335e7a6809560a004e
+PASS	A.identity_draft_kept	state_c00=505.5 committed=False
+PASS	A.identity_other_files_unchanged	

@@ -1,0 +1,14 @@
+# PACT-01 TypeScript 类型参考检查
+
+日期：2026-12-16T12:13:24+0800
+
+工具：Node v24.22.3 原生 TypeScript 类型擦除（type stripping）；本机无 tsc（未安装 TypeScript 编译器，不声称完成 strict tsc 类型检查）。
+
+$ node --input-type=module -e "import(\"./contracts/types/contracts.ts\")..."
+ts module loaded, CONTRACT_VERSION=1.0.0
+rc=0
+
+contracts/types/contracts.ts sha256: 334d6f2751f0505074f6dfed440b27da3a97321aadc164a3b465bde8674c94d0
+bytes: 11369
+
+机器校验以 contracts/schemas/pact-v1.schema.json 与 tests/contracts/run_tests.py（M06 同步检查全部错误码/动作词与版本常量）为准。

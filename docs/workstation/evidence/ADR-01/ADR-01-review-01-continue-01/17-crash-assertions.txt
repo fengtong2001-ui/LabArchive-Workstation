@@ -1,0 +1,14 @@
+PASS	A.victim_edit_before_kill	journal_records=2
+PASS	A.victim_sigkilled	killed_alive=True exit=-9
+PASS	A.survivor_alive_after_kill	survivor_poll_after_0.3s=True
+PASS	A.survivor_completed	exit=0 state=('404.5', '验收幸存实例继续')
+PASS	A.clean_recovery	exit=0 recovered=[{'records': 2, 'skipped': 0, 'torn': False}] state=('303.5', '验收崩溃前草稿', 2)
+PASS	A.torn_recovery	exit=0 recovered=[{'records': 2, 'skipped': 0, 'torn': True}] state=('303.5', '验收崩溃前草稿')
+PASS	A.crash_files_untouched	甲=True 乙=True 丙=True
+PASS	B.victim_edit_before_kill	journal_records=2
+PASS	B.victim_sigkilled	killed_alive=True exit=-9
+PASS	B.survivor_alive_after_kill	survivor_poll_after_0.3s=True
+PASS	B.survivor_completed	exit=0 state=('404.5', '验收幸存实例继续')
+PASS	B.clean_recovery	exit=0 recovered=[{'records': 2, 'skipped': 0, 'torn': False}] state=('303.5', '验收崩溃前草稿', 2)
+PASS	B.torn_recovery	exit=0 recovered=[{'records': 2, 'skipped': 0, 'torn': True}] state=('303.5', '验收崩溃前草稿')
+PASS	B.crash_files_untouched	甲=True 乙=True 丙=True

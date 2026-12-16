@@ -1,0 +1,29 @@
+# MOD-C 环境与文件清单
+
+时间：2026-12-16T13:49:10+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无网络；未启动 GUI；未安装第三方依赖）
+范围：workers/stats/、editors/prism/、tests/prism/、tools/prism/；参考基准来自 REF-01 证据（未改动）。
+
+## files in workers
+de4fa6f8adfa6b3f011c668c2d668a43e35502356e49635209c967fdfdc7f87c      65  workers/__init__.py
+ca45d3b9bde77a0fa34e4273737adcb23f4a752093a47699d843f53e7a90baad    2381  workers/stats/README.md
+823f5fdb40d0933d065111882c28950abd171db70f58415605a6a44b6d011424     535  workers/stats/__init__.py
+6881121f776a6ec6ff65b0cf6e883688308ef9ec9ef459e8c726e57249cc7817    4904  workers/stats/engine.py
+c04ce954d72008b25bbe9e20795aea88c34aa2726d45fb914ec8585111b08feb    1239  workers/stats/envelope.py
+696decea46245f11e2577256f1ae5e9c52fc2274cea8303304e8fd7d9fc660b0   14150  workers/stats/ttest.py
+
+## files in editors/prism
+83dfb4a549da7eb271d43eded3c67d34bf6e11cb223839d043b710bd856d3543    4714  editors/prism/README.md
+b4ec42dd16a97ae71b672d55a4f1b16d46d3404b9777b469d9ec4f609bad4eb9     535  editors/prism/__init__.py
+b57e452e69a9ae68252d589e8dfd39303e28c68649afbb5b6e5212657046dcdc    1151  editors/prism/envelope.py
+c2d93174ce05d495cf3114d438dfcff59b4c1aeb82ce6f28052158b462721b5e   10040  editors/prism/graph.py
+9e0ea01c41ca84acbc6a8ca95f33a7f92f690085d9b9f0934f9efebd24b77e62   26887  editors/prism/session.py
+9c36551261ebf6f3e8e7a7ea6d93389558bdc65ed0a3ff0df00248eb0f7be8e2    9808  editors/prism/table.py
+
+## files in tests/prism
+092af6ce245770947d7e995dc6a1a45234a8c1e12dec8e6d0e22e6696b1e3adb    5027  tests/prism/README.md
+f1d0259cdb9ca652cc0af7d56544ec4fb1620c349cb6186f623199c1e4a18df5     867  tests/prism/run_tests.py
+
+## files in tools/prism
+4f79baf5964cf8ba4021a04f173567c624bf82568f70958ef9ea6554b5bc502f   48795  tools/prism/run_prism_tests.py
+

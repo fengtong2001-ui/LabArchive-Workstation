@@ -1,0 +1,14 @@
+# ARCH-01 环境与文件清单
+
+时间：2026-12-16T13:03:42+08:00
+平台：macOS 27.2.1 arm64 / Python 3.9.6（仅标准库；未安装第三方依赖；未启动 GUI；负测只在 --workdir 副本创建/删除反例）
+
+## files in tools/arch
+925ef616cc30d891f96de5b6a20f8314180b89fbff6a3902e4ee7cb2039eb67e    5872  tools/arch/README.md
+43453deb4bbbad5d38b45454ad27e521abd2fd011189311429173e034a074029    6001  tools/arch/arch-rules.json
+86627420c4b267864d4825a52da5614d1d71b4b471c33fc807f665c519195009   22886  tools/arch/check_deps.py
+
+## files in tests/arch
+0fdd9c163e3c250b74f7fdd58af2d86166dcbe0286ae8ab1d879f65481c98ba7    3090  tests/arch/README.md
+ca8e1227176dc62e4bbf7ed1e0cab115e08d728260049bd1e65a2fc82f455727   18598  tests/arch/run_tests.py
+

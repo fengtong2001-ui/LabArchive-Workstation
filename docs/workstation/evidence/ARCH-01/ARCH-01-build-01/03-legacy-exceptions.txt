@@ -1,0 +1,24 @@
+# ARCH-01 旧代码例外清单（旧版代码不按新层白名单检查，不搬迁）
+
+来源：tools/arch/arch-rules.json 的 legacyExceptions；以下统计由 check_deps.py 在真实仓库实时计算并列入 02-check-pass.json。
+
+| 路径 | 存在 | 文件数 | Python 文件数 | 负责人/归属 | 计划任务 | 原因 | 退出/移除计划 |
+|---|---|---|---|---|---|---|---|
+| mac/ | true | 60 | 0 | legacy BASE-01 snapshot | M5/M6 退役评估（WIN-01/REL-01） | 旧版 macOS Swift/AppKit 应用源码，既有 BASE-01 基线，单目录混合宿主/界面/存储，不按新工作台分层 | 仅在新宿主替换完成后随旧版退役评估，不在 ARCH-01 一次性搬迁 |
+| win/ | true | 165 | 0 | legacy BASE-01 snapshot | WIN-01 / REL-01 | 旧版 Windows .NET/WinUI 源码，既有基线且未实机验证 | 随旧版 Windows 退役评估 |
+| qa/ | true | 25 | 14 | legacy QA scripts | QA-01 | 旧版构建/复验脚本与 Swift/Java 测试辅助，属旧应用工程工具 | 由 QA-01 接入新工作台检查后逐步替换，不搬旧文件 |
+| experiments/ | true | 64 | 11 | ADR-01 / ADR-02 | 保留（不迁入正式层） | ADR-01/ADR-02 独立试验与证据脚本，一次性研究代码，不属于正式分层 | 保留研究证据，不纳入正式工作台构建 |
+
+说明：新工作台代码若导入 mac/win/qa/experiments 将报 LEGACY_IMPORT；上述目录作为既有基线例外只列举、不纳入新层白名单检查、不在本卡搬迁。
+
+## 新工作台扫描层级文件计数
+- adapters: 0
+- contracts: 51
+- core: 11
+- editors: 0
+- hosts: 5
+- shell: 7
+- tests: 16
+- workers: 0
+
+absentRoots: editors, adapters, workers

@@ -1,0 +1,31 @@
+route=B session={"IOConsoleLocked": false, "CGSSessionScreenIsLocked": null, "kCGSSessionOnConsoleKey": true, "managername": "Aqua", "cg": "CGSSessionScreenIsLocked=nil"}
+root=<TMP>/identity-B
+orig_sha=66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951 ext_sha=dc1b8a3dc6de49485c64484b203c54e561b6e62787b78836326a402bc7955653 disk_after=dc1b8a3dc6de49485c64484b203c54e561b6e62787b78836326a402bc7955653
+external_modified=True
+期望：command.rejected reason=fingerprint_mismatch 且不写盘。
+实测：reject=[{"diskFingerprint": "dc1b8a3dc6de49485c64484b203c54e561b6e62787b78836326a402bc7955653", "reason": "fingerprint_mismatch"}] routed=[{"keyWindow": "w1", "name": "save", "via": "menu"}]
+草稿状态={"c00": "505.5", "committed": false, "rev": 1}
+
+## 事件
+1	91	doc.opened	w1	{"bytes": 258, "cols": 3, "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/identity-B/甲/记录.md", "rows": 4}
+2	91	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	186	window.opened	w1	{"locator": "<TMP>/identity-B/甲/记录.md", "title": "记录.md · 2b7f68cc7a1294b5"}
+4	321	app.ready		{"appActive": false, "keyWindow": "", "pagesReady": 1, "t_ready_ms": 321, "windows": 1}
+5	761	window.key	w1	{"appActive": true}
+6	761	window.focus_request	w1	{"appActive": true, "ok": true}
+7	895	edit.applied	w1	{"c": 0, "old": "101.0", "op": "setCell", "r": 0, "value": "505.5"}
+8	3653	command.routed	w1	{"keyWindow": "w1", "name": "save", "via": "menu"}
+9	3653	command.rejected	w1	{"diskFingerprint": "dc1b8a3dc6de49485c64484b203c54e561b6e62787b78836326a402bc7955653", "reason": "fingerprint_mismatch"}
+10	3777	host.note		{"kind": "dump", "state": [{"cells": [["505.5", "102.0", "103.0"], ["104.0", "105.0", "106.0"], ["107.0", "108.0", "109.0"], ["110.0", "111.0", "112.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "2b7f68cc7a1294b5", "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/identity-B/甲/记录.md", "note": "验收合成文档甲。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成甲", "undoDepth": 1, "window": "w1"}]}
+11	3904	host.metrics		{"phys_footprint": 30426288, "resident_size": 110854144, "resident_size_peak": 110870528, "windows": 1}
+12	3905	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## 断言
+PASS	B.identity_exit0	exit=0 stderr=
+PASS	B.identity_external_modified_after_open	base=66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951 orig=66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951 ext=dc1b8a3dc6de49485c64484b203c54e561b6e62787b78836326a402bc7955653 modified=True
+PASS	B.identity_fingerprint_mismatch_rejected	expected reason=fingerprint_mismatch diskFingerprint=dc1b8a3dc6de49485c64484b203c54e561b6e62787b78836326a402bc7955653; actual reject=[{"diskFingerprint": "dc1b8a3dc6de49485c64484b203c54e561b6e62787b78836326a402bc7955653", "reason": "fingerprint_mismatch"}] routed=[{"keyWindow": "w1", "name": "save", "via": "menu"}]
+PASS	B.identity_no_commit_done	routed=[{"keyWindow": "w1", "name": "save", "via": "menu"}] commits=[]
+PASS	B.identity_no_overwrite	disk_sha=dc1b8a3dc6de49485c64484b203c54e561b6e62787b78836326a402bc7955653 ext_sha=dc1b8a3dc6de49485c64484b203c54e561b6e62787b78836326a402bc7955653
+PASS	B.identity_draft_kept	state_c00=505.5 committed=False
+PASS	B.identity_other_files_unchanged	
+PASS	B.identity_focus_ok	focus=[["w1", {"appActive": true, "ok": true}]]

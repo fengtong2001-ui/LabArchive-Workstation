@@ -1,0 +1,8 @@
+PASS	A.crash_other_alive	i2_alive_after_kill=True events_i2=9
+PASS	A.crash_clean_recover	exit=0 recovered=[{'records': 2, 'skipped': 0, 'torn': False}]
+PASS	A.crash_torn_recover	exit=0 recovered=[{'records': 2, 'skipped': 0, 'torn': True}]
+PASS	A.crash_files_untouched	
+PASS	B.crash_other_alive	i2_alive_after_kill=True events_i2=9
+PASS	B.crash_clean_recover	exit=0 recovered=[{'records': 2, 'skipped': 0, 'torn': False}]
+PASS	B.crash_torn_recover	exit=0 recovered=[{'records': 2, 'skipped': 0, 'torn': True}]
+PASS	B.crash_files_untouched	

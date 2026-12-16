@@ -1,0 +1,27 @@
+检查对象：两条路线在用户主目录下的 WebKit 数据/缓存/保存状态目录、TMPDIR 新增项、残留进程。
+本轮不做删除；运行前状态原样记录。
+
+运行退出码 A=0 B=0
+
+## 运行前
+Library/WebKit/local.adr01.routeA = false
+Library/WebKit/local.adr01.routeB = false
+Library/Caches/local.adr01.routeA = false
+Library/Caches/local.adr01.routeB = false
+Library/Saved Application State/local.adr01.routeA.savedState = false
+Library/Saved Application State/local.adr01.routeB.savedState = false
+TMPDIR_adr01_entries = [{"name": "com.apple.WebKit.GPU+local.adr01.routeA", "latest_mtime": "2026-12-15T02:43:29"}, {"name": "com.apple.WebKit.GPU+local.adr01.routeB", "latest_mtime": "2026-12-15T02:50:05"}, {"name": "com.apple.WebKit.Networking+local.adr01.routeA", "latest_mtime": "2026-12-15T02:53:06"}, {"name": "com.apple.WebKit.Networking+local.adr01.routeB", "latest_mtime": "2026-12-15T02:54:30"}, {"name": "com.apple.WebKit.WebContent+local.adr01.routeA", "latest_mtime": "2026-12-15T02:43:29"}, {"name": "com.apple.WebKit.WebContent+local.adr01.routeB", "latest_mtime": "2026-12-15T02:50:05"}, {"name": "local.adr01.routeA", "latest_mtime": "2026-12-15T02:43:29"}, {"name": "local.adr01.routeB", "latest_mtime": "2026-12-15T02:50:05"}]
+Adr01Route_processes = []
+
+## 运行后
+Library/WebKit/local.adr01.routeA = false
+Library/WebKit/local.adr01.routeB = false
+Library/Caches/local.adr01.routeA = false
+Library/Caches/local.adr01.routeB = false
+Library/Saved Application State/local.adr01.routeA.savedState = false
+Library/Saved Application State/local.adr01.routeB.savedState = false
+TMPDIR_adr01_entries = [{"name": "com.apple.WebKit.GPU+local.adr01.routeA", "latest_mtime": "2026-12-15T02:43:29"}, {"name": "com.apple.WebKit.GPU+local.adr01.routeB", "latest_mtime": "2026-12-15T02:50:05"}, {"name": "com.apple.WebKit.Networking+local.adr01.routeA", "latest_mtime": "2026-12-15T02:53:06"}, {"name": "com.apple.WebKit.Networking+local.adr01.routeB", "latest_mtime": "2026-12-15T02:54:30"}, {"name": "com.apple.WebKit.WebContent+local.adr01.routeA", "latest_mtime": "2026-12-15T02:43:29"}, {"name": "com.apple.WebKit.WebContent+local.adr01.routeB", "latest_mtime": "2026-12-15T02:50:05"}, {"name": "local.adr01.routeA", "latest_mtime": "2026-12-15T02:43:29"}, {"name": "local.adr01.routeB", "latest_mtime": "2026-12-15T02:50:05"}]
+Adr01Route_processes = []
+
+## 差异
+无差异

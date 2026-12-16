@@ -1,0 +1,52 @@
+PASS catalog 种子行数 = 104 :: 实测 104
+PASS catalog ID 唯一 :: 唯一 104
+PASS catalog 优先级分布 P0=39 P1=39 P2=26 :: {'P0': 39, 'P1': 39, 'P2': 26}
+PASS catalog 权重和 = 338 :: 实测 338
+PASS seed-coverage 行数 = 104 :: 实测 104
+PASS seed-coverage 无重复 seed_id
+PASS seed-coverage 覆盖 catalog 全部种子（无漏项） :: 缺 [] 多 []
+PASS seed-coverage 与 catalog 逐字段一致（模块/配置/优先级/权重/任务/能力/原文）
+PASS seed-coverage 状态全部 UNTESTED :: Counter({'UNTESTED': 104})
+PASS seed-coverage 子项数与 case-map 一致
+PASS 子项总数 = 478 :: 声明 478 / case-map 478
+PASS case-map case_id 唯一 :: 唯一 478 / 行 478
+PASS case-map seed_id 全部来自 catalog
+PASS case-map 状态全部 UNTESTED :: Counter({'UNTESTED': 478})
+PASS case-map 的 profile/优先级/权重/模块/功能族与 catalog 一致
+PASS 全部子项「操作」为 catalog 原文逐字子串
+PASS 全部子项「断言」基句为 catalog 通过条件逐字子串
+PASS 拟定判定均以「拟定：」开头且在拟定补充列单列
+FAIL 每条种子的操作原文全部子句均被至少一个子项覆盖（字符级） :: A05 操作子句未覆盖字符: '调整'（原句 '调整边框'）
+FAIL 每条种子的通过条件原文全部子句均被至少一个子项覆盖（字符级） :: J01-EndNote 断言子句未覆盖字符: '题名'（原句 '题名和标识符保留'）; J01-Zotero 断言子句未覆盖字符: '题名'（原句 '题名和标识符保留'）
+INFO 经拆分（复合子句拆为多个子项）才覆盖的子句 21 条
+PASS case-map 无完全重复（种子+操作+断言）的子项行 :: 重复 0 组，例 []
+INFO 同一断言基句在同一种子内被多个子项引用：127 组
+PASS case-map 子项未新增权重列（权重仍按种子计）
+PASS 交互路径/成功路径/异常路径取值限于规划第 03 节五条
+INFO 成功路径==异常路径 的子项 410 / 478；成功路径==交互路径 的子项 478
+PASS 每个子项均有非空异常路径说明
+PASS 每个子项均有非空撤销重开代码
+PASS 每个子项均有非空输入夹具或缺口引用
+PASS 每个子项均有非空参考证据需求
+PASS 清单引用的缺口代码全部在 gaps-v1.tsv 中定义 :: 未定义 []
+PASS gaps-v1.tsv 每条均有最小补证条件
+INFO 缺口代码 10 个：['GAP-ENV-MISSING', 'GAP-ENV-UNVERIFIED', 'GAP-FREQ', 'GAP-IMPL', 'GAP-LANG', 'GAP-LICENSE', 'GAP-PLUGIN', 'GAP-REC', 'GAP-SAMPLE', 'GAP-WIN']
+INFO profile-registry 行数 16，profile_id=['Excel', 'WPS', 'WPS', 'WPS', 'WPS', 'Prism', 'ImageJ', 'Fiji', 'Origin', 'Word', 'PowerPoint', 'FlowJo', 'SPSS', 'EndNote', 'Zotero', 'Illustrator']
+PASS profile-registry 覆盖 13 个参考配置（catalog 参考配置集合） :: catalog 配置 ['EndNote', 'Excel', 'Fiji', 'FlowJo', 'Illustrator', 'ImageJ', 'Origin', 'PowerPoint', 'Prism', 'SPSS', 'WPS', 'Word', 'Zotero']
+PASS profile-registry 恰含 13 个配置且 WPS 三组件分项（整包 1 行 + 组件 3 行） :: 唯一 profile_id 13，WPS 行 4
+PASS WPS 分项为 整包/文字/表格/演示 :: ['整包', '文字', '演示', '表格']
+PASS WPS 分项未重复计入分母（counts-v1 中 WPS 种子数 = catalog 的 8 条）
+INFO WPS 组件行：整包 / 安装=是 / 版本=12.1.25205
+INFO WPS 组件行：文字 / 安装=是 / 版本=12.1.25205
+INFO WPS 组件行：表格 / 安装=是 / 版本=12.1.25205
+INFO WPS 组件行：演示 / 安装=是 / 版本=12.1.25205
+PASS counts-v1.tsv 逐行与 catalog/case-map 独立重算一致
+PASS counts-v1.tsv 覆盖 macOS 与 Windows 两个平台
+PASS counts macOS 合计 种子 104 / 权重 338 / 子项 478 :: 实测 104 / 338 / 478
+PASS results-v1.tsv 表头与 TEMPLATES 第 3 节一致 :: ['case_id', 'profile', 'ref_version', 'platform', 'build', 'fixture_sha256', 'function', 'interaction', 'visual', 'roundtrip', 'evidence', 'reviewer', 'date']
+PASS results-v1.tsv 行数 = 478 且 case_id 集合等于 case-map
+PASS results-v1.tsv 四维度全部 UNTESTED（未验不计通过） :: Counter({'UNTESTED': 478})
+PASS scope-boundary 覆盖插件/宏/云协作/私有格式四类 :: 第三方插件；宏与脚本；云协作；私有格式；外部一键打开
+PASS expected-values 含 r1/r2 的等方差双侧基准
+
+AUDIT 39/41 通过

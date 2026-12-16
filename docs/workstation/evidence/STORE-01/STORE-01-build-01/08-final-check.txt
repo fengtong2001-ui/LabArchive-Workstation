@@ -1,0 +1,136 @@
+# STORE-01-build-01 最终检查（08-final-check）
+
+日期：2026-12-16T12:41:06+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 STORE-01-build-01）
+
+## final test rerun (fresh workdir/out-dir)
+$ python3 tests/store/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+PASS T04_crash_stages_all_30 | {"prepare": 10, "replace": 10, "log_confirm": 10}
+PASS T04_torn_partial_tail_quarantined_and_recovers | {"tornBytes": 65, "validEntries": 5}
+PASS T04_torn_bad_checksum_tail_quarantined_and_recovers | {"tornBytes": 231, "validEntries": 5}
+SUMMARY STORE-01 pass=27 fail=0 contractVersion=1.0.0
+
+reproduce 02-store-tests.json equals excluding ranAt timestamp=True
+reproduce 03-t04-draft-restart.json byte-identical=True
+reproduce 04-t04-crash-stages.json byte-identical=True
+reproduce 05-concurrency-idempotency.json byte-identical=True
+reproduce 06-recovery-torn-log.json byte-identical=True
+
+## check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 33 tasks, 104 cases, current STORE-01
+
+## check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 33 tasks, 104 cases, current STORE-01
+
+## check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 33 tasks, 104 cases, current STORE-01
+BASELINE MATCH 122 listed files (additions not checked)
+
+## git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? contracts/
+?? core/
+?? docs/
+?? experiments/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+
+## git diff --cached --stat (index must be empty)
+$ git diff --cached --stat
+rc=0
+(no output)
+
+## git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+## new tree pycache check
+$ find core tests/store -name __pycache__ -o -name "*.pyc"
+rc=0
+(no output)
+
+## frozen contracts check
+$ python3 - <<'EOP'
+import hashlib,os
+expected={}
+for l in open("docs/workstation/evidence/PACT-01/PACT-01-build-01/01-contract-overview.txt",encoding="utf-8"):
+ p=l.split(None,2)
+ if len(p)==3 and len(p[0])==64: expected[p[2].strip()]=p[0]
+d=[]
+for b in ["contracts","tests/contracts"]:
+ for r,ds,fs in os.walk(b):
+  if "__pycache__" in r: continue
+  for f in fs:
+   fp=os.path.join(r,f); h=hashlib.sha256(open(fp,"rb").read()).hexdigest()
+   if expected.get(fp)!=h: d.append(fp)
+print("compared",len(expected),"diffs",d)
+EOP
+rc=0
+compared 56 diffs []
+
+## shell/hosts untouched check
+$ python3 - <<'EOP'
+import json,hashlib
+ev="docs/workstation/evidence/STORE-01/STORE-01-build-01/00-pre-state.json"
+pre=json.load(open(ev,encoding="utf-8"))
+d=[]
+for rel,h in pre.get("shellHostsHashes",{}).items():
+ try: now=hashlib.sha256(open(rel,"rb").read()).hexdigest()
+ except FileNotFoundError: now=None
+ if now!=h: d.append(rel)
+print("compared",len(pre.get("shellHostsHashes",{})),"diffs",d)
+EOP
+rc=0
+compared 12 diffs []
+
+## 01-env-and-files hash consistency
+mismatched files: none
+
+## pre-state facts
+pre-state tasks: [('SHELL-01', 'DONE'), ('STORE-01', 'TODO')] | current STORE-01
+pre-state contracts frozen diff: []
+pre-state shell/hosts hashed files: 12
+
+## evidence files (12 total; self-hash omitted for 08-final-check.txt)
+92ba2505743048a7988e3d4910e12c8f36ca98768eb0ffc8c41a108c7ceee5de  00-pre-state.json  2860 bytes
+114e194bc38c721dd291de36a2b29c0efb73ffa344851e5c12f00cc9bfdc2e08  01-env-and-files.txt  1239 bytes
+65c980a46a7e30a81dd251ab7b841642f6885ccdf0f40e9b5e48687c748a954c  02-store-tests.json  4203 bytes
+95f0218accce0690a6a04be70fe17b2e581b313d454b6525560f61c01264905f  02-store-tests.txt  2349 bytes
+86929952bb654bfe302ae5ec932a89c70139a9ecf7bf67210a217b4608be59f7  03-t04-draft-restart.json  2581 bytes
+5ba1d40d06e1d571ff06b74c3ce3fc09fde0bc4df43a6d0c49773e4ff1857e6b  04-t04-crash-stages.json  1142 bytes
+c8710d3922021668f60e00afd865d454f044e2e7321949c4ae09b17e817208bd  05-concurrency-idempotency.json  1204 bytes
+b83b1187681c3c8256167b43dbf4fa292316baa290beb1a1836dabd3d47391af  06-recovery-torn-log.json  521 bytes
+35cf66fcfcf426b79a531409eb123bd58ae4cb26fbc3a09643f30b3cc4b13ce0  07-boundary-check.txt  857 bytes
+(this file)  08-final-check.txt  (self size omitted)
+1609533d881de876cb70c8ec3304c19e89056c2f3e2eb0137cd56fbfe11b63d9  README.md  5995 bytes
+330c4bce55a1af04a36061966ddcbf536258ea2d2c08a977df3e79f54b12396d  WORKLOG.md  9413 bytes
+
+## sanitization check
+hits: none
+
+## process residue check (informational)
+32718 /Applications/wpsoffice.app/Contents/PlugIns/recentfiles.appex/Contents/MacOS/recentfiles
+42055 /Applications/wpsoffice.app/Contents/PlugIns/WPSFinderMenu.appex/Contents/MacOS/WPSFinderMenu
+
+## scope / boundary confirmation
+- New tree: core/ (core/__init__.py + core/project/ envelope.py, log.py, store.py, __init__.py, README.md), tests/store/ (run_tests.py, crash_child.py, README.md)
+- New evidence: docs/workstation/evidence/STORE-01/STORE-01-build-01/ (12 files)
+- Task docs modified: docs/workstation/tasks.json (SHELL-01 DONE recorded + STORE-01 REVIEW), docs/workstation/HANDOFF.md (2 entries this date), docs/workstation/STATUS.md (regenerated)
+- Formal app source, fixtures, old evidence, checker, PLAN, frozen contracts/ 56 files, shell/, hosts/, branch and git index untouched by STORE-01; no commit/push/publish; no GUI launched; no dependency installs (>100MB rule not needed); no repository file deleted
+- Task state: STORE-01 = REVIEW, owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 STORE-01-build-01，2026-12-16）, reviewer empty (DONE not claimed); current=STORE-01
+- Tests final: 27 PASS / 0 FAIL, exit 0; reproducible JSON files deterministic (except ranAt timestamp in 02 and thread winner ordering normalized in invariants); BASELINE MATCH 122

@@ -1,0 +1,126 @@
+{
+  "A": {
+    "app": "Adr01RouteA.app",
+    "binary_bytes": 304080,
+    "binary_sha256": "7d60f26567f014439f36fbc856dd36385f3c90487a4c4375b3dad95a56c9d0d6",
+    "bundle_id": "local.adr01.routeA",
+    "codesign_verify_exit": 0,
+    "dep_count": 21,
+    "deps": [
+      "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2775.10.103)",
+      "/System/Library/Frameworks/WebKit.framework/Versions/A/WebKit (compatibility version 1.0.0, current version 625.1.29)",
+      "/System/Library/Frameworks/CryptoKit.framework/Versions/A/CryptoKit (compatibility version 1.0.0, current version 1.0.0)",
+      "/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)",
+      "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5027.0.69)",
+      "/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)",
+      "/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)",
+      "/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0, weak)",
+      "/usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 3.0.0, weak)",
+      "/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 1605.0.2)",
+      "/usr/lib/swift/libswiftIOKit.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+      "/usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 382.5.3, weak)",
+      "/usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 10.0.0, weak)",
+      "/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0, weak)",
+      "/usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 5.0.0, weak)",
+      "/usr/lib/swift/libswiftSpatial.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+      "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 917.0.1, weak)",
+      "/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 167.0.2, weak)",
+      "/usr/lib/swift/libswift_Builtin_float.dylib (compatibility version 0.0.0, current version 0.0.0, weak)",
+      "/usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1090.0.0, weak)",
+      "/usr/lib/swift/libswiftsimd.dylib (compatibility version 1.0.0, current version 25.0.0, weak)"
+    ],
+    "du_kb": 328,
+    "exact_bytes": 317169,
+    "files": [
+      {
+        "bytes": 691,
+        "path": "Contents/Info.plist",
+        "sha256": "3c885af5f0c782a20b48ef04b4b97d4f4c0ba720ce3e74d7fea803bd1fd00fe1"
+      },
+      {
+        "bytes": 304080,
+        "path": "Contents/MacOS/Adr01RouteA",
+        "sha256": "7d60f26567f014439f36fbc856dd36385f3c90487a4c4375b3dad95a56c9d0d6"
+      },
+      {
+        "bytes": 1025,
+        "path": "Contents/Resources/web/app.css",
+        "sha256": "7f2355f3c974b6e3af161fa655e2a7fc366ae41fc870777c9164722e6fa5e083"
+      },
+      {
+        "bytes": 5902,
+        "path": "Contents/Resources/web/app.js",
+        "sha256": "305b0ff203adb23be200ab42845687a24d85b346aa685ed8886582dc328a94d0"
+      },
+      {
+        "bytes": 1170,
+        "path": "Contents/Resources/web/bridge.js",
+        "sha256": "8133115b324fb07f5c960db65141154aee8b9d5fb0b64f9ffa7606bce4337396"
+      },
+      {
+        "bytes": 1165,
+        "path": "Contents/Resources/web/index.html",
+        "sha256": "1c45e8ead6c84cafca01433ee5bc1488e7cff5a7dd27031b2c92d4e3568106f2"
+      },
+      {
+        "bytes": 3136,
+        "path": "Contents/_CodeSignature/CodeResources",
+        "sha256": "ce1bbd78a614cf9c3761026e8f745c178ee2673e1e6afadd08fa7bef9ee4f267"
+      }
+    ],
+    "plist_version": "0.1/1"
+  },
+  "B": {
+    "app": "Adr01RouteB.app",
+    "binary_bytes": 7118608,
+    "binary_sha256": "3f5e0ef2cbd5694c486da76855cafb9f1b39052d85e150fac57c199556941426",
+    "bundle_id": "local.adr01.routeB",
+    "codesign_verify_exit": 0,
+    "dep_count": 18,
+    "deps": [
+      "/System/Library/Frameworks/WebKit.framework/Versions/A/WebKit (compatibility version 1.0.0, current version 625.1.29)",
+      "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices (compatibility version 1.0.0, current version 66.0.0)",
+      "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics (compatibility version 64.0.0, current version 2050.0.0)",
+      "/System/Library/Frameworks/Carbon.framework/Versions/A/Carbon (compatibility version 2.0.0, current version 170.0.0)",
+      "/System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo (compatibility version 1.2.0, current version 758.27.0)",
+      "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 5027.0.69)",
+      "/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)",
+      "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2775.10.103)",
+      "/System/Library/Frameworks/CoreData.framework/Versions/A/CoreData (compatibility version 1.0.0, current version 1629.1.0)",
+      "/System/Library/Frameworks/CoreText.framework/Versions/A/CoreText (compatibility version 1.0.0, current version 904.0.0)",
+      "/System/Library/Frameworks/CoreImage.framework/Versions/A/CoreImage (compatibility version 1.0.1, current version 7.0.0)",
+      "/System/Library/Frameworks/CloudKit.framework/Versions/A/CloudKit (compatibility version 1.0.0, current version 2710.120.0)",
+      "/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore (compatibility version 1.2.0, current version 1223.2.2)",
+      "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5027.0.69)",
+      "/usr/lib/libiconv.2.dylib (compatibility version 7.0.0, current version 7.0.0)",
+      "/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)",
+      "/System/Library/Frameworks/ColorSync.framework/Versions/A/ColorSync (compatibility version 1.0.0, current version 3929.0.0)",
+      "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices (compatibility version 1.0.0, current version 1226.0.0)"
+    ],
+    "du_kb": 6964,
+    "exact_bytes": 7121908,
+    "files": [
+      {
+        "bytes": 691,
+        "path": "Contents/Info.plist",
+        "sha256": "a6e4c9a48793d45fd579fe03e20c095eea1ca3b9aec31deb537affc0356657e3"
+      },
+      {
+        "bytes": 7118608,
+        "path": "Contents/MacOS/Adr01RouteB",
+        "sha256": "3f5e0ef2cbd5694c486da76855cafb9f1b39052d85e150fac57c199556941426"
+      },
+      {
+        "bytes": 171,
+        "path": "Contents/Resources/icon.png",
+        "sha256": "adf71269f8b5300a6ecbebf2d371f4d23d1263d2b480807397ba058281a8f306"
+      },
+      {
+        "bytes": 2438,
+        "path": "Contents/_CodeSignature/CodeResources",
+        "sha256": "00c39a496e206dba85370b715d26bd042de08b1be897b3970e49ef4b404d7b1a"
+      }
+    ],
+    "plist_version": "0.1/1"
+  }
+}

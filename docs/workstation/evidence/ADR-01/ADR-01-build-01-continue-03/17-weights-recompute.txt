@@ -1,0 +1,29 @@
+# ADR-01 测量值与权重复算（只从原始 JSON 计算）
+
+## 1. 冷启动 P95（N=30，P95 下标 = ceil(0.95*N)-1 = 28，即升序第 29 个）
+A: n=30 valid=30 exit0=30 可操作=30/30 min=343.92 median=370.54 P95=393.29(idx=28) max=395.79 self_median=357.0
+B: n=30 valid=30 exit0=30 可操作=30/30 min=295.71 median=314.14 P95=338.73(idx=28) max=378.28 self_median=299.0
+P95(A)-P95(B)=54.56 ms
+
+## 2. 峰值内存（宿主主进程；不含 WebKit XPC 辅助进程）
+A: n=30 exit0=30 外部RSS每次峰值 min=110528 median=110752 max=111696 KB; self resident_size_peak median=111696.0 max=112624.0 KB; phys_footprint median=30777.2 max=31489.2 KB
+B: n=30 exit0=30 外部RSS每次峰值 min=116736 median=117624 max=118032 KB; self resident_size_peak median=118568.0 max=118960.0 KB; phys_footprint median=34209.2 max=34593.2 KB
+
+## 3. 可分发体积与依赖
+A: du_sk=328 KB exact_bytes=317169 binary_bytes=304080 deps=21 codesign_exit=0
+B: du_sk=6964 KB exact_bytes=7121428 binary_bytes=7118128 deps=18 codesign_exit=0
+du_sk B/A=21.23; exact_bytes B/A=22.45
+
+## 4. 权重与加权总分
+A: 保真度 4*30=120; 可联动 4*25=100; 交互 4*20=80; 性能 5*15=75; 维护成本 5*10=50 ; raw_sum=425 ; weighted_same_scale=85/100 ; normalized=85.00
+B: 保真度 4*30=120; 可联动 4*25=100; 交互 4*20=80; 性能 3*15=45; 维护成本 3*10=30 ; raw_sum=375 ; weighted_same_scale=75/100 ; normalized=75.00
+权重和=100 (scale=5)
+
+## 5. 评分依据
+{
+  "保真度": "两条路线均使用系统 WebKit（A=WKWebView，B=wry/WebKit）并运行逐字节相同的 shared-web；未接入办公引擎，引擎保真度不在本卡结论内。两者宿主承载层同分，待 ADR-02 验证。",
+  "可联动": "同一 spec、核心、合成文档、日志与事件集合；归一化事件序列 A/B 完全相同；均实现对象草稿隔离与事件。两者同分。",
+  "交互": "解锁桌面会话下 30/30 冷启动可操作；双窗口/双实例焦点、真实 NSEvent 键盘输入、原生输入客户端中文组合态、选区、命令只到当前窗、跨实例夺焦后 no_focus_window 拒绝且恢复聚焦后成功提交、撤销、关窗重开 5 次、崩溃恢复与身份错配拒绝均通过；同等计分，真实人工录屏/三档窗口截图与可访问性未验。",
+  "性能": "A→B：冷启动 P95 393.29→338.73ms（B 快 54.56ms，约 13.9%）；外部 RSS 每次峰值最大样本 111696→118032KB（A 低约 5.4%）；phys_footprint 最大 31489.2→34593.2KB（A 低约 9.0%）；可分发 du -sk 328→6964KB（A 约为 B 的 1/21.2）。B 启动略快，但体积/内存明显更大；A=5,B=3。",
+  "维护成本": "A 单条 swiftc 构建约 4s（本轮观测），无外部包管理依赖、21 条系统动态依赖、约 0.3MB 产物；B 需 Rust/Cargo 与 432 个 Cargo.lock 包、离线增量构建 cargo 自报 12.50s、1.1GB 构建目录（含依赖编译缓存）、7.1MB 产物、18 条动态依赖。B 的跨平台潜力未在 Windows 实测；维护成本 A=5,B=3。"
+}

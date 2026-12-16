@@ -1,0 +1,21 @@
+{
+  "defaultDelayMs": 150,
+  "steps": [
+    {"step": "focus", "window": "w1"},
+    {"step": "select", "window": "w1", "kind": "cell", "r": 1, "c": 2},
+    {"step": "cell", "window": "w1", "r": 0, "c": 0, "value": "101.5"},
+    {"step": "focusNote", "window": "w1"},
+    {"step": "key", "window": "w1", "text": "x"},
+    {"step": "select", "window": "w1", "kind": "note", "start": 0, "end": 4},
+    {"step": "ime", "window": "w1", "marked": "zhong", "commit": "中"},
+    {"step": "focus", "window": "w2"},
+    {"step": "cell", "window": "w2", "r": 0, "c": 1, "value": "202.5"},
+    {"step": "command", "window": "w2", "name": "save", "via": "menu"},
+    {"step": "dump"},
+    {"step": "focus", "window": "w1"},
+    {"step": "command", "window": "w1", "name": "undo", "via": "menu"},
+    {"step": "command", "window": "w1", "name": "save", "via": "key"},
+    {"step": "dump"},
+    {"step": "quit"}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "defaultDelayMs": 120,
+  "steps": [
+    {"step": "focus", "window": "w1"},
+    {"step": "cell", "window": "w1", "r": 0, "c": 0, "value": "191.5"},
+    {"step": "command", "window": "w1", "name": "save", "via": "menu"},
+    {"step": "focus", "window": "w2"},
+    {"step": "cell", "window": "w2", "r": 0, "c": 1, "value": "292.5"},
+    {"step": "command", "window": "w2", "name": "save", "via": "key"},
+    {"step": "dump"},
+    {"step": "quit"}
+  ]
+}

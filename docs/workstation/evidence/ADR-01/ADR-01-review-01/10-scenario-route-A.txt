@@ -1,0 +1,58 @@
+route=A exit=0 session_before={"IOConsoleLocked": true, "CGSSessionScreenIsLocked": true, "kCGSSessionOnConsoleKey": true, "kCGSSessionSecureInputPID": 418, "locked_at": "2026-12-15T22:44:16+0800", "managername": "Aqua"}
+root=<TMP>/scenario-A
+
+## 文件散列
+甲 before=83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582(252) after=83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582(252) changed=False
+乙 before=a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759(258) after=a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759(258) changed=False
+丙 before=0ce4973b39d601fd11157235c4dc59fccdb9a5c27e5e7b1840329937a88f168f(252) after=0ce4973b39d601fd11157235c4dc59fccdb9a5c27e5e7b1840329937a88f168f(252) changed=False
+
+## 窗口标题记录
+[["w1", "记录.md · f3bfe9ef38a41eda"], ["w2", "记录.md · 8ef95b0109f4dd64"]]
+
+## 事件（30 条）
+1	225	doc.opened	w1	{"bytes": 252, "cols": 3, "fingerprint": "83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", "locator": "<TMP>/scenario-A/甲/记录.md", "rows": 4}
+2	226	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	433	window.opened	w1	{"locator": "<TMP>/scenario-A/甲/记录.md", "title": "记录.md · f3bfe9ef38a41eda"}
+4	433	doc.opened	w2	{"bytes": 258, "cols": 3, "fingerprint": "a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759", "locator": "<TMP>/scenario-A/乙/记录.md", "rows": 4}
+5	433	draft.recovered	w2	{"records": 0, "skipped": 0, "torn": false}
+6	465	window.opened	w2	{"locator": "<TMP>/scenario-A/乙/记录.md", "title": "记录.md · 8ef95b0109f4dd64"}
+7	693	app.ready		{"appActive": false, "keyWindow": "", "pagesReady": 2, "t_ready_ms": 693, "windows": 2}
+8	1126	window.focus_request	w1	{"appActive": false, "ok": false}
+9	1283	selection.changed	w1	{"c": 2, "kind": "cell", "r": 1}
+10	1436	edit.applied	w1	{"c": 0, "old": "16.0", "op": "setCell", "r": 0, "value": "101.5"}
+11	1761	edit.applied	w1	{"old": "评审合成本地文档甲。", "op": "setNote", "text": "评审合成本地文档甲。x"}
+12	1904	selection.changed	w1	{"end": 4, "kind": "note", "start": 0}
+13	1905	selection.changed	w1	{"end": 4, "kind": "note", "start": 0}
+14	2062	selection.changed	w1	{"end": 11, "kind": "note", "start": 11}
+15	2213	host.note	w1	{"kind": "ime-path-attempt", "path": "native-input-client"}
+16	2215	ime.marked	w1	{"text": ""}
+17	2215	ime.marked	w1	{"text": "zhong"}
+18	2525	host.note	w1	{"kind": "ime-path", "path": "native-input-client"}
+19	2531	ime.committed	w1	{"text": "评审合成本地文档甲。x中"}
+20	2531	edit.applied	w1	{"old": "评审合成本地文档甲。x", "op": "setNote", "text": "评审合成本地文档甲。x中"}
+21	3121	window.focus_request	w2	{"appActive": false, "ok": false}
+22	3276	edit.applied	w2	{"c": 1, "old": "47.0", "op": "setCell", "r": 0, "value": "202.5"}
+23	3430	command.rejected		{"keyWindow": "", "name": "save", "reason": "no_focus_window", "via": "menu"}
+24	3581	host.note		{"kind": "dump", "state": [{"cells": [["101.5", "17.0", "18.0"], ["21.0", "22.0", "23.0"], ["26.0", "27.0", "28.0"], ["31.0", "32.0", "33.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "f3bfe9ef38a41eda", "fingerprint": "83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", "locator": "<TMP>/scenario-A/甲/记录.md", "note": "评审合成本地文档甲。x中", "rev": 3, "rows": 4, "selection": {"end": 11, "kind": "note", "start": 11}, "title": "评审合成甲", "undoDepth": 3, "window": "w1"}, {"cells": [["46.0", "202.5", "48.0"], ["51.0", "52.0", "53.0"], ["56.0", "57.0", "58.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "8ef95b0109f4dd64", "fingerprint": "a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759", "locator": "<TMP>/scenario-A/乙/记录.md", "note": "评审同名不同路径文档乙。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "评审合成乙", "undoDepth": 1, "window": "w2"}]}
+25	3861	window.focus_request	w1	{"appActive": false, "ok": false}
+26	4019	command.rejected		{"keyWindow": "", "name": "undo", "reason": "no_focus_window", "via": "menu"}
+27	4179	command.rejected		{"keyWindow": "", "name": "save", "reason": "no_focus_window", "via": "key"}
+28	4331	host.note		{"kind": "dump", "state": [{"cells": [["101.5", "17.0", "18.0"], ["21.0", "22.0", "23.0"], ["26.0", "27.0", "28.0"], ["31.0", "32.0", "33.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "f3bfe9ef38a41eda", "fingerprint": "83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", "locator": "<TMP>/scenario-A/甲/记录.md", "note": "评审合成本地文档甲。x中", "rev": 3, "rows": 4, "selection": {"end": 11, "kind": "note", "start": 11}, "title": "评审合成甲", "undoDepth": 3, "window": "w1"}, {"cells": [["46.0", "202.5", "48.0"], ["51.0", "52.0", "53.0"], ["56.0", "57.0", "58.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "8ef95b0109f4dd64", "fingerprint": "a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759", "locator": "<TMP>/scenario-A/乙/记录.md", "note": "评审同名不同路径文档乙。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "评审合成乙", "undoDepth": 1, "window": "w2"}]}
+29	4488	host.metrics		{"phys_footprint": 27247768, "resident_size": 111902720, "resident_size_peak": 112574464, "windows": 2}
+30	4489	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## 断言
+PASS	A.exit0	exit=0 stderr=
+FAIL	A.focus_ok	focus_requests=[{"appActive": false, "ok": false}, {"appActive": false, "ok": false}, {"appActive": false, "ok": false}]
+FAIL	A.window_key	window.key=[]
+FAIL	A.route_only_keywindow	routed=[] rejected=[{'keyWindow': '', 'name': 'save', 'reason': 'no_focus_window', 'via': 'menu'}, {'keyWindow': '', 'name': 'undo', 'reason': 'no_focus_window', 'via': 'menu'}, {'keyWindow': '', 'name': 'save', 'reason': 'no_focus_window', 'via': 'key'}]
+PASS	A.selection	kinds=['cell', 'note', 'note', 'note']
+PASS	A.ime_composition_silent	marked=2 committed=1 between=['ime.marked', 'ime.marked', 'host.note']
+PASS	A.ime_committed_text	committed=['评审合成本地文档甲。x中']
+PASS	A.ime_native_path	ime_path=[{'kind': 'ime-path', 'path': 'native-input-client'}]
+FAIL	A.draft_isolation	first_dump w1_committed=False w2_committed=False w1_c00=101.5 w2_c01=202.5
+FAIL	A.final_state	w1_note='评审合成本地文档甲。x中' w2_note='评审同名不同路径文档乙。' w1_committed=False w2_committed=False
+FAIL	A.files	changed甲=False changed乙=False 丙_unchanged=True
+
+## stderr
+(空)

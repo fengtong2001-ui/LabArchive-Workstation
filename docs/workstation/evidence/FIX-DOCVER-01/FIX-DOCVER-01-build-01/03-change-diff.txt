@@ -1,0 +1,74 @@
+# FIX-DOCVER-01 变更与差异记录
+
+## 1. 根因
+
+`editors/document/session.py` 的 `DocumentSession.from_snapshot` 把快照的 `version`（如 `r15`）赋给 `document_version`，但未恢复 `version_counter`（仍为构造函数默认值 `1`）。之后任何 `publish_source` / `refresh_dynamic`（以及其他走 `_perform_change` 的操作）使用 `self.version_counter += 1` 生成新版本号，导致版本序列从 `r15` 回退成 `r2`/`r3`，破坏文档版本单调性。
+
+## 2. 代码修复（仅 `DocumentSession.from_snapshot`）
+
+- 文件：`editors/document/session.py`
+- 修复前 sha256：`92ef82b13322c9da996cd61f7cf61f09e56335ca0c37f292df4023b52fa055ef`
+- 修复后 sha256：`f66f094faa7b131dd2d9e93ea56e1fac6e65d4ff76bf03843ce3a8077ccf9bd1`
+- 旧逻辑：
+  - `sess.document_version = data.get("version") or "r1"`
+  - `version_counter` 保持 `1`
+- 新逻辑（只改 `from_snapshot`，不改其他方法/契约/快照结构）：
+
+```python
+raw_version = data.get("version") or "r1"
+sess.document_version = raw_version
+# FIX-DOCVER-01: restore the version counter from the snapshot's version
+# sequence so a reopened session's next publish_source/refresh_dynamic never
+# regresses to r2/r3 (previously version_counter stayed at 1).
+version_seq = 1
+if isinstance(raw_version, str) and raw_version.startswith("r") \
+        and raw_version[1:].isdigit():
+    version_seq = max(1, int(raw_version[1:]))
+sess.version_counter = version_seq
+```
+
+行为：快照 `version="rN"`（N≥1）→ `version_counter=N`；旧快照无 `version` 或格式不可解析 → 保持 `version_counter≥1`，`document_version` 维持原逻辑（缺省 `r1`）。`to_snapshot` 结构不变，不新增字段。
+
+修复前最小复现输出见 `01-reproduction-before.txt`：`before r4/4 → reopen r4/1 → publish r2 → refresh r3`，`version_sequence=[4,3,2,3] monotonic_non_decreasing=False`。
+
+修复后最小复现（纯内存）：
+
+```text
+editors/document/session.py sha256=f66f094faa7b131dd2d9e93ea56e1fac6e65d4ff76bf03843ce3a8077ccf9bd1
+before r4 4
+reopen r4 4
+publish r5 r5
+refresh r6 r6
+version_sequence=[4, 4, 5, 6] monotonic_non_decreasing=True
+```
+
+## 3. 新增回归断言（`tools/document/run_document_tests.py`）
+
+- `tests/document/run_tests.py` 为既有薄入口，本次未改其行为与路由；在 `tools/document/run_document_tests.py` 新增 `run_fix_docver(schema)` 并在 `main()` 调用，输出 `08-fix-docver.json`：
+  - `FIXDOC_01_from_snapshot_restores_version_counter_from_version`：初始 r5/计数器 5 → `from_snapshot` 后 document_version=r5、version_counter=5；显式 `version="r15"` 快照 → 15；缺省旧快照 → r1/1。
+  - `FIXDOC_02_reopened_publish_source_version_increments_no_regression`：重开后源更新 r2，`publish_source` 后版本 r5→r6（不是 r2），返回 `documentVersion=r6`，动态字段/图 stale，字段显示 `P = [待刷新：绑定 r1，源 r2]`。
+  - `FIXDOC_03_reopened_refresh_dynamic_version_continues_monotonic`：`refresh_dynamic` 后版本 r6→r7，返回 `documentVersion=r7`，动态字段 `P = 0.28786413473` 绑定 r2、非 stale，图更新 r2；版本序列 `["r5","r6","r7"]` 单调递增。
+- `tests/document` 断言数 44 → **47**（全部既有 44 断言保留且未修改）；`04-fix-document-tests.txt/.json`、`05-fix-docver-regression.json` 为实测。
+
+## 4. `tests/demo01` 受影响断言的必要更新（已记录，绝不放宽）
+
+这是 `editors/document/session.py` 修复后对现有集成测试的两处必要更新（均在允许调整的 `tests/demo01` 范围；其余 35 断言语义不变）：
+
+1. `B03_protected_existing_files_unchanged`：DEMO-01 结项时 `00-pre-state.json` 记录 1062 个受保护文件，其中包含本次 FIX-DOCVER-01 授权修改的文档模块/测试文件。原断言要求全部 1062 个散列不变，会因本次授权修复必然失败。更新为：
+   - 明确列出 FIX-DOCVER-01 授权范围 4 个路径：`editors/document/session.py`、`tests/document/run_tests.py`、`tests/document/README.md`、`tools/document/run_document_tests.py`；
+   - 仅跳过这 4 个授权路径，并断言 `editors/document/session.py` 确实发生预期修复变更；
+   - 其余 1058 个 DEMO-01 受保护文件继续逐一散列比对，必须 0 差异（`diffs=[]`）。
+   - 属于授权范围声明，不是放宽其他文件保护。
+2. `T02_03_document_only_latest_legal_result_frozen_unrelated_distractor_untouched`：原断言仅要求 `docVersionAfterPublish != docVersionBeforePublish`（旧实现 r15→r3 也能通过，无法区分回退或递增）。修复后改为明确断言 `publish+refresh` 使文档版本从 `r15` 单调递增到 `r17`（`docVersionAfter - docVersionBefore == 2`，且 `docVersionMonotonic=true`）；字段/图/冻结/无关节点/干扰/原件断言保持原强度不变。这是对“版本号变正确”的期望更新，不是降低语义。
+
+## 5. 修改文件清单与前后散列
+
+| 文件 | 修改前 sha256 | 修改后 sha256 | 说明 |
+|---|---|---|---|
+| `editors/document/session.py` | `92ef82b13322c9da996cd61f7cf61f09e56335ca0c37f292df4023b52fa055ef` | `f66f094faa7b131dd2d9e93ea56e1fac6e65d4ff76bf03843ce3a8077ccf9bd1` | 只改 `from_snapshot` 恢复 `version_counter` |
+| `tools/document/run_document_tests.py` | `6faa07fdcf796713…`（完整旧值见 `00-pre-state.json`） | `bc9ae6df6b95ecef…` | 新增 FIXDOC_01–03 回归断言与 `08-fix-docver.json` 输出 |
+| `tests/document/README.md` | `7c6f562b5f94e974…` | `0038ad0f0f875c40…` | 文档更新为 47 PASS 并登记 FIX-DOCVER-01 回归 |
+| `tools/demo01/run_demo01_tests.py` | `d67f7c002d4340f6…` | `9df40d9bb5494a0c…` | B03 授权范围 + T02_03 版本单调期望修正 |
+| `tests/demo01/README.md` | `4b67e932c2dc6fae…` | `a9d6b111b7fefce5…` | 同步 B03/T02 说明 |
+
+未修改：`tests/document/run_tests.py`（旧/新散列同为 `7a77d9b42c918f46…`）、`contracts/`（56 文件）、`tests/contracts/`（既有契约）、其他既有模块（core/shell/hosts/editors 其余/adapters/workers）、既有其他各套 tests、tools/arch、旧证据（含 DEMO-01 证据目录全部 13 文件）、正式应用源码、分支/索引。`demo/s1/` 下代码无改动。所有变更均在工作区，未提交/推送。

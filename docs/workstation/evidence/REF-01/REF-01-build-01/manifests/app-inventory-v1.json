@@ -1,0 +1,857 @@
+{
+ "probes": [
+  {
+   "profile_id": "Excel",
+   "product": "Microsoft Excel",
+   "candidates": [
+    "Microsoft Excel.app"
+   ],
+   "installed": false,
+   "location_class": "",
+   "bundle_name": ""
+  },
+  {
+   "profile_id": "WPS",
+   "product": "WPS Office",
+   "candidates": [
+    "wpsoffice.app"
+   ],
+   "installed": true,
+   "location_class": "系统应用目录",
+   "bundle_name": "wpsoffice.app",
+   "bundle_id": "com.kingsoft.wpsoffice.mac",
+   "short_version": "12.1.25205",
+   "build_version": "25205",
+   "executable": "wpsoffice",
+   "min_system": "10.13",
+   "development_region": "China",
+   "doc_type_count": 55,
+   "doc_types": [
+    {
+     "name": "OFD",
+     "extensions": []
+    },
+    {
+     "name": "Adobe PDF (.pdf)",
+     "extensions": [
+      "pdf"
+     ]
+    },
+    {
+     "name": "Microsoft Word 97 - 2003 document (.doc)",
+     "extensions": [
+      "doc"
+     ]
+    },
+    {
+     "name": "Microsoft Word document (.docx)",
+     "extensions": [
+      "docx"
+     ]
+    },
+    {
+     "name": "Microsoft Word 97 - 2003 template (.dot)",
+     "extensions": [
+      "dot"
+     ]
+    },
+    {
+     "name": "Microsoft Word template (.dotx)",
+     "extensions": [
+      "dotx"
+     ]
+    },
+    {
+     "name": "Microsoft Word Macro-Enabled document (.docm)",
+     "extensions": [
+      "docm"
+     ]
+    },
+    {
+     "name": "Microsoft Word Macro-Enabled template (.dotm)",
+     "extensions": [
+      "dotm"
+     ]
+    },
+    {
+     "name": "Microsoft Word MHTML document (.mht)",
+     "extensions": [
+      "mhtml",
+      "mht",
+      "mhtm"
+     ]
+    },
+    {
+     "name": "Microsoft Word RTF document (.rtf)",
+     "extensions": [
+      "rtf"
+     ]
+    },
+    {
+     "name": "WPS template document(.wpt)",
+     "extensions": [
+      "wpt"
+     ]
+    },
+    {
+     "name": "WPS document(.wps)",
+     "extensions": [
+      "wps"
+     ]
+    },
+    {
+     "name": "Any file",
+     "extensions": []
+    },
+    {
+     "name": "WPSOffice Powerpoint Document",
+     "extensions": [
+      "dps"
+     ]
+    },
+    {
+     "name": "Comma Separated Spreadsheet (.csv)",
+     "extensions": [
+      "csv"
+     ]
+    },
+    {
+     "name": "Space Separated Spreadsheet (.prn)",
+     "extensions": [
+      "prn"
+     ]
+    },
+    {
+     "name": "Microsoft Excel 2.2 worksheet",
+     "extensions": [
+      "xls"
+     ]
+    },
+    {
+     "name": "Microsoft Excel 3.0 worksheet stationery",
+     "extensions": [
+      "xls"
+     ]
+    },
+    {
+     "name": "Microsoft Excel 4.0 worksheet",
+     "extensions": [
+      "xls"
+     ]
+    },
+    {
+     "name": "Microsoft Excel 5.0/95 workbook stationery",
+     "extensions": [
+      "xls"
+     ]
+    },
+    {
+     "name": "Microsoft Excel 5.0/95 workbook",
+     "extensions": [
+      "xls"
+     ]
+    },
+    {
+     "name": "Microsoft Excel Workbook Template (.xlt)",
+     "extensions": [
+      "xlt"
+     ]
+    },
+    {
+     "name": "Microsoft Excel Macro-Enabled Template (.xltm)",
+     "extensions": [
+      "xltm"
+     ]
+    },
+    {
+     "name": "Microsoft Excel Macro-Enabled Workbook (.xlsm)",
+     "extensions": [
+      "xlsm"
+     ]
+    },
+    {
+     "name": "Microsoft Excel Template (.xltx)",
+     "extensions": [
+      "xltx"
+     ]
+    },
+    {
+     "name": "Microsoft Excel 97-2004 Workbook (.xls)",
+     "extensions": [
+      "xls"
+     ]
+    },
+    {
+     "name": "Microsoft Excel Workbook (.xlsx)",
+     "extensions": [
+      "xlsx"
+     ]
+    },
+    {
+     "name": "WPS Et Workbook (.et)",
+     "extensions": [
+      "et"
+     ]
+    },
+    {
+     "name": "WPS Et Macro Workbook (.ett)",
+     "extensions": [
+      "ett"
+     ]
+    },
+    {
+     "name": "WPSOffice PowerPoint Template Document",
+     "extensions": [
+      "dpt"
+     ]
+    },
+    {
+     "name": "Microsoft PowerPoint Outline",
+     "extensions": [
+      "rtf"
+     ]
+    },
+    {
+     "name": "Microsoft PowerPoint Stationery",
+     "extensions": [
+      "ppt"
+     ]
+    },
+    {
+     "name": "Microsoft PowerPoint Macro-Enabled Slide Show",
+     "extensions": [
+      "ppsm"
+     ]
+    },
+    {
+     "name": "Microsoft PowerPoint Macro-Enabled Design Template",
+     "extensions": [
+      "potm"
+     ]
+    },
+    {
+     "name": "Microsoft PowerPoint Macro-Enabled Presentation",
+     "extensions": [
+      "pptm"
+     ]
+    },
+    {
+     "name": "Microsoft PowerPoint 97-2003 Slide Show",
+     "extensions": [
+      "pps"
+     ]
+    },
+    {
+     "name": "Microsoft PowerPoint Slide Show",
+     "extensions": [
+      "ppsx"
+     ]
+    },
+    {
+     "name": "Microsoft PowerPoint 97-2003 Template",
+     "extensions": [
+      "pot"
+     ]
+    },
+    {
+     "name": "Microsoft PowerPoint Template",
+     "extensions": [
+      "potx"
+     ]
+    },
+    {
+     "name": "Microsoft PowerPoint 97-2003 Presentation",
+     "extensions": [
+      "ppt"
+     ]
+    },
+    {
+     "name": "Microsoft PowerPoint Document",
+     "extensions": [
+      "xml"
+     ]
+    },
+    {
+     "name": "Microsoft PowerPoint Presentation",
+     "extensions": [
+      "pptx"
+     ]
+    },
+    {
+     "name": "WPSOffice Soft Link File (.wlnk)",
+     "extensions": [
+      "wlnk"
+     ]
+    },
+    {
+     "name": "WPSOffice Soft Link File (.plnk)",
+     "extensions": [
+      "plnk"
+     ]
+    },
+    {
+     "name": "WPSOffice Soft Link File (.elnk)",
+     "extensions": [
+      "elnk"
+     ]
+    },
+    {
+     "name": "WPSOffice Soft Link File (.flnk)",
+     "extensions": [
+      "flnk"
+     ]
+    },
+    {
+     "name": "WPSOffice Soft Link File (.ylnk)",
+     "extensions": [
+      "ylnk"
+     ]
+    },
+    {
+     "name": "Zip Archive",
+     "extensions": [
+      "zip"
+     ]
+    },
+    {
+     "name": "RAR Archive",
+     "extensions": [
+      "rar"
+     ]
+    },
+    {
+     "name": "7-Zip Archive",
+     "extensions": [
+      "7z"
+     ]
+    },
+    {
+     "name": "Eml Document",
+     "extensions": [
+      "eml"
+     ]
+    },
+    {
+     "name": "File",
+     "extensions": [
+      "msg"
+     ]
+    },
+    {
+     "name": "Text",
+     "extensions": [
+      "txt"
+     ]
+    },
+    {
+     "name": "XML",
+     "extensions": [
+      "xml"
+     ]
+    },
+    {
+     "name": "HTML document",
+     "extensions": [
+      "htm",
+      "html",
+      "xhtml"
+     ]
+    }
+   ],
+   "uti_imported": 33,
+   "uti_exported": 53,
+   "localizations": [
+    "Base",
+    "en",
+    "ja",
+    "zh-Hans",
+    "zh-Hant"
+   ],
+   "bundle_plugins": [
+    {
+     "dir": "Contents/PlugIns",
+     "count": 9,
+     "names": [
+      "WPSFinderMenu.appex",
+      "WPSMacShare.appex",
+      "iconengines",
+      "imageformats",
+      "mediaservice",
+      "platforms",
+      "printsupport",
+      "recentfiles.appex",
+      "styles"
+     ]
+    }
+   ],
+   "jar_entries": [],
+   "has_mas_receipt": true,
+   "license_state": "未核验（不启动、不登录、不读取许可文件）",
+   "components": [
+    {
+     "component": "文字",
+     "private_ext": [
+      "wps",
+      "wpt"
+     ],
+     "res_markers": [
+      "res/wpsentries.kuip",
+      "res/wpscommon.kuip"
+     ],
+     "declared": [
+      "wps",
+      "wpt"
+     ]
+    },
+    {
+     "component": "表格",
+     "private_ext": [
+      "et",
+      "ett"
+     ],
+     "res_markers": [
+      "res/etentries.kuip",
+      "res/etcommon.kuip"
+     ],
+     "declared": [
+      "et",
+      "ett"
+     ]
+    },
+    {
+     "component": "演示",
+     "private_ext": [
+      "dps",
+      "dpt"
+     ],
+     "res_markers": [
+      "res/wppentries.kuip",
+      "res/wppcommon.kuip"
+     ],
+     "declared": [
+      "dps",
+      "dpt"
+     ]
+    }
+   ],
+   "component_note": "三组件共用同一可执行文件与同一包，按私有扩展名与包内资源区分；本卡不启动",
+   "office6_top_level_count": 27,
+   "endnote_resource_dir": true
+  },
+  {
+   "profile_id": "Prism",
+   "product": "GraphPad Prism",
+   "candidates": [
+    "Prism 9.app",
+    "Prism.app"
+   ],
+   "installed": true,
+   "location_class": "系统应用目录",
+   "bundle_name": "Prism 9.app",
+   "bundle_id": "com.GraphPad.Prism",
+   "short_version": "9.5.1",
+   "build_version": "90528",
+   "executable": "Prism",
+   "min_system": "10.12",
+   "development_region": "en",
+   "doc_type_count": 8,
+   "doc_types": [
+    {
+     "name": "com.GraphPad.Prism.xmlStyledDocument",
+     "extensions": [
+      "xml",
+      "XML"
+     ]
+    },
+    {
+     "name": "com.GraphPad.Prism.document",
+     "extensions": [
+      "pzf",
+      "PZF"
+     ]
+    },
+    {
+     "name": "com.GraphPad.Prism.xmlDocument",
+     "extensions": [
+      "pzfx",
+      "PZFX"
+     ]
+    },
+    {
+     "name": "com.GraphPad.Prism.methodDocument",
+     "extensions": [
+      "pzm",
+      "PZM"
+     ]
+    },
+    {
+     "name": "com.GraphPad.Prism.templateDocument",
+     "extensions": [
+      "pzt",
+      "PZT"
+     ]
+    },
+    {
+     "name": "com.GraphPad.Prism.script",
+     "extensions": [
+      "pzc",
+      "PZC"
+     ]
+    },
+    {
+     "name": "com.GraphPad.Prism.backup",
+     "extensions": [
+      "pzb",
+      "PZB"
+     ]
+    },
+    {
+     "name": "com.GraphPad.Prism.unsavedDocumentBackup",
+     "extensions": [
+      "pzb2",
+      "PZB2"
+     ]
+    }
+   ],
+   "uti_imported": 0,
+   "uti_exported": 7,
+   "localizations": [
+    "Base",
+    "en",
+    "zh-Hans"
+   ],
+   "bundle_plugins": [],
+   "jar_entries": [],
+   "has_mas_receipt": false,
+   "license_state": "未核验（不启动、不登录、不读取许可文件）"
+  },
+  {
+   "profile_id": "ImageJ",
+   "product": "ImageJ",
+   "candidates": [
+    "ImageJ.app"
+   ],
+   "installed": true,
+   "location_class": "系统应用目录",
+   "bundle_name": "ImageJ.app",
+   "bundle_id": "ImageJ",
+   "short_version": "1.53",
+   "build_version": null,
+   "executable": "ImageJ",
+   "min_system": "10.7.4",
+   "development_region": "English",
+   "doc_type_count": 1,
+   "doc_types": [
+    {
+     "name": "ImageJ Document",
+     "extensions": []
+    }
+   ],
+   "uti_imported": 0,
+   "uti_exported": 0,
+   "localizations": [],
+   "bundle_plugins": [],
+   "jar_entries": [
+    {
+     "jar": "ij.jar",
+     "entries_total": 513,
+     "plugins_class_count": 0,
+     "plugins_sample": [],
+     "builtin_ij_plugin_class_count": 266,
+     "builtin_ij_plugin_sample": [
+      "ij/plugin/AVI_Reader$raInputStream.class",
+      "ij/plugin/AVI_Reader.class",
+      "ij/plugin/AboutBox.class",
+      "ij/plugin/AnimatedGifEncoder2.class",
+      "ij/plugin/Animator.class",
+      "ij/plugin/AppearanceOptions.class",
+      "ij/plugin/ArrowToolOptions.class",
+      "ij/plugin/BMPDecoder.class",
+      "ij/plugin/BMP_Reader.class",
+      "ij/plugin/BMP_Writer.class",
+      "ij/plugin/BatchConverter.class",
+      "ij/plugin/BatchMeasure.class",
+      "ij/plugin/BatchProcessor.class",
+      "ij/plugin/Benchmark.class",
+      "ij/plugin/Binner.class",
+      "ij/plugin/BrowserLauncher.class",
+      "ij/plugin/CalibrationBar$LiveDialog.class",
+      "ij/plugin/CalibrationBar.class",
+      "ij/plugin/CanvasResizer.class",
+      "ij/plugin/ChannelArranger.class",
+      "ij/plugin/ChannelSplitter.class",
+      "ij/plugin/CircularRoiMaker.class",
+      "ij/plugin/ClassChecker.class",
+      "ij/plugin/Clipboard.class",
+      "ij/plugin/ColorPanel.class",
+      "ij/plugin/Colors.class",
+      "ij/plugin/CommandFinder$1.class",
+      "ij/plugin/CommandFinder$2.class",
+      "ij/plugin/CommandFinder$CommandAction.class",
+      "ij/plugin/CommandFinder$PromptDocumentListener.class",
+      "ij/plugin/CommandFinder$TableModel.class",
+      "ij/plugin/CommandFinder.class",
+      "ij/plugin/CommandLister.class",
+      "ij/plugin/Commands.class",
+      "ij/plugin/Compiler.class",
+      "ij/plugin/CompilerTool$JavaxCompilerTool.class",
+      "ij/plugin/CompilerTool$LegacyCompilerTool.class",
+      "ij/plugin/CompilerTool.class",
+      "ij/plugin/CompositeConverter.class",
+      "ij/plugin/Concatenator.class",
+      "ij/plugin/ContrastEnhancer.class",
+      "ij/plugin/ControlPanel.class",
+      "ij/plugin/Converter.class",
+      "ij/plugin/Coordinates.class",
+      "ij/plugin/DICOM.class",
+      "ij/plugin/DicomDecoder.class",
+      "ij/plugin/DicomDictionary.class",
+      "ij/plugin/Distribution.class",
+      "ij/plugin/DragAndDrop.class",
+      "ij/plugin/Duplicator.class",
+      "ij/plugin/EventListener.class",
+      "ij/plugin/FFT.class",
+      "ij/plugin/FFTMath.class",
+      "ij/plugin/FITS_Reader.class",
+      "ij/plugin/FITS_Writer.class",
+      "ij/plugin/FileInfoVirtualStack.class",
+      "ij/plugin/Filters3D$1.class",
+      "ij/plugin/Filters3D.class",
+      "ij/plugin/FitsDecoder.class",
+      "ij/plugin/FolderOpener.class",
+      "ij/plugin/GIF_Reader.class",
+      "ij/plugin/GaussianBlur3D.class",
+      "ij/plugin/GelAnalyzer.class",
+      "ij/plugin/GifDecoder.class",
+      "ij/plugin/GifFrame.class",
+      "ij/plugin/GifWriter.class",
+      "ij/plugin/Grid.class",
+      "ij/plugin/GroupedZProjector.class",
+      "ij/plugin/Histogram.class",
+      "ij/plugin/Hotkeys.class",
+      "ij/plugin/HyperStackConverter.class",
+      "ij/plugin/HyperStackMaker.class",
+      "ij/plugin/HyperStackReducer.class",
+      "ij/plugin/ImageCalculator.class",
+      "ij/plugin/ImageInfo.class",
+      "ij/plugin/ImageJ_Updater.class",
+      "ij/plugin/ImagesToStack.class",
+      "ij/plugin/JavaProperties.class",
+      "ij/plugin/JavaScriptEvaluator.class",
+      "ij/plugin/JpegWriter.class"
+     ],
+     "macros_count": 27,
+     "macros_sample": [
+      "macros/",
+      "macros/AddParticles.txt",
+      "macros/Circle_Tool.txt",
+      "macros/CommandFinderTool.txt",
+      "macros/ConvertStackToBinary.txt",
+      "macros/DeveloperMenuTool.txt",
+      "macros/Filter_Plugin.src",
+      "macros/FloodFillTool.txt",
+      "macros/InvertAllLuts.txt",
+      "macros/LUTMenuTool.txt",
+      "macros/Label_Tool.txt",
+      "macros/MagicMontageTools.txt",
+      "macros/MeasureStack.txt",
+      "macros/MoveSelection.txt",
+      "macros/My_Plugin.src",
+      "macros/Overlay Editing Tools.txt",
+      "macros/Plugin_Frame.src",
+      "macros/Prototype_Tool.src",
+      "macros/RoiMenuTool.txt",
+      "macros/Search.txt",
+      "macros/ShowAllLuts.txt",
+      "macros/SmoothWandTool.txt",
+      "macros/SprayCanTool.txt",
+      "macros/StacksMenuTool.txt",
+      "macros/StartupMacros.txt",
+      "macros/TimeStamp.ijm",
+      "macros/TurtleGraphics.ijm"
+     ]
+    }
+   ],
+   "has_mas_receipt": false,
+   "license_state": "未核验（不启动、不登录、不读取许可文件）"
+  },
+  {
+   "profile_id": "Fiji",
+   "product": "Fiji",
+   "candidates": [
+    "Fiji.app",
+    "Fiji-nojre.app"
+   ],
+   "installed": false,
+   "location_class": "",
+   "bundle_name": ""
+  },
+  {
+   "profile_id": "Origin",
+   "product": "Origin",
+   "candidates": [
+    "Origin.app",
+    "OriginPro.app"
+   ],
+   "installed": false,
+   "location_class": "",
+   "bundle_name": ""
+  },
+  {
+   "profile_id": "Word",
+   "product": "Microsoft Word",
+   "candidates": [
+    "Microsoft Word.app"
+   ],
+   "installed": false,
+   "location_class": "",
+   "bundle_name": ""
+  },
+  {
+   "profile_id": "PowerPoint",
+   "product": "Microsoft PowerPoint",
+   "candidates": [
+    "Microsoft PowerPoint.app"
+   ],
+   "installed": false,
+   "location_class": "",
+   "bundle_name": ""
+  },
+  {
+   "profile_id": "FlowJo",
+   "product": "FlowJo",
+   "candidates": [
+    "FlowJo.app"
+   ],
+   "installed": false,
+   "location_class": "",
+   "bundle_name": ""
+  },
+  {
+   "profile_id": "SPSS",
+   "product": "IBM SPSS Statistics",
+   "candidates": [
+    "IBM SPSS Statistics.app",
+    "SPSS Statistics.app"
+   ],
+   "installed": false,
+   "location_class": "",
+   "bundle_name": ""
+  },
+  {
+   "profile_id": "EndNote",
+   "product": "EndNote",
+   "candidates": [
+    "EndNote.app",
+    "EndNote 21.app"
+   ],
+   "installed": false,
+   "location_class": "",
+   "bundle_name": ""
+  },
+  {
+   "profile_id": "Zotero",
+   "product": "Zotero",
+   "candidates": [
+    "Zotero.app"
+   ],
+   "installed": true,
+   "location_class": "系统应用目录",
+   "bundle_name": "Zotero.app",
+   "bundle_id": "org.zotero.zotero",
+   "short_version": "10.0.9",
+   "build_version": "10.0.9",
+   "executable": "zotero",
+   "min_system": "10.9.0",
+   "development_region": "English",
+   "doc_type_count": 9,
+   "doc_types": [
+    {
+     "name": "Research Information Systems Document",
+     "extensions": [
+      "ris"
+     ]
+    },
+    {
+     "name": "ISI Common Export Format Document",
+     "extensions": [
+      "ciw",
+      "isi"
+     ]
+    },
+    {
+     "name": "Metadata Object Description Schema Document",
+     "extensions": [
+      "mods"
+     ]
+    },
+    {
+     "name": "Resource Description Framework Document",
+     "extensions": [
+      "rdf"
+     ]
+    },
+    {
+     "name": "BibTeX Document",
+     "extensions": [
+      "bib",
+      "bibtex"
+     ]
+    },
+    {
+     "name": "MARC Document",
+     "extensions": [
+      "mrc",
+      "marc"
+     ]
+    },
+    {
+     "name": "CSL Citation Style",
+     "extensions": [
+      "csl",
+      "csl.txt"
+     ]
+    },
+    {
+     "name": "XML Document",
+     "extensions": [
+      "xml"
+     ]
+    },
+    {
+     "name": "Text File",
+     "extensions": [
+      "txt"
+     ]
+    }
+   ],
+   "uti_imported": 0,
+   "uti_exported": 0,
+   "localizations": [],
+   "bundle_plugins": [
+    {
+     "dir": "Contents/PlugIns",
+     "count": 2,
+     "names": [
+      "ZoteroSafariExtension.appex",
+      "ZoteroSafariWebExtension.appex"
+     ]
+    }
+   ],
+   "jar_entries": [],
+   "has_mas_receipt": false,
+   "license_state": "未核验（不启动、不登录、不读取许可文件）"
+  },
+  {
+   "profile_id": "Illustrator",
+   "product": "Adobe Illustrator",
+   "candidates": [
+    "Adobe Illustrator 2025.app",
+    "Adobe Illustrator.app"
+   ],
+   "installed": false,
+   "location_class": "",
+   "bundle_name": ""
+  }
+ ]
+}

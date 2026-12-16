@@ -1,0 +1,8 @@
+{
+  "defaultDelayMs": 100,
+  "steps": [
+    {"step": "dump"},
+    {"step": "sleep", "ms": 200},
+    {"step": "quit"}
+  ]
+}

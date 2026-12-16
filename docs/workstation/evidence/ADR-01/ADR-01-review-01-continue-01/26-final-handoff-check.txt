@@ -1,0 +1,14 @@
+# 交接与看板最终核对（本会话）
+time_local=2026-12-15T23:29:54+0800
+command: python3 docs/workstation/check.py --sync
+exit=0 stdout=OK 32 tasks, 104 cases, current ADR-01 stderr=
+command: python3 docs/workstation/check.py
+exit=0 stdout=OK 32 tasks, 104 cases, current ADR-01 stderr=
+command: python3 docs/workstation/check.py --baseline
+exit=0 stdout=OK 32 tasks, 104 cases, current ADR-01
+BASELINE MATCH 122 listed files (additions not checked) stderr=
+updated=2026-12-15 current=ADR-01
+ADR-01 state=ACTIVE owner=CodeBuddy DeepSeek V4.1 Flash max a4491c22-c584-4711-999a-f4e76d88aafd blocker=''
+ADR-01 reviewer=CodeBuddy DeepSeek V4.1 Flash max b209d108-734b-439f-b82d-2460ff1b77fe（工单 ADR-01-review-01-continue-01，2026-12-15 独立验收续派：解锁后补验通过锁屏阻塞项，但实测路线 B 冷启动非前台/无 keyWindow 可操作 0/30、事件不一致，MC-02/MC-10 未过，退回 ACTIVE；见 evidence/ADR-01/ADR-01-review-01-continue-01/ACCEPTANCE-MATRIX.md 与 DEF-ADR01-R01）
+ADR-01 evidence_count=74 includes_26=True
+依赖与放行：ADR-01=ACTIVE；ADR-02=TODO（依赖 ADR-01，未放行）；PACT-01=TODO（依赖 ADR-01/ADR-02，未放行）；current=ADR-01（ACTIVE）交施工修复 DEF-ADR01-R01。

@@ -1,0 +1,10 @@
+# 本会话自身脚本失败与修正（仅改验收员自写程序）
+
+验收员未修改任何被验对象、施工测试/制品/施工证据、上一轮验收证据、校验器、分支或索引。以下失败全部发生在本次自写脚本或自写临时数据根，保留原始摘要，修正只改本次自写脚本后重跑，未放宽业务断言。
+
+1. `c01_compare.py` 首次生成对照时路径拼接错误：`TypeError: unsupported operand type(s) for +: 'PosixPath' and 'str'`。修正字符串拼接后继续；随后发现两路线在不同数据根下 `docKey=sha256(locator)` 必然不同，改为同一路径数据根、每路线重置夹具后重跑，且增加“对齐启动激活事件后”的差异分析。未改被验对象。
+2. `c01_suite.py close` 首轮 4 条 FAIL（A/B 各 `close_draft_recovered`、`repeat_recovered_each`）：脚本把窗口初次打开的 `draft.recovered {records:0}` 误当成关窗重开后的恢复记录，实际期望列表为 `[0,1]` 与 `[0,1,2,3,4,5]`（含初始打开）。修正为先定位关窗后的恢复事件、重复计数去掉初始 0；重跑两路线全部 PASS（`12-close-assertions.txt`）。
+3. `c01_suite.py identity` 首轮 4 条 FAIL（A/B 各 `identity_fingerprint_mismatch_rejected`、`identity_no_routed_save`）：脚本错误要求 `command.rejected` payload 含 `name` 且不允许先出现 `command.routed`。实际协议为焦点解析后先 `command.routed{name:save}`，身份校验失败再 `command.rejected{reason:fingerprint_mismatch,diskFingerprint:...}`，无 `commit.done`、磁盘不变。修正断言为核对 reason 与 diskFingerprint、无 commit.done、草稿保留与磁盘散列；重跑全部 PASS（`14-identity-assertions.txt`）。
+4. `c01_suite.py dual` 首轮 4 条 FAIL（A/B 各 `dual_docKeys_own_disjoint`、`dual_journals_isolated`）：脚本计算期望 docKey 时对 `/tmp/...` 路径调用 `Path.resolve()` 得到 `/private/tmp/...`，而应用记录 locator 使用传入的 `/tmp/...` 字符串，导致期望散列不一致；实际实例 docKey 集合与各自事件/journal 完全自洽。修正期望计算为 `str(Path(p))` 后重跑全部 PASS（`16-dual-assertions.txt`）。
+5. 路线 B 场景/离线/启动中的失败（`B.ready_app_active_key`、`B.offline_ready_operable`、`B.startup_operable` 0/30、`21-cross-route-compare` 差异）**不是脚本错误**：A 同脚本 30/30，B 三次最小复现均 `appActive=false/keyWindow=""`；已按产品缺陷登记，未修改断言、未放宽门槛（见 `18-measure-startup.txt`、`23-defect-b-startup-repro.txt`）。
+6. `buildverify` 输出首版 app 路径行漏写 `.app` 目录名（仅显示文案错误，不影响核对与退出码），修正自写脚本后重跑 exit 0；文档审计/边界等自写脚本首次运行即通过；无其他失败。

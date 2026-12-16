@@ -1,0 +1,134 @@
+# LINK-01-build-01 最终检查（07-final-check）
+
+日期：2026-12-16T12:56:20+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 LINK-01-build-01）
+
+## final test rerun (fresh out-dir)
+$ python3 tests/links/run_tests.py --out-dir <fresh>/out
+rc=0
+PASS T03_explicit_rebind_audited_and_recompute_recovers | {"audit": 1, "analysis": {"pValue": 0.2878641347266906}, "field": {"text": "P = 0.28786413473"}}
+PASS T03_ambiguous_match_requires_explicit_reselect | {"candidates": ["Raw!C2:C4", "Raw!C2:D4"], "resolve": "explicit rebind clears"}
+PASS T03_external_change_conflict_no_overwrite_frozen_survives | {"conflict": {"assetId": "asset:G1:main", "oldFingerprint": "sha256:1111111111111111111111111111111111111111111111111111111111111111", "newFingerprint": "sha256:2222222222222222222222222222222222222222222222222222222222222222", "locator": "G1-renamed.xlsx"}, "affected": ["analysis", "field", "source"], "frozenAvailable
+SUMMARY LINK-01 pass=25 fail=0 contractVersion=1.0.0
+
+reproduce 02-link-tests.json equals excluding ranAt timestamp=True
+reproduce 03-three-node-and-paste.json byte-identical=True
+reproduce 04-t02-replay.json byte-identical=True
+reproduce 05-t03-conflicts.json byte-identical=True
+
+## check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 33 tasks, 104 cases, current LINK-01
+
+## check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 33 tasks, 104 cases, current LINK-01
+
+## check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 33 tasks, 104 cases, current LINK-01
+BASELINE MATCH 122 listed files (additions not checked)
+
+## git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? contracts/
+?? core/
+?? docs/
+?? experiments/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+
+## git diff --cached --stat (index must be empty)
+$ git diff --cached --stat
+rc=0
+(no output)
+
+## git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+## new tree pycache check
+$ find core/links tests/links -name __pycache__ -o -name "*.pyc"
+rc=0
+(no output)
+
+## frozen contracts check
+$ python3 - <<'EOP'
+import hashlib,os
+expected={}
+for l in open("docs/workstation/evidence/PACT-01/PACT-01-build-01/01-contract-overview.txt",encoding="utf-8"):
+ p=l.split(None,2)
+ if len(p)==3 and len(p[0])==64: expected[p[2].strip()]=p[0]
+d=[]
+for b in ["contracts","tests/contracts"]:
+ for r,ds,fs in os.walk(b):
+  if "__pycache__" in r: continue
+  for f in fs:
+   fp=os.path.join(r,f); h=hashlib.sha256(open(fp,"rb").read()).hexdigest()
+   if expected.get(fp)!=h: d.append(fp)
+print("compared",len(expected),"diffs",d)
+EOP
+rc=0
+compared 56 diffs []
+
+## existing core/project+shell+hosts untouched check
+$ python3 - <<'EOP'
+import json,hashlib
+ev="docs/workstation/evidence/LINK-01/LINK-01-build-01/00-pre-state.json"
+pre=json.load(open(ev,encoding="utf-8"))
+d=[]
+for rel,h in pre.get("coreProjectShellHostsHashes",{}).items():
+ try: now=hashlib.sha256(open(rel,"rb").read()).hexdigest()
+ except FileNotFoundError: now=None
+ if now!=h: d.append(rel)
+print("compared",len(pre.get("coreProjectShellHostsHashes",{})),"diffs",d)
+EOP
+rc=0
+compared 17 diffs []
+
+## 01-env-and-files hash consistency
+mismatched files: none
+
+## pre-state facts
+pre-state tasks: [('STORE-01', 'DONE'), ('LINK-01', 'TODO')] | current LINK-01
+pre-state contracts frozen diff: []
+pre-state core/project+shell+hosts hashed files: 17
+
+## evidence files (11 total; self-hash omitted for 07-final-check.txt)
+8a6a22fd2e42bb6f29532696b8886aa280172fe13d1286eb6b83aba49dc0dc6e  00-pre-state.json  3449 bytes
+c4f5fc6b449dd8b8b6a1cf13c2c8450825b53e3a64d750b8ce0ddff22c09a983  01-env-and-files.txt  991 bytes
+0bed13c373f1ccef8cc55fa7471df0406b075c91070c83216e8d1342ee9ff598  02-link-tests.json  5337 bytes
+f1ac7cbae2253cdd8b16215d711455be1441d5f343c76f814c49ff11d5dd1972  02-link-tests.txt  3454 bytes
+f6877544d33a79591e73b23e373e15c84ec3c37bfbbf9454ae6d39e19e524c20  03-three-node-and-paste.json  1384 bytes
+7673be1a8f9b7790e3f2a7f2b535ae60049795f8e327fed43594e093fb54e248  04-t02-replay.json  14400 bytes
+ba926a37dcc5a6c4375e5f22289847cc08f553020a68729a10db8d9922211bf6  05-t03-conflicts.json  2149 bytes
+ffe7079171d18ee82982622a695aebd361aaddfbb3cd2e0853965b2971bfe4f0  06-boundary-check.txt  714 bytes
+(this file)  07-final-check.txt  (self size omitted)
+fbdec59e0fce7b670a447e7261bf18dde4b170477decac8ece54f370c4cee157  README.md  6453 bytes
+4c6355c3da438bf7dba6ef3d8861dbd110576564360f9c8511f6d6af6e769327  WORKLOG.md  10127 bytes
+
+## sanitization check
+hits: none
+
+## process residue check (informational)
+32718 /Applications/wpsoffice.app/Contents/PlugIns/recentfiles.appex/Contents/MacOS/recentfiles
+42055 /Applications/wpsoffice.app/Contents/PlugIns/WPSFinderMenu.appex/Contents/MacOS/WPSFinderMenu
+
+## scope / boundary confirmation
+- New tree: core/links/ (envelope.py, graph.py, engine.py, __init__.py, README.md), tests/links/ (run_tests.py, README.md)
+- New evidence: docs/workstation/evidence/LINK-01/LINK-01-build-01/ (11 files)
+- Task docs modified: docs/workstation/tasks.json (STORE-01 DONE recorded + LINK-01 REVIEW), docs/workstation/HANDOFF.md (2 entries this date), docs/workstation/STATUS.md (regenerated)
+- Formal app source, fixtures, old evidence, checker, PLAN, frozen contracts/ 56 files, core/project/, shell/, hosts/ 17 files, branch and git index untouched by LINK-01; no commit/push/publish; no GUI launched; no dependency installs (>100MB rule not needed); no repository file deleted; no repo files written by tests (pure memory)
+- Task state: LINK-01 = REVIEW, owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 LINK-01-build-01，2026-12-16）, reviewer empty (DONE not claimed); current=LINK-01
+- Tests final: 25 PASS / 0 FAIL, exit 0; deterministic JSON outputs; BASELINE MATCH 122

@@ -1,0 +1,146 @@
+{
+  "task": "STORE-01",
+  "contractVersion": "1.0.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-16T12:40:44+0800",
+  "pass": 27,
+  "fail": 0,
+  "results": [
+    {
+      "id": "S01_contract_version",
+      "ok": true,
+      "detail": "1.0.0"
+    },
+    {
+      "id": "S02_core_project_stdlib_only_no_gui_shell",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "S03_register_asset_contract_valid",
+      "ok": true,
+      "detail": "{\"assetId\": \"asset:doc:main\", \"revision\": \"r1\"}"
+    },
+    {
+      "id": "S04_original_write_closed",
+      "ok": true,
+      "detail": "{\"code\": \"read_only\", \"reason\": \"original_write_disabled\", \"schemaErrors\": []}"
+    },
+    {
+      "id": "S05_sandbox_containment",
+      "ok": true,
+      "detail": "{\"baseEntries\": [\"original\", \"sandbox\"]}"
+    },
+    {
+      "id": "S06_log_chain_and_entry_types",
+      "ok": true,
+      "detail": "{\"entries\": 5, \"types\": [\"project.init\", \"asset.register\", \"session.open\", \"draft.edit\", \"revision.commit\"]}"
+    },
+    {
+      "id": "S07_error_envelope_contract_valid",
+      "ok": true,
+      "detail": "{\"code\": \"version_conflict\", \"schemaErrors\": []}"
+    },
+    {
+      "id": "T04_draft_restart_10x",
+      "ok": true,
+      "detail": "{\"passed\": 10, \"total\": 10, \"failures\": []}"
+    },
+    {
+      "id": "T04_draft_confirmed_only_recovered",
+      "ok": true,
+      "detail": "{\"draftRevs\": [2]}"
+    },
+    {
+      "id": "T04_draft_reopen_idempotency_and_dispose",
+      "ok": true,
+      "detail": "{\"iterations\": 10}"
+    },
+    {
+      "id": "C01_drafts_isolated_per_session",
+      "ok": true,
+      "detail": "{\"draft1\": \"初始\\nA\", \"draft2\": \"初始\\nB\"}"
+    },
+    {
+      "id": "C02_draft_command_idempotency",
+      "ok": true,
+      "detail": "{\"draftRev\": 1, \"logEntries\": 6}"
+    },
+    {
+      "id": "C02_draft_command_idempotency_conflict",
+      "ok": true,
+      "detail": "idempotency_conflict"
+    },
+    {
+      "id": "C03_stale_commit_rejected",
+      "ok": true,
+      "detail": "{\"code\": \"version_conflict\", \"details\": {\"expectedBaseRev\": \"r1\", \"sessionBaseRev\": \"r1\", \"currentRev\": \"r2\", \"sessionId\": \"sess-2\", \"reason\": \"stale_base_revision\"}}"
+    },
+    {
+      "id": "C04_stale_apply_rejected_no_log",
+      "ok": true,
+      "detail": "version_conflict"
+    },
+    {
+      "id": "C05_reload_new_session_continues",
+      "ok": true,
+      "detail": "{\"revision\": \"r3\", \"content\": \"初始\\nAC\"}"
+    },
+    {
+      "id": "C06_commit_idempotency_replay_after_restart",
+      "ok": true,
+      "detail": "{\"transactionId\": \"tx10\", \"logEntries\": 10}"
+    },
+    {
+      "id": "C07_idempotency_key_changed_payload_rejected",
+      "ok": true,
+      "detail": "idempotency_conflict"
+    },
+    {
+      "id": "C08_concurrent_same_base_single_winner",
+      "ok": true,
+      "detail": "{\"winners\": 1, \"conflicts\": 7, \"winnerIndex\": 7, \"revision\": \"r4\"}"
+    },
+    {
+      "id": "C09_concurrent_same_idempotency_key_one_commit",
+      "ok": true,
+      "detail": "{\"fresh\": 1, \"replays\": 7, \"revisions\": 5}"
+    },
+    {
+      "id": "C10_original_write_closed_after_commits",
+      "ok": true,
+      "detail": "original_write_disabled"
+    },
+    {
+      "id": "T04_crash_prepare_10x",
+      "ok": true,
+      "detail": "{\"passed\": 10, \"total\": 10, \"failures\": []}"
+    },
+    {
+      "id": "T04_crash_replace_10x",
+      "ok": true,
+      "detail": "{\"passed\": 10, \"total\": 10, \"failures\": []}"
+    },
+    {
+      "id": "T04_crash_log_confirm_10x",
+      "ok": true,
+      "detail": "{\"passed\": 10, \"total\": 10, \"failures\": []}"
+    },
+    {
+      "id": "T04_crash_stages_all_30",
+      "ok": true,
+      "detail": "{\"prepare\": 10, \"replace\": 10, \"log_confirm\": 10}"
+    },
+    {
+      "id": "T04_torn_partial_tail_quarantined_and_recovers",
+      "ok": true,
+      "detail": "{\"tornBytes\": 65, \"validEntries\": 5}"
+    },
+    {
+      "id": "T04_torn_bad_checksum_tail_quarantined_and_recovers",
+      "ok": true,
+      "detail": "{\"tornBytes\": 231, \"validEntries\": 5}"
+    }
+  ]
+}

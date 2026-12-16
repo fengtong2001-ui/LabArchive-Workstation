@@ -1,0 +1,56 @@
+# ADR-01-smoke-01 精简功能 smoke
+构建目录=构建/工作站-M0/ADR-01/ADR-01-smoke-01
+临时根=<TMP>（专属、可重建合成夹具；仅本脚本创建）
+
+## 1. 冷启动可操作 N=3（每路线 3 次，无驱动）
+PASS	A.minimal_startup_0	A.min00 app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 866, "windows": 2} exit=0 pre_ready_key=[('w2', '44fbdd0c6d3f0399', {'appActive': True})] stderr=
+PASS	A.minimal_startup_1	A.min01 app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 347, "windows": 2} exit=0 pre_ready_key=[('w2', '44fbdd0c6d3f0399', {'appActive': True})] stderr=
+PASS	A.minimal_startup_2	A.min02 app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 359, "windows": 2} exit=0 pre_ready_key=[('w2', '44fbdd0c6d3f0399', {'appActive': True})] stderr=
+PASS	A.startup_operable_n3	n=3 valid=3 exit0=3 operable=3/3 external_ms=[1327.42, 385.84, 367.46]
+PASS	B.minimal_startup_0	B.min00 app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 393, "windows": 2} exit=0 pre_ready_key=[('w2', 'b4f55d34c03d57a5', {'appActive': True})] stderr=
+PASS	B.minimal_startup_1	B.min01 app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 327, "windows": 2} exit=0 pre_ready_key=[('w2', 'b4f55d34c03d57a5', {'appActive': True})] stderr=
+PASS	B.minimal_startup_2	B.min02 app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 300, "windows": 2} exit=0 pre_ready_key=[('w2', 'b4f55d34c03d57a5', {'appActive': True})] stderr=
+PASS	B.startup_operable_n3	n=3 valid=3 exit0=3 operable=3/3 external_ms=[784.19, 339.15, 309.03]
+
+## 2. 完整场景（每路线 1 次）与跨路线归一化事件对照
+PASS	A.scenario_ready_operable	A.scenario app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 357, "windows": 2} exit=0
+PASS	A.scenario_pre_ready_window_key	pre_ready_window.key=[[7, "w2", "a3572592aa22bae3", {"appActive": true}]]
+PASS	A.scenario_routes_and_files	routed=[('w2', 'save', 'w2'), ('w1', 'undo', 'w1'), ('w1', 'save', 'w1')] 甲_changed=True 乙_changed=True 丙_unchanged=True
+PASS	A.focus	focus_requests=[{"appActive": true, "ok": true}, {"appActive": true, "ok": true}, {"appActive": true, "ok": true}]
+PASS	A.window.key	window.key=[('w2', True), ('w1', True), ('w2', True), ('w1', True)]
+PASS	A.no_reject	rejected=[]
+PASS	A.selection	selection kinds=['cell', 'note']
+PASS	A.ime.composition_silent	marked=2 committed=1 between_types=['ime.marked', 'ime.marked', 'host.note']
+PASS	A.ime.committed_text	
+PASS	A.draft_isolation	first_dump w1_committed=False w2_committed=True
+PASS	A.final_state	w1_note='验收合成文档甲。q' w2_note='验收合成文档乙。'
+PASS	A.files	changed甲=True changed乙=True 丙_unchanged=True
+PASS	B.scenario_ready_operable	B.scenario app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 423, "windows": 2} exit=0
+PASS	B.scenario_pre_ready_window_key	pre_ready_window.key=[[7, "w2", "a3572592aa22bae3", {"appActive": true}]]
+PASS	B.scenario_routes_and_files	routed=[('w2', 'save', 'w2'), ('w1', 'undo', 'w1'), ('w1', 'save', 'w1')] 甲_changed=True 乙_changed=True 丙_unchanged=True
+PASS	B.focus	focus_requests=[{"appActive": true, "ok": true}, {"appActive": true, "ok": true}, {"appActive": true, "ok": true}]
+PASS	B.window.key	window.key=[('w2', True), ('w1', True), ('w2', True), ('w1', True)]
+PASS	B.no_reject	rejected=[]
+PASS	B.selection	selection kinds=['cell', 'note']
+PASS	B.ime.composition_silent	marked=2 committed=1 between_types=['ime.marked', 'ime.marked', 'host.note']
+PASS	B.ime.committed_text	
+PASS	B.draft_isolation	first_dump w1_committed=False w2_committed=True
+PASS	B.final_state	w1_note='验收合成文档甲。q' w2_note='验收合成文档乙。'
+PASS	B.files	changed甲=True changed乙=True 丙_unchanged=True
+PASS	cross_route.normalized_events_equal	events A=34 B=34 equal=True type_seq_A=['doc.opened', 'draft.recovered', 'window.opened', 'doc.opened', 'draft.recovered', 'window.opened', 'window.key', 'app.ready', 'window.key', 'window.focus_request', 'selection.changed', 'edit.applied', 'edit.applied', 'selection.changed', 'selection.changed', 'selection.changed', 'ime.marked', 'ime.marked', 'ime.committed', 'edit.applied', 'window.key', 'window.focus_request', 'edit.applied', 'command.routed', 'commit.done', 'host.note', 'window.key', 'window.focus_request', 'command.routed', 'edit.undone', 'command.routed', 'commit.done', 'host.note', 'app.exit'] type_seq_B=['doc.opened', 'draft.recovered', 'window.opened', 'doc.opened', 'draft.recovered', 'window.opened', 'window.key', 'app.ready', 'window.key', 'window.focus_request', 'selection.changed', 'edit.applied', 'edit.applied', 'selection.changed', 'selection.changed', 'selection.changed', 'ime.marked', 'ime.marked', 'ime.committed', 'edit.applied', 'window.key', 'window.focus_request', 'edit.applied', 'command.routed', 'commit.done', 'host.note', 'window.key', 'window.focus_request', 'command.routed', 'edit.undone', 'command.routed', 'commit.done', 'host.note', 'app.exit']
+PASS	cross_route.app_ready_equal	A[7]={"docKey": "", "payload": {"appActive": true, "keyWindow": "w2", "pagesReady": 2, "windows": 2}, "rev": 0, "type": "app.ready", "window": ""} B[7]={"docKey": "", "payload": {"appActive": true, "keyWindow": "w2", "pagesReady": 2, "windows": 2}, "rev": 0, "type": "app.ready", "window": ""}
+
+## 3. 离线沙箱（每路线 1 次）
+PASS	control.outside_connect_ok	CONNECT_OK
+PASS	control.inside_blocked	CONNECT_FAIL PermissionError [Errno 1] Operation not permitted
+PASS	A.offline_ready_operable	A.offline app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 367, "windows": 2} exit=0 stderr=
+PASS	A.offline_edit_save	edits=[('w1', 'setCell'), ('w2', 'setCell')] routed=[('w1', 'save', 'menu'), ('w2', 'save', 'key')] commits=['w1', 'w2'] rejects=0
+PASS	A.offline_files_and_no_tmp	甲_changed=True 乙_changed=True 丙_unchanged=True stray=[]
+PASS	B.offline_ready_operable	B.offline app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 338, "windows": 2} exit=0 stderr=
+PASS	B.offline_edit_save	edits=[('w1', 'setCell'), ('w2', 'setCell')] routed=[('w1', 'save', 'menu'), ('w2', 'save', 'key')] commits=['w1', 'w2'] rejects=0
+PASS	B.offline_files_and_no_tmp	甲_changed=True 乙_changed=True 丙_unchanged=True stray=[]
+
+## 断言汇总
+42 PASS / 0 FAIL
+
+未纳入本轮 gate（后续稳定性 backlog）：N=30、5 次关窗重开、双实例四窗、SIGKILL 崩溃恢复、内存 N=30、权重复算。

@@ -1,0 +1,167 @@
+# MOD-J-build-01 最终检查（09-final-check）
+
+日期：2026-12-16T18:00:25+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-J-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；Python：3.9.6
+
+## 1. tests/references final runs (fresh workdir/out-dir A/B)
+command: python3 tests/references/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+A rc=0; B rc=0
+A tail:
+PASS J03_04_zotero_merge_undo_restores_entries_alias_attachments_collections_and_citations | {"profile": "zotero", "undo": {"ok": true, "undone": true, "description": "merge duplicate entries", "libraryVersion": "r15"}, "entries": [{"entryId": "ref-0001", "entryType": "article-journal", "title": "Duplicate Study of Synthetic Data", "year": "2019", "authors": ["Chen", "李娜"], "literal": [false, true], "identifiers": {"DOI": "10.100
+PASS J03_05_zotero_redo_reapplies_merge_and_reverse_alias_state_consistent | {"profile": "zotero", "redo": {"ok": true, "redone": true, "libraryVersion": "r16"}, "aliases": {"ref-0002": "ref-0001"}, "displays": {"cit-0001": "(Chen & 李娜, 2019, p. 10)", "cit-0002": "(Chen & 李娜, 2019, p. 15)"}, "bibliography": [{"entryId": "ref-0001", "number": null, "position": 1, "text": "Chen, W., & 李娜 (2019). Duplicate Study of S
+SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0
+B tail:
+PASS J03_04_zotero_merge_undo_restores_entries_alias_attachments_collections_and_citations | {"profile": "zotero", "undo": {"ok": true, "undone": true, "description": "merge duplicate entries", "libraryVersion": "r15"}, "entries": [{"entryId": "ref-0001", "entryType": "article-journal", "title": "Duplicate Study of Synthetic Data", "year": "2019", "authors": ["Chen", "李娜"], "literal": [false, true], "identifiers": {"DOI": "10.100
+PASS J03_05_zotero_redo_reapplies_merge_and_reverse_alias_state_consistent | {"profile": "zotero", "redo": {"ok": true, "redone": true, "libraryVersion": "r16"}, "aliases": {"ref-0002": "ref-0001"}, "displays": {"cit-0001": "(Chen & 李娜, 2019, p. 10)", "cit-0002": "(Chen & 李娜, 2019, p. 15)"}, "bibliography": [{"entryId": "ref-0001", "number": null, "position": 1, "text": "Chen, W., & 李娜 (2019). Duplicate Study of S
+SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0
+02-references-tests A/B equal after removing ranAt = True
+03-07 scenario JSON A/B equal = True
+pass=46 fail=0 assertions=46
+
+## 2. QA-01 M1 regression (unchanged 6 steps)
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 52ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 81ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1154ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 68ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3751ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 2b. existing regression (MOD-F/MOD-A/MOD-G/MOD-B)
+tests/document rc=0 SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0
+tests/grid rc=0 SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0
+tests/slides rc=0 SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0
+tests/wps rc=0 SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0
+
+## 3. ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 195 (python=107, js/ts=1), imports checked: 477, resolved edges: 132
+layer file counts: adapters=28, contracts=51, core=11, editors=41, hosts=10, shell=7, tests=41, workers=6
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 34 tasks, 104 cases, current MOD-J
+
+## check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 34 tasks, 104 cases, current MOD-J
+
+## check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 34 tasks, 104 cases, current MOD-J
+BASELINE MATCH 122 listed files (additions not checked)
+
+## git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? demo/
+?? docs/
+?? editors/
+?? experiments/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+?? workers/
+
+## git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+## git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+## git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+## pycache check (new dirs; must be empty)
+$ find editors/references tests/references tools/references docs/workstation/evidence/MOD-J -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+## ImageJHelper process check (must be empty)
+$ pgrep -f '[I]mageJHelper' || true
+rc=0
+(no output)
+
+## EndNote/Zotero/Office/WPS main process check (must be empty)
+$ ps -axo comm= | grep -Ei 'EndNote\.app/Contents/MacOS/|Zotero\.app/Contents/MacOS/|/soffice$|powerpnt|Microsoft PowerPoint|OnlyOffice|/Contents/MacOS/wpsoffice$' || true
+rc=0
+(no output)
+
+## task/evidence check
+$ python3 -c "import json,os; d=json.load(open('docs/workstation/tasks.json')); t=[x for x in d['tasks'] if x['id']=='MOD-J'][0]; print('MOD-J',t['state'],t.get('owner'),len(t.get('evidence',[])),repr(t.get('reviewer'))); print('evidenceAllExist',all(os.path.isfile('docs/workstation/'+p) for p in t.get('evidence',[]))); print('current',d['current'],'tasks',len(d['tasks'])); print([(x['id'],x['state']) for x in d['tasks'] if x['id'] in ('MOD-J','MOD-B','MOD-G','MOD-D','FIX-DOCVER-01','DEMO-01','MOD-F','IO-01')])"
+rc=0
+MOD-J REVIEW 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-J-build-01，2026-12-16） 14 ''
+evidenceAllExist True
+current MOD-J tasks 34
+[('IO-01', 'DONE'), ('MOD-F', 'DONE'), ('DEMO-01', 'DONE'), ('FIX-DOCVER-01', 'DONE'), ('MOD-D', 'DONE'), ('MOD-G', 'DONE'), ('MOD-B', 'DONE'), ('MOD-J', 'REVIEW')]
+
+## frozen contracts 56 files
+rc=0
+compared 56 diffs []
+
+## MOD-J prestate protected files / reference fixtures / new dirs
+protected compared=1191 diffs=[]
+reference compared=6 diffs=[]
+existenceBefore={'editors/references': False, 'tests/references': False, 'tools/references': False, 'docs/workstation/evidence/MOD-J': False, 'docs/workstation/evidence/MOD-J/MOD-J-build-01': False}
+new dirs exist now={'editors/references': True, 'tests/references': True, 'tools/references': True, 'docs/workstation/evidence/MOD-J/MOD-J-build-01': True}
+workers/ entries=['__init__.py', 'stats']
+
+## 01-env-and-files.txt hash consistency
+mismatched: none
+
+## repository leftover .labarchive_txn/.labarchive_backups check
+hits: none
+
+## sanitization / pycache scan (before writing this file; self-file written sanitized)
+hits: none
+
+## evidence files (14 total; self-hash omitted for 09-final-check.txt)
+e5cc538c46f50879fd4feddf121a6e20ec7ae6d3398acf1b5f191e926981ef5e  00-pre-state.json  167356 bytes
+dfdb773c1f027ae044925f0f6f0d0634f4d4602f65c5cce7cd61720c25f203e5  01-env-and-files.txt  3540 bytes
+0b3e6f34c064c9f5c2ca541b8d8037acb6b0bdc566b4b5d81497cae0c4f0f6ba  02-references-tests.json  48608 bytes
+c67ab127d82fabb43500d3dfec12ae11891130c538918545a2171082b8000e76  02-references-tests.txt  16938 bytes
+00c5cd5478f200e2ae4531aa4ea9b93090ce1c7fcb77de16bdf22d2dc978cfce  03-j01-batch-import.json  30288 bytes
+df6a72f1db2b52826ed0a62cc7d02c3ebba8ee553b9fe202d2fde2c973b91eb0  04-j02-citations-styles.json  21645 bytes
+ba04deb6c10ab2e4a90a0d2108badb3c7d3367c84f6dad1f8c00089e6798413e  05-j03-duplicate-merge.json  16437 bytes
+32ef9f1773566689a3b3ed3e7124e512977992cd976442b5df7ba95df367a91f  06-profiles-capability-diff.json  12408 bytes
+55285afa77c2a90edf947abb35d4bcc967158aecda7d5e760c47705f9cdb0873  07-external-unverified.json  2254 bytes
+2b524be5d4555c22d89ae977f7127f69a990d0f5212c9f184b2364aed4519750  08-boundary-static.json  6459 bytes
+(this file)  09-final-check.txt
+d7b1e7215de8b2ee2dc152f46e7824661844ca37c7205964002f35d99e6e3e16  ADR-06-references-citation-port.md  12770 bytes
+d94135f8c56bced6e59db79ed4754e1471b1a422b5057f8a2d3d2a4fe99f6b6f  README.md  14962 bytes
+802435884c56b00a3d414ab49ee12d0df0aed2e4502be919057b3742060d76fb  WORKLOG.md  12270 bytes
+
+## scope / boundary confirmation
+- Route: pure-stdlib references library & citation port (editors/references) with one shared implementation and two reference profiles (endnote default numeric, zotero default author-year) sharing ref-NNNN IDs, attachment-ref schema and citation rendering interface; RIS/BibTeX batch import with provenance and explicit duplicate/invalid reports; collections/tags/metadata-or-sandbox attachments; duplicate detection/merge/undo/redo with reversible aliases; numeric/author-year citation and bibliography styles; CitationPort uses only injected public DocumentSession methods (insert_paragraph/delete_block/paragraph_order/cursor) to insert undoable citation display paragraphs and host document-side anchor mapping because MOD-F has no native citation anchor/text-range replace API (explicit limited degradation, MOD-F unchanged); no filesystem/GUI/network/database/editor imports in editors/references.
+- New delivery: editors/references/ (session.py, citation_port.py, styles.py, ris.py, bibtex.py, authors.py, profiles.py, envelope.py, __init__.py, README.md); tests/references/ (run_tests.py, README.md); tools/references/run_references_tests.py (46 assertions); docs/workstation/evidence/MOD-J/MOD-J-build-01/ (14 files incl ADR-06, README, WORKLOG, 02-09).
+- Task docs modified: docs/workstation/tasks.json (MOD-J REVIEW owner/evidence 14/resume, reviewer empty, current=MOD-J, 34 tasks), HANDOFF.md (top MOD-J REVIEW entry above old entries), STATUS.md rebuilt by check.py --sync.
+- Existing-module gap reported, NOT modified: MOD-F DocumentSession has no native citation field/anchor model or paragraph text-range replace API; CitationPort inserts undoable citation display paragraphs through public insert_paragraph and replaces them via delete_block+insert_paragraph on reflow/style change, preserving prose/comments/header; port-hosted anchor mapping is not claimed as native MOD-F state (document direct undo of citation paragraph does not auto-rollback anchors). Existing modules untouched (prestate 1191 protected files 0 diffs; contracts 56 0 diffs; reference fixtures 6 0 diffs; existing suites document/grid/slides/wps regression pass).
+- Untouched: contracts/, core/, shell/, hosts/, existing editors/adapters/workers, old evidence, formal app source, branches/index (staged empty); no commit/push/publish; no EndNote/Zotero/Office/WPS/GUI/ImageJ/Java helper launched; no user library/attachment/config read/written; no downloads/installs/new dependencies; no repository files deleted; no __pycache__/repo leftover state dirs; tests wrote only temp workdir/out-dir (synthetic sandbox attachment files in workdir).
+- Task state: MOD-J REVIEW owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-J-build-01，2026-12-16）, evidence=14 files, reviewer empty (DONE not claimed), current=MOD-J; MOD-B/MOD-G/MOD-D/FIX-DOCVER-01/DEMO-01/MOD-F/IO-01 remain DONE.
+- Limitations/unverified: real EndNote/Zotero desktop software/open/import/export/plugins unverified; native libraries .enl/.enlp/.sqlite and zotero.sqlite/storage not read/written/migrated; Word plugin citation fields, PDF attachment annotations (J05), cloud sync/login, full S4 layout/figure updates, J06-J08, Windows/Linux, concurrency/large-file/PLAN section 27 performance gates unverified; no GUI/Office/reference-software launch and no user library/attachment/config access; references.library.v1 / references.citation_port.v1 are internal initial schemas (frozen PACT contracts unchanged).
+- Final results: tests/references A rc=0 B rc=0 (46 PASS / 0 FAIL; A/B equal after removing ranAt; 03-07 equal); M1 regression rc=0 (6/6 PASS, 215 assertions); existing regressions tests/document 47/0, tests/grid 56/0, tests/slides 57/0, tests/wps 44/0 all exit 0; arch checker rc=0 (0 violations, 195 files, 107 py, 1 JS-TS, 477 imports, 132 edges; layers adapters=28, contracts=51, core=11, editors=41, hosts=10, shell=7, tests=41, workers=6); check.py 3 modes exit 0 (34 tasks, 104 cases, current MOD-J; BASELINE MATCH 122)

@@ -1,0 +1,48 @@
+{
+  "task": "MOD-D",
+  "scenario": "Q02 four pixels 0,2,4,6 at 2x3 um -> mean 3 area 24 um2, brightness unchanged; both profiles",
+  "result": {
+    "imagej-classic": {
+      "mean": 3.0,
+      "areaPx": 4,
+      "areaUm2": 24.0,
+      "rawIntDen": 12.0,
+      "intDen": 72.0,
+      "imagejResultsTable": {
+        "Area": 24.0,
+        "Mean": 3.0,
+        "StdDev": 2.581988897471611,
+        "Min": 0.0,
+        "Max": 6.0,
+        "X": 2.0,
+        "Y": 3.0,
+        "XM": 2.333333333333333,
+        "YM": 4.0,
+        "IntDen": 72.0,
+        "RawIntDen": 12.0
+      },
+      "displayPreviewBytes": 4
+    },
+    "fiji": {
+      "mean": 3.0,
+      "areaPx": 4,
+      "areaUm2": 24.0,
+      "rawIntDen": 12.0,
+      "intDen": 72.0,
+      "imagejResultsTable": {
+        "Area": 24.0,
+        "Mean": 3.0,
+        "StdDev": 2.581988897471611,
+        "Min": 0.0,
+        "Max": 6.0,
+        "X": 2.0,
+        "Y": 3.0,
+        "XM": 2.333333333333333,
+        "YM": 4.0,
+        "IntDen": 72.0,
+        "RawIntDen": 12.0
+      },
+      "displayPreviewBytes": 8
+    }
+  }
+}

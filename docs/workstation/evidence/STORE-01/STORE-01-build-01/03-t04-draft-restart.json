@@ -1,0 +1,119 @@
+{
+  "task": "STORE-01",
+  "scenario": "T04 draft restart (confirmed drafts survive, tentative lost, 10 iterations)",
+  "result": {
+    "iterations": [
+      {
+        "iter": "iter00",
+        "ok": true,
+        "childRc": 17,
+        "draftRev": 2,
+        "tentative": false,
+        "recoveredLen": 23,
+        "committed": "r2",
+        "replay": true,
+        "logEntries": 6
+      },
+      {
+        "iter": "iter01",
+        "ok": true,
+        "childRc": 17,
+        "draftRev": 2,
+        "tentative": false,
+        "recoveredLen": 23,
+        "committed": "r2",
+        "replay": true,
+        "logEntries": 6
+      },
+      {
+        "iter": "iter02",
+        "ok": true,
+        "childRc": 17,
+        "draftRev": 2,
+        "tentative": false,
+        "recoveredLen": 23,
+        "committed": "r2",
+        "replay": true,
+        "logEntries": 6
+      },
+      {
+        "iter": "iter03",
+        "ok": true,
+        "childRc": 17,
+        "draftRev": 2,
+        "tentative": false,
+        "recoveredLen": 23,
+        "committed": "r2",
+        "replay": true,
+        "logEntries": 6
+      },
+      {
+        "iter": "iter04",
+        "ok": true,
+        "childRc": 17,
+        "draftRev": 2,
+        "tentative": false,
+        "recoveredLen": 23,
+        "committed": "r2",
+        "replay": true,
+        "logEntries": 6
+      },
+      {
+        "iter": "iter05",
+        "ok": true,
+        "childRc": 17,
+        "draftRev": 2,
+        "tentative": false,
+        "recoveredLen": 23,
+        "committed": "r2",
+        "replay": true,
+        "logEntries": 6
+      },
+      {
+        "iter": "iter06",
+        "ok": true,
+        "childRc": 17,
+        "draftRev": 2,
+        "tentative": false,
+        "recoveredLen": 23,
+        "committed": "r2",
+        "replay": true,
+        "logEntries": 6
+      },
+      {
+        "iter": "iter07",
+        "ok": true,
+        "childRc": 17,
+        "draftRev": 2,
+        "tentative": false,
+        "recoveredLen": 23,
+        "committed": "r2",
+        "replay": true,
+        "logEntries": 6
+      },
+      {
+        "iter": "iter08",
+        "ok": true,
+        "childRc": 17,
+        "draftRev": 2,
+        "tentative": false,
+        "recoveredLen": 23,
+        "committed": "r2",
+        "replay": true,
+        "logEntries": 6
+      },
+      {
+        "iter": "iter09",
+        "ok": true,
+        "childRc": 17,
+        "draftRev": 2,
+        "tentative": false,
+        "recoveredLen": 23,
+        "committed": "r2",
+        "replay": true,
+        "logEntries": 6
+      }
+    ],
+    "allOk": true
+  }
+}

@@ -1,0 +1,166 @@
+# MOD-B-build-01 最终检查（09-final-check）
+
+日期：2026-12-16T17:20:56+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-B-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；Python：3.9.6
+
+## 1. tests/wps final runs (fresh workdir/out-dir A/B)
+command: python3 tests/wps/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+A rc=0; B rc=0
+A tail:
+PASS E01_external_wps_reopen_unverified_for_all_three_components_no_fake_acceptance | {"report": {"verified": false, "policy": "headless boundary: no WPS/GUI launch, no WPS user config/data read or write, no real WPS reopen claimed", "softwareStatement": "WPS Office 12.1.25205 is present per owner/handoff environment note (proprietary GUI-only); this card did not launch or inspect it", "components": {"word": {"component": 
+PASS E02_wps_config_code_never_launches_gui_or_reads_wps_user_config_data | {"forbiddenHits": [], "policy": "headless boundary: no WPS/GUI launch, no WPS user config/data read or write, no real WPS reopen claimed"}
+SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0
+B tail:
+PASS E01_external_wps_reopen_unverified_for_all_three_components_no_fake_acceptance | {"report": {"verified": false, "policy": "headless boundary: no WPS/GUI launch, no WPS user config/data read or write, no real WPS reopen claimed", "softwareStatement": "WPS Office 12.1.25205 is present per owner/handoff environment note (proprietary GUI-only); this card did not launch or inspect it", "components": {"word": {"component": 
+PASS E02_wps_config_code_never_launches_gui_or_reads_wps_user_config_data | {"forbiddenHits": [], "policy": "headless boundary: no WPS/GUI launch, no WPS user config/data read or write, no real WPS reopen claimed"}
+SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0
+02-wps-tests A/B equal after removing ranAt = True
+03-07 scenario JSON A/B equal = True
+pass=44 fail=0 assertions=44
+
+## 2. QA-01 M1 regression (unchanged 6 steps)
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 52ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 75ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1145ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 64ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3597ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 2b. existing editor regression (MOD-F/MOD-A/MOD-G)
+tests/document rc=0 SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0
+tests/grid rc=0 SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0
+tests/slides rc=0 SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0
+
+## 3. ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 183 (python=97, js/ts=1), imports checked: 436, resolved edges: 114
+layer file counts: adapters=28, contracts=51, core=11, editors=31, hosts=10, shell=7, tests=39, workers=6
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 34 tasks, 104 cases, current MOD-B
+
+## check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 34 tasks, 104 cases, current MOD-B
+
+## check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 34 tasks, 104 cases, current MOD-B
+BASELINE MATCH 122 listed files (additions not checked)
+
+## git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? demo/
+?? docs/
+?? editors/
+?? experiments/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+?? workers/
+
+## git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+## git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+## git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+## pycache check (new dirs; must be empty)
+$ find adapters/wps_config tests/wps tools/wps docs/workstation/evidence/MOD-B -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+## ImageJHelper process check (must be empty)
+$ pgrep -f '[I]mageJHelper' || true
+rc=0
+(no output)
+
+## Office/WPS main process check (must be empty; existing WPS Finder appex excluded)
+$ ps -axo comm= | grep -Ei '/soffice$|powerpnt|Microsoft PowerPoint|OnlyOffice|/Contents/MacOS/wpsoffice$|/Contents/MacOS/wps$' || true
+rc=0
+(no output)
+
+## task/evidence check
+$ python3 -c "import json,os; d=json.load(open('docs/workstation/tasks.json')); t=[x for x in d['tasks'] if x['id']=='MOD-B'][0]; print('MOD-B',t['state'],t.get('owner'),len(t.get('evidence',[])),repr(t.get('reviewer'))); print('evidenceAllExist',all(os.path.isfile('docs/workstation/'+p) for p in t.get('evidence',[]))); print('current',d['current'],'tasks',len(d['tasks'])); print([(x['id'],x['state']) for x in d['tasks'] if x['id'] in ('MOD-G','MOD-B','MOD-D','FIX-DOCVER-01','DEMO-01','MOD-F','IO-01')])"
+rc=0
+MOD-B REVIEW 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-B-build-01，2026-12-16） 14 ''
+evidenceAllExist True
+current MOD-B tasks 34
+[('IO-01', 'DONE'), ('MOD-F', 'DONE'), ('DEMO-01', 'DONE'), ('FIX-DOCVER-01', 'DONE'), ('MOD-D', 'DONE'), ('MOD-G', 'DONE'), ('MOD-B', 'REVIEW')]
+
+## frozen contracts 56 files
+rc=0
+compared 56 diffs []
+
+## MOD-B prestate protected files / reference fixtures / new dirs
+protected compared=1168 diffs=[]
+reference compared=6 diffs=[]
+existenceBefore={'adapters/wps_config': False, 'tests/wps': False, 'tools/wps': False, 'docs/workstation/evidence/MOD-B': False, 'docs/workstation/evidence/MOD-B/MOD-B-build-01': False}
+new dirs exist now={'adapters/wps_config': True, 'tests/wps': True, 'tools/wps': True, 'docs/workstation/evidence/MOD-B/MOD-B-build-01': True}
+workers/ entries=['__init__.py', 'stats']
+
+## 01-env-and-files.txt hash consistency
+mismatched: none
+
+## repository leftover .labarchive_txn/.labarchive_backups check
+hits: none
+
+## sanitization / pycache scan (before writing this file; self-file written sanitized)
+hits: none
+
+## evidence files (14 total; self-hash omitted for 09-final-check.txt)
+ca823b993ea078b6aabf381cdcbd56574d37f2b25154a340495b00c26c4c8eaa  00-pre-state.json  164412 bytes
+d41e7824d6c3a2f92d4bb8c5ac37acf377ffe0dc992d28e4b95a88cf744fc9a5  01-env-and-files.txt  2771 bytes
+4546d75b73ac5f9cd1dc28eb6b43a963de7deffd882ea25c4605db4b5b9dbbf2  02-wps-tests.json  25723 bytes
+9b3edf84a625d3b733bf92215ff31bdc13049017515eca752b91b3b882df2dc3  02-wps-tests.txt  12395 bytes
+2dfc5cc71640ab40b669c6b610d82c13da04d6f05e81d6710beaca45574f4df0  03-b01-multi-component-tabs.json  5883 bytes
+9751026f2fe3fb9991989a13ef3f9e3013d0e3c61d76f1403ac25c3920f5a7c8  04-b02-sheet-habits.json  2938 bytes
+b37adba7dd8a2c6c94ec1e4c0f8c5a0834c7e1bff928e467f6402f3d31b49fb8  05-b03-word-editing-ime.json  5219 bytes
+d537b0666e3199564626a941134297f2fda48f2c9b66c2a837a5343504444cae  06-config-capability-diff.json  67132 bytes
+839118311be59129007654e27e3122d21588a15047d03bb0110075d11e70cf53  07-external-wps-reopen-unverified.json  3069 bytes
+31ba31085fb7e9f619e334d69c0adb4a6b9f75a99a9f7f52c0a1243118bd0702  08-boundary-static.json  26559 bytes
+(this file)  09-final-check.txt
+c3adc689a43dddde00c3f9daea1d208ed427cfe04d2eb248a5423c15a6d2445c  ADR-05-wps-config-adapter.md  12272 bytes
+8855ee712a9aa12e259f107ccf26c52983efc6e174c3b3aa176373801046db0e  README.md  16767 bytes
+5b20833209a1081f81c93108e1b0d69f519781e0714683598b5b0cd981edd50e  WORKLOG.md  11269 bytes
+
+## scope / boundary confirmation
+- Route: pure-stdlib WPS three-component configuration & capability-difference adapter (adapters/wps_config) owning only config state (active component/toolbar profiles/shortcut overrides/event log) plus injected session/shell references; routes to MOD-F/MOD-A/MOD-G public methods, SHELL-01 dispatch_command, or explicit WPS shims; no document storage layer, no file I/O, no GUI/Office/WPS launch, no user WPS config/data access; explicit unsupported/unverified results; B01-B03 composition in tests/tools layer using public ports and existing ProjectStore sandbox drafts.
+- New delivery: adapters/wps_config/ (catalog.py, adapter.py, envelope.py, __init__.py, README.md); tests/wps/ (run_tests.py, README.md); tools/wps/ (run_wps_tests.py 44 assertions, wps_harness.py); docs/workstation/evidence/MOD-B/MOD-B-build-01/ (14 files incl ADR-05, README, WORKLOG, 02-09).
+- Task docs modified: docs/workstation/tasks.json (MOD-B REVIEW owner/evidence 14/resume, reviewer empty, current=MOD-B, 34 tasks), HANDOFF.md (top MOD-B REVIEW entry above old entries), STATUS.md rebuilt by check.py --sync.
+- Existing-module gaps reported, NOT modified: MOD-F DocumentSession has no native paragraph-indent property (WPS shim inserts two U+3000 via public insert_text, limited_degradation, changes text; explicitly documented); MOD-F styles have no font-family field (font substitution is WPS config-level fallback preview check only, no OS font lookup/WPS rendering). Existing modules unchanged (prestate 1168 protected files 0 diffs; contracts 56 0 diffs; reference fixtures 6 0 diffs; existing suites document/grid/slides regression pass).
+- Untouched: contracts/, core/, shell/, hosts/, existing editors/adapters/workers, old evidence, formal app source, branches/index (staged empty); no commit/push/publish; no GUI/Office/WPS/LibreOffice/ImageJ/Java helper launched; no downloads/installs/new dependencies; no repository files deleted; no __pycache__/repo leftover state dirs; tests wrote only temp workdir/out-dir.
+- Task state: MOD-B REVIEW owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-B-build-01，2026-12-16）, evidence=14 files, reviewer empty (DONE not claimed), current=MOD-B; MOD-G/MOD-D/FIX-DOCVER-01/DEMO-01/MOD-F/IO-01 remain DONE.
+- Limitations/unverified: real WPS Office 12.1.25205 word/sheet/slides reopen unverified for all three components (not launched, no user WPS config/data read/written; matrix in 07-external-wps-reopen-unverified.json and adapter unverified_external_report); GUI/window/system IME/clipboard/recording, real WPS toolbar skin/shortcut dispatch, real font lookup/layout, WPS private formats .wps/.et/.dps, cloud/login, print/PDF export, B04-B08, Windows/Linux, concurrency/large-file/PLAN section 27 performance gates unverified; existing pre-installed WPS Finder appex processes are not launched by this task.
+- Final results: tests/wps A rc=0 B rc=0 (44 PASS / 0 FAIL; A/B equal after removing ranAt; 03-07 equal); M1 regression rc=0 (6/6 PASS, 215 assertions); existing regressions tests/document 47/0, tests/grid 56/0, tests/slides 57/0 all exit 0; arch checker rc=0 (0 violations, 183 files, 97 py, 1 JS-TS, 436 imports, 114 edges; layers adapters=28, contracts=51, core=11, editors=31, hosts=10, shell=7, tests=39, workers=6); check.py 3 modes exit 0 (34 tasks, 104 cases, current MOD-B; BASELINE MATCH 122)

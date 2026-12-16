@@ -1,0 +1,736 @@
+{
+  "task": "LINK-01",
+  "scenario": "T02 20 changes out-of-order results duplicate events unrelated untouched",
+  "result": {
+    "changes": [
+      {
+        "i": 1,
+        "b4": 4,
+        "sourceVersion": 2,
+        "affected": [
+          "analysis",
+          "field"
+        ],
+        "jobInputs": {
+          "source": "v2"
+        }
+      },
+      {
+        "i": 2,
+        "b4": 5,
+        "sourceVersion": 3,
+        "affected": [
+          "analysis",
+          "field"
+        ],
+        "jobInputs": {
+          "source": "v3"
+        }
+      },
+      {
+        "i": 3,
+        "b4": 6,
+        "sourceVersion": 4,
+        "affected": [
+          "analysis",
+          "field"
+        ],
+        "jobInputs": {
+          "source": "v4"
+        }
+      },
+      {
+        "i": 4,
+        "b4": 7,
+        "sourceVersion": 5,
+        "affected": [
+          "analysis",
+          "field"
+        ],
+        "jobInputs": {
+          "source": "v5"
+        }
+      },
+      {
+        "i": 5,
+        "b4": 8,
+        "sourceVersion": 6,
+        "affected": [
+          "analysis",
+          "field"
+        ],
+        "jobInputs": {
+          "source": "v6"
+        }
+      },
+      {
+        "i": 6,
+        "b4": 9,
+        "sourceVersion": 7,
+        "affected": [
+          "analysis",
+          "field"
+        ],
+        "jobInputs": {
+          "source": "v7"
+        }
+      },
+      {
+        "i": 7,
+        "b4": 10,
+        "sourceVersion": 8,
+        "affected": [
+          "analysis",
+          "field"
+        ],
+        "jobInputs": {
+          "source": "v8"
+        }
+      },
+      {
+        "i": 8,
+        "b4": 11,
+        "sourceVersion": 9,
+        "affected": [
+          "analysis",
+          "field"
+        ],
+        "jobInputs": {
+          "source": "v9"
+        }
+      },
+      {
+        "i": 9,
+        "b4": 12,
+        "sourceVersion": 10,
+        "affected": [
+          "analysis",
+          "field"
+        ],
+        "jobInputs": {
+          "source": "v10"
+        }
+      },
+      {
+        "i": 10,
+        "b4": 13,
+        "sourceVersion": 11,
+        "affected": [
+          "analysis",
+          "field"
+        ],
+        "jobInputs": {
+          "source": "v11"
+        }
+      },
+      {
+        "i": 11,
+        "b4": 14,
+        "sourceVersion": 12,
+        "affected": [
+          "analysis",
+          "field"
+        ],
+        "jobInputs": {
+          "source": "v12"
+        }
+      },
+      {
+        "i": 12,
+        "b4": 15,
+        "sourceVersion": 13,
+        "affected": [
+          "analysis",
+          "field"
+        ],
+        "jobInputs": {
+          "source": "v13"
+        }
+      },
+      {
+        "i": 13,
+        "b4": 16,
+        "sourceVersion": 14,
+        "affected": [
+          "analysis",
+          "field"
+        ],
+        "jobInputs": {
+          "source": "v14"
+        }
+      },
+      {
+        "i": 14,
+        "b4": 17,
+        "sourceVersion": 15,
+        "affected": [
+          "analysis",
+          "field"
+        ],
+        "jobInputs": {
+          "source": "v15"
+        }
+      },
+      {
+        "i": 15,
+        "b4": 18,
+        "sourceVersion": 16,
+        "affected": [
+          "analysis",
+          "field"
+        ],
+        "jobInputs": {
+          "source": "v16"
+        }
+      },
+      {
+        "i": 16,
+        "b4": 19,
+        "sourceVersion": 17,
+        "affected": [
+          "analysis",
+          "field"
+        ],
+        "jobInputs": {
+          "source": "v17"
+        }
+      },
+      {
+        "i": 17,
+        "b4": 20,
+        "sourceVersion": 18,
+        "affected": [
+          "analysis",
+          "field"
+        ],
+        "jobInputs": {
+          "source": "v18"
+        }
+      },
+      {
+        "i": 18,
+        "b4": 21,
+        "sourceVersion": 19,
+        "affected": [
+          "analysis",
+          "field"
+        ],
+        "jobInputs": {
+          "source": "v19"
+        }
+      },
+      {
+        "i": 19,
+        "b4": 22,
+        "sourceVersion": 20,
+        "affected": [
+          "analysis",
+          "field"
+        ],
+        "jobInputs": {
+          "source": "v20"
+        }
+      },
+      {
+        "i": 20,
+        "b4": 23,
+        "sourceVersion": 21,
+        "affected": [
+          "analysis",
+          "field"
+        ],
+        "jobInputs": {
+          "source": "v21"
+        }
+      }
+    ],
+    "deliveryTrace": [
+      {
+        "i": 1,
+        "status": "stale",
+        "applied": false,
+        "historyOnly": true
+      },
+      {
+        "i": 2,
+        "status": "stale",
+        "applied": false,
+        "historyOnly": true
+      },
+      {
+        "i": 3,
+        "status": "stale",
+        "applied": false,
+        "historyOnly": true
+      },
+      {
+        "i": 4,
+        "status": "stale",
+        "applied": false,
+        "historyOnly": true
+      },
+      {
+        "i": 5,
+        "status": "stale",
+        "applied": false,
+        "historyOnly": true
+      },
+      {
+        "i": 6,
+        "status": "stale",
+        "applied": false,
+        "historyOnly": true
+      },
+      {
+        "i": 7,
+        "status": "stale",
+        "applied": false,
+        "historyOnly": true
+      },
+      {
+        "i": 8,
+        "status": "stale",
+        "applied": false,
+        "historyOnly": true
+      },
+      {
+        "i": 9,
+        "status": "stale",
+        "applied": false,
+        "historyOnly": true
+      },
+      {
+        "i": 10,
+        "status": "stale",
+        "applied": false,
+        "historyOnly": true
+      },
+      {
+        "i": 11,
+        "status": "stale",
+        "applied": false,
+        "historyOnly": true
+      },
+      {
+        "i": 12,
+        "status": "stale",
+        "applied": false,
+        "historyOnly": true
+      },
+      {
+        "i": 13,
+        "status": "stale",
+        "applied": false,
+        "historyOnly": true
+      },
+      {
+        "i": 14,
+        "status": "stale",
+        "applied": false,
+        "historyOnly": true
+      },
+      {
+        "i": 15,
+        "status": "stale",
+        "applied": false,
+        "historyOnly": true
+      },
+      {
+        "i": 16,
+        "status": "stale",
+        "applied": false,
+        "historyOnly": true
+      },
+      {
+        "i": 17,
+        "status": "stale",
+        "applied": false,
+        "historyOnly": true
+      },
+      {
+        "i": 19,
+        "status": "stale",
+        "applied": false,
+        "historyOnly": true
+      }
+    ],
+    "latestJob": {
+      "jobId": "run-0021",
+      "inputVersions": {
+        "source": "v21"
+      },
+      "expectedP": 1.02
+    },
+    "latestResult": {
+      "status": "succeeded",
+      "applied": true,
+      "value": {
+        "pValue": 1.02,
+        "df": 4,
+        "b4": 23
+      }
+    },
+    "lateOldJob": {
+      "jobId": "run-0019",
+      "status": "stale",
+      "applied": false,
+      "historyOnly": true
+    },
+    "duplicateLatest": {
+      "duplicateIgnored": true,
+      "applied": false
+    },
+    "field": {
+      "oldJobStatus": "stale",
+      "newJobInputs": {
+        "analysis": "v2",
+        "source": "v21"
+      },
+      "value": {
+        "text": "P = 1.020000"
+      },
+      "staleHistory": 1
+    },
+    "eventCount": 47,
+    "events": [
+      {
+        "seq": 1,
+        "eventId": "evt-0001",
+        "type": "LinkChanged",
+        "runId": null,
+        "nextRev": null
+      },
+      {
+        "seq": 2,
+        "eventId": "evt-0002",
+        "type": "LinkChanged",
+        "runId": null,
+        "nextRev": null
+      },
+      {
+        "seq": 3,
+        "eventId": "evt-0003",
+        "type": "LinkChanged",
+        "runId": null,
+        "nextRev": null
+      },
+      {
+        "seq": 4,
+        "eventId": "evt-0004",
+        "type": "DatasetChanged",
+        "runId": null,
+        "nextRev": "v2"
+      },
+      {
+        "seq": 5,
+        "eventId": "evt-0005",
+        "type": "RunCompleted",
+        "runId": "run-0001",
+        "nextRev": null
+      },
+      {
+        "seq": 6,
+        "eventId": "evt-0006",
+        "type": "DatasetChanged",
+        "runId": null,
+        "nextRev": "v2"
+      },
+      {
+        "seq": 7,
+        "eventId": "evt-0007",
+        "type": "DatasetChanged",
+        "runId": null,
+        "nextRev": "v3"
+      },
+      {
+        "seq": 8,
+        "eventId": "evt-0008",
+        "type": "DatasetChanged",
+        "runId": null,
+        "nextRev": "v4"
+      },
+      {
+        "seq": 9,
+        "eventId": "evt-0009",
+        "type": "DatasetChanged",
+        "runId": null,
+        "nextRev": "v5"
+      },
+      {
+        "seq": 10,
+        "eventId": "evt-0010",
+        "type": "DatasetChanged",
+        "runId": null,
+        "nextRev": "v6"
+      },
+      {
+        "seq": 11,
+        "eventId": "evt-0011",
+        "type": "DatasetChanged",
+        "runId": null,
+        "nextRev": "v7"
+      },
+      {
+        "seq": 12,
+        "eventId": "evt-0012",
+        "type": "DatasetChanged",
+        "runId": null,
+        "nextRev": "v8"
+      },
+      {
+        "seq": 13,
+        "eventId": "evt-0013",
+        "type": "DatasetChanged",
+        "runId": null,
+        "nextRev": "v9"
+      },
+      {
+        "seq": 14,
+        "eventId": "evt-0014",
+        "type": "DatasetChanged",
+        "runId": null,
+        "nextRev": "v10"
+      },
+      {
+        "seq": 15,
+        "eventId": "evt-0015",
+        "type": "DatasetChanged",
+        "runId": null,
+        "nextRev": "v11"
+      },
+      {
+        "seq": 16,
+        "eventId": "evt-0016",
+        "type": "DatasetChanged",
+        "runId": null,
+        "nextRev": "v12"
+      },
+      {
+        "seq": 17,
+        "eventId": "evt-0017",
+        "type": "DatasetChanged",
+        "runId": null,
+        "nextRev": "v13"
+      },
+      {
+        "seq": 18,
+        "eventId": "evt-0018",
+        "type": "DatasetChanged",
+        "runId": null,
+        "nextRev": "v14"
+      },
+      {
+        "seq": 19,
+        "eventId": "evt-0019",
+        "type": "DatasetChanged",
+        "runId": null,
+        "nextRev": "v15"
+      },
+      {
+        "seq": 20,
+        "eventId": "evt-0020",
+        "type": "DatasetChanged",
+        "runId": null,
+        "nextRev": "v16"
+      },
+      {
+        "seq": 21,
+        "eventId": "evt-0021",
+        "type": "DatasetChanged",
+        "runId": null,
+        "nextRev": "v17"
+      },
+      {
+        "seq": 22,
+        "eventId": "evt-0022",
+        "type": "DatasetChanged",
+        "runId": null,
+        "nextRev": "v18"
+      },
+      {
+        "seq": 23,
+        "eventId": "evt-0023",
+        "type": "DatasetChanged",
+        "runId": null,
+        "nextRev": "v19"
+      },
+      {
+        "seq": 24,
+        "eventId": "evt-0024",
+        "type": "DatasetChanged",
+        "runId": null,
+        "nextRev": "v20"
+      },
+      {
+        "seq": 25,
+        "eventId": "evt-0025",
+        "type": "DatasetChanged",
+        "runId": null,
+        "nextRev": "v21"
+      },
+      {
+        "seq": 26,
+        "eventId": "evt-0026",
+        "type": "RunStale",
+        "runId": "run-0002",
+        "nextRev": null
+      },
+      {
+        "seq": 27,
+        "eventId": "evt-0027",
+        "type": "RunStale",
+        "runId": "run-0003",
+        "nextRev": null
+      },
+      {
+        "seq": 28,
+        "eventId": "evt-0028",
+        "type": "RunStale",
+        "runId": "run-0004",
+        "nextRev": null
+      },
+      {
+        "seq": 29,
+        "eventId": "evt-0029",
+        "type": "RunStale",
+        "runId": "run-0005",
+        "nextRev": null
+      },
+      {
+        "seq": 30,
+        "eventId": "evt-0030",
+        "type": "RunStale",
+        "runId": "run-0006",
+        "nextRev": null
+      },
+      {
+        "seq": 31,
+        "eventId": "evt-0031",
+        "type": "RunStale",
+        "runId": "run-0007",
+        "nextRev": null
+      },
+      {
+        "seq": 32,
+        "eventId": "evt-0032",
+        "type": "RunStale",
+        "runId": "run-0008",
+        "nextRev": null
+      },
+      {
+        "seq": 33,
+        "eventId": "evt-0033",
+        "type": "RunStale",
+        "runId": "run-0009",
+        "nextRev": null
+      },
+      {
+        "seq": 34,
+        "eventId": "evt-0034",
+        "type": "RunStale",
+        "runId": "run-0010",
+        "nextRev": null
+      },
+      {
+        "seq": 35,
+        "eventId": "evt-0035",
+        "type": "RunStale",
+        "runId": "run-0011",
+        "nextRev": null
+      },
+      {
+        "seq": 36,
+        "eventId": "evt-0036",
+        "type": "RunStale",
+        "runId": "run-0012",
+        "nextRev": null
+      },
+      {
+        "seq": 37,
+        "eventId": "evt-0037",
+        "type": "RunStale",
+        "runId": "run-0013",
+        "nextRev": null
+      },
+      {
+        "seq": 38,
+        "eventId": "evt-0038",
+        "type": "RunStale",
+        "runId": "run-0014",
+        "nextRev": null
+      },
+      {
+        "seq": 39,
+        "eventId": "evt-0039",
+        "type": "RunStale",
+        "runId": "run-0015",
+        "nextRev": null
+      },
+      {
+        "seq": 40,
+        "eventId": "evt-0040",
+        "type": "RunStale",
+        "runId": "run-0016",
+        "nextRev": null
+      },
+      {
+        "seq": 41,
+        "eventId": "evt-0041",
+        "type": "RunStale",
+        "runId": "run-0017",
+        "nextRev": null
+      },
+      {
+        "seq": 42,
+        "eventId": "evt-0042",
+        "type": "RunStale",
+        "runId": "run-0018",
+        "nextRev": null
+      },
+      {
+        "seq": 43,
+        "eventId": "evt-0043",
+        "type": "RunStale",
+        "runId": "run-0020",
+        "nextRev": null
+      },
+      {
+        "seq": 44,
+        "eventId": "evt-0044",
+        "type": "RunCompleted",
+        "runId": "run-0021",
+        "nextRev": null
+      },
+      {
+        "seq": 45,
+        "eventId": "evt-0045",
+        "type": "RunStale",
+        "runId": "run-0019",
+        "nextRev": null
+      },
+      {
+        "seq": 46,
+        "eventId": "evt-0046",
+        "type": "RunStale",
+        "runId": "run-0022",
+        "nextRev": null
+      },
+      {
+        "seq": 47,
+        "eventId": "evt-0047",
+        "type": "RunCompleted",
+        "runId": "run-0023",
+        "nextRev": null
+      }
+    ],
+    "eventReplay": {
+      "appliedFirstPass": 47,
+      "replayDuplicates": 47,
+      "gapDetected": true
+    },
+    "unrelated": {
+      "nodeVersion": 2,
+      "computeCount": 1
+    }
+  }
+}

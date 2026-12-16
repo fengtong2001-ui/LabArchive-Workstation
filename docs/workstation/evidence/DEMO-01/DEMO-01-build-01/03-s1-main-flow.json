@@ -1,0 +1,543 @@
+{
+  "task": "DEMO-01",
+  "scenario": "S1 main flow: initial r1, edit B4 3->6, stale/refresh, undo/redo, frozen copies and distractors untouched",
+  "result": {
+    "initialPrism": {
+      "resultVersion": "r1",
+      "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+      "values": {
+        "mean1": 2.0,
+        "mean2": 5.0,
+        "variance1": 1.0,
+        "variance2": 1.0,
+        "difference": -3.0,
+        "t": -3.6742346141747673,
+        "df": 4,
+        "pValue": 0.02131164112875673,
+        "ciLow": -5.26695793552752,
+        "ciHigh": -0.7330420644724804,
+        "tCritical": 2.7764451051977943
+      },
+      "parameters": {
+        "equal_variance": true,
+        "alternative": "two-sided",
+        "alpha": 0.05,
+        "confidenceLevel": 0.95
+      }
+    },
+    "frozenInitial": {
+      "frozenFieldDisplay": "P = 0.02131164113（冻结副本，来源 r1）",
+      "frozenFieldVersion": "r1",
+      "frozenFieldValue": 0.02131164112875673,
+      "frozenFieldStale": false,
+      "frozenGraphCaption": "图 2 两组均值（冻结副本，来源 r1）",
+      "frozenGraphVersion": "r1",
+      "frozenGraphPng": "fbbc99fdc80bb89dcbaac5d7a9429a4328ad71bbff00fe154934e4597d5888a8",
+      "frozenGraphMeans": [
+        2.0,
+        5.0
+      ],
+      "frozenLinkVersion": "r1",
+      "frozenLinkPValue": 0.02131164112875673,
+      "frozenLinkStale": false,
+      "frozenLinkFrozen": true,
+      "frozenPrismVersion": "r1",
+      "frozenPrismPValue": 0.02131164112875673,
+      "dynamicFieldDisplay": "P = 0.02131164113",
+      "dynamicFieldVersion": "r1"
+    },
+    "editB4": {
+      "grid": {
+        "ok": true,
+        "changedRange": {
+          "assetId": "asset:grid:G1-main",
+          "range": "Raw!B4",
+          "selector": {
+            "kind": "sheet.cell",
+            "sheet": "Raw",
+            "cell": "B4"
+          }
+        },
+        "nextRev": "g2",
+        "linked": {
+          "ok": true,
+          "linked": true,
+          "refreshed": [],
+          "affectedCount": 0
+        }
+      },
+      "prism": {
+        "documentVersion": "r2",
+        "analysisStatus": "succeeded"
+      },
+      "link": {
+        "staleBefore": true,
+        "jobId": "run-0002",
+        "status": "succeeded",
+        "applied": true,
+        "nodeAfter": {
+          "version": 3,
+          "stale": false,
+          "lastAppliedRunId": "run-0002",
+          "value": {
+            "sourceId": "analysis:s1",
+            "resultVersion": "r2",
+            "inputDigest": "sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462",
+            "method": "ttest_independent_two_sample",
+            "parameters": {
+              "equal_variance": true,
+              "alternative": "two-sided",
+              "alpha": 0.05,
+              "confidenceLevel": 0.95
+            },
+            "pValue": 0.2878641347266906,
+            "t": -1.224744871391589,
+            "df": 4,
+            "mean1": 3.0,
+            "mean2": 5.0
+          }
+        }
+      },
+      "doc": {
+        "payloadVersion": "r2",
+        "payloadDigest": "sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462",
+        "publish": {
+          "staleFields": [
+            {
+              "fieldId": "fld1",
+              "boundVersion": "r1",
+              "currentVersion": "r2"
+            }
+          ],
+          "staleImages": [
+            {
+              "blockId": "img1",
+              "boundVersion": "r1",
+              "currentVersion": "r2"
+            }
+          ]
+        },
+        "staleFieldDisplay": "P = [待刷新：绑定 r1，源 r2]",
+        "staleFieldStale": true,
+        "staleFieldValue": null,
+        "staleGraphStale": true,
+        "staleGraphCaption": "图 1 两组均值（待刷新：绑定 r1，源 r2）",
+        "refreshFieldsUpdated": 1,
+        "refreshImagesUpdated": 1,
+        "freshFieldDisplay": "P = 0.28786413473",
+        "freshFieldVersion": "r2",
+        "freshFieldStale": false,
+        "freshFieldValue": 0.2878641347266906,
+        "freshGraphVersion": "r2",
+        "freshGraphStale": false,
+        "freshGraphMeans": [
+          3.0,
+          5.0
+        ],
+        "freshGraphPng": "4641bda8178efd2439c3c31eac55ac6991c3647b499c7880cd556ac2d16c015b",
+        "docVersion": "r3",
+        "frozenFieldDisplay": "P = 0.02131164113（冻结副本，来源 r1）",
+        "frozenFieldVersion": "r1",
+        "frozenFieldValue": 0.02131164112875673,
+        "frozenGraphCaption": "图 2 两组均值（冻结副本，来源 r1）",
+        "frozenGraphVersion": "r1",
+        "frozenGraphPng": "fbbc99fdc80bb89dcbaac5d7a9429a4328ad71bbff00fe154934e4597d5888a8",
+        "frozenGraphMeans": [
+          2.0,
+          5.0
+        ]
+      },
+      "drafts": {
+        "commandId": "s1-draft-001",
+        "round": 1,
+        "grid": {
+          "draftRev": 1,
+          "contentHash": "6fd600985f4add5ab5eaf153f25c4ac8de6c9755cf7ee5e9fd064d2b8398aece"
+        },
+        "prism": {
+          "draftRev": 1,
+          "contentHash": "2ac5504f54a0a6220b77cc106ff89fae08cf7491718abff63082c29bdbb234d8"
+        },
+        "doc": {
+          "draftRev": 1,
+          "contentHash": "74e43a89fb6916da02d3638f67d50ebdd382cee014cde157de92e0d99ef61453"
+        }
+      },
+      "stateAfter": {
+        "grid": {
+          "B2": 1,
+          "B3": 2,
+          "B4": 6,
+          "C2": 4,
+          "C3": 5,
+          "C4": 6,
+          "distractorB4": 30,
+          "summarySha": "6fd600985f4add5ab5eaf153f25c4ac8de6c9755cf7ee5e9fd064d2b8398aece",
+          "distractorSummarySha": "f495b3537296d491eb59b4bbfa2657864f30c4d5687b770a19c0977cef7154c2"
+        },
+        "prism": {
+          "ok": true,
+          "resultVersion": "r2",
+          "inputDigest": "sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462",
+          "pValue": 0.2878641347266906,
+          "t": -1.224744871391589,
+          "df": 4,
+          "mean1": 3.0,
+          "mean2": 5.0,
+          "method": "ttest_independent_two_sample",
+          "parameters": {
+            "equal_variance": true,
+            "alternative": "two-sided",
+            "alpha": 0.05,
+            "confidenceLevel": 0.95
+          }
+        },
+        "document": {
+          "version": "r3",
+          "dynamicFieldDisplay": "P = 0.28786413473",
+          "dynamicFieldVersion": "r2",
+          "dynamicFieldValue": 0.2878641347266906,
+          "frozenFieldDisplay": "P = 0.02131164113（冻结副本，来源 r1）",
+          "frozenFieldVersion": "r1",
+          "dynamicGraphVersion": "r2",
+          "dynamicGraphMeans": [
+            3.0,
+            5.0
+          ],
+          "dynamicGraphPng": "4641bda8178efd2439c3c31eac55ac6991c3647b499c7880cd556ac2d16c015b",
+          "frozenGraphPng": "fbbc99fdc80bb89dcbaac5d7a9429a4328ad71bbff00fe154934e4597d5888a8",
+          "dynamicGraphStale": false
+        },
+        "link": {
+          "analysisVersion": "r2",
+          "analysisStale": false,
+          "analysisNodeVersion": 3,
+          "analysisPValue": 0.2878641347266906,
+          "frozenVersion": "r1",
+          "frozenPValue": 0.02131164112875673,
+          "frozenStale": false,
+          "frozenFrozen": true
+        }
+      }
+    },
+    "undo": {
+      "grid": {
+        "ok": true,
+        "nextRev": "g3"
+      },
+      "prism": {
+        "documentVersion": "r3",
+        "analysisStatus": "succeeded"
+      },
+      "doc": {
+        "payloadVersion": "r3",
+        "payloadDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+        "publish": {
+          "staleFields": [
+            {
+              "fieldId": "fld1",
+              "boundVersion": "r2",
+              "currentVersion": "r3"
+            }
+          ],
+          "staleImages": [
+            {
+              "blockId": "img1",
+              "boundVersion": "r2",
+              "currentVersion": "r3"
+            }
+          ]
+        },
+        "staleFieldDisplay": "P = [待刷新：绑定 r2，源 r3]",
+        "staleFieldStale": true,
+        "staleFieldValue": null,
+        "staleGraphStale": true,
+        "staleGraphCaption": "图 1 两组均值（待刷新：绑定 r2，源 r3）",
+        "refreshFieldsUpdated": 1,
+        "refreshImagesUpdated": 1,
+        "freshFieldDisplay": "P = 0.02131164113",
+        "freshFieldVersion": "r3",
+        "freshFieldStale": false,
+        "freshFieldValue": 0.02131164112875673,
+        "freshGraphVersion": "r3",
+        "freshGraphStale": false,
+        "freshGraphMeans": [
+          2.0,
+          5.0
+        ],
+        "freshGraphPng": "d307c63a596cc1015afc96983576f34b89762d92d5c740aeebb02a5079fbde93",
+        "docVersion": "r5",
+        "frozenFieldDisplay": "P = 0.02131164113（冻结副本，来源 r1）",
+        "frozenFieldVersion": "r1",
+        "frozenFieldValue": 0.02131164112875673,
+        "frozenGraphCaption": "图 2 两组均值（冻结副本，来源 r1）",
+        "frozenGraphVersion": "r1",
+        "frozenGraphPng": "fbbc99fdc80bb89dcbaac5d7a9429a4328ad71bbff00fe154934e4597d5888a8",
+        "frozenGraphMeans": [
+          2.0,
+          5.0
+        ]
+      },
+      "drafts": {
+        "commandId": "s1-draft-002",
+        "round": 2,
+        "grid": {
+          "draftRev": 2,
+          "contentHash": "3795df874b28a840bb54724e08bbd0b18e4b42b366361e440913f551a69415a8"
+        },
+        "prism": {
+          "draftRev": 2,
+          "contentHash": "d7224df40c6ce1766957d5b96d83c61e6fc3a99d6b25575c09194aad89391c3e"
+        },
+        "doc": {
+          "draftRev": 2,
+          "contentHash": "440aba11e63e0bdc4243928c8e1f4dff8b416dcf0715f4c0971def27f1d210ee"
+        }
+      },
+      "stateAfter": {
+        "grid": {
+          "B2": 1,
+          "B3": 2,
+          "B4": 3,
+          "C2": 4,
+          "C3": 5,
+          "C4": 6,
+          "distractorB4": 30,
+          "summarySha": "3795df874b28a840bb54724e08bbd0b18e4b42b366361e440913f551a69415a8",
+          "distractorSummarySha": "f495b3537296d491eb59b4bbfa2657864f30c4d5687b770a19c0977cef7154c2"
+        },
+        "prism": {
+          "ok": true,
+          "resultVersion": "r3",
+          "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+          "pValue": 0.02131164112875673,
+          "t": -3.6742346141747673,
+          "df": 4,
+          "mean1": 2.0,
+          "mean2": 5.0,
+          "method": "ttest_independent_two_sample",
+          "parameters": {
+            "equal_variance": true,
+            "alternative": "two-sided",
+            "alpha": 0.05,
+            "confidenceLevel": 0.95
+          }
+        },
+        "document": {
+          "version": "r5",
+          "dynamicFieldDisplay": "P = 0.02131164113",
+          "dynamicFieldVersion": "r3",
+          "dynamicFieldValue": 0.02131164112875673,
+          "frozenFieldDisplay": "P = 0.02131164113（冻结副本，来源 r1）",
+          "frozenFieldVersion": "r1",
+          "dynamicGraphVersion": "r3",
+          "dynamicGraphMeans": [
+            2.0,
+            5.0
+          ],
+          "dynamicGraphPng": "d307c63a596cc1015afc96983576f34b89762d92d5c740aeebb02a5079fbde93",
+          "frozenGraphPng": "fbbc99fdc80bb89dcbaac5d7a9429a4328ad71bbff00fe154934e4597d5888a8",
+          "dynamicGraphStale": false
+        },
+        "link": {
+          "analysisVersion": "r3",
+          "analysisStale": false,
+          "analysisNodeVersion": 4,
+          "analysisPValue": 0.02131164112875673,
+          "frozenVersion": "r1",
+          "frozenPValue": 0.02131164112875673,
+          "frozenStale": false,
+          "frozenFrozen": true
+        }
+      }
+    },
+    "redo": {
+      "grid": {
+        "ok": true,
+        "nextRev": "g4"
+      },
+      "prism": {
+        "documentVersion": "r4",
+        "analysisStatus": "succeeded"
+      },
+      "doc": {
+        "payloadVersion": "r4",
+        "payloadDigest": "sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462",
+        "publish": {
+          "staleFields": [
+            {
+              "fieldId": "fld1",
+              "boundVersion": "r3",
+              "currentVersion": "r4"
+            }
+          ],
+          "staleImages": [
+            {
+              "blockId": "img1",
+              "boundVersion": "r3",
+              "currentVersion": "r4"
+            }
+          ]
+        },
+        "staleFieldDisplay": "P = [待刷新：绑定 r3，源 r4]",
+        "staleFieldStale": true,
+        "staleFieldValue": null,
+        "staleGraphStale": true,
+        "staleGraphCaption": "图 1 两组均值（待刷新：绑定 r3，源 r4）",
+        "refreshFieldsUpdated": 1,
+        "refreshImagesUpdated": 1,
+        "freshFieldDisplay": "P = 0.28786413473",
+        "freshFieldVersion": "r4",
+        "freshFieldStale": false,
+        "freshFieldValue": 0.2878641347266906,
+        "freshGraphVersion": "r4",
+        "freshGraphStale": false,
+        "freshGraphMeans": [
+          3.0,
+          5.0
+        ],
+        "freshGraphPng": "c33890afc2b61b83e173b1ebe3f516e0dc0d80bbc73fcb28603ffb85d9fb89b0",
+        "docVersion": "r7",
+        "frozenFieldDisplay": "P = 0.02131164113（冻结副本，来源 r1）",
+        "frozenFieldVersion": "r1",
+        "frozenFieldValue": 0.02131164112875673,
+        "frozenGraphCaption": "图 2 两组均值（冻结副本，来源 r1）",
+        "frozenGraphVersion": "r1",
+        "frozenGraphPng": "fbbc99fdc80bb89dcbaac5d7a9429a4328ad71bbff00fe154934e4597d5888a8",
+        "frozenGraphMeans": [
+          2.0,
+          5.0
+        ]
+      },
+      "drafts": {
+        "commandId": "s1-draft-003",
+        "round": 3,
+        "grid": {
+          "draftRev": 3,
+          "contentHash": "6fd600985f4add5ab5eaf153f25c4ac8de6c9755cf7ee5e9fd064d2b8398aece"
+        },
+        "prism": {
+          "draftRev": 3,
+          "contentHash": "1f59b270543420383b90f47d142e84cc6d7a2f50f7535f809b00789ab5d6cbfb"
+        },
+        "doc": {
+          "draftRev": 3,
+          "contentHash": "977114ac0c76cf5579a7c82e057f5ecd5d450a7673d18bbdbcc696e28c1ff3f2"
+        }
+      },
+      "stateAfter": {
+        "grid": {
+          "B2": 1,
+          "B3": 2,
+          "B4": 6,
+          "C2": 4,
+          "C3": 5,
+          "C4": 6,
+          "distractorB4": 30,
+          "summarySha": "6fd600985f4add5ab5eaf153f25c4ac8de6c9755cf7ee5e9fd064d2b8398aece",
+          "distractorSummarySha": "f495b3537296d491eb59b4bbfa2657864f30c4d5687b770a19c0977cef7154c2"
+        },
+        "prism": {
+          "ok": true,
+          "resultVersion": "r4",
+          "inputDigest": "sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462",
+          "pValue": 0.2878641347266906,
+          "t": -1.224744871391589,
+          "df": 4,
+          "mean1": 3.0,
+          "mean2": 5.0,
+          "method": "ttest_independent_two_sample",
+          "parameters": {
+            "equal_variance": true,
+            "alternative": "two-sided",
+            "alpha": 0.05,
+            "confidenceLevel": 0.95
+          }
+        },
+        "document": {
+          "version": "r7",
+          "dynamicFieldDisplay": "P = 0.28786413473",
+          "dynamicFieldVersion": "r4",
+          "dynamicFieldValue": 0.2878641347266906,
+          "frozenFieldDisplay": "P = 0.02131164113（冻结副本，来源 r1）",
+          "frozenFieldVersion": "r1",
+          "dynamicGraphVersion": "r4",
+          "dynamicGraphMeans": [
+            3.0,
+            5.0
+          ],
+          "dynamicGraphPng": "c33890afc2b61b83e173b1ebe3f516e0dc0d80bbc73fcb28603ffb85d9fb89b0",
+          "frozenGraphPng": "fbbc99fdc80bb89dcbaac5d7a9429a4328ad71bbff00fe154934e4597d5888a8",
+          "dynamicGraphStale": false
+        },
+        "link": {
+          "analysisVersion": "r4",
+          "analysisStale": false,
+          "analysisNodeVersion": 5,
+          "analysisPValue": 0.2878641347266906,
+          "frozenVersion": "r1",
+          "frozenPValue": 0.02131164112875673,
+          "frozenStale": false,
+          "frozenFrozen": true
+        }
+      }
+    },
+    "impactPlan": {
+      "selected": [
+        {
+          "target": "originals/G1.xlsx",
+          "kind": "grid",
+          "baseFingerprint": "sha256:feecbc0320cbe69a7c5c40370c172d6b7c7ed6737ddd76d922b8a42daf81fd96",
+          "currentFingerprint": "sha256:feecbc0320cbe69a7c5c40370c172d6b7c7ed6737ddd76d922b8a42daf81fd96",
+          "newFingerprint": "sha256:cdb762d851d61e89db773050efa90237870d1e7101dd9a67452499fb05711e6f",
+          "changesContent": true,
+          "currentMatchesBase": true
+        },
+        {
+          "target": "originals/report.docx",
+          "kind": "doc",
+          "baseFingerprint": "sha256:1482f54ac7a812a036669a16d45685b163c75c076d94fec66b7466f8993e90fc",
+          "currentFingerprint": "sha256:1482f54ac7a812a036669a16d45685b163c75c076d94fec66b7466f8993e90fc",
+          "newFingerprint": "sha256:3680de60fb1acb62fd79edc5ebb70a32a8ba642e3a05e2f3eec3f45059c44649",
+          "changesContent": true,
+          "currentMatchesBase": true
+        }
+      ],
+      "affected": {
+        "dynamicFieldId": "fld1",
+        "dynamicFieldVersion": "r4",
+        "dynamicFieldDisplay": "P = 0.28786413473",
+        "dynamicGraphId": "img1",
+        "dynamicGraphVersion": "r4",
+        "prismResultVersion": "r4",
+        "linkNodeVersion": "r4",
+        "draftRound": 3
+      },
+      "frozen": {
+        "frozenFieldVersion": "r1",
+        "frozenFieldDisplay": "P = 0.02131164113（冻结副本，来源 r1）",
+        "frozenGraphVersion": "r1",
+        "frozenLinkVersion": "r1",
+        "frozenPrismVersion": "r1"
+      },
+      "excluded": [
+        {
+          "target": "originals/distractor/G1.xlsx",
+          "reason": "same-name distractor not selected"
+        },
+        {
+          "target": "originals/distractor/report.docx",
+          "reason": "same-name distractor not selected"
+        },
+        {
+          "target": "sandbox/",
+          "reason": "STORE draft/revision sandbox only, not original file"
+        },
+        {
+          "target": "frozen copies",
+          "reason": "frozen field/graph/link/prism copies not rewritten"
+        }
+      ]
+    }
+  }
+}

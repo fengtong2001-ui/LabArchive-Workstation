@@ -1,0 +1,24 @@
+# 03 环境、工具链与桌面会话能力（MAC-02-review-01，2026-12-15）
+说明：路径以仓库相对路径或 $REPO 记，用户名以 USER 记，不写绝对个人路径。
+## sw_vers
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+## uname -m
+arm64
+## swift --version
+swift-driver version: 1.168.6 Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+Target: arm64-apple-macosx27.2.0
+## xcrun --sdk macosx --show-sdk-path
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk
+## xcodebuild -version
+xcodebuild exit=1
+xcode-select: error: tool 'xcodebuild' requires Xcode, but active developer directory '/Library/Developer/CommandLineTools' is a command line tools instance
+## 会话
+launchctl managername: Aqua
+/dev/console owner: USER
+WindowServer processes: 3
+SSH_CONNECTION=[] SSH_TTY=[]
+uid=501 euid=501
+## 归档整体散列（自行复算，相对路径）
+a6e4d6aa70367616c28de1900243d8ee2aac6dcecc9e9801aad66bb09e214aad  构建/工作站-M0/BASE-01/20261215-snapshot-v1/source-snapshot.tar.gz

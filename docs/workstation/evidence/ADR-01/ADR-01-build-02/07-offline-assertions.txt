@@ -1,0 +1,10 @@
+PASS	control.sandbox_probe	outside=CONNECT_OK inside=CONNECT_FAIL PermissionError [Errno 1] Operation not permitted
+PASS	A.offline_exit0	exit=0
+PASS	A.offline_ready_commit	events=37
+PASS	A.offline_files	甲_changed=True 乙_changed=True 丙_unchanged=True
+PASS	A.offline_no_tmp	stray=[]
+PASS	control.sandbox_probe	outside=CONNECT_OK inside=CONNECT_FAIL PermissionError [Errno 1] Operation not permitted
+PASS	B.offline_exit0	exit=0
+PASS	B.offline_ready_commit	events=37
+PASS	B.offline_files	甲_changed=True 乙_changed=True 丙_unchanged=True
+PASS	B.offline_no_tmp	stray=[]

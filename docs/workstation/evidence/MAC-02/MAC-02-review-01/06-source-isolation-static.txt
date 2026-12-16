@@ -1,0 +1,91 @@
+# 06 来源隔离静态核实（MAC-02-review-01）
+## 1. 本会话自写隔离测试源文件中 NSPasteboard.general / .general 的全部命中
+--- docs/workstation/evidence/MAC-02/MAC-02-review-01/mac02r-probe.swift
+50:print("board-is-general=\(board.name.rawValue == NSPasteboard.Name.general.rawValue)")
+--- docs/workstation/evidence/MAC-02/MAC-02-review-01/mac02r-harness.swift
+64:    print("  board=\(name) isGeneral=\(board.name.rawValue == NSPasteboard.Name.general.rawValue) initChangeCount=\(board.changeCount) initTypes=\(board.types?.map { $0.rawValue }.sorted() ?? [])")
+280:                print("  board=\(name) isGeneral=\(board.name.rawValue == NSPasteboard.Name.general.rawValue)")
+
+## 2. 上述命中的性质（逐行人工判定）
+mac02r-probe.swift / mac02r-harness.swift 中的 general 命中全部为
+「board.name.rawValue == NSPasteboard.Name.general.rawValue」形式的只读比较，
+用于打印/断言本板不是通用剪贴板；没有任何 NSPasteboard.general 的创建、读取、写入或清空调用。
+
+## 3. 恢复副本中自检链路的剪贴板引用
+mac/ArchiveApp.swift:571:                let board=NSPasteboard(name:.init("labarchive.previewcopy."+UUID().uuidString))
+mac/Preview.swift:574:                            NSPasteboard.general.clearContents()
+mac/Preview.swift:575:                            NSPasteboard.general.setString(file.url.deletingLastPathComponent().path,forType:.string)
+mac/SheetGrid.swift:568:            let p=NSPasteboard.general;p.clearContents()
+mac/SheetGrid.swift:576:            guard let raw=NSPasteboard.general.string(forType:.string),!raw.isEmpty else{return}
+mac/SheetGrid.swift:585:                let intern=workbook && NSPasteboard.general.changeCount==clipboardGeneration ? insideCopied:nil
+mac/SlideClickPreview.swift:8:    @MainActor static func write(_ bytes:Data,to board:NSPasteboard)->Bool{
+mac/SlideClickPreview.swift:12:        let item=NSPasteboardItem()
+mac/SlideClickPreview.swift:28:    static var board:NSPasteboard {
+mac/SlideClickPreview.swift:30:            return NSPasteboard(name:.init("labarchive.preview.v104.ui-probe"))
+mac/SlideClickPreview.swift:34:    static func text(_ text:String,to board:NSPasteboard?=nil)->Bool{
+
+## 4. 自检分支（ArchiveApp.swift 557-580 行）原文
+}
+#if !LAB_DESK_ROOM
+@main struct NewArchiveApp:App {
+    @AppStorage("autoCheckUpdatesV1") private var autoCheckUpdates = true
+    init(){
+        let args=CommandLine.arguments
+        if args.count==3 && args[1]=="--preview-copy-self-test" {
+            do {
+                let dir=URL(fileURLWithPath:args[2],isDirectory:true)
+                try verifyOfficePreviewCopyFixture(dir)
+                try SlideOutlineGeometry.verify()
+                print("PASS slide selection outline stays outside text at small and normal scales")
+                let url=dir.appendingPathComponent("复制预览.pptx")
+                guard let bytes=zipPart(url,"ppt/media/image1.png") else{throw ReadIssue("缺少测试图片")}
+                let board=NSPasteboard(name:.init("labarchive.previewcopy."+UUID().uuidString))
+                defer{board.releaseGlobally()}
+                guard OfficeImageClipboard.write(bytes,to:board),board.data(forType:.png)==bytes else{
+                    throw ReadIssue("剪贴板未保留原始 PNG 字节")
+                }
+                print("PASS named macOS clipboard holds exact PNG; user clipboard untouched")
+                exit(0)
+            }catch{fputs("FAIL: "+error.localizedDescription+"\n",stderr);exit(2)}
+        }
+        if CommandLine.arguments.contains("--folder-self-test"){
+
+## 5. OfficePreviewCopy.swift 中剪贴板引用
+0
+0（无引用）
+
+## 6. PreviewClipboard.board 定义（UI 路径，不在自检链路）
+@MainActor enum PreviewClipboard {
+    static var board:NSPasteboard {
+        if LaunchOptions.fixture != nil && CommandLine.arguments.contains("--preview-copy-probe") {
+            return NSPasteboard(name:.init("labarchive.preview.v104.ui-probe"))
+        }
+        return .general
+    }
+    static func text(_ text:String,to board:NSPasteboard?=nil)->Bool{
+        let b=board ?? self.board
+        b.clearContents()
+        return b.setString(text,forType:.string)
+    }
+}
+
+## 7. OfficeImageClipboard.write 定义
+enum OfficeImageClipboard{
+    @MainActor static func write(_ bytes:Data,to board:NSPasteboard)->Bool{
+        guard let source=CGImageSourceCreateWithData(bytes as CFData,nil),
+              let sourceType=CGImageSourceGetType(source),UTType(sourceType as String)?.conforms(to:.image)==true else{return false}
+        let type=sourceType as String
+        let item=NSPasteboardItem()
+        item.setData(bytes,forType:.init(type))
+        if type != UTType.png.identifier,
+           let props=CGImageSourceCopyPropertiesAtIndex(source,0,nil) as? [CFString:Any],
+           let w=props[kCGImagePropertyPixelWidth] as? Int,let h=props[kCGImagePropertyPixelHeight] as? Int,
+           w>0,h>0,w<=12000,h<=12000,w*h<=20_000_000,
+           let image=CGImageSourceCreateImageAtIndex(source,0,nil),
+           let png=NSBitmapImageRep(cgImage:image).representation(using:.png,properties:[:]) {
+            item.setData(png,forType:.png)
+        }
+        board.clearContents()
+        return board.writeObjects([item])
+    }
+}

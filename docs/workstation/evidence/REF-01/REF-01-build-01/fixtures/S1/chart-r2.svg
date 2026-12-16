@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120" viewBox="0 0 200 120">
+<title>REF-01 合成均值图 rev=r2</title>
+<rect width="200" height="120" fill="#ffffff"/>
+<line x1="20" y1="100" x2="180" y2="100" stroke="#3c3c3c"/>
+<line x1="20" y1="20" x2="20" y2="100" stroke="#3c3c3c"/>
+<rect x="40" y="55" width="40" height="45" fill="#5a5a5a"/>
+<text x="60" y="51" font-size="9" text-anchor="middle">3</text>
+<rect x="120" y="25" width="40" height="75" fill="#5a5a5a"/>
+<text x="140" y="21" font-size="9" text-anchor="middle">5</text>
+<text x="100" y="114" font-size="8" text-anchor="middle">B组 / C组 均值（rev=r2）</text>
+</svg>

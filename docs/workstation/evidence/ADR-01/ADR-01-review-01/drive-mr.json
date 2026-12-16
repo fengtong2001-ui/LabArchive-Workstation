@@ -1,0 +1,11 @@
+{
+  "defaultDelayMs": 120,
+  "steps": [
+    {"step": "cell", "window": "w1", "r": 0, "c": 0, "value": "11.5"},
+    {"step": "cell", "window": "w2", "r": 0, "c": 0, "value": "22.5"},
+    {"step": "note", "window": "w1", "text": "恢复甲"},
+    {"step": "note", "window": "w2", "text": "恢复乙"},
+    {"step": "dump"},
+    {"step": "quit"}
+  ]
+}

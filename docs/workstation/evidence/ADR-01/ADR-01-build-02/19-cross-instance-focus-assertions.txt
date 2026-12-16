@@ -1,0 +1,10 @@
+PASS	A.nofocus_exit0	i1=0 i2=0
+PASS	A.nofocus_rejected	rejected=[{"keyWindow": "", "name": "save", "reason": "no_focus_window", "via": "menu"}]
+PASS	A.nofocus_then_routed	routed=[('w1', {'keyWindow': 'w1', 'name': 'save', 'via': 'menu'})] commits=1
+PASS	A.nofocus_focus_recovered	focus=[{"appActive": true, "ok": true}, {"appActive": true, "ok": true}]
+PASS	A.nofocus_files	甲_changed=True 乙_unchanged=True 丙_unchanged=True
+PASS	B.nofocus_exit0	i1=0 i2=0
+PASS	B.nofocus_rejected	rejected=[{"keyWindow": "", "name": "save", "reason": "no_focus_window", "via": "menu"}]
+PASS	B.nofocus_then_routed	routed=[('w1', {'keyWindow': 'w1', 'name': 'save', 'via': 'menu'})] commits=1
+PASS	B.nofocus_focus_recovered	focus=[{"appActive": true, "ok": true}, {"appActive": true, "ok": true}]
+PASS	B.nofocus_files	甲_changed=True 乙_unchanged=True 丙_unchanged=True

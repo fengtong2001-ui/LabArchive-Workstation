@@ -1,0 +1,7 @@
+archive sha256 OK: a6e4d6aa70367616c28de1900243d8ee2aac6dcecc9e9801aad66bb09e214aad
+restored files: 129
+listed: 129 restored: 129
+missing: 0 []
+extra: 0 []
+hash/mode/size mismatches: 0
+RESTORE VERIFIED OK

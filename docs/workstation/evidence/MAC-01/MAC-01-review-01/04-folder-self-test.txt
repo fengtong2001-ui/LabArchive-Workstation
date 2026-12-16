@@ -1,0 +1,74 @@
+MAC-01-review-01 步骤2：应用原生自检 --folder-self-test（脱敏：$REPO=仓库根，$WORK=$REPO/构建/工作站-M0/MAC-01/MAC-01-review-01，$USERTMP=每用户临时目录）
+app=$WORK/Classic.app/Contents/MacOS/LabArchive
+== 运行前：$USERTMP 中 LabArchive*/labarchive*/FolderArchiveTest* 条目数与清单（只列名称与时间）==
+Dec 8 17:47:58 2026 FolderArchiveTest-5ADEF355-ECDE-43D3-B829-15E78F986790
+Dec 12 03:35:04 2026 LabArchive-edit-C0FADE34-3FB6-466B-AE39-DCF92F4C85EA
+Dec 12 00:06:40 2026 LabArchiveReading-03317D96-D749-489D-A8EC-B0A1509ED426
+Dec 11 10:59:43 2026 LabArchiveReading-06742FD3-28F7-4CA8-979A-A317CFF8669C
+Dec 11 10:47:23 2026 LabArchiveReading-13D3164D-0C85-455B-9AF7-1F323F0FFA04
+Dec 11 10:48:37 2026 LabArchiveReading-17019364-D88C-487A-B4EA-5C7F5616426E
+Dec 12 13:03:55 2026 LabArchiveReading-19B0E147-1AA0-4BEC-B46F-16F8EDED3D65
+Dec 13 14:46:02 2026 LabArchiveReading-1AD63CD5-89D3-4942-9FA2-F3879F137BB3
+Dec 11 15:32:34 2026 LabArchiveReading-202DC9B1-50E9-44C8-896A-CF35654417E9
+Dec 11 16:26:51 2026 LabArchiveReading-20B88BBE-6961-4C8D-A223-1AE9463A944E
+Dec 13 10:56:17 2026 LabArchiveReading-250E6571-D455-49B8-A3B1-DF04748E182B
+Dec 11 12:12:37 2026 LabArchiveReading-279BEE25-945A-47E4-98D7-A2347CAE4C44
+Dec 11 09:47:16 2026 LabArchiveReading-2B12B2EE-AC48-4151-97F4-4712FD019B7D
+Dec 11 10:57:08 2026 LabArchiveReading-30017075-B477-4734-96C1-7D9F3E1197EF
+Dec 13 14:49:11 2026 LabArchiveReading-3265AF96-C194-493D-9550-30DAFC92E811
+Dec 11 11:09:26 2026 LabArchiveReading-3B182A23-6E01-4EF9-8274-FB91E487237E
+Dec 11 16:37:00 2026 LabArchiveReading-437567B2-891D-4155-897D-C1AB5E8ABF00
+Dec 11 15:03:13 2026 LabArchiveReading-45F28799-BA32-45EB-8E4C-CCC5F58C6A5E
+Dec 13 14:40:16 2026 LabArchiveReading-4BCB3B68-6FDA-4ADF-98EF-E17615C6BB77
+Dec 11 09:45:50 2026 LabArchiveReading-50CD086A-BABC-4E29-91E3-8B663AB3030D
+Dec 11 11:10:44 2026 LabArchiveReading-54C61577-0B9C-40A7-B18B-22E65B7E863E
+Dec 11 09:44:56 2026 LabArchiveReading-573946FA-83C3-41D0-8ABE-68542F855B5E
+Dec 11 15:36:08 2026 LabArchiveReading-61B14B42-8A5D-4A6C-9911-DFB92B0A6DE8
+Dec 12 13:00:48 2026 LabArchiveReading-62647726-C151-46E9-9E83-7244CC154D96
+Dec 11 10:58:20 2026 LabArchiveReading-6686BDC0-233A-4640-B9D0-92674CB9E05F
+Dec 11 11:11:32 2026 LabArchiveReading-6C825C7B-97D9-449C-9276-681A3565697F
+Dec 11 15:17:16 2026 LabArchiveReading-6E45E851-248B-432D-9A4D-A59BC8F49F48
+Dec 12 18:08:33 2026 LabArchiveReading-7149B0A6-B5FB-4A89-B180-3BE597D3B771
+Dec 12 22:25:37 2026 LabArchiveReading-74C92117-5A78-428B-B1DC-6C9AB96E6288
+Dec 11 11:54:46 2026 LabArchiveReading-780DEE00-BEF9-487E-8D52-FD114E6D96C4
+Dec 11 23:32:28 2026 LabArchiveReading-7F167322-7C05-43CB-8DF9-A8ACDF4DF0EF
+Dec 13 14:47:50 2026 LabArchiveReading-82BD8BE2-91C6-4191-BA13-04DA8D38D81A
+Dec 12 22:25:02 2026 LabArchiveReading-850F34FD-62CC-414A-B21F-BA6A452C6084
+Dec 12 18:10:03 2026 LabArchiveReading-85669E66-36DA-48F5-BB07-C9F543ED0669
+Dec 11 10:47:22 2026 LabArchiveReading-86C14E7F-3D91-4B7C-8707-F91B2E096AAF
+Dec 11 12:17:03 2026 LabArchiveReading-9AB8E029-0EB3-4E2C-B003-3A4671042844
+Dec 11 23:42:52 2026 LabArchiveReading-9EA2B45D-A068-44F3-AA30-5EC51D58AB7E
+Dec 11 16:38:50 2026 LabArchiveReading-A0267884-CCC5-4B98-A77D-30D277005A40
+Dec 13 23:34:45 2026 LabArchiveReading-A51E89AD-91F4-4EFA-97D5-F2D355257242
+Dec 13 14:50:44 2026 LabArchiveReading-C8B7F157-59A6-471E-A1C2-1ECB7365E098
+Dec 11 15:05:01 2026 LabArchiveReading-CE4C9AFB-30F2-4810-A470-FE5D04F42EBB
+Dec 11 12:15:13 2026 LabArchiveReading-E0420B87-2719-4251-8CB4-4F995AB7AB79
+Dec 11 16:25:20 2026 LabArchiveReading-E184D5E6-D798-4C95-B7E4-FE7068F0EEF3
+Dec 12 00:12:50 2026 LabArchiveReading-E54A00E4-E495-47D9-BE58-958FDE5D2FD6
+Dec 12 00:09:59 2026 LabArchiveReading-EA10D7FA-4636-47F1-AACD-ADBC0E6C277D
+Dec 12 13:05:03 2026 LabArchiveReading-ED58F985-174F-4021-BDDF-A632343DD2D9
+Dec 13 23:33:13 2026 LabArchiveReading-EDCB3118-7200-43A9-8B61-31729ECCC46F
+Dec 11 09:48:46 2026 LabArchiveReading-F13CF24B-2D16-4689-A588-BF531F759995
+Dec 11 15:15:46 2026 LabArchiveReading-FE6C3D27-7EC0-4C16-BE68-CBF4E9D2A5D4
+before_count=49
+== run 1 ==
+PASS: archive group order, multiword path and name search, type filters and current-folder selection
+PASS: keyboard formula reference context, reversed ranges, and reference locks
+PASS: XLSX styles with blank cells, formula preservation, relative fills and 13 added formula cases
+PASS: original save, undo backup bytes, repeat saves, permission retention, stale snapshot/writer conflict, XLSX integrity and backup symlink refusal
+PASS: Prism surgical edits, protected cells, FCS and FlowJo reference checks, 5 formula/typing cases, Excel OOXML roundtrip
+PASS: WPS guarded round trips; Prism routed directly to native app
+PASS: folder grouping, original bytes, collision, same folder skip, symlink and out-of-root guards, new nested folder + six file types, exact Office template bytes, filename validation, duplicates, Excel and CSV preview
+folder_self_test_run1_exit=0
+== run 2 ==
+PASS: archive group order, multiword path and name search, type filters and current-folder selection
+PASS: keyboard formula reference context, reversed ranges, and reference locks
+PASS: XLSX styles with blank cells, formula preservation, relative fills and 13 added formula cases
+PASS: original save, undo backup bytes, repeat saves, permission retention, stale snapshot/writer conflict, XLSX integrity and backup symlink refusal
+PASS: Prism surgical edits, protected cells, FCS and FlowJo reference checks, 5 formula/typing cases, Excel OOXML roundtrip
+PASS: WPS guarded round trips; Prism routed directly to native app
+PASS: folder grouping, original bytes, collision, same folder skip, symlink and out-of-root guards, new nested folder + six file types, exact Office template bytes, filename validation, duplicates, Excel and CSV preview
+folder_self_test_run2_exit=0
+== 运行后条目数 ==
+after_count=49
+== 新增条目（应为空）==

@@ -1,0 +1,14 @@
+ARCH-01 dependency direction check
+root: <REPO>
+scanned roots: contracts, core, shell, hosts, editors, adapters, workers, tests
+present roots: contracts, core, shell, hosts, tests
+absent roots: editors, adapters, workers
+files scanned: 90 (python=28, js/ts=1), imports checked: 149, resolved edges: 38
+layer file counts: adapters=0, contracts=51, core=11, editors=0, hosts=5, shell=7, tests=16, workers=0
+violations: 0 {}
+legacy exceptions (listed; not checked by new layer rules):
+  - mac/ exists=true files=60 py=0 owner=legacy BASE-01 snapshot planned=M5/M6 退役评估（WIN-01/REL-01） | 旧版 macOS Swift/AppKit 应用源码，既有 BASE-01 基线，单目录混合宿主/界面/存储，不按新工作台分层
+  - win/ exists=true files=165 py=0 owner=legacy BASE-01 snapshot planned=WIN-01 / REL-01 | 旧版 Windows .NET/WinUI 源码，既有基线且未实机验证
+  - qa/ exists=true files=25 py=14 owner=legacy QA scripts planned=QA-01 | 旧版构建/复验脚本与 Swift/Java 测试辅助，属旧应用工程工具
+  - experiments/ exists=true files=64 py=11 owner=ADR-01 / ADR-02 planned=保留（不迁入正式层） | ADR-01/ADR-02 独立试验与证据脚本，一次性研究代码，不属于正式分层
+RESULT: ARCH CHECK PASS

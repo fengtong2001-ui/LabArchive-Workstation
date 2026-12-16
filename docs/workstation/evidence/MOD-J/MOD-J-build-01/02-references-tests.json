@@ -1,0 +1,244 @@
+{
+  "task": "MOD-J",
+  "contractVersion": "1.0.0",
+  "referenceSchema": "references.library.v1",
+  "citationPortSchema": "references.citation_port.v1",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-16T18:00:25+0800",
+  "pass": 46,
+  "fail": 0,
+  "scope": "EndNote/Zotero-style shared references library & citation port: J01 RIS/BibTeX batch import (two profiles independently), J02 citations/anchors/bidirectional locate/reorder/styles/isolation, J03 duplicate detection/merge/undo/alias redirect/attachments, S4 traceability + reopen, external desktop/native libraries explicitly unverified, static boundaries",
+  "results": [
+    {
+      "id": "B01_contract_config_versions",
+      "ok": true,
+      "detail": "{\"contractVersion\": \"1.0.0\", \"referenceSchema\": \"references.library.v1\", \"citationPortSchema\": \"references.citation_port.v1\"}"
+    },
+    {
+      "id": "B02_frozen_contracts_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B03_protected_existing_files_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 1191, \"diffs\": []}"
+    },
+    {
+      "id": "B04_reference_fixtures_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 6, \"diffs\": []}"
+    },
+    {
+      "id": "B05_references_editor_stdlib_only_no_fs_gui_peer_imports_no_private_access",
+      "ok": true,
+      "detail": "{\"badImports\": [], \"forbiddenTokens\": [], \"fsOrPrivateHits\": []}"
+    },
+    {
+      "id": "B06_no_gui_reference_or_office_processes_started",
+      "ok": true,
+      "detail": "{\"processes\": \"\"}"
+    },
+    {
+      "id": "B07_git_index_empty_no_staged_changes",
+      "ok": true,
+      "detail": "{\"staged\": \"\"}"
+    },
+    {
+      "id": "B08_error_responses_schema_valid_for_public_error_paths",
+      "ok": true,
+      "detail": "{\"checked\": 8, \"schemaValid\": true, \"codes\": [\"not_found\", \"not_found\", \"not_found\", \"not_found\", \"not_found\", \"not_found\", \"not_found\", \"validation_failed\"], \"invalidImportCounts\": {\"records\": 1, \"imported\": 0, \"duplicates\": 0, \"invalid\": 1}}"
+    },
+    {
+      "id": "B09_single_shared_implementation_and_public_port_only_composition",
+      "ok": true,
+      "detail": "{\"files\": [\"__init__.py\", \"authors.py\", \"bibtex.py\", \"citation_port.py\", \"envelope.py\", \"profiles.py\", \"ris.py\", \"session.py\", \"styles.py\"], \"sharedInterfaces\": {\"entryIdScheme\": \"ref-NNNN (stable, same across both profiles; aliases redirect after merge)\", \"attachmentRefSchema\": [\"attachmentId\", \"entryId\", \"kind\", \"label\", \"filename\", \"mediaType\", \"sizeBytes\", \"sha256\", \"sandboxRef\"], \"citationRenderInterface\": [\"render(citations, entries_by_id, style)\", \"CitationPort.insert_citation\", \"CitationPort.set_citation_style\", \"CitationPort.locate_entry\", \"CitationPort.locate_citation\"], \"styles\": [\"numeric\", \"author-year\"], \"importFormats\": [\"ris\", \"bibtex\"], \"sharedSessionImplementation\": \"editors/references/session.py ReferenceSession\", \"sharedPortImplementation\": \"editors/references/citation_port.py CitationPort\"}, \"noSqliteUsage\": true}"
+    },
+    {
+      "id": "C01_two_profiles_share_interfaces_and_capability_diff_declared",
+      "ok": true,
+      "detail": "{\"profiles\": {\"endnote\": {\"label\": \"EndNote 风格参考配置\", \"default\": \"numeric\", \"native\": [\".enl\", \".enlp\", \".sqlite\", \"EndNote XML/library folder\"]}, \"zotero\": {\"label\": \"Zotero 风格参考配置\", \"default\": \"author-year\", \"native\": [\"zotero.sqlite\", \"Zotero RDF/JSON export\", \"storage/ attachments\"]}}, \"summary\": {\"capabilities\": 11, \"byStatus\": {\"supported\": 7, \"limited_degradation\": 1, \"unsupported\": 2, \"unverified_external\": 1}, \"profiles\": 2, \"citationStyles\": [\"numeric\", \"author-year\"]}, \"shared\": {\"entryIdScheme\": \"ref-NNNN (stable, same across both profiles; aliases redirect after merge)\", \"attachmentRefSchema\": [\"attachmentId\", \"entryId\", \"kind\", \"label\", \"filename\", \"mediaType\", \"sizeBytes\", \"sha256\", \"sandboxRef\"], \"citationRenderInterface\": [\"render(citations, entries_by_id, style)\", \"CitationPort.insert_citation\", \"CitationPort.set_citation_style\", \"CitationPort.locate_entry\", \"CitationPort.locate_citation\"], \"styles\": [\"numeric\", \"author-year\"], \"importFormats\": [\"ris\", \"bibtex\"], \"sharedSessionImplementation\": \"editors/references/session.py ReferenceSession\", \"sharedPortImplementation\": \"editors/references/citation_port.py CitationPort\"}}"
+    },
+    {
+      "id": "C02_style_specs_page_rules_and_same_year_disambiguation_units",
+      "ok": true,
+      "detail": "{\"pageCases\": {\"none\": null, \"empty\": null, \"single\": \"p. 5\", \"prefixed\": \"p. 5\", \"range\": \"pp. 5-7\", \"range_double\": \"pp. 5-7\", \"range_en\": \"pp. 5-7\", \"list\": \"pp. 12, 14\", \"text\": \"p. Section 2\"}, \"suffixes\": {\"ref-1\": \"a\", \"ref-2\": \"b\", \"ref-3\": \"\", \"ref-4\": \"\"}, \"styleSpecs\": {\"numeric\": \"数字序（numeric）\", \"author-year\": \"作者年份制（author-year）\"}, \"decode\": \"Café Österreich çava\"}"
+    },
+    {
+      "id": "C03_external_desktop_and_native_libraries_explicitly_unverified",
+      "ok": true,
+      "detail": "{\"report\": {\"verified\": false, \"policy\": \"headless boundary: no EndNote/Zotero/Office/WPS/GUI launch; no user library/attachment/config read or write; no network\", \"softwareStatement\": \"EndNote and Zotero desktop software are not installed/downloaded/launched by this card; native library files and user configs were not accessed\", \"profiles\": {\"endnote\": {\"profileId\": \"endnote\", \"label\": \"EndNote 风格参考配置\", \"desktopSoftware\": \"EndNote desktop (not launched/verified)\", \"nativeLibraries\": [\".enl\", \".enlp\", \".sqlite\", \"EndNote XML\"], \"unverifiedCapabilities\": [\"real EndNote desktop open/import/export\", \"EndNote styles/filters\", \"Word plugin citation fields\", \"EndNote sync/login\", \"PDF annotations\"], \"verified\": false, \"reason\": \"headless_boundary_forbids_launching_gui_reference_software_or_reading_user_libraries\", \"requiredForVerification\": \"owner-approved isolated desktop window/VM and sandboxed library copies\", \"currentEvidence\": \"internal profile tests only (RIS/BibTeX, citation port, merge/undo)\"}, \"zotero\": {\"profileId\": \"zotero\", \"label\": \"Zotero 风格参考配置\", \"desktopSoftware\": \"Zotero desktop (not launched/verified)\", \"nativeLibraries\": [\"zotero.sqlite\", \"storage/\", \"Zotero RDF/JSON\"]..."
+    },
+    {
+      "id": "J01_01_endnote_ris_import_preserves_authors_order_fields_and_identifiers",
+      "ok": true,
+      "detail": "{\"risReport\": {\"counts\": {\"records\": 4, \"imported\": 2, \"duplicates\": 1, \"invalid\": 1}, \"importedEntryIds\": [\"ref-0001\", \"ref-0002\"], \"duplicates\": [{\"recordIndex\": 3, \"format\": \"ris\", \"sourceName\": \"synthetic-ris.txt\", \"recordKey\": \"\", \"reason\": \"duplicate_match\", \"matchKeys\": [\"doi:10.1000/ris.2020.001\", \"title-year-author:中文标题与 english title|2020|smith\"], \"matchedEntryIds\": [\"ref-0001\"], \"title\": \"中文标题与 English Title\", \"year\": \"2020\", \"identifiers\": {\"DOI\": \"10.1000/RIS.2020.001\"}, \"action\": \"skipped\"}], \"invalid\": [{\"recordIndex\": 4, \"format\": \"ris\", \"sourceName\": \"synthetic-ris.txt\", \"recordKey\": \"\", \"title\": \"Broken record without year or authors\", \"year\": \"\", \"errors\": [{\"reason\": \"invalid_year\", \"field\": \"year\", \"message\": \"year must be a 4-digit year\", \"value\": \"\"}, {\"reason\": \"missing_authors\", \"field\": \"authors\", \"message\": \"at least one author is required\"}], \"rawSha256\": \"a6c42f407261726a5fb26c99e5a3045457d473bd2903592217812a06a73ec208\"}]}, \"entries\": [{\"entryId\": \"ref-0001\", \"entryType\": \"article-journal\", \"title\": \"中文标题与 English Title\", \"year\": \"2020\", \"authors\": [\"Smith\", \"张三\", \"World Health Organization\"], \"literal\": [false, true, true], \"identifiers\": {\"DOI\": \"10.1..."
+    },
+    {
+      "id": "J01_02_endnote_ris_duplicates_invalid_explicit_and_reimport_dedup",
+      "ok": true,
+      "detail": "{\"duplicates\": [{\"recordIndex\": 3, \"format\": \"ris\", \"sourceName\": \"synthetic-ris.txt\", \"recordKey\": \"\", \"reason\": \"duplicate_match\", \"matchKeys\": [\"doi:10.1000/ris.2020.001\", \"title-year-author:中文标题与 english title|2020|smith\"], \"matchedEntryIds\": [\"ref-0001\"], \"title\": \"中文标题与 English Title\", \"year\": \"2020\", \"identifiers\": {\"DOI\": \"10.1000/RIS.2020.001\"}, \"action\": \"skipped\"}], \"invalid\": [{\"recordIndex\": 4, \"format\": \"ris\", \"sourceName\": \"synthetic-ris.txt\", \"recordKey\": \"\", \"title\": \"Broken record without year or authors\", \"year\": \"\", \"errors\": [{\"reason\": \"invalid_year\", \"field\": \"year\", \"message\": \"year must be a 4-digit year\", \"value\": \"\"}, {\"reason\": \"missing_authors\", \"field\": \"authors\", \"message\": \"at least one author is required\"}], \"rawSha256\": \"a6c42f407261726a5fb26c99e5a3045457d473bd2903592217812a06a73ec208\"}], \"reimportCounts\": {\"records\": 4, \"imported\": 0, \"duplicates\": 3, \"invalid\": 1}}"
+    },
+    {
+      "id": "J01_03_endnote_bibtex_import_braces_accents_institutional_cjk_and_identifiers",
+      "ok": true,
+      "detail": "{\"bibReport\": {\"counts\": {\"records\": 5, \"imported\": 3, \"duplicates\": 0, \"invalid\": 2}, \"importedEntryIds\": [\"ref-0003\", \"ref-0004\", \"ref-0005\"], \"duplicates\": [], \"invalid\": [{\"recordIndex\": 4, \"format\": \"bibtex\", \"sourceName\": \"synthetic-bib.bib\", \"recordKey\": \"badmissingtitle\", \"title\": \"\", \"year\": \"2020\", \"errors\": [{\"reason\": \"missing_title\", \"field\": \"title\", \"message\": \"title is required\"}], \"rawSha256\": \"1964ccfd1579b2830c746c8c82e62f7c26c8db7a19f241abb8c5d2649875eeea\"}, {\"recordIndex\": 5, \"format\": \"bibtex\", \"sourceName\": \"synthetic-bib.bib\", \"recordKey\": \"badyear\", \"title\": \"Bad Year\", \"year\": \"\", \"errors\": [{\"reason\": \"invalid_year\", \"field\": \"year\", \"message\": \"year must be a 4-digit year\", \"value\": \"20XX\"}], \"rawSha256\": \"2eeea65450f24463ff614d374b8b162ddb56e18798d4b2e9e87bff712616e5f4\"}]}, \"entries\": [{\"entryId\": \"ref-0003\", \"entryType\": \"article-journal\", \"title\": \"A Study of Café and Österreich and çava\", \"year\": \"2020\", \"authors\": [\"Smith\", \"张三\", \"World Health Organization\"], \"literal\": [false, true, true], \"identifiers\": {\"DOI\": \"10.1000/bib.2020.002\", \"ISSN\": \"1234-5678\"}, \"containerTitle\": \"Journal of Synthetic Tests\", \"volume\": \"12\", \"issue\": \"3\", \"pages\": \"45-6..."
+    },
+    {
+      "id": "J01_04_endnote_bibtex_invalid_report_and_source_provenance_traceable",
+      "ok": true,
+      "detail": "{\"invalidBib\": [{\"recordIndex\": 4, \"format\": \"bibtex\", \"sourceName\": \"synthetic-bib.bib\", \"recordKey\": \"badmissingtitle\", \"title\": \"\", \"year\": \"2020\", \"errors\": [{\"reason\": \"missing_title\", \"field\": \"title\", \"message\": \"title is required\"}], \"rawSha256\": \"1964ccfd1579b2830c746c8c82e62f7c26c8db7a19f241abb8c5d2649875eeea\"}, {\"recordIndex\": 5, \"format\": \"bibtex\", \"sourceName\": \"synthetic-bib.bib\", \"recordKey\": \"badyear\", \"title\": \"Bad Year\", \"year\": \"\", \"errors\": [{\"reason\": \"invalid_year\", \"field\": \"year\", \"message\": \"year must be a 4-digit year\", \"value\": \"20XX\"}], \"rawSha256\": \"2eeea65450f24463ff614d374b8b162ddb56e18798d4b2e9e87bff712616e5f4\"}], \"batches\": {\"batch-0001\": {\"recordCount\": 4, \"imported\": 2, \"duplicates\": 1, \"invalid\": 1}, \"batch-0002\": {\"recordCount\": 4, \"imported\": 0, \"duplicates\": 3, \"invalid\": 1}, \"batch-0003\": {\"recordCount\": 5, \"imported\": 3, \"duplicates\": 0, \"invalid\": 2}}, \"sources\": {\"ref-0001\": {\"batchId\": \"batch-0001\", \"format\": \"ris\", \"sourceName\": \"synthetic-ris.txt\", \"recordIndex\": 1, \"recordKey\": \"\", \"recordSha256\": \"e87b75c25c3a8a07f71c4332cf7a5b5d3bbc9596957402cd8524537775410f9e\"}, \"ref-0003\": {\"batchId\": \"batch-0003\", \"format\": \"bibtex\", \"sourceName\":..."
+    },
+    {
+      "id": "J01_01_zotero_ris_import_preserves_authors_order_fields_and_identifiers",
+      "ok": true,
+      "detail": "{\"risReport\": {\"counts\": {\"records\": 4, \"imported\": 2, \"duplicates\": 1, \"invalid\": 1}, \"importedEntryIds\": [\"ref-0001\", \"ref-0002\"], \"duplicates\": [{\"recordIndex\": 3, \"format\": \"ris\", \"sourceName\": \"synthetic-ris.txt\", \"recordKey\": \"\", \"reason\": \"duplicate_match\", \"matchKeys\": [\"doi:10.1000/ris.2020.001\", \"title-year-author:中文标题与 english title|2020|smith\"], \"matchedEntryIds\": [\"ref-0001\"], \"title\": \"中文标题与 English Title\", \"year\": \"2020\", \"identifiers\": {\"DOI\": \"10.1000/RIS.2020.001\"}, \"action\": \"skipped\"}], \"invalid\": [{\"recordIndex\": 4, \"format\": \"ris\", \"sourceName\": \"synthetic-ris.txt\", \"recordKey\": \"\", \"title\": \"Broken record without year or authors\", \"year\": \"\", \"errors\": [{\"reason\": \"invalid_year\", \"field\": \"year\", \"message\": \"year must be a 4-digit year\", \"value\": \"\"}, {\"reason\": \"missing_authors\", \"field\": \"authors\", \"message\": \"at least one author is required\"}], \"rawSha256\": \"a6c42f407261726a5fb26c99e5a3045457d473bd2903592217812a06a73ec208\"}]}, \"entries\": [{\"entryId\": \"ref-0001\", \"entryType\": \"article-journal\", \"title\": \"中文标题与 English Title\", \"year\": \"2020\", \"authors\": [\"Smith\", \"张三\", \"World Health Organization\"], \"literal\": [false, true, true], \"identifiers\": {\"DOI\": \"10.1..."
+    },
+    {
+      "id": "J01_02_zotero_ris_duplicates_invalid_explicit_and_reimport_dedup",
+      "ok": true,
+      "detail": "{\"duplicates\": [{\"recordIndex\": 3, \"format\": \"ris\", \"sourceName\": \"synthetic-ris.txt\", \"recordKey\": \"\", \"reason\": \"duplicate_match\", \"matchKeys\": [\"doi:10.1000/ris.2020.001\", \"title-year-author:中文标题与 english title|2020|smith\"], \"matchedEntryIds\": [\"ref-0001\"], \"title\": \"中文标题与 English Title\", \"year\": \"2020\", \"identifiers\": {\"DOI\": \"10.1000/RIS.2020.001\"}, \"action\": \"skipped\"}], \"invalid\": [{\"recordIndex\": 4, \"format\": \"ris\", \"sourceName\": \"synthetic-ris.txt\", \"recordKey\": \"\", \"title\": \"Broken record without year or authors\", \"year\": \"\", \"errors\": [{\"reason\": \"invalid_year\", \"field\": \"year\", \"message\": \"year must be a 4-digit year\", \"value\": \"\"}, {\"reason\": \"missing_authors\", \"field\": \"authors\", \"message\": \"at least one author is required\"}], \"rawSha256\": \"a6c42f407261726a5fb26c99e5a3045457d473bd2903592217812a06a73ec208\"}], \"reimportCounts\": {\"records\": 4, \"imported\": 0, \"duplicates\": 3, \"invalid\": 1}}"
+    },
+    {
+      "id": "J01_03_zotero_bibtex_import_braces_accents_institutional_cjk_and_identifiers",
+      "ok": true,
+      "detail": "{\"bibReport\": {\"counts\": {\"records\": 5, \"imported\": 3, \"duplicates\": 0, \"invalid\": 2}, \"importedEntryIds\": [\"ref-0003\", \"ref-0004\", \"ref-0005\"], \"duplicates\": [], \"invalid\": [{\"recordIndex\": 4, \"format\": \"bibtex\", \"sourceName\": \"synthetic-bib.bib\", \"recordKey\": \"badmissingtitle\", \"title\": \"\", \"year\": \"2020\", \"errors\": [{\"reason\": \"missing_title\", \"field\": \"title\", \"message\": \"title is required\"}], \"rawSha256\": \"1964ccfd1579b2830c746c8c82e62f7c26c8db7a19f241abb8c5d2649875eeea\"}, {\"recordIndex\": 5, \"format\": \"bibtex\", \"sourceName\": \"synthetic-bib.bib\", \"recordKey\": \"badyear\", \"title\": \"Bad Year\", \"year\": \"\", \"errors\": [{\"reason\": \"invalid_year\", \"field\": \"year\", \"message\": \"year must be a 4-digit year\", \"value\": \"20XX\"}], \"rawSha256\": \"2eeea65450f24463ff614d374b8b162ddb56e18798d4b2e9e87bff712616e5f4\"}]}, \"entries\": [{\"entryId\": \"ref-0003\", \"entryType\": \"article-journal\", \"title\": \"A Study of Café and Österreich and çava\", \"year\": \"2020\", \"authors\": [\"Smith\", \"张三\", \"World Health Organization\"], \"literal\": [false, true, true], \"identifiers\": {\"DOI\": \"10.1000/bib.2020.002\", \"ISSN\": \"1234-5678\"}, \"containerTitle\": \"Journal of Synthetic Tests\", \"volume\": \"12\", \"issue\": \"3\", \"pages\": \"45-6..."
+    },
+    {
+      "id": "J01_04_zotero_bibtex_invalid_report_and_source_provenance_traceable",
+      "ok": true,
+      "detail": "{\"invalidBib\": [{\"recordIndex\": 4, \"format\": \"bibtex\", \"sourceName\": \"synthetic-bib.bib\", \"recordKey\": \"badmissingtitle\", \"title\": \"\", \"year\": \"2020\", \"errors\": [{\"reason\": \"missing_title\", \"field\": \"title\", \"message\": \"title is required\"}], \"rawSha256\": \"1964ccfd1579b2830c746c8c82e62f7c26c8db7a19f241abb8c5d2649875eeea\"}, {\"recordIndex\": 5, \"format\": \"bibtex\", \"sourceName\": \"synthetic-bib.bib\", \"recordKey\": \"badyear\", \"title\": \"Bad Year\", \"year\": \"\", \"errors\": [{\"reason\": \"invalid_year\", \"field\": \"year\", \"message\": \"year must be a 4-digit year\", \"value\": \"20XX\"}], \"rawSha256\": \"2eeea65450f24463ff614d374b8b162ddb56e18798d4b2e9e87bff712616e5f4\"}], \"batches\": {\"batch-0001\": {\"recordCount\": 4, \"imported\": 2, \"duplicates\": 1, \"invalid\": 1}, \"batch-0002\": {\"recordCount\": 4, \"imported\": 0, \"duplicates\": 3, \"invalid\": 1}, \"batch-0003\": {\"recordCount\": 5, \"imported\": 3, \"duplicates\": 0, \"invalid\": 2}}, \"sources\": {\"ref-0001\": {\"batchId\": \"batch-0001\", \"format\": \"ris\", \"sourceName\": \"synthetic-ris.txt\", \"recordIndex\": 1, \"recordKey\": \"\", \"recordSha256\": \"e87b75c25c3a8a07f71c4332cf7a5b5d3bbc9596957402cd8524537775410f9e\"}, \"ref-0003\": {\"batchId\": \"batch-0003\", \"format\": \"bibtex\", \"sourceName\":..."
+    },
+    {
+      "id": "J02_01_endnote_collections_tags_attachments_metadata_sandbox_refs_and_default_style",
+      "ok": true,
+      "detail": "{\"profile\": \"endnote\", \"defaultStyle\": \"numeric\", \"portStyle\": \"numeric\", \"attachments\": [{\"attachmentId\": \"att-0001\", \"entryId\": \"ref-0001\", \"kind\": \"metadata\", \"label\": \"RIS paper metadata\", \"filename\": \"ris-paper.pdf\", \"mediaType\": \"application/pdf\", \"sizeBytes\": 1234, \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"sandboxRef\": \"\", \"metadata\": {}}, {\"attachmentId\": \"att-0002\", \"entryId\": \"ref-0001\", \"kind\": \"sandbox-ref\", \"label\": \"RIS paper sandbox\", \"filename\": \"ris-paper.pdf\", \"mediaType\": \"application/pdf\", \"sizeBytes\": 38, \"sha256\": \"4b8f869745871dae8ddad596d929a1d4ffe2e636cff54eb4e9069d0a05e032dc\", \"sandboxRef\": \"sandbox/attachments/ris-paper.pdf\", \"metadata\": {}}], \"collectionEntries\": [\"ref-0001\", \"ref-0003\"], \"searchCafe\": [\"ref-0003\"], \"attachmentFileSha\": \"4b8f869745871dae8ddad596d929a1d4ffe2e636cff54eb4e9069d0a05e032dc\"}"
+    },
+    {
+      "id": "J02_02_endnote_numeric_citations_pages_numbers_anchors_and_document_display",
+      "ok": true,
+      "detail": "{\"citationIds\": {\"c1\": \"cit-0001\", \"c2\": \"cit-0002\", \"c3\": \"cit-0003\", \"c4\": \"cit-0004\"}, \"citations\": [{\"citationId\": \"cit-0001\", \"entryId\": \"ref-0001\", \"resolvedEntryId\": \"ref-0001\", \"page\": \"5\", \"pageLabel\": \"p. 5\", \"blockId\": \"p4\", \"displayText\": \"[1, p. 5]\", \"position\": 1, \"number\": 1, \"yearLabel\": \"2020\", \"suffix\": \"\"}, {\"citationId\": \"cit-0002\", \"entryId\": \"ref-0002\", \"resolvedEntryId\": \"ref-0002\", \"page\": \"12\", \"pageLabel\": \"p. 12\", \"blockId\": \"p5\", \"displayText\": \"[2, p. 12]\", \"position\": 2, \"number\": 2, \"yearLabel\": \"2021\", \"suffix\": \"\"}, {\"citationId\": \"cit-0003\", \"entryId\": \"ref-0003\", \"resolvedEntryId\": \"ref-0003\", \"page\": \"5-7\", \"pageLabel\": \"pp. 5-7\", \"blockId\": \"p6\", \"displayText\": \"[3, pp. 5-7]\", \"position\": 3, \"number\": 3, \"yearLabel\": \"2020\", \"suffix\": \"\"}, {\"citationId\": \"cit-0004\", \"entryId\": \"ref-0004\", \"resolvedEntryId\": \"ref-0004\", \"page\": \"9\", \"pageLabel\": \"p. 9\", \"blockId\": \"p7\", \"displayText\": \"[4, p. 9]\", \"position\": 4, \"number\": 4, \"yearLabel\": \"2021\", \"suffix\": \"\"}], \"bibliography\": [{\"entryId\": \"ref-0001\", \"number\": 1, \"text\": \"[1] Smith J., 张三, World Health Organization (2020). 中文标题与 English Title. Journal of Synthetic Tests, 12(3), 45-60. https://do..."
+    },
+    {
+      "id": "J02_03_endnote_bidirectional_locate_citation_entry_attachments_and_bibliography",
+      "ok": true,
+      "detail": "{\"locateCitation\": {\"citationId\": \"cit-0001\", \"blockId\": \"p4\", \"entryId\": \"ref-0001\", \"page\": \"5\", \"pageLabel\": \"p. 5\", \"position\": 1, \"number\": 1, \"displayText\": \"[1, p. 5]\", \"attachments\": [{\"attachmentId\": \"att-0001\", \"entryId\": \"ref-0001\", \"kind\": \"metadata\", \"label\": \"RIS paper metadata\", \"filename\": \"ris-paper.pdf\", \"mediaType\": \"application/pdf\", \"sizeBytes\": 1234, \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"sandboxRef\": \"\", \"metadata\": {}}, {\"attachmentId\": \"att-0002\", \"entryId\": \"ref-0001\", \"kind\": \"sandbox-ref\", \"label\": \"RIS paper sandbox\", \"filename\": \"ris-paper.pdf\", \"mediaType\": \"application/pdf\", \"sizeBytes\": 38, \"sha256\": \"4b8f869745871dae8ddad596d929a1d4ffe2e636cff54eb4e9069d0a05e032dc\", \"sandboxRef\": \"sandbox/attachments/ris-paper.pdf\", \"metadata\": {}}]}, \"locateEntry\": {\"requestedId\": \"ref-0001\", \"resolvedId\": \"ref-0001\", \"citations\": [{\"citationId\": \"cit-0001\", \"entryId\": \"ref-0001\", \"resolvedEntryId\": \"ref-0001\", \"page\": \"5\", \"pageLabel\": \"p. 5\", \"blockId\": \"p4\", \"displayText\": \"[1, p. 5]\", \"position\": 1, \"number\": 1, \"yearLabel\": \"2020\", \"suffix\": \"\", \"textInDocument\": \"[1, p. 5]\"}], \"attachments\": [{\"attachmentId\": \"att-0001..."
+    },
+    {
+      "id": "J02_04_endnote_move_citation_renumbers_citations_and_bibliography",
+      "ok": true,
+      "detail": "{\"order\": [\"cit-0004\", \"cit-0001\", \"cit-0002\", \"cit-0003\"], \"citations\": [{\"citationId\": \"cit-0004\", \"entryId\": \"ref-0004\", \"resolvedEntryId\": \"ref-0004\", \"page\": \"9\", \"pageLabel\": \"p. 9\", \"blockId\": \"p9\", \"displayText\": \"[1, p. 9]\", \"position\": 1, \"number\": 1, \"yearLabel\": \"2021\", \"suffix\": \"\"}, {\"citationId\": \"cit-0001\", \"entryId\": \"ref-0001\", \"resolvedEntryId\": \"ref-0001\", \"page\": \"5\", \"pageLabel\": \"p. 5\", \"blockId\": \"p10\", \"displayText\": \"[2, p. 5]\", \"position\": 2, \"number\": 2, \"yearLabel\": \"2020\", \"suffix\": \"\"}, {\"citationId\": \"cit-0002\", \"entryId\": \"ref-0002\", \"resolvedEntryId\": \"ref-0002\", \"page\": \"12\", \"pageLabel\": \"p. 12\", \"blockId\": \"p11\", \"displayText\": \"[3, p. 12]\", \"position\": 3, \"number\": 3, \"yearLabel\": \"2021\", \"suffix\": \"\"}, {\"citationId\": \"cit-0003\", \"entryId\": \"ref-0003\", \"resolvedEntryId\": \"ref-0003\", \"page\": \"5-7\", \"pageLabel\": \"pp. 5-7\", \"blockId\": \"p12\", \"displayText\": \"[4, pp. 5-7]\", \"position\": 4, \"number\": 4, \"yearLabel\": \"2020\", \"suffix\": \"\"}], \"bibliography\": [{\"entryId\": \"ref-0004\", \"number\": 1}, {\"entryId\": \"ref-0001\", \"number\": 2}, {\"entryId\": \"ref-0002\", \"number\": 3}, {\"entryId\": \"ref-0003\", \"number\": 4}], \"documentTexts\": [[\"p1\", \"Introduction paragr..."
+    },
+    {
+      "id": "J02_05_endnote_style_switch_author_year_disambiguation_sort_and_pages",
+      "ok": true,
+      "detail": "{\"styleResult\": {\"ok\": true, \"previousStyle\": \"numeric\", \"style\": \"author-year\", \"changedCitationIds\": [\"cit-0004\", \"cit-0001\", \"cit-0002\", \"cit-0003\"]}, \"citations\": [{\"citationId\": \"cit-0004\", \"entryId\": \"ref-0004\", \"resolvedEntryId\": \"ref-0004\", \"page\": \"9\", \"pageLabel\": \"p. 9\", \"blockId\": \"p13\", \"displayText\": \"(Lee & 王小明, 2021, p. 9)\", \"position\": 1, \"number\": 1, \"yearLabel\": \"2021\", \"suffix\": \"\"}, {\"citationId\": \"cit-0001\", \"entryId\": \"ref-0001\", \"resolvedEntryId\": \"ref-0001\", \"page\": \"5\", \"pageLabel\": \"p. 5\", \"blockId\": \"p14\", \"displayText\": \"(Smith et al., 2020b, p. 5)\", \"position\": 2, \"number\": 2, \"yearLabel\": \"2020b\", \"suffix\": \"b\"}, {\"citationId\": \"cit-0002\", \"entryId\": \"ref-0002\", \"resolvedEntryId\": \"ref-0002\", \"page\": \"12\", \"pageLabel\": \"p. 12\", \"blockId\": \"p15\", \"displayText\": \"(中国疾病预防控制中心, 2021, p. 12)\", \"position\": 3, \"number\": 3, \"yearLabel\": \"2021\", \"suffix\": \"\"}, {\"citationId\": \"cit-0003\", \"entryId\": \"ref-0003\", \"resolvedEntryId\": \"ref-0003\", \"page\": \"5-7\", \"pageLabel\": \"pp. 5-7\", \"blockId\": \"p16\", \"displayText\": \"(Smith et al., 2020a, pp. 5-7)\", \"position\": 4, \"number\": 4, \"yearLabel\": \"2020a\", \"suffix\": \"a\"}], \"bibliography\": [{\"entryId\": \"ref-0004\", \"yearLabel..."
+    },
+    {
+      "id": "J02_06_endnote_style_switch_isolated_metadata_attachments_comments_unchanged",
+      "ok": true,
+      "detail": "{\"librarySnapshotUnchanged\": true, \"entriesUnchanged\": true, \"attachmentsUnchanged\": true, \"commentsUnchanged\": true, \"headerUnchanged\": true, \"attachmentFileUnchanged\": true}"
+    },
+    {
+      "id": "J02_07_endnote_reflow_changes_only_citation_blocks_prose_and_comments_intact",
+      "ok": true,
+      "detail": "{\"documentBlocks\": [[\"p1\", \"Introduction paragraph about synthetic literature.\"], [\"p13\", \"(Lee & 王小明, 2021, p. 9)\"], [\"p14\", \"(Smith et al., 2020b, p. 5)\"], [\"p2\", \"Methods paragraph with a comment.\"], [\"p15\", \"(中国疾病预防控制中心, 2021, p. 12)\"], [\"p3\", \"Results paragraph.\"], [\"p16\", \"(Smith et al., 2020a, pp. 5-7)\"]], \"comments\": [{\"commentId\": \"c1\", \"author\": \"审阅者\", \"initials\": \"R\", \"text\": \"Reviewer note: keep unchanged\", \"targetBlockId\": \"p2\"}]}"
+    },
+    {
+      "id": "J02_08_endnote_snapshot_reopen_s4_path_traceable_and_style_switchable",
+      "ok": true,
+      "detail": "{\"reopenStyle\": \"author-year\", \"reopenTexts\": [\"Introduction paragraph about synthetic literature.\", \"(Lee & 王小明, 2021, p. 9)\", \"(Smith et al., 2020b, p. 5)\", \"Methods paragraph with a comment.\", \"(中国疾病预防控制中心, 2021, p. 12)\", \"Results paragraph.\", \"(Smith et al., 2020a, pp. 5-7)\"], \"locateAfterReopen\": {\"citationId\": \"cit-0001\", \"entryId\": \"ref-0001\", \"resolvedEntryId\": \"ref-0001\", \"displayText\": \"(Smith et al., 2020b, p. 5)\", \"pageLabel\": \"p. 5\", \"position\": 2, \"number\": 2}, \"styleBack\": {\"ok\": true, \"style\": \"numeric\", \"previousStyle\": \"author-year\"}, \"numericAgain\": [\"[1, p. 9]\", \"[2, p. 5]\", \"[3, p. 12]\", \"[4, pp. 5-7]\"]}"
+    },
+    {
+      "id": "J02_01_zotero_collections_tags_attachments_metadata_sandbox_refs_and_default_style",
+      "ok": true,
+      "detail": "{\"profile\": \"zotero\", \"defaultStyle\": \"author-year\", \"portStyle\": \"numeric\", \"attachments\": [{\"attachmentId\": \"att-0001\", \"entryId\": \"ref-0001\", \"kind\": \"metadata\", \"label\": \"RIS paper metadata\", \"filename\": \"ris-paper.pdf\", \"mediaType\": \"application/pdf\", \"sizeBytes\": 1234, \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"sandboxRef\": \"\", \"metadata\": {}}, {\"attachmentId\": \"att-0002\", \"entryId\": \"ref-0001\", \"kind\": \"sandbox-ref\", \"label\": \"RIS paper sandbox\", \"filename\": \"ris-paper.pdf\", \"mediaType\": \"application/pdf\", \"sizeBytes\": 37, \"sha256\": \"b39cfd583fc1d5ed74360ab671c6e7bf4a61c120290e17a29dbe1f7700a15e1c\", \"sandboxRef\": \"sandbox/attachments/ris-paper.pdf\", \"metadata\": {}}], \"collectionEntries\": [\"ref-0001\", \"ref-0003\"], \"searchCafe\": [\"ref-0003\"], \"attachmentFileSha\": \"b39cfd583fc1d5ed74360ab671c6e7bf4a61c120290e17a29dbe1f7700a15e1c\"}"
+    },
+    {
+      "id": "J02_02_zotero_numeric_citations_pages_numbers_anchors_and_document_display",
+      "ok": true,
+      "detail": "{\"citationIds\": {\"c1\": \"cit-0001\", \"c2\": \"cit-0002\", \"c3\": \"cit-0003\", \"c4\": \"cit-0004\"}, \"citations\": [{\"citationId\": \"cit-0001\", \"entryId\": \"ref-0001\", \"resolvedEntryId\": \"ref-0001\", \"page\": \"5\", \"pageLabel\": \"p. 5\", \"blockId\": \"p4\", \"displayText\": \"[1, p. 5]\", \"position\": 1, \"number\": 1, \"yearLabel\": \"2020\", \"suffix\": \"\"}, {\"citationId\": \"cit-0002\", \"entryId\": \"ref-0002\", \"resolvedEntryId\": \"ref-0002\", \"page\": \"12\", \"pageLabel\": \"p. 12\", \"blockId\": \"p5\", \"displayText\": \"[2, p. 12]\", \"position\": 2, \"number\": 2, \"yearLabel\": \"2021\", \"suffix\": \"\"}, {\"citationId\": \"cit-0003\", \"entryId\": \"ref-0003\", \"resolvedEntryId\": \"ref-0003\", \"page\": \"5-7\", \"pageLabel\": \"pp. 5-7\", \"blockId\": \"p6\", \"displayText\": \"[3, pp. 5-7]\", \"position\": 3, \"number\": 3, \"yearLabel\": \"2020\", \"suffix\": \"\"}, {\"citationId\": \"cit-0004\", \"entryId\": \"ref-0004\", \"resolvedEntryId\": \"ref-0004\", \"page\": \"9\", \"pageLabel\": \"p. 9\", \"blockId\": \"p7\", \"displayText\": \"[4, p. 9]\", \"position\": 4, \"number\": 4, \"yearLabel\": \"2021\", \"suffix\": \"\"}], \"bibliography\": [{\"entryId\": \"ref-0001\", \"number\": 1, \"text\": \"[1] Smith J., 张三, World Health Organization (2020). 中文标题与 English Title. Journal of Synthetic Tests, 12(3), 45-60. https://do..."
+    },
+    {
+      "id": "J02_03_zotero_bidirectional_locate_citation_entry_attachments_and_bibliography",
+      "ok": true,
+      "detail": "{\"locateCitation\": {\"citationId\": \"cit-0001\", \"blockId\": \"p4\", \"entryId\": \"ref-0001\", \"page\": \"5\", \"pageLabel\": \"p. 5\", \"position\": 1, \"number\": 1, \"displayText\": \"[1, p. 5]\", \"attachments\": [{\"attachmentId\": \"att-0001\", \"entryId\": \"ref-0001\", \"kind\": \"metadata\", \"label\": \"RIS paper metadata\", \"filename\": \"ris-paper.pdf\", \"mediaType\": \"application/pdf\", \"sizeBytes\": 1234, \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"sandboxRef\": \"\", \"metadata\": {}}, {\"attachmentId\": \"att-0002\", \"entryId\": \"ref-0001\", \"kind\": \"sandbox-ref\", \"label\": \"RIS paper sandbox\", \"filename\": \"ris-paper.pdf\", \"mediaType\": \"application/pdf\", \"sizeBytes\": 37, \"sha256\": \"b39cfd583fc1d5ed74360ab671c6e7bf4a61c120290e17a29dbe1f7700a15e1c\", \"sandboxRef\": \"sandbox/attachments/ris-paper.pdf\", \"metadata\": {}}]}, \"locateEntry\": {\"requestedId\": \"ref-0001\", \"resolvedId\": \"ref-0001\", \"citations\": [{\"citationId\": \"cit-0001\", \"entryId\": \"ref-0001\", \"resolvedEntryId\": \"ref-0001\", \"page\": \"5\", \"pageLabel\": \"p. 5\", \"blockId\": \"p4\", \"displayText\": \"[1, p. 5]\", \"position\": 1, \"number\": 1, \"yearLabel\": \"2020\", \"suffix\": \"\", \"textInDocument\": \"[1, p. 5]\"}], \"attachments\": [{\"attachmentId\": \"att-0001..."
+    },
+    {
+      "id": "J02_04_zotero_move_citation_renumbers_citations_and_bibliography",
+      "ok": true,
+      "detail": "{\"order\": [\"cit-0004\", \"cit-0001\", \"cit-0002\", \"cit-0003\"], \"citations\": [{\"citationId\": \"cit-0004\", \"entryId\": \"ref-0004\", \"resolvedEntryId\": \"ref-0004\", \"page\": \"9\", \"pageLabel\": \"p. 9\", \"blockId\": \"p9\", \"displayText\": \"[1, p. 9]\", \"position\": 1, \"number\": 1, \"yearLabel\": \"2021\", \"suffix\": \"\"}, {\"citationId\": \"cit-0001\", \"entryId\": \"ref-0001\", \"resolvedEntryId\": \"ref-0001\", \"page\": \"5\", \"pageLabel\": \"p. 5\", \"blockId\": \"p10\", \"displayText\": \"[2, p. 5]\", \"position\": 2, \"number\": 2, \"yearLabel\": \"2020\", \"suffix\": \"\"}, {\"citationId\": \"cit-0002\", \"entryId\": \"ref-0002\", \"resolvedEntryId\": \"ref-0002\", \"page\": \"12\", \"pageLabel\": \"p. 12\", \"blockId\": \"p11\", \"displayText\": \"[3, p. 12]\", \"position\": 3, \"number\": 3, \"yearLabel\": \"2021\", \"suffix\": \"\"}, {\"citationId\": \"cit-0003\", \"entryId\": \"ref-0003\", \"resolvedEntryId\": \"ref-0003\", \"page\": \"5-7\", \"pageLabel\": \"pp. 5-7\", \"blockId\": \"p12\", \"displayText\": \"[4, pp. 5-7]\", \"position\": 4, \"number\": 4, \"yearLabel\": \"2020\", \"suffix\": \"\"}], \"bibliography\": [{\"entryId\": \"ref-0004\", \"number\": 1}, {\"entryId\": \"ref-0001\", \"number\": 2}, {\"entryId\": \"ref-0002\", \"number\": 3}, {\"entryId\": \"ref-0003\", \"number\": 4}], \"documentTexts\": [[\"p1\", \"Introduction paragr..."
+    },
+    {
+      "id": "J02_05_zotero_style_switch_author_year_disambiguation_sort_and_pages",
+      "ok": true,
+      "detail": "{\"styleResult\": {\"ok\": true, \"previousStyle\": \"numeric\", \"style\": \"author-year\", \"changedCitationIds\": [\"cit-0004\", \"cit-0001\", \"cit-0002\", \"cit-0003\"]}, \"citations\": [{\"citationId\": \"cit-0004\", \"entryId\": \"ref-0004\", \"resolvedEntryId\": \"ref-0004\", \"page\": \"9\", \"pageLabel\": \"p. 9\", \"blockId\": \"p13\", \"displayText\": \"(Lee & 王小明, 2021, p. 9)\", \"position\": 1, \"number\": 1, \"yearLabel\": \"2021\", \"suffix\": \"\"}, {\"citationId\": \"cit-0001\", \"entryId\": \"ref-0001\", \"resolvedEntryId\": \"ref-0001\", \"page\": \"5\", \"pageLabel\": \"p. 5\", \"blockId\": \"p14\", \"displayText\": \"(Smith et al., 2020b, p. 5)\", \"position\": 2, \"number\": 2, \"yearLabel\": \"2020b\", \"suffix\": \"b\"}, {\"citationId\": \"cit-0002\", \"entryId\": \"ref-0002\", \"resolvedEntryId\": \"ref-0002\", \"page\": \"12\", \"pageLabel\": \"p. 12\", \"blockId\": \"p15\", \"displayText\": \"(中国疾病预防控制中心, 2021, p. 12)\", \"position\": 3, \"number\": 3, \"yearLabel\": \"2021\", \"suffix\": \"\"}, {\"citationId\": \"cit-0003\", \"entryId\": \"ref-0003\", \"resolvedEntryId\": \"ref-0003\", \"page\": \"5-7\", \"pageLabel\": \"pp. 5-7\", \"blockId\": \"p16\", \"displayText\": \"(Smith et al., 2020a, pp. 5-7)\", \"position\": 4, \"number\": 4, \"yearLabel\": \"2020a\", \"suffix\": \"a\"}], \"bibliography\": [{\"entryId\": \"ref-0004\", \"yearLabel..."
+    },
+    {
+      "id": "J02_06_zotero_style_switch_isolated_metadata_attachments_comments_unchanged",
+      "ok": true,
+      "detail": "{\"librarySnapshotUnchanged\": true, \"entriesUnchanged\": true, \"attachmentsUnchanged\": true, \"commentsUnchanged\": true, \"headerUnchanged\": true, \"attachmentFileUnchanged\": true}"
+    },
+    {
+      "id": "J02_07_zotero_reflow_changes_only_citation_blocks_prose_and_comments_intact",
+      "ok": true,
+      "detail": "{\"documentBlocks\": [[\"p1\", \"Introduction paragraph about synthetic literature.\"], [\"p13\", \"(Lee & 王小明, 2021, p. 9)\"], [\"p14\", \"(Smith et al., 2020b, p. 5)\"], [\"p2\", \"Methods paragraph with a comment.\"], [\"p15\", \"(中国疾病预防控制中心, 2021, p. 12)\"], [\"p3\", \"Results paragraph.\"], [\"p16\", \"(Smith et al., 2020a, pp. 5-7)\"]], \"comments\": [{\"commentId\": \"c1\", \"author\": \"审阅者\", \"initials\": \"R\", \"text\": \"Reviewer note: keep unchanged\", \"targetBlockId\": \"p2\"}]}"
+    },
+    {
+      "id": "J02_08_zotero_snapshot_reopen_s4_path_traceable_and_style_switchable",
+      "ok": true,
+      "detail": "{\"reopenStyle\": \"author-year\", \"reopenTexts\": [\"Introduction paragraph about synthetic literature.\", \"(Lee & 王小明, 2021, p. 9)\", \"(Smith et al., 2020b, p. 5)\", \"Methods paragraph with a comment.\", \"(中国疾病预防控制中心, 2021, p. 12)\", \"Results paragraph.\", \"(Smith et al., 2020a, pp. 5-7)\"], \"locateAfterReopen\": {\"citationId\": \"cit-0001\", \"entryId\": \"ref-0001\", \"resolvedEntryId\": \"ref-0001\", \"displayText\": \"(Smith et al., 2020b, p. 5)\", \"pageLabel\": \"p. 5\", \"position\": 2, \"number\": 2}, \"styleBack\": {\"ok\": true, \"style\": \"numeric\", \"previousStyle\": \"author-year\"}, \"numericAgain\": [\"[1, p. 9]\", \"[2, p. 5]\", \"[3, p. 12]\", \"[4, pp. 5-7]\"]}"
+    },
+    {
+      "id": "J03_01_endnote_duplicate_fixture_merge_fills_missing_fields_and_merges_metadata",
+      "ok": true,
+      "detail": "{\"profile\": \"endnote\", \"defaultStyle\": \"numeric\", \"duplicateImportReport\": [{\"recordIndex\": 1, \"format\": \"bibtex\", \"sourceName\": \"duplicate-bib.bib\", \"recordKey\": \"chen2019dup\", \"reason\": \"duplicate_match\", \"matchKeys\": [\"doi:10.1000/dup.2019.001\", \"title-year-author:duplicate study of synthetic data|2019|chen\"], \"matchedEntryIds\": [\"ref-0001\"], \"title\": \"Duplicate Study of Synthetic Data\", \"year\": \"2019\", \"identifiers\": {\"DOI\": \"10.1000/dup.2019.001\", \"ISBN\": \"978-0-0000-0000-1\", \"PMID\": \"87654321\"}, \"action\": \"imported\"}], \"findDuplicatesBefore\": [{\"entryIds\": [\"ref-0001\", \"ref-0002\"], \"matchKeys\": [\"doi:10.1000/dup.2019.001\", \"title-year-author:duplicate study of synthetic data|2019|chen\"], \"reason\": \"duplicate_match\"}], \"mergeResult\": {\"mergeId\": \"merge-0001\", \"primaryId\": \"ref-0001\", \"duplicateId\": \"ref-0002\", \"alias\": \"ref-0002\", \"filledFields\": [\"abstract\", \"identifiers.ISBN\", \"identifiers.PMID\"], \"identifierConflicts\": [], \"movedAttachmentIds\": [\"att-0002\", \"att-0003\"], \"collectionsChanged\": [\"col-0001\", \"col-0002\"], \"primaryAttachments\": [\"att-0001\", \"att-0002\", \"att-0003\"]}, \"primaryEntry\": {\"entryId\": \"ref-0001\", \"entryType\": \"article-journal\", \"title\": \"Duplicate Study ..."
+    },
+    {
+      "id": "J03_02_endnote_merge_preserves_all_attachments_tags_and_collections",
+      "ok": true,
+      "detail": "{\"attachmentsAfterMerge\": [{\"attachmentId\": \"att-0001\", \"entryId\": \"ref-0001\", \"kind\": \"metadata\", \"label\": \"primary.pdf\", \"filename\": \"primary.pdf\", \"mediaType\": \"application/pdf\", \"sizeBytes\": 321, \"sha256\": \"1111111111111111111111111111111111111111111111111111111111111111\", \"sandboxRef\": \"\", \"metadata\": {}}, {\"attachmentId\": \"att-0002\", \"entryId\": \"ref-0001\", \"kind\": \"sandbox-ref\", \"label\": \"duplicate sandbox\", \"filename\": \"dup-b.pdf\", \"mediaType\": \"application/pdf\", \"sizeBytes\": 38, \"sha256\": \"1178efa189d89815e3ff97424e44d091c3aa241f3d1d8a5ae1febeb1ae181746\", \"sandboxRef\": \"sandbox/duplicates/dup-b.pdf\", \"metadata\": {}, \"mergedFromEntryId\": \"ref-0002\"}, {\"attachmentId\": \"att-0003\", \"entryId\": \"ref-0001\", \"kind\": \"metadata\", \"label\": \"duplicate-extra.png\", \"filename\": \"duplicate-extra.png\", \"mediaType\": \"image/png\", \"sizeBytes\": 654, \"sha256\": \"3333333333333333333333333333333333333333333333333333333333333333\", \"sandboxRef\": \"\", \"metadata\": {}, \"mergedFromEntryId\": \"ref-0002\"}], \"collections\": {\"col-0001\": {\"collectionId\": \"col-0001\", \"name\": \"Duplicates\", \"parentId\": null, \"entryIds\": [\"ref-0001\"]}, \"col-0002\": {\"collectionId\": \"col-0002\", \"name\": \"Secondary\", \"parentId\": null, ..."
+    },
+    {
+      "id": "J03_03_endnote_old_citations_redirect_to_primary_with_all_attachments",
+      "ok": true,
+      "detail": "{\"profile\": \"endnote\", \"style\": \"numeric\", \"beforeDisplays\": {\"cit-0001\": \"[1, p. 10]\", \"cit-0002\": \"[2, p. 15]\"}, \"afterDisplays\": {\"cit-0001\": \"[1, p. 10]\", \"cit-0002\": \"[1, p. 15]\"}, \"bibliographyAfterMerge\": [{\"entryId\": \"ref-0001\", \"number\": 1, \"position\": 1, \"text\": \"[1] Chen W., 李娜 (2019). Duplicate Study of Synthetic Data. Journal of Synthetic Tests, 5(2), 10-20. https://doi.org/10.1000/dup.2019.001.\", \"yearLabel\": \"2019\", \"suffix\": \"\"}], \"locateAliasCitation\": {\"entryId\": \"ref-0002\", \"resolvedEntryId\": \"ref-0001\", \"redirected\": true, \"aliasChain\": [\"ref-0002\"], \"displayText\": \"[1, p. 15]\", \"pageLabel\": \"p. 15\"}, \"attachmentsCount\": 3}"
+    },
+    {
+      "id": "J03_04_endnote_merge_undo_restores_entries_alias_attachments_collections_and_citations",
+      "ok": true,
+      "detail": "{\"profile\": \"endnote\", \"undo\": {\"ok\": true, \"undone\": true, \"description\": \"merge duplicate entries\", \"libraryVersion\": \"r15\"}, \"entries\": [{\"entryId\": \"ref-0001\", \"entryType\": \"article-journal\", \"title\": \"Duplicate Study of Synthetic Data\", \"year\": \"2019\", \"authors\": [\"Chen\", \"李娜\"], \"literal\": [false, true], \"identifiers\": {\"DOI\": \"10.1000/dup.2019.001\", \"ISSN\": \"1234-5678\"}, \"containerTitle\": \"Journal of Synthetic Tests\", \"volume\": \"5\", \"issue\": \"2\", \"pages\": \"10-20\", \"keywords\": [], \"source\": {\"batchId\": \"batch-0001\", \"format\": \"ris\", \"sourceName\": \"duplicate-ris.txt\", \"recordIndex\": 1, \"recordKey\": \"\", \"recordSha256\": \"61f0e09ba3bf2fca962f81d8a3b73f79438103bd2e66e4cd958a567d31a10f7c\"}}, {\"entryId\": \"ref-0002\", \"entryType\": \"article-journal\", \"title\": \"Duplicate Study of Synthetic Data\", \"year\": \"2019\", \"authors\": [\"Chen\", \"李娜\"], \"literal\": [false, true], \"identifiers\": {\"DOI\": \"10.1000/dup.2019.001\", \"ISBN\": \"978-0-0000-0000-1\", \"PMID\": \"87654321\"}, \"containerTitle\": \"Journal of Synthetic Tests\", \"volume\": \"5\", \"issue\": \"2\", \"pages\": \"10-20\", \"keywords\": [], \"source\": {\"batchId\": \"batch-0002\", \"format\": \"bibtex\", \"sourceName\": \"duplicate-bib.bib\", \"recordIndex\": 1, \"recordKey\":..."
+    },
+    {
+      "id": "J03_05_endnote_redo_reapplies_merge_and_reverse_alias_state_consistent",
+      "ok": true,
+      "detail": "{\"profile\": \"endnote\", \"redo\": {\"ok\": true, \"redone\": true, \"libraryVersion\": \"r16\"}, \"aliases\": {\"ref-0002\": \"ref-0001\"}, \"displays\": {\"cit-0001\": \"[1, p. 10]\", \"cit-0002\": \"[1, p. 15]\"}, \"bibliography\": [{\"entryId\": \"ref-0001\", \"number\": 1, \"position\": 1, \"text\": \"[1] Chen W., 李娜 (2019). Duplicate Study of Synthetic Data. Journal of Synthetic Tests, 5(2), 10-20. https://doi.org/10.1000/dup.2019.001.\", \"yearLabel\": \"2019\", \"suffix\": \"\"}], \"attachmentsCount\": 3}"
+    },
+    {
+      "id": "J03_01_zotero_duplicate_fixture_merge_fills_missing_fields_and_merges_metadata",
+      "ok": true,
+      "detail": "{\"profile\": \"zotero\", \"defaultStyle\": \"author-year\", \"duplicateImportReport\": [{\"recordIndex\": 1, \"format\": \"bibtex\", \"sourceName\": \"duplicate-bib.bib\", \"recordKey\": \"chen2019dup\", \"reason\": \"duplicate_match\", \"matchKeys\": [\"doi:10.1000/dup.2019.001\", \"title-year-author:duplicate study of synthetic data|2019|chen\"], \"matchedEntryIds\": [\"ref-0001\"], \"title\": \"Duplicate Study of Synthetic Data\", \"year\": \"2019\", \"identifiers\": {\"DOI\": \"10.1000/dup.2019.001\", \"ISBN\": \"978-0-0000-0000-1\", \"PMID\": \"87654321\"}, \"action\": \"imported\"}], \"findDuplicatesBefore\": [{\"entryIds\": [\"ref-0001\", \"ref-0002\"], \"matchKeys\": [\"doi:10.1000/dup.2019.001\", \"title-year-author:duplicate study of synthetic data|2019|chen\"], \"reason\": \"duplicate_match\"}], \"mergeResult\": {\"mergeId\": \"merge-0001\", \"primaryId\": \"ref-0001\", \"duplicateId\": \"ref-0002\", \"alias\": \"ref-0002\", \"filledFields\": [\"abstract\", \"identifiers.ISBN\", \"identifiers.PMID\"], \"identifierConflicts\": [], \"movedAttachmentIds\": [\"att-0002\", \"att-0003\"], \"collectionsChanged\": [\"col-0001\", \"col-0002\"], \"primaryAttachments\": [\"att-0001\", \"att-0002\", \"att-0003\"]}, \"primaryEntry\": {\"entryId\": \"ref-0001\", \"entryType\": \"article-journal\", \"title\": \"Duplicate Stu..."
+    },
+    {
+      "id": "J03_02_zotero_merge_preserves_all_attachments_tags_and_collections",
+      "ok": true,
+      "detail": "{\"attachmentsAfterMerge\": [{\"attachmentId\": \"att-0001\", \"entryId\": \"ref-0001\", \"kind\": \"metadata\", \"label\": \"primary.pdf\", \"filename\": \"primary.pdf\", \"mediaType\": \"application/pdf\", \"sizeBytes\": 321, \"sha256\": \"1111111111111111111111111111111111111111111111111111111111111111\", \"sandboxRef\": \"\", \"metadata\": {}}, {\"attachmentId\": \"att-0002\", \"entryId\": \"ref-0001\", \"kind\": \"sandbox-ref\", \"label\": \"duplicate sandbox\", \"filename\": \"dup-b.pdf\", \"mediaType\": \"application/pdf\", \"sizeBytes\": 37, \"sha256\": \"2db991b1c2ad75a5442fba7994a5caafdede0fb384f9e88f48529933e6572e46\", \"sandboxRef\": \"sandbox/duplicates/dup-b.pdf\", \"metadata\": {}, \"mergedFromEntryId\": \"ref-0002\"}, {\"attachmentId\": \"att-0003\", \"entryId\": \"ref-0001\", \"kind\": \"metadata\", \"label\": \"duplicate-extra.png\", \"filename\": \"duplicate-extra.png\", \"mediaType\": \"image/png\", \"sizeBytes\": 654, \"sha256\": \"3333333333333333333333333333333333333333333333333333333333333333\", \"sandboxRef\": \"\", \"metadata\": {}, \"mergedFromEntryId\": \"ref-0002\"}], \"collections\": {\"col-0001\": {\"collectionId\": \"col-0001\", \"name\": \"Duplicates\", \"parentId\": null, \"entryIds\": [\"ref-0001\"]}, \"col-0002\": {\"collectionId\": \"col-0002\", \"name\": \"Secondary\", \"parentId\": null, ..."
+    },
+    {
+      "id": "J03_03_zotero_old_citations_redirect_to_primary_with_all_attachments",
+      "ok": true,
+      "detail": "{\"profile\": \"zotero\", \"style\": \"author-year\", \"beforeDisplays\": {\"cit-0001\": \"(Chen & 李娜, 2019a, p. 10)\", \"cit-0002\": \"(Chen & 李娜, 2019b, p. 15)\"}, \"afterDisplays\": {\"cit-0001\": \"(Chen & 李娜, 2019, p. 10)\", \"cit-0002\": \"(Chen & 李娜, 2019, p. 15)\"}, \"bibliographyAfterMerge\": [{\"entryId\": \"ref-0001\", \"number\": null, \"position\": 1, \"text\": \"Chen, W., & 李娜 (2019). Duplicate Study of Synthetic Data. Journal of Synthetic Tests, 5(2), 10-20. https://doi.org/10.1000/dup.2019.001.\", \"yearLabel\": \"2019\", \"suffix\": \"\"}], \"locateAliasCitation\": {\"entryId\": \"ref-0002\", \"resolvedEntryId\": \"ref-0001\", \"redirected\": true, \"aliasChain\": [\"ref-0002\"], \"displayText\": \"(Chen & 李娜, 2019, p. 15)\", \"pageLabel\": \"p. 15\"}, \"attachmentsCount\": 3}"
+    },
+    {
+      "id": "J03_04_zotero_merge_undo_restores_entries_alias_attachments_collections_and_citations",
+      "ok": true,
+      "detail": "{\"profile\": \"zotero\", \"undo\": {\"ok\": true, \"undone\": true, \"description\": \"merge duplicate entries\", \"libraryVersion\": \"r15\"}, \"entries\": [{\"entryId\": \"ref-0001\", \"entryType\": \"article-journal\", \"title\": \"Duplicate Study of Synthetic Data\", \"year\": \"2019\", \"authors\": [\"Chen\", \"李娜\"], \"literal\": [false, true], \"identifiers\": {\"DOI\": \"10.1000/dup.2019.001\", \"ISSN\": \"1234-5678\"}, \"containerTitle\": \"Journal of Synthetic Tests\", \"volume\": \"5\", \"issue\": \"2\", \"pages\": \"10-20\", \"keywords\": [], \"source\": {\"batchId\": \"batch-0001\", \"format\": \"ris\", \"sourceName\": \"duplicate-ris.txt\", \"recordIndex\": 1, \"recordKey\": \"\", \"recordSha256\": \"61f0e09ba3bf2fca962f81d8a3b73f79438103bd2e66e4cd958a567d31a10f7c\"}}, {\"entryId\": \"ref-0002\", \"entryType\": \"article-journal\", \"title\": \"Duplicate Study of Synthetic Data\", \"year\": \"2019\", \"authors\": [\"Chen\", \"李娜\"], \"literal\": [false, true], \"identifiers\": {\"DOI\": \"10.1000/dup.2019.001\", \"ISBN\": \"978-0-0000-0000-1\", \"PMID\": \"87654321\"}, \"containerTitle\": \"Journal of Synthetic Tests\", \"volume\": \"5\", \"issue\": \"2\", \"pages\": \"10-20\", \"keywords\": [], \"source\": {\"batchId\": \"batch-0002\", \"format\": \"bibtex\", \"sourceName\": \"duplicate-bib.bib\", \"recordIndex\": 1, \"recordKey\": ..."
+    },
+    {
+      "id": "J03_05_zotero_redo_reapplies_merge_and_reverse_alias_state_consistent",
+      "ok": true,
+      "detail": "{\"profile\": \"zotero\", \"redo\": {\"ok\": true, \"redone\": true, \"libraryVersion\": \"r16\"}, \"aliases\": {\"ref-0002\": \"ref-0001\"}, \"displays\": {\"cit-0001\": \"(Chen & 李娜, 2019, p. 10)\", \"cit-0002\": \"(Chen & 李娜, 2019, p. 15)\"}, \"bibliography\": [{\"entryId\": \"ref-0001\", \"number\": null, \"position\": 1, \"text\": \"Chen, W., & 李娜 (2019). Duplicate Study of Synthetic Data. Journal of Synthetic Tests, 5(2), 10-20. https://doi.org/10.1000/dup.2019.001.\", \"yearLabel\": \"2019\", \"suffix\": \"\"}], \"attachmentsCount\": 3}"
+    }
+  ]
+}

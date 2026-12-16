@@ -1,0 +1,16 @@
+PASS	A.dual_alive	samples=77 overlap=60 overlap_seconds=3.16
+PASS	A.exit0	i1=0 i2=0
+PASS	A.docKey_disjoint	i1=['d42b1c8587aea132'] i2=['743f07e823a79179']
+PASS	A.dual_focus	i1=[{'appActive': True, 'ok': True}] i2=[{'appActive': True, 'ok': True}]
+PASS	A.dual_commands_own_window	routed1=[('w1', 'w1')] routed2=[('w1', 'w1')]
+PASS	A.dual_files	甲_changed=True 乙_changed=True 丙_unchanged=True
+PASS	A.i1_only_own_doc	dump_docKeys=['d42b1c8587aea132']
+PASS	A.i2_only_own_doc	dump_docKeys=['743f07e823a79179']
+PASS	B.dual_alive	samples=75 overlap=58 overlap_seconds=3.06
+PASS	B.exit0	i1=0 i2=0
+PASS	B.docKey_disjoint	i1=['eb542eb22c7a46a8'] i2=['08e93086aa2be57a']
+PASS	B.dual_focus	i1=[{'appActive': True, 'ok': True}] i2=[{'appActive': True, 'ok': True}]
+PASS	B.dual_commands_own_window	routed1=[('w1', 'w1')] routed2=[('w1', 'w1')]
+PASS	B.dual_files	甲_changed=True 乙_changed=True 丙_unchanged=True
+PASS	B.i1_only_own_doc	dump_docKeys=['eb542eb22c7a46a8']
+PASS	B.i2_only_own_doc	dump_docKeys=['08e93086aa2be57a']

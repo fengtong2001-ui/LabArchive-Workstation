@@ -1,0 +1,115 @@
+# PACT-01 模拟回放摘要（S1 契约边界）
+
+模拟核心服务 + 旧消费者：仅验证第 07/08 节端口/版本/错误/幂等/事件/冲突边界，不验证真实引擎、排版或科研数值。
+
+## 1 capabilities.open (req-open-1)
+ok: sessionId=sess-1
+
+## 2 selection.resolve (req-resolve-1)
+ok: sessionId=sess-1
+
+## 3 apply (req-apply-1)
+ok: sessionId=sess-1 nextRev=r8 transactionId=tx17 events=DatasetChanged
+
+## 4 apply (req-apply-1-repeat)
+ok: sessionId=sess-1 nextRev=r8 transactionId=tx17 idempotentReplay=True events=DatasetChanged
+
+## 5 apply (req-apply-2)
+error=version_conflict recoverable=True actions=['compare', 'reload', 'saveAs']
+
+## 6 apply (req-apply-3)
+error=frozen_target recoverable=False actions=['none']
+
+## 7 apply (req-apply-4)
+error=type_mismatch recoverable=False actions=['none']
+
+## 8 capabilities.open (req-open-ro)
+ok: sessionId=sess-2
+
+## 9 apply (req-apply-ro)
+error=read_only recoverable=False actions=['none']
+
+## 10 dispose (req-dispose-ro)
+ok: sessionId=sess-2 disposed=True
+
+## 11 selection.resolve (req-resolve-missing)
+error=not_found recoverable=True actions=['reload']
+
+## 12 selection.resolve (req-resolve-inval)
+error=ref_invalidated recoverable=True actions=['compare', 'reload', 'reselect']
+
+## 13 undo (req-undo-1)
+ok: sessionId=sess-1 nextRev=r9 transactionId=tx18 events=DatasetChanged
+
+## 14 undo (req-undo-1-repeat)
+ok: sessionId=sess-1 nextRev=r9 transactionId=tx18 events=DatasetChanged
+
+## 15 link.create (req-link-1)
+ok: sessionId=sess-1
+
+## 16 link.create (req-link-2)
+ok: sessionId=sess-1
+
+## 17 link.create (req-link-3)
+error=cycle_detected recoverable=False actions=['none']
+
+## 18 link.unlink (req-unlink-1)
+ok: sessionId=sess-1
+
+## 19 run.start (req-run-1)
+ok: sessionId=sess-1 status=running
+
+## internal:run_complete(run-s1-001) internal run.start
+ok: sessionId=sess-1 status=succeeded
+
+## 20 run.start (req-run-old)
+ok: sessionId=sess-1 status=running
+
+## internal:run_complete(run-s1-old) internal run.start
+ok: sessionId=sess-1 status=stale
+
+## 21 run.start (req-run-cancel)
+ok: sessionId=sess-1 status=running
+
+## 22 run.cancel (req-cancel-1)
+ok: sessionId=sess-1 cancelled=True status=cancelled
+
+## internal:run_complete(run-cancel-1) internal run.cancel
+ok: sessionId=sess-1 status=cancelled
+
+## 23 run.cancel (req-cancel-2)
+ok: sessionId=sess-1 cancelled=False status=alreadyFinished
+
+## 24 prepare (req-prep-1)
+ok: sessionId=sess-1
+
+## 25 prepare (req-prep-empty)
+error=validation_failed recoverable=True actions=['reload']
+
+## 26 commit (req-commit-1)
+ok: sessionId=sess-1 transactionId=tx19 idempotentReplay=False committedRevision=r10
+
+## 27 commit (req-commit-1-repeat)
+ok: sessionId=sess-1 transactionId=tx19 idempotentReplay=True committedRevision=r10
+
+## 28 commit (req-commit-other)
+error=idempotency_conflict recoverable=False actions=['none']
+
+## 29 prepare (req-prep-stale)
+error=fingerprint_mismatch recoverable=True actions=['compare', 'reload', 'saveAs']
+
+## 30 snapshot (req-snap-1)
+ok: sessionId=sess-1 snapshotId=snap-1 revision=r10
+
+## 31 snapshot (req-snap-gap)
+ok: sessionId=sess-1 snapshotId=snap-2 revision=r10
+
+## 32 dispose (req-dispose-1)
+ok: sessionId=sess-1 disposed=True
+
+## 33 apply (req-apply-disposed)
+error=session_disposed recoverable=False actions=['reconnect']
+
+schema/assertions: 36 steps, 72 replay checks
+finalState: {"asset": {"assetId": "asset:G1:main", "currentRevision": "r10", "fingerprint": "sha256:454e526d845da29c0588b47b30db17397c300b6ac144128c3755e35743e60c20"}, "cell_Raw_B4": {"value": 3, "valueType": "number"}, "currentResult": "run-s1-001", "linksRemaining": ["link-2"], "sessionDisposed": true}
+events: [{"seq": 1, "type": "DatasetChanged", "nextRev": "r8"}, {"seq": 1, "type": "SessionDisposed", "nextRev": null}, {"seq": 2, "type": "DatasetChanged", "nextRev": "r9"}, {"seq": 3, "type": "LinkChanged", "nextRev": null}, {"seq": 4, "type": "LinkChanged", "nextRev": null}, {"seq": 5, "type": "LinkChanged", "nextRev": null}, {"seq": 6, "type": "RunCompleted", "nextRev": null}, {"seq": 7, "type": "RunStale", "nextRev": null}, {"seq": 8, "type": "RunCancelled", "nextRev": null}, {"seq": 9, "type": "RevisionCommitted", "nextRev": "r10"}, {"seq": 10, "type": "SessionDisposed", "nextRev": null}]

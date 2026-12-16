@@ -1,0 +1,32 @@
+# 实际离线沙箱与退出（验收员独立）
+沙箱配置=(version 1)(allow default)(deny network*)
+
+## 路线 B
+session={"IOConsoleLocked": true, "CGSSessionScreenIsLocked": true, "kCGSSessionOnConsoleKey": true, "kCGSSessionSecureInputPID": 418, "locked_at": "2026-12-15T22:44:16+0800", "managername": "Aqua"}
+exit=0
+stderr=(空)
+app.ready={"appActive": false, "keyWindow": "", "pagesReady": 2, "t_ready_ms": 319, "windows": 2}
+edits=2
+文件 before={"甲": ["83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", 252], "乙": ["a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759", 258], "丙": ["0ce4973b39d601fd11157235c4dc59fccdb9a5c27e5e7b1840329937a88f168f", 252]}
+文件 after={"甲": ["83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", 252], "乙": ["a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759", 258], "丙": ["0ce4973b39d601fd11157235c4dc59fccdb9a5c27e5e7b1840329937a88f168f", 252]}
+stray=[]
+说明：锁屏导致 keyWindow 为空，save 命令被 no_focus_window 拒绝，离线提交未通过；仅记录离线启动/页内编辑/退出与网络阻断。
+事件：
+1	72	doc.opened	w1	{"bytes": 252, "cols": 3, "fingerprint": "83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", "locator": "<TMP>/offline-B/甲/记录.md", "rows": 4}
+2	72	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	150	window.opened	w1	{"locator": "<TMP>/offline-B/甲/记录.md", "title": "记录.md · f5b54f3c2454bba0"}
+4	150	doc.opened	w2	{"bytes": 258, "cols": 3, "fingerprint": "a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759", "locator": "<TMP>/offline-B/乙/记录.md", "rows": 4}
+5	150	draft.recovered	w2	{"records": 0, "skipped": 0, "torn": false}
+6	176	window.opened	w2	{"locator": "<TMP>/offline-B/乙/记录.md", "title": "记录.md · 43078ba19503ed27"}
+7	319	app.ready		{"appActive": false, "keyWindow": "", "pagesReady": 2, "t_ready_ms": 319, "windows": 2}
+8	630	edit.applied	w1	{"c": 0, "old": "16.0", "op": "setCell", "r": 0, "value": "555.5"}
+9	754	selection.changed	w1	{"c": 1, "kind": "cell", "r": 0}
+10	883	edit.applied	w1	{"old": "评审合成本地文档甲。", "op": "setNote", "text": "离线页内编辑"}
+11	1441	host.metrics		{"phys_footprint": 29557936, "resident_size": 106807296, "resident_size_peak": 106889216, "windows": 2}
+12	1441	app.exit		{"code": 0, "reason": "drive-quit"}
+断言：
+PASS	B.offline_exit0	exit=0 stderr=
+PASS	B.offline_ready	{"appActive": false, "keyWindow": "", "pagesReady": 2, "t_ready_ms": 319, "windows": 2}
+PASS	B.offline_edit_applied	edits=2 ops=['setCell', 'setNote']
+PASS	B.offline_no_temp_in_root	stray=[]
+PASS	B.offline_old_doc_untouched	丙_unchanged=True

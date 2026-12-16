@@ -1,0 +1,23 @@
+route=A session={"IOConsoleLocked": true, "CGSSessionScreenIsLocked": true, "kCGSSessionOnConsoleKey": true, "kCGSSessionSecureInputPID": 418, "locked_at": "2026-12-15T22:44:16+0800", "managername": "Aqua"}
+期望：focus 后 command close 关闭当前窗，window.closed=1，再 reopen 恢复草稿（本环境不可达）。
+实测：window.closed=0 reject=[{'keyWindow': '', 'name': 'close', 'reason': 'no_focus_window', 'via': 'menu'}] windows=['w1', 'w2']
+退出=0
+
+## 事件
+1	63	doc.opened	w1	{"bytes": 252, "cols": 3, "fingerprint": "83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", "locator": "<TMP>/closeblock-A/甲/记录.md", "rows": 4}
+2	63	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	137	window.opened	w1	{"locator": "<TMP>/closeblock-A/甲/记录.md", "title": "记录.md · eb871263c569785a"}
+4	137	doc.opened	w2	{"bytes": 258, "cols": 3, "fingerprint": "a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759", "locator": "<TMP>/closeblock-A/乙/记录.md", "rows": 4}
+5	137	draft.recovered	w2	{"records": 0, "skipped": 0, "torn": false}
+6	162	window.opened	w2	{"locator": "<TMP>/closeblock-A/乙/记录.md", "title": "记录.md · 18b6df6265f00827"}
+7	291	app.ready		{"appActive": false, "keyWindow": "", "pagesReady": 2, "t_ready_ms": 291, "windows": 2}
+8	607	edit.applied	w1	{"c": 0, "old": "16.0", "op": "setCell", "r": 0, "value": "606.5"}
+9	952	command.rejected		{"keyWindow": "", "name": "close", "reason": "no_focus_window", "via": "menu"}
+10	1512	host.note		{"kind": "dump", "state": [{"cells": [["606.5", "17.0", "18.0"], ["21.0", "22.0", "23.0"], ["26.0", "27.0", "28.0"], ["31.0", "32.0", "33.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "eb871263c569785a", "fingerprint": "83778b3771b56ac6bc35f2e980f606546fff0637ab3b541c21a36c02124d4582", "locator": "<TMP>/closeblock-A/甲/记录.md", "note": "评审合成本地文档甲。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "评审合成甲", "undoDepth": 1, "window": "w1"}, {"cells": [["46.0", "47.0", "48.0"], ["51.0", "52.0", "53.0"], ["56.0", "57.0", "58.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "18b6df6265f00827", "fingerprint": "a3503d4f1628ad191c777246e03a91886f1a42a3b08843910cfa4d666fc14759", "locator": "<TMP>/closeblock-A/乙/记录.md", "note": "评审同名不同路径文档乙。", "rev": 0, "rows": 4, "selection": {"kind": "none"}, "title": "评审合成乙", "undoDepth": 0, "window": "w2"}]}
+11	1639	host.metrics		{"phys_footprint": 27493528, "resident_size": 102088704, "resident_size_peak": 102137856, "windows": 2}
+12	1639	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## 断言
+PASS	A.close_exit0	exit=0
+FAIL	A.close_command_routed_window_closed	expected window.closed=1; actual closed=0 reject=[{'keyWindow': '', 'name': 'close', 'reason': 'no_focus_window', 'via': 'menu'}]
+PASS	A.close_files_unchanged	

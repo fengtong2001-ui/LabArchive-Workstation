@@ -1,0 +1,99 @@
+# BASE-01-review-01 负测（D1–D10，全部在本会话临时副本上）
+# D1–D4 同时用本会话自写比对工具与施工交付的 verify_snapshot.py 交叉验证
+
+=========== D-tamper
+--- reviewer indep_compare (vs clean restore):
+only in A (missing from B): 0
+only in B (extra): 0 unexplained: 0 allowed: 0
+  MISMATCH ('mac/ArchiveApp.swift', 'a4c58a67a8ba785056f9d68996fc57c31721fa1c1da2453433290dd1913dfafd', 'acf6417c3c9300eaef904bbc14dc34bd54924cc510420f6f7164ccbce25ee078', '0600', '0600', 34673, 34653)
+dirs only in A: 0 []
+dirs only in B: 0 []
+INDEP COMPARE DIFFERENCES
+indep exit=1
+--- delivered verify_snapshot.py (vs manifest):
+missing: 0
+unexplained extra: 0
+hash/mode/size mismatches: 1
+  MISMATCH ('mac/ArchiveApp.swift', 'acf6417c3c9300eaef904bbc14dc34bd54924cc510420f6f7164ccbce25ee078', 'a4c58a67a8ba785056f9d68996fc57c31721fa1c1da2453433290dd1913dfafd', '0600', '0600', 34653, 34673)
+VERIFY FAILED: unexplained differences present
+verify exit=1
+=========== D-delete
+--- reviewer indep_compare (vs clean restore):
+only in A (missing from B): 0
+only in B (extra): 1 unexplained: 1 allowed: 0
+dirs only in A: 0 []
+dirs only in B: 0 []
+INDEP COMPARE DIFFERENCES
+indep exit=1
+--- delivered verify_snapshot.py (vs manifest):
+missing: 1
+  MISSING qa/main.swift
+unexplained extra: 0
+hash/mode/size mismatches: 0
+VERIFY FAILED: unexplained differences present
+verify exit=1
+=========== D-chmod
+--- reviewer indep_compare (vs clean restore):
+only in A (missing from B): 0
+only in B (extra): 0 unexplained: 0 allowed: 0
+  MISMATCH ('win/README.md', 'bd1f1fe5c13cbaab5c39959eb6608fa41c517ca77125bc5d80d6b8e1d5cba41b', 'bd1f1fe5c13cbaab5c39959eb6608fa41c517ca77125bc5d80d6b8e1d5cba41b', '0755', '0644', 4093, 4093)
+dirs only in A: 0 []
+dirs only in B: 0 []
+INDEP COMPARE DIFFERENCES
+indep exit=1
+--- delivered verify_snapshot.py (vs manifest):
+missing: 0
+unexplained extra: 0
+hash/mode/size mismatches: 1
+  MISMATCH ('win/README.md', 'bd1f1fe5c13cbaab5c39959eb6608fa41c517ca77125bc5d80d6b8e1d5cba41b', 'bd1f1fe5c13cbaab5c39959eb6608fa41c517ca77125bc5d80d6b8e1d5cba41b', '0644', '0755', 4093, 4093)
+VERIFY FAILED: unexplained differences present
+verify exit=1
+=========== D-extra
+--- reviewer indep_compare (vs clean restore):
+only in A (missing from B): 1
+only in B (extra): 0 unexplained: 0 allowed: 0
+dirs only in A: 0 []
+dirs only in B: 0 []
+INDEP COMPARE DIFFERENCES
+indep exit=1
+--- delivered verify_snapshot.py (vs manifest):
+missing: 0
+unexplained extra: 1
+  EXTRA mac/extra-not-in-manifest.swift
+hash/mode/size mismatches: 0
+VERIFY FAILED: unexplained differences present
+verify exit=1
+
+=========== D5 非空目标
+RESTORE FAILED: target directory is not empty
+exit=1
+target content after refusal:
+keep.txt
+
+=========== D6 被改动归档
+flipped one byte at offset 2241115
+RESTORE FAILED: archive sha256 mismatch: expected a6e4d6aa70367616c28de1900243d8ee2aac6dcecc9e9801aad66bb09e214aad got cf1df90fd1a2b7191e1744d1ddc9ea92510372fe21547d30b03a07565979921f
+exit=1
+target exists after refusal: yes
+
+=========== D7 路径穿越成员 ../escaped.txt
+built traversal archive
+RESTORE FAILED: unsafe member path: ../escaped.txt
+exit=1
+escape check: not-escaped; tmp-clean
+target content:
+
+=========== D8 绝对路径成员 (reviewer extra)
+RESTORE FAILED: unsafe member path: $TMP
+exit=1
+abs escape: not-escaped
+
+=========== D9 符号链接成员 (reviewer extra)
+RESTORE FAILED: link member refused: link-to-etc
+exit=1
+target content:
+
+=========== D10 归档条目含 setuid 位 (reviewer extra)
+RESTORE FAILED: setuid/setgid member refused: suid.bin
+exit=1
+target content:

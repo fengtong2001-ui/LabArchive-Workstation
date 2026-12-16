@@ -1,0 +1,34 @@
+# REF-01 参考配置静态登记（由 programs/ref01_app_inventory.py 生成，只读）
+# 检索范围：系统应用目录与用户应用目录（按包名匹配，未枚举用户数据目录）
+# 未启动任何应用；未读取许可文件、偏好设置、最近文档与个人数据
+
+profile	installed	bundle	version	build	bundle_id	localizations	doc_types	plugins	license
+Excel	否	-	未核验	未核验	未核验	未核验	未核验	未核验	未核验
+WPS	是	wpsoffice.app	12.1.25205	25205	com.kingsoft.wpsoffice.mac	Base/en/ja/zh-Hans/zh-Hant	55	Contents/PlugIns(9)	未核验（不启动、不登录、不读取许可文件）
+Prism	是	Prism 9.app	9.5.1	90528	com.GraphPad.Prism	Base/en/zh-Hans	8	未核验	未核验（不启动、不登录、不读取许可文件）
+ImageJ	是	ImageJ.app	1.53	未核验	ImageJ	未核验	1	ij.jar:builtin=266,macros=27,external=0	未核验（不启动、不登录、不读取许可文件）
+Fiji	否	-	未核验	未核验	未核验	未核验	未核验	未核验	未核验
+Origin	否	-	未核验	未核验	未核验	未核验	未核验	未核验	未核验
+Word	否	-	未核验	未核验	未核验	未核验	未核验	未核验	未核验
+PowerPoint	否	-	未核验	未核验	未核验	未核验	未核验	未核验	未核验
+FlowJo	否	-	未核验	未核验	未核验	未核验	未核验	未核验	未核验
+SPSS	否	-	未核验	未核验	未核验	未核验	未核验	未核验	未核验
+EndNote	否	-	未核验	未核验	未核验	未核验	未核验	未核验	未核验
+Zotero	是	Zotero.app	10.0.9	10.0.9	org.zotero.zotero	未核验	9	Contents/PlugIns(2)	未核验（不启动、不登录、不读取许可文件）
+Illustrator	否	-	未核验	未核验	未核验	未核验	未核验	未核验	未核验
+
+# WPS 三组件分项（同一可执行文件与同一包，按私有扩展名与包内资源区分）
+WPS	文字	私有扩展名=wps/wpt	已声明=wps/wpt	资源标记=res/wpsentries.kuip/res/wpscommon.kuip
+WPS	表格	私有扩展名=et/ett	已声明=et/ett	资源标记=res/etentries.kuip/res/etcommon.kuip
+WPS	演示	私有扩展名=dps/dpt	已声明=dps/dpt	资源标记=res/wppentries.kuip/res/wppcommon.kuip
+
+# 未安装配置的检索候选名（均为未命中）
+Excel	候选=Microsoft Excel.app
+Fiji	候选=Fiji.app、Fiji-nojre.app
+Origin	候选=Origin.app、OriginPro.app
+Word	候选=Microsoft Word.app
+PowerPoint	候选=Microsoft PowerPoint.app
+FlowJo	候选=FlowJo.app
+SPSS	候选=IBM SPSS Statistics.app、SPSS Statistics.app
+EndNote	候选=EndNote.app、EndNote 21.app
+Illustrator	候选=Adobe Illustrator 2025.app、Adobe Illustrator.app

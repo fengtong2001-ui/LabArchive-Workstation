@@ -1,0 +1,102 @@
+{
+  "time": "2026-12-15T23:32:52+0800",
+  "git_status": {
+    "cmd": [
+      "git",
+      "status",
+      "--short",
+      "--branch"
+    ],
+    "exit": 0,
+    "out": "## main...origin/main [behind 2]\n M mac/ArchiveApp.swift\n M mac/SpecialistFormats.swift\n?? AGENTS.md\n?? docs/\n?? experiments/\n?? mac/DeskPrototype/",
+    "err": ""
+  },
+  "git_head": {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit": 0,
+    "out": "c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0",
+    "err": ""
+  },
+  "git_index_sha256": "a3055e38f5130c01bc840850516a81f7100db810bfbd0dfd7e0fbe4bb67a65e1",
+  "session": {
+    "IOConsoleLocked": false,
+    "CGSSessionScreenIsLocked": null,
+    "kCGSSessionOnConsoleKey": true,
+    "managername": "Aqua"
+  },
+  "uname": {
+    "cmd": [
+      "uname",
+      "-a"
+    ],
+    "exit": 0,
+    "out": "Darwin MacBook-Air-4.local 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:07 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T8132 arm64",
+    "err": ""
+  },
+  "sw_vers": {
+    "cmd": [
+      "sw_vers"
+    ],
+    "exit": 0,
+    "out": "ProductName:\t\tmacOS\nProductVersion:\t\t27.2.1\nBuildVersion:\t\t26B131",
+    "err": ""
+  },
+  "machine": {
+    "hw.model": "Mac16,12",
+    "machdep.cpu.brand_string": "Apple M4",
+    "hw.memsize": "17179869184"
+  },
+  "tools": {
+    "swift": {
+      "cmd": [
+        "swift",
+        "--version"
+      ],
+      "exit": 0,
+      "out": "Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)\nTarget: arm64-apple-macosx27.2.0",
+      "err": "swift-driver version: 1.168.6"
+    },
+    "cargo": {
+      "cmd": [
+        "/Users/fengtong/.cargo/bin/cargo",
+        "--version"
+      ],
+      "exit": 0,
+      "out": "cargo 1.98.1 (797e8a9bc 2026-08-05)",
+      "err": ""
+    },
+    "rustc": {
+      "cmd": [
+        "/Users/fengtong/.cargo/bin/rustc",
+        "--version"
+      ],
+      "exit": 0,
+      "out": "rustc 1.98.1 (48a229cea 2026-09-01)",
+      "err": ""
+    },
+    "node": {
+      "cmd": [
+        "node",
+        "--version"
+      ],
+      "exit": 0,
+      "out": "v24.22.3",
+      "err": ""
+    },
+    "python3": {
+      "cmd": [
+        "python3",
+        "--version"
+      ],
+      "exit": 0,
+      "out": "Python 3.9.6",
+      "err": ""
+    }
+  },
+  "protected_file_count": 13282,
+  "host_rs_before_sha256": "00b3ae124d8451c23f41d44f6595316d50279644f198e678e702731549495139"
+}

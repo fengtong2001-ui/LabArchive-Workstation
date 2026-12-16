@@ -1,0 +1,38 @@
+MAC-01-build-01 步骤1：Classic 复建、签名与版本；以及隔离 harness 编译（同一份 mac 源）
+
+--- 06-check-layout.txt ---
+== check-layout ==
+PASS build inputs: 22 Swift sources, one app entry point, app icon, 3 Office templates, 3 ImageJ macros and separate plist
+layout_exit=0
+
+--- 07-build.txt ---
+== build Classic ==
+$MAC01WORK/.labarchive-build-_uyit0h5/Classic.app: replacing existing signature
+PASS build inputs: 22 Swift sources, one app entry point, app icon, 3 Office templates, 3 ImageJ macros and separate plist
+Built and locally signed candidate at $MAC01WORK/Classic.app
+build_exit=0
+
+--- 08-sign-version.txt ---
+== codesign verify ==
+codesign_verify_exit=0
+-- signature --
+codesign_dv: Executable=$MAC01WORK/Classic.app/Contents/MacOS/LabArchive
+codesign_dv: Identifier=local.labarchive.zh.folders.v1
+codesign_dv: Format=app bundle with Mach-O thin (arm64)
+codesign_dv: CodeDirectory v=20400 size=9559 flags=0x2(adhoc) hashes=292+3 location=embedded
+codesign_dv: Signature=adhoc
+codesign_dv: Info.plist entries=12
+codesign_dv: TeamIdentifier=not set
+codesign_dv: Sealed Resources version=2 rules=13 files=9
+codesign_dv: Internal requirements count=0 size=12
+-- version --
+1.0.5
+110
+-- binary sha256 --
+d35d6c33d89366b41d24f017b1ca03b13dd03b6d1546ae9ac872d826b88c3f54  $MAC01WORK/Classic.app/Contents/MacOS/LabArchive
+-- entitlements/codesign display --
+ent: Executable=$MAC01WORK/Classic.app/Contents/MacOS/LabArchive
+
+--- 17-harness-recompile2.txt ---
+recompile2_exit=0
+

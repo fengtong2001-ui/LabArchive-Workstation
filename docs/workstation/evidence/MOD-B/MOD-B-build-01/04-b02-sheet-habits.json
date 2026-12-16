@@ -1,0 +1,134 @@
+{
+  "task": "MOD-B",
+  "scenario": "B02 range select/copy/paste/quickSum/toolbar switch via MOD-A public operations",
+  "result": {
+    "toolbar": {
+      "homeGroups": [
+        "编辑",
+        "剪贴板",
+        "单元格",
+        "工具"
+      ],
+      "activeAfter": {
+        "word": "home",
+        "sheet": "wps",
+        "slides": "home"
+      },
+      "gridStatePreserved": true
+    },
+    "quickSumReadonly": {
+      "range": "B2:B4",
+      "sum": 60,
+      "count": 3,
+      "average": 20.0,
+      "min": 10,
+      "max": 30,
+      "numericCells": [
+        {
+          "cell": "B2",
+          "value": 10,
+          "valueType": "number"
+        },
+        {
+          "cell": "B3",
+          "value": 20,
+          "valueType": "number"
+        },
+        {
+          "cell": "B4",
+          "value": 30,
+          "valueType": "number"
+        }
+      ],
+      "skippedNonNumeric": 0,
+      "inserted": null
+    },
+    "quickSumInsert": {
+      "inserted": {
+        "cell": "B5",
+        "formula": "=SUM(B2:B4)",
+        "value": 60,
+        "valueType": "number",
+        "record": {
+          "valueType": "formulaText",
+          "value": "=SUM(B2:B4)",
+          "cachedValue": 60,
+          "cachedType": "number"
+        },
+        "revision": "g10",
+        "transactionId": "grid-tx-0009",
+        "changedRange": {
+          "assetId": "asset:wps:b02",
+          "range": "Sheet1!B5",
+          "selector": {
+            "kind": "sheet.cell",
+            "sheet": "Sheet1",
+            "cell": "B5"
+          }
+        }
+      },
+      "B5": {
+        "valueType": "formulaText",
+        "value": "=SUM(B2:B4)",
+        "cachedValue": 60,
+        "cachedType": "number"
+      },
+      "selectionAfter": "A1:A4"
+    },
+    "copyPaste": {
+      "copied": "Sheet1!B2:B4",
+      "pastedRange": "Sheet1!C2:C4",
+      "pastedValues": {
+        "C2": 10,
+        "C3": 20,
+        "C4": 30
+      },
+      "sourceValues": {
+        "B2": 10,
+        "B3": 20,
+        "B4": 30
+      }
+    },
+    "fill": {
+      "D2": {
+        "formula": "=SUM(B2:B3)",
+        "value": 30
+      },
+      "D3": {
+        "formula": "=SUM(B3:B4)",
+        "value": 50
+      }
+    },
+    "nonNumericError": {
+      "code": "validation_failed",
+      "message": "selection has no numeric cells to sum",
+      "scope": {
+        "summary": "selection has no numeric cells to sum",
+        "reason": "no_numeric_cells"
+      },
+      "recoverable": false,
+      "actions": [
+        "none"
+      ],
+      "traceId": "wps-0001",
+      "reason": "no_numeric_cells",
+      "details": {
+        "range": "A1:A4",
+        "sheet": "Sheet1",
+        "reason": "no_numeric_cells"
+      }
+    },
+    "finalSelection": {
+      "sheet": "Sheet1",
+      "anchor": "A1",
+      "focus": "A4",
+      "range": "A1:A4",
+      "bounds": {
+        "startRow": 1,
+        "startColumn": 1,
+        "endRow": 4,
+        "endColumn": 1
+      }
+    }
+  }
+}

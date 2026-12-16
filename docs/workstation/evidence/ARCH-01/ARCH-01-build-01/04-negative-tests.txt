@@ -1,0 +1,21 @@
+PASS R01_real_repo_pass | {"rc": 0, "files": 90, "imports": 149, "violations": 0}
+PASS R02_legacy_exceptions_listed | [{"path": "mac/", "exists": true, "files": 60, "planned": "M5/M6 退役评估（WIN-01/REL-01）"}, {"path": "win/", "exists": true, "files": 165, "planned": "WIN-01 / REL-01"}, {"path": "qa/", "exists": true, "files": 25, "planned": "QA-01"}, {"path": "experiments/", "exists": true, "files": 64, "planned": "保留（不迁入正式层）"}]
+PASS R03_new_layers_scanned | {"layerFileCounts": {"contracts": 51, "core": 11, "shell": 7, "hosts": 5, "editors": 0, "adapters": 0, "workers": 0, "tests": 16}, "absentRoots": ["editors", "adapters", "workers"]}
+PASS W01_temp_workspace_baseline_pass | {"rc": 0, "violations": 0}
+PASS N_editor_mutual_import | {"beforeRc": 1, "byCode": {"EDITOR_CROSS_IMPORT": 2, "IMPORT_CYCLE": 1}, "afterCleanupRc": 0, "leftovers": []}
+PASS N_editor_single_import | {"beforeRc": 1, "byCode": {"EDITOR_CROSS_IMPORT": 1}, "afterCleanupRc": 0, "leftovers": []}
+PASS N_editor_ts_mutual_import | {"beforeRc": 1, "byCode": {"EDITOR_CROSS_IMPORT": 2, "IMPORT_CYCLE": 1}, "afterCleanupRc": 0, "leftovers": []}
+PASS N_core_imports_shell | {"beforeRc": 1, "byCode": {"LAYER_NOT_WHITELISTED": 1}, "afterCleanupRc": 0, "leftovers": []}
+PASS N_core_cross_domain | {"beforeRc": 1, "byCode": {"CORE_DOMAIN_IMPORT": 1}, "afterCleanupRc": 0, "leftovers": []}
+PASS N_shell_imports_host | {"beforeRc": 1, "byCode": {"LAYER_NOT_WHITELISTED": 1}, "afterCleanupRc": 0, "leftovers": []}
+PASS N_host_imports_core | {"beforeRc": 1, "byCode": {"LAYER_NOT_WHITELISTED": 1}, "afterCleanupRc": 0, "leftovers": []}
+PASS N_forbidden_external | {"beforeRc": 1, "byCode": {"EXTERNAL_FORBIDDEN": 1}, "afterCleanupRc": 0, "leftovers": []}
+PASS N_shell_stdlib_not_whitelisted | {"beforeRc": 1, "byCode": {"STDLIB_NOT_WHITELISTED": 1}, "afterCleanupRc": 0, "leftovers": []}
+PASS N_shell_import_cycle | {"beforeRc": 1, "byCode": {"IMPORT_CYCLE": 1}, "afterCleanupRc": 0, "leftovers": []}
+PASS N_legacy_import | {"beforeRc": 1, "byCode": {"LEGACY_IMPORT": 1}, "afterCleanupRc": 0, "leftovers": []}
+PASS N_external_not_whitelisted | {"beforeRc": 1, "byCode": {"EXTERNAL_NOT_WHITELISTED": 1}, "afterCleanupRc": 0, "leftovers": []}
+PASS N_contracts_import_shell | {"beforeRc": 1, "byCode": {"LAYER_NOT_WHITELISTED": 1}, "afterCleanupRc": 0, "leftovers": []}
+PASS W02_temp_workspace_restored_after_all_cleanup | {"rc": 0, "violations": 0, "editorsExists": false}
+PASS R04_real_repo_unchanged_pass_after_negative_tests | {"rc": 0, "files": 90}
+PASS R05_config_covers_all_layers_including_absent_editors | config includes editors layer and violation codes
+SUMMARY ARCH-01 pass=20 fail=0

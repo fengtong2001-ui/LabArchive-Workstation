@@ -1,0 +1,16 @@
+# QA-01 环境与文件清单
+
+时间：2026-12-16T13:11:23+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库，无第三方依赖，无网络，无 GUI）
+工具：python3 / git / sh（仅用于运行与校验，不上传、不提交）；mktemp 提供全新临时 workdir/out-dir。
+
+## files in tests/m1
+ab46efe3f3bbda54d8d4f134640d987fe7a02d486e9491ca5096a2e37a9124c2     284  tests/m1/fixtures/failing_step.py
+10df947de9c41fe5bd5a2652328ff55f26c72e447a4bfc6887d6311ba51c791d     153  tests/m1/fixtures/summary_mismatch_step.py
+cf6326ffa1613ab382062f8242763bb859fd847addf304913b8fa5c632d36169    4011  tests/m1/m1-suite.json
+ada924ce8a4ca4a8cf3b061a90c3253c0fef8058edc7960da5a1607a2760d3d7   19881  tests/m1/run_m1.py
+fa24bbd3264731066083a223229b38a0ab2a968ca11208ffd3ed92dc15532c18   13194  tests/m1/self_test.py
+
+## files in docs/workstation/evidence/QA-01/QA-01-build-01
+536bfc6227385845631ce0754b0e083473519d95b6b6465ec3c5502c9bc5a8bd   54710  docs/workstation/evidence/QA-01/QA-01-build-01/00-pre-state.json
+

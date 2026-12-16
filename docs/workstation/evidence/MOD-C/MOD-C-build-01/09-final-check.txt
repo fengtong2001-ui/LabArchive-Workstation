@@ -1,0 +1,149 @@
+# MOD-C-build-01 最终检查（09-final-check）
+
+日期：2026-12-16T13:50:11+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-C-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；Python：3.9.6
+
+## 1. final tests/prism run (fresh workdir/out-dir A/B)
+command: python3 tests/prism/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+A rc=0; B rc=0
+A tail:
+PASS ST04_prism_commit_and_original_write_closed | {"commit": "r2", "replay": true}
+PASS ST05_prism_committed_revision_reopens_with_same_values | {"p": 0.02131164112875673}
+SUMMARY MOD-C pass=50 fail=0 contractVersion=1.0.0
+B tail:
+PASS ST04_prism_commit_and_original_write_closed | {"commit": "r2", "replay": true}
+PASS ST05_prism_committed_revision_reopens_with_same_values | {"p": 0.02131164112875673}
+SUMMARY MOD-C pass=50 fail=0 contractVersion=1.0.0
+
+reproducibility: 02-prism-tests.json A/B equal excluding ranAt = True; scenario JSON A/B byte-identical = True
+evidence 02 equals fresh run excluding ranAt = True; evidence 03-07 equal fresh runs = True
+pass=50 fail=0 assertions=50
+
+## 2. QA-01 M1 regression (unchanged 6 steps)
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+preflight: ok
+steps:
+  [PASS] arch-checker (arch) exit=0 146ms log=_logs/arch-checker.log
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 58ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 88ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1305ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 73ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3397ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 3. ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 127 (python=57, js/ts=1), imports checked: 266, resolved edges: 76
+layer file counts: adapters=6, contracts=51, core=11, editors=15, hosts=5, shell=7, tests=26, workers=6
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 33 tasks, 104 cases, current MOD-C
+
+## check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 33 tasks, 104 cases, current MOD-C
+
+## check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 33 tasks, 104 cases, current MOD-C
+BASELINE MATCH 122 listed files (additions not checked)
+
+## git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? docs/
+?? editors/
+?? experiments/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+?? workers/
+
+## git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+## git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+## git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+## pycache check
+$ find workers editors/prism tests/prism tools/prism tests/contracts tests/shell tests/store tests/links tests/arch tests/m1 tests/grid -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+## task/reviewer check
+$ python3 -c "import json; d=json.load(open('docs/workstation/tasks.json')); print([(t['id'],t['state'],t.get('owner'),len(t.get('evidence',[]))) for t in d['tasks'] if t['id'] in ('MOD-A','MOD-C')]); print('current',d['current'])"
+rc=0
+[('MOD-A', 'DONE', '叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-A-build-01，2026-12-16）', 13), ('MOD-C', 'REVIEW', '叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-C-build-01，2026-12-16）', 13)]
+current MOD-C
+
+## frozen contracts 56 files
+rc=0
+compared 56 diffs []
+
+## protected existing files & REF-01 baseline hashes
+rc=0
+protected compared 577 diffs []
+reference stats compared 4 diffs []
+
+## 01-env-and-files.txt hash consistency
+mismatched: none
+
+## REF-01 baseline files hashes (read-only)
+971eaf63d9bf2dbb121bec813a815ada8973d170a8fb6f2a70908369d2f501b8  docs/workstation/evidence/REF-01/REF-01-build-01/manifests/expected-values-v1.tsv
+e8134f6d2e5202f21e3d370f221b690e7a687502e9ab435a884e50bab9e3ea38  docs/workstation/evidence/REF-01/REF-01-build-01/programs/ref01_stats_baseline.py
+e79a6e277b8ca1be824f0b0bdcd891d345bdeb304a63e30b7061ec26ac86d779  docs/workstation/evidence/REF-01/REF-01-review-01/05-stats-independent.txt
+
+## sanitization / pycache scan (before writing this file; self-file written sanitized)
+hits: none
+
+## evidence files (13 total; self-hash omitted for 09-final-check.txt)
+a74b792a878ba072775cd6794884a743c2ac9b9230ade69c7213495a3f19bbac  00-pre-state.json  79337 bytes
+9f1dc203ba493113f27048bd52f1cce69e4b41e10dad1f2ea0cc6c235f5f3a2b  01-env-and-files.txt  1912 bytes
+80d7b20d0cd2b10c6ad35141cb1f83067593ef06b3616697d537132a2bb710e7  02-prism-tests.json  10065 bytes
+c69d733592d01c33968720a8d8af714ae4336e6a7758b38d363a9733d5aae02e  02-prism-tests.txt  6609 bytes
+ada20d76b327d38e4aad115e4c6b80416a5d097c1e7dc411713ed72e7f2ff7a5  03-q01-worker-ttest.json  3339 bytes
+0d215694275a4ca0b26453fa455ec39d24f11b21474d41bd4a31db622ceb9c81  04-c01-column-exclusion.json  888 bytes
+413d35558d5077b6452f027e81822fc7af519261c9c09c3485f9e9e82d1f35eb  05-c02-ttest-parameters.json  2764 bytes
+52a36591eafe8a6ca977e1043aa7d1e3d8cee57bbac572ef59550e0de4bdb994  06-c03-graph-version-style.json  4611 bytes
+49bf0399d5a0068157ad812375e3a2004c964f96a1d51527fc3be07b99b19016  07-store-hooks.json  185 bytes
+b9bee127ce9893bdca7aeae9dd1a7fad0021caa77941d20674df0a5f835537c7  08-ref01-baseline-compare.txt  4200 bytes
+(this file)  09-final-check.txt
+f1e7900991224705a5c6cf1503ce891f237a295cac5b44dacece8071515cf011  README.md  10530 bytes
+583558cd4abb9f7bbad79d07d4794b5a623de8000494b9cb23f987819eae5aeb  WORKLOG.md  12583 bytes
+
+## scope / boundary confirmation
+- New tree: workers/ (workers/__init__.py, workers/stats/{__init__,envelope,ttest,engine}.py, README.md); editors/prism/{__init__,envelope,table,graph,session}.py + README.md; tests/prism/{run_tests.py,README.md}; tools/prism/run_prism_tests.py
+- New evidence: docs/workstation/evidence/MOD-C/MOD-C-build-01/ (13 files)
+- Task docs modified: docs/workstation/tasks.json (MOD-A DONE + reviewer text, MOD-C REVIEW owner/evidence/resume, current=MOD-C), HANDOFF.md (MOD-A close + MOD-C entry at top; prior entries kept), STATUS.md regenerated
+- Untouched: contracts/ (56 frozen hashes), core/, shell/, hosts/, editors/grid/, adapters/, tools/arch/, existing suites tests/contracts|shell|store|links|arch|m1|grid and their assertions/behavior, formal app source, old evidence incl REF-01 baseline, old .github workflows, branches/index (empty cached diff); no commit/push/publish; no GUI/network/dependency install; no repository files deleted; no __pycache__ in new tree
+- Task state: MOD-A DONE (reviewer exact text recorded); MOD-C REVIEW owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-C-build-01，2026-12-16）, evidence=13 files, reviewer empty (DONE not claimed); current=MOD-C
+- Final results: tests/prism exit 0 (50 PASS / 0 FAIL); M1 regression exit 0 (6/6 PASS, 215 assertions); arch checker exit 0 (0 violations, 127 files, 266 imports, 76 edges); BASELINE MATCH 122

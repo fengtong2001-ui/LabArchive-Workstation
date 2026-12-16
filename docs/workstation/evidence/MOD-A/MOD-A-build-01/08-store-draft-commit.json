@@ -1,0 +1,18 @@
+{
+  "task": "MOD-A",
+  "scenario": "STORE-01 draft/restart/commit hooks, original write closed",
+  "result": {
+    "logTypes": [
+      "project.init",
+      "asset.register",
+      "session.open",
+      "draft.edit",
+      "revision.commit",
+      "session.open"
+    ],
+    "commitRevision": "r2",
+    "originalWriteEnabled": false,
+    "gateCode": "read_only",
+    "originalHashUnchanged": true
+  }
+}

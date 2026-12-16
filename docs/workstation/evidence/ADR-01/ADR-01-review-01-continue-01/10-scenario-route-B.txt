@@ -1,0 +1,87 @@
+route=B exit=0 session_before={"IOConsoleLocked": false, "CGSSessionScreenIsLocked": null, "kCGSSessionOnConsoleKey": true, "managername": "Aqua", "cg": "CGSSessionScreenIsLocked=nil"}
+root=<TMP>/scenario-B
+
+## 文件散列
+甲 before=66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951(258) after=6ca0bbc1330ae7398cedbefa1aeec3e4754f6da261553c6ef231c1e2ac4939a7(259) changed=True
+乙 before=682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f(258) after=51af59adccf28dc6f5b78f5457e68f11160a94c5862876d9958c75865ea4a901(258) changed=True
+丙 before=50228d3c340d22c3f40d3a324ecc67d6d2221d28c7e5d0bbfaea4c0199952c3f(264) after=50228d3c340d22c3f40d3a324ecc67d6d2221d28c7e5d0bbfaea4c0199952c3f(264) changed=False
+
+## 保存后文件内容（合成）
+ADR01-DOC 1
+title=验收合成甲
+rows=4
+cols=3
+cell=0,0=121.5
+cell=0,1=102.0
+cell=0,2=103.0
+cell=1,0=104.0
+cell=1,1=105.0
+cell=1,2=106.0
+cell=2,0=107.0
+cell=2,1=108.0
+cell=2,2=109.0
+cell=3,0=110.0
+cell=3,1=111.0
+cell=3,2=112.0
+note=验收合成文档甲。q
+
+
+## 窗口标题记录
+[["w1", "记录.md · 4ec3acfb424acadd"], ["w2", "记录.md · 1f98194ddffcb14b"]]
+
+## 事件（36 条）
+1	133	doc.opened	w1	{"bytes": 258, "cols": 3, "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/scenario-B/甲/记录.md", "rows": 4}
+2	133	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	223	window.opened	w1	{"locator": "<TMP>/scenario-B/甲/记录.md", "title": "记录.md · 4ec3acfb424acadd"}
+4	224	doc.opened	w2	{"bytes": 258, "cols": 3, "fingerprint": "682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", "locator": "<TMP>/scenario-B/乙/记录.md", "rows": 4}
+5	224	draft.recovered	w2	{"records": 0, "skipped": 0, "torn": false}
+6	261	window.opened	w2	{"locator": "<TMP>/scenario-B/乙/记录.md", "title": "记录.md · 1f98194ddffcb14b"}
+7	417	app.ready		{"appActive": false, "keyWindow": "", "pagesReady": 2, "t_ready_ms": 417, "windows": 2}
+8	856	window.key	w1	{"appActive": true}
+9	856	window.focus_request	w1	{"appActive": true, "ok": true}
+10	1047	selection.changed	w1	{"c": 1, "kind": "cell", "r": 1}
+11	1178	edit.applied	w1	{"c": 0, "old": "101.0", "op": "setCell", "r": 0, "value": "121.5"}
+12	1513	edit.applied	w1	{"old": "验收合成文档甲。", "op": "setNote", "text": "验收合成文档甲。q"}
+13	1661	selection.changed	w1	{"end": 4, "kind": "note", "start": 0}
+14	1661	selection.changed	w1	{"end": 4, "kind": "note", "start": 0}
+15	1817	selection.changed	w1	{"end": 9, "kind": "note", "start": 9}
+16	1977	host.note	w1	{"kind": "ime-path-attempt", "path": "native-input-client"}
+17	1979	ime.marked	w1	{"text": ""}
+18	1980	ime.marked	w1	{"text": "zhong"}
+19	2282	host.note	w1	{"kind": "ime-path", "path": "native-input-client"}
+20	2289	ime.committed	w1	{"text": "验收合成文档甲。q中"}
+21	2289	edit.applied	w1	{"old": "验收合成文档甲。q", "op": "setNote", "text": "验收合成文档甲。q中"}
+22	2567	window.key	w2	{"appActive": true}
+23	2567	window.focus_request	w2	{"appActive": true, "ok": true}
+24	2727	edit.applied	w2	{"c": 1, "old": "202.0", "op": "setCell", "r": 0, "value": "232.5"}
+25	2887	command.routed	w2	{"keyWindow": "w2", "name": "save", "via": "menu"}
+26	2888	commit.done	w2	{"bytes": 258, "fingerprint": "51af59adccf28dc6f5b78f5457e68f11160a94c5862876d9958c75865ea4a901", "locator": "<TMP>/scenario-B/乙/记录.md"}
+27	3039	host.note		{"kind": "dump", "state": [{"cells": [["121.5", "102.0", "103.0"], ["104.0", "105.0", "106.0"], ["107.0", "108.0", "109.0"], ["110.0", "111.0", "112.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "4ec3acfb424acadd", "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/scenario-B/甲/记录.md", "note": "验收合成文档甲。q中", "rev": 3, "rows": 4, "selection": {"end": 9, "kind": "note", "start": 9}, "title": "验收合成甲", "undoDepth": 3, "window": "w1"}, {"cells": [["201.0", "232.5", "203.0"], ["204.0", "205.0", "206.0"], ["207.0", "208.0", "209.0"], ["210.0", "211.0", "212.0"]], "cols": 3, "committed": true, "composing": false, "docKey": "1f98194ddffcb14b", "fingerprint": "51af59adccf28dc6f5b78f5457e68f11160a94c5862876d9958c75865ea4a901", "locator": "<TMP>/scenario-B/乙/记录.md", "note": "验收合成文档乙。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成乙", "undoDepth": 1, "window": "w2"}]}
+28	3323	window.key	w1	{"appActive": true}
+29	3323	window.focus_request	w1	{"appActive": true, "ok": true}
+30	3482	command.routed	w1	{"keyWindow": "w1", "name": "undo", "via": "menu"}
+31	3482	edit.undone	w1	{"undone": "setNote"}
+32	3637	command.routed	w1	{"keyWindow": "w1", "name": "save", "via": "key"}
+33	3638	commit.done	w1	{"bytes": 259, "fingerprint": "6ca0bbc1330ae7398cedbefa1aeec3e4754f6da261553c6ef231c1e2ac4939a7", "locator": "<TMP>/scenario-B/甲/记录.md"}
+34	3786	host.note		{"kind": "dump", "state": [{"cells": [["121.5", "102.0", "103.0"], ["104.0", "105.0", "106.0"], ["107.0", "108.0", "109.0"], ["110.0", "111.0", "112.0"]], "cols": 3, "committed": true, "composing": false, "docKey": "4ec3acfb424acadd", "fingerprint": "6ca0bbc1330ae7398cedbefa1aeec3e4754f6da261553c6ef231c1e2ac4939a7", "locator": "<TMP>/scenario-B/甲/记录.md", "note": "验收合成文档甲。q", "rev": 4, "rows": 4, "selection": {"end": 9, "kind": "note", "start": 9}, "title": "验收合成甲", "undoDepth": 2, "window": "w1"}, {"cells": [["201.0", "232.5", "203.0"], ["204.0", "205.0", "206.0"], ["207.0", "208.0", "209.0"], ["210.0", "211.0", "212.0"]], "cols": 3, "committed": true, "composing": false, "docKey": "1f98194ddffcb14b", "fingerprint": "51af59adccf28dc6f5b78f5457e68f11160a94c5862876d9958c75865ea4a901", "locator": "<TMP>/scenario-B/乙/记录.md", "note": "验收合成文档乙。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成乙", "undoDepth": 1, "window": "w2"}]}
+35	3947	host.metrics		{"phys_footprint": 33621216, "resident_size": 118030336, "resident_size_peak": 118603776, "windows": 2}
+36	3947	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## 断言
+PASS	B.exit0	exit=0 stderr=
+FAIL	B.ready_app_active_key	app.ready={"appActive": false, "keyWindow": "", "pagesReady": 2, "t_ready_ms": 417, "windows": 2}
+PASS	B.focus_ok	focus_requests=[["w1", {"appActive": true, "ok": true}], ["w2", {"appActive": true, "ok": true}], ["w1", {"appActive": true, "ok": true}]]
+PASS	B.window_key	window.key=[('w1', True), ('w2', True), ('w1', True)]
+PASS	B.route_only_keywindow	routed=[('w2', 'save', 'menu'), ('w1', 'undo', 'menu'), ('w1', 'save', 'key')] rejected=[]
+PASS	B.selection	kinds=['cell', 'note', 'note', 'note']
+PASS	B.ime_composition_silent	marked=2 committed=1 between=['ime.marked', 'ime.marked', 'host.note']
+PASS	B.ime_committed_text	committed=['验收合成文档甲。q中']
+PASS	B.ime_native_path	ime_path=[{'kind': 'ime-path', 'path': 'native-input-client'}]
+PASS	B.keyboard_edit_and_undo	edits=[('edit.applied', 'w1', 'setCell'), ('edit.applied', 'w1', 'setNote'), ('edit.applied', 'w1', 'setNote'), ('edit.applied', 'w2', 'setCell'), ('edit.undone', 'w1', None)]
+PASS	B.draft_isolation	first_dump w1_committed=False w2_committed=True w1_c00=121.5 w2_c01=232.5 w2_note='验收合成文档乙。'
+PASS	B.final_state	w1_note='验收合成文档甲。q' w2_note='验收合成文档乙。' w1_committed=True w2_committed=True w1_c00=121.5 w2_c01=232.5
+PASS	B.files	changed甲=True changed乙=True 丙_unchanged=True
+PASS	B.saved_content	char_start='ADR01-DOC 1\ntitle=验收合成甲\nrows=4\ncols=3\ncell=0,0=121.5\ncell=0,1=102.0\ncell=0,2=103.0\ncell=1,0=104.0\ncell=1,1=105.0\ncell=1,'
+
+## stderr
+(空)

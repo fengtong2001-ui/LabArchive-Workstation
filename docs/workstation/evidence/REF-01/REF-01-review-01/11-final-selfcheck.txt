@@ -1,0 +1,71 @@
+=== 11-final-selfcheck 2026-12-14T18:32:54Z ===
+验收员 CodeBuddy M4 xhigh c4e97dd7-f0aa-48e5-99ab-b5768b3cc738　工单 REF-01-review-01
+
+## 1 本会话执行的命令与退出码（相对仓库根）
+   python3 docs/workstation/check.py                                  -> 0  OK 32 tasks, 104 cases, current REF-01
+   git status --short --branch                                        -> 0  2 处已跟踪改动、3 处未跟踪路径
+   python3 <review>/ref01r_audit.py                                   -> 0  AUDIT 39/41 通过（2 项为 DEF-REF01-R03）
+   python3 <review>/ref01r_readback.py <验收员重生成夹具>              -> 0  READBACK 43/43 通过
+   python3 <review>/ref01r_stats.py <验收员重生成夹具>                -> 0  STATS 38/38 通过
+   python3 <review>/ref01r_replay.py <验收员自建夹具>                  -> 0  REPLAY 32/32 通过；反向用例 13/13 检出
+   python3 <build>/programs/ref01_make_fixtures.py --out <验收员目录>   -> 0  GENERATED 16 files
+   python3 <build>/programs/ref01_verify_fixtures.py --negative        -> 0  TOTAL 49 FAILED 0
+   python3 <build>/programs/ref01_stats_baseline.py                    -> 0
+   python3 <build>/programs/ref01_verify.py                            -> 0  TOTAL 35 FAILED 0
+   python3 <build>/programs/ref01_build_manifests.py --outdir <验收员目录> -> 0  SEEDS 104 WEIGHT 338 CASES 478
+   python3 <build>/programs/ref01_app_inventory.py                     -> 0  stderr 0 字节
+   python3 docs/workstation/check.py --baseline                        -> 0  BASELINE MATCH 122 listed files
+
+## 2 可重建性比对
+   夹具三方比对（验收员重生成 / 施工证据快照 / 施工构建目录）：17 个文件 SHA-256 全部相同
+   清单重建比对：8 个清单文件 SHA-256 全部相同
+   expected-values-v1.tsv、app-inventory-v1.json 重跑后 SHA-256 相同
+
+## 3 本会话未做的事
+   未修改任何应用源码、原型、夹具、catalog.tsv、PLAN.md、校验器、分支与索引
+   未修改施工证据目录内任何文件；未提交、未推送、未发布、未安装依赖、未申请系统权限
+   未启动任何参考应用；未登录；未读取许可、偏好设置、最近文档与用户数据
+   未创建、未读取、未写入任何剪贴板；未使用任何真实实验目录
+
+## 4 本会话证据脱敏
+   个人绝对路径命中 0（07、09 两处在归档前替换为占位符）
+   密钥字样命中 0
+
+## 5 交接与看板（本次会话末次执行）
+   python3 docs/workstation/check.py --sync     -> 0  OK 32 tasks, 104 cases, current ADR-01
+   python3 docs/workstation/check.py            -> 0  OK 32 tasks, 104 cases, current ADR-01
+   python3 docs/workstation/check.py --baseline -> 0  BASELINE MATCH 122 listed files
+   tasks.json：仅修改 REF-01 一条（state DONE、reviewer、evidence 追加 18 条、resume）与顶层 current/updated
+   HANDOFF.md：仅在顶部追加本条，未改动历史条目
+   STATUS.md：由 --sync 重建，差异只涉及 REF-01 与顶部 current/统计（见 12-status-sync-diff.txt）
+
+## 6 收尾时工作副本
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? docs/
+?? mac/DeskPrototype/
+   git rev-parse HEAD = c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+   索引差异条目数 = 0
+
+## 7 本会话证据文件清单
+   01-pre-state.txt
+   02-manifest-audit.txt
+   03-fixture-determinism.txt
+   04-fixture-independent-readback.txt
+   05-stats-independent.txt
+   06-own-fixture-replay.txt
+   06a-own-replay-first-run.txt
+   07-app-inventory-independent.txt
+   08-recording-and-desensitization-audit.txt
+   09-rerun-build-programs.txt
+   10-manifest-reproducibility.txt
+   11-final-selfcheck.txt
+   12-status-sync-diff.txt
+   ACCEPTANCE-MATRIX.md
+   REVIEW-PLAN.md
+   ref01r_audit.py
+   ref01r_readback.py
+   ref01r_replay.py
+   ref01r_stats.py

@@ -1,0 +1,36 @@
+# PACT-01 旧消费者兼容与契约基础检查摘要
+
+说明：legacy_consumer_v1_0.py 是冻结的 v1.0.0 旧消费者测试替身，只认 v1.0.0 已知字段，忽略未知可选字段，主版本≠1 抛 unsupported_version，unsupported_capability 映射为 Unsupported。
+
+## 投影等价（旧消费者读取 v1.0.0 与 v1.1.0 加性夹具）
+base apply  -> {"nextRev": "r8", "transactionId": "tx17", "range": "Raw!B4", "inverseOp": "set", "inverseValue": 3, "idempotentReplay": false, "eventCount": 1, "firstEventNextRev": "r8"}
+add  apply  -> {"nextRev": "r8", "transactionId": "tx17", "range": "Raw!B4", "inverseOp": "set", "inverseValue": 3, "idempotentReplay": false, "eventCount": 1, "firstEventNextRev": "r8"}
+equal: True
+base open   -> {"sessionId": "sess-1", "format": "xlsx", "readOnly": false, "readOnlyReason": null, "currentRevision": "r7", "capabilities": [["sheet.read", "1.0.0", true], ["sheet.edit", "1.0.0", true], ["file.prepare", "1.0.0", false], ["file.commit", "1.0.0", false]]}
+add  open   -> {"sessionId": "sess-1", "format": "xlsx", "readOnly": false, "readOnlyReason": null, "currentRevision": "r7", "capabilities": [["sheet.read", "1.0.0", true], ["sheet.edit", "1.0.0", true], ["file.prepare", "1.0.0", false], ["file.commit", "1.0.0", false]]}
+equal: True
+base error  -> {"code": "ref_invalidated", "category": "ref_invalidated", "recoverable": true, "actions": ["compare", "reload", "reselect"], "traceId": "trace-0003", "currentRev": null}
+add  error  -> {"code": "ref_invalidated", "category": "ref_invalidated", "recoverable": true, "actions": ["compare", "reload", "reselect"], "traceId": "trace-0003", "currentRev": null}
+equal: True
+
+## 相关测试断言（来自 03-contract-tests.json）
+PASS M01_version_consistent | {"VERSION": "1.0.0", "manifest": "1.0.0", "schema": "1.0.0", "errors": "1.0.0", "ports": "1.0.0"}
+PASS M02_manifest_identity | {"contractId": "labarchive.workstation.contracts", "status": "frozen-v1"}
+PASS M03_manifest_files_exist | []
+PASS M04_required_defs_present | {"def_count": 60, "missing": []}
+PASS M05_no_engine_sdk_types | []
+PASS M06_types_reference_synced | {"missing": []}
+PASS E01_error_catalog_unique_valid | {"count": 25, "bad": []}
+PASS E02_error_schema_synced | {"codes": 25, "actions": ["cancel", "compare", "none", "reconnect", "reload", "reselect", "retry", "saveAs"]}
+PASS E03_error_required_fields | ["actions", "code", "message", "recoverable", "scope", "traceId"]
+PASS E04_timeout_and_permission_denied_covered | []
+PASS P01_ports_cover_plan_section08 | {"families": 7, "intents": 12, "bad": []}
+PASS X05_additive_v11_examples_valid | {"bad": []}
+PASS X06_additive_examples_are_truly_optional | []
+PASS C01_legacy_v1_consumer_reads_all_v1_examples | []
+PASS C02_legacy_ignores_unknown_optional_fields_same_projection | {"apply": {"nextRev": "r8", "transactionId": "tx17", "range": "Raw!B4", "inverseOp": "set", "inverseValue": 3, "idempotentReplay": false, "eventCount": 1, "firstEventNextRev": "r8"}, "open_session": "sess-1", "error_code": "ref_invalidated"}
+PASS C03_legacy_known_fields_values | {"nextRev": "r8", "transactionId": "tx17", "range": "Raw!B4", "inverseOp": "set", "inverseValue": 3, "idempotentReplay": false, "eventCount": 1, "firstEventNextRev": "r8"}
+PASS C04_legacy_rejects_new_major
+PASS C05_legacy_rejects_missing_version
+PASS C06_unknown_required_capability_returns_unsupported | {"code": "unsupported_capability", "category": "Unsupported", "recoverable": false, "actions": ["none"], "traceId": "trace-0001", "currentRev": null}
+PASS C07_unknown_optional_capability_ignored | sess-1

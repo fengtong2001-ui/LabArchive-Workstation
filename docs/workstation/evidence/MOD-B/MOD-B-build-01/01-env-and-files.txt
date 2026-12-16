@@ -1,0 +1,30 @@
+# MOD-B 环境与文件清单（01-env-and-files）
+
+时间：2026-12-16T17:20:57+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无网络；无新依赖下载/安装；未启动 GUI/Office/WPS/LibreOffice/ImageJ 窗口或进程；未读取/修改用户 WPS 配置/数据）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：adapters/wps_config/、tests/wps/、tools/wps/；交接资料 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；证据目录 docs/workstation/evidence/MOD-B/MOD-B-build-01/。
+说明：tools/wps/wps_harness.py 是测试/集成层公开端口编排，使用既有 core.project.ProjectStore 沙盒草稿；适配器不持有文档存储、不写文件系统；未修改既有 contracts/core/shell/hosts/editors/adapters/workers/旧证据/正式应用/夹具；未下载/安装依赖；未启动 GUI/Office/WPS；未提交/推送。
+
+## files in adapters/wps_config
+100eb1d62cb267f7a6e26125681a8262eb2c276c01cd2e2ad34ffa0eb08eed25      7231  adapters/wps_config/README.md
+9469069c2a2f36cbc8c76221b850cf7ac30db67f18d4bdb4ab5dd65cfdb060fb       861  adapters/wps_config/__init__.py
+13fa6f71a4d136a170e7a1d9a7aaafd3daef0a47903895d75d7bc9a2733c3f80     46683  adapters/wps_config/adapter.py
+da0c6a383e832aa11679f466d82001bd2649cf186f7cf4d57ea6326431ed6b00     47406  adapters/wps_config/catalog.py
+ca7fd5438810ec0e0969d7acf61e7af0e506165977e9884321f106e5a8b396a3      1255  adapters/wps_config/envelope.py
+
+## files in tests/wps
+5045b60b2b517a2070043cb9729f8e9181d18065b05861342718d0871b95f0bb      7196  tests/wps/README.md
+13855f368f56d91ca3aaae60f4b88f90e518f9617af3dffc1ceb2c7db5238fbb       896  tests/wps/run_tests.py
+
+## files in tools/wps
+5983fb3ccd23c0dc2ecdd1948cf1465b6ccc773c77cbc77d66296d1d4c72a126     72671  tools/wps/run_wps_tests.py
+1617c93691047f3cc08dde47b2cd50d34812d64d4a48e3df61d2bcba743afb96     18303  tools/wps/wps_harness.py
+
+## 说明
+- 新增代码/README/tests 入口/工具套件如上，均为纯 Python 3.9 标准库；adapters/wps_config 只导入同目录模块与 copy/hashlib/json，不导入 editors/shell/core/hosts/workers/其他适配器，不读写文件系统。
+- B01 的 ProjectStore 沙盒草稿与临时快照在测试 workdir 内创建，不触碰真实用户文档/WPS 配置；原件写入标志为 false。
+- 既有受保护文件与参考夹具散列核对见 09-final-check.txt；未修改 00-pre-state.json 所记录的既有文件。
+- 外部 WPS Office 12.1.25205 未启动/未读取/未修改；原软件重开三组件均未验（07-external-wps-reopen-unverified.json）。
+- 原始证据 00-pre-state.json、ADR-05、README/WORKLOG、02–09 见本目录；01 不列自身/证据散列（09 统一列证据散列）。
+

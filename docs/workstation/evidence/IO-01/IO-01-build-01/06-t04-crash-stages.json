@@ -1,0 +1,465 @@
+{
+  "task": "IO-01",
+  "scenario": "T04 prepare/replace/log_confirm crash stages x10 + unsafe recovery",
+  "result": {
+    "t04": {
+      "prepare": [
+        {
+          "iter": 0,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-OLD\n",
+          "afterRecoverBytes": "T04-OLD\n",
+          "recovered": [],
+          "retryOk": true,
+          "retryReplay": false
+        },
+        {
+          "iter": 1,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-OLD\n",
+          "afterRecoverBytes": "T04-OLD\n",
+          "recovered": [],
+          "retryOk": true,
+          "retryReplay": false
+        },
+        {
+          "iter": 2,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-OLD\n",
+          "afterRecoverBytes": "T04-OLD\n",
+          "recovered": [],
+          "retryOk": true,
+          "retryReplay": false
+        },
+        {
+          "iter": 3,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-OLD\n",
+          "afterRecoverBytes": "T04-OLD\n",
+          "recovered": [],
+          "retryOk": true,
+          "retryReplay": false
+        },
+        {
+          "iter": 4,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-OLD\n",
+          "afterRecoverBytes": "T04-OLD\n",
+          "recovered": [],
+          "retryOk": true,
+          "retryReplay": false
+        },
+        {
+          "iter": 5,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-OLD\n",
+          "afterRecoverBytes": "T04-OLD\n",
+          "recovered": [],
+          "retryOk": true,
+          "retryReplay": false
+        },
+        {
+          "iter": 6,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-OLD\n",
+          "afterRecoverBytes": "T04-OLD\n",
+          "recovered": [],
+          "retryOk": true,
+          "retryReplay": false
+        },
+        {
+          "iter": 7,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-OLD\n",
+          "afterRecoverBytes": "T04-OLD\n",
+          "recovered": [],
+          "retryOk": true,
+          "retryReplay": false
+        },
+        {
+          "iter": 8,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-OLD\n",
+          "afterRecoverBytes": "T04-OLD\n",
+          "recovered": [],
+          "retryOk": true,
+          "retryReplay": false
+        },
+        {
+          "iter": 9,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-OLD\n",
+          "afterRecoverBytes": "T04-OLD\n",
+          "recovered": [],
+          "retryOk": true,
+          "retryReplay": false
+        }
+      ],
+      "replace": [
+        {
+          "iter": 0,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-NEW",
+          "afterRecoverBytes": "T04-OLD\n",
+          "recovered": [
+            {
+              "txId": "tx-1",
+              "status": "rolled_back",
+              "items": [
+                {
+                  "path": "exp/data.csv",
+                  "status": "rolled_back",
+                  "fingerprint": "sha256:e8300024cf1fb5c71a717179e4d07b5dc6bb0afd03f456370aefaa09a61a2274",
+                  "backupPath": "exp/.labarchive_backups/data.csv.tx-1.0.bak"
+                }
+              ]
+            }
+          ],
+          "retryOk": true,
+          "retryReplay": false
+        },
+        {
+          "iter": 1,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-NEW",
+          "afterRecoverBytes": "T04-OLD\n",
+          "recovered": [
+            {
+              "txId": "tx-1",
+              "status": "rolled_back",
+              "items": [
+                {
+                  "path": "exp/data.csv",
+                  "status": "rolled_back",
+                  "fingerprint": "sha256:e8300024cf1fb5c71a717179e4d07b5dc6bb0afd03f456370aefaa09a61a2274",
+                  "backupPath": "exp/.labarchive_backups/data.csv.tx-1.0.bak"
+                }
+              ]
+            }
+          ],
+          "retryOk": true,
+          "retryReplay": false
+        },
+        {
+          "iter": 2,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-NEW",
+          "afterRecoverBytes": "T04-OLD\n",
+          "recovered": [
+            {
+              "txId": "tx-1",
+              "status": "rolled_back",
+              "items": [
+                {
+                  "path": "exp/data.csv",
+                  "status": "rolled_back",
+                  "fingerprint": "sha256:e8300024cf1fb5c71a717179e4d07b5dc6bb0afd03f456370aefaa09a61a2274",
+                  "backupPath": "exp/.labarchive_backups/data.csv.tx-1.0.bak"
+                }
+              ]
+            }
+          ],
+          "retryOk": true,
+          "retryReplay": false
+        },
+        {
+          "iter": 3,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-NEW",
+          "afterRecoverBytes": "T04-OLD\n",
+          "recovered": [
+            {
+              "txId": "tx-1",
+              "status": "rolled_back",
+              "items": [
+                {
+                  "path": "exp/data.csv",
+                  "status": "rolled_back",
+                  "fingerprint": "sha256:e8300024cf1fb5c71a717179e4d07b5dc6bb0afd03f456370aefaa09a61a2274",
+                  "backupPath": "exp/.labarchive_backups/data.csv.tx-1.0.bak"
+                }
+              ]
+            }
+          ],
+          "retryOk": true,
+          "retryReplay": false
+        },
+        {
+          "iter": 4,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-NEW",
+          "afterRecoverBytes": "T04-OLD\n",
+          "recovered": [
+            {
+              "txId": "tx-1",
+              "status": "rolled_back",
+              "items": [
+                {
+                  "path": "exp/data.csv",
+                  "status": "rolled_back",
+                  "fingerprint": "sha256:e8300024cf1fb5c71a717179e4d07b5dc6bb0afd03f456370aefaa09a61a2274",
+                  "backupPath": "exp/.labarchive_backups/data.csv.tx-1.0.bak"
+                }
+              ]
+            }
+          ],
+          "retryOk": true,
+          "retryReplay": false
+        },
+        {
+          "iter": 5,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-NEW",
+          "afterRecoverBytes": "T04-OLD\n",
+          "recovered": [
+            {
+              "txId": "tx-1",
+              "status": "rolled_back",
+              "items": [
+                {
+                  "path": "exp/data.csv",
+                  "status": "rolled_back",
+                  "fingerprint": "sha256:e8300024cf1fb5c71a717179e4d07b5dc6bb0afd03f456370aefaa09a61a2274",
+                  "backupPath": "exp/.labarchive_backups/data.csv.tx-1.0.bak"
+                }
+              ]
+            }
+          ],
+          "retryOk": true,
+          "retryReplay": false
+        },
+        {
+          "iter": 6,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-NEW",
+          "afterRecoverBytes": "T04-OLD\n",
+          "recovered": [
+            {
+              "txId": "tx-1",
+              "status": "rolled_back",
+              "items": [
+                {
+                  "path": "exp/data.csv",
+                  "status": "rolled_back",
+                  "fingerprint": "sha256:e8300024cf1fb5c71a717179e4d07b5dc6bb0afd03f456370aefaa09a61a2274",
+                  "backupPath": "exp/.labarchive_backups/data.csv.tx-1.0.bak"
+                }
+              ]
+            }
+          ],
+          "retryOk": true,
+          "retryReplay": false
+        },
+        {
+          "iter": 7,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-NEW",
+          "afterRecoverBytes": "T04-OLD\n",
+          "recovered": [
+            {
+              "txId": "tx-1",
+              "status": "rolled_back",
+              "items": [
+                {
+                  "path": "exp/data.csv",
+                  "status": "rolled_back",
+                  "fingerprint": "sha256:e8300024cf1fb5c71a717179e4d07b5dc6bb0afd03f456370aefaa09a61a2274",
+                  "backupPath": "exp/.labarchive_backups/data.csv.tx-1.0.bak"
+                }
+              ]
+            }
+          ],
+          "retryOk": true,
+          "retryReplay": false
+        },
+        {
+          "iter": 8,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-NEW",
+          "afterRecoverBytes": "T04-OLD\n",
+          "recovered": [
+            {
+              "txId": "tx-1",
+              "status": "rolled_back",
+              "items": [
+                {
+                  "path": "exp/data.csv",
+                  "status": "rolled_back",
+                  "fingerprint": "sha256:e8300024cf1fb5c71a717179e4d07b5dc6bb0afd03f456370aefaa09a61a2274",
+                  "backupPath": "exp/.labarchive_backups/data.csv.tx-1.0.bak"
+                }
+              ]
+            }
+          ],
+          "retryOk": true,
+          "retryReplay": false
+        },
+        {
+          "iter": 9,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-NEW",
+          "afterRecoverBytes": "T04-OLD\n",
+          "recovered": [
+            {
+              "txId": "tx-1",
+              "status": "rolled_back",
+              "items": [
+                {
+                  "path": "exp/data.csv",
+                  "status": "rolled_back",
+                  "fingerprint": "sha256:e8300024cf1fb5c71a717179e4d07b5dc6bb0afd03f456370aefaa09a61a2274",
+                  "backupPath": "exp/.labarchive_backups/data.csv.tx-1.0.bak"
+                }
+              ]
+            }
+          ],
+          "retryOk": true,
+          "retryReplay": false
+        }
+      ],
+      "log_confirm": [
+        {
+          "iter": 0,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-NEW",
+          "afterRecoverBytes": "T04-NEW",
+          "recovered": [],
+          "retryOk": true,
+          "retryReplay": true
+        },
+        {
+          "iter": 1,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-NEW",
+          "afterRecoverBytes": "T04-NEW",
+          "recovered": [],
+          "retryOk": true,
+          "retryReplay": true
+        },
+        {
+          "iter": 2,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-NEW",
+          "afterRecoverBytes": "T04-NEW",
+          "recovered": [],
+          "retryOk": true,
+          "retryReplay": true
+        },
+        {
+          "iter": 3,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-NEW",
+          "afterRecoverBytes": "T04-NEW",
+          "recovered": [],
+          "retryOk": true,
+          "retryReplay": true
+        },
+        {
+          "iter": 4,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-NEW",
+          "afterRecoverBytes": "T04-NEW",
+          "recovered": [],
+          "retryOk": true,
+          "retryReplay": true
+        },
+        {
+          "iter": 5,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-NEW",
+          "afterRecoverBytes": "T04-NEW",
+          "recovered": [],
+          "retryOk": true,
+          "retryReplay": true
+        },
+        {
+          "iter": 6,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-NEW",
+          "afterRecoverBytes": "T04-NEW",
+          "recovered": [],
+          "retryOk": true,
+          "retryReplay": true
+        },
+        {
+          "iter": 7,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-NEW",
+          "afterRecoverBytes": "T04-NEW",
+          "recovered": [],
+          "retryOk": true,
+          "retryReplay": true
+        },
+        {
+          "iter": 8,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-NEW",
+          "afterRecoverBytes": "T04-NEW",
+          "recovered": [],
+          "retryOk": true,
+          "retryReplay": true
+        },
+        {
+          "iter": 9,
+          "ok": true,
+          "childRc": 17,
+          "afterChildBytes": "T04-NEW",
+          "afterRecoverBytes": "T04-NEW",
+          "recovered": [],
+          "retryOk": true,
+          "retryReplay": true
+        }
+      ]
+    },
+    "t04Unsafe": {
+      "conflict": [
+        {
+          "path": "exp/data.csv",
+          "reason": "external_modified_after_crash",
+          "currentFingerprint": "sha256:3b800bb2f70ff962cbea8f10e1fada532c5f1505ace16874729ae5ab05666ac0",
+          "oldFingerprint": "sha256:d7d2c8f647ea7def1c03af6d94b50ecfe736f81df5ddab0b37dfc0edc7ca7dcc",
+          "newFingerprint": "sha256:f0a1560b8ae3006169eed442652238b32e5042a5cdf15b45af9cad98c53d899a",
+          "backupPath": "exp/.labarchive_backups/data.csv.tx-1.0.bak"
+        }
+      ],
+      "targetPreserved": "EXTERNAL-AFTER-CRASH\n",
+      "backupPreserved": [
+        "exp/.labarchive_backups/data.csv.tx-1.0.bak"
+      ],
+      "journalTypes": [
+        "intent",
+        "item",
+        "conflict"
+      ]
+    }
+  }
+}

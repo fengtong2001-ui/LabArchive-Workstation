@@ -1,0 +1,237 @@
+{
+  "task": "QA-01",
+  "suite": "M1 verification",
+  "startedAt": "2026-12-16T13:11:23+0800",
+  "root": "<REPO>",
+  "workdir": "<TMP>/work",
+  "outDir": "<TMP>/out",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "pythonVersion": "3.9.6",
+  "preflight": {
+    "ok": true,
+    "checks": [
+      {
+        "name": "root_exists",
+        "ok": true,
+        "detail": "<REPO>"
+      },
+      {
+        "name": "config_valid",
+        "ok": true,
+        "detail": "steps=6"
+      },
+      {
+        "name": "python_executable",
+        "ok": true,
+        "detail": "/usr/bin/python3"
+      },
+      {
+        "name": "disk_space",
+        "ok": true,
+        "detail": "free_mb=26224.2"
+      },
+      {
+        "name": "required_paths",
+        "ok": true,
+        "detail": "count=10"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "arch-checker",
+      "category": "arch",
+      "description": "ARCH-01 dependency direction whitelist and import-cycle check (real workspace)",
+      "script": "tools/arch/check_deps.py",
+      "argsTemplate": [],
+      "expected": {
+        "exitCode": 0,
+        "stdoutContains": [
+          "ARCH CHECK PASS",
+          "violations: 0"
+        ]
+      },
+      "status": "PASS",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "passCount": null,
+      "failCount": null,
+      "durationMs": 114.1,
+      "failedAssertions": [],
+      "failureReasons": [],
+      "failureLocation": null,
+      "logPath": "_logs/arch-checker.log",
+      "summaryLine": "RESULT: ARCH CHECK PASS",
+      "stdoutTail": [],
+      "stderrTail": []
+    },
+    {
+      "id": "contracts",
+      "category": "contracts",
+      "description": "PACT-01 contracts, old-consumer compatibility, 36-step mock replay, schema checks",
+      "script": "tests/contracts/run_tests.py",
+      "argsTemplate": [
+        "--out-dir",
+        "{out}/contracts"
+      ],
+      "expected": {
+        "exitCode": 0,
+        "passPattern": "SUMMARY PACT-01 pass=(\\d+) fail=(\\d+)",
+        "expectedPass": 97,
+        "expectedFail": 0
+      },
+      "status": "PASS",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "passCount": 97,
+      "failCount": 0,
+      "durationMs": 65.0,
+      "failedAssertions": [],
+      "failureReasons": [],
+      "failureLocation": null,
+      "logPath": "_logs/contracts.log",
+      "summaryLine": "SUMMARY PACT-01 pass=97 fail=0",
+      "stdoutTail": [],
+      "stderrTail": []
+    },
+    {
+      "id": "shell",
+      "category": "shell",
+      "description": "SHELL-01 four-pane T01 50 rounds, T06 keyboard/IME subset, section 33 layout",
+      "script": "tests/shell/run_tests.py",
+      "argsTemplate": [
+        "--workdir",
+        "{work}/shell",
+        "--out-dir",
+        "{out}/shell"
+      ],
+      "expected": {
+        "exitCode": 0,
+        "passPattern": "SUMMARY SHELL-01 pass=(\\d+) fail=(\\d+)",
+        "expectedPass": 46,
+        "expectedFail": 0
+      },
+      "status": "PASS",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "passCount": 46,
+      "failCount": 0,
+      "durationMs": 90.9,
+      "failedAssertions": [],
+      "failureReasons": [],
+      "failureLocation": null,
+      "logPath": "_logs/shell.log",
+      "summaryLine": "SUMMARY SHELL-01 pass=46 fail=0",
+      "stdoutTail": [],
+      "stderrTail": []
+    },
+    {
+      "id": "store",
+      "category": "store",
+      "description": "STORE-01 log/replay, T04 draft restart and crash stages, concurrency/idempotency",
+      "script": "tests/store/run_tests.py",
+      "argsTemplate": [
+        "--workdir",
+        "{work}/store",
+        "--out-dir",
+        "{out}/store"
+      ],
+      "expected": {
+        "exitCode": 0,
+        "passPattern": "SUMMARY STORE-01 pass=(\\d+) fail=(\\d+)",
+        "expectedPass": 27,
+        "expectedFail": 0
+      },
+      "status": "PASS",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "passCount": 27,
+      "failCount": 0,
+      "durationMs": 1251.2,
+      "failedAssertions": [],
+      "failureReasons": [],
+      "failureLocation": null,
+      "logPath": "_logs/store.log",
+      "summaryLine": "SUMMARY STORE-01 pass=27 fail=0",
+      "stdoutTail": [],
+      "stderrTail": []
+    },
+    {
+      "id": "links",
+      "category": "links",
+      "description": "LINK-01 three-node graph, four paste modes, T02 delayed/out-of-order replay, T03 conflicts",
+      "script": "tests/links/run_tests.py",
+      "argsTemplate": [
+        "--out-dir",
+        "{out}/links"
+      ],
+      "expected": {
+        "exitCode": 0,
+        "passPattern": "SUMMARY LINK-01 pass=(\\d+) fail=(\\d+)",
+        "expectedPass": 25,
+        "expectedFail": 0
+      },
+      "status": "PASS",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "passCount": 25,
+      "failCount": 0,
+      "durationMs": 70.8,
+      "failedAssertions": [],
+      "failureReasons": [],
+      "failureLocation": null,
+      "logPath": "_logs/links.log",
+      "summaryLine": "SUMMARY LINK-01 pass=25 fail=0",
+      "stdoutTail": [],
+      "stderrTail": []
+    },
+    {
+      "id": "arch",
+      "category": "arch",
+      "description": "ARCH-01 boundary negative tests incl. required editor mutual-import counterexample",
+      "script": "tests/arch/run_tests.py",
+      "argsTemplate": [
+        "--workdir",
+        "{work}/arch",
+        "--out-dir",
+        "{out}/arch"
+      ],
+      "expected": {
+        "exitCode": 0,
+        "passPattern": "SUMMARY ARCH-01 pass=(\\d+) fail=(\\d+)",
+        "expectedPass": 20,
+        "expectedFail": 0
+      },
+      "status": "PASS",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "passCount": 20,
+      "failCount": 0,
+      "durationMs": 3232.8,
+      "failedAssertions": [],
+      "failureReasons": [],
+      "failureLocation": null,
+      "logPath": "_logs/arch.log",
+      "summaryLine": "SUMMARY ARCH-01 pass=20 fail=0",
+      "stdoutTail": [],
+      "stderrTail": []
+    }
+  ],
+  "environmentIssues": [],
+  "testFailures": [],
+  "counts": {
+    "total": 6,
+    "pass": 6,
+    "fail": 0,
+    "envUnavailable": 0
+  },
+  "assertions": {
+    "passed": 215,
+    "failed": 0
+  },
+  "overallStatus": "PASS",
+  "exitCode": 0,
+  "python": "/usr/bin/python3 (Python 3.9.6)",
+  "finishedAt": "2026-12-16T13:11:28+0800",
+  "durationMs": 4837.0
+}

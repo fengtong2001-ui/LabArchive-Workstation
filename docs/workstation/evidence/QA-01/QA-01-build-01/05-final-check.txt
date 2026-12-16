@@ -1,0 +1,149 @@
+# QA-01-build-01 最终检查（05-final-check）
+
+日期：2026-12-16T13:13:51+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 QA-01-build-01）
+
+## 1. 最终 M1 统一入口运行（仓库根，全新临时目录）
+命令：python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+M1 verification (QA-01)
+root: <REPO>
+workdir: <TMP>/work  outDir: <TMP>/out
+python: /usr/bin/python3 (Python 3.9.6)  platform: macOS-27.2.1-arm64-arm-64bit
+preflight: ok
+steps:
+  [PASS] arch-checker (arch) exit=0 118ms log=_logs/arch-checker.log
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 76ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 103ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1267ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 72ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3220ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 2. 最终 runner 自测（全新临时目录）
+命令：python3 tests/m1/self_test.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+PASS S01_full_m1_clean_run | {"rc": 0, "counts": {"total": 6, "pass": 6, "fail": 0, "envUnavailable": 0}, "assertions": {"passed": 215, "failed": 0}, "steps": {"arch-checker": null, "contracts": 97, "shell": 46, "store": 27, "links": 25, "arch": 20}, "logsOk": true}
+PASS S02_failure_localization | {"rc": 1, "reasons": ["exit_code_mismatch", "summary_missing", "failed_assertions"], "failedAssertions": [{"assertionId": "SYNTH_ASSERT", "detail": "expected 2 got 3"}], "location": {"kind": "traceback", "file": "tests/m1/fixtures/failing_step.py", "line": 7}, "testFailures": 1}
+PASS S03_summary_count_mismatch_localized | {"rc": 1, "reasons": [{"code": "summary_mismatch", "field": "pass", "expected": 5, "got": 1}], "passCount": 1}
+PASS S04_env_unavailable_separate_from_failure | {"rc": 2, "counts": {"total": 1, "pass": 0, "fail": 0, "envUnavailable": 1}, "envIssues": ["missing_step_script"], "testFailures": 0}
+PASS S05_preflight_nonempty_workdir_env_unavailable | {"rc": 2, "stdoutTail": ["preflight: ENV_UNAVAILABLE", "  [ENV] workdir_not_empty: workdir must be a fresh/empty directory: <TMP>/work/s05/dirty_work", "ENVIRONMENT ISSUES (reported separately from test failures): 1", "  [ENV] - workdir_n
+PASS S06_preflight_nonempty_outdir_env_unavailable | {"rc": 2, "stdoutTail": ["preflight: ENV_UNAVAILABLE", "  [ENV] out_dir_not_empty: out_dir must be a fresh/empty directory: <TMP>/work/s06/dirty_out", "ENVIRONMENT ISSUES (reported separately from test failures): 1", "  [ENV] - out_dir_no
+PASS S07_default_config_has_six_m1_steps | {"steps": ["arch-checker", "contracts", "shell", "store", "links", "arch"]}
+SUMMARY QA-01-SELF pass=7 fail=0
+
+## 3. 复跑确定性（忽略时间、临时路径与磁盘余量实测值）
+M1 运行 A/B 核心报告相等（去掉 startedAt/finishedAt/durationMs/workdir/outDir，磁盘 free_mb 实测值占位）：True
+runner 自测 A/B 核心结果相等（去掉 ranAt、临时路径脱敏、输出耗时数字占位）：True
+M1 A/B 汇总行一致：True
+runner 自测 A/B 汇总行一致：True
+
+## check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 33 tasks, 104 cases, current QA-01
+
+## check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 33 tasks, 104 cases, current QA-01
+
+## check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 33 tasks, 104 cases, current QA-01
+BASELINE MATCH 122 listed files (additions not checked)
+
+## tools/arch/check_deps.py
+$ python3 tools/arch/check_deps.py
+rc=0
+ARCH-01 dependency direction check
+root: <REPO>
+scanned roots: contracts, core, shell, hosts, editors, adapters, workers, tests
+present roots: contracts, core, shell, hosts, tests
+absent roots: editors, adapters, workers
+files scanned: 96 (python=32, js/ts=1), imports checked: 171, resolved edges: 38
+layer file counts: adapters=0, contracts=51, core=11, editors=0, hosts=5, shell=7, tests=22, workers=0
+violations: 0 {}
+legacy exceptions (listed; not checked by new layer rules):
+  - mac/ exists=true files=60 py=0 owner=legacy BASE-01 snapshot planned=M5/M6 退役评估（WIN-01/REL-01） | 旧版 macOS Swift/AppKit 应用源码，既有 BASE-01 基线，单目录混合宿主/界面/存储，不按新工作台分层
+  - win/ exists=true files=165 py=0 owner=legacy BASE-01 snapshot planned=WIN-01 / REL-01 | 旧版 Windows .NET/WinUI 源码，既有基线且未实机验证
+  - qa/ exists=true files=25 py=14 owner=legacy QA scripts planned=QA-01 | 旧版构建/复验脚本与 Swift/Java 测试辅助，属旧应用工程工具
+  - experiments/ exists=true files=64 py=11 owner=ADR-01 / ADR-02 planned=保留（不迁入正式层） | ADR-01/ADR-02 独立试验与证据脚本，一次性研究代码，不属于正式分层
+RESULT: ARCH CHECK PASS
+
+## git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? contracts/
+?? core/
+?? docs/
+?? experiments/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+
+## git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+## git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+## git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+## pycache check
+$ find tests/m1 tools/arch tests/arch -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+## reviewer/state check
+$ python3 -c "import json; d=json.load(open('docs/workstation/tasks.json')); print([(t['id'],t['state'],len(t['evidence']),bool(t.get('reviewer'))) for t in d['tasks'] if t['id'] in ('ARCH-01','QA-01')]); print('current',d['current'])"
+rc=0
+[('ARCH-01', 'DONE', 10, True), ('QA-01', 'REVIEW', 10, False)]
+current QA-01
+
+## frozen contracts 56 files
+rc=0
+compared 56 diffs []
+
+## protected existing files (QA-01 pre-state)
+rc=0
+compared 407 diffs []
+
+## 01-env-and-files.txt hash consistency
+mismatched: none
+
+## evidence files (10 total; self-hash omitted for 05-final-check.txt)
+536bfc6227385845631ce0754b0e083473519d95b6b6465ec3c5502c9bc5a8bd  00-pre-state.json  54710 bytes
+f951ad79321bbbf02fe87b5972082f603703b200bea192a1fbee44c0a0e50105  01-env-and-files.txt  1061 bytes
+c9caeffd22a14c568d7dce324b5479cf1a2f6f09267333636cb4855f2a26d59e  02-m1-report.json  6257 bytes
+570dda784a5ca0c22071d47b09a22f47695390da98d202ef3ed41bcc663ca7b7  02-m1-run.txt  1188 bytes
+5542ba901a76b635dab5dbf340b9fff59c93d51d35fdb5899e2daa437665f06d  03-self-test.txt  1784 bytes
+6dff034de6d6609b85b794d25258efdd46dc47440453d7239e041ee5e97ff7fa  03-self-tests.json  7673 bytes
+75d0665b3425fce32e856eac02e155f3348bbe829bc76d99bdecba7a0e66dae0  04-failure-env-demo.txt  3854 bytes
+(this file)  05-final-check.txt
+ee2d8fdd289cbf82294d8afcd60e6e31b6654e506afae8c80a32d0466f0c8d3f  README.md  6520 bytes
+bc162ff744908a3e8358f9bac88cc956fd43eb320a8a36059c35b9bfaeb30d8d  WORKLOG.md  10718 bytes
+
+## scope / boundary confirmation
+- New tree: tests/m1/ (run_m1.py, self_test.py, m1-suite.json, README.md, fixtures/failing_step.py, fixtures/summary_mismatch_step.py)
+- New evidence: docs/workstation/evidence/QA-01/QA-01-build-01/ (10 files)
+- Task docs modified: docs/workstation/tasks.json (ARCH-01 DONE + QA-01 REVIEW), HANDOFF.md (ARCH-01 DONE closure + QA-01 entry added; earlier ARCH-01 REVIEW and LINK-01 entries kept), STATUS.md regenerated
+- Untouched: contracts/ (56 frozen hashes), core/, shell/, hosts/, existing suites tests/contracts|shell|store|links|arch assertions/behavior, tools/arch/, formal app source, old evidence, old .github workflows, branches/index (empty cached diff); no commit/push/publish; no GUI; no network; no dependency installs; no repository files deleted; no __pycache__ in new tree
+- Task state: ARCH-01 DONE with reviewer text preserved; QA-01 REVIEW owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 QA-01-build-01，2026-12-16）, evidence=10 files, reviewer empty (DONE not claimed); current=QA-01
+- Tests final: M1 run exit 0 (6/6 PASS, 215 assertions, 0 failures, 0 env issues); runner self-test exit 0 (7 PASS / 0 FAIL); arch checker exit 0 (0 violations, 96 files, 171 imports, 38 edges); BASELINE MATCH 122

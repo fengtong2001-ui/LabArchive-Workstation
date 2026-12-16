@@ -1,0 +1,54 @@
+{
+  "task": "STORE-01",
+  "scenario": "T04 process termination at prepare/replace/log_confirm, 10 iterations each",
+  "stages": {
+    "prepare": {
+      "passed": 10,
+      "total": 10,
+      "ok": true,
+      "failures": [],
+      "sample": {
+        "iter": "iter00",
+        "ok": true,
+        "childRc": 17,
+        "outcome": {
+          "recoveredRevision": "r1",
+          "afterRetry": "r2",
+          "orphanBeforeRetry": false
+        }
+      }
+    },
+    "replace": {
+      "passed": 10,
+      "total": 10,
+      "ok": true,
+      "failures": [],
+      "sample": {
+        "iter": "iter00",
+        "ok": true,
+        "childRc": 17,
+        "outcome": {
+          "recoveredRevision": "r1",
+          "afterRetry": "r2",
+          "orphanBeforeRetry": true
+        }
+      }
+    },
+    "log_confirm": {
+      "passed": 10,
+      "total": 10,
+      "ok": true,
+      "failures": [],
+      "sample": {
+        "iter": "iter00",
+        "ok": true,
+        "childRc": 17,
+        "outcome": {
+          "recoveredRevision": "r2",
+          "oldRevisionReadable": true,
+          "transactionId": "tx5"
+        }
+      }
+    }
+  }
+}

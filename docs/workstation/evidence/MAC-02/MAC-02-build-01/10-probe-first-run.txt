@@ -1,0 +1,43 @@
+== MAC-02-build-01 独立 AppKit 命名板探针（与立项日 probe.swift.txt 对照）==
+脱敏：$MAC02WORK=本卡专属临时目录
+--- 0) 探针源码中不含任何 general 引用（静态核实）---
+8://   * 绝不创建、读取、写入或清空 NSPasteboard.general（通用剪贴板）；
+36:print("probe: named-pasteboard-only; NSPasteboard.general 从不创建、读取、写入或清空")
+--- 1) 编译 ---
+$REPO/docs/workstation/evidence/MAC-02/MAC-02-build-01/mac02-pasteboard-probe.swift:56:50: error: value of type 'NSPasteboard.PasteboardType' has no member 'map'
+54 | let declared = item.setData(png, forType: .png)
+55 | print("declare: item.setData(forType: public.png) -> \(declared)")
+56 | print("declare: item.types=\(item.types.map { $0.map(\.rawValue) } ?? [])")
+   |                                                  `- error: value of type 'NSPasteboard.PasteboardType' has no member 'map'
+57 | 
+58 | // 3) 写入返回
+
+$REPO/docs/workstation/evidence/MAC-02/MAC-02-build-01/mac02-pasteboard-probe.swift:56:54: error: cannot infer key path type from context; consider explicitly specifying a root type
+54 | let declared = item.setData(png, forType: .png)
+55 | print("declare: item.setData(forType: public.png) -> \(declared)")
+56 | print("declare: item.types=\(item.types.map { $0.map(\.rawValue) } ?? [])")
+   |                                                      `- error: cannot infer key path type from context; consider explicitly specifying a root type
+57 | 
+58 | // 3) 写入返回
+probe_compile_exit=1
+--- 2) 已知 PNG 摘要 ---
+ffd66a28810a4cd2ceb421c77a338e9ecfae99720cb34a8e7cae44977a2f0676  (known.png)
+bytes=715
+--- 3) 运行（第 1 次）---
+(eval):13: no such file or directory: $MAC02WORK/mac02-pasteboard-probe
+probe_run1_exit=127
+--- 4) 运行（第 2 次）---
+(eval):15: no such file or directory: $MAC02WORK/mac02-pasteboard-probe
+probe_run2_exit=127
+--- 5) 立项日同码探针（probe.swift.txt，原样不改）复跑 ---
+legacy_compile_exit=0
+plain-write-read: true
+coordination callback: true no error 0 
+item: true
+board: true same: true
+legacy_run_exit=0
+--- 6) 立项日 probe.txt 原文 ---
+plain-write-read: true
+coordination callback: false NSCocoaErrorDomain 512 The file “1E8D25CA-8199-4D34-8EB7-83740BFEE612.csv” couldn’t be saved in the folder “probe”.
+item: true
+board: false same: false

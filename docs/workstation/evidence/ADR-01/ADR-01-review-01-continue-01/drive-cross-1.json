@@ -1,0 +1,15 @@
+{
+  "defaultDelayMs": 80,
+  "steps": [
+    {"step": "sleep", "ms": 800},
+    {"step": "focus", "window": "w1"},
+    {"step": "cell", "window": "w1", "r": 0, "c": 0, "value": "161.5"},
+    {"step": "sleep", "ms": 3500},
+    {"step": "command", "window": "w1", "name": "save", "via": "menu"},
+    {"step": "dump"},
+    {"step": "focus", "window": "w1"},
+    {"step": "command", "window": "w1", "name": "save", "via": "menu"},
+    {"step": "dump"},
+    {"step": "quit"}
+  ]
+}

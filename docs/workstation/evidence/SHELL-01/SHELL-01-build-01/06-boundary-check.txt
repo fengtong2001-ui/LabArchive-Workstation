@@ -1,0 +1,29 @@
+# SHELL-01 边界静态核对（06-boundary-check）
+
+时间：2026-12-16T12:27:04+08:00
+
+## shell/ imports (must be only pure state stdlib/sibling)
+  __init__.py: .errors, .keymap, .layout, .workbench
+  errors.py: __future__
+  focus.py: __future__, dataclasses, typing
+  keymap.py: __future__, dataclasses, typing
+  layout.py: .errors, __future__, dataclasses, math, typing
+  workbench.py: .errors, .focus, .keymap, .layout, __future__, typing
+violations: []
+
+## hosts/headless/ imports (stdlib fs helpers + shell only; no GUI/network/engine)
+  __init__.py: .editors, .host
+  editors.py: __future__, hashlib, os, pathlib, shell.errors, tempfile, typing
+  host.py: __future__, shell.keymap, shell.workbench, typing
+violations: []
+
+## GUI launch token scan (shell/, hosts/headless/)
+hits: []
+
+## frozen PACT-01 contracts check
+compared files: 56; diffs: []
+contracts/VERSION=1.0.0
+
+## no GUI/dependency note
+No GUI toolkit/network/engine packages imported or installed; shell/ and hosts/headless run via python3 stdlib only.
+shell import violations=0 host violations=0 token hits=0 contracts diffs=0

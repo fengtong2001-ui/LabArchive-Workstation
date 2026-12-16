@@ -1,0 +1,16 @@
+# MAC-02-review-01 验收前状态（2026-12-15）
+## git branch/HEAD
+main
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+## git status --short --branch
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? docs/
+?? mac/DeskPrototype/
+## index ls-files count + sha256 of list
+     100
+fdacf91933d159ff4f79ed75772984024bb3ed493a48955a1c7c3bfd1ed33a8d  -
+## untracked (all) count
+     143

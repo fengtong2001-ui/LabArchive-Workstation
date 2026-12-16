@@ -1,0 +1,233 @@
+{
+  "task": "MOD-B",
+  "contractVersion": "1.0.0",
+  "configSchema": "wps.config.v1",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-16T17:20:57+0800",
+  "pass": 44,
+  "fail": 0,
+  "scope": "WPS three-component config/capability difference adapter; B01 multi-component tabs/focus/save/undo isolation; B02 sheet habits via MOD-A public operations; B03 word Chinese IME/indent/style/pagination/font substitution; external WPS reopen explicitly unverified; static boundary checks",
+  "results": [
+    {
+      "id": "B01_contract_version",
+      "ok": true,
+      "detail": "{\"contractVersion\": \"1.0.0\", \"configSchema\": \"wps.config.v1\"}"
+    },
+    {
+      "id": "B02_frozen_contracts_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B03_protected_existing_files_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 1168, \"diffs\": []}"
+    },
+    {
+      "id": "B04_reference_fixtures_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 6, \"diffs\": []}"
+    },
+    {
+      "id": "B05_wps_config_adapter_stdlib_only_no_fs_no_editor_shell_storage_import",
+      "ok": true,
+      "detail": "{\"badImports\": [], \"forbiddenTokens\": [], \"fsHits\": []}"
+    },
+    {
+      "id": "B06_no_gui_office_or_wps_main_processes_started",
+      "ok": true,
+      "detail": "{\"processes\": \"\"}"
+    },
+    {
+      "id": "B07_git_index_empty_no_staged_changes",
+      "ok": true,
+      "detail": "{\"staged\": \"\"}"
+    },
+    {
+      "id": "B08_error_responses_are_schema_valid_pact_error_responses",
+      "ok": true,
+      "detail": "{\"checked\": 7, \"allValid\": true, \"codes\": [\"invalid_request\", \"invalid_request\", \"not_found\", \"unsupported_capability\", \"unsupported_capability\", \"invalid_request\", \"invalid_request\"]}"
+    },
+    {
+      "id": "B09_adapter_owns_only_config_state_and_uses_public_session_methods",
+      "ok": true,
+      "detail": "{\"assignedState\": [\"active_component\", \"active_toolbar\", \"event_seq\", \"events\", \"sessions\", \"shell\", \"shortcut_overrides\", \"trace_seq\"], \"privateAccessHits\": []}"
+    },
+    {
+      "id": "C01_catalog_components_profiles_commands_valid",
+      "ok": true,
+      "detail": "{\"validation\": {\"ok\": true, \"errors\": [], \"schemaVersion\": \"wps.config.v1\", \"componentCount\": 3, \"commandCount\": 65, \"capabilityCount\": 33, \"profileCount\": 18}, \"components\": {\"word\": {\"profiles\": [\"home\", \"insert\", \"layout\", \"review\", \"view\", \"wps\"], \"label\": \"WPS 文字\", \"tabLabel\": \"文字\"}, \"sheet\": {\"profiles\": [\"home\", \"insert\", \"formulas\", \"data\", \"view\", \"wps\"], \"label\": \"WPS 表格\", \"tabLabel\": \"表格\"}, \"slides\": {\"profiles\": [\"home\", \"insert\", \"design\", \"transitions\", \"slideshow\", \"wps\"], \"label\": \"WPS 演示\", \"tabLabel\": \"演示\"}}}"
+    },
+    {
+      "id": "C02_capability_diff_declares_routes_statuses_and_gaps",
+      "ok": true,
+      "detail": "{\"summary\": {\"capabilities\": 33, \"byStatus\": {\"supported\": 13, \"limited_degradation\": 4, \"unsupported\": 10, \"wps_specific\": 3, \"unverified_external\": 3}, \"byRoute\": {\"shell\": 1, \"mod-f\": 5, \"wps-adapter\": 6, \"unsupported\": 10, \"external\": 3, \"mod-a\": 4, \"mod-g\": 4}, \"byComponent\": {\"common\": {\"supported\": 1}, \"word\": {\"supported\": 4, \"limited_degradation\": 3, \"unsupported\": 3, \"wps_specific\": 1, \"unverified_external\": 1}, \"sheet\": {\"supported\": 4, \"limited_degradation\": 1, \"wps_specific\": 1, \"unsupported\": 3, \"unverified_external\": 1}, \"slides\": {\"supported\": 4, \"wps_specific\": 1, \"unsupported\": 4, \"unverified_external\": 1}}, \"commands\": 65, \"profiles\": 18}, \"sample\": {\"sheet.quick_sum\": {\"component\": \"sheet\", \"route\": \"wps-adapter\", \"status\": \"limited_degradation\", \"publicApi\": \"GridSession.selection_info/get_cell/edit_cell\"}, \"word.paragraph_indent\": {\"component\": \"word\", \"route\": \"wps-adapter\", \"status\": \"limited_degradation\", \"publicApi\": \"DocumentSession.paragraph_text/set_cursor/insert_text\"}, \"word.font_substitution\": {\"component\": \"word\", \"route\": \"wps-adapter\", \"status\": \"limited_degradation\", \"publicApi\": \"WpsConfigAdapter.font_substitution/resolve_font + injected availab..."
+    },
+    {
+      "id": "C03_shortcut_mapping_conflict_detection_and_toolbar_isolation",
+      "ok": true,
+      "detail": "{\"conflicts\": [{\"component\": \"word\", \"combo\": \"Mod+B\", \"wpsCommand\": \"word.style.bold\", \"shellCommand\": \"panel.toggle\", \"resolution\": \"component-scoped in WPS config; shell global keymap is not overwritten\"}], \"customize\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"component\": \"sheet\", \"command\": \"sheet.quickSum\", \"combo\": \"Alt+Shift+=\", \"shortcuts\": {\"Mod+S\": \"common.save\", \"Mod+Z\": \"common.undo\", \"Mod+Shift+Z\": \"common.redo\", \"Ctrl+Tab\": \"common.tab.next\", \"Ctrl+Shift+Tab\": \"common.tab.prev\", \"Mod+W\": \"common.pane.close\", \"Mod+T\": \"common.pane.reopen\", \"Mod+C\": \"sheet.copy\", \"Mod+V\": \"sheet.paste\", \"Alt+F8\": \"sheet.macro.run\", \"Alt+Shift+=\": \"sheet.quickSum\"}, \"stateOnly\": true, \"keymapApplied\": false}, \"resolved\": {\"word.Mod+S\": \"common.save\", \"sheet.Alt+=\": \"sheet.quickSum\", \"slides.Mod+M\": \"slides.insert\"}, \"wordShortcuts\": [\"Ctrl+Alt+W\", \"Ctrl+Shift+Tab\", \"Ctrl+Tab\", \"Mod+B\", \"Mod+S\", \"Mod+Shift+Z\", \"Mod+T\", \"Mod+W\", \"Mod+Z\"], \"sheetShortcuts\": [\"Alt+F8\", \"Alt+Shift+=\", \"Ctrl+Shift+Tab\", \"Ctrl+Tab\", \"Mod+C\", \"Mod+S\", \"Mod+Shift+Z\", \"Mod+T\", \"Mod+V\", \"Mod+W\", \"Mod+Z\"], \"slidesShortcuts\": [\"Ctrl+D\", \"Ctrl+Shift+Tab\", \"Ctrl+Tab\", \"F5\", \"Mod+M\", \"Mod+S\", \"Mod+Shift+Z\", \"Mod+T\", \"M..."
+    },
+    {
+      "id": "C04_toolbar_profiles_switch_only_wps_config_state",
+      "ok": true,
+      "detail": "{\"activeToolbar\": {\"word\": \"layout\", \"sheet\": \"data\", \"slides\": \"insert\"}, \"wordGroups\": [\"页面\", \"段落与字体\"], \"sheetGroups\": [\"范围\", \"工具区\"], \"slidesGroups\": [\"幻灯片\", \"图表\", \"备注\"], \"badProfile\": {\"component\": \"slides\", \"profile\": \"missing\", \"supported\": [\"home\", \"insert\", \"design\", \"transitions\", \"slideshow\", \"wps\"], \"reason\": \"profile_not_found\"}}"
+    },
+    {
+      "id": "C05_unsupported_wps_hyped_features_explicitly_rejected_schema_valid",
+      "ok": true,
+      "detail": "{\"word.track.changes\": {\"code\": \"unsupported_capability\", \"reason\": \"tracked_changes_unsupported\", \"schemaValid\": true}, \"word.macro.run\": {\"code\": \"unsupported_capability\", \"reason\": \"macros_unsupported\", \"schemaValid\": true}, \"word.private.open\": {\"code\": \"unsupported_capability\", \"reason\": \"wps_private_format_unsupported\", \"schemaValid\": true}, \"sheet.format.cell\": {\"code\": \"unsupported_capability\", \"reason\": \"cell_formatting_unsupported\", \"schemaValid\": true}, \"sheet.macro.run\": {\"code\": \"unsupported_capability\", \"reason\": \"macros_unsupported\", \"schemaValid\": true}, \"sheet.private.open\": {\"code\": \"unsupported_capability\", \"reason\": \"wps_private_format_unsupported\", \"schemaValid\": true}, \"slides.present\": {\"code\": \"unsupported_capability\", \"reason\": \"slideshow_unsupported\", \"schemaValid\": true}, \"slides.transition.add\": {\"code\": \"unsupported_capability\", \"reason\": \"animations_unsupported\", \"schemaValid\": true}, \"slides.master.edit\": {\"code\": \"unsupported_capability\", \"reason\": \"master_theme_editing_unsupported\", \"schemaValid\": true}, \"slides.private.open\": {\"code\": \"unsupported_capability\", \"reason\": \"wps_private_format_unsupported\", \"schemaValid\": true}}"
+    },
+    {
+      "id": "C06_font_substitution_table_inspection_limited_headless_preview",
+      "ok": true,
+      "detail": "{\"songti_preferred\": {\"requested\": \"宋体\", \"resolved\": \"Songti SC\", \"substituted\": true, \"fallbackChain\": [\"Songti SC\", \"PingFang SC\", \"sans-serif\"], \"availabilityCheck\": \"caller_supplied_font_set\", \"declaredKnown\": true}, \"pingfang_only\": {\"requested\": \"宋体\", \"resolved\": \"PingFang SC\", \"substituted\": true, \"fallbackChain\": [\"Songti SC\", \"PingFang SC\", \"sans-serif\"], \"availabilityCheck\": \"caller_supplied_font_set\", \"declaredKnown\": true}, \"requested_available\": {\"requested\": \"宋体\", \"resolved\": \"宋体\", \"substituted\": false, \"fallbackChain\": [\"Songti SC\", \"PingFang SC\", \"sans-serif\"], \"availabilityCheck\": \"caller_supplied_font_set\", \"declaredKnown\": true}, \"no_fonts_available\": {\"requested\": \"宋体\", \"resolved\": \"sans-serif\", \"substituted\": true, \"fallbackChain\": [\"Songti SC\", \"PingFang SC\", \"sans-serif\"], \"availabilityCheck\": \"caller_supplied_font_set\", \"declaredKnown\": true}, \"unknown_font\": {\"requested\": \"UnknownFont\", \"resolved\": \"PingFang SC\", \"substituted\": true, \"fallbackChain\": [\"UnknownFont\", \"PingFang SC\", \"sans-serif\"], \"availabilityCheck\": \"caller_supplied_font_set\", \"declaredKnown\": false}, \"arial_unavailable\": {\"requested\": \"Arial\", \"resolved\": \"Helvetica\", \"substituted\": true, ..."
+    },
+    {
+      "id": "B01_01_three_components_open_as_tabs_with_initial_cursors_state",
+      "ok": true,
+      "detail": "{\"state\": {\"order\": [\"pane-word\", \"pane-sheet\", \"pane-slides\"], \"focus\": {\"focusedPaneId\": \"pane-word\", \"focusTarget\": \"pane:pane-word\", \"focusVisible\": true, \"reason\": \"initial\", \"layers\": []}, \"activeComponent\": \"word\", \"wordCursor\": {\"blockId\": \"p1\", \"offset\": 3}, \"sheetSelection\": {\"sheet\": \"Sheet1\", \"anchor\": \"A1\", \"focus\": \"A1\", \"range\": \"A1\", \"bounds\": {\"startRow\": 1, \"startColumn\": 1, \"endRow\": 1, \"endColumn\": 1}}, \"slidesSelection\": {\"selection\": [], \"selectionSlideId\": null, \"count\": 0, \"boundingBox\": null}, \"drafts\": {\"word\": {\"storeSessionId\": \"sess-1\", \"draftRev\": 0, \"assetId\": \"asset:wps:word\", \"draftHash\": \"d91b01dbf108462d64ae77a3d069efd770722e581ad48f7da353f0cf327ee230\"}, \"sheet\": {\"storeSessionId\": \"sess-2\", \"draftRev\": 0, \"assetId\": \"asset:wps:sheet\", \"draftHash\": \"f58fe70d5c8b18ad192fe7a95998f46954880439eba4938aa159b008cd6c0087\"}, \"slides\": {\"storeSessionId\": \"sess-3\", \"draftRev\": 0, \"assetId\": \"asset:wps:slides\", \"draftHash\": \"976b873dff9bb7deb2c4e2a789057a6cae9926dc9229b67dee91d13b3f02e504\"}}, \"toolbars\": {\"word\": \"home\", \"sheet\": \"home\", \"slides\": \"home\"}}, \"wordCursor\": {\"blockId\": \"p1\", \"offset\": 3}, \"sheetSelection\": {\"sheet\": \"Sheet1\", \"anchor\": \"A1\", \"fo..."
+    },
+    {
+      "id": "B01_02_tab_switch_preserves_each_cursor_selection_and_focus_visibility",
+      "ok": true,
+      "detail": "{\"wordCursor\": {\"blockId\": \"p1\", \"offset\": 4}, \"sheetSelection\": {\"sheet\": \"Sheet1\", \"anchor\": \"B2\", \"focus\": \"B4\", \"range\": \"B2:B4\", \"bounds\": {\"startRow\": 2, \"startColumn\": 2, \"endRow\": 4, \"endColumn\": 2}}, \"slidesSelection\": {\"selection\": [\"sh1\"], \"selectionSlideId\": \"s1\", \"count\": 1, \"boundingBox\": {\"x\": 457200, \"y\": 365760, \"width\": 11277600, \"height\": 1143000}}, \"focusSequence\": [\"pane-sheet\", \"pane-slides\", \"pane-sheet\", \"pane-word\"], \"activeComponent\": \"word\"}"
+    },
+    {
+      "id": "B01_03_drag_to_split_panes_preserves_sessions_cursors_and_layout_rects",
+      "ok": true,
+      "detail": "{\"orderAfterDrag\": [\"pane-slides\", \"pane-word\", \"pane-sheet\"], \"gridRects\": {\"pane-slides\": {\"x\": 0, \"y\": 0, \"width\": 720, \"height\": 450}, \"pane-word\": {\"x\": 720, \"y\": 0, \"width\": 720, \"height\": 450}, \"pane-sheet\": {\"x\": 0, \"y\": 450, \"width\": 720, \"height\": 450}}, \"horizontalRects\": {\"pane-slides\": {\"x\": 0, \"y\": 0, \"width\": 480, \"height\": 900}, \"pane-word\": {\"x\": 480, \"y\": 0, \"width\": 480, \"height\": 900}, \"pane-sheet\": {\"x\": 960, \"y\": 0, \"width\": 480, \"height\": 900}}, \"orderRestored\": [\"pane-word\", \"pane-sheet\", \"pane-slides\"], \"sessionFingerprintsStable\": true}"
+    },
+    {
+      "id": "B01_04_edits_in_each_component_and_undo_only_affects_focused_file",
+      "ok": true,
+      "detail": "{\"word\": [\"实验档案 WPS 文字初始段落\", \"实验档案甲 WPS 文字初始段落\", \"r3\"], \"sheetB2\": 10, \"sheetRevision\": 2, \"slidesCount\": 2, \"slidesVersion\": \"r2\"}"
+    },
+    {
+      "id": "B01_05_undo_scoped_to_focused_word_sheet_slides_untouched",
+      "ok": true,
+      "detail": "{\"wordText\": \"实验档案 WPS 文字初始段落\", \"wordVersion\": \"r4\", \"sheetB2\": 10, \"slidesCount\": 2}"
+    },
+    {
+      "id": "B01_06_undo_redo_scoped_per_component_without_cross_file_mutation",
+      "ok": true,
+      "detail": "{\"sheetUndoB2\": 1, \"sheetRedoB2\": 10, \"slidesStill\": 2, \"slidesUndoCount\": 1, \"sheetSelectionDuringUndo\": \"B2:B4\"}"
+    },
+    {
+      "id": "B01_07_save_only_focused_file_writes_own_store_draft_others_unchanged",
+      "ok": true,
+      "detail": "{\"draftsBefore\": {\"word\": {\"storeSessionId\": \"sess-1\", \"draftRev\": 0, \"assetId\": \"asset:wps:word\", \"draftHash\": \"d91b01dbf108462d64ae77a3d069efd770722e581ad48f7da353f0cf327ee230\"}, \"sheet\": {\"storeSessionId\": \"sess-2\", \"draftRev\": 0, \"assetId\": \"asset:wps:sheet\", \"draftHash\": \"f58fe70d5c8b18ad192fe7a95998f46954880439eba4938aa159b008cd6c0087\"}, \"slides\": {\"storeSessionId\": \"sess-3\", \"draftRev\": 0, \"assetId\": \"asset:wps:slides\", \"draftHash\": \"976b873dff9bb7deb2c4e2a789057a6cae9926dc9229b67dee91d13b3f02e504\"}}, \"afterWordSave\": {\"word\": {\"storeSessionId\": \"sess-1\", \"draftRev\": 1, \"assetId\": \"asset:wps:word\", \"draftHash\": \"337b1f1d483f52eebed44c287e8bc2200d0ada07cd387fc95908590f71be4775\"}, \"sheet\": {\"storeSessionId\": \"sess-2\", \"draftRev\": 0, \"assetId\": \"asset:wps:sheet\", \"draftHash\": \"f58fe70d5c8b18ad192fe7a95998f46954880439eba4938aa159b008cd6c0087\"}, \"slides\": {\"storeSessionId\": \"sess-3\", \"draftRev\": 0, \"assetId\": \"asset:wps:slides\", \"draftHash\": \"976b873dff9bb7deb2c4e2a789057a6cae9926dc9229b67dee91d13b3f02e504\"}}, \"afterSheetSave\": {\"word\": {\"storeSessionId\": \"sess-1\", \"draftRev\": 1, \"assetId\": \"asset:wps:word\", \"draftHash\": \"337b1f1d483f52eebed44c287e8bc2200d0ada07cd387fc95908590f71..."
+    },
+    {
+      "id": "B01_08_toolbar_switch_does_not_reset_shortcuts_or_touch_sessions_keymap",
+      "ok": true,
+      "detail": "{\"activeToolbar\": {\"word\": \"layout\", \"sheet\": \"view\", \"slides\": \"insert\"}, \"shortcutsPreserved\": true, \"keymapPreserved\": true, \"sessionFingerprintsPreserved\": true, \"sheetShortcutOverride\": \"sheet.quickSum\"}"
+    },
+    {
+      "id": "B01_09_close_reopen_tab_keeps_session_data_and_restores_pane",
+      "ok": true,
+      "detail": "{\"closedOrder\": [\"pane-word\", \"pane-sheet\"], \"reopenedOrder\": [\"pane-word\", \"pane-sheet\", \"pane-1\"], \"reopenedPane\": {\"paneId\": \"pane-1\", \"sessionId\": \"session-slides\", \"paneKind\": \"editor\"}, \"slidesState\": [1, \"r3\", {\"selection\": [\"sh1\"], \"selectionSlideId\": \"s1\", \"count\": 1, \"boundingBox\": {\"x\": 457200, \"y\": 365760, \"width\": 11277600, \"height\": 1143000}}]}"
+    },
+    {
+      "id": "B02_01_toolbar_profiles_switch_without_touching_grid_state_or_preferences",
+      "ok": true,
+      "detail": "{\"profiles\": [\"data\", \"formulas\", \"home\"], \"gridUnchanged\": true, \"homeGroups\": [\"编辑\", \"剪贴板\", \"单元格\", \"工具\"], \"activeToolbar\": {\"word\": \"home\", \"sheet\": \"home\", \"slides\": \"home\"}}"
+    },
+    {
+      "id": "B02_02_select_range_and_extend_route_to_mod_a_public_selection",
+      "ok": true,
+      "detail": "{\"selection\": {\"sheet\": \"Sheet1\", \"anchor\": \"B2\", \"focus\": \"B4\", \"range\": \"B2:B4\", \"bounds\": {\"startRow\": 2, \"startColumn\": 2, \"endRow\": 4, \"endColumn\": 2}}, \"revisionUnchanged\": true}"
+    },
+    {
+      "id": "B02_03_shift_extend_selection_updates_focus_range_without_edit",
+      "ok": true,
+      "detail": "{\"rangeExtended\": \"B2:B5\", \"rangeRestored\": \"B2:B4\"}"
+    },
+    {
+      "id": "B02_04_quick_sum_readonly_summarizes_selection_without_edit_or_selection_change",
+      "ok": true,
+      "detail": "{\"quickSum\": {\"range\": \"B2:B4\", \"sum\": 60, \"count\": 3, \"average\": 20.0, \"min\": 10, \"max\": 30, \"skippedNonNumeric\": 0, \"numericCells\": [{\"cell\": \"B2\", \"value\": 10, \"valueType\": \"number\"}, {\"cell\": \"B3\", \"value\": 20, \"valueType\": \"number\"}, {\"cell\": \"B4\", \"value\": 30, \"valueType\": \"number\"}], \"inserted\": null}, \"selectedRange\": \"B2:B4\", \"revisionUnchanged\": true}"
+    },
+    {
+      "id": "B02_05_quick_sum_inserts_sum_formula_via_mod_a_edit_cell_selection_preserved",
+      "ok": true,
+      "detail": "{\"inserted\": {\"cell\": \"B5\", \"formula\": \"=SUM(B2:B4)\", \"value\": 60, \"valueType\": \"number\", \"record\": {\"valueType\": \"formulaText\", \"value\": \"=SUM(B2:B4)\", \"cachedValue\": 60, \"cachedType\": \"number\"}, \"revision\": \"g10\", \"transactionId\": \"grid-tx-0009\", \"changedRange\": {\"assetId\": \"asset:wps:b02\", \"range\": \"Sheet1!B5\", \"selector\": {\"kind\": \"sheet.cell\", \"sheet\": \"Sheet1\", \"cell\": \"B5\"}}}, \"B5\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sheet\": \"Sheet1\", \"address\": \"B5\", \"record\": {\"valueType\": \"formulaText\", \"value\": \"=SUM(B2:B4)\", \"cachedValue\": 60, \"cachedType\": \"number\"}, \"valueType\": \"number\", \"value\": 60, \"formula\": \"=SUM(B2:B4)\"}, \"selectionAfter\": \"B2:B4\"}"
+    },
+    {
+      "id": "B02_06_quick_sum_insert_is_mod_a_undoable_redoable",
+      "ok": true,
+      "detail": "{\"B5AfterUndo\": null, \"B5AfterRedo\": 60, \"selection\": \"B2:B4\"}"
+    },
+    {
+      "id": "B02_07_copy_paste_rectangle_routes_to_mod_a_and_preserves_types",
+      "ok": true,
+      "detail": "{\"copy\": \"Sheet1!B2:B4\", \"paste\": \"Sheet1!C2:C4\", \"pasted\": {\"C2\": 10, \"C3\": 20, \"C4\": 30}, \"source\": {\"B2\": 10, \"B3\": 20, \"B4\": 30}, \"selectionAfterPaste\": \"C2\"}"
+    },
+    {
+      "id": "B02_08_fill_formula_translation_routes_to_mod_a_and_recomputes",
+      "ok": true,
+      "detail": "{\"D2\": {\"formula\": \"=SUM(B2:B3)\", \"value\": 30}, \"D3\": {\"formula\": \"=SUM(B3:B4)\", \"value\": 50}}"
+    },
+    {
+      "id": "B02_09_non_numeric_quick_sum_rejected_and_toolbar_switch_only_config",
+      "ok": true,
+      "detail": "{\"error\": {\"range\": \"A1:A4\", \"sheet\": \"Sheet1\", \"reason\": \"no_numeric_cells\"}, \"selection\": \"A1:A4\", \"toolbarNow\": \"wps\"}"
+    },
+    {
+      "id": "B03_01_document_built_via_mod_f_public_api_with_multi_page_preview",
+      "ok": true,
+      "detail": "{\"pageCount\": 2, \"blockSpans\": {\"p1\": {\"startPage\": 1, \"endPage\": 1, \"lines\": 1, \"kind\": \"paragraph\"}, \"p2\": {\"startPage\": 1, \"endPage\": 1, \"lines\": 1, \"kind\": \"paragraph\"}, \"p3\": {\"startPage\": 2, \"endPage\": 2, \"lines\": 4, \"kind\": \"paragraph\"}, \"p4\": {\"startPage\": 2, \"endPage\": 2, \"lines\": 1, \"kind\": \"paragraph\"}}, \"paragraphCount\": 4, \"version\": \"r5\"}"
+    },
+    {
+      "id": "B03_02_ime_composition_suppresses_save_undo_style_indent_commands_no_mutation",
+      "ok": true,
+      "detail": "{\"suppressedReasons\": [\"ime_composing\", \"ime_composing\", \"ime_composing\", \"ime_composing\", \"ime_composing\", \"ime_composing\", \"ime_composing\"], \"buffer\": \"zhongwen\", \"documentUnchanged\": true, \"undoDepth\": 4}"
+    },
+    {
+      "id": "B03_03_ime_commit_inserts_chinese_once_one_undo_step_and_redo",
+      "ok": true,
+      "detail": "{\"committed\": \"中文输入\", \"paragraph\": \"中文输入\", \"cursor\": {\"blockId\": \"p1\", \"offset\": 4}, \"versions\": [5, \"r6\"], \"undoDepth\": 5, \"afterUndo\": \"\", \"afterRedo\": \"中文输入\"}"
+    },
+    {
+      "id": "B03_04_ime_cancel_discards_composition_without_document_edit",
+      "ok": true,
+      "detail": "{\"composing\": false, \"version\": \"r8\", \"paragraph\": \"中文输入\"}"
+    },
+    {
+      "id": "B03_05_paragraph_indent_limited_shim_uses_mod_f_public_text_and_changes_pagination",
+      "ok": true,
+      "detail": "{\"insertedText\": \"　　\", \"linesBefore\": 1, \"linesAfter\": 2, \"note\": \"MOD-F has no native paragraph indent; prepended U+3000 spaces as an undoable text edit\", \"usesPublicApi\": \"MOD-F DocumentSession.set_cursor + DocumentSession.insert_text\", \"undoRestoredText\": true, \"documentVersion\": \"r9\"}"
+    },
+    {
+      "id": "B03_06_style_define_apply_resolve_and_pagination_preview_route_to_mod_f",
+      "ok": true,
+      "detail": "{\"heading1\": {\"basedOn\": \"Normal\", \"chain\": [\"Normal\", \"Heading1\"], \"name\": \"Heading1\", \"fontSize\": 16, \"bold\": true, \"italic\": false, \"level\": 1, \"keepWithNext\": true, \"pageBreakBefore\": false}, \"customStyle\": {\"basedOn\": \"Normal\", \"chain\": [\"Normal\", \"WpsBody\"], \"name\": \"WpsBody\", \"fontSize\": 12.5, \"bold\": false, \"italic\": true, \"level\": 0, \"keepWithNext\": false, \"pageBreakBefore\": false}, \"pageCount\": 2, \"pageSummary\": [{\"page\": 1, \"items\": 3}, {\"page\": 2, \"items\": 2}]}"
+    },
+    {
+      "id": "B03_07_page_break_changes_mod_f_pagination_preview_and_undo_restores",
+      "ok": true,
+      "detail": "{\"pageCounts\": [2, 3, 2], \"breakResult\": {\"ok\": true, \"documentVersion\": \"r15\", \"description\": \"insert page break\"}}"
+    },
+    {
+      "id": "B03_08_font_substitution_inspectable_limited_preview_without_document_mutation",
+      "ok": true,
+      "detail": "{\"cases\": {\"songti_full\": {\"requested\": \"宋体\", \"resolved\": \"Songti SC\", \"substituted\": true, \"availabilityCheck\": \"caller_supplied_font_set\", \"declaredKnown\": true}, \"pingfang_only\": {\"requested\": \"宋体\", \"resolved\": \"PingFang SC\", \"substituted\": true, \"availabilityCheck\": \"caller_supplied_font_set\", \"declaredKnown\": true}, \"requested_available\": {\"requested\": \"宋体\", \"resolved\": \"宋体\", \"substituted\": false, \"availabilityCheck\": \"caller_supplied_font_set\", \"declaredKnown\": true}, \"empty_available\": {\"requested\": \"宋体\", \"resolved\": \"sans-serif\", \"substituted\": true, \"availabilityCheck\": \"caller_supplied_font_set\", \"declaredKnown\": true}, \"unknown\": {\"requested\": \"UnknownFont\", \"resolved\": \"PingFang SC\", \"substituted\": true, \"availabilityCheck\": \"caller_supplied_font_set\", \"declaredKnown\": false}, \"no_check\": {\"requested\": \"黑体\", \"resolved\": \"黑体\", \"substituted\": false, \"availabilityCheck\": \"unverified_headless_no_os_font_inspection\", \"declaredKnown\": true}}, \"documentUnchanged\": true, \"modFStyleHasNoFontFamily\": true}"
+    },
+    {
+      "id": "B03_09_word_toolbar_switch_preserves_document_cursor_undo_shortcuts_and_keymap",
+      "ok": true,
+      "detail": "{\"profiles\": [\"layout\", \"wps\", \"home\"], \"statePreserved\": true, \"activeToolbar\": {\"word\": \"home\", \"sheet\": \"home\", \"slides\": \"home\"}, \"wordConflict\": [{\"component\": \"word\", \"combo\": \"Mod+B\", \"wpsCommand\": \"word.style.bold\", \"shellCommand\": \"panel.toggle\", \"resolution\": \"component-scoped in WPS config; shell global keymap is not overwritten\"}]}"
+    },
+    {
+      "id": "E01_external_wps_reopen_unverified_for_all_three_components_no_fake_acceptance",
+      "ok": true,
+      "detail": "{\"report\": {\"verified\": false, \"policy\": \"headless boundary: no WPS/GUI launch, no WPS user config/data read or write, no real WPS reopen claimed\", \"softwareStatement\": \"WPS Office 12.1.25205 is present per owner/handoff environment note (proprietary GUI-only); this card did not launch or inspect it\", \"components\": {\"word\": {\"component\": \"word\", \"wpsLabel\": \"WPS 文字\", \"softwareNote\": \"本机按工单/主人环境说明有 WPS Office 12.1.25205（专有 GUI-only）；本卡未启动、未读取其配置/数据\", \"verified\": false, \"reason\": \"headless_boundary_forbids_launching_gui_wps_or_reading_user_config\", \"requiredForVerification\": \"主人批准的可见窗口/后续阶段，在隔离副本上人工/录屏核对 DOCX 打开无修复提示、分页/样式/字体替换表现\", \"currentEvidence\": \"轻量 OOXML 结构/内部快照测试仅证明无头内部子集，不等价于 WPS 实机重开\"}, \"sheet\": {\"component\": \"sheet\", \"wpsLabel\": \"WPS 表格\", \"softwareNote\": \"WPS Office 12.1.25205 未启动、未读取配置/数据\", \"verified\": false, \"reason\": \"headless_boundary_forbids_launching_gui_wps_or_reading_user_config\", \"requiredForVerification\": \"主人批准的可见窗口/后续阶段，在隔离副本上核对 XLSX 打开、选区/粘贴/自动求和表现\", \"currentEvidence\": \"MOD-A 网格公开操作与 WPS 兼容层无头测试，不等价于 WPS 实机\"}, \"slides\": {\"component\": \"slides\", \"wpsLabel\": \"WPS 演示\", \"softwareNote\": \"WPS Office 12.1.25205 未启动、未读取配置/数据\", \"verified\": false, \"reason\": \"headless_bound..."
+    },
+    {
+      "id": "E02_wps_config_code_never_launches_gui_or_reads_wps_user_config_data",
+      "ok": true,
+      "detail": "{\"forbiddenHits\": [], \"policy\": \"headless boundary: no WPS/GUI launch, no WPS user config/data read or write, no real WPS reopen claimed\"}"
+    }
+  ]
+}

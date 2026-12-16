@@ -1,0 +1,55 @@
+MAC-01-review-01 步骤1：独立文件协调探针（验收员自写源 mac01r-coord-probe.swift；脱敏：$REPO=仓库根，$WORK=$REPO/构建/工作站-M0/MAC-01/MAC-01-review-01）
+cmd: swiftc -O docs/workstation/evidence/MAC-01/MAC-01-review-01/mac01r-coord-probe.swift -o $WORK/mac01r-coord-probe
+compile_exit=0
+== run 1（默认 TMPDIR）==
+app-temporary-directory-equals-TMPDIR: true
+session-managername-env-present: no-ssh
+plain-write-read: true
+sync-coordination: callback=true domain=no error code=0 elapsed_ms=8 desc=
+background-coordination: callback=true timed_out=false domain=no error code=0 elapsed_ms=1 desc=
+sync-coordination-read: callback=true domain=no error code=0 elapsed_ms=1 desc=
+coordination-write-inside: callback=true wrote=true domain=no error code=0
+probe-done
+probe_run1_exit=0
+== run 2（默认 TMPDIR）==
+app-temporary-directory-equals-TMPDIR: true
+session-managername-env-present: no-ssh
+plain-write-read: true
+sync-coordination: callback=true domain=no error code=0 elapsed_ms=4 desc=
+background-coordination: callback=true timed_out=false domain=no error code=0 elapsed_ms=1 desc=
+sync-coordination-read: callback=true domain=no error code=0 elapsed_ms=1 desc=
+coordination-write-inside: callback=true wrote=true domain=no error code=0
+probe-done
+probe_run2_exit=0
+== run 3（TMPDIR 指向本会话隔离目录，验证 OBS-01）==
+app-temporary-directory-equals-TMPDIR: false
+session-managername-env-present: no-ssh
+plain-write-read: true
+sync-coordination: callback=true domain=no error code=0 elapsed_ms=3 desc=
+background-coordination: callback=true timed_out=false domain=no error code=0 elapsed_ms=0 desc=
+sync-coordination-read: callback=true domain=no error code=0 elapsed_ms=0 desc=
+coordination-write-inside: callback=true wrote=true domain=no error code=0
+probe-done
+probe_run3_exit=0
+== 立项日对照（只读引用；未重跑其命名剪贴板部分，MAC-02 不在本卡范围）==
+--- evidence/probe.txt ---
+plain-write-read: true
+coordination callback: false NSCocoaErrorDomain 512 The file “1E8D25CA-8199-4D34-8EB7-83740BFEE612.csv” couldn’t be saved in the folder “probe”.
+item: true
+board: false same: false
+--- evidence/mac.txt 关键行 ---
+7:FAIL: 无法协调原文件的写入，未覆盖。（未能将文件“待保存.csv”保存到文件夹“原件保存验证”中。）
+11:folder=2
+12:FAIL: 剪贴板未保留原始 PNG 字节
+15:preview=2
+--- evidence/compare.txt 关键行 ---
+4:== Head ==
+5:FAIL: 无法协调原文件的写入，未覆盖。（未能将文件“待保存.csv”保存到文件夹“原件保存验证”中。）
+9:folder=2
+10:FAIL: 剪贴板未保留原始 PNG 字节
+13:preview=2
+14:== Classic ==
+15:FAIL: 无法协调原文件的写入，未覆盖。（未能将文件“待保存.csv”保存到文件夹“原件保存验证”中。）
+19:folder=2
+20:FAIL: 剪贴板未保留原始 PNG 字节
+23:preview=2

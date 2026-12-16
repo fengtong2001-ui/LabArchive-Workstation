@@ -1,0 +1,38 @@
+{
+  "task": "IO-01",
+  "scenario": "single write atomic/backup/mode/inode + restore",
+  "result": {
+    "singleWrite": {
+      "txId": "tx-1",
+      "item": [
+        {
+          "index": 0,
+          "path": "exp/记录.csv",
+          "oldFingerprint": "sha256:bc0edf827fb648d8fff7be066511846ede5f636605c006be329cdcf81ab94cf7",
+          "newFingerprint": "sha256:7f39e8b726b22f4e2f05a1f6529171a2f7ad9d450b778f4cacfeea4855710ed2",
+          "size": 6,
+          "mode": 416,
+          "modeOctal": "0640",
+          "backupPath": "exp/.labarchive_backups/记录.csv.tx-1.0.bak",
+          "inodeBefore": 49273401,
+          "inodeAfter": 49273406,
+          "status": "replaced"
+        }
+      ],
+      "backupModeOctal": "0640",
+      "backupDirModeOctal": "0700",
+      "journalTypes": [
+        "intent",
+        "item",
+        "confirm"
+      ],
+      "inodeChanged": true,
+      "backupBytes": "A1|10\n"
+    },
+    "restore": {
+      "restoredBytes": "V1\n",
+      "backupUnchanged": true,
+      "stopOnExternal": "fingerprint_mismatch"
+    }
+  }
+}

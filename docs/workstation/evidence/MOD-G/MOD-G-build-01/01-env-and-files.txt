@@ -1,0 +1,34 @@
+# MOD-G 环境与文件清单（01-env-and-files）
+
+时间：2026-12-16T16:16:05+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无网络；无新依赖下载/安装；未启动 GUI/Office/WPS/LibreOffice/ImageJ 窗口或进程）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：editors/slides/、adapters/slide_formats/、tests/slides/、tools/slides/；交接资料 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；证据目录 docs/workstation/evidence/MOD-G/MOD-G-build-01/。
+约束：未修改既有 contracts/core/shell/hosts/其他 editors/adapters/workers/旧证据/正式应用/夹具；未下载/安装任何依赖；DOCX/PPTX 适配器纯标准库实现；未提交/推送。
+
+## files in editors/slides
+a2304ac93fef0456378bb4b430b4623640c603c2bc09c5cd5189daf7bb34ac43      7894  editors/slides/README.md
+29874a3f822e8afc28a32c25e56cf8957fc16d57c7a05c7b3a8a825a17be8a11       678  editors/slides/__init__.py
+bc32d137b34cb1ef82f47e7303379c923e9e56847d030795d08c45066fee3230      1153  editors/slides/envelope.py
+88db071af949ac63e8287b82f9b49e781581414bdfebd2914712bb14b2c4bcd5      5805  editors/slides/imaging.py
+048b9663fc0a3bde69618ec063be691565ad9adb13e9d7944b69728983efb8b8     80021  editors/slides/session.py
+
+## files in adapters/slide_formats
+5e43befe103b4f7f1ca023dd67cf8b97d240b68f5bd2bca9e573bbc8ef830085      4800  adapters/slide_formats/README.md
+b146a540e32525144f28f9ece0551d01faeeedbf644f871f038fa6d365aee4fa      5759  adapters/slide_formats/__init__.py
+50bbed6b0621acb7dfe287aa800a48278443c8f94131a94332c58fd6c8e7779e      1356  adapters/slide_formats/envelope.py
+f9db601cfa638378001bc3209858299b55f1889576ee326071b30aa125c0b904     62114  adapters/slide_formats/pptx_subset.py
+
+## files in tests/slides
+bbf000c72dbfc08bc5da2c2df65fa5565e124838e2e182b03a98833703a972ad      4461  tests/slides/README.md
+d4d61ef80b745bdda82537d285931e3e61f4f34ad3b4e7c9706018c71e50e68f       893  tests/slides/run_tests.py
+
+## files in tools/slides
+96727f645715160b2ee431e2744882a3620067c469ba3757a81f4a99249aed8b     94879  tools/slides/run_slides_tests.py
+
+## 说明
+- 新增代码/README/tests 入口/工具套件如上，均为纯 Python 3.9 标准库；editors/slides 不导入核心/宿主/适配器/其他编辑器或文件系统，adapters/slide_formats 不导入编辑器/核心/宿主/适配器以外模块。
+- 既有受保护文件与参考夹具散列核对见 09-final-check.txt；未修改 00-pre-state.json 所记录的既有文件。
+- 外部 PowerPoint/WPS/LibreOffice/ONLYOFFICE 未下载/安装/启动；PPTX 参考夹具只读打开返回显式 unsupported_capability/external_links，夹具未改。
+- 原始证据 00-pre-state.json、ADR-04、README/WORKLOG、02–09 见本目录；01 不列自身/证据散列（09 统一列证据散列）。
+

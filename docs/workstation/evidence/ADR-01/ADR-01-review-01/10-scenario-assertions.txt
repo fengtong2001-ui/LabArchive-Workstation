@@ -1,0 +1,22 @@
+PASS	A.exit0	exit=0 stderr=
+FAIL	A.focus_ok	focus_requests=[{"appActive": false, "ok": false}, {"appActive": false, "ok": false}, {"appActive": false, "ok": false}]
+FAIL	A.window_key	window.key=[]
+FAIL	A.route_only_keywindow	routed=[] rejected=[{'keyWindow': '', 'name': 'save', 'reason': 'no_focus_window', 'via': 'menu'}, {'keyWindow': '', 'name': 'undo', 'reason': 'no_focus_window', 'via': 'menu'}, {'keyWindow': '', 'name': 'save', 'reason': 'no_focus_window', 'via': 'key'}]
+PASS	A.selection	kinds=['cell', 'note', 'note', 'note']
+PASS	A.ime_composition_silent	marked=2 committed=1 between=['ime.marked', 'ime.marked', 'host.note']
+PASS	A.ime_committed_text	committed=['评审合成本地文档甲。x中']
+PASS	A.ime_native_path	ime_path=[{'kind': 'ime-path', 'path': 'native-input-client'}]
+FAIL	A.draft_isolation	first_dump w1_committed=False w2_committed=False w1_c00=101.5 w2_c01=202.5
+FAIL	A.final_state	w1_note='评审合成本地文档甲。x中' w2_note='评审同名不同路径文档乙。' w1_committed=False w2_committed=False
+FAIL	A.files	changed甲=False changed乙=False 丙_unchanged=True
+PASS	B.exit0	exit=0 stderr=
+FAIL	B.focus_ok	focus_requests=[{"appActive": false, "ok": false}, {"appActive": false, "ok": false}, {"appActive": false, "ok": false}]
+FAIL	B.window_key	window.key=[]
+FAIL	B.route_only_keywindow	routed=[] rejected=[{'keyWindow': '', 'name': 'save', 'reason': 'no_focus_window', 'via': 'menu'}, {'keyWindow': '', 'name': 'undo', 'reason': 'no_focus_window', 'via': 'menu'}, {'keyWindow': '', 'name': 'save', 'reason': 'no_focus_window', 'via': 'key'}]
+PASS	B.selection	kinds=['cell', 'note', 'note', 'note']
+PASS	B.ime_composition_silent	marked=2 committed=1 between=['ime.marked', 'ime.marked', 'host.note']
+PASS	B.ime_committed_text	committed=['评审合成本地文档甲。x中']
+PASS	B.ime_native_path	ime_path=[{'kind': 'ime-path', 'path': 'native-input-client'}]
+FAIL	B.draft_isolation	first_dump w1_committed=False w2_committed=False w1_c00=101.5 w2_c01=202.5
+FAIL	B.final_state	w1_note='评审合成本地文档甲。x中' w2_note='评审同名不同路径文档乙。' w1_committed=False w2_committed=False
+FAIL	B.files	changed甲=False changed乙=False 丙_unchanged=True

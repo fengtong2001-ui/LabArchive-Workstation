@@ -1,0 +1,12 @@
+# Route A 首轮运行失败记录（保留，未覆盖修正后的日志）
+
+日期 2026-12-16；使用临时目录安装的开源 Univer 1.0.4 Node 预置运行 experiments/ADR-02/adapters/univer-headless/test_adapter.mjs。
+结果：pass=14 fail=2。首轮失败为自写适配器调用 facade 级 univerAPI.undo()/redo() 返回 false（工作簿级 wb.undo()/wb.redo() 可恢复/重做）；另发现 check 详情对象被打印为 [object Object]（仅测试输出问题）。
+
+修正：adapter.mjs 改用 workbook 级 undo()/redo()；test_adapter.mjs 将详情转为 JSON 文本。未改动 Univer 包，未放宽断言。
+
+首轮失败断言原文：
+FAIL A6_undo | [object Object]
+FAIL A6_redo | [object Object]
+
+首轮统计：pass=14 fail=2 rss_mb=155.6

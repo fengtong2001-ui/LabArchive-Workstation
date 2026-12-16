@@ -1,0 +1,147 @@
+# ARCH-01-build-01 最终检查（05-final-check）
+
+日期：2026-12-16T13:04:41+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 ARCH-01-build-01）
+
+## final checker run (real repo)
+$ python3 tools/arch/check_deps.py
+rc=0
+ARCH-01 dependency direction check
+root: <REPO>
+scanned roots: contracts, core, shell, hosts, editors, adapters, workers, tests
+present roots: contracts, core, shell, hosts, tests
+absent roots: editors, adapters, workers
+files scanned: 90 (python=28, js/ts=1), imports checked: 149, resolved edges: 38
+layer file counts: adapters=0, contracts=51, core=11, editors=0, hosts=5, shell=7, tests=16, workers=0
+violations: 0 {}
+...
+RESULT: ARCH CHECK PASS
+
+## final negative/boundary tests (fresh workdir/out-dir)
+$ python3 tests/arch/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+PASS W02_temp_workspace_restored_after_all_cleanup | {"rc": 0, "violations": 0, "editorsExists": false}
+PASS R04_real_repo_unchanged_pass_after_negative_tests | {"rc": 0, "files": 90}
+PASS R05_config_covers_all_layers_including_absent_editors | config includes editors layer and violation codes
+SUMMARY ARCH-01 pass=20 fail=0
+
+reproduce 04-negative-tests.json equals excluding ranAt timestamp=True
+reproduce 02-check-pass.txt equals after root-path placeholder=True
+
+## check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 33 tasks, 104 cases, current ARCH-01
+
+## check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 33 tasks, 104 cases, current ARCH-01
+
+## check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 33 tasks, 104 cases, current ARCH-01
+BASELINE MATCH 122 listed files (additions not checked)
+
+## git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? contracts/
+?? core/
+?? docs/
+?? experiments/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+
+## git diff --cached --stat (index must be empty)
+$ git diff --cached --stat
+rc=0
+(no output)
+
+## git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+## new tree pycache check
+$ find tools/arch tests/arch -name __pycache__ -o -name "*.pyc"
+rc=0
+(no output)
+
+## frozen contracts check
+$ python3 - <<'EOP'
+import hashlib,os
+expected={}
+for l in open("docs/workstation/evidence/PACT-01/PACT-01-build-01/01-contract-overview.txt",encoding="utf-8"):
+ p=l.split(None,2)
+ if len(p)==3 and len(p[0])==64: expected[p[2].strip()]=p[0]
+d=[]
+for b in ["contracts","tests/contracts"]:
+ for r,ds,fs in os.walk(b):
+  if "__pycache__" in r: continue
+  for f in fs:
+   fp=os.path.join(r,f); h=hashlib.sha256(open(fp,"rb").read()).hexdigest()
+   if expected.get(fp)!=h: d.append(fp)
+print("compared",len(expected),"diffs",d)
+EOP
+rc=0
+compared 56 diffs []
+
+## protected existing 402 files check
+$ python3 - <<'EOP'
+import json,hashlib
+ev="docs/workstation/evidence/ARCH-01/ARCH-01-build-01/00-pre-state.json"
+pre=json.load(open(ev,encoding="utf-8"))
+d=[]
+for rel,h in pre.get("protectedTreeHashes",{}).items():
+ try: now=hashlib.sha256(open(rel,"rb").read()).hexdigest()
+ except FileNotFoundError: now=None
+ if now!=h: d.append(rel)
+print("compared",len(pre.get("protectedTreeHashes",{})),"diffs",d)
+EOP
+rc=0
+compared 402 diffs []
+
+## no editors dir left in real repo
+$ test -d editors && echo editors-present || echo editors-absent
+rc=0
+editors-absent
+
+## 01-env-and-files hash consistency
+mismatched files: none
+
+## pre-state facts
+pre-state tasks: [('LINK-01', 'DONE'), ('ARCH-01', 'TODO')] | current ARCH-01
+pre-state contracts frozen diff: []
+pre-state protected files hashed: 402
+
+## evidence files (10 total; self-hash omitted for 05-final-check.txt)
+83281b59fe0d2b4035edd611bb4f2d569a60546ba9f4b6d24a80b5b137a85bf0  00-pre-state.json  54906 bytes
+69314b06f54d05cb717ff259f25b5e90d703bc7d2e67c0aef4295a5eb55bf590  01-env-and-files.txt  760 bytes
+f18685a751f2699b1c37619c0fb455e544c6db73e0cb847a45e23c916a455028  02-check-pass.json  6801 bytes
+fb89b50cb2b3d255d0aff640a246637ffb84225d08b11e2d77a16240f81b7ff8  02-check-pass.txt  1257 bytes
+e691bb5b441a7d6911d71b9580ebf59088c366c2805c3cd4b63844377aca4b3b  03-legacy-exceptions.txt  1674 bytes
+ea74ea96f27ca5c7cbf041cd7b994c3251afe4cdc55476ce8089eb32c11d29cd  04-negative-tests.json  20770 bytes
+7939355352433cfe01ff1b954e6fe82c69b9d26bb38cb765bb6f7decd3d2afe9  04-negative-tests.txt  2688 bytes
+(this file)  05-final-check.txt  (self size omitted)
+fbc607032bb0f165adf12621b1d77662181946d33d0e499639847122b6ca26e9  README.md  5967 bytes
+9db50bea2275c555212d747bc12b4965d69ee735c38bb828a4383aa63c6be975  WORKLOG.md  8572 bytes
+
+## sanitization check
+hits: none (verified by grep across tools/arch, tests/arch and evidence after writing)
+
+## scope / boundary confirmation
+- New tree: tools/arch/ (arch-rules.json, check_deps.py, README.md), tests/arch/ (run_tests.py, README.md)
+- New evidence: docs/workstation/evidence/ARCH-01/ARCH-01-build-01/ (10 files)
+- Task docs modified: docs/workstation/tasks.json (LINK-01 DONE recorded + ARCH-01 REVIEW), docs/workstation/HANDOFF.md (2 entries this date), docs/workstation/STATUS.md (regenerated)
+- Contract/core/shell/hosts/formal app/fixtures/old evidence/checker/PLAN/branch/git index untouched by ARCH-01 (402 protected files + 56 frozen contract files unchanged); no commit/push/publish; no GUI launched; no dependency installs (>100MB rule not needed); no repository file deleted; negative counterexamples only in temp workdir copies and removed
+- Task state: ARCH-01 = REVIEW, owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 ARCH-01-build-01，2026-12-16）, reviewer empty (DONE not claimed); current=ARCH-01
+- Tests final: checker exit 0 (0 violations); negative suite 20 PASS / 0 FAIL exit 0; BASELINE MATCH 122

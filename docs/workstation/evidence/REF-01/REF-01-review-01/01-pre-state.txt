@@ -1,0 +1,94 @@
+=== 01-pre-state  2026-12-14T18:19:50Z ===
+--- sw_vers ---
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+--- uname ---
+Darwin MacBook-Air-4.local 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:07 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T8132 arm64
+--- python ---
+Python 3.9.6 (default, Aug 25 2026, 21:26:21) 
+[Clang 21.0.0 (clang-2100.3.34.2)]
+--- git branch/HEAD ---
+main
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+--- git status --short --branch ---
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? docs/
+?? mac/DeskPrototype/
+--- git diff --stat (worktree vs index) ---
+ mac/ArchiveApp.swift        |  2 +
+ mac/SpecialistFormats.swift | 92 ++++++++++++++++++++++++++++++++++++++-------
+ 2 files changed, 80 insertions(+), 14 deletions(-)
+--- git diff --cached --stat ---
+--- untracked ---
+AGENTS.md
+docs/workstation/HANDOFF.md
+docs/workstation/PLAN.md
+docs/workstation/STATUS.md
+docs/workstation/TEMPLATES.md
+docs/workstation/catalog.tsv
+docs/workstation/check.py
+docs/workstation/evidence/BASE-01/BASE-01-build-01/STOP-REPORT.md
+docs/workstation/evidence/BASE-01/BASE-01-build-02/WORKLOG.md
+docs/workstation/evidence/BASE-01/BASE-01-build-02/build-and-rerun-log.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/collect-log.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/final-branch-head.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/final-git-status.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/final-index-ls-files.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/final-verify-worktree.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/negative-tests.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/post-baseline.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/post-branch-head.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/post-git-status.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/post-index-ls-files.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/post-verify-worktree.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-branch-head.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-content-audit.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-diff-audit.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-git-status-with-ignored.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-git-status.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/pre-index-ls-files.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/restore1-log.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/verify-restore1.txt
+docs/workstation/evidence/BASE-01/BASE-01-build-02/verify-worktree.txt
+docs/workstation/evidence/BASE-01/BASE-01-review-01/01-pre-state.txt
+docs/workstation/evidence/BASE-01/BASE-01-review-01/02-archive-manifest-audit.txt
+docs/workstation/evidence/BASE-01/BASE-01-review-01/03-restore-and-compare.txt
+docs/workstation/evidence/BASE-01/BASE-01-review-01/04-negative-tests.txt
+docs/workstation/evidence/BASE-01/BASE-01-review-01/05-builds-and-reruns.txt
+docs/workstation/evidence/BASE-01/BASE-01-review-01/06-hash-reproducibility.txt
+docs/workstation/evidence/BASE-01/BASE-01-review-01/07-original-tree-unchanged.txt
+docs/workstation/evidence/BASE-01/BASE-01-review-01/08-content-privacy-audit.txt
+docs/workstation/evidence/BASE-01/BASE-01-review-01/09-mtime-assertion-audit.txt
+docs/workstation/evidence/BASE-01/BASE-01-review-01/10-final-selfcheck.txt
+docs/workstation/evidence/BASE-01/BASE-01-review-01/ACCEPTANCE-MATRIX.md
+docs/workstation/evidence/BASE-01/BASE-01-review-01/REVIEW-PLAN.md
+docs/workstation/evidence/BASE-01/BASE-01-review-01/indep_compare.py
+docs/workstation/evidence/MAC-01/MAC-01-build-01/01-env-and-session.txt
+docs/workstation/evidence/MAC-01/MAC-01-build-01/02-snapshot-restore.txt
+docs/workstation/evidence/MAC-01/MAC-01-build-01/03-mac-sources-vs-workcopy.txt
+docs/workstation/evidence/MAC-01/MAC-01-build-01/04-build-sign-version.txt
+docs/workstation/evidence/MAC-01/MAC-01-build-01/05-coordination-probe.txt
+docs/workstation/evidence/MAC-01/MAC-01-build-01/06-folder-self-test.txt
+docs/workstation/evidence/MAC-01/MAC-01-build-01/07-legacy-log-comparison.txt
+--- untracked count ---
+     217
+--- check.py ---
+OK 32 tasks, 104 cases, current REF-01
+check_exit=0
+--- catalog.tsv sha256 + mtime ---
+0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe  docs/workstation/catalog.tsv
+2026-12-14T13:03:07Z docs/workstation/catalog.tsv
+--- PLAN.md sha256 ---
+7e14909545baa8c73ba5e17241d517c13e0c023ea21d338e20291c6639f11710  docs/workstation/PLAN.md
+--- check.py sha256 ---
+f96e86c76b3203d23113d44809ccbe59e1e19f2d7cf7338e8aa5a770024d8b05  docs/workstation/check.py
+--- tasks.json sha256 ---
+a9e7b39c0a7641ca0018e7f307d9ac5db4b507a0a43a8dba6d9bd435594a5e7a  docs/workstation/tasks.json
+--- 修正：以上 stat 时间为本地时间；以下为 UTC 复核 ---
+2026-12-14T05:03:07Z docs/workstation/catalog.tsv
+--- 当前 UTC 时间 ---
+2026-12-14T18:19:58Z

@@ -1,0 +1,48 @@
+route=B exit=0
+
+## 文件散列
+甲 before=7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c after=05da492b21321c1b7ecfd72d9993ad74a0c15be6d043bf9f96bc7166d3db7c0a changed=True
+乙 before=8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590 after=10eb2ae1ce82c630d33e2c69d7e58b1307aef4a41f683d8b1a2e69fbe70cfe1f changed=True
+丙 before=a62b40a42edb0cb55062f4cca7d88ee66feecfc0d1555c72c3be7bda8a194b25 after=a62b40a42edb0cb55062f4cca7d88ee66feecfc0d1555c72c3be7bda8a194b25 changed=False
+
+## 事件
+1	89	doc.opened	w1	{"bytes": 354, "cols": 3, "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-continue-verify/focus-B/甲/记录.md", "rows": 6}
+2	89	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	180	window.opened	w1	{"locator": "/tmp/adr01-continue-verify/focus-B/甲/记录.md", "title": "记录.md · 824b6672d08d110b"}
+4	180	doc.opened	w2	{"bytes": 381, "cols": 3, "fingerprint": "8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590", "locator": "/tmp/adr01-continue-verify/focus-B/乙/记录.md", "rows": 6}
+5	180	draft.recovered	w2	{"records": 0, "skipped": 0, "torn": false}
+6	207	window.opened	w2	{"locator": "/tmp/adr01-continue-verify/focus-B/乙/记录.md", "title": "记录.md · 6de4c9766d255c14"}
+7	361	window.key	w2	{"appActive": true}
+8	361	app.ready		{"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 361, "windows": 2}
+9	789	window.key	w1	{"appActive": true}
+10	789	window.focus_request	w1	{"appActive": true, "ok": true}
+11	946	selection.changed	w1	{"c": 0, "kind": "cell", "r": 0}
+12	1101	edit.applied	w1	{"c": 0, "old": "11.0", "op": "setCell", "r": 0, "value": "91.0"}
+13	1250	host.note		{"kind": "dump", "state": [{"cells": [["91.0", "12.0", "13.0"], ["21.0", "22.0", "23.0"], ["31.0", "32.0", "33.0"], ["41.0", "42.0", "43.0"], ["51.0", "52.0", "53.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "824b6672d08d110b", "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-continue-verify/focus-B/甲/记录.md", "note": "合成记录，用于宿主离线对照试验。", "rev": 1, "rows": 6, "selection": {"c": 0, "kind": "cell", "r": 0}, "title": "合成记录甲", "undoDepth": 1, "window": "w1"}, {"cells": [["111.0", "112.0", "113.0"], ["121.0", "122.0", "123.0"], ["131.0", "132.0", "133.0"], ["141.0", "142.0", "143.0"], ["151.0", "152.0", "153.0"], ["161.0", "162.0", "163.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "6de4c9766d255c14", "fingerprint": "8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590", "locator": "/tmp/adr01-continue-verify/focus-B/乙/记录.md", "note": "同名不同路径的干扰文档，用于身份核对。", "rev": 0, "rows": 6, "selection": {"kind": "none"}, "title": "合成记录乙", "undoDepth": 0, "window": "w2"}]}
+14	1528	window.key	w2	{"appActive": true}
+15	1528	window.focus_request	w2	{"appActive": true, "ok": true}
+16	1680	selection.changed	w2	{"c": 1, "kind": "cell", "r": 0}
+17	1831	edit.applied	w2	{"c": 1, "old": "112.0", "op": "setCell", "r": 0, "value": "82.0"}
+18	1981	command.routed	w2	{"keyWindow": "w2", "name": "save", "via": "menu"}
+19	1983	commit.done	w2	{"bytes": 380, "fingerprint": "10eb2ae1ce82c630d33e2c69d7e58b1307aef4a41f683d8b1a2e69fbe70cfe1f", "locator": "/tmp/adr01-continue-verify/focus-B/乙/记录.md"}
+20	2136	host.note		{"kind": "dump", "state": [{"cells": [["91.0", "12.0", "13.0"], ["21.0", "22.0", "23.0"], ["31.0", "32.0", "33.0"], ["41.0", "42.0", "43.0"], ["51.0", "52.0", "53.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "824b6672d08d110b", "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-continue-verify/focus-B/甲/记录.md", "note": "合成记录，用于宿主离线对照试验。", "rev": 1, "rows": 6, "selection": {"c": 0, "kind": "cell", "r": 0}, "title": "合成记录甲", "undoDepth": 1, "window": "w1"}, {"cells": [["111.0", "82.0", "113.0"], ["121.0", "122.0", "123.0"], ["131.0", "132.0", "133.0"], ["141.0", "142.0", "143.0"], ["151.0", "152.0", "153.0"], ["161.0", "162.0", "163.0"]], "cols": 3, "committed": true, "composing": false, "docKey": "6de4c9766d255c14", "fingerprint": "10eb2ae1ce82c630d33e2c69d7e58b1307aef4a41f683d8b1a2e69fbe70cfe1f", "locator": "/tmp/adr01-continue-verify/focus-B/乙/记录.md", "note": "同名不同路径的干扰文档，用于身份核对。", "rev": 1, "rows": 6, "selection": {"c": 1, "kind": "cell", "r": 0}, "title": "合成记录乙", "undoDepth": 1, "window": "w2"}]}
+21	2414	window.key	w1	{"appActive": true}
+22	2414	window.focus_request	w1	{"appActive": true, "ok": true}
+23	2568	command.routed	w1	{"keyWindow": "w1", "name": "save", "via": "menu"}
+24	2570	commit.done	w1	{"bytes": 354, "fingerprint": "05da492b21321c1b7ecfd72d9993ad74a0c15be6d043bf9f96bc7166d3db7c0a", "locator": "/tmp/adr01-continue-verify/focus-B/甲/记录.md"}
+25	2723	host.note		{"kind": "dump", "state": [{"cells": [["91.0", "12.0", "13.0"], ["21.0", "22.0", "23.0"], ["31.0", "32.0", "33.0"], ["41.0", "42.0", "43.0"], ["51.0", "52.0", "53.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": true, "composing": false, "docKey": "824b6672d08d110b", "fingerprint": "05da492b21321c1b7ecfd72d9993ad74a0c15be6d043bf9f96bc7166d3db7c0a", "locator": "/tmp/adr01-continue-verify/focus-B/甲/记录.md", "note": "合成记录，用于宿主离线对照试验。", "rev": 1, "rows": 6, "selection": {"c": 0, "kind": "cell", "r": 0}, "title": "合成记录甲", "undoDepth": 1, "window": "w1"}, {"cells": [["111.0", "82.0", "113.0"], ["121.0", "122.0", "123.0"], ["131.0", "132.0", "133.0"], ["141.0", "142.0", "143.0"], ["151.0", "152.0", "153.0"], ["161.0", "162.0", "163.0"]], "cols": 3, "committed": true, "composing": false, "docKey": "6de4c9766d255c14", "fingerprint": "10eb2ae1ce82c630d33e2c69d7e58b1307aef4a41f683d8b1a2e69fbe70cfe1f", "locator": "/tmp/adr01-continue-verify/focus-B/乙/记录.md", "note": "同名不同路径的干扰文档，用于身份核对。", "rev": 1, "rows": 6, "selection": {"c": 1, "kind": "cell", "r": 0}, "title": "合成记录乙", "undoDepth": 1, "window": "w2"}]}
+26	2876	host.metrics		{"phys_footprint": 33686728, "resident_size": 114376704, "resident_size_peak": 114425856, "windows": 2}
+27	2876	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## 断言
+PASS	B.exit0	exit=0
+PASS	B.focus_sequence	focus_requests=[('w1', True), ('w2', True), ('w1', True)]
+PASS	B.window.key_sequence	window.key=['w2', 'w1', 'w2', 'w1']
+PASS	B.commands_only_key_window	routed=[('w2', 'w2', 'save'), ('w1', 'w1', 'save')]
+PASS	B.commit_locators	commits=[('w2', '/tmp/adr01-continue-verify/focus-B/乙/记录.md'), ('w1', '/tmp/adr01-continue-verify/focus-B/甲/记录.md')]
+PASS	B.draft_after_w2_save	after_w2_save_dump=[{"cells": [["91.0", "12.0", "13.0"], ["21.0", "22.0", "23.0"], ["31.0", "32.0", "33.0"], ["41.0", "42.0", "43.0"], ["51.0", "52.0", "53.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "824b6672d08d110b", "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-continue-verify/focus-B/甲/记录.md", "note": "合成记录，用于宿主离线对照试验。", "rev": 1, "rows": 6, "selection": {"c": 0, "kind": "cell", "r": 0}, "title": "合成记录甲", "undoDepth": 1, "window": "w1"}, {"cells": [["111.0", "82.0", "113.0"], ["121.0", "122.0", "123.0"], ["131.0", "132.0", "133.0"], ["141.0", "142.0", "143.0"], ["151.0", "152.0", "153.0"], ["161.0", "162.0", "163.0"]], "cols": 3, "committed": true, "composing": false, "docKey": "6de4c9766d255c14", "fingerprint": "10eb2ae1ce82c630d33e2c69d7e58b1307aef4a41f683d8b1a2e69fbe70cfe1f", "locator": "/tmp/adr01-continue-verify/focus-B/乙/记录.md", "note": "同名不同路径的干扰文档，用于身份核对。", "rev": 1, "rows": 6, "selection": {"c": 1, "kind": "cell", "r": 0}, "title": "合成记录乙", "undoDepth": 1, "window": "w2"}]
+PASS	B.both_saved	final_dump=[{"cells": [["91.0", "12.0", "13.0"], ["21.0", "22.0", "23.0"], ["31.0", "32.0", "33.0"], ["41.0", "42.0", "43.0"], ["51.0", "52.0", "53.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": true, "composing": false, "docKey": "824b6672d08d110b", "fingerprint": "05da492b21321c1b7ecfd72d9993ad74a0c15be6d043bf9f96bc7166d3db7c0a", "locator": "/tmp/adr01-continue-verify/focus-B/甲/记录.md", "note": "合成记录，用于宿主离线对照试验。", "rev": 1, "rows": 6, "selection": {"c": 0, "kind": "cell", "r": 0}, "title": "合成记录甲", "undoDepth": 1, "window": "w1"}, {"cells": [["111.0", "82.0", "113.0"], ["121.0", "122.0", "123.0"], ["131.0", "132.0", "133.0"], ["141.0", "142.0", "143.0"], ["151.0", "152.0", "153.0"], ["161.0", "162.0", "163.0"]], "cols": 3, "committed": true, "composing": false, "docKey": "6de4c9766d255c14", "fingerprint": "10eb2ae1ce82c630d33e2c69d7e58b1307aef4a41f683d8b1a2e69fbe70cfe1f", "locator": "/tmp/adr01-continue-verify/focus-B/乙/记录.md", "note": "同名不同路径的干扰文档，用于身份核对。", "rev": 1, "rows": 6, "selection": {"c": 1, "kind": "cell", "r": 0}, "title": "合成记录乙", "undoDepth": 1, "window": "w2"}]
+PASS	B.files	甲_changed=True 乙_changed=True 丙_unchanged=True
+
+## stderr
+(空)

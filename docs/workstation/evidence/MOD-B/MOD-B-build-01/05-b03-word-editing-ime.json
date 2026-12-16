@@ -1,0 +1,187 @@
+{
+  "task": "MOD-B",
+  "scenario": "B03 Chinese IME guard, paragraph indent shim, style/pagination preview, font substitution",
+  "result": {
+    "ime": {
+      "duringCompositionSuppressed": [
+        "ime_composing",
+        "ime_composing",
+        "ime_composing",
+        "ime_composing",
+        "ime_composing",
+        "ime_composing",
+        "ime_composing"
+      ],
+      "bufferBeforeCommit": "zhongwen",
+      "committed": "中文输入",
+      "paragraphAfterCommit": "中文输入",
+      "cursorAfterCommit": {
+        "blockId": "p1",
+        "offset": 4
+      },
+      "afterUndo": "",
+      "afterRedo": "中文输入",
+      "cancelDiscarded": true
+    },
+    "indent": {
+      "beforeText": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "insertedText": "　　",
+      "afterText": "　　AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "beforeLines": 1,
+      "afterLines": 2,
+      "usesPublicApi": "MOD-F DocumentSession.set_cursor + DocumentSession.insert_text",
+      "note": "MOD-F has no native paragraph indent; prepended U+3000 spaces as an undoable text edit",
+      "undoText": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "redoText": "　　AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "styles": {
+      "heading1": {
+        "basedOn": "Normal",
+        "chain": [
+          "Normal",
+          "Heading1"
+        ],
+        "name": "Heading1",
+        "fontSize": 16,
+        "bold": true,
+        "italic": false,
+        "level": 1,
+        "keepWithNext": true,
+        "pageBreakBefore": false
+      },
+      "custom": {
+        "basedOn": "Normal",
+        "chain": [
+          "Normal",
+          "WpsBody"
+        ],
+        "name": "WpsBody",
+        "fontSize": 12.5,
+        "bold": false,
+        "italic": true,
+        "level": 0,
+        "keepWithNext": false,
+        "pageBreakBefore": false
+      },
+      "appliedParagraphStyle": {
+        "basedOn": "Normal",
+        "chain": [
+          "Normal",
+          "WpsBody"
+        ],
+        "name": "WpsBody",
+        "fontSize": 12.5,
+        "bold": false,
+        "italic": true,
+        "level": 0,
+        "keepWithNext": false,
+        "pageBreakBefore": false
+      }
+    },
+    "pagination": {
+      "pageCountBeforeBreak": 2,
+      "pageCountAfterBreak": 3,
+      "pageCountAfterUndo": 2,
+      "pageSummary": [
+        {
+          "page": 1,
+          "items": 3
+        },
+        {
+          "page": 2,
+          "items": 2
+        }
+      ],
+      "layoutEngine": "MOD-F deterministic line estimate"
+    },
+    "fontSubstitution": {
+      "cases": {
+        "songti_full": {
+          "requested": "宋体",
+          "resolved": "Songti SC",
+          "substituted": true,
+          "fallbackChain": [
+            "Songti SC",
+            "PingFang SC",
+            "sans-serif"
+          ],
+          "availabilityCheck": "caller_supplied_font_set",
+          "declaredKnown": true
+        },
+        "pingfang_only": {
+          "requested": "宋体",
+          "resolved": "PingFang SC",
+          "substituted": true,
+          "fallbackChain": [
+            "Songti SC",
+            "PingFang SC",
+            "sans-serif"
+          ],
+          "availabilityCheck": "caller_supplied_font_set",
+          "declaredKnown": true
+        },
+        "requested_available": {
+          "requested": "宋体",
+          "resolved": "宋体",
+          "substituted": false,
+          "fallbackChain": [
+            "Songti SC",
+            "PingFang SC",
+            "sans-serif"
+          ],
+          "availabilityCheck": "caller_supplied_font_set",
+          "declaredKnown": true
+        },
+        "empty_available": {
+          "requested": "宋体",
+          "resolved": "sans-serif",
+          "substituted": true,
+          "fallbackChain": [
+            "Songti SC",
+            "PingFang SC",
+            "sans-serif"
+          ],
+          "availabilityCheck": "caller_supplied_font_set",
+          "declaredKnown": true
+        },
+        "unknown": {
+          "requested": "UnknownFont",
+          "resolved": "PingFang SC",
+          "substituted": true,
+          "fallbackChain": [
+            "UnknownFont",
+            "PingFang SC",
+            "sans-serif"
+          ],
+          "availabilityCheck": "caller_supplied_font_set",
+          "declaredKnown": false
+        },
+        "no_check": {
+          "requested": "黑体",
+          "resolved": "黑体",
+          "substituted": false,
+          "fallbackChain": [
+            "Heiti SC",
+            "PingFang SC",
+            "sans-serif"
+          ],
+          "availabilityCheck": "unverified_headless_no_os_font_inspection",
+          "declaredKnown": true
+        }
+      }
+    },
+    "toolbarIsolation": {
+      "statePreserved": true,
+      "activeToolbar": {
+        "word": "home",
+        "sheet": "home",
+        "slides": "home"
+      }
+    },
+    "modFGap": {
+      "paragraphIndent": "MOD-F has no native indent; WPS shim prepends two U+3000 via public insert_text (limited degradation)",
+      "fontFamily": "MOD-F style model has no font-family field; font substitution is WPS config preview-level inspection only",
+      "existingModulesUntouched": true
+    }
+  }
+}

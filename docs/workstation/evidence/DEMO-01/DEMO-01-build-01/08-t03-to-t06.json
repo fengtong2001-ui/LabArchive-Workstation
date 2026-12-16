@@ -1,0 +1,1235 @@
+{
+  "task": "DEMO-01",
+  "scenario": "T03 cycle/delete-column/external change; T04 three crash stages x10 + unsafe recovery; T05 engine/dependency/read-only resilience; T06 keyboard+IME subset",
+  "result": {
+    "t03": {
+      "cycle": {
+        "rejected": "cycle_detected",
+        "path": [
+          "asset:t03:dst:Raw!D2",
+          "asset:t03:src:Raw!B3",
+          "asset:t03:dst:Raw!D2"
+        ],
+        "linksStable": true,
+        "eventsStable": true
+      },
+      "deletedColumn": {
+        "invalidateAffected": [
+          "analysis:s1",
+          "field:pValue"
+        ],
+        "invalidatedReason": "column_deleted",
+        "resolveError": "ref_invalidated",
+        "lateResult": {
+          "status": "stale",
+          "applied": false,
+          "historyOnly": true
+        },
+        "frozenPreserved": true,
+        "upgradeError": "ref_invalidated",
+        "rebind": {
+          "ok": true,
+          "auditType": "rebind",
+          "auditSeq": 1,
+          "affected": [
+            "analysis:s1",
+            "field:pValue"
+          ]
+        }
+      },
+      "externalChange": {
+        "conflict": {
+          "assetId": "asset:grid:G1-main",
+          "oldFingerprint": "sha256:feecbc0320cbe69a7c5c40370c172d6b7c7ed6737ddd76d922b8a42daf81fd96",
+          "newFingerprint": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "locator": "originals/G1-renamed.xlsx"
+        },
+        "overwritten": false,
+        "affected": [
+          "asset:grid:G1-main:Raw!B2",
+          "analysis:s1",
+          "field:pValue",
+          "asset:grid:G1-main:Raw!B3",
+          "asset:grid:G1-main:Raw!B4",
+          "asset:grid:G1-main:Raw!C2",
+          "asset:grid:G1-main:Raw!C3",
+          "asset:grid:G1-main:Raw!C4"
+        ],
+        "affectedCount": 8,
+        "sourceError": "ref_invalidated",
+        "sourceActions": [
+          "compare",
+          "reload",
+          "reselect"
+        ],
+        "frozenStale": false,
+        "frozenInvalidated": null,
+        "frozenValue": {
+          "sourceId": "analysis:s1",
+          "resultVersion": "r1",
+          "inputDigest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10",
+          "method": "ttest_independent_two_sample",
+          "parameters": {
+            "equal_variance": true,
+            "alternative": "two-sided",
+            "alpha": 0.05,
+            "confidenceLevel": 0.95
+          },
+          "pValue": 0.02131164112875673,
+          "t": -3.6742346141747673,
+          "df": 4,
+          "mean1": 2.0,
+          "mean2": 5.0
+        }
+      }
+    },
+    "t04": {
+      "stages": {
+        "prepare": {
+          "iterations": 10,
+          "passed": 10,
+          "perIteration": [
+            {
+              "iter": 0,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "old",
+                "doc": "old"
+              },
+              "journalAfterCrash": [],
+              "recover": {
+                "recoveredCount": 0,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": []
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": false,
+                "txId": "tx-1"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 2
+            },
+            {
+              "iter": 1,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "old",
+                "doc": "old"
+              },
+              "journalAfterCrash": [],
+              "recover": {
+                "recoveredCount": 0,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": []
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": false,
+                "txId": "tx-1"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 2
+            },
+            {
+              "iter": 2,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "old",
+                "doc": "old"
+              },
+              "journalAfterCrash": [],
+              "recover": {
+                "recoveredCount": 0,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": []
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": false,
+                "txId": "tx-1"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 2
+            },
+            {
+              "iter": 3,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "old",
+                "doc": "old"
+              },
+              "journalAfterCrash": [],
+              "recover": {
+                "recoveredCount": 0,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": []
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": false,
+                "txId": "tx-1"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 2
+            },
+            {
+              "iter": 4,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "old",
+                "doc": "old"
+              },
+              "journalAfterCrash": [],
+              "recover": {
+                "recoveredCount": 0,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": []
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": false,
+                "txId": "tx-1"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 2
+            },
+            {
+              "iter": 5,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "old",
+                "doc": "old"
+              },
+              "journalAfterCrash": [],
+              "recover": {
+                "recoveredCount": 0,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": []
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": false,
+                "txId": "tx-1"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 2
+            },
+            {
+              "iter": 6,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "old",
+                "doc": "old"
+              },
+              "journalAfterCrash": [],
+              "recover": {
+                "recoveredCount": 0,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": []
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": false,
+                "txId": "tx-1"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 2
+            },
+            {
+              "iter": 7,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "old",
+                "doc": "old"
+              },
+              "journalAfterCrash": [],
+              "recover": {
+                "recoveredCount": 0,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": []
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": false,
+                "txId": "tx-1"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 2
+            },
+            {
+              "iter": 8,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "old",
+                "doc": "old"
+              },
+              "journalAfterCrash": [],
+              "recover": {
+                "recoveredCount": 0,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": []
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": false,
+                "txId": "tx-1"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 2
+            },
+            {
+              "iter": 9,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "old",
+                "doc": "old"
+              },
+              "journalAfterCrash": [],
+              "recover": {
+                "recoveredCount": 0,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": []
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": false,
+                "txId": "tx-1"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 2
+            }
+          ]
+        },
+        "replace": {
+          "iterations": 10,
+          "passed": 10,
+          "perIteration": [
+            {
+              "iter": 0,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "new",
+                "doc": "old"
+              },
+              "journalAfterCrash": [
+                "intent",
+                "item"
+              ],
+              "recover": {
+                "recoveredCount": 1,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": [
+                  "rolled_back"
+                ]
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": false,
+                "txId": "tx-2"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "rollback",
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 4
+            },
+            {
+              "iter": 1,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "new",
+                "doc": "old"
+              },
+              "journalAfterCrash": [
+                "intent",
+                "item"
+              ],
+              "recover": {
+                "recoveredCount": 1,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": [
+                  "rolled_back"
+                ]
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": false,
+                "txId": "tx-2"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "rollback",
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 4
+            },
+            {
+              "iter": 2,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "new",
+                "doc": "old"
+              },
+              "journalAfterCrash": [
+                "intent",
+                "item"
+              ],
+              "recover": {
+                "recoveredCount": 1,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": [
+                  "rolled_back"
+                ]
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": false,
+                "txId": "tx-2"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "rollback",
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 4
+            },
+            {
+              "iter": 3,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "new",
+                "doc": "old"
+              },
+              "journalAfterCrash": [
+                "intent",
+                "item"
+              ],
+              "recover": {
+                "recoveredCount": 1,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": [
+                  "rolled_back"
+                ]
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": false,
+                "txId": "tx-2"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "rollback",
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 4
+            },
+            {
+              "iter": 4,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "new",
+                "doc": "old"
+              },
+              "journalAfterCrash": [
+                "intent",
+                "item"
+              ],
+              "recover": {
+                "recoveredCount": 1,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": [
+                  "rolled_back"
+                ]
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": false,
+                "txId": "tx-2"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "rollback",
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 4
+            },
+            {
+              "iter": 5,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "new",
+                "doc": "old"
+              },
+              "journalAfterCrash": [
+                "intent",
+                "item"
+              ],
+              "recover": {
+                "recoveredCount": 1,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": [
+                  "rolled_back"
+                ]
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": false,
+                "txId": "tx-2"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "rollback",
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 4
+            },
+            {
+              "iter": 6,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "new",
+                "doc": "old"
+              },
+              "journalAfterCrash": [
+                "intent",
+                "item"
+              ],
+              "recover": {
+                "recoveredCount": 1,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": [
+                  "rolled_back"
+                ]
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": false,
+                "txId": "tx-2"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "rollback",
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 4
+            },
+            {
+              "iter": 7,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "new",
+                "doc": "old"
+              },
+              "journalAfterCrash": [
+                "intent",
+                "item"
+              ],
+              "recover": {
+                "recoveredCount": 1,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": [
+                  "rolled_back"
+                ]
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": false,
+                "txId": "tx-2"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "rollback",
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 4
+            },
+            {
+              "iter": 8,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "new",
+                "doc": "old"
+              },
+              "journalAfterCrash": [
+                "intent",
+                "item"
+              ],
+              "recover": {
+                "recoveredCount": 1,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": [
+                  "rolled_back"
+                ]
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": false,
+                "txId": "tx-2"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "rollback",
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 4
+            },
+            {
+              "iter": 9,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "new",
+                "doc": "old"
+              },
+              "journalAfterCrash": [
+                "intent",
+                "item"
+              ],
+              "recover": {
+                "recoveredCount": 1,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": [
+                  "rolled_back"
+                ]
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": false,
+                "txId": "tx-2"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "rollback",
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 4
+            }
+          ]
+        },
+        "log_confirm": {
+          "iterations": 10,
+          "passed": 10,
+          "perIteration": [
+            {
+              "iter": 0,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "new",
+                "doc": "new"
+              },
+              "journalAfterCrash": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "recover": {
+                "recoveredCount": 0,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": []
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": true,
+                "txId": "tx-1"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 2
+            },
+            {
+              "iter": 1,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "new",
+                "doc": "new"
+              },
+              "journalAfterCrash": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "recover": {
+                "recoveredCount": 0,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": []
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": true,
+                "txId": "tx-1"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 2
+            },
+            {
+              "iter": 2,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "new",
+                "doc": "new"
+              },
+              "journalAfterCrash": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "recover": {
+                "recoveredCount": 0,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": []
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": true,
+                "txId": "tx-1"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 2
+            },
+            {
+              "iter": 3,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "new",
+                "doc": "new"
+              },
+              "journalAfterCrash": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "recover": {
+                "recoveredCount": 0,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": []
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": true,
+                "txId": "tx-1"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 2
+            },
+            {
+              "iter": 4,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "new",
+                "doc": "new"
+              },
+              "journalAfterCrash": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "recover": {
+                "recoveredCount": 0,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": []
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": true,
+                "txId": "tx-1"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 2
+            },
+            {
+              "iter": 5,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "new",
+                "doc": "new"
+              },
+              "journalAfterCrash": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "recover": {
+                "recoveredCount": 0,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": []
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": true,
+                "txId": "tx-1"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 2
+            },
+            {
+              "iter": 6,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "new",
+                "doc": "new"
+              },
+              "journalAfterCrash": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "recover": {
+                "recoveredCount": 0,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": []
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": true,
+                "txId": "tx-1"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 2
+            },
+            {
+              "iter": 7,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "new",
+                "doc": "new"
+              },
+              "journalAfterCrash": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "recover": {
+                "recoveredCount": 0,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": []
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": true,
+                "txId": "tx-1"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 2
+            },
+            {
+              "iter": 8,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "new",
+                "doc": "new"
+              },
+              "journalAfterCrash": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "recover": {
+                "recoveredCount": 0,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": []
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": true,
+                "txId": "tx-1"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 2
+            },
+            {
+              "iter": 9,
+              "ok": true,
+              "childRc": 17,
+              "afterCrash": {
+                "grid": "new",
+                "doc": "new"
+              },
+              "journalAfterCrash": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "recover": {
+                "recoveredCount": 0,
+                "conflicts": 0,
+                "pending": 0,
+                "statuses": []
+              },
+              "retry": {
+                "ok": true,
+                "idempotentReplay": true,
+                "txId": "tx-1"
+              },
+              "journalFinal": [
+                "intent",
+                "item",
+                "item",
+                "confirm"
+              ],
+              "backupsFinal": 2
+            }
+          ]
+        }
+      },
+      "unsafeRecovery": {
+        "conflict": {
+          "path": "originals/G1.xlsx",
+          "reason": "external_modified_after_crash",
+          "oldFingerprint": "sha256:feecbc0320cbe69a7c5c40370c172d6b7c7ed6737ddd76d922b8a42daf81fd96",
+          "newFingerprint": "sha256:cdb762d851d61e89db773050efa90237870d1e7101dd9a67452499fb05711e6f",
+          "currentFingerprint": "sha256:82275cdcfea6a279eb7df077a97329d57080ec400f7734cfe3e28dac555f7f66",
+          "backupPath": "originals/.labarchive_backups/G1.xlsx.tx-1.0.bak"
+        },
+        "externalBytesPreserved": true,
+        "reportStillOld": true,
+        "backupPreserved": true,
+        "journalTypes": [
+          "intent",
+          "item",
+          "conflict"
+        ]
+      }
+    },
+    "t05": {
+      "engineException": {
+        "error": {
+          "code": "internal_error",
+          "reason": "engine_exception",
+          "actions": [
+            "retry"
+          ]
+        },
+        "otherPanesEditable": true,
+        "retryPValue": 0.2878641347266906,
+        "recoveredField": "P = 0.28786413473",
+        "hint": "分析引擎异常，其他窗格仍可编辑；修复后重试分析（retry）。"
+      },
+      "missingDependency": {
+        "error": {
+          "code": "internal_error",
+          "reason": "missing_dependency",
+          "actions": [
+            "retry"
+          ],
+          "dependency": "stats-backend"
+        },
+        "otherPanesEditable": true,
+        "retryPValue": 0.4395115433889626,
+        "recoveredField": "P = 0.43951154339",
+        "hint": "分析依赖缺失，其他窗格仍可编辑；恢复依赖后重试（retry）。"
+      },
+      "readOnly": {
+        "fileError": [
+          "permission_denied",
+          "target_not_writable"
+        ],
+        "dirError": [
+          "permission_denied",
+          "directory_not_writable"
+        ],
+        "fileUnchanged": true,
+        "dirFileUnchanged": true,
+        "otherPanesEditable": true,
+        "hints": [
+          "目标是只读文件，草稿与其他窗格保留；可另存为副本或修正权限（saveAs）。",
+          "目标目录只读，草稿与其他窗格保留；请另存为到可写目录或修正目录权限。"
+        ]
+      }
+    },
+    "t06": {
+      "initialDocText": "正文：",
+      "typedGrid": "X",
+      "imeBuffer": "zhongwen",
+      "suppressedShortcutsDuringIme": [
+        {
+          "key": "s",
+          "mods": [
+            "Mod"
+          ],
+          "ok": true,
+          "handled": false,
+          "suppressed": true,
+          "reason": "ime_composing"
+        },
+        {
+          "key": "tab",
+          "mods": [
+            "Ctrl"
+          ],
+          "ok": true,
+          "handled": false,
+          "suppressed": true,
+          "reason": "ime_composing"
+        },
+        {
+          "key": "w",
+          "mods": [
+            "Mod"
+          ],
+          "ok": true,
+          "handled": false,
+          "suppressed": true,
+          "reason": "ime_composing"
+        },
+        {
+          "key": "2",
+          "mods": [
+            "Alt"
+          ],
+          "ok": true,
+          "handled": false,
+          "suppressed": true,
+          "reason": "ime_composing"
+        },
+        {
+          "key": "z",
+          "mods": [
+            "Mod"
+          ],
+          "ok": true,
+          "handled": false,
+          "suppressed": true,
+          "reason": "ime_composing"
+        }
+      ],
+      "suppressedReasonCounts": {
+        "ime_composing": 5,
+        "dialog_modal": 1
+      },
+      "commit": {
+        "insertedLength": 2,
+        "docText": "正文：中文",
+        "gridContent": "X"
+      },
+      "undo": {
+        "ok": true,
+        "docText": "正文："
+      },
+      "redo": {
+        "ok": true,
+        "docText": "正文：中文"
+      },
+      "imeCancel": {
+        "ok": true,
+        "docText": "正文：中文"
+      },
+      "saves": {
+        "afterDoc": {
+          "doc": 1,
+          "grid": 0
+        },
+        "afterGrid": {
+          "doc": 1,
+          "grid": 1
+        }
+      },
+      "dialogEscapeOk": true,
+      "keyboardCycleOk": true,
+      "focusVisibleFinal": true,
+      "hostLogCount": 26
+    }
+  }
+}

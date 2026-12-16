@@ -1,0 +1,43 @@
+{
+ "date_local": "2026-12-15T23:06:57+0800",
+ "manifest_count": 10109,
+ "lock": {
+  "cg_raw": "CGSSessionScreenIsLocked=nil\nkCGSSessionOnConsoleKey=1\nkCGSSessionLoginDoneKey=nil",
+  "cg_exit": 0,
+  "managername": "Aqua",
+  "IOConsoleLocked": false,
+  "IOConsoleUsers_lock": [
+   {
+    "kCGSSessionOnConsoleKey": true
+   }
+  ]
+ },
+ "head": "c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0",
+ "git_status": "## main...origin/main [behind 2]\n M mac/ArchiveApp.swift\n M mac/SpecialistFormats.swift\n?? AGENTS.md\n?? docs/\n?? experiments/\n?? mac/DeskPrototype/\n",
+ "index_sha256": "a3055e38f5130c01bc840850516a81f7100db810bfbd0dfd7e0fbe4bb67a65e1",
+ "sw_vers": "ProductName:\t\tmacOS\nProductVersion:\t\t27.2.1\nBuildVersion:\t\t26B131",
+ "arch": "arm64",
+ "hw": "Mac16,12\n17179869184\nApple M4",
+ "tools": {
+  "swift": {
+   "exit": 0,
+   "out": "Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)"
+  },
+  "cargo": {
+   "exit": 0,
+   "out": "cargo 1.98.1 (797e8a9bc 2026-08-05)"
+  },
+  "rustc": {
+   "exit": 0,
+   "out": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "node": {
+   "exit": 0,
+   "out": "v24.22.3"
+  },
+  "python": {
+   "exit": 0,
+   "out": "Python 3.9.6"
+  }
+ }
+}

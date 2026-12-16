@@ -1,0 +1,51 @@
+{
+  "task": "MOD-F",
+  "scenario": "F02 dynamic/frozen P field, stale/refresh, locate, reopen",
+  "result": {
+    "dynamicR1": {
+      "display": "P = 0.02131164113",
+      "value": 0.02131164112875673,
+      "version": "r1",
+      "digest": "sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10"
+    },
+    "stale": {
+      "display": "P = [待刷新：绑定 r1，源 r2]",
+      "value": null
+    },
+    "dynamicR2": {
+      "display": "P = 0.28786413473",
+      "value": 0.2878641347266906,
+      "version": "r2",
+      "digest": "sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462"
+    },
+    "frozen": {
+      "display": "P = 0.02131164113（冻结副本，来源 r1）",
+      "value": 0.02131164112875673,
+      "version": "r1"
+    },
+    "locate": {
+      "fieldId": "fld1",
+      "display": "P = 0.28786413473",
+      "sourceRefs": [
+        "Raw!B2:B4",
+        "Raw!C2:C4"
+      ],
+      "inputVersion": "r2",
+      "inputDigest": "sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462",
+      "method": "ttest_independent_two_sample",
+      "parameters": {
+        "equal_variance": true,
+        "alternative": "two-sided",
+        "alpha": 0.05,
+        "confidenceLevel": 0.95
+      },
+      "frozen": false,
+      "stale": false,
+      "pendingVersion": null
+    },
+    "afterUndo": {
+      "display": "P = 0.02131164113",
+      "version": "r3"
+    }
+  }
+}

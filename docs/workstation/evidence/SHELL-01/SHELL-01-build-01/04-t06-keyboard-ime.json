@@ -1,0 +1,1618 @@
+{
+  "task": "SHELL-01",
+  "scenario": "T06 focus/undo/IME keyboard subset",
+  "summary": {
+    "focusTrace": [
+      {
+        "op": "Alt+2 focus pB",
+        "focus": {
+          "focusedPaneId": "pB",
+          "focusTarget": "pane:pB",
+          "focusVisible": true,
+          "reason": "focus.slot",
+          "layers": []
+        }
+      },
+      {
+        "op": "Alt+1 focus pA",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.slot",
+          "layers": []
+        }
+      },
+      {
+        "op": "Ctrl+Tab focus pB",
+        "focus": {
+          "focusedPaneId": "pB",
+          "focusTarget": "pane:pB",
+          "focusVisible": true,
+          "reason": "focus.cycle",
+          "layers": []
+        }
+      },
+      {
+        "op": "Ctrl+Shift+Tab focus pA",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.cycle",
+          "layers": []
+        }
+      },
+      {
+        "op": "ime_start",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.cycle",
+          "layers": []
+        }
+      },
+      {
+        "op": "ime_update zhong",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.cycle",
+          "layers": []
+        }
+      },
+      {
+        "op": "ime_update wen",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.cycle",
+          "layers": []
+        }
+      },
+      {
+        "op": "compose+save",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.cycle",
+          "layers": []
+        }
+      },
+      {
+        "op": "compose+nextPane",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.cycle",
+          "layers": []
+        }
+      },
+      {
+        "op": "compose+closePane",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.cycle",
+          "layers": []
+        }
+      },
+      {
+        "op": "compose+slot2",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.cycle",
+          "layers": []
+        }
+      },
+      {
+        "op": "compose+undo",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.cycle",
+          "layers": []
+        }
+      },
+      {
+        "op": "ime_commit 中文",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "ime.commit",
+          "layers": []
+        }
+      },
+      {
+        "op": "ime_start cancel",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "ime.commit",
+          "layers": []
+        }
+      },
+      {
+        "op": "ime_update cuo",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "ime.commit",
+          "layers": []
+        }
+      },
+      {
+        "op": "ime_cancel",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "ime.cancel",
+          "layers": []
+        }
+      },
+      {
+        "op": "Mod+S after IME commit",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "ime.cancel",
+          "layers": []
+        }
+      },
+      {
+        "op": "Mod+Z",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "ime.cancel",
+          "layers": []
+        }
+      },
+      {
+        "op": "Mod+Shift+Z",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "ime.cancel",
+          "layers": []
+        }
+      },
+      {
+        "op": "Alt+2 focus pB",
+        "focus": {
+          "focusedPaneId": "pB",
+          "focusTarget": "pane:pB",
+          "focusVisible": true,
+          "reason": "focus.slot",
+          "layers": []
+        }
+      },
+      {
+        "op": "type 乙改",
+        "focus": {
+          "focusedPaneId": "pB",
+          "focusTarget": "pane:pB",
+          "focusVisible": true,
+          "reason": "focus.slot",
+          "layers": []
+        }
+      },
+      {
+        "op": "Mod+Z on B",
+        "focus": {
+          "focusedPaneId": "pB",
+          "focusTarget": "pane:pB",
+          "focusVisible": true,
+          "reason": "focus.slot",
+          "layers": []
+        }
+      },
+      {
+        "op": "Mod+S on B",
+        "focus": {
+          "focusedPaneId": "pB",
+          "focusTarget": "pane:pB",
+          "focusVisible": true,
+          "reason": "focus.slot",
+          "layers": []
+        }
+      },
+      {
+        "op": "Alt+1 focus pA",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.slot",
+          "layers": []
+        }
+      },
+      {
+        "op": "Mod+B panel",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.slot",
+          "layers": [
+            "panel"
+          ]
+        }
+      },
+      {
+        "op": "Mod+Shift+D dialog",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "dialog",
+          "focusVisible": true,
+          "reason": "dialog.opened",
+          "layers": [
+            "panel",
+            "dialog"
+          ]
+        }
+      },
+      {
+        "op": "Mod+S during dialog",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "dialog",
+          "focusVisible": true,
+          "reason": "dialog.opened",
+          "layers": [
+            "panel",
+            "dialog"
+          ]
+        }
+      },
+      {
+        "op": "Esc close dialog",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "dialog.returned",
+          "layers": [
+            "panel"
+          ]
+        }
+      },
+      {
+        "op": "Esc close panel",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "dialog.returned",
+          "layers": []
+        }
+      },
+      {
+        "op": "Esc nothing",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "dialog.returned",
+          "layers": []
+        }
+      },
+      {
+        "op": "Esc cancel drag",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "dialog.returned",
+          "layers": []
+        }
+      },
+      {
+        "op": "Alt+1 focus pA",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.slot",
+          "layers": []
+        }
+      },
+      {
+        "op": "Alt+Right move pA right",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.slot",
+          "layers": []
+        }
+      },
+      {
+        "op": "Alt+Left move pA left",
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.slot",
+          "layers": []
+        }
+      },
+      {
+        "op": "Mod+W close pA",
+        "focus": {
+          "focusedPaneId": "pB",
+          "focusTarget": "pane:pB",
+          "focusVisible": true,
+          "reason": "pane.closed.focus_moved",
+          "layers": []
+        }
+      },
+      {
+        "op": "Mod+T reopen pA session",
+        "focus": {
+          "focusedPaneId": "pane-1",
+          "focusTarget": "pane:pane-1",
+          "focusVisible": true,
+          "reason": "pane.opened",
+          "layers": []
+        }
+      }
+    ],
+    "hostLog": [
+      {
+        "input": {
+          "combo": "Alt+2",
+          "key": "2",
+          "modifiers": [
+            "Alt"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": true,
+        "suppressed": null,
+        "reason": null,
+        "command": "pane.focus2",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pB",
+          "focusTarget": "pane:pB",
+          "focusVisible": true,
+          "reason": "focus.slot",
+          "layers": []
+        },
+        "paneId": "pB",
+        "order": [
+          "pA",
+          "pB"
+        ]
+      },
+      {
+        "input": {
+          "combo": "Alt+1",
+          "key": "1",
+          "modifiers": [
+            "Alt"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": true,
+        "suppressed": null,
+        "reason": null,
+        "command": "pane.focus1",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.slot",
+          "layers": []
+        },
+        "paneId": "pA",
+        "order": [
+          "pA",
+          "pB"
+        ]
+      },
+      {
+        "input": {
+          "combo": "Ctrl+tab",
+          "key": "tab",
+          "modifiers": [
+            "Ctrl"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": true,
+        "suppressed": null,
+        "reason": null,
+        "command": "pane.focusNext",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pB",
+          "focusTarget": "pane:pB",
+          "focusVisible": true,
+          "reason": "focus.cycle",
+          "layers": []
+        },
+        "paneId": "pB",
+        "order": [
+          "pA",
+          "pB"
+        ]
+      },
+      {
+        "input": {
+          "combo": "Ctrl+Shift+tab",
+          "key": "tab",
+          "modifiers": [
+            "Ctrl",
+            "Shift"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": true,
+        "suppressed": null,
+        "reason": null,
+        "command": "pane.focusPrev",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.cycle",
+          "layers": []
+        },
+        "paneId": "pA",
+        "order": [
+          "pA",
+          "pB"
+        ]
+      },
+      {
+        "input": {
+          "type": "ime.start"
+        },
+        "ok": true,
+        "handled": null,
+        "suppressed": null,
+        "reason": null,
+        "command": null,
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.cycle",
+          "layers": []
+        },
+        "buffer": ""
+      },
+      {
+        "input": {
+          "text": "zhong",
+          "type": "ime.update"
+        },
+        "ok": true,
+        "handled": null,
+        "suppressed": null,
+        "reason": null,
+        "command": null,
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.cycle",
+          "layers": []
+        },
+        "buffer": "zhong"
+      },
+      {
+        "input": {
+          "text": "wen",
+          "type": "ime.update"
+        },
+        "ok": true,
+        "handled": null,
+        "suppressed": null,
+        "reason": null,
+        "command": null,
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.cycle",
+          "layers": []
+        },
+        "buffer": "zhongwen"
+      },
+      {
+        "input": {
+          "combo": "Mod+s",
+          "key": "s",
+          "modifiers": [
+            "Mod"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": false,
+        "suppressed": true,
+        "reason": "ime_composing",
+        "command": null,
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.cycle",
+          "layers": []
+        }
+      },
+      {
+        "input": {
+          "combo": "Ctrl+tab",
+          "key": "tab",
+          "modifiers": [
+            "Ctrl"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": false,
+        "suppressed": true,
+        "reason": "ime_composing",
+        "command": null,
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.cycle",
+          "layers": []
+        }
+      },
+      {
+        "input": {
+          "combo": "Mod+w",
+          "key": "w",
+          "modifiers": [
+            "Mod"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": false,
+        "suppressed": true,
+        "reason": "ime_composing",
+        "command": null,
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.cycle",
+          "layers": []
+        }
+      },
+      {
+        "input": {
+          "combo": "Alt+2",
+          "key": "2",
+          "modifiers": [
+            "Alt"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": false,
+        "suppressed": true,
+        "reason": "ime_composing",
+        "command": null,
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.cycle",
+          "layers": []
+        }
+      },
+      {
+        "input": {
+          "combo": "Mod+z",
+          "key": "z",
+          "modifiers": [
+            "Mod"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": false,
+        "suppressed": true,
+        "reason": "ime_composing",
+        "command": null,
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.cycle",
+          "layers": []
+        }
+      },
+      {
+        "input": {
+          "text": "中文",
+          "type": "ime.commit"
+        },
+        "ok": true,
+        "handled": null,
+        "suppressed": null,
+        "reason": null,
+        "command": null,
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "ime.commit",
+          "layers": []
+        },
+        "revision": 1,
+        "content": "# 实验记录（甲）\n样本 A-01：初始记录。\n中文",
+        "insertedLength": 2,
+        "paneId": "pA",
+        "committedText": "中文"
+      },
+      {
+        "input": {
+          "type": "ime.start"
+        },
+        "ok": true,
+        "handled": null,
+        "suppressed": null,
+        "reason": null,
+        "command": null,
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "ime.commit",
+          "layers": []
+        },
+        "buffer": ""
+      },
+      {
+        "input": {
+          "text": "cuo",
+          "type": "ime.update"
+        },
+        "ok": true,
+        "handled": null,
+        "suppressed": null,
+        "reason": null,
+        "command": null,
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "ime.commit",
+          "layers": []
+        },
+        "buffer": "cuo"
+      },
+      {
+        "input": {
+          "type": "ime.cancel"
+        },
+        "ok": true,
+        "handled": null,
+        "suppressed": null,
+        "reason": null,
+        "command": null,
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "ime.cancel",
+          "layers": []
+        }
+      },
+      {
+        "input": {
+          "combo": "Mod+s",
+          "key": "s",
+          "modifiers": [
+            "Mod"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": true,
+        "suppressed": null,
+        "reason": null,
+        "command": "file.save",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "ime.cancel",
+          "layers": []
+        },
+        "revision": 1,
+        "sha256": "5bd0486ee37adfac341d2d08908411928baa27d2324ccefeb3ffb23950466819",
+        "savedRevision": 1,
+        "transactionId": "sess-A-save-1",
+        "paneId": "pA"
+      },
+      {
+        "input": {
+          "combo": "Mod+z",
+          "key": "z",
+          "modifiers": [
+            "Mod"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": true,
+        "suppressed": null,
+        "reason": null,
+        "command": "edit.undo",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "ime.cancel",
+          "layers": []
+        },
+        "revision": 2,
+        "content": "# 实验记录（甲）\n样本 A-01：初始记录。\n",
+        "undoneText": "中文",
+        "paneId": "pA"
+      },
+      {
+        "input": {
+          "combo": "Mod+Shift+z",
+          "key": "z",
+          "modifiers": [
+            "Mod",
+            "Shift"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": true,
+        "suppressed": null,
+        "reason": null,
+        "command": "edit.redo",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "ime.cancel",
+          "layers": []
+        },
+        "revision": 3,
+        "content": "# 实验记录（甲）\n样本 A-01：初始记录。\n中文",
+        "redoneText": "中文",
+        "paneId": "pA"
+      },
+      {
+        "input": {
+          "combo": "Alt+2",
+          "key": "2",
+          "modifiers": [
+            "Alt"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": true,
+        "suppressed": null,
+        "reason": null,
+        "command": "pane.focus2",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pB",
+          "focusTarget": "pane:pB",
+          "focusVisible": true,
+          "reason": "focus.slot",
+          "layers": []
+        },
+        "paneId": "pB",
+        "order": [
+          "pA",
+          "pB"
+        ]
+      },
+      {
+        "input": {
+          "text": "乙改",
+          "type": "text"
+        },
+        "ok": true,
+        "handled": null,
+        "suppressed": null,
+        "reason": null,
+        "command": null,
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pB",
+          "focusTarget": "pane:pB",
+          "focusVisible": true,
+          "reason": "focus.slot",
+          "layers": []
+        },
+        "revision": 1,
+        "content": "# 实验记录（乙）\n样本 B-02：另一份同名文件。\n乙改",
+        "insertedLength": 2,
+        "paneId": "pB"
+      },
+      {
+        "input": {
+          "combo": "Mod+z",
+          "key": "z",
+          "modifiers": [
+            "Mod"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": true,
+        "suppressed": null,
+        "reason": null,
+        "command": "edit.undo",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pB",
+          "focusTarget": "pane:pB",
+          "focusVisible": true,
+          "reason": "focus.slot",
+          "layers": []
+        },
+        "revision": 2,
+        "content": "# 实验记录（乙）\n样本 B-02：另一份同名文件。\n",
+        "undoneText": "乙改",
+        "paneId": "pB"
+      },
+      {
+        "input": {
+          "combo": "Mod+s",
+          "key": "s",
+          "modifiers": [
+            "Mod"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": true,
+        "suppressed": null,
+        "reason": null,
+        "command": "file.save",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pB",
+          "focusTarget": "pane:pB",
+          "focusVisible": true,
+          "reason": "focus.slot",
+          "layers": []
+        },
+        "revision": 2,
+        "sha256": "ef0385d14d62d43362209f528c5f75e07abd80ffcdde4984c805be2fa585b5f1",
+        "savedRevision": 2,
+        "transactionId": "sess-B-save-1",
+        "paneId": "pB"
+      },
+      {
+        "input": {
+          "combo": "Alt+1",
+          "key": "1",
+          "modifiers": [
+            "Alt"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": true,
+        "suppressed": null,
+        "reason": null,
+        "command": "pane.focus1",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.slot",
+          "layers": []
+        },
+        "paneId": "pA",
+        "order": [
+          "pA",
+          "pB"
+        ]
+      },
+      {
+        "input": {
+          "combo": "Mod+b",
+          "key": "b",
+          "modifiers": [
+            "Mod"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": true,
+        "suppressed": null,
+        "reason": null,
+        "command": "panel.toggle",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.slot",
+          "layers": [
+            "panel"
+          ]
+        }
+      },
+      {
+        "input": {
+          "combo": "Mod+Shift+d",
+          "key": "d",
+          "modifiers": [
+            "Mod",
+            "Shift"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": true,
+        "suppressed": null,
+        "reason": null,
+        "command": "dialog.open",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "dialog",
+          "focusVisible": true,
+          "reason": "dialog.opened",
+          "layers": [
+            "panel",
+            "dialog"
+          ]
+        }
+      },
+      {
+        "input": {
+          "combo": "Mod+s",
+          "key": "s",
+          "modifiers": [
+            "Mod"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": false,
+        "suppressed": true,
+        "reason": "dialog_modal",
+        "command": "file.save",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "dialog",
+          "focusVisible": true,
+          "reason": "dialog.opened",
+          "layers": [
+            "panel",
+            "dialog"
+          ]
+        }
+      },
+      {
+        "input": {
+          "combo": "escape",
+          "key": "escape",
+          "modifiers": [],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": true,
+        "suppressed": null,
+        "reason": null,
+        "command": "app.escape",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "dialog.returned",
+          "layers": [
+            "panel"
+          ]
+        },
+        "layer": "dialog"
+      },
+      {
+        "input": {
+          "combo": "escape",
+          "key": "escape",
+          "modifiers": [],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": true,
+        "suppressed": false,
+        "reason": null,
+        "command": "app.escape",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "dialog.returned",
+          "layers": []
+        },
+        "layer": "panel"
+      },
+      {
+        "input": {
+          "combo": "escape",
+          "key": "escape",
+          "modifiers": [],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": true,
+        "suppressed": false,
+        "reason": null,
+        "command": "app.escape",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "dialog.returned",
+          "layers": []
+        },
+        "layer": "none"
+      },
+      {
+        "input": {
+          "combo": "escape",
+          "key": "escape",
+          "modifiers": [],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": true,
+        "suppressed": false,
+        "reason": null,
+        "command": "app.escape",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "dialog.returned",
+          "layers": []
+        },
+        "layer": "drag"
+      },
+      {
+        "input": {
+          "combo": "Alt+1",
+          "key": "1",
+          "modifiers": [
+            "Alt"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": true,
+        "suppressed": null,
+        "reason": null,
+        "command": "pane.focus1",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.slot",
+          "layers": []
+        },
+        "paneId": "pA",
+        "order": [
+          "pA",
+          "pB"
+        ]
+      },
+      {
+        "input": {
+          "combo": "Alt+right",
+          "key": "right",
+          "modifiers": [
+            "Alt"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": true,
+        "suppressed": null,
+        "reason": null,
+        "command": "pane.moveRight",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.slot",
+          "layers": []
+        },
+        "paneId": "pA",
+        "order": [
+          "pB",
+          "pA"
+        ]
+      },
+      {
+        "input": {
+          "combo": "Alt+left",
+          "key": "left",
+          "modifiers": [
+            "Alt"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": true,
+        "suppressed": null,
+        "reason": null,
+        "command": "pane.moveLeft",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pA",
+          "focusTarget": "pane:pA",
+          "focusVisible": true,
+          "reason": "focus.slot",
+          "layers": []
+        },
+        "paneId": "pA",
+        "order": [
+          "pA",
+          "pB"
+        ]
+      },
+      {
+        "input": {
+          "combo": "Mod+w",
+          "key": "w",
+          "modifiers": [
+            "Mod"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": true,
+        "suppressed": null,
+        "reason": null,
+        "command": "pane.close",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pB",
+          "focusTarget": "pane:pB",
+          "focusVisible": true,
+          "reason": "pane.closed.focus_moved",
+          "layers": []
+        },
+        "order": [
+          "pB"
+        ]
+      },
+      {
+        "input": {
+          "combo": "Mod+t",
+          "key": "t",
+          "modifiers": [
+            "Mod"
+          ],
+          "type": "key"
+        },
+        "ok": true,
+        "handled": true,
+        "suppressed": null,
+        "reason": null,
+        "command": "pane.reopen",
+        "errorCode": null,
+        "focus": {
+          "focusedPaneId": "pane-1",
+          "focusTarget": "pane:pane-1",
+          "focusVisible": true,
+          "reason": "pane.opened",
+          "layers": []
+        },
+        "paneId": "pane-1",
+        "order": [
+          "pB",
+          "pane-1"
+        ],
+        "reopenedSessionId": "sess-A"
+      }
+    ],
+    "opsCount": 36,
+    "events": [
+      {
+        "seq": 1,
+        "type": "session.registered",
+        "sessionId": "sess-A"
+      },
+      {
+        "seq": 2,
+        "type": "session.registered",
+        "sessionId": "sess-B"
+      },
+      {
+        "seq": 3,
+        "type": "pane.opened",
+        "paneId": "pA",
+        "sessionId": "sess-A",
+        "order": [
+          "pA"
+        ],
+        "subscribers": 1
+      },
+      {
+        "seq": 4,
+        "type": "pane.opened",
+        "paneId": "pB",
+        "sessionId": "sess-B",
+        "order": [
+          "pA",
+          "pB"
+        ],
+        "subscribers": 1
+      },
+      {
+        "seq": 5,
+        "type": "focus.changed",
+        "paneId": "pB",
+        "focusVisible": true,
+        "reason": "focus.slot",
+        "layers": []
+      },
+      {
+        "seq": 6,
+        "type": "focus.changed",
+        "paneId": "pA",
+        "focusVisible": true,
+        "reason": "focus.slot",
+        "layers": []
+      },
+      {
+        "seq": 7,
+        "type": "focus.changed",
+        "paneId": "pB",
+        "focusVisible": true,
+        "reason": "focus.cycle",
+        "layers": []
+      },
+      {
+        "seq": 8,
+        "type": "focus.changed",
+        "paneId": "pA",
+        "focusVisible": true,
+        "reason": "focus.cycle",
+        "layers": []
+      },
+      {
+        "seq": 9,
+        "type": "ime.started",
+        "paneId": "pA",
+        "sessionId": "sess-A"
+      },
+      {
+        "seq": 10,
+        "type": "ime.updated",
+        "paneId": "pA",
+        "bufferLength": 5
+      },
+      {
+        "seq": 11,
+        "type": "ime.updated",
+        "paneId": "pA",
+        "bufferLength": 8
+      },
+      {
+        "seq": 12,
+        "type": "command.suppressed",
+        "reason": "ime_composing",
+        "key": "Mod+s"
+      },
+      {
+        "seq": 13,
+        "type": "command.suppressed",
+        "reason": "ime_composing",
+        "key": "Ctrl+tab"
+      },
+      {
+        "seq": 14,
+        "type": "command.suppressed",
+        "reason": "ime_composing",
+        "key": "Mod+w"
+      },
+      {
+        "seq": 15,
+        "type": "command.suppressed",
+        "reason": "ime_composing",
+        "key": "Alt+2"
+      },
+      {
+        "seq": 16,
+        "type": "command.suppressed",
+        "reason": "ime_composing",
+        "key": "Mod+z"
+      },
+      {
+        "seq": 17,
+        "type": "ime.committed",
+        "paneId": "pA",
+        "sessionId": "sess-A",
+        "insertedLength": 2,
+        "revision": 1
+      },
+      {
+        "seq": 18,
+        "type": "draft.changed",
+        "sessionId": "sess-A",
+        "paneId": "pA",
+        "revision": 1,
+        "insertedLength": 2,
+        "contentLength": 26
+      },
+      {
+        "seq": 19,
+        "type": "ime.started",
+        "paneId": "pA",
+        "sessionId": "sess-A"
+      },
+      {
+        "seq": 20,
+        "type": "ime.updated",
+        "paneId": "pA",
+        "bufferLength": 3
+      },
+      {
+        "seq": 21,
+        "type": "ime.cancelled",
+        "paneId": "pA"
+      },
+      {
+        "seq": 22,
+        "type": "save.committed",
+        "sessionId": "sess-A",
+        "paneId": "pA",
+        "transactionId": "sess-A-save-1",
+        "sha256": "5bd0486ee37adfac341d2d08908411928baa27d2324ccefeb3ffb23950466819",
+        "revision": 1,
+        "savedRevision": 1
+      },
+      {
+        "seq": 23,
+        "type": "undo.applied",
+        "sessionId": "sess-A",
+        "paneId": "pA",
+        "revision": 2
+      },
+      {
+        "seq": 24,
+        "type": "redo.applied",
+        "sessionId": "sess-A",
+        "paneId": "pA",
+        "revision": 3
+      },
+      {
+        "seq": 25,
+        "type": "focus.changed",
+        "paneId": "pB",
+        "focusVisible": true,
+        "reason": "focus.slot",
+        "layers": []
+      },
+      {
+        "seq": 26,
+        "type": "draft.changed",
+        "sessionId": "sess-B",
+        "paneId": "pB",
+        "revision": 1,
+        "insertedLength": 2,
+        "contentLength": 29
+      },
+      {
+        "seq": 27,
+        "type": "undo.applied",
+        "sessionId": "sess-B",
+        "paneId": "pB",
+        "revision": 2
+      },
+      {
+        "seq": 28,
+        "type": "save.committed",
+        "sessionId": "sess-B",
+        "paneId": "pB",
+        "transactionId": "sess-B-save-1",
+        "sha256": "ef0385d14d62d43362209f528c5f75e07abd80ffcdde4984c805be2fa585b5f1",
+        "revision": 2,
+        "savedRevision": 2
+      },
+      {
+        "seq": 29,
+        "type": "focus.changed",
+        "paneId": "pA",
+        "focusVisible": true,
+        "reason": "focus.slot",
+        "layers": []
+      },
+      {
+        "seq": 30,
+        "type": "panel.opened",
+        "layers": [
+          "panel"
+        ]
+      },
+      {
+        "seq": 31,
+        "type": "dialog.opened",
+        "ownerPaneId": "pA",
+        "reason": "dialog.open"
+      },
+      {
+        "seq": 32,
+        "type": "command.suppressed",
+        "reason": "dialog_modal",
+        "command": "file.save",
+        "key": "Mod+s"
+      },
+      {
+        "seq": 33,
+        "type": "dialog.closed",
+        "ownerPaneId": "pA",
+        "focusReturnedTo": "pA",
+        "focusVisible": true
+      },
+      {
+        "seq": 34,
+        "type": "panel.closed",
+        "layers": []
+      },
+      {
+        "seq": 35,
+        "type": "escape.handled",
+        "layer": "panel",
+        "focusPaneId": "pA"
+      },
+      {
+        "seq": 36,
+        "type": "escape.handled",
+        "layer": "none",
+        "focusPaneId": "pA"
+      },
+      {
+        "seq": 37,
+        "type": "drag.started",
+        "paneId": "pB",
+        "fromIndex": 1
+      },
+      {
+        "seq": 38,
+        "type": "drag.cancelled",
+        "paneId": "pB"
+      },
+      {
+        "seq": 39,
+        "type": "escape.handled",
+        "layer": "drag",
+        "focusPaneId": "pA"
+      },
+      {
+        "seq": 40,
+        "type": "focus.changed",
+        "paneId": "pA",
+        "focusVisible": true,
+        "reason": "focus.slot",
+        "layers": []
+      },
+      {
+        "seq": 41,
+        "type": "pane.reordered",
+        "paneId": "pA",
+        "oldIndex": 0,
+        "newIndex": 1,
+        "order": [
+          "pB",
+          "pA"
+        ],
+        "method": "keyboard"
+      },
+      {
+        "seq": 42,
+        "type": "pane.reordered",
+        "paneId": "pA",
+        "oldIndex": 1,
+        "newIndex": 0,
+        "order": [
+          "pA",
+          "pB"
+        ],
+        "method": "keyboard"
+      },
+      {
+        "seq": 43,
+        "type": "pane.closed",
+        "paneId": "pA",
+        "sessionId": "sess-A",
+        "source": "shortcut",
+        "remainingSubscribers": 0,
+        "order": [
+          "pB"
+        ],
+        "focusedPaneId": "pB"
+      },
+      {
+        "seq": 44,
+        "type": "pane.opened",
+        "paneId": "pane-1",
+        "sessionId": "sess-A",
+        "order": [
+          "pB",
+          "pane-1"
+        ],
+        "subscribers": 1
+      },
+      {
+        "seq": 45,
+        "type": "pane.reopened",
+        "paneId": "pane-1",
+        "sessionId": "sess-A",
+        "order": [
+          "pB",
+          "pane-1"
+        ]
+      }
+    ],
+    "final": {
+      "contentA": "# 实验记录（甲）\n样本 A-01：初始记录。\n中文",
+      "contentB": "# 实验记录（乙）\n样本 B-02：另一份同名文件。\n",
+      "diskShaA": "5bd0486ee37adfac341d2d08908411928baa27d2324ccefeb3ffb23950466819",
+      "diskShaB": "ef0385d14d62d43362209f528c5f75e07abd80ffcdde4984c805be2fa585b5f1"
+    }
+  }
+}

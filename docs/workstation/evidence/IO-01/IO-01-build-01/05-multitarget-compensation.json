@@ -1,0 +1,103 @@
+{
+  "task": "IO-01",
+  "scenario": "multi-target success/replay/failure compensation/partial crash",
+  "result": {
+    "multiSuccess": {
+      "txId": "tx-1",
+      "items": [
+        {
+          "index": 0,
+          "path": "coll/a.csv",
+          "oldFingerprint": "sha256:12d9a52e00bde8cec38fda8381ac26490d7204ec2855aa1c34e244203ec26c2f",
+          "newFingerprint": "sha256:d479b95d044615cc249c120e541141939347e20b56264b26937bc481389db833",
+          "size": 6,
+          "mode": 416,
+          "modeOctal": "0640",
+          "backupPath": "coll/.labarchive_backups/a.csv.tx-1.0.bak",
+          "inodeBefore": 49273468,
+          "inodeAfter": 49273476,
+          "status": "replaced"
+        },
+        {
+          "index": 1,
+          "path": "coll/b.csv",
+          "oldFingerprint": "sha256:560a8528d5fcffee1b3075bc5c30c72562dcd4e6959424c8e19dc63645f18be8",
+          "newFingerprint": "sha256:3f537f9943d3c743d86632e47740681a75e8cc76e2862b904237f9622941a53e",
+          "size": 6,
+          "mode": 416,
+          "modeOctal": "0640",
+          "backupPath": "coll/.labarchive_backups/b.csv.tx-1.1.bak",
+          "inodeBefore": 49273469,
+          "inodeAfter": 49273477,
+          "status": "replaced"
+        }
+      ],
+      "journal": [
+        "intent",
+        "item",
+        "item",
+        "confirm"
+      ]
+    },
+    "multiFailure": {
+      "error": "internal_error",
+      "reason": "io_failure",
+      "items": [
+        {
+          "path": "coll/one.csv",
+          "status": "rolled_back",
+          "fingerprint": "sha256:26816c61a42233145410fd3fa54a3e7ce6e8bf765fdcbd8e20bf548a8543c228"
+        },
+        {
+          "path": "coll/two.csv",
+          "status": "untouched"
+        }
+      ],
+      "journal": [
+        "intent",
+        "item",
+        "rollback"
+      ],
+      "targetsRestored": [
+        "ONE-OLD\n",
+        "TWO-OLD\n"
+      ]
+    },
+    "multiCrashReplace": {
+      "childRc": 17,
+      "afterChild": [
+        "NEW-CONTENT",
+        "B-OLD\n"
+      ],
+      "recovered": [
+        {
+          "txId": "tx-1",
+          "status": "rolled_back",
+          "items": [
+            {
+              "path": "coll/a.csv",
+              "status": "rolled_back",
+              "fingerprint": "sha256:12d9a52e00bde8cec38fda8381ac26490d7204ec2855aa1c34e244203ec26c2f",
+              "backupPath": "coll/.labarchive_backups/a.csv.tx-1.0.bak"
+            },
+            {
+              "path": "coll/b.csv",
+              "status": "already_old",
+              "fingerprint": "sha256:560a8528d5fcffee1b3075bc5c30c72562dcd4e6959424c8e19dc63645f18be8"
+            }
+          ]
+        }
+      ],
+      "retryOk": true,
+      "journalTypes": [
+        "intent",
+        "item",
+        "rollback",
+        "intent",
+        "item",
+        "item",
+        "confirm"
+      ]
+    }
+  }
+}

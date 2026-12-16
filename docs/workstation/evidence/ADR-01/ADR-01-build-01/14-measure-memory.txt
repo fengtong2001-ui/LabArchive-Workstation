@@ -1,0 +1,12 @@
+外部采样：每 100 ms 读取 ps -o rss=，取最大值；进程自报取 host.metrics。
+
+## 路线 A
+退出码=0 采样次数=38
+外部 RSS 最大=110608 KB 最小=6320 KB 中位=110352 KB
+进程自报=[{"phys_footprint": 29213920, "resident_size": 113246208, "resident_size_peak": 114212864, "windows": 2}]
+
+## 路线 B
+退出码=0 采样次数=36
+外部 RSS 最大=115232 KB 最小=2464 KB 中位=115024 KB
+进程自报=[{"phys_footprint": 31065312, "resident_size": 117997568, "resident_size_peak": 118964224, "windows": 2}]
+

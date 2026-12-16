@@ -1,0 +1,30 @@
+route=A exit=0
+外部改动后磁盘散列=59c9c1e261f55f1ef83a83431ae267d4d53073fa2db993b8a4fc97371d4585ee
+提交后磁盘散列=59c9c1e261f55f1ef83a83431ae267d4d53073fa2db993b8a4fc97371d4585ee（应与外部改动后相同，说明未写入）
+未发生覆盖=True
+command.rejected=[{"diskFingerprint": "59c9c1e261f55f1ef83a83431ae267d4d53073fa2db993b8a4fc97371d4585ee", "reason": "fingerprint_mismatch"}]
+乙 未变=True 丙 未变=True
+
+## 事件
+1	doc.opened	w1	{"bytes": 354, "cols": 3, "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-build-02/verify/identity-A/甲/记录.md", "rows": 6}
+2	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	window.opened	w1	{"locator": "/tmp/adr01-build-02/verify/identity-A/甲/记录.md", "title": "记录.md · f01271fa4ccc3723"}
+4	doc.opened	w2	{"bytes": 381, "cols": 3, "fingerprint": "8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590", "locator": "/tmp/adr01-build-02/verify/identity-A/乙/记录.md", "rows": 6}
+5	draft.recovered	w2	{"records": 0, "skipped": 0, "torn": false}
+6	window.opened	w2	{"locator": "/tmp/adr01-build-02/verify/identity-A/乙/记录.md", "title": "记录.md · d7f8c02ce1731d17"}
+7	window.key	w2	{"appActive": true}
+8	app.ready		{"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 390, "windows": 2}
+9	window.key	w1	{"appActive": true}
+10	window.focus_request	w1	{"appActive": true, "ok": true}
+11	edit.applied	w1	{"c": 1, "old": "22.0", "op": "setCell", "r": 1, "value": "66.0"}
+12	command.routed	w1	{"keyWindow": "w1", "name": "save", "via": "page"}
+13	command.rejected	w1	{"diskFingerprint": "59c9c1e261f55f1ef83a83431ae267d4d53073fa2db993b8a4fc97371d4585ee", "reason": "fingerprint_mismatch"}
+14	host.note		{"kind": "dump", "state": [{"cells": [["11.0", "12.0", "13.0"], ["21.0", "66.0", "23.0"], ["31.0", "32.0", "33.0"], ["41.0", "42.0", "43.0"], ["51.0", "52.0", "53.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "f01271fa4ccc3723", "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-build-02/verify/identity-A/甲/记录.md", "note": "合成记录，用于宿主离线对照试验。", "rev": 1, "rows": 6, "selection": {"kind": "none"}, "title": "合成记录甲", "undoDepth": 1, "window": "w1"}, {"cells": [["111.0", "112.0", "113.0"], ["121.0", "122.0", "123.0"], ["131.0", "132.0", "133.0"], ["141.0", "142.0", "143.0"], ["151.0", "152.0", "153.0"], ["161.0", "162.0", "163.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "d7f8c02ce1731d17", "fingerprint": "8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590", "locator": "/tmp/adr01-build-02/verify/identity-A/乙/记录.md", "note": "同名不同路径的干扰文档，用于身份核对。", "rev": 0, "rows": 6, "selection": {"kind": "none"}, "title": "合成记录乙", "undoDepth": 0, "window": "w2"}]}
+15	host.metrics		{"phys_footprint": 32179424, "resident_size": 99024896, "resident_size_peak": 109199360, "windows": 2}
+16	app.exit		{"code": 0, "reason": "drive-quit"}
+## 断言
+PASS	A.identity_exit0	exit=0
+PASS	A.identity_rejected	rejected=[{"diskFingerprint": "59c9c1e261f55f1ef83a83431ae267d4d53073fa2db993b8a4fc97371d4585ee", "reason": "fingerprint_mismatch"}]
+PASS	A.identity_no_write	甲_after=59c9c1e261f55f1ef83a83431ae267d4d53073fa2db993b8a4fc97371d4585ee mid=59c9c1e261f55f1ef83a83431ae267d4d53073fa2db993b8a4fc97371d4585ee
+PASS	A.identity_draft_kept	state_rev=1 committed=False
+stderr=(空)

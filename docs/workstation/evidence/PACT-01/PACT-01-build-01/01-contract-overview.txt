@@ -1,0 +1,70 @@
+# PACT-01 契约清单与文件哈希
+
+日期：2026-12-16T12:13:24+08:00
+contractId: labarchive.workstation.contracts
+version: 1.0.0
+status: frozen-v1  frozenAt: 2026-12-16  task: PACT-01
+schemaDialect: https://json-schema.org/draft/2020-12/schema
+schema $defs: 60
+errors: 25 codes, 8 actions
+ports: 7 families, 12 intents
+examples: 37 v1.0.0 + 4 v1.1.0-additive
+compatibility rules: 6
+
+## files (sha256 / bytes)
+c07617e66ca040ff19dfa67884ceeab481dc62301f2380b29e79760edd201a08      1481  contracts/CHANGELOG.md
+e24467eddc6df8ebccabfba8c338ec62095a4ceeb01187666a7acbf8d7925a90      4207  contracts/README.md
+59854984853104df5c353e2f681a15fc7924742f9a2e468c29af248dce45ce03         6  contracts/VERSION
+21345655249688c5303f83f46c4f05965b0f0adbc7c40f2b79fcfe5e076bb1b0      6291  contracts/errors.json
+9cedeb6a453dfd472f487a6b6237485cc45b8609d1e3a53c675d2df3950649b1      1116  contracts/examples/v1.0.0/apply.conflict.error.json
+58e1a3f6fb923daad8f56a07f7853c8710e03c58a815c587f49a49e2b932c8ec       746  contracts/examples/v1.0.0/apply.frozen.error.json
+6a5d8c0797ab19a0720d9c579ec9026748c1f22672fbf720c3f2119096ac7c50       498  contracts/examples/v1.0.0/apply.request.conflict.json
+29571801d4254f109f54d152fdcacc20ccc0a3f0628eba2ac6b07bfb1e2a8f2f       492  contracts/examples/v1.0.0/apply.request.success.json
+f122d546915a1b95d2e2b2d2d7457dacb822beb577a6be1c2459fce09d4ddf88      1322  contracts/examples/v1.0.0/apply.success.r7-r8.json
+c3891d0a3a336d54e45e4c193e53c0236d3d9f6f3483e83a5a992f5adb0c5dbc       491  contracts/examples/v1.0.0/apply.type-mismatch.error.json
+42510c8fd7018748f179d0bb4b4aa12855320d692d1580d9aed6802bc0770953       285  contracts/examples/v1.0.0/commit.idempotent-replay.json
+133f7d0b3da707f7ca1b341c5749855fed1ecf36d17599162d691f14b4031475       315  contracts/examples/v1.0.0/commit.request.json
+0733dcc843776c8546aa448b923ab9a46d60aeba712f0b23fb519295035f2c41       279  contracts/examples/v1.0.0/commit.success.json
+28f548d3ec57971008293eb618f80b2f033abf4579227d9d2207def552e16552       143  contracts/examples/v1.0.0/dispose.request.json
+257d1fdb4a2cef864da0227f3d1cea05b5b29556d069f44375a3782d58d487ef       296  contracts/examples/v1.0.0/dispose.success.json
+27e19c7359f6403254b02bfa9743434d5a9c198a2e9835ce6f7f437e79087ff7       424  contracts/examples/v1.0.0/event.dataset-changed.json
+9573abc9b6ef05783213c937755039d32d999429411210620eb419d094dd1f35      8318  contracts/examples/v1.0.0/index.json
+836f6cdbaba13d8a81f7eb9e4287fda6fe9f36c797bf5badae8737c0ae693e3a       567  contracts/examples/v1.0.0/link.create.cycle.error.json
+e3e3f5e35f1b59ae4605d69d8f635f8495288efa13574cbe82e1e8aa43658dd7       747  contracts/examples/v1.0.0/link.create.request.json
+edb5c7932c67fa9e00b81071238a8708595971972abee9d583a13a76c506c6d9       722  contracts/examples/v1.0.0/link.create.success.json
+a722280a4ebdb3a98ea64c7d64cba56a8131f55606ca2779d86ae77ad4127d0d       241  contracts/examples/v1.0.0/open.request.json
+59eaf49606d4c88333db8233d60b673a1e818cb474497d87fa6120f0d6c6b185       616  contracts/examples/v1.0.0/open.success.json
+a1d3ed6de3e8d6a476c46ff44239715971dc58b6363cb41c1622bdc96a13a251       482  contracts/examples/v1.0.0/open.unsupported-capability.error.json
+a7ccf7c17b317f23205d4e626c0a69a04596fe6051c3507c720bfb516ff21dd6       678  contracts/examples/v1.0.0/prepare.fingerprint-mismatch.error.json
+52fe77076e15a6eb2e194a2c0af8167b842ac97922989861e4844de5dd23e12f       497  contracts/examples/v1.0.0/prepare.invalid-draft.error.json
+75a81212d7e0d0749208d15d643fff376acb625923c7662311857b252777e230       495  contracts/examples/v1.0.0/prepare.request.json
+2ba93728b5cec85975ce856b1a5b39c3ec0c16463b7fe1c48a18631673e0a54b       341  contracts/examples/v1.0.0/prepare.success.json
+2ec37ce0a5aad44c64f5d848d03c4b67b47b4fb3855438981a5a78be482f545d       901  contracts/examples/v1.0.0/resolve.invalidated.error.json
+50c28b0a51131477cdeb221548417414cf527f2a0d708cafdff27796b872e629       347  contracts/examples/v1.0.0/resolve.request.json
+c14da9ea5b9a4111e122ad529af101875e9dd742cb3948ea8e8a7ac2b5ce9ca1       628  contracts/examples/v1.0.0/resolve.success.json
+7a0d27862dad3c88eb916fabfe6f02cb46994ccf930b8f0a306c087590b99e0c       114  contracts/examples/v1.0.0/run.cancel.request.json
+6eabe45f2adb92434bcd7eba3df4355b43ad6ad117cbdfebdc8beef0dd7ec637       174  contracts/examples/v1.0.0/run.cancel.success.json
+4f88a824facce9083ee694fa17de859072f5b4a2e53876bc3c2275ac1d00a512       736  contracts/examples/v1.0.0/run.result.stale.json
+6481a42c0c3b9a256e32c28fb7abe384b50a5a27ca40d851b3a3965a48c9e557       825  contracts/examples/v1.0.0/run.result.success.json
+bb9139ac84cd600ca54ca69b3a1706a35cdc38e0c280566f7cfdce0cb5ee00a2       879  contracts/examples/v1.0.0/run.start.request.json
+6d315a0fa89475684495a3b59be7a0f202b7c34258857f313fbaae271b25cbbd       436  contracts/examples/v1.0.0/run.start.success.json
+2f71088dd409d44bc3971d51cd21928dd56b54e8f1b6e76f92f3501f0c1f4994       127  contracts/examples/v1.0.0/snapshot.request.json
+0515a795c56833387451c3ec1cfbcb42b29153d8fbc912bfb2d863bd0d0b99ab       492  contracts/examples/v1.0.0/snapshot.success.json
+6e9a38aafaa90357440cf5976181b3f57ac7ebb3dfae9df35ad276ad735f1bee       171  contracts/examples/v1.0.0/undo.request.json
+26ae64e5924037329fcc2344810ac0eff439d143282009a192ba482ce1f7b900       826  contracts/examples/v1.0.0/undo.success.json
+a283b00e9ad17f853044faa1d091d0f8c2ac85b9d7b174ca2d51105717d6e61a       111  contracts/examples/v1.0.0/unlink.request.json
+a68ba60d5655af35a2292599756475dcaef593e0a454bc8b267ddc8f251fdbf4       743  contracts/examples/v1.0.0/unlink.success.json
+e09af3862eff5a28b975211666b7a99b543cff0e168aba156170aeb5b0897e7a      1471  contracts/examples/v1.1.0-extra/apply.success.optional-fields.json
+20873375258ce6d70ac6999509cb12b9a7c0acd18f179cf37c4f520363365c3b      1219  contracts/examples/v1.1.0-extra/index.json
+aaed951a8ef9adb776790938e7591fbc72cf0020c0c312ea8b16f2e932bd3486       282  contracts/examples/v1.1.0-extra/objectref.optional-fields.json
+e9f246ae75d7f13a8f625e00d7b3d58553378e88265ddebb0aab6a0cf994cb0a       853  contracts/examples/v1.1.0-extra/open.success.optional-fields.json
+0d89555b3d39c965190b095be6f88f364d7713baedadd9819f1e12ea6e37f81f       978  contracts/examples/v1.1.0-extra/resolve.invalidated.optional-fields.json
+10118301ae84306b7cfec6ecca4f2bb9c348c508d504af8d83548cde17ab9c35      1549  contracts/manifest.json
+5cbef61fd5e2aa7788bc415c7f94105d898d1b5efb65f9a7db3a4368a5cab3f7      7760  contracts/ports.json
+751cb8f5b17972a085ca65bb23c0f11d6afb89a849b1fade9841d5da8b97dad0     43441  contracts/schemas/pact-v1.schema.json
+334d6f2751f0505074f6dfed440b27da3a97321aadc164a3b465bde8674c94d0     11369  contracts/types/contracts.ts
+ead342772988955b1e18e90279517aacc8d966c120d363906ecde6baaac93efe      3711  tests/contracts/README.md
+07072501ba1c9dec482aa7a72bc856633f3adc91b3a5114ff7de524ad4ee66f7      4010  tests/contracts/legacy_consumer_v1_0.py
+621b80a8132f15341864544cf969517f2f20eb1d2f37c90c5e647952cf2b0daa     43183  tests/contracts/mock_service.py
+0b91ac583804f7d36adc7c75c7b1f065c957a8b6fd7bb4efe9797244ccd8e2ac     48480  tests/contracts/run_tests.py
+7f1a11ed3183940195405cc99e1fa2ee57c292ef6e70c99ca3befa25b338779d      5838  tests/contracts/schema_validator.py

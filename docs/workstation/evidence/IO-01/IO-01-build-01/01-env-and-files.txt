@@ -1,0 +1,21 @@
+# IO-01 环境与文件清单
+
+时间：2026-12-16T14:19:45+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无网络；未启动 GUI；未安装依赖）
+范围：hosts/fileio/、tests/fileio/、tools/fileio/；所有测试写入仅发生在 --workdir 下的临时测试根。
+
+## files in hosts/fileio
+247fede865246048fe675bad8cfe17a3f6a4425955eebd82bd1cc62b834bcf53    6572  hosts/fileio/README.md
+e10fb9d9d9e4a2bb1e1c4f9d766e925011d7a0a37ba161e09e78e40fcecfc21b     809  hosts/fileio/__init__.py
+6301d71889f6f9c72c7ec36baee07f3ce25b8e13d0fa804137e26a4df98858b9    1243  hosts/fileio/envelope.py
+9762a89d72bba87c882e1e6a76d03db2e70cc4198d42f269826ffbacc780d55e   14823  hosts/fileio/port.py
+964b7342dd89e7902b8aa6177479c99eaffdb79a6f18d487a72e811f3954b451   41440  hosts/fileio/transaction.py
+
+## files in tests/fileio
+4a0d246cf60a466519755f0a279f8cdfd6b60bd9699641cd86f9d4e777c639cd    5477  tests/fileio/README.md
+023423807985d2750b1f485e0032aa425702ae8c8e19ef28c1c49013e7562bd9    1735  tests/fileio/crash_child.py
+2b2417b8a9ed492621670435324e3edc91c2ef82e78267a20e61ee5dc33aa2e8     831  tests/fileio/run_tests.py
+
+## files in tools/fileio
+66f84dea1914d1a7e2d6763a08c06fe8b81b28e7f4c2e7e01bd53c5c39b021c5   46234  tools/fileio/run_fileio_tests.py
+

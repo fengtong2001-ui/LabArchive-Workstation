@@ -1,0 +1,47 @@
+## 系统
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+cpu=Apple M4
+mem=17179869184
+model=Mac16,12
+
+## 会话
+managername=Aqua
+uid=501 euid=501
+IOConsoleLocked=True
+CGSSessionScreenIsLocked=True
+kCGSSessionSecureInputPID=418
+kCGSSessionOnConsoleKey=True
+front_app_asn=ASN:0x0-0x2002:
+
+## 工具链
+swift: Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1) (exit 0)
+clang: Apple clang version 21.0.0 (clang-2100.3.34.2) (exit 0)
+node: v24.22.3 (exit 0)
+python3: Python 3.9.6 (exit 0)
+cargo: cargo 1.98.1 (797e8a9bc 2026-08-05)
+xcodebuild: xcode-select: error: tool 'xcodebuild' requires Xcode, but active developer directory '/Library/Developer/CommandLineTools' is a command line tools instance
+sandbox-exec: /usr/bin/sandbox-exec
+
+## 显示器
+Graphics/Displays:
+
+    Apple M4:
+
+      Chipset Model: Apple M4
+      Type: GPU
+      Bus: Built-In
+      Total Number of Cores: 8
+      Vendor: Apple (0x106b)
+      Metal Support: Metal 4
+      Displays:
+        Color LCD:
+          Display Type: Built-in Liquid Retina Display
+          Resolution: 2560 x 1664 Retina
+          Main Display: Yes
+          Mirror: Off
+          Online: Yes
+          Automatically Adjust Brightness: Yes
+          Display Asleep: Yes
+          Connection Type: Internal

@@ -1,0 +1,98 @@
+{
+  "task": "MOD-G",
+  "contractVersion": "1.0.0",
+  "boundaryChecks": [
+    {
+      "id": "B01_contract_version",
+      "ok": true,
+      "detail": "1.0.0"
+    },
+    {
+      "id": "B02_frozen_contracts_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B03_protected_existing_files_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 1142, \"diffs\": []}"
+    },
+    {
+      "id": "B04_reference_fixtures_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 4, \"diffs\": []}"
+    },
+    {
+      "id": "B05_slides_editor_stdlib_only_no_fs_java_gui_peer_imports",
+      "ok": true,
+      "detail": "{\"badImports\": [], \"forbiddenHits\": [], \"fsCalls\": []}"
+    },
+    {
+      "id": "B06_pptx_adapter_stdlib_only_no_editor_core_ui_no_fs",
+      "ok": true,
+      "detail": "{\"badImports\": [], \"forbiddenHits\": [], \"fsCalls\": []}"
+    },
+    {
+      "id": "B07_no_gui_office_or_helper_processes_started",
+      "ok": true,
+      "detail": "{\"processes\": \"\"}"
+    },
+    {
+      "id": "B08_git_index_empty_no_staged_changes",
+      "ok": true,
+      "detail": "{\"staged\": \"\"}"
+    },
+    {
+      "id": "B09_errors_are_schema_valid_error_responses",
+      "ok": true,
+      "detail": "{\"checked\": 6, \"allValid\": true}"
+    }
+  ],
+  "summary": {
+    "pass": 57,
+    "fail": 0
+  },
+  "capabilities": {
+    "contractVersion": "1.0.0",
+    "formats": {
+      "pptx": {
+        "level": "minimal-ooxml-subset",
+        "supported": [
+          "presentation slide order and stable slide IDs",
+          "textboxes, basic autoshapes and text paragraphs",
+          "groups with stable group IDs and child shapes",
+          "placeholders on slides with master/layout structure",
+          "speaker notes per slide",
+          "embedded PNG images/chart snapshots with dynamic/frozen metadata",
+          "minimal master/layout/theme parts"
+        ],
+        "preserved": [
+          "unknown opaque non-active parts retained in preservedParts on read and written back when provided to serialize_snapshot"
+        ],
+        "degraded": [
+          "no WYSIWYG layout/font rendering or pagination",
+          "notes are plain text paragraphs",
+          "master/layout structure is minimal (no theme editing)",
+          "no playback/slideshow/speaker view",
+          "no animations/transitions, media, SmartArt or native charts"
+        ],
+        "rejectedWith": {
+          "unsupported_capability": [
+            "macros/vbaProject",
+            "external_links (external relationship or linked image)",
+            "embedded_objects/OLE",
+            "media/video/audio",
+            "animations/transitions",
+            "native_charts/native_tables/SmartArt"
+          ],
+          "unsupported_format": [
+            "ppt/pptm/pdf/key/odp and other formats"
+          ]
+        }
+      }
+    },
+    "externalOfficeReopen": "unverified (PowerPoint/LibreOffice/ONLYOFFICE not launched; structure/zip checks only)",
+    "noEngineSdk": true,
+    "originalWriteEnabled": false
+  }
+}

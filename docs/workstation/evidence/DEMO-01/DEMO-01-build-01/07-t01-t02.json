@@ -1,0 +1,255 @@
+{
+  "task": "DEMO-01",
+  "scenario": "T01 same-name four panes integration subset; T02 20 changes/out-of-order/duplicates/unrelated",
+  "result": {
+    "t01": {
+      "panes": [
+        "pA1",
+        "pB1",
+        "pA2",
+        "pB2"
+      ],
+      "titles": [
+        "G1.xlsx",
+        "G1.xlsx",
+        "G1.xlsx",
+        "G1.xlsx"
+      ],
+      "rounds": 12,
+      "edits": 12,
+      "saves": 3,
+      "undos": 4,
+      "redos": 2,
+      "focusFailures": 0,
+      "crossWrites": 0,
+      "lostChars": 0,
+      "saveErrors": 0,
+      "undoErrors": 0,
+      "redoErrors": 0,
+      "roundsSummary": [
+        {
+          "r": 0,
+          "pane": "pA1",
+          "side": "a",
+          "a": "[00]",
+          "b": ""
+        },
+        {
+          "r": 1,
+          "pane": "pB1",
+          "side": "b",
+          "a": "[00]",
+          "b": "[01]"
+        },
+        {
+          "r": 2,
+          "pane": "pA2",
+          "side": "a",
+          "a": "[00]",
+          "b": "[01]"
+        },
+        {
+          "r": 3,
+          "pane": "pB2",
+          "side": "b",
+          "a": "[00]",
+          "b": "[01][03]"
+        },
+        {
+          "r": 4,
+          "pane": "pA1",
+          "side": "a",
+          "a": "[00][04]",
+          "b": "[01][03]"
+        },
+        {
+          "r": 5,
+          "pane": "pB1",
+          "side": "b",
+          "a": "[00][04]",
+          "b": "[01][03][05]"
+        },
+        {
+          "r": 6,
+          "pane": "pA2",
+          "side": "a",
+          "a": "[00][04][06]",
+          "b": "[01][03][05]"
+        },
+        {
+          "r": 7,
+          "pane": "pB2",
+          "side": "b",
+          "a": "[00][04][06]",
+          "b": "[01][03][05][07]"
+        },
+        {
+          "r": 8,
+          "pane": "pA1",
+          "side": "a",
+          "a": "[00][04][06]",
+          "b": "[01][03][05][07]"
+        },
+        {
+          "r": 9,
+          "pane": "pB1",
+          "side": "b",
+          "a": "[00][04][06]",
+          "b": "[01][03][05][07][09]"
+        },
+        {
+          "r": 10,
+          "pane": "pA2",
+          "side": "a",
+          "a": "[00][04][06][10]",
+          "b": "[01][03][05][07][09]"
+        },
+        {
+          "r": 11,
+          "pane": "pB2",
+          "side": "b",
+          "a": "[00][04][06][10]",
+          "b": "[01][03][05][07][09][11]"
+        }
+      ],
+      "closeReopen": {
+        "orderAfterClose": [
+          "pB1",
+          "pA2",
+          "pB2"
+        ],
+        "focusAfterClose": "pB1",
+        "subsAfterClose": {
+          "a": 1,
+          "b": 2
+        },
+        "orderAfterReopen": [
+          "pB1",
+          "pA2",
+          "pB2",
+          "pane-1"
+        ],
+        "reopenedPane": "pane-1",
+        "reopenedSession": "sess-t01-a",
+        "subsAfterReopen": {
+          "a": 2,
+          "b": 2
+        },
+        "originalsUnchanged": true
+      },
+      "fileHashes": {
+        "dirA/G1.xlsx": "feecbc0320cbe69a7c5c40370c172d6b7c7ed6737ddd76d922b8a42daf81fd96",
+        "dirB/G1.xlsx": "e8fe0162be63f4b9e87a47bf39b856cc1629e5772d485f6d15a5a3adc50394b9"
+      }
+    },
+    "t02": {
+      "edits": 20,
+      "values": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        6
+      ],
+      "finalGridB4": 6,
+      "finalPrismVersion": "r21",
+      "finalPrismP": 0.2878641347266906,
+      "finalPrismMeans": [
+        3.0,
+        5.0
+      ],
+      "oldJobsStale": 19,
+      "submitOrder": [
+        0,
+        5,
+        10,
+        15,
+        12,
+        3,
+        18,
+        7,
+        2,
+        8,
+        14,
+        17,
+        11,
+        6,
+        4,
+        16,
+        13,
+        9,
+        1,
+        19
+      ],
+      "latestRunId": "run-0021",
+      "appliedDelta": 1,
+      "staleDelta": 19,
+      "duplicateDelta": 2,
+      "nodeHistoryCount": 19,
+      "duplicates": {
+        "latest": true,
+        "old": true,
+        "eventsStable": true,
+        "replayerDuplicates": 5,
+        "replayerNoGap": true
+      },
+      "document": {
+        "freshFieldDisplay": "P = 0.28786413473",
+        "freshFieldVersion": "r21",
+        "freshGraphVersion": "r21",
+        "freshGraphMeans": [
+          3.0,
+          5.0
+        ],
+        "docVersionBeforePublish": "r15",
+        "docVersionAfterPublish": "r3",
+        "docUntouchedDuringEdits": true
+      },
+      "frozen": {
+        "frozenFieldDisplay": "P = 0.02131164113（冻结副本，来源 r1）",
+        "frozenFieldVersion": "r1",
+        "frozenFieldValue": 0.02131164112875673,
+        "frozenFieldStale": false,
+        "frozenGraphCaption": "图 2 两组均值（冻结副本，来源 r1）",
+        "frozenGraphVersion": "r1",
+        "frozenGraphPng": "fbbc99fdc80bb89dcbaac5d7a9429a4328ad71bbff00fe154934e4597d5888a8",
+        "frozenGraphMeans": [
+          2.0,
+          5.0
+        ],
+        "frozenLinkVersion": "r1",
+        "frozenLinkPValue": 0.02131164112875673,
+        "frozenLinkStale": false,
+        "frozenLinkFrozen": true,
+        "frozenPrismVersion": "r1",
+        "frozenPrismPValue": 0.02131164112875673,
+        "dynamicFieldDisplay": "P = 0.28786413473",
+        "dynamicFieldVersion": "r21"
+      },
+      "unrelated": {
+        "computeCount": 0,
+        "version": 1,
+        "value": {
+          "pValue": 0.5
+        }
+      },
+      "distractorUnchanged": true,
+      "originalsUnchanged": true
+    }
+  }
+}

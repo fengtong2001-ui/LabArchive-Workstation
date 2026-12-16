@@ -1,0 +1,38 @@
+# IO-01 tests/fileio 运行输出
+
+命令：`python3 tests/fileio/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out`
+退出码：0
+
+PASS B01_contract_version | 1.0.0
+PASS B02_frozen_contracts_unchanged | {"compared": 56, "diffs": []}
+PASS B03_protected_existing_files_unchanged | {"compared": 700, "diffs": []}
+PASS B04_fileio_stdlib_only_no_core_ui_network_user_paths | {"badImports": [], "forbiddenHits": []}
+PASS B05_global_original_write_gate_off | {"gate": false}
+PASS B06_error_codes_exist_in_frozen_contract
+PASS B07_pact_schema_available | ErrorResponse
+PASS S01_read_snapshot_no_side_effects_and_idempotent | {"snapshot": {"sha256": "bc0edf827fb648d8fff7be066511846ede5f636605c006be329cdcf81ab94cf7", "size": 6, "modeOctal": "0640", "inode": 49273401}}
+PASS S02_single_write_atomic_backup_mode_inode_receipt_journal | {"receipt": {"txId": "tx-1", "items": [{"index": 0, "path": "exp/记录.csv", "oldFingerprint": "sha256:bc0edf827fb648d8fff7be066511846ede5f636605c006be329cdcf81ab94cf7", "newFingerprint": "sha256:7f39e8b726b22f4e2f05a1f6529171a2f7ad9d450b778f4cacfeea4855710ed2", "size": 6, "mode": 416, "modeOctal": "0640", "backupPath": "exp/.labarchive_backups/记录.csv.tx-1.0.ba
+PASS S03_single_idempotent_replay_and_key_conflict | {"replay": true, "conflict": "idempotency_conflict"}
+PASS S04_external_change_stale_fingerprint_conflict_no_overwrite | {"error": {"code": "fingerprint_mismatch", "message": "file changed externally; refusing to overwrite", "scope": {"summary": "file changed externally; refusing to overwrite", "reason": "stale_fingerprint"}, "recoverable": true, "actions": ["compare", "reload", "saveAs"], "traceId": "fileio-0002", "reason": "stale_fingerprint", "details": {"path": "exp/记录.csv
+PASS S05_stale_stat_version_conflict_same_bytes_new_inode | {"error": {"inode": {"expected": 49273409, "current": 49273410}, "mtimeNs": {"expected": 1797401961344349929, "current": 1797401961344535845}}}
+PASS S06_staged_external_modification_during_commit_aborts_no_backup_left | {"error": "fingerprint_mismatch", "bytes": "STAGED-EXTERNAL\n"}
+PASS S07_cancel_returns_run_cancelled_no_backup_or_state_dir | {"error": "run_cancelled"}
+PASS S08_readonly_file_rejected_no_side_effects | {"error": "target_not_writable"}
+PASS S09_readonly_directory_rejected_no_side_effects | {"error": "directory_not_writable"}
+PASS S10_multi_hardlink_rejected_both_links_unchanged | {"error": "hardlink_not_allowed"}
+PASS S11_symlink_target_and_parent_rejected_outside_unchanged | {"symTarget": "symlink_not_allowed", "symParent": "symlink_not_allowed"}
+PASS S12_path_escape_and_absolute_paths_rejected | {"relEscape": "out_of_root", "absOutside": "out_of_root"}
+PASS S13_backup_dir_symlink_and_too_wide_rejected | {"sym": "backup_dir_symlink", "private": "backup_dir_not_private"}
+PASS S14_restore_backup_success_stops_on_external_modification | {"restored": "sha256:44a465bcb3b", "staleError": "fingerprint_mismatch", "externalError": "fingerprint_mismatch"}
+PASS S15_coordination_hook_seam_wraps_atomic_replace | {"coordinatorCalls": ["exp/coord.csv"]}
+PASS M01_multi_target_success_receipts_backups_journal_unrelated_untouched | {"txId": "tx-1", "items": [["coll/a.csv", "sha256:12d9a52e", "sha256:d479b95d"], ["coll/b.csv", "sha256:560a8528", "sha256:3f537f99"]], "journal": ["intent", "item", "item", "confirm"]}
+PASS M02_batch_replay_across_restart_and_key_conflict | {"replay": true, "conflict": "idempotency_conflict"}
+PASS M03_batch_prepare_conflict_prevents_any_target_change | {"error": "fingerprint_mismatch", "details": {"path": "coll/y.csv", "expectedFingerprint": "sha256:d27dedd9cbfd4e5097951b3c5562e96fb30674afcb0fcc99f7f928334c9619a0", "currentFingerprint": "sha256:30a347e47884968c2c9def74e34ee39e0f4abac137f3f1105c9d95ad6f8253e6", "reason": "stale_fingerprint"}}
+PASS M04_mid_batch_failure_compensates_replaced_item_and_reports_status | {"error": "internal_error", "items": [{"path": "coll/one.csv", "status": "rolled_back", "fingerprint": "sha256:26816c61a42233145410fd3fa54a3e7ce6e8bf765fdcbd8e20bf548a8543c228"}, {"path": "coll/two.csv", "status": "untouched"}], "journal": ["intent", "item", "rollback"]}
+PASS M05_partial_multi_crash_rolls_back_first_and_leaves_second_old | {"childRc": 17, "afterChild": ["NEW-CONTENT", "B-OLD\n"], "recovered": [{"txId": "tx-1", "status": "rolled_back", "items": [{"path": "coll/a.csv", "status": "rolled_back", "fingerprint": "sha256:12d9a52e00bde8cec38fda8381ac26490d7204ec2855aa1c34e244203ec26c2f", "backupPath": "coll/.labarchive_backups/a.csv.tx-1.0.bak"}, {"path": "coll/b.csv", "status": "alre
+PASS T04_01_prepare_crash_10x | {"iterations": 10, "passed": 10, "failure": null}
+PASS T04_02_replace_crash_10x | {"iterations": 10, "passed": 10, "failure": null}
+PASS T04_03_log_confirm_crash_10x | {"iterations": 10, "passed": 10, "failure": null}
+PASS T04_04_unsafe_recovery_stops_on_external_change_keeps_backup | {"conflicts": [{"path": "exp/data.csv", "reason": "external_modified_after_crash", "currentFingerprint": "sha256:3b800bb2f70ff962cbea8f10e1fada532c5f1505ace16874729ae5ab05666ac0", "oldFingerprint": "sha256:d7d2c8f647ea7def1c03af6d94b50ecfe736f81df5ddab0b37dfc0edc7ca7dcc", "newFingerprint": "sha256:f0a1560b8ae3006169eed442652238b32e5042a5cdf15b45af9cad98c53d8
+SUMMARY IO-01 pass=31 fail=0 contractVersion=1.0.0
+

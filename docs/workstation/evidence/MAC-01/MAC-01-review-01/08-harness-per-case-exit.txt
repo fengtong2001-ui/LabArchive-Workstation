@@ -1,0 +1,26 @@
+MAC-01-review-01 步骤2/3：独立 harness 逐用例退出码（每条断言单独打印 PASS/FAIL；退出码 0 仅当该用例全部断言通过）
+case=R1 asserts=13 failed_lines=0 exit=0
+      result: PASS (13/13 assertions) case=R1
+    SUMMARY cases=1 asserts=13 failed=0
+case=R2 asserts=18 failed_lines=0 exit=0
+      result: PASS (18/18 assertions) case=R2
+    SUMMARY cases=1 asserts=18 failed=0
+case=R3 asserts=10 failed_lines=0 exit=0
+      result: PASS (10/10 assertions) case=R3
+    SUMMARY cases=1 asserts=10 failed=0
+case=R4 asserts=11 failed_lines=0 exit=0
+      result: PASS (11/11 assertions) case=R4
+    SUMMARY cases=1 asserts=11 failed=0
+case=R5 asserts=8 failed_lines=0 exit=0
+      result: PASS (8/8 assertions) case=R5
+    SUMMARY cases=1 asserts=8 failed=0
+case=R6 asserts=10 failed_lines=0 exit=0
+      result: PASS (10/10 assertions) case=R6
+    SUMMARY cases=1 asserts=10 failed=0
+case=R7 asserts=14 failed_lines=0 exit=0
+      result: PASS (14/14 assertions) case=R7
+    SUMMARY cases=1 asserts=14 failed=0
+== 逐用例运行后每用户临时目录新增条目（应为空）==
+       2
+entry: FolderArchiveTest-5ADEF355-ECDE-43D3-B829-15E78F986790
+entry: LabArchive-edit-C0FADE34-3FB6-466B-AE39-DCF92F4C85EA

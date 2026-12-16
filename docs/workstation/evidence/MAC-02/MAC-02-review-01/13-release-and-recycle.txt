@@ -1,0 +1,159 @@
+# 13 命名板释放时机与回收结果（MAC-02-review-01）
+## A. 释放时机观察（仅本会话自建命名板 labarchive.mac02r.residue.8F2BB3ED-67B6-4837-B1F9-946C10CDBFD8）
+--- 进程 A：写入后不释放直接退出
+mode=write-norelease
+board-name=labarchive.mac02r.residue.8F2BB3ED-67B6-4837-B1F9-946C10CDBFD8
+board-is-general=false
+board-writeObjects=true changeCount-after-write=1
+readback-bytes=8380 readback-sha256=9a15ccc2b45a06d273652ef81519ff7a4923cef6df4a63f7bc7c9d36997095e1
+readback-equals-source=true
+released=no（按调用要求不释放）
+procA exit=
+--- 进程 B：另一进程只读检查（验证未释放的命名板跨进程仍可读）
+mode=check
+board-name=labarchive.mac02r.residue.8F2BB3ED-67B6-4837-B1F9-946C10CDBFD8
+board-is-general=false
+source-bytes=8380 source-sha256=9a15ccc2b45a06d273652ef81519ff7a4923cef6df4a63f7bc7c9d36997095e1
+changeCount=1
+readable-types=["Apple PNG pasteboard type", "NeXT TIFF v4.0 pasteboard type", "public.png", "public.tiff"]
+readback-bytes=8380 readback-sha256=9a15ccc2b45a06d273652ef81519ff7a4923cef6df4a63f7bc7c9d36997095e1
+readback-equals-source=true
+procB exit=0
+--- 进程 C：释放该板
+mode=release
+board-name=labarchive.mac02r.residue.8F2BB3ED-67B6-4837-B1F9-946C10CDBFD8
+board-is-general=false
+changeCount-before-release=1
+released=yes
+procC exit=0
+--- 进程 D：释放后再次只读检查（应为空）
+mode=check
+board-name=labarchive.mac02r.residue.8F2BB3ED-67B6-4837-B1F9-946C10CDBFD8
+board-is-general=false
+source-bytes=8380 source-sha256=9a15ccc2b45a06d273652ef81519ff7a4923cef6df4a63f7bc7c9d36997095e1
+changeCount=2
+readable-types=[]
+readback-bytes=-1 readback-sha256=nil
+readback-equals-source=false
+procD exit=0
+
+## B. 本会话自建命名板回收清点（共 15 块）
+labarchive.mac02r.probe.83A4D51E-DD2D-43F5-A7FD-3C0729F8AC35 check exit=0 readable-types=[]
+  released exit=0
+labarchive.mac02r.probe.90E8C348-B493-4197-BD8D-C6671D99462D check exit=0 readable-types=[]
+  released exit=0
+labarchive.mac02r.probe.C8BB4B14-258D-4158-A1F3-6697D409F057 check exit=0 readable-types=[]
+  released exit=0
+labarchive.mac02r.probe.CBE353B1-B634-41C7-B53E-4C83E946BF53 check exit=0 readable-types=[]
+  released exit=0
+labarchive.mac02r.r1.FD958B59-A8F5-4697-8BCA-79B82508331E check exit=0 readable-types=[]
+  released exit=0
+labarchive.mac02r.r2.F5E3FB3A-9B27-4B56-927E-AE0A0AA2362D check exit=0 readable-types=[]
+  released exit=0
+labarchive.mac02r.r3.CF417E04-EABA-46F1-AA95-8D254AC5F815 check exit=0 readable-types=[]
+  released exit=0
+labarchive.mac02r.r4.894B257E-ADBC-42EE-8398-25E39C9732B1 check exit=0 readable-types=[]
+  released exit=0
+labarchive.mac02r.r5.CA901DCE-BFFB-4704-BC76-855EE1BBC9F2 check exit=0 readable-types=[]
+  released exit=0
+labarchive.mac02r.r6a.6E1AE64F-BC3D-4BD3-84C3-879AD76F4BA2 check exit=0 readable-types=[]
+  released exit=0
+labarchive.mac02r.r6b.9EC86BA0-9649-4203-9960-2DDB8D29ACAB check exit=0 readable-types=[]
+  released exit=0
+labarchive.mac02r.r6c.907A7779-D0AB-427F-82D5-7F16DD6114BB check exit=0 readable-types=[]
+  released exit=0
+labarchive.mac02r.r7-jpeg.6A217E68-4E59-4FFF-A52B-680B7C622143 check exit=0 readable-types=[]
+  released exit=0
+labarchive.mac02r.r7-tiff.62E73F56-B402-4F14-A9AE-F7C0DAB45766 check exit=0 readable-types=[]
+  released exit=0
+labarchive.mac02r.r8.239F6E87-DA33-4E0E-A572-0700F1818DBD check exit=0 readable-types=[]
+  released exit=0
+
+## C. 回收后复查（同一批名字，应全部为空）
+labarchive.mac02r.probe.83A4D51E-DD2D-43F5-A7FD-3C0729F8AC35 recheck exit=0 readable-types=[]
+labarchive.mac02r.probe.90E8C348-B493-4197-BD8D-C6671D99462D recheck exit=0 readable-types=[]
+labarchive.mac02r.probe.C8BB4B14-258D-4158-A1F3-6697D409F057 recheck exit=0 readable-types=[]
+labarchive.mac02r.probe.CBE353B1-B634-41C7-B53E-4C83E946BF53 recheck exit=0 readable-types=[]
+labarchive.mac02r.r1.FD958B59-A8F5-4697-8BCA-79B82508331E recheck exit=0 readable-types=[]
+labarchive.mac02r.r2.F5E3FB3A-9B27-4B56-927E-AE0A0AA2362D recheck exit=0 readable-types=[]
+labarchive.mac02r.r3.CF417E04-EABA-46F1-AA95-8D254AC5F815 recheck exit=0 readable-types=[]
+labarchive.mac02r.r4.894B257E-ADBC-42EE-8398-25E39C9732B1 recheck exit=0 readable-types=[]
+labarchive.mac02r.r5.CA901DCE-BFFB-4704-BC76-855EE1BBC9F2 recheck exit=0 readable-types=[]
+labarchive.mac02r.r6a.6E1AE64F-BC3D-4BD3-84C3-879AD76F4BA2 recheck exit=0 readable-types=[]
+labarchive.mac02r.r6b.9EC86BA0-9649-4203-9960-2DDB8D29ACAB recheck exit=0 readable-types=[]
+labarchive.mac02r.r6c.907A7779-D0AB-427F-82D5-7F16DD6114BB recheck exit=0 readable-types=[]
+labarchive.mac02r.r7-jpeg.6A217E68-4E59-4FFF-A52B-680B7C622143 recheck exit=0 readable-types=[]
+labarchive.mac02r.r7-tiff.62E73F56-B402-4F14-A9AE-F7C0DAB45766 recheck exit=0 readable-types=[]
+labarchive.mac02r.r8.239F6E87-DA33-4E0E-A572-0700F1818DBD recheck exit=0 readable-types=[]
+
+## D. 最终版 harness（含 R9）新建命名板的回收清点与复查
+本节覆盖 07、09 与 13-A 中出现的全部本会话自建板名，共 28 个；
+其中 13-B/C 已清点过的 15 个再次复查，其余为最终版运行新建。
+labarchive.mac02r.probe.83A4D51E-DD2D-43F5-A7FD-3C0729F8AC35 check exit=0 readable-types=[]
+labarchive.mac02r.probe.90E8C348-B493-4197-BD8D-C6671D99462D check exit=0 readable-types=[]
+labarchive.mac02r.probe.C8BB4B14-258D-4158-A1F3-6697D409F057 check exit=0 readable-types=[]
+labarchive.mac02r.probe.CBE353B1-B634-41C7-B53E-4C83E946BF53 check exit=0 readable-types=[]
+labarchive.mac02r.r1.8F744A91-33C1-40E6-A8A2-DE23E8C5429A check exit=0 readable-types=[]
+labarchive.mac02r.r1.FD958B59-A8F5-4697-8BCA-79B82508331E check exit=0 readable-types=[]
+labarchive.mac02r.r2.08B23C32-F354-4186-B7C0-CAB27E2FDAA6 check exit=0 readable-types=[]
+labarchive.mac02r.r2.F5E3FB3A-9B27-4B56-927E-AE0A0AA2362D check exit=0 readable-types=[]
+labarchive.mac02r.r3.2D9A2CEF-6242-4344-AB24-20EC0FF90445 check exit=0 readable-types=[]
+labarchive.mac02r.r3.CF417E04-EABA-46F1-AA95-8D254AC5F815 check exit=0 readable-types=[]
+labarchive.mac02r.r4.894B257E-ADBC-42EE-8398-25E39C9732B1 check exit=0 readable-types=[]
+labarchive.mac02r.r4.E7282313-A376-4EB4-B259-E8EDADFE887D check exit=0 readable-types=[]
+labarchive.mac02r.r5.4159E99D-65C8-4D4B-9769-B8D425B255DE check exit=0 readable-types=[]
+labarchive.mac02r.r5.CA901DCE-BFFB-4704-BC76-855EE1BBC9F2 check exit=0 readable-types=[]
+labarchive.mac02r.r6a.6E1AE64F-BC3D-4BD3-84C3-879AD76F4BA2 check exit=0 readable-types=[]
+labarchive.mac02r.r6a.AD9BED89-BB3B-43BC-BD9C-AC0A7004C0AE check exit=0 readable-types=[]
+labarchive.mac02r.r6b.5122A8BA-998B-40F4-8C90-634A02BB0042 check exit=0 readable-types=[]
+labarchive.mac02r.r6b.9EC86BA0-9649-4203-9960-2DDB8D29ACAB check exit=0 readable-types=[]
+labarchive.mac02r.r6c.907A7779-D0AB-427F-82D5-7F16DD6114BB check exit=0 readable-types=[]
+labarchive.mac02r.r6c.FCC1FADE-8419-46A6-AC48-989E783F1CDF check exit=0 readable-types=[]
+labarchive.mac02r.r7-jpeg.28261307-2EEF-4C16-9A06-F927D0DDF6DB check exit=0 readable-types=[]
+labarchive.mac02r.r7-jpeg.6A217E68-4E59-4FFF-A52B-680B7C622143 check exit=0 readable-types=[]
+labarchive.mac02r.r7-tiff.50FE8283-EEB1-48F1-BEAD-BFE4D4D4CBB0 check exit=0 readable-types=[]
+labarchive.mac02r.r7-tiff.62E73F56-B402-4F14-A9AE-F7C0DAB45766 check exit=0 readable-types=[]
+labarchive.mac02r.r8.239F6E87-DA33-4E0E-A572-0700F1818DBD check exit=0 readable-types=[]
+labarchive.mac02r.r8.652AFDFB-F44A-42F4-A20E-0BAE9AB286D5 check exit=0 readable-types=[]
+labarchive.mac02r.r9.AE8B36B3-2D31-4605-B518-FA5A57FC9A46 check exit=0 readable-types=[]
+labarchive.mac02r.residue.8F2BB3ED-67B6-4837-B1F9-946C10CDBFD8 check exit=0 readable-types=[]
+--- 释放后复查
+labarchive.mac02r.probe.83A4D51E-DD2D-43F5-A7FD-3C0729F8AC35 recheck exit=0 readable-types=[]
+labarchive.mac02r.probe.90E8C348-B493-4197-BD8D-C6671D99462D recheck exit=0 readable-types=[]
+labarchive.mac02r.probe.C8BB4B14-258D-4158-A1F3-6697D409F057 recheck exit=0 readable-types=[]
+labarchive.mac02r.probe.CBE353B1-B634-41C7-B53E-4C83E946BF53 recheck exit=0 readable-types=[]
+labarchive.mac02r.r1.8F744A91-33C1-40E6-A8A2-DE23E8C5429A recheck exit=0 readable-types=[]
+labarchive.mac02r.r1.FD958B59-A8F5-4697-8BCA-79B82508331E recheck exit=0 readable-types=[]
+labarchive.mac02r.r2.08B23C32-F354-4186-B7C0-CAB27E2FDAA6 recheck exit=0 readable-types=[]
+labarchive.mac02r.r2.F5E3FB3A-9B27-4B56-927E-AE0A0AA2362D recheck exit=0 readable-types=[]
+labarchive.mac02r.r3.2D9A2CEF-6242-4344-AB24-20EC0FF90445 recheck exit=0 readable-types=[]
+labarchive.mac02r.r3.CF417E04-EABA-46F1-AA95-8D254AC5F815 recheck exit=0 readable-types=[]
+labarchive.mac02r.r4.894B257E-ADBC-42EE-8398-25E39C9732B1 recheck exit=0 readable-types=[]
+labarchive.mac02r.r4.E7282313-A376-4EB4-B259-E8EDADFE887D recheck exit=0 readable-types=[]
+labarchive.mac02r.r5.4159E99D-65C8-4D4B-9769-B8D425B255DE recheck exit=0 readable-types=[]
+labarchive.mac02r.r5.CA901DCE-BFFB-4704-BC76-855EE1BBC9F2 recheck exit=0 readable-types=[]
+labarchive.mac02r.r6a.6E1AE64F-BC3D-4BD3-84C3-879AD76F4BA2 recheck exit=0 readable-types=[]
+labarchive.mac02r.r6a.AD9BED89-BB3B-43BC-BD9C-AC0A7004C0AE recheck exit=0 readable-types=[]
+labarchive.mac02r.r6b.5122A8BA-998B-40F4-8C90-634A02BB0042 recheck exit=0 readable-types=[]
+labarchive.mac02r.r6b.9EC86BA0-9649-4203-9960-2DDB8D29ACAB recheck exit=0 readable-types=[]
+labarchive.mac02r.r6c.907A7779-D0AB-427F-82D5-7F16DD6114BB recheck exit=0 readable-types=[]
+labarchive.mac02r.r6c.FCC1FADE-8419-46A6-AC48-989E783F1CDF recheck exit=0 readable-types=[]
+labarchive.mac02r.r7-jpeg.28261307-2EEF-4C16-9A06-F927D0DDF6DB recheck exit=0 readable-types=[]
+labarchive.mac02r.r7-jpeg.6A217E68-4E59-4FFF-A52B-680B7C622143 recheck exit=0 readable-types=[]
+labarchive.mac02r.r7-tiff.50FE8283-EEB1-48F1-BEAD-BFE4D4D4CBB0 recheck exit=0 readable-types=[]
+labarchive.mac02r.r7-tiff.62E73F56-B402-4F14-A9AE-F7C0DAB45766 recheck exit=0 readable-types=[]
+labarchive.mac02r.r8.239F6E87-DA33-4E0E-A572-0700F1818DBD recheck exit=0 readable-types=[]
+labarchive.mac02r.r8.652AFDFB-F44A-42F4-A20E-0BAE9AB286D5 recheck exit=0 readable-types=[]
+labarchive.mac02r.r9.AE8B36B3-2D31-4605-B518-FA5A57FC9A46 recheck exit=0 readable-types=[]
+labarchive.mac02r.residue.8F2BB3ED-67B6-4837-B1F9-946C10CDBFD8 recheck exit=0 readable-types=[]
+
+## E. 回收证据的覆盖范围说明（如实登记）
+本文件 B/C/D 逐块清点并复查的 28 块板，覆盖：独立探针 4 块（07）、释放时机观察 1 块（A）、
+首轮 harness 全量运行 11 块（B/C）、最终版 harness 全量运行 12 块（D）。
+此外，10-harness-per-case-exit.txt 中的逐用例运行（R1–R9，另有一次首轮逐用例运行）
+各自新建了随机命名的板；这些用例在结束时均由 harness 调用 releaseGlobally() 释放，
+且 09 的全量输出中每个用例都打印了 released=yes。
+但逐用例运行的板名未被记录（10 只保留退出码与断言计数），因此**无法按名字再次复查**，
+本会话不对这些板作「已复查为空」的断言。释放机制本身由 R8 验证：
+写入后释放，同名板重新打开时可读类型为空且读不到 public.png。
+应用自检创建的 labarchive.previewcopy.<UUID> 板同样不可枚举，未定位、未清理，见 ACCEPTANCE-MATRIX 的 OVR-01。

@@ -1,0 +1,41 @@
+== MAC-02-build-01 与立项日证据逐项对照与归因 ==
+对照对象：docs/workstation/evidence/probe.swift.txt、probe.txt、mac.txt、compare.txt
+
+## 1. 系统命名板层（不经过任何业务代码）
+| 项 | 立项日 probe.txt | 本次独立探针（04） | 立项日同码探针本次复跑（04 第 5 段） |
+|---|---|---|---|
+| 条目赋值 item.setData | true | true | true |
+| 板写入 board.writeObjects | false | true | true |
+| 回读 same | false | true | true |
+| 退出码 | 未记录 | 0（两次） | 0 |
+结论：立项日「命名板写入返回 false」在本次 Aqua 普通桌面会话未复现，属系统命名板/执行环境层，
+      不属于宿主 OfficeImageClipboard 实现，也不属于夹具。
+
+## 2. 宿主实现层（应用自检，实际走 OfficeImageClipboard.write）
+| 项 | 立项日 mac.txt / compare.txt | 本次（05） |
+|---|---|---|
+| 剪贴板断言 | FAIL: 剪贴板未保留原始 PNG 字节 | PASS named macOS clipboard holds exact PNG; user clipboard untouched |
+| preview 段退出码 | 2 | 0（三次运行：Classic 第 1、2 次，Classic2 第 3 次） |
+| 只读 Office 内容断言 | PASS | PASS（未变） |
+| 选框几何断言 | PASS | PASS（未变） |
+结论：应用链路本次通过；立项日失败点未复现。
+
+## 3. 夹具层
+夹具为仓库已跟踪的合成 Office 文件（qa/create-copy-fixtures.py 生成），本次使用恢复副本中的同一份：
+  复制预览.pptx sha256=404febf3330f5bd974fae4e8976a344ef00028ba0154f480ed6956def351d957
+  复制预览.xlsx sha256=20c91d26f5f5204fad7ff6714d857a08f4ac8a3c17ae7e580e89debf24a2c114
+  复制预览.docx sha256=71fea1a192d4a6b265dab01ef7ab2c3bb3356e9592277d31d1841fece6e5d78b
+内嵌测试图 ppt/media/image1.png：bytes=715 sha256=ffd66a28810a4cd2ceb421c77a338e9ecfae99720cb34a8e7cae44977a2f0676
+  解码 public.png 380x180 bpp=32 bytesPerRow=1520 alpha=noneSkipLast
+夹具在立项日与本次完全相同（同一快照、同一散列），因此立项日失败不能归因于夹具。
+
+## 4. 三层归因结论
+- 系统命名板：本次可用，写入 true、原字节回读 true。
+- 宿主实现：OfficeImageClipboard.write 在 7 个用例 52 条断言下行为符合预期（见 07、08）。
+- 夹具：与立项日同一份，未变。
+- 立项日失败（写入 false）在本次普通桌面会话未复现，根因仍未确定；本卡不据此修改源码、不改断言、不降级门槛。
+
+## 5. 本次未复现的立项日失败是否开缺陷单
+立项日失败在本卡 Aqua 普通桌面会话未复现，按工单「实际失败建本卡可复测缺陷单」的条件，
+本次没有实际失败，故不新建缺陷单；MAC-02 不置 BLOCKED。
+未在 ssh、launchd 后台等其他会话类型复跑，不能断言立项日失败的机制。

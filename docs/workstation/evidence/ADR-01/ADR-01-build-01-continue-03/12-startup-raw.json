@@ -1,0 +1,624 @@
+{
+  "A": {
+    "exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "external_ms": [
+      354.75,
+      378.71,
+      378.51,
+      350.18,
+      362.5,
+      364.71,
+      395.79,
+      374.06,
+      371.39,
+      366.2,
+      386.57,
+      377.78,
+      343.92,
+      358.63,
+      385.8,
+      367.14,
+      355.94,
+      359.76,
+      374.11,
+      369.49,
+      357.87,
+      370.14,
+      391.16,
+      369.92,
+      393.29,
+      386.92,
+      370.94,
+      369.19,
+      379.58,
+      383.85
+    ],
+    "n": 30,
+    "ready_payloads": [
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 347,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 338,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 364,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 340,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 348,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 354,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 385,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 361,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 361,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 354,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 360,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 366,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 334,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 343,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 369,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 351,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 347,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 349,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 363,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 358,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 348,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 355,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 376,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 355,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 360,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 370,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 358,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 356,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 369,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 376,
+        "windows": 2
+      }
+    ],
+    "self_t_ready_ms": [
+      347,
+      338,
+      364,
+      340,
+      348,
+      354,
+      385,
+      361,
+      361,
+      354,
+      360,
+      366,
+      334,
+      343,
+      369,
+      351,
+      347,
+      349,
+      363,
+      358,
+      348,
+      355,
+      376,
+      355,
+      360,
+      370,
+      358,
+      356,
+      369,
+      376
+    ]
+  },
+  "B": {
+    "exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "external_ms": [
+      378.28,
+      313.72,
+      317.05,
+      324.8,
+      313.92,
+      331.2,
+      303.14,
+      315.78,
+      317.16,
+      299.65,
+      315.05,
+      314.01,
+      295.98,
+      301.98,
+      301.71,
+      338.73,
+      315.69,
+      314.28,
+      307.44,
+      310.55,
+      310.31,
+      321.06,
+      312.92,
+      318.88,
+      320.63,
+      310.57,
+      295.71,
+      303.71,
+      321.63,
+      333.57
+    ],
+    "n": 30,
+    "ready_payloads": [
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 367,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 302,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 300,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 307,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 301,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 318,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 279,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 299,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 296,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 290,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 302,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 300,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 286,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 287,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 291,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 322,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 281,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 300,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 291,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 296,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 296,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 308,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 296,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 301,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 306,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 299,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 282,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 289,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 299,
+        "windows": 2
+      },
+      {
+        "appActive": true,
+        "keyWindow": "w2",
+        "pagesReady": 2,
+        "t_ready_ms": 304,
+        "windows": 2
+      }
+    ],
+    "self_t_ready_ms": [
+      367,
+      302,
+      300,
+      307,
+      301,
+      318,
+      279,
+      299,
+      296,
+      290,
+      302,
+      300,
+      286,
+      287,
+      291,
+      322,
+      281,
+      300,
+      291,
+      296,
+      296,
+      308,
+      296,
+      301,
+      306,
+      299,
+      282,
+      289,
+      299,
+      304
+    ]
+  }
+}

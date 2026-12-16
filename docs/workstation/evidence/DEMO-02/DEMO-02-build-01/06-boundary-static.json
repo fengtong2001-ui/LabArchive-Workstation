@@ -1,0 +1,58 @@
+{
+  "task": "DEMO-02",
+  "scenario": "contracts/prestate/reference fixtures unchanged; demo/s2 static imports/tokens; helper assets and no GUI/macro API; ErrorResponse schema",
+  "result": {
+    "results": [
+      {
+        "id": "B01_contract_version_and_global_original_write_gate",
+        "ok": true,
+        "detail": "{\"contractVersion\": \"1.0.0\", \"globalOriginalWriteEnabled\": false}"
+      },
+      {
+        "id": "B02_frozen_contracts_unchanged_56_files",
+        "ok": true,
+        "detail": "{\"compared\": 56, \"diffs\": []}"
+      },
+      {
+        "id": "B03_prestate_protected_files_unchanged",
+        "ok": true,
+        "detail": "{\"protectedFiles\": 1231, \"changedCount\": 0, \"changedSample\": []}"
+      },
+      {
+        "id": "B04_reference_fixtures_unchanged",
+        "ok": true,
+        "detail": "{\"compared\": 7, \"diffs\": []}"
+      },
+      {
+        "id": "B05_boundary_reports_initial_state",
+        "ok": true,
+        "detail": "{\"capturedAt\": \"2026-12-16T22:59:06+08:00\", \"existenceBefore\": {\"demo/s2\": false, \"tests/demo02\": false, \"tools/demo02\": false, \"docs/workstation/evidence/DEMO-02\": true, \"docs/workstation/evidence/DEMO-02/DEMO-02-build-01\": true}, \"contractsFrozen\": {\"compared\": 56, \"diff\": []}}"
+      },
+      {
+        "id": "B06_static_demo_s2_imports_and_forbidden_tokens_clean",
+        "ok": true,
+        "detail": "{\"demoFiles\": [\"__init__.py\", \"artifacts.py\", \"citations.py\", \"office.py\", \"panes.py\", \"workflow.py\"], \"badImports\": [], \"badTokens\": [], \"wrapperImports\": [\"__future__\", \"os\", \"subprocess\", \"sys\", \"pathlib\"], \"wrapperBad\": [], \"noLegacyImports\": true}"
+      },
+      {
+        "id": "B07_imagej_helper_assets_present_and_no_gui_macro_apis",
+        "ok": true,
+        "detail": "{\"assets\": {\"构建/imagej/jre-21/Contents/Home/bin/java\": true, \"构建/imagej/ij-1.54p.jar\": true, \"构建/imagej/helper/ImageJHelper.class\": true, \"adapters/imagej/helper/ImageJHelper.java\": true}, \"bannedApiHits\": [], \"note\": \"helper assets are isolated under 构建/imagej (gitignored, not committed)\"}"
+      },
+      {
+        "id": "B08_pact_error_response_schema_for_source_mismatch",
+        "ok": true,
+        "detail": "{\"validated\": true, \"code\": \"fingerprint_mismatch\"}"
+      },
+      {
+        "id": "B09_standalone_suite_files_exist",
+        "ok": true,
+        "detail": "{\"testsEntry\": \"tests/demo02/run_tests.py\", \"suite\": \"tools/demo02/run_demo02_tests.py\", \"readme\": \"demo/s2/README.md\"}"
+      }
+    ],
+    "prestate": {
+      "protectedFiles": 1231,
+      "referenceFixtures": 7
+    },
+    "contractVersion": "1.0.0"
+  }
+}

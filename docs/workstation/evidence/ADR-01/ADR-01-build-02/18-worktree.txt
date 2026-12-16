@@ -1,0 +1,99 @@
+## git status --short --branch
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? docs/
+?? experiments/
+?? mac/DeskPrototype/
+
+## git rev-parse HEAD
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+## git diff --name-only（已跟踪文件改动）
+mac/ArchiveApp.swift
+mac/SpecialistFormats.swift
+
+## 未跟踪顶层/目录汇总
+untracked_count=519
+  AGENTS.md
+  docs/workstation/HANDOFF.md
+  docs/workstation/PLAN.md
+  docs/workstation/STATUS.md
+  docs/workstation/TEMPLATES.md
+  docs/workstation/catalog.tsv
+  docs/workstation/check.py
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/01-env-and-build.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/02-source-hashes.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/03-scenario-assertions.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/03-scenario-route-A.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/03-scenario-route-B.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/04-cross-route-compare.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/05-focus-routing-assertions.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/05-focus-routing-route-A.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/05-focus-routing-route-B.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/06-dual-instance-assertions.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/06-dual-instance-route-A.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/06-dual-instance-route-B.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/07-offline-assertions.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/07-offline-sandbox-route-A.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/07-offline-sandbox-route-B.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/08-crash-recovery-assertions.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/08-crash-recovery-route-A.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/08-crash-recovery-route-B.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/09-identity-assertions.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/09-identity-mismatch-route-A.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/09-identity-mismatch-route-B.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/10-close-reopen-assertions.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/10-close-reopen-route-A.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/10-close-reopen-route-B.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/11-repeat-close-open-assertions.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/11-repeat-close-open-route-A.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/11-repeat-close-open-route-B.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/12-measure-startup.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/12-startup-assertions-A.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/12-startup-assertions-B.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/12-startup-raw.json
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/13-measure-memory.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/13-memory-raw.json
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/14-measure-size-deps.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/14-size-raw.json
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/15-residue-check.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/16-boundary-check.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/17-weights-recompute.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/18-worktree.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/19-cross-instance-focus-assertions.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/19-cross-instance-focus-route-A.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/19-cross-instance-focus-route-B.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/20-session-failures.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/CAPABILITY-MATRIX.md
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/README.md
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/WORKLOG.md
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/build-route-A.log
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/build-route-B-first-run-failed.log
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/build-route-B.log
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/scores.json
+  docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/weights.json
+  docs/workstation/evidence/ADR-01/ADR-01-build-01/01-env-and-session.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01/05-scenario-route-A.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01/05-scenario-route-B.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01/07-cross-route-compare.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01/08-dual-instance-route-A.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01/08-dual-instance-route-B.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01/09-offline-sandbox-route-A.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01/09-offline-sandbox-route-B.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01/10-crash-recovery-route-A.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01/10-crash-recovery-route-B.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01/11-identity-mismatch-route-A.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01/11-identity-mismatch-route-B.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01/12-close-reopen-route-A.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01/12-close-reopen-route-B.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01/12a-close-reopen-route-A-first-run-crash.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01/14-measure-memory.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01/14a-residue-default-observation.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01/15-measure-size-deps.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-01/17-residue-check.txt
+  docs/workstation/evidence/ADR-01/ADR-01-build-02/00-pre-protected.json
+  docs/workstation/evidence/ADR-01/ADR-01-build-02/01-pre-state.json
+  docs/workstation/evidence/ADR-01/ADR-01-build-02/01-pre-state.txt
+  ... (439 more)

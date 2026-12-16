@@ -1,0 +1,127 @@
+{
+  "task": "DEMO-01",
+  "scenario": "Confirmed S1 XLSX and DOCX ZIP parts/XML/structure and adapter re-read verification",
+  "result": {
+    "xlsx": {
+      "sha256": "cdb762d851d61e89db773050efa90237870d1e7101dd9a67452499fb05711e6f",
+      "byteLength": 1659,
+      "zipOk": true,
+      "testzip": null,
+      "parts": [
+        "[Content_Types].xml",
+        "_rels/.rels",
+        "xl/_rels/workbook.xml.rels",
+        "xl/workbook.xml",
+        "xl/worksheets/sheet1.xml"
+      ],
+      "requiredPartsPresent": true,
+      "missingParts": [],
+      "adapterOk": true,
+      "adapterError": null,
+      "sheetNames": [
+        "Raw"
+      ],
+      "workbookXmlHasRaw": true,
+      "sheetXmlHasSheetData": true,
+      "cells": {
+        "B2": {
+          "value": 1,
+          "valueType": "number"
+        },
+        "B3": {
+          "value": 2,
+          "valueType": "number"
+        },
+        "B4": {
+          "value": 6,
+          "valueType": "number"
+        },
+        "C2": {
+          "value": 4,
+          "valueType": "number"
+        },
+        "C3": {
+          "value": 5,
+          "valueType": "number"
+        },
+        "C4": {
+          "value": 6,
+          "valueType": "number"
+        }
+      },
+      "cellMatches": {
+        "B2": true,
+        "B3": true,
+        "B4": true,
+        "C2": true,
+        "C3": true,
+        "C4": true
+      },
+      "allExpectedCellsMatch": true
+    },
+    "docx": {
+      "sha256": "3680de60fb1acb62fd79edc5ebb70a32a8ba642e3a05e2f3eec3f45059c44649",
+      "byteLength": 4515,
+      "zipOk": true,
+      "testzip": null,
+      "parts": [
+        "[Content_Types].xml",
+        "_rels/.rels",
+        "word/_rels/document.xml.rels",
+        "word/comments.xml",
+        "word/document.xml",
+        "word/header1.xml",
+        "word/media/image1.png",
+        "word/media/image2.png",
+        "word/styles.xml"
+      ],
+      "requiredPartsPresent": true,
+      "missingParts": [],
+      "mediaCount": 2,
+      "media": {
+        "word/media/image1.png": {
+          "sha256": "c33890afc2b61b83e173b1ebe3f516e0dc0d80bbc73fcb28603ffb85d9fb89b0",
+          "width": 96,
+          "height": 64
+        },
+        "word/media/image2.png": {
+          "sha256": "fbbc99fdc80bb89dcbaac5d7a9429a4328ad71bbff00fe154934e4597d5888a8",
+          "width": 96,
+          "height": 64
+        }
+      },
+      "relsHasImageTargets": true,
+      "documentDrawings": 2,
+      "documentParagraphCount": 23,
+      "tableRows": 4,
+      "headerHasTitle": true,
+      "commentsAuthors": true,
+      "textChecks": {
+        "实验档案工作站 S1 合成报告": true,
+        "P = 0.28786413473": true,
+        "P = 0.02131164113（冻结副本，来源 r1）": true,
+        "图 1 两组均值": true,
+        "图 2 两组均值（冻结副本，来源 r1）": true,
+        "表 1 Raw 原始数据表": true,
+        "Raw!B2:B4": true,
+        "Raw!C2:C4": true,
+        "实验档案工作站 · S1 合成报告（页眉）": true
+      },
+      "allExpectedTexts": true,
+      "mediaHashesMatch": true,
+      "adapterOk": true,
+      "adapterError": null,
+      "adapterParagraphCount": 6,
+      "adapterImageCount": 2,
+      "adapterTableCount": 1,
+      "adapterHasParagraphTitle": true,
+      "adapterHasFrozenText": true,
+      "externalWordReopen": "unverified (not installed/approved; structure/zip checks only)"
+    },
+    "confirmedHashes": {
+      "originals/G1.xlsx": "cdb762d851d61e89db773050efa90237870d1e7101dd9a67452499fb05711e6f",
+      "originals/report.docx": "3680de60fb1acb62fd79edc5ebb70a32a8ba642e3a05e2f3eec3f45059c44649"
+    },
+    "note": "ZIP/XML/part and adapter re-read checks only; external Word/WPS/Excel reopen was not run"
+  }
+}

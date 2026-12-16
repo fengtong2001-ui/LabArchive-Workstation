@@ -1,0 +1,18 @@
+PASS	A.cross_exit0	c1=0 c2=0
+PASS	A.cross_focus_ok	i1_focus=[["w1", true], ["w1", true]] i2_focus=[["w1", true]]
+PASS	A.cross_stolen_focus_rejected	rejected=[{"keyWindow": "", "name": "save", "reason": "no_focus_window", "via": "menu"}]
+PASS	A.cross_refocus_save_routed	routed=[["w1", {"keyWindow": "w1", "name": "save", "via": "menu"}]]
+PASS	A.cross_order	reject_seq=[11] focus_seq=[9, 14]
+PASS	A.cross_own_file_saved	i1甲_changed=True has_value=True
+PASS	A.cross_other_files_untouched	changed=['i1/甲/记录.md']
+PASS	A.cross_i2_no_commands	i2cmd=[]
+PASS	A.cross_draft_states	first=(False, '161.5') final=(True, '161.5')
+PASS	B.cross_exit0	c1=0 c2=0
+PASS	B.cross_focus_ok	i1_focus=[["w1", true], ["w1", true]] i2_focus=[["w1", true]]
+PASS	B.cross_stolen_focus_rejected	rejected=[{"keyWindow": "", "name": "save", "reason": "no_focus_window", "via": "menu"}]
+PASS	B.cross_refocus_save_routed	routed=[["w1", {"keyWindow": "w1", "name": "save", "via": "menu"}]]
+PASS	B.cross_order	reject_seq=[11] focus_seq=[9, 14]
+PASS	B.cross_own_file_saved	i1甲_changed=True has_value=True
+PASS	B.cross_other_files_untouched	changed=['i1/甲/记录.md']
+PASS	B.cross_i2_no_commands	i2cmd=[]
+PASS	B.cross_draft_states	first=(False, '161.5') final=(True, '161.5')

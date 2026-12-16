@@ -1,0 +1,136 @@
+=== 09-rerun-build-programs 2026-12-14T18:28:20Z ===
+说明：在验收员独立重生成的夹具目录上重跑施工程序；清单与夹具均不写回施工证据目录。
+TMPDIR=<仓库根>/构建/工作站-M0/REF-01/REF-01-review-01/tmp（个人绝对路径已脱敏）
+
+--- 1 ref01_verify_fixtures.py --negative（--fixtures 指向验收员重生成目录）---
+PASS 清单逐项与磁盘一致 | 16 项
+PASS G1 Raw!B2:B4 = 1,2,3 | [1, 2, 3]
+PASS G1 Raw!C2:C4 = 4,5,6 | [4, 5, 6]
+PASS 文本编号 0007 保持文本 | '0007'
+PASS 日期单元格为日期类型 | datetime.datetime(2026, 12, 15, 0, 0)
+PASS 公式文本为 =B4+C4 | '=B4+C4'
+PASS 空单元格 H2 为空 | None
+PASS 公式缓存值 G2 = 9 | 9
+PASS 改数后 B4 = 6 | 6
+PASS 改数后公式缓存值 G2 = 12 | 12
+PASS 改数只影响 B4（公式文本未变） | ['B4']
+PASS 同名干扰工作簿散列不同 | 1e28b0047af3 vs 93074fd315b9
+PASS 干扰工作簿数据不同 | [10, 20, 30]
+PASS 参数记录 r1 P 值与规划第 04 节一致
+PASS 参数记录 r2 P 值与规划第 04 节一致
+PASS 参数记录声明等方差双侧
+PASS 冻结对象绑定 r1
+PASS r1 与 r2 图不同
+PASS SVG 标注 rev
+PASS 动态字段 r1 显示 0.02131164113 | ['P = 0.02131164113', '[[DYN run=run-s1-001 rev=r1 inputs=Raw!B2:B4,Raw!C2:C4 method=ttest_independent_two_sample equal_var=true two_sided=true]]']
+PASS 动态字段 r2 显示 0.28786413473 | ['P = 0.28786413473', '[[DYN run=run-s1-001 rev=r2 inputs=Raw!B2:B4,Raw!C2:C4 method=ttest_independent_two_sample equal_var=true two_sided=true]]']
+PASS 动态字段携带输入引用与 rev
+PASS 冻结字段在改数前后完全相同 | ['P = 0.02131164113（冻结副本，来源 r1）', '[[FROZEN rev=r1 value=0.02131164113 source=run-s1-001]]']
+PASS 冻结字段声明来源 r1
+PASS 文档含两张图
+PASS 动态图随版本变化
+PASS 冻结图副本不变
+PASS 页眉存在 | REF-01 合成样例 S1（页眉）
+PASS S2/images/band-01.png 尺寸 8x4 | 8x4
+PASS S2/images/band-01.png 条带 ROI 像素数与均值 | n=8 mean=200.0
+PASS S2/images/band-01.png 全图均值与面积可手算 | mean=57.5 expect=57.5 area_um2=192.0
+PASS S2/images/band-01.png ROI 物理面积 | area_um2=48.0
+PASS S2/images/band-02.png 尺寸 8x4 | 8x4
+PASS S2/images/band-02.png 条带 ROI 像素数与均值 | n=6 mean=120.0
+PASS S2/images/band-02.png 全图均值与面积可手算 | mean=38.75 expect=38.75 area_um2=192.0
+PASS S2/images/band-02.png ROI 物理面积 | area_um2=36.0
+PASS 同名干扰图在同一 ROI 上给出不同均值 | decoy mean=50.0 vs 原图 200.0
+PASS 同名干扰图全图均值可手算 | mean=25.0 expect=25.0
+PASS 结果表表头 12 列 | ['序号', '图像文件', '图像版本ID', 'ROI', 'X', 'Y', '宽', '高', '面积px', '面积um2', '均值', '标定']
+PASS 第 1 行面积与均值可手算 | [1, 'S2/images/band-01.png', 'img-band-01-v1', 'roi-1', 2, 1, 4, 2, 8, 48.0, 200.0, '2x3um']
+PASS 第 2 行面积与均值可手算 | [2, 'S2/images/band-02.png', 'img-band-02-v1', 'roi-2', 1, 1, 3, 2, 6, 36.0, 120.0, '2x3um']
+PASS 每行携带图像版本 ID 与 ROI
+PASS 初始结果表只有表头 | max_row=1
+PASS 负测 篡改工作簿被散列检出
+PASS 负测 文本编号转数字被检出 | 7
+PASS 负测 截断 PNG 解码失败
+PASS 负测 冻结字段被改写可检出 | ['P = 0.02131164113（冻结副本，来源 r1）', '[[FROZEN rev=r2 value=0.28786413473 source=run-s1-001]]']
+PASS 负测 误用干扰工作簿被检出
+PASS 负测 错位 ROI 均值不同 | mean=57.5 n=8
+TOTAL 49 FAILED 0
+exit=0
+
+--- 2 ref01_stats_baseline.py（--tsv 指向验收员目录）---
+=== 输入来源（由 openpyxl 从夹具读出） ===
+r1 B组=[1, 2, 3] C组=[4, 5, 6]   来源 S1/G1.xlsx
+r2 B组=[1, 2, 6] C组=[4, 5, 6]   来源 S1/G1-after-B4-6.xlsx
+干扰 B组=[10, 20, 30] C组=[40, 50, 60]   来源 S1/distractor/G1.xlsx
+
+=== r1 等方差双侧 t 检验 ===
+mean_B=2.0 mean_C=5.0 df=4
+var_B=1.0 var_C=1.0 pooled=1.0 se=0.816496580927726
+t=-3.6742346141747673
+P(自写不完全贝塔)=0.02131164112875673
+P(scipy.stats)   =0.021311641128756727
+P(Simpson 积分)  =0.021311641128756834
+95% 差值区间     =[-5.2669579355275165, -0.7330420644724831]  t_crit=2.7764451051977908
+Welch: df=4.0 t=-3.6742346141747673 P(自写)=0.02131164112875673 P(scipy)=0.021311641128756727
+单侧 P（错误替代）=0.010655820564378365
+与规划第 04/26 节参考值一致: t=True P(自写)=True P(scipy)=True P(积分)=True 均值=True df=True
+
+=== r2 等方差双侧 t 检验 ===
+mean_B=3.0 mean_C=5.0 df=4
+var_B=7.0 var_C=1.0 pooled=4.0 se=1.632993161855452
+t=-1.224744871391589
+P(自写不完全贝塔)=0.2878641347266906
+P(scipy.stats)   =0.2878641347266908
+P(Simpson 积分)  =0.28786413472668854
+95% 差值区间     =[-6.533915871055034, 2.533915871055034]  t_crit=2.7764451051977908
+Welch: df=2.56 t=-1.224744871391589 P(自写)=0.3213418550431948 P(scipy)=0.3213418550431947
+单侧 P（错误替代）=0.1439320673633453
+与规划第 04/26 节参考值一致: t=True P(自写)=True P(scipy)=True P(积分)=True 均值=True df=True
+
+=== 故意错误输入的判别值（用于验证断言能区分错误） ===
+错误1 文本6当0: mean_B=1.0 t=-4.898979485566356 P=0.008049893100837723  -> 必须报输入类型错误，不得给该值
+错误2 误连干扰工作簿: mean_B=20.0 mean_C=50.0 t=-3.6742346141747677 P=0.02131164112875672  -> 必须被身份检查拦截
+错误3 排除B4: n_B=2 df=3 t=-4.2 P=0.024632078176939243  -> 与未排除必须可分辨
+错误4 过期结果: 输入已是 r2 却显示 r1 的 P=0.02131164113  -> 必须标记过期，不得覆盖当前界面
+错误5 选错范围 B2:C4 合并: n=6 mean=3.5  -> 双样本检验不成立，必须拒绝
+
+WROTE 构建/工作站-M0/REF-01/REF-01-review-01/expected-values-rerun.tsv
+exit=0
+
+--- 3 ref01_verify.py（--manifests 指向施工清单，--fixtures 指向验收员重生成目录）---
+PASS catalog 种子数 104 | 104
+PASS catalog 无重复 ID
+PASS catalog 优先级分布 P0=39 P1=39 P2=26 | {'P0': 39, 'P1': 39, 'P2': 26}
+PASS catalog 含 13 个参考配置 | 13
+PASS 每个参考配置都有 P0 用例
+catalog_sha256=0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe
+PASS seed-coverage 行数 104 | 104
+PASS seed-coverage 与 catalog ID 集合相同 | 缺 [] 多 []
+PASS seed-coverage 无重复
+PASS 分母权重和 338 | 338
+PASS 种子原文与 catalog 逐字一致 | []
+PASS case-map 无重复 case_id | 478 项
+PASS 子项 ID 列表与 case-map 一致 | 列表 478 / 表 478
+PASS 每条种子至少一个子项
+PASS 子项数与列表长度一致
+PASS 子项操作子句是 catalog 原文子串 | []
+PASS 子项断言基句是 catalog 原文子串 | []
+PASS 拟定补充均以「拟定：」开头 | []
+PASS 全部子项状态为 UNTESTED
+PASS 交互路径取值限于第 03 节五条 | []
+PASS counts 覆盖 13 配置 × 2 平台 | 13/13
+PASS counts 种子合计 104（macOS）
+PASS counts 权重合计 338（macOS）
+PASS counts 子项合计与 case-map 一致 | 478 vs 478
+PASS counts 已验数全为 0
+PASS counts 通过权重全为 0
+PASS profile-registry 含 13 个配置 | ['EndNote', 'Excel', 'Fiji', 'FlowJo', 'Illustrator', 'ImageJ', 'Origin', 'PowerPoint', 'Prism', 'SPSS', 'WPS', 'Word', 'Zotero']
+PASS WPS 三组件分项登记 | ['整包', '文字', '表格', '演示']
+PASS 配置安装状态与实测登记一致 | []
+PASS 出现的缺口代码都有定义 | []
+PASS 缺口表含最小补证条件
+PASS results 表头符合 TEMPLATES 第 3 节 | ['case_id', 'profile', 'ref_version', 'platform', 'build', 'fixture_sha256', 'function', 'interaction', 'visual', 'roundtrip', 'evidence', 'reviewer', 'date']
+PASS results 行数与子项数一致 | 478 vs 478
+PASS results 全部为 UNTESTED
+PASS results 无 PASS 或 FAIL 冒充
+PASS 夹具清单散列与磁盘一致 | 16 项，异常 []
+TOTAL 35 FAILED 0
+exit=0

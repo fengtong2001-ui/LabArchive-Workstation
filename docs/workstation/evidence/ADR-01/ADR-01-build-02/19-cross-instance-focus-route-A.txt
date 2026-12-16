@@ -1,0 +1,42 @@
+route=A exit i1=0 i2=0
+
+## 文件散列
+甲 before=7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c after=6fc216f08d2c93bb35504edeff14ee85f56f034dd4b0b637dd420b43697f36fe changed=True
+乙 before=8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590 after=8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590 changed=False
+丙 before=a62b40a42edb0cb55062f4cca7d88ee66feecfc0d1555c72c3be7bda8a194b25 after=a62b40a42edb0cb55062f4cca7d88ee66feecfc0d1555c72c3be7bda8a194b25 changed=False
+
+## i1 事件（被 i2 夺焦后尝试保存）
+1	doc.opened	w1	{"bytes": 354, "cols": 3, "fingerprint": "7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c", "locator": "/tmp/adr01-build-02/verify/nofocus-A/甲/记录.md", "rows": 6}
+2	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	window.opened	w1	{"locator": "/tmp/adr01-build-02/verify/nofocus-A/甲/记录.md", "title": "记录.md · c76a9a272771980e"}
+4	window.key	w1	{"appActive": true}
+5	app.ready		{"appActive": true, "keyWindow": "w1", "pagesReady": 1, "t_ready_ms": 470, "windows": 1}
+6	window.focus_request	w1	{"appActive": true, "ok": true}
+7	selection.changed	w1	{"c": 0, "kind": "cell", "r": 0}
+8	edit.applied	w1	{"c": 0, "old": "11.0", "op": "setCell", "r": 0, "value": "66.0"}
+9	command.rejected		{"keyWindow": "", "name": "save", "reason": "no_focus_window", "via": "menu"}
+10	window.key	w1	{"appActive": true}
+11	window.focus_request	w1	{"appActive": true, "ok": true}
+12	command.routed	w1	{"keyWindow": "w1", "name": "save", "via": "menu"}
+13	commit.done	w1	{"bytes": 354, "fingerprint": "6fc216f08d2c93bb35504edeff14ee85f56f034dd4b0b637dd420b43697f36fe", "locator": "/tmp/adr01-build-02/verify/nofocus-A/甲/记录.md"}
+14	host.note		{"kind": "dump", "state": [{"cells": [["66.0", "12.0", "13.0"], ["21.0", "22.0", "23.0"], ["31.0", "32.0", "33.0"], ["41.0", "42.0", "43.0"], ["51.0", "52.0", "53.0"], ["61.0", "62.0", "63.0"]], "cols": 3, "committed": true, "composing": false, "docKey": "c76a9a272771980e", "fingerprint": "6fc216f08d2c93bb35504edeff14ee85f56f034dd4b0b637dd420b43697f36fe", "locator": "/tmp/adr01-build-02/verify/nofocus-A/甲/记录.md", "note": "合成记录，用于宿主离线对照试验。", "rev": 1, "rows": 6, "selection": {"c": 0, "kind": "cell", "r": 0}, "title": "合成记录甲", "undoDepth": 1, "window": "w1"}]}
+15	host.metrics		{"phys_footprint": 30098584, "resident_size": 95518720, "resident_size_peak": 105988096, "windows": 1}
+16	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## i2 事件（自建第二实例夺焦）
+1	doc.opened	w1	{"bytes": 381, "cols": 3, "fingerprint": "8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590", "locator": "/tmp/adr01-build-02/verify/nofocus-A/乙/记录.md", "rows": 6}
+2	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	window.opened	w1	{"locator": "/tmp/adr01-build-02/verify/nofocus-A/乙/记录.md", "title": "记录.md · bc6ffd2321fb5834"}
+4	app.ready		{"appActive": false, "keyWindow": "", "pagesReady": 1, "t_ready_ms": 469, "windows": 1}
+5	window.key	w1	{"appActive": true}
+6	window.focus_request	w1	{"appActive": true, "ok": true}
+7	host.note		{"kind": "dump", "state": [{"cells": [["111.0", "112.0", "113.0"], ["121.0", "122.0", "123.0"], ["131.0", "132.0", "133.0"], ["141.0", "142.0", "143.0"], ["151.0", "152.0", "153.0"], ["161.0", "162.0", "163.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "bc6ffd2321fb5834", "fingerprint": "8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590", "locator": "/tmp/adr01-build-02/verify/nofocus-A/乙/记录.md", "note": "同名不同路径的干扰文档，用于身份核对。", "rev": 0, "rows": 6, "selection": {"kind": "none"}, "title": "合成记录乙", "undoDepth": 0, "window": "w1"}]}
+8	host.metrics		{"phys_footprint": 29443224, "resident_size": 97337344, "resident_size_peak": 102318080, "windows": 1}
+9	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## 断言
+PASS	A.nofocus_exit0	i1=0 i2=0
+PASS	A.nofocus_rejected	rejected=[{"keyWindow": "", "name": "save", "reason": "no_focus_window", "via": "menu"}]
+PASS	A.nofocus_then_routed	routed=[('w1', {'keyWindow': 'w1', 'name': 'save', 'via': 'menu'})] commits=1
+PASS	A.nofocus_focus_recovered	focus=[{"appActive": true, "ok": true}, {"appActive": true, "ok": true}]
+PASS	A.nofocus_files	甲_changed=True 乙_unchanged=True 丙_unchanged=True

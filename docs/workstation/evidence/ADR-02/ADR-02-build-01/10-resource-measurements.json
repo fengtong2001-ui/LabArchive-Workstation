@@ -1,0 +1,232 @@
+{
+  "startedAt": "2026-12-16T11:41:28+0800",
+  "steps": {
+    "sandbox_network_probe": {
+      "rc": 1,
+      "out": "CONNECT_BLOCKED ENOTFOUND",
+      "blocked": true
+    },
+    "univer_install": {
+      "rc": 0,
+      "wall_ms": 945.8
+    },
+    "univer_license_scan": {
+      "rc": 0,
+      "out": "SCANNED node packages=81 licenses={'0BSD': 1, 'Apache-2.0': 32, 'BSD-3-Clause': 10, 'ISC': 9, 'MIT': 29}"
+    },
+    "route_a_test": {
+      "rc": 0,
+      "wall_ms": 279.0
+    },
+    "py_venv_install": {
+      "rc": 0,
+      "wall_ms": 4896.1
+    },
+    "ooxml_license_scan": {
+      "rc": 0,
+      "out": "SCANNED python packages=10 licenses={'BSD-2-Clause': 1, 'BSD-3-Clause': 1, 'MIT': 5, 'MIT-CMU': 1, 'PSF-2.0': 1, 'UNKNOWN': 1}"
+    },
+    "fixture_manifest": {
+      "rc": 0,
+      "out": "wrote fixture manifest: <OUT>/04-fixture-manifest.json"
+    },
+    "route_b_test": {
+      "rc": 0,
+      "wall_ms": 277.8
+    }
+  },
+  "checks": {
+    "memory_gb": 16.0,
+    "route_a_pass": 16,
+    "route_a_fail": 0,
+    "route_b_pass": 46,
+    "route_b_fail": 0
+  },
+  "resources": {
+    "sizes": {
+      "univer_node_modules": {
+        "files": 7740,
+        "bytes": 108770262,
+        "MiB": 103.73
+      },
+      "py_venv": {
+        "files": 1398,
+        "bytes": 46416578,
+        "MiB": 44.27
+      },
+      "py_site_packages": {
+        "files": 1386,
+        "bytes": 46239726,
+        "MiB": 44.1
+      },
+      "workdir_total": {
+        "files": 9151,
+        "bytes": 155460843,
+        "MiB": 148.26
+      }
+    },
+    "univer_lock_packages": 81,
+    "univer_installed_packages": 81,
+    "univer_licenses": {
+      "0BSD": 1,
+      "Apache-2.0": 32,
+      "BSD-3-Clause": 10,
+      "ISC": 9,
+      "MIT": 29
+    },
+    "py_venv_packages": 10,
+    "py_licenses": {
+      "BSD-2-Clause": 1,
+      "BSD-3-Clause": 1,
+      "MIT": 5,
+      "MIT-CMU": 1,
+      "PSF-2.0": 1,
+      "UNKNOWN": 1
+    },
+    "tests": {
+      "route_a": {
+        "pass": 16,
+        "fail": 0,
+        "timings_ms": {
+          "sheets_create": 22.816,
+          "formula_ready_ms": 23.958,
+          "select_range": 0.07,
+          "read_range": 0.116,
+          "draft_edit": 1.513,
+          "undo": 0.254,
+          "redo": 0.178,
+          "save_snapshot": 0.052,
+          "reopen_snapshot": 1.276
+        },
+        "memory": {
+          "rss_after_sheets": 162562048,
+          "rss_final": 162955264,
+          "heapUsed": 43734256
+        },
+        "capabilities": {
+          "native_ooxml_io": {
+            "status": "BLOCKED",
+            "reason": "no open-source exchange package; Pro exchange-node is commercial (not installed)"
+          },
+          "sheets_headless": {
+            "status": "PASS_LIMITED_SCOPE",
+            "scope": "in-memory model only; created from fixture-derived cells, not native xlsx; no layout/UI/render",
+            "selection": true,
+            "read": true,
+            "formulas": true,
+            "edit": true,
+            "undo_redo": true,
+            "snapshot_reopen": true
+          },
+          "docs_headless": {
+            "status": "BLOCKED",
+            "read_dataStream": true,
+            "edit_error": {
+              "name": "Error",
+              "message": "[redi]: Expect 1 dependency item(s) for id \"engine-render.render-manager.service\" but get 0. Did you forget to register it?"
+            },
+            "reason": "Univer Docs Node preset 1.0.4 throws QuantityCheckError: missing engine-render.render-manager.service on edit command"
+          },
+          "slides_headless": {
+            "status": "UNSUPPORTED",
+            "reason": "not installed in pinned node preset set (ERR_MODULE_NOT_FOUND)"
+          }
+        }
+      },
+      "route_b": {
+        "pass": 46,
+        "fail": 0,
+        "timings_ms": {
+          "xlsx": {
+            "open_read": 5.348,
+            "draft_edit": 0.011,
+            "prepare": 4.449,
+            "commit": 1.147,
+            "commit_repeat": 0.001,
+            "reopen_new_session": 1.897,
+            "undo": 1.836
+          },
+          "docx": {
+            "open_read": 3.639,
+            "draft_edit": 0.052,
+            "prepare": 8.251,
+            "commit": 1.007,
+            "undo": 3.591
+          },
+          "pptx": {
+            "open_read": 3.232,
+            "draft_edit": 0.11,
+            "prepare": 5.679,
+            "commit": 0.972,
+            "undo": 2.625
+          }
+        },
+        "max_rss_kb": 90656.0,
+        "max_rss_mb": 88.53,
+        "part_diffs": {
+          "xlsx": {
+            "removed": [],
+            "added": [],
+            "changed": [
+              "docProps/core.xml",
+              "xl/drawings/drawing1.xml",
+              "xl/worksheets/sheet1.xml"
+            ],
+            "same_count": 10,
+            "before_count": 13,
+            "after_count": 13
+          },
+          "docx": {
+            "removed": [],
+            "added": [],
+            "changed": [
+              "word/document.xml"
+            ],
+            "same_count": 17,
+            "before_count": 18,
+            "after_count": 18
+          },
+          "pptx": {
+            "removed": [],
+            "added": [],
+            "changed": [
+              "ppt/_rels/presentation.xml.rels",
+              "ppt/slides/_rels/slide1.xml.rels",
+              "ppt/slides/_rels/slide2.xml.rels",
+              "ppt/slides/slide1.xml",
+              "ppt/slides/slide2.xml"
+            ],
+            "same_count": 36,
+            "before_count": 41,
+            "after_count": 41
+          }
+        },
+        "limitations": {
+          "xlsx": {
+            "formula_cached_value_after_save": null,
+            "note": "openpyxl does not evaluate formulas; saving drops cached formula values, formula text is kept"
+          },
+          "docx": {
+            "changed_parts": [
+              "word/document.xml"
+            ],
+            "note": "adapter avoids dereferencing section.header/footer; accessing them made python-docx add header1.xml/footer1.xml parts in first run"
+          },
+          "pptx": {
+            "changed_parts": [
+              "ppt/_rels/presentation.xml.rels",
+              "ppt/slides/_rels/slide1.xml.rels",
+              "ppt/slides/_rels/slide2.xml.rels",
+              "ppt/slides/slide1.xml",
+              "ppt/slides/slide2.xml"
+            ],
+            "note": "python-pptx rewrites both slide XMLs and slide relationships even when one shape is edited; no parts lost"
+          }
+        }
+      }
+    },
+    "sandbox_network_blocked": true,
+    "network_used_during_tests": false,
+    "gui_used": false
+  }
+}

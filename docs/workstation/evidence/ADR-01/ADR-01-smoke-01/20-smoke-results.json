@@ -1,0 +1,216 @@
+{
+  "fail": 0,
+  "pass": 42,
+  "results": [
+    {
+      "detail": "A.min00 app.ready={\"appActive\": true, \"keyWindow\": \"w2\", \"pagesReady\": 2, \"t_ready_ms\": 866, \"windows\": 2} exit=0 pre_ready_key=[('w2', '44fbdd0c6d3f0399', {'appActive': True})] stderr=",
+      "name": "A.minimal_startup_0",
+      "ok": true
+    },
+    {
+      "detail": "A.min01 app.ready={\"appActive\": true, \"keyWindow\": \"w2\", \"pagesReady\": 2, \"t_ready_ms\": 347, \"windows\": 2} exit=0 pre_ready_key=[('w2', '44fbdd0c6d3f0399', {'appActive': True})] stderr=",
+      "name": "A.minimal_startup_1",
+      "ok": true
+    },
+    {
+      "detail": "A.min02 app.ready={\"appActive\": true, \"keyWindow\": \"w2\", \"pagesReady\": 2, \"t_ready_ms\": 359, \"windows\": 2} exit=0 pre_ready_key=[('w2', '44fbdd0c6d3f0399', {'appActive': True})] stderr=",
+      "name": "A.minimal_startup_2",
+      "ok": true
+    },
+    {
+      "detail": "n=3 valid=3 exit0=3 operable=3/3 external_ms=[1327.42, 385.84, 367.46]",
+      "name": "A.startup_operable_n3",
+      "ok": true
+    },
+    {
+      "detail": "B.min00 app.ready={\"appActive\": true, \"keyWindow\": \"w2\", \"pagesReady\": 2, \"t_ready_ms\": 393, \"windows\": 2} exit=0 pre_ready_key=[('w2', 'b4f55d34c03d57a5', {'appActive': True})] stderr=",
+      "name": "B.minimal_startup_0",
+      "ok": true
+    },
+    {
+      "detail": "B.min01 app.ready={\"appActive\": true, \"keyWindow\": \"w2\", \"pagesReady\": 2, \"t_ready_ms\": 327, \"windows\": 2} exit=0 pre_ready_key=[('w2', 'b4f55d34c03d57a5', {'appActive': True})] stderr=",
+      "name": "B.minimal_startup_1",
+      "ok": true
+    },
+    {
+      "detail": "B.min02 app.ready={\"appActive\": true, \"keyWindow\": \"w2\", \"pagesReady\": 2, \"t_ready_ms\": 300, \"windows\": 2} exit=0 pre_ready_key=[('w2', 'b4f55d34c03d57a5', {'appActive': True})] stderr=",
+      "name": "B.minimal_startup_2",
+      "ok": true
+    },
+    {
+      "detail": "n=3 valid=3 exit0=3 operable=3/3 external_ms=[784.19, 339.15, 309.03]",
+      "name": "B.startup_operable_n3",
+      "ok": true
+    },
+    {
+      "detail": "A.scenario app.ready={\"appActive\": true, \"keyWindow\": \"w2\", \"pagesReady\": 2, \"t_ready_ms\": 357, \"windows\": 2} exit=0",
+      "name": "A.scenario_ready_operable",
+      "ok": true
+    },
+    {
+      "detail": "pre_ready_window.key=[[7, \"w2\", \"a3572592aa22bae3\", {\"appActive\": true}]]",
+      "name": "A.scenario_pre_ready_window_key",
+      "ok": true
+    },
+    {
+      "detail": "routed=[('w2', 'save', 'w2'), ('w1', 'undo', 'w1'), ('w1', 'save', 'w1')] 甲_changed=True 乙_changed=True 丙_unchanged=True",
+      "name": "A.scenario_routes_and_files",
+      "ok": true
+    },
+    {
+      "detail": "focus_requests=[{\"appActive\": true, \"ok\": true}, {\"appActive\": true, \"ok\": true}, {\"appActive\": true, \"ok\": true}]",
+      "name": "A.focus",
+      "ok": true
+    },
+    {
+      "detail": "window.key=[('w2', True), ('w1', True), ('w2', True), ('w1', True)]",
+      "name": "A.window.key",
+      "ok": true
+    },
+    {
+      "detail": "rejected=[]",
+      "name": "A.no_reject",
+      "ok": true
+    },
+    {
+      "detail": "selection kinds=['cell', 'note']",
+      "name": "A.selection",
+      "ok": true
+    },
+    {
+      "detail": "marked=2 committed=1 between_types=['ime.marked', 'ime.marked', 'host.note']",
+      "name": "A.ime.composition_silent",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "A.ime.committed_text",
+      "ok": true
+    },
+    {
+      "detail": "first_dump w1_committed=False w2_committed=True",
+      "name": "A.draft_isolation",
+      "ok": true
+    },
+    {
+      "detail": "w1_note='验收合成文档甲。q' w2_note='验收合成文档乙。'",
+      "name": "A.final_state",
+      "ok": true
+    },
+    {
+      "detail": "changed甲=True changed乙=True 丙_unchanged=True",
+      "name": "A.files",
+      "ok": true
+    },
+    {
+      "detail": "B.scenario app.ready={\"appActive\": true, \"keyWindow\": \"w2\", \"pagesReady\": 2, \"t_ready_ms\": 423, \"windows\": 2} exit=0",
+      "name": "B.scenario_ready_operable",
+      "ok": true
+    },
+    {
+      "detail": "pre_ready_window.key=[[7, \"w2\", \"a3572592aa22bae3\", {\"appActive\": true}]]",
+      "name": "B.scenario_pre_ready_window_key",
+      "ok": true
+    },
+    {
+      "detail": "routed=[('w2', 'save', 'w2'), ('w1', 'undo', 'w1'), ('w1', 'save', 'w1')] 甲_changed=True 乙_changed=True 丙_unchanged=True",
+      "name": "B.scenario_routes_and_files",
+      "ok": true
+    },
+    {
+      "detail": "focus_requests=[{\"appActive\": true, \"ok\": true}, {\"appActive\": true, \"ok\": true}, {\"appActive\": true, \"ok\": true}]",
+      "name": "B.focus",
+      "ok": true
+    },
+    {
+      "detail": "window.key=[('w2', True), ('w1', True), ('w2', True), ('w1', True)]",
+      "name": "B.window.key",
+      "ok": true
+    },
+    {
+      "detail": "rejected=[]",
+      "name": "B.no_reject",
+      "ok": true
+    },
+    {
+      "detail": "selection kinds=['cell', 'note']",
+      "name": "B.selection",
+      "ok": true
+    },
+    {
+      "detail": "marked=2 committed=1 between_types=['ime.marked', 'ime.marked', 'host.note']",
+      "name": "B.ime.composition_silent",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "B.ime.committed_text",
+      "ok": true
+    },
+    {
+      "detail": "first_dump w1_committed=False w2_committed=True",
+      "name": "B.draft_isolation",
+      "ok": true
+    },
+    {
+      "detail": "w1_note='验收合成文档甲。q' w2_note='验收合成文档乙。'",
+      "name": "B.final_state",
+      "ok": true
+    },
+    {
+      "detail": "changed甲=True changed乙=True 丙_unchanged=True",
+      "name": "B.files",
+      "ok": true
+    },
+    {
+      "detail": "events A=34 B=34 equal=True type_seq_A=['doc.opened', 'draft.recovered', 'window.opened', 'doc.opened', 'draft.recovered', 'window.opened', 'window.key', 'app.ready', 'window.key', 'window.focus_request', 'selection.changed', 'edit.applied', 'edit.applied', 'selection.changed', 'selection.changed', 'selection.changed', 'ime.marked', 'ime.marked', 'ime.committed', 'edit.applied', 'window.key', 'window.focus_request', 'edit.applied', 'command.routed', 'commit.done', 'host.note', 'window.key', 'window.focus_request', 'command.routed', 'edit.undone', 'command.routed', 'commit.done', 'host.note', 'app.exit'] type_seq_B=['doc.opened', 'draft.recovered', 'window.opened', 'doc.opened', 'draft.recovered', 'window.opened', 'window.key', 'app.ready', 'window.key', 'window.focus_request', 'selection.changed', 'edit.applied', 'edit.applied', 'selection.changed', 'selection.changed', 'selection.changed', 'ime.marked', 'ime.marked', 'ime.committed', 'edit.applied', 'window.key', 'window.focus_request', 'edit.applied', 'command.routed', 'commit.done', 'host.note', 'window.key', 'window.focus_request', 'command.routed', 'edit.undone', 'command.routed', 'commit.done', 'host.note', 'app.exit']",
+      "name": "cross_route.normalized_events_equal",
+      "ok": true
+    },
+    {
+      "detail": "A[7]={\"docKey\": \"\", \"payload\": {\"appActive\": true, \"keyWindow\": \"w2\", \"pagesReady\": 2, \"windows\": 2}, \"rev\": 0, \"type\": \"app.ready\", \"window\": \"\"} B[7]={\"docKey\": \"\", \"payload\": {\"appActive\": true, \"keyWindow\": \"w2\", \"pagesReady\": 2, \"windows\": 2}, \"rev\": 0, \"type\": \"app.ready\", \"window\": \"\"}",
+      "name": "cross_route.app_ready_equal",
+      "ok": true
+    },
+    {
+      "detail": "CONNECT_OK",
+      "name": "control.outside_connect_ok",
+      "ok": true
+    },
+    {
+      "detail": "CONNECT_FAIL PermissionError [Errno 1] Operation not permitted",
+      "name": "control.inside_blocked",
+      "ok": true
+    },
+    {
+      "detail": "A.offline app.ready={\"appActive\": true, \"keyWindow\": \"w2\", \"pagesReady\": 2, \"t_ready_ms\": 367, \"windows\": 2} exit=0 stderr=",
+      "name": "A.offline_ready_operable",
+      "ok": true
+    },
+    {
+      "detail": "edits=[('w1', 'setCell'), ('w2', 'setCell')] routed=[('w1', 'save', 'menu'), ('w2', 'save', 'key')] commits=['w1', 'w2'] rejects=0",
+      "name": "A.offline_edit_save",
+      "ok": true
+    },
+    {
+      "detail": "甲_changed=True 乙_changed=True 丙_unchanged=True stray=[]",
+      "name": "A.offline_files_and_no_tmp",
+      "ok": true
+    },
+    {
+      "detail": "B.offline app.ready={\"appActive\": true, \"keyWindow\": \"w2\", \"pagesReady\": 2, \"t_ready_ms\": 338, \"windows\": 2} exit=0 stderr=",
+      "name": "B.offline_ready_operable",
+      "ok": true
+    },
+    {
+      "detail": "edits=[('w1', 'setCell'), ('w2', 'setCell')] routed=[('w1', 'save', 'menu'), ('w2', 'save', 'key')] commits=['w1', 'w2'] rejects=0",
+      "name": "B.offline_edit_save",
+      "ok": true
+    },
+    {
+      "detail": "甲_changed=True 乙_changed=True 丙_unchanged=True stray=[]",
+      "name": "B.offline_files_and_no_tmp",
+      "ok": true
+    }
+  ]
+}

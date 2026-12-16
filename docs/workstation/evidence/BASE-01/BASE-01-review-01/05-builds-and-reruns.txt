@@ -1,0 +1,108 @@
+# BASE-01-review-01 构建、版本、签名与可移植核心复跑（E1–E8）
+# 全部在恢复副本 $TMP/restore 内执行，产物写入 $TMP/out，未回写源树
+
+### E1/E2 Classic
+### E1 --check-layout (in restored copy)
+PASS build inputs: 22 Swift sources, one app entry point, app icon, 3 Office templates, 3 ImageJ macros and separate plist
+exit=0
+
+### E2 Classic build #1
+$TMP/out/.labarchive-build-ohtd2wfr/Classic.app: replacing existing signature
+PASS build inputs: 22 Swift sources, one app entry point, app icon, 3 Office templates, 3 ImageJ macros and separate plist
+Built and locally signed candidate at $TMP/out/Classic.app
+exit=0
+
+### E2 Classic build #2 (reviewer determinism)
+$TMP/out/.labarchive-build-gqqhunvy/Classic2.app: replacing existing signature
+PASS build inputs: 22 Swift sources, one app entry point, app icon, 3 Office templates, 3 ImageJ macros and separate plist
+Built and locally signed candidate at $TMP/out/Classic2.app
+exit=0
+
+### artifacts
+Classic: f24cf906cb654c5f397ff48f20781c914af75d0cd060c9e66a8fbee5bdf68118  size=4789232  file=Mach-O 64-bit executable arm64
+Classic2: f24cf906cb654c5f397ff48f20781c914af75d0cd060c9e66a8fbee5bdf68118  size=4789232  file=Mach-O 64-bit executable arm64
+
+### E4 Classic 版本与签名
+### E4 Classic 版本与签名
+  CFBundleShortVersionString = 1.0.5
+  CFBundleVersion = 110
+  CFBundleIdentifier = local.labarchive.zh.folders.v1
+  CFBundleExecutable = LabArchive
+  LSMinimumSystemVersion = 13.0
+  CFBundleName = 实验档案
+--- codesign -dv --verbose=4
+  Identifier=local.labarchive.zh.folders.v1
+  Format=app bundle with Mach-O thin (arm64)
+  CodeDirectory v=20400 size=9559 flags=0x2(adhoc) hashes=292+3 location=embedded
+  Executable Segment flags=0x1
+  Signature=adhoc
+  TeamIdentifier=not set
+--- codesign --verify --strict
+  exit=0
+--- file
+Mach-O 64-bit executable arm64
+
+### E5/E6 Room --qa（三次：同路径两次 + 匹配路径长度一次）
+### E5 Room --qa build #1 (main restore)
+$TMP/out/room/RoomQA.app: replacing existing signature
+$TMP/out/room/RoomQA.app
+exit=0
+### E5 Room --qa build #2 (determinism, same path)
+$TMP/out/room2/RoomQA.app: replacing existing signature
+$TMP/out/room2/RoomQA.app
+exit=0
+### E5 Room --qa build #3 (matched path length root)
+$TMP/out/room/RoomQA.app: replacing existing signature
+$TMP/out/room/RoomQA.app
+exit=0
+
+### artifacts
+6e7ff41ce47fbd8e1780edda82337fb2ef4900de717ebe2afa7732a92c19b310  size=9343456  $TMP/out/room/RoomQA.app/Contents/MacOS/Room
+6e7ff41ce47fbd8e1780edda82337fb2ef4900de717ebe2afa7732a92c19b310  size=9343456  $TMP/out/room2/RoomQA.app/Contents/MacOS/Room
+ecb838385214ef6cfc3b1cb3b3d38e3757b4c5acd32d2d62fc4bc5855fdc58d2  size=9343456  $TMP/out/room/RoomQA.app/Contents/MacOS/Room
+build-02 recorded: 70cfd8878d3e15c807a8c2b613dac2a35653df4234865ed19d3a32ece77bd437  size=9343456
+
+### E6 RoomQA 版本与签名 / E8 WinUI 事实 / 构建后副本复核
+### E6 RoomQA 版本与签名
+  CFBundleName = RoomQA
+  CFBundleShortVersionString = 0.23
+  CFBundleVersion = 23
+  CFBundleIdentifier = local.labarchive.spatialdesk.qa
+  CFBundleExecutable = Room
+  LSMinimumSystemVersion = 13.0
+  Identifier=local.labarchive.spatialdesk.qa
+  Format=app bundle with Mach-O thin (arm64)
+  CodeDirectory v=20400 size=18456 flags=0x2(adhoc) hashes=570+3 location=embedded
+  Signature=adhoc
+  TeamIdentifier=not set
+  verify exit=0
+Mach-O 64-bit executable arm64
+
+### E8 WinUI 声明核对（本卡不运行，仅核对事实）
+net8.0-windows10.0.19041.0
+  LabArchive.App refs in sln: 0
+
+### 恢复副本在构建后仍与清单一致（除 win bin/obj）
+  ALLOWED win/tests/LabArchive.Core.Tests/obj/project.assets.json
+  ALLOWED win/tests/LabArchive.Core.Tests/obj/project.nuget.cache
+hash/mode/size mismatches: 0
+VERIFY OK: zero unexplained differences
+exit=0
+
+### E7 可移植核心离线复跑（$HOME/.dotnet/dotnet，--source 指向空目录）
+### dotnet version
+8.0.428
+exit=0
+### E7 restore (offline, --source empty dir)
+  Determining projects to restore...
+  Restored $TMP/restore/win/src/LabArchive.Core/LabArchive.Core.csproj (in 74 ms).
+  Restored $TMP/restore/win/tests/LabArchive.Core.Tests/LabArchive.Core.Tests.csproj (in 210 ms).
+exit=0
+### E7 test
+  LabArchive.Core -> $TMP/restore/win/src/LabArchive.Core/bin/Debug/net8.0/LabArchive.Core.dll
+  LabArchive.Core.Tests -> $TMP/restore/win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/LabArchive.Core.Tests.dll
+Test run for $TMP/restore/win/tests/LabArchive.Core.Tests/bin/Debug/net8.0/LabArchive.Core.Tests.dll (.NETCoreApp,Version=v8.0)
+总共 1 个测试文件与指定模式相匹配。
+
+已通过! - 失败:     0，通过:    55，已跳过:     0，总计:    55，持续时间: 157 ms - LabArchive.Core.Tests.dll (net8.0)
+exit=0

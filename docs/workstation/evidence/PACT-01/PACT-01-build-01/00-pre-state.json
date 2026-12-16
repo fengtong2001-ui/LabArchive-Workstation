@@ -1,0 +1,66 @@
+{
+  "capturedAt": "2026-12-16T12:03:33+08:00",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "python": "3.9.6",
+  "gitStatus": {
+    "cmd": "git status --short --branch",
+    "rc": 0,
+    "out": "## main...origin/main [behind 2]\n M mac/ArchiveApp.swift\n M mac/SpecialistFormats.swift\n?? AGENTS.md\n?? docs/\n?? experiments/\n?? mac/DeskPrototype/",
+    "err": ""
+  },
+  "head": {
+    "cmd": "git rev-parse HEAD",
+    "rc": 0,
+    "out": "c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0",
+    "err": ""
+  },
+  "branch": {
+    "cmd": "git branch --show-current",
+    "rc": 0,
+    "out": "main",
+    "err": ""
+  },
+  "checkBefore": {
+    "cmd": "python3 docs/workstation/check.py",
+    "rc": 0,
+    "out": "OK 33 tasks, 104 cases, current PACT-01",
+    "err": ""
+  },
+  "existingDocHashes": {
+    "docs/workstation/tasks.json": "94138e08a53072b383b4db5a3e2a5406322c0a5664edfa336e210c7a34bb95b3",
+    "docs/workstation/HANDOFF.md": "793458ccc70b8d044654d00912613e39003dbb9f2c6e00ca18ec06908a2bd337",
+    "docs/workstation/STATUS.md": "83dceed49a87dc551543e7ae4439b29178e360e99583c20b68a67991dd1abd33",
+    "docs/workstation/PLAN.md": "7e14909545baa8c73ba5e17241d517c13e0c023ea21d338e20291c6639f11710",
+    "docs/workstation/check.py": "f96e86c76b3203d23113d44809ccbe59e1e19f2d7cf7338e8aa5a770024d8b05",
+    "experiments/ADR-01/ADR-01-DECISION.md": "452e0bbf77d7f6aaf967168eb0f5e2f64423f14b8b4cc4442b208fd07310a53d",
+    "experiments/ADR-02/ADR-02-DECISION.md": "fde2f6f67263a13fbbb8aeddee27c91cb97f61a8845b6d392afb1b85663083e8"
+  },
+  "contractsBefore": {
+    "cmd": "ls -la contracts tests/contracts 2>&1",
+    "rc": 0,
+    "out": "contracts:\ntotal 0\ndrwxr-xr-x@  5 fengtong  staff  160 Dec 16 12:03 .\ndrwx------@ 22 fengtong  staff  704 Dec 16 12:03 ..\ndrwxr-xr-x@  4 fengtong  staff  128 Dec 16 12:03 examples\ndrwxr-xr-x@  2 fengtong  staff   64 Dec 16 12:03 schemas\ndrwxr-xr-x@  2 fengtong  staff   64 Dec 16 12:03 types\n\ntests/contracts:\ntotal 0\ndrwxr-xr-x@ 2 fengtong  staff  64 Dec 16 12:03 .\ndrwxr-xr-x@ 3 fengtong  staff  96 Dec 16 12:03 ..",
+    "err": ""
+  },
+  "tools": {
+    "python3": "/usr/bin/python3",
+    "node": "<HOME>/.local/bin/node",
+    "npm": "<HOME>/.local/bin/npm",
+    "npx": "<HOME>/.local/bin/npx",
+    "tsc": "",
+    "dotnet": "",
+    "git": "/usr/bin/git"
+  },
+  "pythonModules": {
+    "cmd": "python3 -c \"import openpyxl, docx, pptx; print('openpyxl', openpyxl.__version__)\" 2>&1",
+    "rc": 1,
+    "out": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'docx'",
+    "err": ""
+  },
+  "tasksSummary": {
+    "cmd": "python3 -c \"import json; d=json.load(open('docs/workstation/tasks.json')); print([(t['id'],t['state'],t['depends']) for t in d['tasks'] if t['state']!='DONE'][:4]); print('current',d['current'])\"",
+    "rc": 0,
+    "out": "[('STAB-01', 'TODO', ['ADR-01']), ('PACT-01', 'TODO', ['ADR-01', 'ADR-02']), ('SHELL-01', 'TODO', ['PACT-01']), ('STORE-01', 'TODO', ['PACT-01'])]\ncurrent PACT-01",
+    "err": ""
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "task": "LINK-01",
+  "scenario": "three-node single modification + four paste modes",
+  "boundary": {
+    "contractsCompared": 56
+  },
+  "threeNode": {
+    "topoOrder": [
+      "other",
+      "source",
+      "analysis",
+      "field"
+    ],
+    "singleEditAffected": [
+      "analysis",
+      "field"
+    ],
+    "analysisInputVersions": {
+      "source": "v2"
+    },
+    "fieldInputVersions": {
+      "analysis": "v2",
+      "source": "v2"
+    },
+    "frozenAudit": {
+      "type": "frozen_upgrade",
+      "seq": 1,
+      "snapshotId": "frozen_analysis",
+      "sourceId": "analysis",
+      "fromSourceVersion": 2,
+      "toSourceVersion": 3,
+      "snapshotVersion": 2,
+      "requestedBy": "user:alice",
+      "reason": "refresh after explicit confirmation"
+    },
+    "eventCount": 9
+  },
+  "fourPastes": {
+    "copy": {
+      "linkId": null,
+      "independent": true
+    },
+    "reference": {
+      "linkId": "link-1",
+      "schemasOk": true
+    },
+    "shared": {
+      "datasetId": "ds-1",
+      "version": 5
+    },
+    "frozen": {
+      "linkId": "link-3",
+      "audit": {
+        "type": "frozen_upgrade",
+        "seq": 1,
+        "snapshotId": "frozen1",
+        "sourceId": "share1",
+        "fromSourceVersion": 5,
+        "toSourceVersion": 6,
+        "snapshotVersion": 2,
+        "requestedBy": "user:bob",
+        "reason": "manual refresh"
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "task": "MOD-C",
+  "scenario": "C01 column table paste/exclusion/empty/reopen",
+  "result": {
+    "columns": [
+      "B",
+      "C"
+    ],
+    "rows": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "excludedB4": {
+      "value": 3,
+      "excluded": true
+    },
+    "emptyB5": null,
+    "excludedResult": {
+      "mean1": 1.5,
+      "mean2": 5.0,
+      "variance1": 0.5,
+      "variance2": 1.0,
+      "difference": -3.5,
+      "t": -4.2,
+      "df": 3,
+      "pValue": 0.024632078176939243,
+      "ciLow": -6.152038587736425,
+      "ciHigh": -0.847961412263575,
+      "tCritical": 3.18244630528371
+    },
+    "exclusions": [
+      {
+        "column": "B",
+        "row": 4,
+        "value": 3
+      }
+    ],
+    "emptyCells": [
+      {
+        "column": "B",
+        "row": 5
+      },
+      {
+        "column": "C",
+        "row": 5
+      }
+    ],
+    "reopenB4State": "value"
+  }
+}

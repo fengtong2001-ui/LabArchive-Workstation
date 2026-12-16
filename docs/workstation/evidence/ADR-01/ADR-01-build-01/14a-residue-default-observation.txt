@@ -1,0 +1,19 @@
+## 观察 OBS-ADR01-01：默认数据存储下两条路线都会在用户目录留下 WebKit 数据
+
+测量命令：du -sk <HOME>/<path>（在本卡前几轮默认配置运行之后、改为隔离数据目录之前执行）
+时间：2026-12-15，本机会话
+
+<HOME>/Library/WebKit/local.adr01.routeA = 280 KB
+<HOME>/Library/WebKit/local.adr01.routeB = 324 KB
+<HOME>/Library/Caches/local.adr01.routeA = 8 KB
+<HOME>/Library/Caches/local.adr01.routeB = 8 KB
+
+含义：按默认 WebKit 数据存储运行时，两条宿主路线退出后都会在用户主目录留下 WebKit 网站数据与缓存目录，
+不属于数据根内容，因此「离线启动/退出无残留」在默认配置下不成立。
+本卡随后把两条路线的 WebKit 数据存储改为非持久（A 用 WKWebsiteDataStore.nonPersistent()，B 用 Tauri 的 incognito(true)），
+并在 17-residue-check.txt 中实测改造后的残留。
+补充实测：仅设置 Tauri 2.12.6 的 data_directory(<数据根>/.adr01/webkit/<实例>) 时，macOS 上 ~/Library/WebKit/local.adr01.routeB
+仍被创建（596 KB），数据根内该目录为 0 KB，说明 data_directory 在 macOS 不影响 WKWebsiteDataStore；
+改用 incognito(true) 后残留为 0（见 17-residue-check.txt）。
+
+本卡结束时删除本次自建的两个 bundle 目录（local.adr01.routeA / local.adr01.routeB），因为它们由本卡试验进程创建。

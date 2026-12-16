@@ -1,0 +1,24 @@
+# MOD-F REF-01 文档基准对照与 DOCX 外部重开说明
+
+## REF-01 基准文件（只读，散列与接手前一致）
+becf5f14c86fa082d91564772b7411bc40b533920ad13ab52b7031500e3d04fd  docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S1/S1-report.docx
+31c550e7da3f491db46040719eda39d0bdc5ef452666411ce5decfa7b5c80ed4  docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S1/S1-report-after.docx
+3fc8c84c21c19ee28637c56b7c63ae80c480c24628605b3bc46203e4f06b6c22  docs/workstation/evidence/REF-01/REF-01-build-01/baselines/S1-F-document-baseline-v1.md
+0a84ecab34bb68da2ef0c67bd60413f5a373f67ea6ded00df739600f5d9a5f50  docs/workstation/evidence/REF-01/REF-01-build-01/fixtures/S1/analysis-params-v1.json
+
+## 基准语义对照
+- REF-01 S1-F 文档基准要求：动态字段正文 `P = 0.02131164113`（r1）/改数后 `P = 0.28786413473`（r2），冻结字段 `P = 0.02131164113（冻结副本，来源 r1）` 不随改数/撤销变化；本模块 F02 字段显示约定 11 位小数命中上述显示，动态字段来源 MOD-C resultVersion/inputDigest（r1→r2→r3），冻结字段固定来源 r1。
+- 图注/图编号：本模块动态图为 `图 1 两组均值`（书签 fig_1），冻结副本为 `图 2 …（冻结副本，来源 r1）`（书签 fig_2）；改数后动态图 PNG/版本/均值更新，冻结图 PNG/版本/均值不变。
+- 本模块 DOCX 导出把动态/冻结字段与图写为可见文本/静态 PNG（不写 Word 复杂域/外链，属显式降级）；动态与冻结的完整区分行为保存在内部 doc.document.v1 快照重开中（见 06-q06-report-docx.json 的 reopen 字段）。
+- REF-01 S1-report.docx / S1-report-after.docx 仅作为基准文件保持未改动；本模块未声称已由 Word/WPS 打开这些夹具。
+
+## DOCX 结构检查（由最终运行 06 结果摘录）
+parts: [Content_Types].xml, _rels/.rels, word/_rels/document.xml.rels, word/comments.xml, word/document.xml, word/header1.xml, word/media/image1.png, word/media/image2.png, word/styles.xml
+mediaHashes: {"word/media/image1.png": "4641bda8178efd2439c3c31eac55ac6991c3647b499c7880cd556ac2d16c015b", "word/media/image2.png": "fbbc99fdc80bb89dcbaac5d7a9429a4328ad71bbff00fe154934e4597d5888a8"}
+xmlLevel: structure/part-level only; external Word/WPS reopen unverified
+capabilities.externalWordReopen: unverified (not installed/approved; structure/zip checks only)
+
+## 未验声明
+- 外部 Microsoft Word / WPS 重开未安装/未批准，未执行；未验证 Word 修复提示、分页/页眉版式、字段域代码、批注气泡、图片布局、样式渲染与 PDF 导出。
+- 已做检查：ZIP 部件清单/必需部件、PNG 签名与尺寸、XML 结构（段落文本/样式/书签/批注/表格行/图 drawing 关系）、adapter 重读结构（段落/图/表/批注/书签/样式继承）、未知部件保留 opaque 字节、显式拒绝不支持格式/宏/修订/损坏包。
+

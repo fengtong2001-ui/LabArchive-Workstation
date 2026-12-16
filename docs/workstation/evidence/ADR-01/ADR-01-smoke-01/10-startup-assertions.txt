@@ -1,0 +1,8 @@
+PASS	A.minimal_startup_0	A.min00 app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 866, "windows": 2} exit=0 pre_ready_key=[('w2', '44fbdd0c6d3f0399', {'appActive': True})] stderr=
+PASS	A.minimal_startup_1	A.min01 app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 347, "windows": 2} exit=0 pre_ready_key=[('w2', '44fbdd0c6d3f0399', {'appActive': True})] stderr=
+PASS	A.minimal_startup_2	A.min02 app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 359, "windows": 2} exit=0 pre_ready_key=[('w2', '44fbdd0c6d3f0399', {'appActive': True})] stderr=
+PASS	A.startup_operable_n3	n=3 valid=3 exit0=3 operable=3/3 external_ms=[1327.42, 385.84, 367.46]
+PASS	B.minimal_startup_0	B.min00 app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 393, "windows": 2} exit=0 pre_ready_key=[('w2', 'b4f55d34c03d57a5', {'appActive': True})] stderr=
+PASS	B.minimal_startup_1	B.min01 app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 327, "windows": 2} exit=0 pre_ready_key=[('w2', 'b4f55d34c03d57a5', {'appActive': True})] stderr=
+PASS	B.minimal_startup_2	B.min02 app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 300, "windows": 2} exit=0 pre_ready_key=[('w2', 'b4f55d34c03d57a5', {'appActive': True})] stderr=
+PASS	B.startup_operable_n3	n=3 valid=3 exit0=3 operable=3/3 external_ms=[784.19, 339.15, 309.03]

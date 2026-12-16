@@ -1,0 +1,330 @@
+{
+  "task": "MOD-A",
+  "contractVersion": "1.0.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-16T13:33:37+0800",
+  "pass": 56,
+  "fail": 0,
+  "scope": "A01 selection/edit/paste/undo, A02 formula/fill, A03 cross-file links, Q05 same-name workbooks, format adapter, STORE-01 hooks",
+  "capabilities": {
+    "contractVersion": "1.0.0",
+    "formats": {
+      "xlsx": {
+        "level": "minimal-ooxml-subset",
+        "supported": [
+          "simple worksheets",
+          "inline/shared strings",
+          "numbers",
+          "booleans",
+          "ISO date cells",
+          "formulas with cached values"
+        ],
+        "rejectedWith": [
+          "unsupported_capability for macros/styles/drawings/shared or array formulas/unknown parts"
+        ]
+      },
+      "csv": {
+        "level": "utf8-text",
+        "delimiter": ",",
+        "types": [
+          "text",
+          "empty"
+        ]
+      },
+      "tsv": {
+        "level": "utf8-text",
+        "delimiter": "\t",
+        "types": [
+          "text",
+          "empty"
+        ]
+      }
+    },
+    "unsupportedFormatCode": "unsupported_format",
+    "noEngineSdk": true,
+    "originalWriteEnabled": false
+  },
+  "results": [
+    {
+      "id": "B01_contract_version",
+      "ok": true,
+      "detail": "1.0.0"
+    },
+    {
+      "id": "B02_frozen_contracts_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B03_protected_existing_files_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 416, \"diffs\": []}"
+    },
+    {
+      "id": "B04_editor_stdlib_only_no_core_shell_hosts_adapter",
+      "ok": true,
+      "detail": "{\"badImports\": [], \"guiOrNetworkHits\": []}"
+    },
+    {
+      "id": "B05_adapter_pure_stdlib_no_editor_core_gui",
+      "ok": true,
+      "detail": "{\"badImports\": [], \"guiOrNetworkHits\": []}"
+    },
+    {
+      "id": "B06_no_direct_filesystem_imports_in_editor_adapter",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "B07_error_codes_exist_in_frozen_contract",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "B08_formula_translation_relative_mixed_absolute",
+      "ok": true,
+      "detail": "{\"t1\": \"=D3+$B4+F$3+$D$4\", \"t2\": \"=SUM(B2:C3)+[src.xlsx]Raw!D4\"}"
+    },
+    {
+      "id": "A01_01_double_click_edit_commits_without_mutating_before_commit",
+      "ok": true,
+      "detail": "{\"beforeCommit\": null, \"after\": {\"valueType\": \"text\", \"value\": \"0007\"}}"
+    },
+    {
+      "id": "A01_02_text_number_0007_not_converted_numeric_canonical_converted",
+      "ok": true,
+      "detail": "{\"A1\": {\"valueType\": \"text\", \"value\": \"0007\"}, \"A2\": {\"valueType\": \"number\", \"value\": 3}, \"B2\": {\"valueType\": \"formulaText\", \"value\": \"=A2*3\", \"cachedValue\": 9, \"cachedType\": \"number\"}}"
+    },
+    {
+      "id": "A01_03_shift_extend_selection_range",
+      "ok": true,
+      "detail": "{\"sheet\": \"Sheet1\", \"anchor\": \"B2\", \"focus\": \"C4\", \"range\": \"B2:C4\", \"bounds\": {\"startRow\": 2, \"startColumn\": 2, \"endRow\": 4, \"endColumn\": 3}}"
+    },
+    {
+      "id": "A01_04_paste_rectangle_only_target_region_and_types_preserved",
+      "ok": true,
+      "detail": "{\"changed\": [\"Sheet1!D4\", \"Sheet1!D5\", \"Sheet1!E4\", \"Sheet1!E5\"], \"D4\": {\"valueType\": \"text\", \"value\": \"0007\"}, \"E5\": {\"valueType\": \"formulaText\", \"value\": \"=D5*3\", \"cachedValue\": 9, \"cachedType\": \"number\"}, \"schemaErrors\": []}"
+    },
+    {
+      "id": "A01_05_undo_restores_pasted_rectangle_and_apply_contracts",
+      "ok": true,
+      "detail": "{\"undoSchemaErrors\": [], \"revision\": \"g10\", \"restored\": {\"assetId\": \"asset:a01\", \"range\": \"Sheet1!D4:E5\", \"selector\": {\"kind\": \"sheet.range\", \"sheet\": \"Sheet1\", \"range\": \"D4:E5\"}}}"
+    },
+    {
+      "id": "A01_06_redo_restores_paste",
+      "ok": true,
+      "detail": "{\"schemaErrors\": []}"
+    },
+    {
+      "id": "A01_07_paste_clears_empty_source_cells_within_rectangle_only",
+      "ok": true,
+      "detail": "{\"H2\": {\"valueType\": \"text\", \"value\": \"F2val\"}, \"H3\": null}"
+    },
+    {
+      "id": "A01_08_undo_restores_cleared_destination_cells",
+      "ok": true,
+      "detail": "{\"H2\": {\"valueType\": \"text\", \"value\": \"keep\"}, \"H3\": {\"valueType\": \"text\", \"value\": \"keep2\"}}"
+    },
+    {
+      "id": "A01_09_date_cell_typed_and_text_0007_intact",
+      "ok": true,
+      "detail": "{\"date\": {\"valueType\": \"date\", \"value\": \"2026-12-16\"}}"
+    },
+    {
+      "id": "A01_10_empty_undo_stack_error_contract",
+      "ok": true,
+      "detail": "{\"errorCode\": \"invalid_command\"}"
+    },
+    {
+      "id": "A01_11_cancel_edit_leaves_cell_unchanged",
+      "ok": true,
+      "detail": "{\"J1\": null}"
+    },
+    {
+      "id": "A01_12_apply_result_contract_and_text_not_coerced_in_arithmetic",
+      "ok": true,
+      "detail": "{\"K1\": {\"valueType\": \"formulaText\", \"value\": \"=A1+1\", \"cachedValue\": \"#VALUE!\", \"cachedType\": \"error\"}}"
+    },
+    {
+      "id": "A02_01_formula_text_and_cached_value",
+      "ok": true,
+      "detail": "{\"B1\": {\"valueType\": \"formulaText\", \"value\": \"=A1*$C$1\", \"cachedValue\": 10, \"cachedType\": \"number\"}}"
+    },
+    {
+      "id": "A02_02_fill_down_relative_with_absolute_lock",
+      "ok": true,
+      "detail": "{\"B\": [[\"=A1*$C$1\", 10], [\"=A2*$C$1\", 20], [\"=A3*$C$1\", 30]], \"schemaErrors\": []}"
+    },
+    {
+      "id": "A02_03_input_change_updates_cached_value_once",
+      "ok": true,
+      "detail": "{\"B2\": {\"valueType\": \"formulaText\", \"value\": \"=A2*$C$1\", \"cachedValue\": 40, \"cachedType\": \"number\"}}"
+    },
+    {
+      "id": "A02_04_fill_right_and_down_mixed_refs",
+      "ok": true,
+      "detail": "{\"E2\": \"=$A2+B$1\", \"F2\": \"=$A2+C$1\", \"E3\": \"=$A3+B$1\", \"cached\": [102, 202, 103]}"
+    },
+    {
+      "id": "A02_05_relative_refs_fill_block",
+      "ok": true,
+      "detail": "{\"D1\": {\"valueType\": \"formulaText\", \"value\": \"=A1+B1\", \"cachedValue\": 3, \"cachedType\": \"number\"}, \"E1\": {\"valueType\": \"formulaText\", \"value\": \"=B1+C1\", \"cachedValue\": 2, \"cachedType\": \"number\"}, \"D2\": {\"valueType\": \"formulaText\", \"value\": \"=A2+B2\", \"cachedValue\": 30, \"cachedType\": \"number\"}}"
+    },
+    {
+      "id": "A02_06_sum_average_max_ranges_and_cache_refresh",
+      "ok": true,
+      "detail": "{\"before\": [12, 4, 6], \"after\": [18, 6, 12]}"
+    },
+    {
+      "id": "A02_07_formula_text_preserved_whitespace_and_relative_shift",
+      "ok": true,
+      "detail": "{\"B1\": {\"valueType\": \"formulaText\", \"value\": \"= A1 + 1\", \"cachedValue\": 2, \"cachedType\": \"number\"}, \"B2\": {\"valueType\": \"formulaText\", \"value\": \"= A2 + 1\", \"cachedValue\": 3, \"cachedType\": \"number\"}}"
+    },
+    {
+      "id": "A02_08_invalid_formula_and_unknown_function_rejected_atomically",
+      "ok": true,
+      "detail": "{\"bad1\": \"invalid_request\", \"bad2\": \"unsupported_operation\"}"
+    },
+    {
+      "id": "A02_09_local_cycle_rejected_with_concrete_path_no_mutation",
+      "ok": true,
+      "detail": "{\"path\": [\"Sheet1!A1\", \"Sheet1!B1\", \"Sheet1!A1\"]}"
+    },
+    {
+      "id": "A02_10_range_dependency_cycle_rejected",
+      "ok": true,
+      "detail": "{\"path\": [\"Sheet1!A1\", \"Sheet1!B2\", \"Sheet1!A1\"]}"
+    },
+    {
+      "id": "A02_11_fill_out_of_bounds_formula_ref_rejected_without_partial_write",
+      "ok": true,
+      "detail": "{\"error\": \"invalid_ref\", \"details\": {\"reason\": \"invalid_ref\"}}"
+    },
+    {
+      "id": "A03_01_external_formula_evaluates_and_registers_links",
+      "ok": true,
+      "detail": "{\"D2\": {\"valueType\": \"formulaText\", \"value\": \"=SUM([src.xlsx]Raw!B2:B4)\", \"cachedValue\": 8, \"cachedType\": \"number\"}, \"links\": 3}"
+    },
+    {
+      "id": "A03_02_pick_external_reference_from_other_pane_selection",
+      "ok": true,
+      "detail": "{\"picked\": \"=[src.xlsx]Raw!B2\", \"E2\": {\"valueType\": \"formulaText\", \"value\": \"=[src.xlsx]Raw!B2\", \"cachedValue\": 3, \"cachedType\": \"number\"}}"
+    },
+    {
+      "id": "A03_03_source_change_updates_target_exactly_once_with_event",
+      "ok": true,
+      "detail": "{\"D2\": {\"valueType\": \"formulaText\", \"value\": \"=SUM([src.xlsx]Raw!B2:B4)\", \"cachedValue\": 9, \"cachedType\": \"number\"}, \"externalUpdates\": 1, \"d2Updates\": 1, \"runEvents\": 1}"
+    },
+    {
+      "id": "A03_04_refresh_when_up_to_date_is_noop",
+      "ok": true,
+      "detail": "{\"refreshed\": [{\"ok\": true, \"skipped\": true, \"reason\": \"up_to_date\", \"node\": \"asset:dst:Raw!D2\"}, {\"ok\": true, \"skipped\": true, \"reason\": \"up_to_date\", \"node\": \"asset:dst:Raw!E2\"}]}"
+    },
+    {
+      "id": "A03_05_source_undo_restores_target_cache_and_undo_contract",
+      "ok": true,
+      "detail": "{\"B4\": {\"valueType\": \"number\", \"value\": 5}, \"D2\": {\"valueType\": \"formulaText\", \"value\": \"=SUM([src.xlsx]Raw!B2:B4)\", \"cachedValue\": 8, \"cachedType\": \"number\"}, \"externalUpdates\": 2}"
+    },
+    {
+      "id": "A03_06_cross_file_cycle_returns_concrete_path_atomic_rollback",
+      "ok": true,
+      "detail": "{\"path\": [\"asset:dst:Raw!D2\", \"asset:src:Raw!B3\", \"asset:dst:Raw!D2\"], \"links\": 4}"
+    },
+    {
+      "id": "A03_07_unknown_external_alias_rejected",
+      "ok": true,
+      "detail": "{\"error\": \"invalid_ref\"}"
+    },
+    {
+      "id": "A03_08_link_nodes_reflect_latest_values",
+      "ok": true,
+      "detail": "{\"targetNode\": {\"value\": 8, \"valueType\": \"number\"}, \"sourceB4\": {\"value\": 5, \"valueType\": \"number\"}}"
+    },
+    {
+      "id": "Q05_01_same_name_workbooks_distinct_files",
+      "ok": true,
+      "detail": "{\"name\": \"G1.xlsx\", \"hashA\": \"dca1ad98b60fffea\", \"hashB\": \"b43baedd3df6f69b\"}"
+    },
+    {
+      "id": "Q05_02_text_number_date_formula_empty_cells_preserved",
+      "ok": true,
+      "detail": "{\"A2\": {\"valueType\": \"text\", \"value\": \"0007\"}, \"A3\": {\"valueType\": \"date\", \"value\": \"2026-12-16\"}, \"B3\": {\"valueType\": \"formulaText\", \"value\": \"=B2*2\", \"cachedValue\": 6, \"cachedType\": \"number\"}, \"emptyD5\": null}"
+    },
+    {
+      "id": "Q05_03_distinct_workbook_summaries",
+      "ok": true,
+      "detail": "{\"shaA\": \"d06903060fb73401\", \"shaB\": \"f2f60917137605be\"}"
+    },
+    {
+      "id": "Q05_04_edit_one_file_changes_only_target_summary",
+      "ok": true,
+      "detail": "{\"A_changed\": true, \"B_unchanged\": true, \"A_B3\": {\"valueType\": \"formulaText\", \"value\": \"=B2*2\", \"cachedValue\": 12, \"cachedType\": \"number\"}, \"B_B3\": {\"valueType\": \"formulaText\", \"value\": \"=B2*2\", \"cachedValue\": 10, \"cachedType\": \"number\"}}"
+    },
+    {
+      "id": "Q05_05_updated_workbook_xlsx_roundtrip_preserves_types_and_caches",
+      "ok": true,
+      "detail": "{\"roundtripCells\": [\"A1\", \"A2\", \"A3\", \"B2\", \"B3\"], \"origUnchanged\": true}"
+    },
+    {
+      "id": "Q05_06_unsupported_formats_explicit_unsupported_format",
+      "ok": true,
+      "detail": "{\"docx\": [false, \"unsupported_format\", true], \"xls\": [false, \"unsupported_format\", true], \"ods\": [false, \"unsupported_format\", true], \"pdf\": [false, \"unsupported_format\", true]}"
+    },
+    {
+      "id": "Q05_07_malformed_xlsx_is_explicit_invalid_request",
+      "ok": true,
+      "detail": "{\"error\": \"invalid_request\"}"
+    },
+    {
+      "id": "Q05_08_xlsx_macro_part_explicitly_rejected",
+      "ok": true,
+      "detail": "{\"error\": \"unsupported_capability\", \"details\": {\"feature\": \"macros\", \"part\": \"xl/vbaProject.bin\", \"reason\": \"unsupported_capability\"}}"
+    },
+    {
+      "id": "Q05_09_complex_fixture_explicit_downgrade_no_data_loss",
+      "ok": true,
+      "detail": "{\"error\": \"unsupported_capability\", \"details\": {\"feature\": \"unsupported_part\", \"part\": \"docProps/app.xml\", \"reason\": \"unsupported_capability\"}}"
+    },
+    {
+      "id": "Q05_10_csv_tsv_text_roundtrip_and_typed_export_explicit_rejection",
+      "ok": true,
+      "detail": "{\"csv\": {\"A1\": {\"valueType\": \"text\", \"value\": \"0007\"}, \"B2\": {\"valueType\": \"text\", \"value\": \"hello, world\"}}, \"typedCsvError\": \"unsupported_capability\"}"
+    },
+    {
+      "id": "ST01_register_grid_asset_in_sandbox_contract_valid",
+      "ok": true,
+      "detail": "{\"assetId\": \"asset:grid:store\", \"revisionId\": \"r1\"}"
+    },
+    {
+      "id": "ST02_open_from_store_restores_typed_cells",
+      "ok": true,
+      "detail": "{\"baseRev\": \"r1\", \"sessionId\": \"sess-1\"}"
+    },
+    {
+      "id": "ST03_draft_edit_persisted_through_store_log",
+      "ok": true,
+      "detail": "{\"draftRev\": 1, \"lastLogType\": \"draft.edit\"}"
+    },
+    {
+      "id": "ST04_confirmed_draft_survives_store_restart",
+      "ok": true,
+      "detail": "{\"C1\": {\"value\": \"draft-note\", \"valueType\": \"text\"}, \"baseRev\": \"r1\"}"
+    },
+    {
+      "id": "ST05_commit_publishes_revision_and_original_write_still_closed",
+      "ok": true,
+      "detail": "{\"commit\": \"r2\", \"replay\": true, \"originalUntouched\": true}"
+    },
+    {
+      "id": "ST06_committed_revision_reopens_with_same_cells",
+      "ok": true,
+      "detail": "{\"reopenedC1\": {\"value\": \"draft-note\", \"valueType\": \"text\"}, \"storedRevision\": \"r2\"}"
+    },
+    {
+      "id": "ST07_store_log_sequence_and_sandbox_only",
+      "ok": true,
+      "detail": "{\"logTypes\": [\"project.init\", \"asset.register\", \"session.open\", \"draft.edit\", \"revision.commit\", \"session.open\"]}"
+    }
+  ]
+}

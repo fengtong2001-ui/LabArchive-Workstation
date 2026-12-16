@@ -1,0 +1,25 @@
+# ADR-02 资源需求与已用测量（2026-12-16）
+
+本机：macOS 27.2.1 (26B131) arm64，Mac16,12，Apple M4，16 GB；验收运行结束时 `df -k /` 可用 28,523,912 KiB（约 27.2 GiB；主人提示剩余约 22GB，二者口径/时点不同，均远高于本卡临时依赖约 150–180 MB）。未安装任何全局工具；两路线依赖都只装入本次临时工作目录（`<WORK>`），仓库内只保留锁定清单与样例源码。
+
+## 1 已执行（临时目录，均在测试阶段用 sandbox-exec deny network* 断网）
+
+| 路线 | 依赖/来源 | 安装方式与耗时 | 磁盘/文件 | 进程峰值 RSS | 测试总墙钟（含进程启动） |
+|---|---|---|---|---|---|
+| A Univer 开源无头 | npm registry.npmjs.org；锁定 81 包（package-lock.json） | `npm ci --ignore-scripts`：热缓存 0.95 s；首次冷安装实测约 13.3 s（78+3 包） | `node_modules` 文件字节 108,770,262 B（103.73 MiB），`du -sk` 128,172 KiB，7,740 文件 | 155.41 MiB（Node process.memoryUsage.rss 末次） | 279.0 ms；16 PASS / 0 FAIL |
+| B 轻量 OOXML Python | PyPI；`requirements.lock.txt` 8 个运行包（venv 共 10 分发含 pip/setuptools） | `python3 -m venv` + `pip install -r requirements.lock.txt`：4.90 s（联网安装；测试阶段断网） | venv 文件字节 46,416,578 B（44.27 MiB），`du -sk` 48,304 KiB，1,398 文件 | 88.53 MiB（resource.ru_maxrss，macOS bytes/1024/1024） | 277.8 ms；46 PASS / 0 FAIL |
+
+合计临时工作目录约 155,460,843 B（148.26 MiB；`du -sk` 约 176,780 KiB）。测试沙箱探针：同 profile 下 `node fetch` 输出 `CONNECT_BLOCKED ENOTFOUND`（rc=1），证明测试未依赖网络。未启动任何 GUI 窗口/应用。
+
+## 2 待批准（本卡未下载、未安装、未试跑）
+
+| 候选 | 来源与大小（2026-12-16 HTTP HEAD / GitHub API 实测元数据） | 许可 | 预计资源 | 备注 |
+|---|---|---|---|---|
+| LibreOffice 26.8.3 macOS aarch64 | https://download.documentfoundation.org/libreoffice/stable/26.8.3/mac/aarch64/LibreOffice_26.8.3_MacOS_aarch64.dmg ，HTTP Content-Length 300,731,117 B（约 286.8 MiB） | MPL-2.0（官方 Licenses 页面原文） | 安装展开后预计 >1 GB（未实测，需批准后核验） | 无头 `soffice --headless` + UNO 是首选完整引擎升级对照；下载+安装 >500MB，需主人/肥鱼批准 |
+| ONLYOFFICE DesktopEditors v10.0.0 arm64 | https://github.com/ONLYOFFICE/DesktopEditors/releases/tag/v10.0.0 ，ONLYOFFICE-arm.dmg 324.4 MB | AGPL-3.0（仓库 master LICENSE） | dmg 324.4 MB，安装后预计 >700MB（未实测） | 无头入口与嵌入条件未验证；AGPL 需法务评估 |
+| ONLYOFFICE Docs Community | https://github.com/ONLYOFFICE/DocumentServer | AGPL-3.0 | 服务栈 + 无 Docker（本机缺 Docker），>500MB | 需服务/容器架构与法务评估，不适用于本机轻量离线方案 |
+| Univer Pro exchange-node 1.6.3 | 未安装；仅元数据估算 | "Univer Office SDK Licensing" 商业许可，无授权密钥 | 锁定树 107 包；全平台解包元数据和 456.5 MiB（本机 darwin-arm64 子集更小，未实装） | 需商业授权决策，不只是下载批准 |
+
+## 3 判定口径
+
+以上为单次功能冒烟的资源观测（含进程启动墙钟、末次 RSS 或 ru_maxrss），不等同于规划第 27 节的 P95/N=30 性能门槛；不得把本表当作产品性能或发布放行依据。

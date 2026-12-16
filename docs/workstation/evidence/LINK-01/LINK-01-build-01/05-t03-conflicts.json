@@ -1,0 +1,96 @@
+{
+  "task": "LINK-01",
+  "scenario": "T03 cycle/invalidation/ambiguous/external change/rebind",
+  "result": {
+    "cycle": {
+      "rejected": true,
+      "path": [
+        "C",
+        "A",
+        "B",
+        "C"
+      ],
+      "selfPath": [
+        "A",
+        "A"
+      ],
+      "linksBefore": 2,
+      "linksAfter": 3
+    },
+    "deleteColumn": {
+      "affected": [
+        "analysis",
+        "field"
+      ],
+      "resolveCode": "ref_invalidated",
+      "lateStatus": "stale",
+      "auditSeq": 1
+    },
+    "ambiguous": {
+      "candidates": [
+        "Raw!C2:C4",
+        "Raw!C2:D4"
+      ],
+      "resolvedByRebind": true
+    },
+    "externalChange": {
+      "conflict": {
+        "assetId": "asset:G1:main",
+        "oldFingerprint": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "newFingerprint": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "locator": "G1-renamed.xlsx"
+      },
+      "affected": [
+        "analysis",
+        "field",
+        "source"
+      ],
+      "lateStatus": "stale",
+      "frozenStillReadable": true
+    },
+    "auditLog": [
+      {
+        "type": "rebind",
+        "seq": 1,
+        "nodeId": "source",
+        "note": "user reselected C2:C4 after column delete",
+        "oldSelector": {
+          "kind": "sheet.range",
+          "sheet": "Raw",
+          "range": "B2:B4"
+        },
+        "newSelector": {
+          "kind": "sheet.range",
+          "sheet": "Raw",
+          "range": "C2:C4"
+        },
+        "newAssetId": "asset:G1:main",
+        "affected": [
+          "analysis",
+          "field"
+        ]
+      },
+      {
+        "type": "rebind",
+        "seq": 2,
+        "nodeId": "source",
+        "note": "user chose first candidate",
+        "oldSelector": {
+          "kind": "sheet.range",
+          "sheet": "Raw",
+          "range": "C2:C4"
+        },
+        "newSelector": {
+          "kind": "sheet.range",
+          "sheet": "Raw",
+          "range": "C2:C4"
+        },
+        "newAssetId": "asset:G1:main",
+        "affected": [
+          "analysis",
+          "field"
+        ]
+      }
+    ]
+  }
+}

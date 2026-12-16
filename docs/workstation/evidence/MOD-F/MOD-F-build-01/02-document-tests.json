@@ -1,0 +1,232 @@
+{
+  "task": "MOD-F",
+  "contractVersion": "1.0.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-16T14:04:53+0800",
+  "pass": 44,
+  "fail": 0,
+  "scope": "F01 text/style/cross-page paste; F02 dynamic/frozen fields; F03 dynamic/frozen graph DOCX export; Q06 report DOCX structure; STORE hooks",
+  "results": [
+    {
+      "id": "B01_contract_version",
+      "ok": true,
+      "detail": "1.0.0"
+    },
+    {
+      "id": "B02_frozen_contracts_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B03_protected_existing_files_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 605, \"diffs\": []}"
+    },
+    {
+      "id": "B04_ref01_document_reference_evidence_unchanged",
+      "ok": true,
+      "detail": "{\"diffs\": []}"
+    },
+    {
+      "id": "B05_document_editor_stdlib_only_no_worker_core_ui",
+      "ok": true,
+      "detail": "{\"badImports\": [], \"forbiddenHits\": []}"
+    },
+    {
+      "id": "B06_docx_adapter_stdlib_only_no_editor_core_ui",
+      "ok": true,
+      "detail": "{\"badImports\": [], \"forbiddenHits\": []}"
+    },
+    {
+      "id": "B07_no_direct_filesystem_imports_in_document_editor_adapter",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "B08_error_codes_exist_in_frozen_contract",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "B09_docx_capabilities_mark_external_word_reopen_unverified",
+      "ok": true,
+      "detail": "{\"externalWordReopen\": \"unverified (not installed/approved; structure/zip checks only)\"}"
+    },
+    {
+      "id": "F01_01_style_hierarchy_resolution_and_cycle_rejection",
+      "ok": true,
+      "detail": "{\"h3Chain\": [\"Normal\", \"Heading1\", \"Heading2\", \"Heading3\"], \"h3Level\": 3, \"cycleError\": \"invalid_command\"}"
+    },
+    {
+      "id": "F01_02_chinese_text_insert_cursor_undo_redo",
+      "ok": true,
+      "detail": "{\"text\": \"实验记录：中文输入测试 2026\", \"undoText\": \"实验记录 2026\"}"
+    },
+    {
+      "id": "F01_03_invalid_style_rejected",
+      "ok": true,
+      "detail": "{\"error\": \"invalid_request\"}"
+    },
+    {
+      "id": "F01_04_paragraph_styles_order_and_style_change",
+      "ok": true,
+      "detail": "{\"order\": [\"标题段落\", \"一级标题\", \"二级标题\", \"正文段落\"], \"style\": \"Heading3\"}"
+    },
+    {
+      "id": "F01_05_split_paragraph_preserves_style_and_order",
+      "ok": true,
+      "detail": "{\"first\": \"实验记录\", \"second\": \"：中文输入测试 2026\"}"
+    },
+    {
+      "id": "F01_06_heading_keep_with_next_not_orphaned",
+      "ok": true,
+      "detail": "{\"headPage\": 2, \"followPage\": 2, \"pages\": 2}"
+    },
+    {
+      "id": "F01_07_cross_page_paste_preserves_content_breaks_styles_and_undo",
+      "ok": true,
+      "detail": "{\"beforePages\": 2, \"afterPages\": 3, \"undoPages\": 2, \"inserted\": 5}"
+    },
+    {
+      "id": "F01_08_page_breaks_legal_no_blank_pages",
+      "ok": true,
+      "detail": "{\"pages3\": 3, \"topPages\": 1}"
+    },
+    {
+      "id": "F01_09_delete_block_removes_attached_comment_and_undo_restores",
+      "ok": true,
+      "detail": "{\"commentsAfterDelete\": 1}"
+    },
+    {
+      "id": "F02_01_inline_dynamic_field_precision_11_decimals_and_source_metadata",
+      "ok": true,
+      "detail": "{\"display\": \"P = 0.02131164113\", \"locate\": {\"fieldId\": \"fld1\", \"display\": \"P = 0.02131164113\", \"sourceRefs\": [\"Raw!B2:B4\", \"Raw!C2:C4\"], \"inputVersion\": \"r1\", \"inputDigest\": \"sha256:cfe70ff017a734e29f5b673ac09033369a1191b8a75191569f36ad3b11dbde10\", \"method\": \"ttest_independent_two_sample\", \"parameters\": {\"equal_variance\": true, \"alternative\": \"two-sided\", \"alpha\": 0.05, \"confidenceLevel\": 0.95}, \"frozen\": false, \"stale\": false, \"pendingVersion\": null}}"
+    },
+    {
+      "id": "F02_02_frozen_field_keeps_source_version_and_marked_display",
+      "ok": true,
+      "detail": "{\"display\": \"P = 0.02131164113（冻结副本，来源 r1）\", \"frozen\": true}"
+    },
+    {
+      "id": "F02_03_source_change_marks_dynamic_field_stale_without_showing_old_value",
+      "ok": true,
+      "detail": "{\"staleDisplay\": \"P = [待刷新：绑定 r1，源 r2]\", \"staleValue\": null, \"para\": \"统计结果：P = [待刷新：绑定 r1，源 r2]\"}"
+    },
+    {
+      "id": "F02_04_refresh_dynamic_updates_value_version_and_locate_precision",
+      "ok": true,
+      "detail": "{\"display\": \"P = 0.28786413473\", \"locate\": {\"fieldId\": \"fld1\", \"display\": \"P = 0.28786413473\", \"sourceRefs\": [\"Raw!B2:B4\", \"Raw!C2:C4\"], \"inputVersion\": \"r2\", \"inputDigest\": \"sha256:196d10521691a2cfde8446d7651855d26618ac48d59deb78039c5518176f8462\", \"method\": \"ttest_independent_two_sample\", \"parameters\": {\"equal_variance\": true, \"alternative\": \"two-sided\", \"alpha\": 0.05, \"confidenceLevel\": 0.95}, \"frozen\": false, \"stale\": false, \"pendingVersion\": null}}"
+    },
+    {
+      "id": "F02_05_source_undo_refresh_restores_dynamic_value_frozen_unchanged",
+      "ok": true,
+      "detail": "{\"dynamicVersion\": \"r3\", \"frozenVersion\": \"r1\"}"
+    },
+    {
+      "id": "F02_06_reopen_preserves_dynamic_frozen_fields_and_locators",
+      "ok": true,
+      "detail": "{\"dynamic\": \"P = 0.02131164113\", \"frozen\": \"P = 0.02131164113（冻结副本，来源 r1）\"}"
+    },
+    {
+      "id": "F02_07_reopened_frozen_field_readable_after_new_source_update",
+      "ok": true,
+      "detail": "{\"frozen\": \"P = 0.02131164113（冻结副本，来源 r1）\", \"dynamic\": \"P = 0.28786413473\"}"
+    },
+    {
+      "id": "F03_01_dynamic_graph_insert_caption_bookmark_and_png",
+      "ok": true,
+      "detail": "{\"caption\": \"图 1 两组均值\", \"figure\": 1, \"png\": {\"width\": 96, \"height\": 64, \"sha256\": \"fbbc99fdc80bb89dcbaac5d7a9429a4328ad71bbff00fe154934e4597d5888a8\", \"bytes\": 300}, \"means\": [2.0, 5.0]}"
+    },
+    {
+      "id": "F03_02_frozen_copy_separate_caption_bookmark_and_same_bytes",
+      "ok": true,
+      "detail": "{\"captions\": [\"图 1 两组均值\", \"图 2 两组均值（冻结副本，来源 r1）\"], \"bookmarks\": [\"fig_1\", \"fig_2\"]}"
+    },
+    {
+      "id": "F03_03_source_change_marks_dynamic_image_stale_frozen_unchanged",
+      "ok": true,
+      "detail": "{\"dynamicStale\": true, \"dynamicCaption\": \"图 1 两组均值（待刷新：绑定 r1，源 r2）\", \"frozenSha\": \"fbbc99fdc80b\"}"
+    },
+    {
+      "id": "F03_04_refresh_dynamic_updates_graph_version_and_png_preserving_frozen",
+      "ok": true,
+      "detail": "{\"dynamic\": {\"version\": \"r2\", \"sha\": \"4641bda8178e\", \"means\": [3.0, 5.0]}, \"frozen\": {\"version\": \"r1\", \"sha\": \"fbbc99fdc80b\", \"means\": [2.0, 5.0]}}"
+    },
+    {
+      "id": "F03_05_undo_source_refresh_restores_dynamic_graph_frozen_still_r1",
+      "ok": true,
+      "detail": "{\"dynamic\": {\"version\": \"r3\", \"sha\": \"d307c63a596c\", \"means\": [2.0, 5.0]}, \"frozen\": {\"version\": \"r1\", \"sha\": \"fbbc99fdc80b\"}}"
+    },
+    {
+      "id": "F03_06_docx_export_contains_two_visible_png_images_and_reopens",
+      "ok": true,
+      "detail": "{\"parts\": [\"word/media/image1.png\", \"word/media/image2.png\"], \"reopenedImages\": [[\"图 1 两组均值\", \"d307c63a59\"], [\"图 2 两组均值（冻结副本，来源 r1）\", \"fbbc99fdc8\"]]}"
+    },
+    {
+      "id": "F03_07_invalid_graph_binding_rejected",
+      "ok": true,
+      "detail": "{\"error\": \"invalid_request\"}"
+    },
+    {
+      "id": "Q06_01_report_structure_order_styles_figures_bookmarks",
+      "ok": true,
+      "detail": "{\"figures\": [1, 2], \"bookmarks\": [\"title\", \"methods\", \"results\", \"fig_1\", \"fig_2\", \"tbl_1\"], \"pages\": 4, \"comments\": 2}"
+    },
+    {
+      "id": "Q06_02_cross_page_table_splits_and_pages_nonempty",
+      "ok": true,
+      "detail": "{\"pageCount\": 4, \"tableSplits\": [{\"tableId\": \"t1\", \"startPage\": 3, \"endPage\": 4, \"pageRows\": [{\"page\": 3, \"rows\": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}, {\"page\": 4, \"rows\": [13, 14, 15]}]}]}"
+    },
+    {
+      "id": "Q06_03_internal_reopen_matches_order_pages_figures_bookmarks_styles",
+      "ok": true,
+      "detail": "{\"reopenPages\": 4, \"reopenBookmarks\": [\"title\", \"methods\", \"results\", \"fig_1\", \"fig_2\", \"tbl_1\"]}"
+    },
+    {
+      "id": "Q06_04_reopened_frozen_objects_readable_and_separate_after_update",
+      "ok": true,
+      "detail": "{\"dynamicField\": \"P = 0.28786413473\", \"frozenField\": \"P = 0.02131164113（冻结副本，来源 r1）\", \"images\": [[\"图 1 两组均值（动态）\", \"r2\", \"4641bda817\"], [\"图 2 两组均值（冻结副本，来源 r1）\", \"r1\", \"fbbc99fdc8\"]]}"
+    },
+    {
+      "id": "Q06_05_docx_zip_parts_required_images_and_visible_drawings",
+      "ok": true,
+      "detail": "{\"parts\": [\"[Content_Types].xml\", \"_rels/.rels\", \"word/_rels/document.xml.rels\", \"word/comments.xml\", \"word/document.xml\", \"word/header1.xml\", \"word/media/image1.png\", \"word/media/image2.png\", \"word/styles.xml\"], \"mediaHashes\": {\"word/media/image1.png\": \"4641bda8178efd2439c3c31eac55ac6991c3647b499c7880cd556ac2d16c015b\", \"word/media/image2.png\": \"fbbc99fdc80bb89dcbaac5d7a9429a4328ad71bbff00fe154934e4597d5888a8\"}, \"imageBlockHashes\": [\"4641bda8178efd2439c3c31eac55ac6991c3647b499c7880cd556ac2d16c015b\", \"fbbc99fdc80bb89dcbaac5d7a9429a4328ad71bbff00fe154934e4597d5888a8\"]}"
+    },
+    {
+      "id": "Q06_06_docx_xml_structure_chinese_styles_header_comments_bookmarks_table",
+      "ok": true,
+      "detail": "{\"bookmarksInDocx\": {\"title\": true, \"methods\": true, \"results\": true, \"fig_1\": true, \"fig_2\": true, \"tbl_1\": true}, \"rows\": 16, \"hasChinese\": true}"
+    },
+    {
+      "id": "Q06_07_adapter_read_docx_structure_roundtrip",
+      "ok": true,
+      "detail": "{\"paragraphs\": 7, \"images\": 2, \"tables\": 1, \"comments\": [{\"commentId\": \"c1\", \"author\": \"审稿人甲\", \"initials\": \"甲\", \"text\": \"请核对检验方法与排除项。\", \"targetBlockId\": \"p3\"}, {\"commentId\": \"c2\", \"author\": \"审稿人乙\", \"initials\": \"乙\", \"text\": \"P 值字段需能双击定位到 Raw!B2:B4。\", \"targetBlockId\": \"p6\"}], \"bookmarks\": [\"title\", \"methods\", \"results\", \"fig_1\", \"fig_2\", \"tbl_1\"]}"
+    },
+    {
+      "id": "Q06_08_unknown_docx_parts_preserved_opaque_roundtrip",
+      "ok": true,
+      "detail": "{\"opaquePartPreserved\": true}"
+    },
+    {
+      "id": "Q06_09_unsupported_formats_macros_tracked_changes_malformed_rejected",
+      "ok": true,
+      "detail": "{\"pdf\": \"unsupported_format\", \"malformed\": \"invalid_request\", \"macro\": true, \"tracked\": true}"
+    },
+    {
+      "id": "ST01_open_document_from_store_restores_fields_comments_header_graph",
+      "ok": true,
+      "detail": "{\"header\": \"存储页眉\", \"comments\": 1, \"bookmarks\": [\"fig_1\"]}"
+    },
+    {
+      "id": "ST02_document_draft_persisted_sandbox_only",
+      "ok": true,
+      "detail": "{\"draftRev\": 1}"
+    },
+    {
+      "id": "ST03_resume_draft_commit_idempotent_original_write_closed",
+      "ok": true,
+      "detail": "{\"commit\": \"r2\", \"replay\": true, \"gate\": \"read_only\"}"
+    }
+  ]
+}

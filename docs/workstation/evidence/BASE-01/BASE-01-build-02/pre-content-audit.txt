@@ -1,0 +1,23 @@
+候选文件数: 129
+
+== 密钥模式扫描 ==
+  mac/SheetGrid.swift:113 assigned secret: 'token:NSObjectProtocol'
+  mac/SheetGrid.swift:242 assigned secret: 'token=NotificationCenter'
+  命中数: 2
+
+== 个人路径 / 邮箱模式扫描 ==
+  命中数: 0
+
+== 二进制/非文本文件（仅登记类型，不解析内容）==
+  BIN fixtures/复制预览.docx 37251 bytes
+  BIN fixtures/复制预览.pptx 29760 bytes
+  BIN fixtures/复制预览.xlsx 6399 bytes
+  BIN mac/DeskPrototype/Assets/phase.png 74183 bytes
+  BIN mac/DeskPrototype/Assets/tissue.png 477916 bytes
+  BIN mac/DeskPrototype/Assets/wood.jpg 924532 bytes
+  BIN mac/Resources/AppIcon.icns 1740909 bytes
+  BIN mac/Resources/AppIcon.png 818424 bytes
+  BIN mac/Resources/OfficeTemplates/Empty.docx 36569 bytes
+  BIN mac/Resources/OfficeTemplates/Empty.pptx 28101 bytes
+  BIN mac/Resources/OfficeTemplates/Empty.xlsx 4778 bytes
+  二进制文件数: 11

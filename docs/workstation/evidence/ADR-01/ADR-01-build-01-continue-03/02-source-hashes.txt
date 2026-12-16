@@ -1,0 +1,52 @@
+## experiments/ADR-01 源文件 SHA-256
+8a97a372f87f18a352584614428403543aa4cee620b26cf870950ee8d76d4298  experiments/ADR-01/00-CANDIDATES.md
+3f77448b6b68508566105677dbd97e500bea74f1e3dd4a17edb117367bbca204  experiments/ADR-01/spec/adr01-spec-v1.md
+f26745548770218227a9d59139af410a0805bb836c92acfbb7f78d0a6f41ce51  experiments/ADR-01/route-a-wkwebview/AdrCore.swift
+56b2cc3855e740fef6fff88e9632f8efb6f2d58267f0e0dae13e30aa76194b24  experiments/ADR-01/route-a-wkwebview/HostApp.swift
+7016b8c915a08fc7572bbc11d0eb152e4a4444cb8c2042309f136d548d1ed619  experiments/ADR-01/route-a-wkwebview/build.sh
+e3895ae35315f9ba3a5a4e112f9c76e0af1ce2ad4f411d01ac5f18062fde6007  experiments/ADR-01/route-a-wkwebview/main.swift
+42bbf39025305e20eec334a6063f024aa6d3c4c2dcc4251fd366175c5a49f1ce  experiments/ADR-01/route-b-tauri/Cargo.toml
+487059eaf8a947b80f20a9aacac038a5047b2ad69d2401b827376c67d6fe847f  experiments/ADR-01/route-b-tauri/build.rs
+9de3b976cb614a8e5987cccdb102651cf1b9255e698d4aa2186d886eec731bb6  experiments/ADR-01/route-b-tauri/build.sh
+99ff4f72af0d93c2a677308ad80c23aad4a37d2074942aebb41bddde0b9cf6a4  experiments/ADR-01/route-b-tauri/capabilities/default.json
+475673bdddacbb7f2b73403339854d01ea73ab8472261a5ef11fd19691209faa  experiments/ADR-01/route-b-tauri/src/adr_core.rs
+ac5a7cb2a466a65071733e3ad29e8e87953f3edb8a45ce876b88c7696f09b93a  experiments/ADR-01/route-b-tauri/src/host.rs
+d24d1075c79fdd55ffdab455a4f8fa436c4acf1f1d04dde6964db0ef5ed549d4  experiments/ADR-01/route-b-tauri/src/main.rs
+8f3f73e9227c3f3243ec17e8e18bc68ded270bd31bd40a03c96566b1407b2da9  experiments/ADR-01/route-b-tauri/tauri.conf.json
+7f2355f3c974b6e3af161fa655e2a7fc366ae41fc870777c9164722e6fa5e083  experiments/ADR-01/shared-web/app.css
+305b0ff203adb23be200ab42845687a24d85b346aa685ed8886582dc328a94d0  experiments/ADR-01/shared-web/app.js
+8133115b324fb07f5c960db65141154aee8b9d5fb0b64f9ffa7606bce4337396  experiments/ADR-01/shared-web/bridge.js
+1c45e8ead6c84cafca01433ee5bc1488e7cff5a7dd27031b2c92d4e3568106f2  experiments/ADR-01/shared-web/index.html
+2167c6ac90f17a07940881d0269e93eb5504c8f8acbf2b037de48140c6ea3e58  experiments/ADR-01/tools/adr01_continue_verify.py
+109d71fa3ca0200a3b88319e2fe231d6b3ba35d8de6d83e9117b2f61c903c623  experiments/ADR-01/tools/adr01_harness.py
+7131c8edbef4938acbdf75e056d5d457ed530c01a1d973b879104febb16fe427  experiments/ADR-01/tools/adr01_weights.py
+2e9c674ee4280a61eeb025d23f2c9ceb0b39564a08bf1c6aecef2f99b41a375e  experiments/ADR-01/tools/drive-basic.json
+bb0af08db16668fa6e93b3077da195bdb35469157d501cea82d65f63800bcf2e  experiments/ADR-01/tools/drive-continue-dual-1.json
+89ed9333cf6c1b3fe5c84c0bc5f5ca4bd421257fa0b5cebd9ec988157791b712  experiments/ADR-01/tools/drive-continue-dual-2.json
+2e8c6aa6a53c8fcc13774d48657448c5147e398f9483b9ee960904a825ffceb1  experiments/ADR-01/tools/drive-continue-focus.json
+6f61cb7353abba2566cefe94762be91729df556f3d22f5444a180820403ac506  experiments/ADR-01/tools/drive-continue-full.json
+f3df916d48c77b7054edd11032e18c762f03eec35efc5ce27b9c87f6ca4599f2  experiments/ADR-01/tools/drive-continue-identity.json
+7fa2e7cbdfe5ba0d814d32fe9d17ece7b47b07874755d9dbd91cf937e446f3fb  experiments/ADR-01/tools/drive-continue-measure.json
+3a877b4a0a7f0f2d13b6ec537c8b15cdb22ed71da4c44b550ee6be117f94b395  experiments/ADR-01/tools/drive-continue-nofocus-1.json
+f4f61c6edc5ce395d592d8356d9e3c24564e73bee67ded8e9c4958d44cfed123  experiments/ADR-01/tools/drive-continue-nofocus-2.json
+c962fe0f48a6f520b28e606e89ade2e966ff9bd53d3f30771f4b636896c76568  experiments/ADR-01/tools/drive-continue-reopen.json
+2edecce61fb7dc4aece1f54560aade7e41ff5a58bbc04e9b3211f889bbea8fea  experiments/ADR-01/tools/drive-continue-repeat.json
+087e856cc9169e49e2340721057fb0bfed56f95362cf0e37d57f5adf2fa68cf6  experiments/ADR-01/tools/drive-crash.json
+5754b154df16662600194cab1fd11da042db380e454c3db0918c3f6ec41ca19e  experiments/ADR-01/tools/drive-dual-1.json
+536a59ef986dc8c1656da7788b9cfe5580271d22f65c945789e47764456ffadb  experiments/ADR-01/tools/drive-dual-2.json
+f4d02c3ca5f0ec82d8c3aaf2e0133e2e6e71c663efabeb698b8a6b4ed91d5f0a  experiments/ADR-01/tools/drive-dump.json
+79a9964e4d186d4aeacb152f3332e5b433d03701cd86ee16cf789e25d8ed681d  experiments/ADR-01/tools/drive-identity.json
+337b4aa3f95ebdac77e61e56ffb85e4859b1287495407c6c2731345de593a0d6  experiments/ADR-01/tools/drive-reopen.json
+78b47aed7602d5c03677f013f623843a225326e1d91413fd2697e652b74d26a5  experiments/ADR-01/tools/make-fixtures.py
+fbba89da700fe2ebb78fd26f9a4ed07e5d0f86a6fd3ef5cba60672c0e97d0dd8  experiments/ADR-01/tools/make-icon.py
+48b1ce29fd7d29b7074e227154f203477ec7c3de2603ce0cb332bd1a280fb43d  experiments/ADR-01/tools/netprobe.py
+
+## 夹具基准散列
+甲 bytes=354 sha256=7b3fd6ce351b8782a1a7f2f40b04531db54ff7f815f6a56e157a98e35f91c54c
+乙 bytes=381 sha256=8a7f2bd27a42a41cdc034654288beb3517fc4157839356851b52290c61c9e590
+丙 bytes=375 sha256=a62b40a42edb0cb55062f4cca7d88ee66feecfc0d1555c72c3be7bda8a194b25
+manifest_sha256=786f25940b9444bd5d1d0f5862a19392f18f62574a730f4d9a299a698a6a0318
+
+## 构建命令与退出码（本轮）
+A: bash experiments/ADR-01/route-a-wkwebview/build.sh 构建/工作站-M0/ADR-01/ADR-01-build-01-continue-03/Adr01RouteA.app  exit=0
+B: bash experiments/ADR-01/route-b-tauri/build.sh 构建/工作站-M0/ADR-01/ADR-01-build-01-continue-03/Adr01RouteB.app 构建/工作站-M0/ADR-01/ADR-01-build-01-continue-03/target  exit=0

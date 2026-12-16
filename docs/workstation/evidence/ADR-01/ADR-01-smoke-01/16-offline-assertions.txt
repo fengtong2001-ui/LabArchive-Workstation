@@ -1,0 +1,8 @@
+PASS	control.outside_connect_ok	CONNECT_OK
+PASS	control.inside_blocked	CONNECT_FAIL PermissionError [Errno 1] Operation not permitted
+PASS	A.offline_ready_operable	A.offline app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 367, "windows": 2} exit=0 stderr=
+PASS	A.offline_edit_save	edits=[('w1', 'setCell'), ('w2', 'setCell')] routed=[('w1', 'save', 'menu'), ('w2', 'save', 'key')] commits=['w1', 'w2'] rejects=0
+PASS	A.offline_files_and_no_tmp	甲_changed=True 乙_changed=True 丙_unchanged=True stray=[]
+PASS	B.offline_ready_operable	B.offline app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 338, "windows": 2} exit=0 stderr=
+PASS	B.offline_edit_save	edits=[('w1', 'setCell'), ('w2', 'setCell')] routed=[('w1', 'save', 'menu'), ('w2', 'save', 'key')] commits=['w1', 'w2'] rejects=0
+PASS	B.offline_files_and_no_tmp	甲_changed=True 乙_changed=True 丙_unchanged=True stray=[]

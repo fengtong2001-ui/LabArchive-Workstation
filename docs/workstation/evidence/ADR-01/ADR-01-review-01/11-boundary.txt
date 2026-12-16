@@ -1,0 +1,15 @@
+# 边界与同源静态核对
+PASS	A.core_no_host_api	hits=[]
+PASS	B.core_no_host_api	hits=[]
+PASS	shared_web_no_direct_host_index.html	hits=[]
+PASS	shared_web_no_direct_host_app.js	hits=[]
+PASS	shared_web_no_direct_host_app.css	hits=[]
+PASS	shared_web_bridge_only_allowed_hosts	allowed=True hits=[]
+PASS	A.packaged_web_equal_app.css	
+PASS	A.packaged_web_equal_app.js	
+PASS	A.packaged_web_equal_bridge.js	
+PASS	A.packaged_web_equal_index.html	
+PASS	B.csp_restrictive	default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost
+PASS	B.capabilities_minimal	['core:default']
+PASS	B.tauri_2_12_6_locked	
+PASS	B.identifier	local.adr01.routeB

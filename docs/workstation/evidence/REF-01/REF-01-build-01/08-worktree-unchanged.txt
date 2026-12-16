@@ -1,0 +1,32 @@
+# 收尾：工作副本与本卡目录状态（相对仓库根执行）
+date_utc=2026-12-14T18:17:19Z
+--- git status --short --branch ---
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? docs/
+?? mac/DeskPrototype/
+--- git rev-parse HEAD ---
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+--- git ls-files 计数 ---
+     100
+--- 已跟踪文件是否被改动（应仍只有领取前的两处） ---
+mac/ArchiveApp.swift
+mac/SpecialistFormats.swift
+--- 索引是否变化（diff --cached） ---
+cached_diff_exit=0
+--- catalog.tsv 散列与 mtime ---
+sha256 0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe
+mtime_utc 2026-12-14T05:03:07.809230Z
+--- PLAN.md / check.py 散列（未改动佐证，仅记录当前值） ---
+docs/workstation/PLAN.md 7e14909545baa8c73ba5e17241d517c13e0c023ea21d338e20291c6639f11710
+docs/workstation/check.py f96e86c76b3203d23113d44809ccbe59e1e19f2d7cf7338e8aa5a770024d8b05
+docs/workstation/TEMPLATES.md ec2871dbbb06214bde104d8a950c4643eb3cb6ae9e2d323bc18cf7cf21cfa7fa
+--- 本卡新增目录文件计数 ---
+evidence:       53 个文件
+构建:           17 个文件
+--- 证据中是否出现个人绝对路径 ---
+scan_exit=0
+--- 证据中是否出现密钥字样 ---
+scan_exit=0

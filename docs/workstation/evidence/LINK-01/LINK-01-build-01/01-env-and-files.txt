@@ -1,0 +1,17 @@
+# LINK-01 环境与文件清单
+
+时间：2026-12-16T12:55:12+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6
+依赖：仅 Python 3.9.6 标准库；未安装第三方依赖；未启动 GUI/窗口；纯内存图测试不写仓库文件。
+
+## files in core/links
+8f404abd78cadd52ef93e8468bfe45b7a7796100048dd5f4c0229e3295f5104d    6463  core/links/README.md
+4cf98e75566ac34f405d8d0377bcbb364a1d5a1066027d439032f0580531df0b     410  core/links/__init__.py
+1777e013b3c6f04fee2db932e2bc4e19a90363b37c03fc6de6d7e7281b34eb5f   16322  core/links/engine.py
+be7299508254c5960ba743f5c61820a4f470136a8e877299590920382403832c    1190  core/links/envelope.py
+e63adb0e3fb73e9d35309a0e7775487fadfb6f6eb174ab9d873acae4a2fe4e5f   31155  core/links/graph.py
+
+## files in tests/links
+12148047d822437bd87fdc36055676d4b226e91a88ec67be391ebff0db8f9d41    4128  tests/links/README.md
+962e0b687f3d5829b8a4b92be8adf3a46e17304a4139a3a01c7d30ab4ad77713   45888  tests/links/run_tests.py
+

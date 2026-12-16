@@ -1,0 +1,90 @@
+{
+  "task": "DEMO-02",
+  "scenario": "external EndNote/Zotero/WPS/Office/ImageJ desktop reopen and GUI/Office boundaries marked unverified",
+  "result": {
+    "references": {
+      "verified": false,
+      "policy": "headless boundary: no EndNote/Zotero/Office/WPS/GUI launch; no user library/attachment/config read or write; no network",
+      "softwareStatement": "EndNote and Zotero desktop software are not installed/downloaded/launched by this card; native library files and user configs were not accessed",
+      "profiles": {
+        "endnote": {
+          "profileId": "endnote",
+          "label": "EndNote 风格参考配置",
+          "desktopSoftware": "EndNote desktop (not launched/verified)",
+          "nativeLibraries": [
+            ".enl",
+            ".enlp",
+            ".sqlite",
+            "EndNote XML"
+          ],
+          "unverifiedCapabilities": [
+            "real EndNote desktop open/import/export",
+            "EndNote styles/filters",
+            "Word plugin citation fields",
+            "EndNote sync/login",
+            "PDF annotations"
+          ],
+          "verified": false,
+          "reason": "headless_boundary_forbids_launching_gui_reference_software_or_reading_user_libraries",
+          "requiredForVerification": "owner-approved isolated desktop window/VM and sandboxed library copies",
+          "currentEvidence": "internal profile tests only (RIS/BibTeX, citation port, merge/undo)"
+        },
+        "zotero": {
+          "profileId": "zotero",
+          "label": "Zotero 风格参考配置",
+          "desktopSoftware": "Zotero desktop (not launched/verified)",
+          "nativeLibraries": [
+            "zotero.sqlite",
+            "storage/",
+            "Zotero RDF/JSON"
+          ],
+          "unverifiedCapabilities": [
+            "real Zotero desktop open/import/export",
+            "zotero.sqlite/storage",
+            "Word/LibreOffice plugin fields",
+            "Zotero sync/login",
+            "PDF annotations"
+          ],
+          "verified": false,
+          "reason": "headless_boundary_forbids_launching_gui_reference_software_or_reading_user_libraries",
+          "requiredForVerification": "owner-approved isolated desktop window/VM and sandboxed library copies",
+          "currentEvidence": "internal profile tests only (RIS/BibTeX, citation port, merge/undo)"
+        }
+      }
+    },
+    "wps": {
+      "verified": false,
+      "policy": "headless boundary: no WPS/GUI launch, no WPS user config/data read or write, no real WPS reopen claimed",
+      "softwareStatement": "WPS Office 12.1.25205 is present per owner/handoff environment note (proprietary GUI-only); this card did not launch or inspect it",
+      "components": {
+        "word": {
+          "component": "word",
+          "wpsLabel": "WPS 文字",
+          "softwareNote": "本机按工单/主人环境说明有 WPS Office 12.1.25205（专有 GUI-only）；本卡未启动、未读取其配置/数据",
+          "verified": false,
+          "reason": "headless_boundary_forbids_launching_gui_wps_or_reading_user_config",
+          "requiredForVerification": "主人批准的可见窗口/后续阶段，在隔离副本上人工/录屏核对 DOCX 打开无修复提示、分页/样式/字体替换表现",
+          "currentEvidence": "轻量 OOXML 结构/内部快照测试仅证明无头内部子集，不等价于 WPS 实机重开"
+        },
+        "sheet": {
+          "component": "sheet",
+          "wpsLabel": "WPS 表格",
+          "softwareNote": "WPS Office 12.1.25205 未启动、未读取配置/数据",
+          "verified": false,
+          "reason": "headless_boundary_forbids_launching_gui_wps_or_reading_user_config",
+          "requiredForVerification": "主人批准的可见窗口/后续阶段，在隔离副本上核对 XLSX 打开、选区/粘贴/自动求和表现",
+          "currentEvidence": "MOD-A 网格公开操作与 WPS 兼容层无头测试，不等价于 WPS 实机"
+        },
+        "slides": {
+          "component": "slides",
+          "wpsLabel": "WPS 演示",
+          "softwareNote": "WPS Office 12.1.25205 未启动、未读取配置/数据",
+          "verified": false,
+          "reason": "headless_boundary_forbids_launching_gui_wps_or_reading_user_config",
+          "requiredForVerification": "主人批准的可见窗口/后续阶段，在隔离副本上核对 PPTX 打开、动态/冻结图与版式表现",
+          "currentEvidence": "MOD-G 无头测试与轻量 PPTX 结构检查，不等价于 WPS 实机"
+        }
+      }
+    }
+  }
+}

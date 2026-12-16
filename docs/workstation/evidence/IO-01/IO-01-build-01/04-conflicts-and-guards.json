@@ -1,0 +1,30 @@
+{
+  "task": "IO-01",
+  "scenario": "fingerprint/stat/staged conflicts, cancel, guards",
+  "result": {
+    "conflictFingerprint": {
+      "code": "fingerprint_mismatch",
+      "actions": [
+        "compare",
+        "reload",
+        "saveAs"
+      ],
+      "message": "file changed externally; refusing to overwrite",
+      "targetPreserved": "EXTERNAL-BYTES\n"
+    },
+    "conflictStaged": {
+      "code": "fingerprint_mismatch",
+      "reason": "external_modified_during_write",
+      "actions": [
+        "compare",
+        "reload",
+        "saveAs"
+      ],
+      "targetPreserved": "STAGED-EXTERNAL\n"
+    },
+    "boundary": {
+      "contractsCompared": 56,
+      "protectedCompared": 700
+    }
+  }
+}

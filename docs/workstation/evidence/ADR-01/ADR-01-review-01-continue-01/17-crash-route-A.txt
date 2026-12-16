@@ -1,0 +1,29 @@
+route=A session={"IOConsoleLocked": false, "CGSSessionScreenIsLocked": null, "kCGSSessionOnConsoleKey": true, "managername": "Aqua", "cg": "CGSSessionScreenIsLocked=nil"}
+victim pid=34194 exit=-9 journal_records_before_kill=2
+survivor pid=34195 exit=0
+clean_recovered=[{'records': 2, 'skipped': 0, 'torn': False}] exit=0
+torn_recovered=[{'records': 2, 'skipped': 0, 'torn': True}] exit=0
+files before={"\u7532": ["66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", 258], "\u4e59": ["682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", 258], "\u4e19": ["50228d3c340d22c3f40d3a324ecc67d6d2221d28c7e5d0bbfaea4c0199952c3f", 264]} after={"\u7532": ["66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", 258], "\u4e59": ["682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", 258], "\u4e19": ["50228d3c340d22c3f40d3a324ecc67d6d2221d28c7e5d0bbfaea4c0199952c3f", 264]}
+说明：只对自建 victim PID 发 SIGKILL；撕裂尾行由验收员向自建临时 journal 追加截断字节构造。
+
+## 断言
+PASS	A.victim_edit_before_kill	journal_records=2
+PASS	A.victim_sigkilled	killed_alive=True exit=-9
+PASS	A.survivor_alive_after_kill	survivor_poll_after_0.3s=True
+PASS	A.survivor_completed	exit=0 state=('404.5', '验收幸存实例继续')
+PASS	A.clean_recovery	exit=0 recovered=[{'records': 2, 'skipped': 0, 'torn': False}] state=('303.5', '验收崩溃前草稿', 2)
+PASS	A.torn_recovery	exit=0 recovered=[{'records': 2, 'skipped': 0, 'torn': True}] state=('303.5', '验收崩溃前草稿')
+PASS	A.crash_files_untouched	甲=True 乙=True 丙=True
+
+## survivor 事件
+1	95	doc.opened	w1	{"bytes": 258, "cols": 3, "fingerprint": "682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", "locator": "<TMP>/crash-A/乙/记录.md", "rows": 4}
+2	95	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	176	window.opened	w1	{"locator": "<TMP>/crash-A/乙/记录.md", "title": "记录.md · 495eb4346a3c4978"}
+4	416	app.ready		{"appActive": false, "keyWindow": "", "pagesReady": 1, "t_ready_ms": 416, "windows": 1}
+5	1160	window.key	w1	{"appActive": true}
+6	1488	window.focus_request	w1	{"appActive": true, "ok": true}
+7	1590	edit.applied	w1	{"c": 0, "old": "201.0", "op": "setCell", "r": 0, "value": "404.5"}
+8	4420	edit.applied	w1	{"old": "验收合成文档乙。", "op": "setNote", "text": "验收幸存实例继续"}
+9	5455	host.note		{"kind": "dump", "state": [{"cells": [["404.5", "202.0", "203.0"], ["204.0", "205.0", "206.0"], ["207.0", "208.0", "209.0"], ["210.0", "211.0", "212.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "495eb4346a3c4978", "fingerprint": "682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", "locator": "<TMP>/crash-A/乙/记录.md", "note": "验收幸存实例继续", "rev": 2, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成乙", "undoDepth": 2, "window": "w1"}]}
+10	5556	host.metrics		{"phys_footprint": 28230784, "resident_size": 105250816, "resident_size_peak": 105349120, "windows": 1}
+11	5556	app.exit		{"code": 0, "reason": "drive-quit"}

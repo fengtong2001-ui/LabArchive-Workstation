@@ -1,0 +1,48 @@
+{
+  "task": "MOD-F",
+  "scenario": "F01 text/styles/cross-page paste/pagination",
+  "result": {
+    "styleChain": [
+      "Normal",
+      "Heading1",
+      "Heading2",
+      "Heading3"
+    ],
+    "styleLevels": {
+      "Heading1": 1,
+      "Heading3": 3
+    },
+    "chineseText": "实验记录：中文输入测试 2026",
+    "split": [
+      "实验记录",
+      "：中文输入测试 2026"
+    ],
+    "keepWithNext": {
+      "headingPage": 2,
+      "followingPage": 2,
+      "pageCount": 2
+    },
+    "crossPagePaste": {
+      "beforePages": 2,
+      "afterPages": 3,
+      "undoPages": 2,
+      "insertedBlocks": [
+        "p5",
+        "p6",
+        "pb2",
+        "p7",
+        "p8"
+      ],
+      "texts": [
+        "甲段",
+        "乙段",
+        "跨页后的丙段",
+        "丁段",
+        "甲段",
+        "乙段",
+        "跨页后的丙段",
+        "丁段"
+      ]
+    }
+  }
+}

@@ -1,0 +1,91 @@
+# PACT-01 示例、错误目录与端口映射
+
+## v1.0.0 examples (37)
+file	def	intent	kind	description
+open.request.json	OpenRequest	capabilities.open	request	Open restricted workbook handle with write access.
+open.success.json	OpenResult	capabilities.open	success	Session opened read-write with revision r7 and declared capabilities.
+open.unsupported-capability.error.json	ErrorResponse	capabilities.open	error	Unknown required capability returns Unsupported error instead of silent data loss.
+resolve.request.json	ResolveRequest	selection.resolve	request	Resolve ObjectRef for Raw!B2:B4 at revision r7.
+resolve.success.json	ResolveResult	selection.resolve	success	Resolved range coordinates, source asset/revision and unit.
+resolve.invalidated.error.json	ErrorResponse	selection.resolve	error	Ambiguous/renamed target returns explicit invalidation with reselect path.
+apply.request.success.json	ApplyRequest	apply	request	ObjectRef + apply request: set Raw!B4 from 3 to 6 on baseRev r7.
+apply.success.r7-r8.json	ApplyResult	apply	success	Apply success: nextRev r8, changed range Raw!B4, inverse restores 3, DatasetChanged event tx17.
+event.dataset-changed.json	Event	apply	event	DatasetChanged event broadcast for transaction tx17 with sequence 1.
+apply.request.conflict.json	ApplyRequest	apply	request	Stale-base apply request: baseRev r6 while current is r7 (ObjectRef at r6).
+apply.conflict.error.json	ErrorResponse	apply	error	Apply conflict: baseRev r6 != current r7; no mutation, offers compare/reload/saveAs.
+apply.frozen.error.json	ErrorResponse	apply	error	Mutation of frozen revision r1 is refused with frozen_target.
+apply.type-mismatch.error.json	ErrorResponse	apply	error	Number value for text target is rejected with type_mismatch.
+undo.request.json	UndoRequest	undo	request	Undo transaction tx17 on baseRev r8.
+undo.success.json	UndoResult	undo	success	Undo success: nextRev r9, Raw!B4 restored to 3, inverse restores 6.
+link.create.request.json	LinkCreateRequest	link.create	request	Reference link from workbook range to analysis field.
+link.create.success.json	LinkCreateResult	link.create	success	Link created with edge id and affected endpoints.
+link.create.cycle.error.json	ErrorResponse	link.create	error	Cycle-forming link is refused with concrete cycle path.
+unlink.request.json	UnlinkRequest	link.unlink	request	Remove link-1.
+unlink.success.json	UnlinkResult	link.unlink	success	Link removed; affected endpoints reported.
+run.start.request.json	RunStartRequest	run.start	request	Start S1 independent two-sample equal-variance t-test on B2:B4 vs C2:C4 at r7.
+run.start.success.json	RunResult	run.start	success	Run accepted/running with input version vector and engine descriptor.
+run.result.success.json	RunResult	run.start	success	Run succeeded with structured outputs bound to inputVersions r7.
+run.result.stale.json	RunResult	run.start	stale-result	Late result computed on r7 after current moved to r8: historyOnly, not applied to current UI.
+run.cancel.request.json	RunCancelRequest	run.cancel	request	Cancel running run-s1-001.
+run.cancel.success.json	RunCancelResult	run.cancel	success	Cancel confirmed.
+prepare.request.json	PrepareRequest	prepare	request	Prepare candidate for G1.xlsx at expectedRevision r9 / expectedFingerprint.
+prepare.success.json	PrepareResult	prepare	success	Candidate validated, backup reference and impact list returned.
+prepare.fingerprint-mismatch.error.json	ErrorResponse	prepare	error	External modification detected: fingerprint mismatch refuses commit preparation.
+commit.request.json	CommitRequest	commit	request	Commit candidate cand-001 with idempotencyKey.
+commit.success.json	CommitResult	commit	success	Commit accepted: receipt with backup reference and revision transition r9->r10.
+commit.idempotent-replay.json	CommitResult	commit	success	Repeated idempotencyKey returns the same receipt with idempotentReplay=true and no second revision.
+prepare.invalid-draft.error.json	ErrorResponse	prepare	error	Candidate has zero bytes; validation fails and original is unchanged.
+snapshot.request.json	SnapshotRequest	snapshot	request	Request recoverable snapshot at revision r9 before closing.
+snapshot.success.json	SnapshotResult	snapshot	success	Recoverable view captured with documents, revision and draft count.
+dispose.request.json	DisposeRequest	dispose	request	Dispose session and release subscriptions/handles/timers.
+dispose.success.json	DisposeResult	dispose	success	Session disposed; released counts reported.
+
+## v1.1.0 additive-only examples (4)
+file	def	intent	kind	description
+open.success.optional-fields.json	OpenResult	capabilities.open	success	Forward-compatible minor addition: new optional fields only (old v1.0 consumer must ignore them).
+apply.success.optional-fields.json	ApplyResult	apply	success	Forward-compatible minor addition: extra optional fields in ApplyResult/changedRange/inverse.
+objectref.optional-fields.json	ObjectRef	selection.resolve	optional	Forward-compatible ObjectRef with optional displayName/metadata/hint.
+resolve.invalidated.optional-fields.json	ErrorResponse	selection.resolve	error	Forward-compatible error response with extra optional error.docUrl field.
+
+## error catalog (25)
+code	recoverable	actions	description
+unsupported_version	false	none	Request contractVersion major is not supported by this consumer/service.
+unsupported_capability	false	none	A required capability or version is unknown; return Unsupported and do not drop required data.
+unsupported_format	false	none	File format is not supported by the selected adapter/capability set.
+unsupported_operation	false	reselect	Operation or selector kind is not implemented by this adapter/service.
+invalid_request	false	none	Request is malformed or missing required fields.
+invalid_ref	false	reselect	ObjectRef or selector is malformed or points to an unknown shape.
+not_found	true	reload	Session, object, run, link or target was not found.
+ref_invalidated	true	compare,reload,reselect	Reference is invalidated/ambiguous after rename, delete, unit change or external edit; stop auto-reconnect.
+stale_revision	true	reload,compare,saveAs	Referenced revision is not the current revision for this operation.
+version_conflict	true	compare,reload,saveAs	baseRev does not match current revision; list compare/reload/saveAs paths and do not mutate.
+frozen_target	false	none	Target is a frozen snapshot/revision and cannot be mutated without explicit upgrade.
+read_only	false	none	Session or handle is read-only; no write was attempted.
+permission_denied	false	none	Restricted handle or permission policy refused the action.
+invalid_command	false	none	commandId/transaction/operation is duplicate or invalid for this state.
+type_mismatch	false	none	Value type is not allowed for the target object or operation.
+cycle_detected	false	none	Link would create a cycle; details.path names the concrete path.
+run_cancelled	true	retry	Run or task was cancelled; no result was applied as current.
+timeout	true	retry,cancel	Deadline or time budget exceeded; stop and report partial state.
+resource_exhausted	true	retry	Memory or resource budget exceeded; result is not current.
+validation_failed	true	reload	Candidate validation or readback failed; original remains unchanged.
+fingerprint_mismatch	true	compare,reload,saveAs	Expected fingerprint/revision does not match the current target; do not overwrite.
+commit_conflict	true	compare,reload,saveAs	Commit conflicted with a concurrent or moved target; preserve both sides.
+idempotency_conflict	false	none	Same idempotencyKey was reused with a different candidate or request.
+session_disposed	false	reconnect	Session was already disposed; reopen or reconnect.
+internal_error	true	retry	Unexpected internal failure; keep recoverable state and traceId.
+
+## ports (7 families / 12 intents)
+intent	family	requestDef	resultDef	idempotent	errors
+capabilities.open	capabilities / open	OpenRequest	OpenResult	false	invalid_request,unsupported_version,unsupported_capability,unsupported_format,permission_denied
+selection.resolve	selection / resolve	ResolveRequest	ResolveResult	true	invalid_request,unsupported_version,invalid_ref,not_found,ref_invalidated,unsupported_operation,session_disposed
+apply	apply / undo	ApplyRequest	ApplyResult	true	invalid_request,unsupported_version,invalid_ref,version_conflict,stale_revision,frozen_target,type_mismatch,read_only,session_disposed
+undo	apply / undo	UndoRequest	UndoResult	true	invalid_request,unsupported_version,version_conflict,invalid_command,frozen_target,read_only,session_disposed
+link.create	link / unlink	LinkCreateRequest	LinkCreateResult	false	invalid_request,unsupported_version,invalid_ref,ref_invalidated,cycle_detected,frozen_target,session_disposed
+link.unlink	link / unlink	UnlinkRequest	UnlinkResult	true	invalid_request,unsupported_version,not_found,session_disposed
+run.start	run / cancel	RunStartRequest	RunResult	false	invalid_request,unsupported_version,invalid_ref,unsupported_operation,resource_exhausted,session_disposed
+run.cancel	run / cancel	RunCancelRequest	RunCancelResult	true	invalid_request,unsupported_version,not_found,session_disposed
+prepare	prepare / commit	PrepareRequest	PrepareResult	false	invalid_request,unsupported_version,read_only,fingerprint_mismatch,validation_failed,session_disposed
+commit	prepare / commit	CommitRequest	CommitResult	true	invalid_request,unsupported_version,read_only,fingerprint_mismatch,commit_conflict,validation_failed,idempotency_conflict,session_disposed
+snapshot	snapshot / dispose	SnapshotRequest	SnapshotResult	true	invalid_request,unsupported_version,not_found,session_disposed
+dispose	snapshot / dispose	DisposeRequest	DisposeResult	true	invalid_request,unsupported_version,not_found,session_disposed

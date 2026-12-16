@@ -1,0 +1,696 @@
+{
+  "task": "ARCH-01",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-16T13:02:38+0800",
+  "pass": 20,
+  "fail": 0,
+  "results": [
+    {
+      "id": "R01_real_repo_pass",
+      "ok": true,
+      "detail": "{\"rc\": 0, \"files\": 90, \"imports\": 149, \"violations\": 0}"
+    },
+    {
+      "id": "R02_legacy_exceptions_listed",
+      "ok": true,
+      "detail": "[{\"path\": \"mac/\", \"exists\": true, \"files\": 60, \"planned\": \"M5/M6 退役评估（WIN-01/REL-01）\"}, {\"path\": \"win/\", \"exists\": true, \"files\": 165, \"planned\": \"WIN-01 / REL-01\"}, {\"path\": \"qa/\", \"exists\": true, \"files\": 25, \"planned\": \"QA-01\"}, {\"path\": \"experiments/\", \"exists\": true, \"files\": 64, \"planned\": \"保留（不迁入正式层）\"}]"
+    },
+    {
+      "id": "R03_new_layers_scanned",
+      "ok": true,
+      "detail": "{\"layerFileCounts\": {\"contracts\": 51, \"core\": 11, \"shell\": 7, \"hosts\": 5, \"editors\": 0, \"adapters\": 0, \"workers\": 0, \"tests\": 16}, \"absentRoots\": [\"editors\", \"adapters\", \"workers\"]}"
+    },
+    {
+      "id": "W01_temp_workspace_baseline_pass",
+      "ok": true,
+      "detail": "{\"rc\": 0, \"violations\": 0}"
+    },
+    {
+      "id": "N_editor_mutual_import",
+      "ok": true,
+      "detail": "{\"beforeRc\": 1, \"byCode\": {\"EDITOR_CROSS_IMPORT\": 2, \"IMPORT_CYCLE\": 1}, \"afterCleanupRc\": 0, \"leftovers\": []}"
+    },
+    {
+      "id": "N_editor_single_import",
+      "ok": true,
+      "detail": "{\"beforeRc\": 1, \"byCode\": {\"EDITOR_CROSS_IMPORT\": 1}, \"afterCleanupRc\": 0, \"leftovers\": []}"
+    },
+    {
+      "id": "N_editor_ts_mutual_import",
+      "ok": true,
+      "detail": "{\"beforeRc\": 1, \"byCode\": {\"EDITOR_CROSS_IMPORT\": 2, \"IMPORT_CYCLE\": 1}, \"afterCleanupRc\": 0, \"leftovers\": []}"
+    },
+    {
+      "id": "N_core_imports_shell",
+      "ok": true,
+      "detail": "{\"beforeRc\": 1, \"byCode\": {\"LAYER_NOT_WHITELISTED\": 1}, \"afterCleanupRc\": 0, \"leftovers\": []}"
+    },
+    {
+      "id": "N_core_cross_domain",
+      "ok": true,
+      "detail": "{\"beforeRc\": 1, \"byCode\": {\"CORE_DOMAIN_IMPORT\": 1}, \"afterCleanupRc\": 0, \"leftovers\": []}"
+    },
+    {
+      "id": "N_shell_imports_host",
+      "ok": true,
+      "detail": "{\"beforeRc\": 1, \"byCode\": {\"LAYER_NOT_WHITELISTED\": 1}, \"afterCleanupRc\": 0, \"leftovers\": []}"
+    },
+    {
+      "id": "N_host_imports_core",
+      "ok": true,
+      "detail": "{\"beforeRc\": 1, \"byCode\": {\"LAYER_NOT_WHITELISTED\": 1}, \"afterCleanupRc\": 0, \"leftovers\": []}"
+    },
+    {
+      "id": "N_forbidden_external",
+      "ok": true,
+      "detail": "{\"beforeRc\": 1, \"byCode\": {\"EXTERNAL_FORBIDDEN\": 1}, \"afterCleanupRc\": 0, \"leftovers\": []}"
+    },
+    {
+      "id": "N_shell_stdlib_not_whitelisted",
+      "ok": true,
+      "detail": "{\"beforeRc\": 1, \"byCode\": {\"STDLIB_NOT_WHITELISTED\": 1}, \"afterCleanupRc\": 0, \"leftovers\": []}"
+    },
+    {
+      "id": "N_shell_import_cycle",
+      "ok": true,
+      "detail": "{\"beforeRc\": 1, \"byCode\": {\"IMPORT_CYCLE\": 1}, \"afterCleanupRc\": 0, \"leftovers\": []}"
+    },
+    {
+      "id": "N_legacy_import",
+      "ok": true,
+      "detail": "{\"beforeRc\": 1, \"byCode\": {\"LEGACY_IMPORT\": 1}, \"afterCleanupRc\": 0, \"leftovers\": []}"
+    },
+    {
+      "id": "N_external_not_whitelisted",
+      "ok": true,
+      "detail": "{\"beforeRc\": 1, \"byCode\": {\"EXTERNAL_NOT_WHITELISTED\": 1}, \"afterCleanupRc\": 0, \"leftovers\": []}"
+    },
+    {
+      "id": "N_contracts_import_shell",
+      "ok": true,
+      "detail": "{\"beforeRc\": 1, \"byCode\": {\"LAYER_NOT_WHITELISTED\": 1}, \"afterCleanupRc\": 0, \"leftovers\": []}"
+    },
+    {
+      "id": "W02_temp_workspace_restored_after_all_cleanup",
+      "ok": true,
+      "detail": "{\"rc\": 0, \"violations\": 0, \"editorsExists\": false}"
+    },
+    {
+      "id": "R04_real_repo_unchanged_pass_after_negative_tests",
+      "ok": true,
+      "detail": "{\"rc\": 0, \"files\": 90}"
+    },
+    {
+      "id": "R05_config_covers_all_layers_including_absent_editors",
+      "ok": true,
+      "detail": "config includes editors layer and violation codes"
+    }
+  ],
+  "realRepo": {
+    "rc": 0,
+    "summary": {
+      "ok": true,
+      "violations": 0,
+      "violationsByCode": {},
+      "filesScanned": 90,
+      "pythonFiles": 28,
+      "jsTsFiles": 1,
+      "importsChecked": 149,
+      "resolvedEdges": 38,
+      "layerFileCounts": {
+        "contracts": 51,
+        "core": 11,
+        "shell": 7,
+        "hosts": 5,
+        "editors": 0,
+        "adapters": 0,
+        "workers": 0,
+        "tests": 16
+      },
+      "cycleCount": 0
+    },
+    "legacyExceptions": [
+      {
+        "path": "mac/",
+        "configuredPath": "mac/",
+        "layer": "legacy-macos-app",
+        "exists": true,
+        "fileCount": 60,
+        "pythonFiles": 0,
+        "reason": "旧版 macOS Swift/AppKit 应用源码，既有 BASE-01 基线，单目录混合宿主/界面/存储，不按新工作台分层",
+        "owner": "legacy BASE-01 snapshot",
+        "removal": "仅在新宿主替换完成后随旧版退役评估，不在 ARCH-01 一次性搬迁",
+        "plannedTask": "M5/M6 退役评估（WIN-01/REL-01）",
+        "checkedByNewRules": false
+      },
+      {
+        "path": "win/",
+        "configuredPath": "win/",
+        "layer": "legacy-windows-app",
+        "exists": true,
+        "fileCount": 165,
+        "pythonFiles": 0,
+        "reason": "旧版 Windows .NET/WinUI 源码，既有基线且未实机验证",
+        "owner": "legacy BASE-01 snapshot",
+        "removal": "随旧版 Windows 退役评估",
+        "plannedTask": "WIN-01 / REL-01",
+        "checkedByNewRules": false
+      },
+      {
+        "path": "qa/",
+        "configuredPath": "qa/",
+        "layer": "legacy-qa-scripts",
+        "exists": true,
+        "fileCount": 25,
+        "pythonFiles": 14,
+        "reason": "旧版构建/复验脚本与 Swift/Java 测试辅助，属旧应用工程工具",
+        "owner": "legacy QA scripts",
+        "removal": "由 QA-01 接入新工作台检查后逐步替换，不搬旧文件",
+        "plannedTask": "QA-01",
+        "checkedByNewRules": false
+      },
+      {
+        "path": "experiments/",
+        "configuredPath": "experiments/",
+        "layer": "research-experiments",
+        "exists": true,
+        "fileCount": 64,
+        "pythonFiles": 11,
+        "reason": "ADR-01/ADR-02 独立试验与证据脚本，一次性研究代码，不属于正式分层",
+        "owner": "ADR-01 / ADR-02",
+        "removal": "保留研究证据，不纳入正式工作台构建",
+        "plannedTask": "保留（不迁入正式层）",
+        "checkedByNewRules": false
+      }
+    ],
+    "absentRoots": [
+      "editors",
+      "adapters",
+      "workers"
+    ]
+  },
+  "negativeCases": [
+    {
+      "case": "editor_mutual_import",
+      "label": "REQUIRED: editors/editor_a <-> editors/editor_b mutual import fails then cleanup passes",
+      "ok": true,
+      "beforeRc": 1,
+      "beforeOks": {
+        "codes": true,
+        "minCounts": true,
+        "files": true,
+        "failOutput": true
+      },
+      "violationsByCode": {
+        "EDITOR_CROSS_IMPORT": 2,
+        "IMPORT_CYCLE": 1
+      },
+      "violations": [
+        {
+          "code": "EDITOR_CROSS_IMPORT",
+          "file": "editors/editor_a/panel.py",
+          "line": 1,
+          "target": "editors/editor_b/panel.py",
+          "cycle": null,
+          "message": "editor editors.editor_a imports peer editor editors.editor_b via editors.editor_b.panel"
+        },
+        {
+          "code": "EDITOR_CROSS_IMPORT",
+          "file": "editors/editor_b/panel.py",
+          "line": 1,
+          "target": "editors/editor_a/panel.py",
+          "cycle": null,
+          "message": "editor editors.editor_b imports peer editor editors.editor_a via editors.editor_a.panel"
+        },
+        {
+          "code": "IMPORT_CYCLE",
+          "file": "editors/editor_a/panel.py",
+          "line": 0,
+          "target": null,
+          "cycle": [
+            "editors/editor_a/panel.py",
+            "editors/editor_b/panel.py",
+            "editors/editor_a/panel.py"
+          ],
+          "message": "import cycle: editors/editor_a/panel.py -> editors/editor_b/panel.py -> editors/editor_a/panel.py"
+        }
+      ],
+      "afterCleanup": {
+        "rc": 0,
+        "violations": 0,
+        "leftovers": [],
+        "outputLine": "RESULT: ARCH CHECK PASS"
+      }
+    },
+    {
+      "case": "editor_single_import",
+      "label": "one-way editor cross import fails EDITOR_CROSS_IMPORT",
+      "ok": true,
+      "beforeRc": 1,
+      "beforeOks": {
+        "codes": true,
+        "minCounts": true,
+        "files": true,
+        "failOutput": true
+      },
+      "violationsByCode": {
+        "EDITOR_CROSS_IMPORT": 1
+      },
+      "violations": [
+        {
+          "code": "EDITOR_CROSS_IMPORT",
+          "file": "editors/editor_a/uses_b.py",
+          "line": 1,
+          "target": "editors/editor_b/__init__.py",
+          "cycle": null,
+          "message": "editor editors.editor_a imports peer editor editors.editor_b via editors.editor_b"
+        }
+      ],
+      "afterCleanup": {
+        "rc": 0,
+        "violations": 0,
+        "leftovers": [],
+        "outputLine": "RESULT: ARCH CHECK PASS"
+      }
+    },
+    {
+      "case": "editor_ts_mutual_import",
+      "label": "TypeScript editors mutual relative import fails then cleanup passes",
+      "ok": true,
+      "beforeRc": 1,
+      "beforeOks": {
+        "codes": true,
+        "minCounts": true,
+        "files": true,
+        "failOutput": true
+      },
+      "violationsByCode": {
+        "EDITOR_CROSS_IMPORT": 2,
+        "IMPORT_CYCLE": 1
+      },
+      "violations": [
+        {
+          "code": "EDITOR_CROSS_IMPORT",
+          "file": "editors/editor_ts_a/panel.ts",
+          "line": 1,
+          "target": "editors/editor_ts_b/panel.ts",
+          "cycle": null,
+          "message": "editor editors.editor_ts_a imports peer editor editors.editor_ts_b via ../editor_ts_b/panel"
+        },
+        {
+          "code": "EDITOR_CROSS_IMPORT",
+          "file": "editors/editor_ts_b/panel.ts",
+          "line": 1,
+          "target": "editors/editor_ts_a/panel.ts",
+          "cycle": null,
+          "message": "editor editors.editor_ts_b imports peer editor editors.editor_ts_a via ../editor_ts_a/panel"
+        },
+        {
+          "code": "IMPORT_CYCLE",
+          "file": "editors/editor_ts_a/panel.ts",
+          "line": 0,
+          "target": null,
+          "cycle": [
+            "editors/editor_ts_a/panel.ts",
+            "editors/editor_ts_b/panel.ts",
+            "editors/editor_ts_a/panel.ts"
+          ],
+          "message": "import cycle: editors/editor_ts_a/panel.ts -> editors/editor_ts_b/panel.ts -> editors/editor_ts_a/panel.ts"
+        }
+      ],
+      "afterCleanup": {
+        "rc": 0,
+        "violations": 0,
+        "leftovers": [],
+        "outputLine": "RESULT: ARCH CHECK PASS"
+      }
+    },
+    {
+      "case": "core_imports_shell",
+      "label": "core -> shell reverse dependency rejected",
+      "ok": true,
+      "beforeRc": 1,
+      "beforeOks": {
+        "codes": true,
+        "minCounts": true,
+        "files": true,
+        "failOutput": true
+      },
+      "violationsByCode": {
+        "LAYER_NOT_WHITELISTED": 1
+      },
+      "violations": [
+        {
+          "code": "LAYER_NOT_WHITELISTED",
+          "file": "core/project/temp_bad.py",
+          "line": 1,
+          "target": "shell/workbench.py",
+          "cycle": null,
+          "message": "core (core.project) may not import shell via shell.workbench"
+        }
+      ],
+      "afterCleanup": {
+        "rc": 0,
+        "violations": 0,
+        "leftovers": [],
+        "outputLine": "RESULT: ARCH CHECK PASS"
+      }
+    },
+    {
+      "case": "core_cross_domain",
+      "label": "core.links -> core.project cross-domain import rejected",
+      "ok": true,
+      "beforeRc": 1,
+      "beforeOks": {
+        "codes": true,
+        "minCounts": true,
+        "files": true,
+        "failOutput": true
+      },
+      "violationsByCode": {
+        "CORE_DOMAIN_IMPORT": 1
+      },
+      "violations": [
+        {
+          "code": "CORE_DOMAIN_IMPORT",
+          "file": "core/links/temp_bad.py",
+          "line": 1,
+          "target": "core/project/store.py",
+          "cycle": null,
+          "message": "core domain core.links imports other core domain core.project via core.project.store"
+        }
+      ],
+      "afterCleanup": {
+        "rc": 0,
+        "violations": 0,
+        "leftovers": [],
+        "outputLine": "RESULT: ARCH CHECK PASS"
+      }
+    },
+    {
+      "case": "shell_imports_host",
+      "label": "shell -> hosts reverse dependency rejected",
+      "ok": true,
+      "beforeRc": 1,
+      "beforeOks": {
+        "codes": true,
+        "minCounts": true,
+        "files": true,
+        "failOutput": true
+      },
+      "violationsByCode": {
+        "LAYER_NOT_WHITELISTED": 1
+      },
+      "violations": [
+        {
+          "code": "LAYER_NOT_WHITELISTED",
+          "file": "shell/temp_bad.py",
+          "line": 1,
+          "target": "hosts/headless/host.py",
+          "cycle": null,
+          "message": "shell (shell) may not import hosts.headless via hosts.headless.host"
+        }
+      ],
+      "afterCleanup": {
+        "rc": 0,
+        "violations": 0,
+        "leftovers": [],
+        "outputLine": "RESULT: ARCH CHECK PASS"
+      }
+    },
+    {
+      "case": "host_imports_core",
+      "label": "hosts -> core dependency rejected",
+      "ok": true,
+      "beforeRc": 1,
+      "beforeOks": {
+        "codes": true,
+        "minCounts": true,
+        "files": true,
+        "failOutput": true
+      },
+      "violationsByCode": {
+        "LAYER_NOT_WHITELISTED": 1
+      },
+      "violations": [
+        {
+          "code": "LAYER_NOT_WHITELISTED",
+          "file": "hosts/headless/temp_bad.py",
+          "line": 1,
+          "target": "core/project/__init__.py",
+          "cycle": null,
+          "message": "hosts (hosts.headless) may not import core.project via core.project"
+        }
+      ],
+      "afterCleanup": {
+        "rc": 0,
+        "violations": 0,
+        "leftovers": [],
+        "outputLine": "RESULT: ARCH CHECK PASS"
+      }
+    },
+    {
+      "case": "forbidden_external",
+      "label": "forbidden GUI/Office engine external import rejected",
+      "ok": true,
+      "beforeRc": 1,
+      "beforeOks": {
+        "codes": true,
+        "minCounts": true,
+        "files": true,
+        "failOutput": true
+      },
+      "violationsByCode": {
+        "EXTERNAL_FORBIDDEN": 1
+      },
+      "violations": [
+        {
+          "code": "EXTERNAL_FORBIDDEN",
+          "file": "shell/temp_bad.py",
+          "line": 1,
+          "target": null,
+          "cycle": null,
+          "message": "forbidden external module 'openpyxl' imported by shell"
+        }
+      ],
+      "afterCleanup": {
+        "rc": 0,
+        "violations": 0,
+        "leftovers": [],
+        "outputLine": "RESULT: ARCH CHECK PASS"
+      }
+    },
+    {
+      "case": "shell_stdlib_not_whitelisted",
+      "label": "shell importing filesystem stdlib os rejected by layer whitelist",
+      "ok": true,
+      "beforeRc": 1,
+      "beforeOks": {
+        "codes": true,
+        "minCounts": true,
+        "files": true,
+        "failOutput": true
+      },
+      "violationsByCode": {
+        "STDLIB_NOT_WHITELISTED": 1
+      },
+      "violations": [
+        {
+          "code": "STDLIB_NOT_WHITELISTED",
+          "file": "shell/temp_bad.py",
+          "line": 1,
+          "target": null,
+          "cycle": null,
+          "message": "stdlib import 'os' is not whitelisted for layer shell"
+        }
+      ],
+      "afterCleanup": {
+        "rc": 0,
+        "violations": 0,
+        "leftovers": [],
+        "outputLine": "RESULT: ARCH CHECK PASS"
+      }
+    },
+    {
+      "case": "shell_import_cycle",
+      "label": "import cycle within shell layer reports concrete cycle path",
+      "ok": true,
+      "beforeRc": 1,
+      "beforeOks": {
+        "codes": true,
+        "minCounts": true,
+        "files": true,
+        "failOutput": true
+      },
+      "violationsByCode": {
+        "IMPORT_CYCLE": 1
+      },
+      "violations": [
+        {
+          "code": "IMPORT_CYCLE",
+          "file": "shell/temp_a.py",
+          "line": 0,
+          "target": null,
+          "cycle": [
+            "shell/temp_a.py",
+            "shell/temp_b.py",
+            "shell/temp_a.py"
+          ],
+          "message": "import cycle: shell/temp_a.py -> shell/temp_b.py -> shell/temp_a.py"
+        }
+      ],
+      "afterCleanup": {
+        "rc": 0,
+        "violations": 0,
+        "leftovers": [],
+        "outputLine": "RESULT: ARCH CHECK PASS"
+      }
+    },
+    {
+      "case": "legacy_import",
+      "label": "new workbench importing legacy mac rejected",
+      "ok": true,
+      "beforeRc": 1,
+      "beforeOks": {
+        "codes": true,
+        "minCounts": true,
+        "files": true,
+        "failOutput": true
+      },
+      "violationsByCode": {
+        "LEGACY_IMPORT": 1
+      },
+      "violations": [
+        {
+          "code": "LEGACY_IMPORT",
+          "file": "core/links/temp_bad.py",
+          "line": 1,
+          "target": null,
+          "cycle": null,
+          "message": "new workbench code imports legacy module 'mac'"
+        }
+      ],
+      "afterCleanup": {
+        "rc": 0,
+        "violations": 0,
+        "leftovers": [],
+        "outputLine": "RESULT: ARCH CHECK PASS"
+      }
+    },
+    {
+      "case": "external_not_whitelisted",
+      "label": "unknown external import rejected by whitelist",
+      "ok": true,
+      "beforeRc": 1,
+      "beforeOks": {
+        "codes": true,
+        "minCounts": true,
+        "files": true,
+        "failOutput": true
+      },
+      "violationsByCode": {
+        "EXTERNAL_NOT_WHITELISTED": 1
+      },
+      "violations": [
+        {
+          "code": "EXTERNAL_NOT_WHITELISTED",
+          "file": "tests/temp_bad.py",
+          "line": 1,
+          "target": null,
+          "cycle": null,
+          "message": "external module 'mystery_lib' is not whitelisted (layer tests)"
+        }
+      ],
+      "afterCleanup": {
+        "rc": 0,
+        "violations": 0,
+        "leftovers": [],
+        "outputLine": "RESULT: ARCH CHECK PASS"
+      }
+    },
+    {
+      "case": "contracts_import_shell",
+      "label": "contracts importing shell rejected",
+      "ok": true,
+      "beforeRc": 1,
+      "beforeOks": {
+        "codes": true,
+        "minCounts": true,
+        "files": true,
+        "failOutput": true
+      },
+      "violationsByCode": {
+        "LAYER_NOT_WHITELISTED": 1
+      },
+      "violations": [
+        {
+          "code": "LAYER_NOT_WHITELISTED",
+          "file": "contracts/temp_bad.py",
+          "line": 1,
+          "target": "shell/workbench.py",
+          "cycle": null,
+          "message": "contracts (contracts) may not import shell via shell.workbench"
+        }
+      ],
+      "afterCleanup": {
+        "rc": 0,
+        "violations": 0,
+        "leftovers": [],
+        "outputLine": "RESULT: ARCH CHECK PASS"
+      }
+    }
+  ],
+  "requiredCounterexample": {
+    "case": "editor_mutual_import",
+    "label": "REQUIRED: editors/editor_a <-> editors/editor_b mutual import fails then cleanup passes",
+    "ok": true,
+    "beforeRc": 1,
+    "beforeOks": {
+      "codes": true,
+      "minCounts": true,
+      "files": true,
+      "failOutput": true
+    },
+    "violationsByCode": {
+      "EDITOR_CROSS_IMPORT": 2,
+      "IMPORT_CYCLE": 1
+    },
+    "violations": [
+      {
+        "code": "EDITOR_CROSS_IMPORT",
+        "file": "editors/editor_a/panel.py",
+        "line": 1,
+        "target": "editors/editor_b/panel.py",
+        "cycle": null,
+        "message": "editor editors.editor_a imports peer editor editors.editor_b via editors.editor_b.panel"
+      },
+      {
+        "code": "EDITOR_CROSS_IMPORT",
+        "file": "editors/editor_b/panel.py",
+        "line": 1,
+        "target": "editors/editor_a/panel.py",
+        "cycle": null,
+        "message": "editor editors.editor_b imports peer editor editors.editor_a via editors.editor_a.panel"
+      },
+      {
+        "code": "IMPORT_CYCLE",
+        "file": "editors/editor_a/panel.py",
+        "line": 0,
+        "target": null,
+        "cycle": [
+          "editors/editor_a/panel.py",
+          "editors/editor_b/panel.py",
+          "editors/editor_a/panel.py"
+        ],
+        "message": "import cycle: editors/editor_a/panel.py -> editors/editor_b/panel.py -> editors/editor_a/panel.py"
+      }
+    ],
+    "afterCleanup": {
+      "rc": 0,
+      "violations": 0,
+      "leftovers": [],
+      "outputLine": "RESULT: ARCH CHECK PASS"
+    }
+  }
+}

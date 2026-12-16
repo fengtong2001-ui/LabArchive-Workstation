@@ -1,0 +1,18 @@
+# 被保护文件清单与工作树核对（验收运行后）
+pre_manifest_count=10109 checked=10109 changed=0 missing=0
+changed_files=[]
+missing_files=[]
+head_before=c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0 head_after=c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0 same=True
+index_sha256_before=a3055e38f5130c01bc840850516a81f7100db810bfbd0dfd7e0fbe4bb67a65e1 index_sha256_after=a3055e38f5130c01bc840850516a81f7100db810bfbd0dfd7e0fbe4bb67a65e1 same=True
+排除项：本会话新增证据目录/构建目录，以及按工单维护的 tasks.json/HANDOFF.md/STATUS.md；其余工作树文件全部纳入清单。
+说明：清单包含 experiments、施工与既有证据、上一轮验收证据、mac/win/qa/fixtures、规划/校验器/任务原表、已有构建目录等；0 变更 0 缺失表示未触碰被验对象与用户既有文件。
+
+## git status --short --branch（运行后）
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? docs/
+?? experiments/
+?? mac/DeskPrototype/
+

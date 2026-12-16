@@ -1,0 +1,69 @@
+== MAC-02-build-01 独立 AppKit 命名板探针（最终版；首轮失败原文见 10-probe-first-run.txt）==
+脱敏：$REPO=仓库根，$MAC02WORK=本卡专属临时目录
+--- 0) 探针源码静态核实：NSPasteboard.general 的全部命中均为注释或 print 文案 ---
+  8://   * 绝不创建、读取、写入或清空 NSPasteboard.general（通用剪贴板）；
+  36:print("probe: named-pasteboard-only; NSPasteboard.general 从不创建、读取、写入或清空")
+  （第 8 行为注释，第 36 行为 print 文案；无任何实际创建、读取、写入或清空调用）
+--- 1) 编译 ---
+probe_compile_exit=0
+--- 2) 已知 PNG 摘要 ---
+ffd66a28810a4cd2ceb421c77a338e9ecfae99720cb34a8e7cae44977a2f0676  (known.png)
+bytes=715
+--- 3) 运行（第 1 次）---
+probe: named-pasteboard-only; NSPasteboard.general 从不创建、读取、写入或清空
+init: name_prefix=labarchive.mac02.probe. unique_suffix_len=36
+init: change_count_before=0 types_before=0
+init: png_bytes=715
+init: png_sha256=ffd66a28810a4cd2ceb421c77a338e9ecfae99720cb34a8e7cae44977a2f0676
+init: png_uti=public.png size=380x180
+declare: item.setData(forType: public.png) -> true
+declare: item.types=["public.png"]
+write: board.writeObjects([item]) -> true
+write: change_count_after=1
+readable: board.types=["Apple PNG pasteboard type", "NeXT TIFF v4.0 pasteboard type", "public.png", "public.tiff"]
+readable: contains_public_png=true
+readback: data(forType: public.png) present=true bytes=715
+readback: bytes_equal=true
+readback: sha256=ffd66a28810a4cd2ceb421c77a338e9ecfae99720cb34a8e7cae44977a2f0676
+readback: string(forType: public.utf8-plain-text)=nil
+uncovered: 本探针不覆盖宿主 OfficeImageClipboard、非 PNG 源类型、透明通道、空与无效输入、
+uncovered: 内容替换与第二命名板干扰；这些由 mac02-clipboard-harness.swift 覆盖。
+uncovered: 本探针不读取也不比较通用剪贴板，因此不对「通用剪贴板是否被改动」作任何断言。
+cleanup: released own named board
+probe-finished: true
+probe_run1_exit=0
+--- 4) 运行（第 2 次）---
+probe: named-pasteboard-only; NSPasteboard.general 从不创建、读取、写入或清空
+init: name_prefix=labarchive.mac02.probe. unique_suffix_len=36
+init: change_count_before=0 types_before=0
+init: png_bytes=715
+init: png_sha256=ffd66a28810a4cd2ceb421c77a338e9ecfae99720cb34a8e7cae44977a2f0676
+init: png_uti=public.png size=380x180
+declare: item.setData(forType: public.png) -> true
+declare: item.types=["public.png"]
+write: board.writeObjects([item]) -> true
+write: change_count_after=1
+readable: board.types=["Apple PNG pasteboard type", "NeXT TIFF v4.0 pasteboard type", "public.png", "public.tiff"]
+readable: contains_public_png=true
+readback: data(forType: public.png) present=true bytes=715
+readback: bytes_equal=true
+readback: sha256=ffd66a28810a4cd2ceb421c77a338e9ecfae99720cb34a8e7cae44977a2f0676
+readback: string(forType: public.utf8-plain-text)=nil
+uncovered: 本探针不覆盖宿主 OfficeImageClipboard、非 PNG 源类型、透明通道、空与无效输入、
+uncovered: 内容替换与第二命名板干扰；这些由 mac02-clipboard-harness.swift 覆盖。
+uncovered: 本探针不读取也不比较通用剪贴板，因此不对「通用剪贴板是否被改动」作任何断言。
+cleanup: released own named board
+probe-finished: true
+probe_run2_exit=0
+--- 5) 立项日同码探针（probe.swift.txt，原样不改）复跑 ---
+legacy_compile_exit=0
+plain-write-read: true
+coordination callback: true no error 0 
+item: true
+board: true same: true
+legacy_run_exit=0
+--- 6) 立项日 probe.txt 原文（对照）---
+plain-write-read: true
+coordination callback: false NSCocoaErrorDomain 512 The file “1E8D25CA-8199-4D34-8EB7-83740BFEE612.csv” couldn’t be saved in the folder “probe”.
+item: true
+board: false same: false

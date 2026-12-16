@@ -1,0 +1,38 @@
+# 文档、能力矩阵与边界独立审计（本会话）
+文件：experiments/ADR-01/00-CANDIDATES.md sha256=8a97a372f87f18a352584614428403543aa4cee620b26cf870950ee8d76d4298
+文件：experiments/ADR-01/ADR-01-DECISION.md sha256=452e0bbf77d7f6aaf967168eb0f5e2f64423f14b8b4cc4442b208fd07310a53d
+文件：docs/workstation/evidence/ADR-01/ADR-01-build-01-continue-03/CAPABILITY-MATRIX.md sha256=7effd987b177e5ac5bf17ca003b0c9b06bd48ae77537a631168608a85ebfe05d
+文件：experiments/ADR-01/spec/adr01-spec-v1.md sha256=3f77448b6b68508566105677dbd97e500bea74f1e3dd4a17edb117367bbca204
+
+PASS	candidates.sections	
+PASS	candidates.two_real_routes	
+PASS	candidates.not_shell_swap	
+PASS	candidates.route_exit_and_trial_exit	
+PASS	candidates.pre_impl_note	
+PASS	adr.recommendation_finite	
+PASS	adr.no_premature_release	
+PASS	adr.s05_gate	
+PASS	adr.weights	
+PASS	adr.hardware_software_samples	
+PASS	adr.second_platform_risk	
+PASS	adr.native_bridge_boundary	
+PASS	adr.min_file_auth	
+PASS	adr.offline_proof	
+PASS	adr.resource_release	
+PASS	adr.engine_swap_drill	
+PASS	adr.failure_rollback	
+PASS	adr.license_pending	
+PASS	adr.ui_gap_s28	
+PASS	adr.b_prime_untested	
+PASS	adr.spec_shared	
+PASS	matrix.all_rows	
+PASS	matrix.unverified_marked	
+PASS	matrix.states_pass_for_runtime	
+PASS	adapter_api_HostApp	
+PASS	adapter_api_host	
+PASS	shared_page_bridge_limited	
+
+运行时注记（与文档声明对照）：
+CAPABILITY-MATRIX 第 6 项与 ADR 第 14 节声称两路线启动激活对齐、可操作 30/30；本会话解锁 Aqua 会话独立实测 B 直接启动 N=30 可操作 0/30（app.ready keyWindow="" appActive=false），A 30/30，见 18-measure-startup.txt 与 21-cross-route-compare.txt。
+OBS：窗口标题 payload 与 Info 仍为 文件名 · docKey，未含规格第 2 节要求的 fingerprint 前 8 位（本会话 10/16 窗口事件复核，与上一轮 OBS-ADR01-R01 一致）。
+LIM：候选文件宣称“实现前记录”，文件未纳入版本控制，无法独立证明写作时序。

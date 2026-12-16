@@ -1,0 +1,32 @@
+=== 10-manifest-reproducibility 2026-12-14T18:28:32Z ===
+说明：用施工的构建器 + catalog.tsv + 施工 app-inventory-v1.json 重新生成清单到验收员目录，再与施工清单逐文件比较。
+--- 运行 ---
+SEEDS 104 WEIGHT 338 CASES 478 PROFILE_ROWS 16 GAPS 10
+exit=0
+--- 逐文件 SHA-256 比较（验收员重生成 vs 施工交付）---
+   SAME  MANIFEST-v1.md  306bb3b7184dd1b2e1e765803a74363c209a7923a5ab97d87bc93888cdf01e0f
+   SAME  case-map-v1.tsv  badae2ffa6d58decec35c5594280afc0ffb2d76cda51604b505de0689888f2d8
+   SAME  counts-v1.tsv  0ae7404aba4f1240bf62802e73ff9aa42b72998ada5beeefcb6d2ccd3fe6bc2d
+   SAME  gaps-v1.tsv  9e86e98459b428c17d27b8b00c5b443c9df351176fd74136eaa9fdf2e2cc40c0
+   SAME  profile-registry-v1.tsv  64ec907f86e600b739391b5de305878644792de03a8f9a96e77d4ec6d52906d9
+   SAME  results-v1.tsv  3a2bb4080e60621416c8a6bec087967ef09859100fe3f4083dbfadf95da8c03c
+   SAME  scope-boundary-v1.tsv  5c5d0098284457216002957b0da6d428d4813cf3f39d639d20b26d55ca44b00b
+   SAME  seed-coverage-v1.tsv  1ebc1cd01114157fd8ef899595a1fde7b41bd30dcb84a79fd7ebaf5917ac3af4
+--- 重生成目录文件数 ---
+       8
+
+--- expected-values-v1.tsv 可重建性（验收员重跑 vs 施工交付）---
+   rerun=971eaf63d9bf2dbb121bec813a815ada8973d170a8fb6f2a70908369d2f501b8
+   build=971eaf63d9bf2dbb121bec813a815ada8973d170a8fb6f2a70908369d2f501b8
+   SAME
+
+--- SVG 图 rev 标注（验收员重生成目录）---
+   S1/chart-r1.svg: rev=r1  字节=690
+   S1/chart-r2.svg: rev=r2  字节=690
+   两 SVG 是否不同: 是
+
+--- 施工 app-inventory-v1.json 独立复算（验收员运行同一程序到验收员目录）---
+   exit=0 stderr_bytes=0
+   rerun=3cd598aea197a63fe81c0767c8ba4a553e5b30a42e29bc2de835a682cea25f31
+   build=3cd598aea197a63fe81c0767c8ba4a553e5b30a42e29bc2de835a682cea25f31
+   SAME

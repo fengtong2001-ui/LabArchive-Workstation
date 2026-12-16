@@ -1,0 +1,32 @@
+== MAC-02-build-01 应用自检 --preview-copy-self-test（真实普通桌面会话）==
+脱敏：$MAC02WORK=本卡专属临时目录，$USERTMP=每用户临时目录
+--- 0) 自检链路静态核实（不含 NSPasteboard.general）---
+mac/ArchiveApp.swift 自检分支引用的剪贴板：
+571:                let board=NSPasteboard(name:.init("labarchive.previewcopy."+UUID().uuidString))
+mac/OfficePreviewCopy.swift 中的剪贴板引用：
+  (无)
+mac/SlideClickPreview.swift 中 OfficeImageClipboard.write 的板参数来自调用方；PreviewClipboard.board 在 UI 路径才返回 .general，本自检不调用它
+--- 1) 每用户临时目录基线（labarchive-single-* 计数）---
+before: 0
+--- 2) 自检第 1 次 ---
+PASS read-only PPTX slide order, text and embedded bitmap; XLSX rectangles, identifiers, cached values, empty cells and images; DOCX text and image; external links ignored
+PASS slide selection outline stays outside text at small and normal scales
+PASS named macOS clipboard holds exact PNG; user clipboard untouched
+selftest1_exit=0
+--- 3) 自检第 2 次 ---
+PASS read-only PPTX slide order, text and embedded bitmap; XLSX rectangles, identifiers, cached values, empty cells and images; DOCX text and image; external links ignored
+PASS slide selection outline stays outside text at small and normal scales
+PASS named macOS clipboard holds exact PNG; user clipboard untouched
+selftest2_exit=0
+--- 4) 第二次构建产物复跑（确定性复核）---
+PASS read-only PPTX slide order, text and embedded bitmap; XLSX rectangles, identifiers, cached values, empty cells and images; DOCX text and image; external links ignored
+PASS slide selection outline stays outside text at small and normal scales
+PASS named macOS clipboard holds exact PNG; user clipboard untouched
+selftest3_exit=0
+--- 5) 每用户临时目录残留 ---
+after: 0
+--- 6) 立项日 mac.txt 中 preview 段原文（对照）---
+12:FAIL: 剪贴板未保留原始 PNG 字节
+13:PASS read-only PPTX slide order, text and embedded bitmap; XLSX rectangles, identifiers, cached values, empty cells and images; DOCX text and image; external links ignored
+14:PASS slide selection outline stays outside text at small and normal scales
+15:preview=2

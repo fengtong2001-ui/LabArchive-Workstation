@@ -1,0 +1,97 @@
+{
+  "kind": "python",
+  "root": "<WORK>/py-venv/lib/python3.9/site-packages",
+  "package_count": 10,
+  "licenses": {
+    "BSD-2-Clause": 1,
+    "BSD-3-Clause": 1,
+    "MIT": 5,
+    "MIT-CMU": 1,
+    "PSF-2.0": 1,
+    "UNKNOWN": 1
+  },
+  "packages": [
+    {
+      "name": "et_xmlfile",
+      "version": "2.0.0",
+      "license": "MIT",
+      "license_expression": null,
+      "classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ]
+    },
+    {
+      "name": "lxml",
+      "version": "6.2.1",
+      "license": "BSD-3-Clause",
+      "license_expression": null,
+      "classifiers": []
+    },
+    {
+      "name": "openpyxl",
+      "version": "3.1.5",
+      "license": "MIT",
+      "license_expression": null,
+      "classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ]
+    },
+    {
+      "name": "pillow",
+      "version": "11.3.0",
+      "license": "MIT-CMU",
+      "license_expression": "MIT-CMU",
+      "classifiers": []
+    },
+    {
+      "name": "pip",
+      "version": "21.2.4",
+      "license": "MIT",
+      "license_expression": null,
+      "classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ]
+    },
+    {
+      "name": "python-docx",
+      "version": "1.2.0",
+      "license": "MIT",
+      "license_expression": null,
+      "classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ]
+    },
+    {
+      "name": "python-pptx",
+      "version": "1.0.2",
+      "license": "MIT",
+      "license_expression": null,
+      "classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ]
+    },
+    {
+      "name": "setuptools",
+      "version": "58.0.4",
+      "license": "UNKNOWN",
+      "license_expression": null,
+      "classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ]
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "license": "PSF-2.0",
+      "license_expression": "PSF-2.0",
+      "classifiers": []
+    },
+    {
+      "name": "xlsxwriter",
+      "version": "3.3.6",
+      "license": "BSD-2-Clause",
+      "license_expression": "BSD-2-Clause",
+      "classifiers": []
+    }
+  ]
+}

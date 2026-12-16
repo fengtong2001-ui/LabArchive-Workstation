@@ -1,0 +1,11 @@
+{
+  "defaultDelayMs": 120,
+  "steps": [
+    {"step": "focus", "window": "w1"},
+    {"step": "cell", "window": "w1", "r": 0, "c": 0, "value": "303.5"},
+    {"step": "note", "window": "w1", "text": "验收崩溃前草稿"},
+    {"step": "sleep", "ms": 15000},
+    {"step": "dump"},
+    {"step": "quit"}
+  ]
+}

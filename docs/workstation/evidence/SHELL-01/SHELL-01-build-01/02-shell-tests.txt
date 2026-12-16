@@ -1,0 +1,47 @@
+PASS B01_contract_version_frozen | 1.0.0
+PASS B02_fixtures_same_name_distinct | {"name": "记录.md", "shaA": "997d794c59b2", "shaB": "ef0385d14d62"}
+PASS B03_shell_no_os_ui_engine_imports
+PASS B04_hosts_headless_no_gui_network_engine
+PASS B05_no_gui_launch_tokens
+PASS B06_error_envelope_pact_compatible | {"code": "invalid_command", "reason": "no_focus", "schemaErrors": []}
+PASS B07_keymap_no_conflicts_and_reject_duplicate | {"bindings": 16, "conflicts": [], "duplicateRejected": true}
+PASS B08_keymap_normalization
+PASS T01_rounds_50_ok | {"rounds": 50, "edits": 50, "saves": 10, "undos": 16, "redos": 8}
+PASS T01_zero_cross_write
+PASS T01_zero_lost_chars
+PASS T01_zero_wrong_undo
+PASS T01_counts | {"edits": 50, "saves": 10, "undos": 16, "redos": 8, "saveA": 5, "saveB": 5}
+PASS T01_final_drafts_and_disk | {"sameDisplayName": "记录.md", "draftLenA": 112, "draftLenB": 156}
+PASS T01_close_pane_keeps_others | {"order": ["pA1", "pB1", "pB2"], "focus": "pB2", "subA": 1, "subB": 2}
+PASS T01_close_one_pane_edit_isolated | {"order": ["pA1", "pB1", "pB2"], "shaBUnchanged": true}
+PASS T01_close_last_view_keeps_session | {"order": ["pB1", "pB2"], "subA": 0}
+PASS T01_reopen_reads_current_session | {"order": ["pB1", "pB2", "pane-1"], "paneId": "pane-1", "focus": "pane-1"}
+PASS T06_keyboard_focus_visible | ["pB", "pA", "pB", "pA"]
+PASS T06_ime_composition_suppresses_shortcuts | {"suppressed": [true, true, true, true, true], "buffer": "zhongwen", "contentUnchanged": true}
+PASS T06_ime_commit_inserts_once | {"content": "# 实验记录（甲）\n样本 A-01：初始记录。\n中文", "revision": 1}
+PASS T06_ime_cancel_no_edit
+PASS T06_keyboard_save_current_only | {"fileA": "baseline+中文", "fileBUnchanged": true}
+PASS T06_keyboard_undo_redo | {"draft": true, "diskStillSaved": true}
+PASS T06_keyboard_redo
+PASS T06_undo_targets_focused_session_only
+PASS T06_save_B_only
+PASS T06_esc_layer_order_and_focus_return | [["panel", "dialog"], ["panel"], [], []]
+PASS T06_esc_cancels_drag
+PASS T06_keyboard_reorder | {"afterRight": ["pB", "pA"], "afterLeft": ["pA", "pB"]}
+PASS T06_keyboard_close_pane_keeps_session
+PASS T06_keyboard_reopen_pane
+PASS T06_shortcut_conflict_detection | {"existing": "file.save"}
+PASS T06_no_shortcut_conflicts_all_defaults
+PASS T06_focus_visible_all_keyboard_ops | {"loggedOps": 36, "invisibleCount": 0}
+PASS L01_initial_three_panes | {"p-strip": {"x": 0, "y": 0, "width": 480, "height": 900}, "p-image": {"x": 480, "y": 0, "width": 480, "height": 900}, "p-table": {"x": 960, "y": 0, "width": 480, "height": 900}}
+PASS L01_close_pane_shifts_left | {"order": ["p-image", "p-table"], "rects": {"p-image": {"x": 0, "y": 0, "width": 720, "height": 900}, "p-table": {"x": 720, "y": 0, "width": 720, "height": 900}}}
+PASS L01_new_pane_defaults_right
+PASS L01_drag_reorder_moves_pane | {"order": ["p-image", "p-prism", "p-table"], "rects": {"p-image": {"x": 0, "y": 0, "width": 480, "height": 900}, "p-prism": {"x": 480, "y": 0, "width": 480, "height": 900}, "p-table": {"x": 960, "y": 0, "width": 480, "height": 900}}}
+PASS L01_esc_cancels_drag_no_reorder
+PASS L01_drag_reorder_second | ["p-image", "p-table", "p-prism"]
+PASS L01_close_all_panes_keeps_sessions | {"sessions": ["sess-image", "sess-prism", "sess-strip", "sess-table"], "focus": {"focusedPaneId": null, "focusTarget": null, "focusVisible": false, "reason": "all_panes_closed", "layers": []}}
+PASS L01_reopen_table_reads_current_and_saves | {"order": ["p-table2"], "contentLen": 31}
+PASS L01_grid_4_rects_nonnegative_no_overlap | {"p-table2": {"x": 0, "y": 0, "width": 720, "height": 450}, "p-image2": {"x": 720, "y": 0, "width": 720, "height": 450}, "p-prism2": {"x": 0, "y": 450, "width": 720, "height": 450}, "p-strip2": {"x": 720, "y": 450, "width": 720, "height": 450}}
+PASS L01_grid_close_compacts_slots | {"p-image2": {"x": 0, "y": 0, "width": 720, "height": 450}, "p-prism2": {"x": 720, "y": 0, "width": 720, "height": 450}, "p-strip2": {"x": 0, "y": 450, "width": 720, "height": 450}}
+PASS B09_repo_fixtures_untouched
+SUMMARY SHELL-01 pass=46 fail=0 contractVersion=1.0.0

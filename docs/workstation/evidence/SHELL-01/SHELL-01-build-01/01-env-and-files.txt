@@ -1,0 +1,33 @@
+# SHELL-01 环境与文件清单
+
+时间：2026-12-16T12:27:04+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6
+资源：仅 Python 3.9.6 标准库；无第三方依赖安装；未启动任何 GUI 窗口/应用。
+
+## 两份同名夹具（只读源）
+dirA/记录.md sha256=997d794c59b226a15eae9c21163f13613b7dd1422a6e483cff17239f842e9137 bytes=54
+dirB/记录.md sha256=ef0385d14d62d43362209f528c5f75e07abd80ffcdde4984c805be2fa585b5f1 bytes=63
+filename same: True; content distinct: True
+
+## files in shell
+02e3db7b04a71d6315e15dac2596373eb704f905f0eda5c8216c0eff2a0a899d    4080  shell/README.md
+2d2c601d926a91b3a22cc41aa2d04294f5ad89f9fa5cd581810b57ca44beb465     569  shell/__init__.py
+87bdabcba21e56e825644724d5fa4f81ee7b02a0f9554e11f058151660ff9c6d    1092  shell/errors.py
+60295662eeb7a98db5884711a6364950c883f53107a242703ba7a7be6b22cb9e    3051  shell/focus.py
+317a6b06beb135e2512ba69d76240d2e664c9cd764229439ea8d8e40104f8064    4992  shell/keymap.py
+044f8e2544b051b3d505edec40984540ebaef94da9c6c0cb8ceadc5463080736    5162  shell/layout.py
+7dd8f4dc150eb8f5608b4ab712b5b2be35a2f9a0a3573a647f1f045b8d01e056   28743  shell/workbench.py
+
+## files in hosts
+423f802e72b5ca2145c1971744060a319b4e90e0f7b6dae3f6f624dae85ba7de    1995  hosts/README.md
+ebd279b5044dc9fcfc97c8c35c3771b8a5b0cefa1fd58180b84edfe25f6562fe      75  hosts/__init__.py
+d739c64433d3eacceec56d82a6a3407d0d80b0e6697534eea991441570f90b10      99  hosts/headless/__init__.py
+2c46fa4fd89c05a5570d7f6fd3078fa81987eabc231d130c2873f6da9121b99c    7219  hosts/headless/editors.py
+b44d14381a1c73b6b3115f001a258071cf79d0148fc4338fc329a13bd22baecb    3738  hosts/headless/host.py
+
+## files in tests/shell
+7a068eb45d3fb668a7850e1b90f3775c4af2a4e2d4dcc792809d75306a629ad3    4308  tests/shell/README.md
+997d794c59b226a15eae9c21163f13613b7dd1422a6e483cff17239f842e9137      54  tests/shell/fixtures/dirA/记录.md
+ef0385d14d62d43362209f528c5f75e07abd80ffcdde4984c805be2fa585b5f1      63  tests/shell/fixtures/dirB/记录.md
+768d384977b3c1c65c60b352023bdbac7c5f6aa837ebfaf558c9162e0bef39b8   39719  tests/shell/run_tests.py
+

@@ -1,0 +1,1002 @@
+{
+  "task": "MOD-J",
+  "scenario": "J01 RIS/BibTeX batch import both profiles",
+  "result": {
+    "endnote": {
+      "profile": "endnote",
+      "ris": {
+        "batchId": "batch-0001",
+        "counts": {
+          "records": 4,
+          "imported": 2,
+          "duplicates": 1,
+          "invalid": 1
+        },
+        "importedEntryIds": [
+          "ref-0001",
+          "ref-0002"
+        ],
+        "duplicates": [
+          {
+            "recordIndex": 3,
+            "format": "ris",
+            "sourceName": "synthetic-ris.txt",
+            "recordKey": "",
+            "reason": "duplicate_match",
+            "matchKeys": [
+              "doi:10.1000/ris.2020.001",
+              "title-year-author:中文标题与 english title|2020|smith"
+            ],
+            "matchedEntryIds": [
+              "ref-0001"
+            ],
+            "title": "中文标题与 English Title",
+            "year": "2020",
+            "identifiers": {
+              "DOI": "10.1000/RIS.2020.001"
+            },
+            "action": "skipped"
+          }
+        ],
+        "invalid": [
+          {
+            "recordIndex": 4,
+            "format": "ris",
+            "sourceName": "synthetic-ris.txt",
+            "recordKey": "",
+            "title": "Broken record without year or authors",
+            "year": "",
+            "errors": [
+              {
+                "reason": "invalid_year",
+                "field": "year",
+                "message": "year must be a 4-digit year",
+                "value": ""
+              },
+              {
+                "reason": "missing_authors",
+                "field": "authors",
+                "message": "at least one author is required"
+              }
+            ],
+            "rawSha256": "a6c42f407261726a5fb26c99e5a3045457d473bd2903592217812a06a73ec208"
+          }
+        ],
+        "reimportCounts": {
+          "records": 4,
+          "imported": 0,
+          "duplicates": 3,
+          "invalid": 1
+        }
+      },
+      "bibtex": {
+        "batchId": "batch-0003",
+        "counts": {
+          "records": 5,
+          "imported": 3,
+          "duplicates": 0,
+          "invalid": 2
+        },
+        "importedEntryIds": [
+          "ref-0003",
+          "ref-0004",
+          "ref-0005"
+        ],
+        "invalid": [
+          {
+            "recordIndex": 4,
+            "format": "bibtex",
+            "sourceName": "synthetic-bib.bib",
+            "recordKey": "badmissingtitle",
+            "title": "",
+            "year": "2020",
+            "errors": [
+              {
+                "reason": "missing_title",
+                "field": "title",
+                "message": "title is required"
+              }
+            ],
+            "rawSha256": "1964ccfd1579b2830c746c8c82e62f7c26c8db7a19f241abb8c5d2649875eeea"
+          },
+          {
+            "recordIndex": 5,
+            "format": "bibtex",
+            "sourceName": "synthetic-bib.bib",
+            "recordKey": "badyear",
+            "title": "Bad Year",
+            "year": "",
+            "errors": [
+              {
+                "reason": "invalid_year",
+                "field": "year",
+                "message": "year must be a 4-digit year",
+                "value": "20XX"
+              }
+            ],
+            "rawSha256": "2eeea65450f24463ff614d374b8b162ddb56e18798d4b2e9e87bff712616e5f4"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "entryId": "ref-0001",
+          "entryType": "article-journal",
+          "title": "中文标题与 English Title",
+          "year": "2020",
+          "authors": [
+            "Smith",
+            "张三",
+            "World Health Organization"
+          ],
+          "literal": [
+            false,
+            true,
+            true
+          ],
+          "identifiers": {
+            "DOI": "10.1000/ris.2020.001",
+            "PMID": "12345678"
+          },
+          "containerTitle": "Journal of Synthetic Tests",
+          "volume": "12",
+          "issue": "3",
+          "pages": "45-60",
+          "keywords": [
+            "synthetic",
+            "中文"
+          ],
+          "source": {
+            "batchId": "batch-0001",
+            "format": "ris",
+            "sourceName": "synthetic-ris.txt",
+            "recordIndex": 1,
+            "recordKey": "",
+            "recordSha256": "e87b75c25c3a8a07f71c4332cf7a5b5d3bbc9596957402cd8524537775410f9e"
+          }
+        },
+        {
+          "entryId": "ref-0002",
+          "entryType": "book",
+          "title": "合成公共卫生指南",
+          "year": "2021",
+          "authors": [
+            "中国疾病预防控制中心"
+          ],
+          "literal": [
+            true
+          ],
+          "identifiers": {
+            "ISBN": "978-7-0000-0001-1",
+            "URL": "https://example.invalid/guide"
+          },
+          "containerTitle": "",
+          "volume": "",
+          "issue": "",
+          "pages": "",
+          "keywords": [],
+          "source": {
+            "batchId": "batch-0001",
+            "format": "ris",
+            "sourceName": "synthetic-ris.txt",
+            "recordIndex": 2,
+            "recordKey": "",
+            "recordSha256": "47e5cd11f1468fda188766fc25bf3ffd5e1068f774b1f9a33280999aa2a75ec8"
+          }
+        },
+        {
+          "entryId": "ref-0003",
+          "entryType": "article-journal",
+          "title": "A Study of Café and Österreich and çava",
+          "year": "2020",
+          "authors": [
+            "Smith",
+            "张三",
+            "World Health Organization"
+          ],
+          "literal": [
+            false,
+            true,
+            true
+          ],
+          "identifiers": {
+            "DOI": "10.1000/bib.2020.002",
+            "ISSN": "1234-5678"
+          },
+          "containerTitle": "Journal of Synthetic Tests",
+          "volume": "12",
+          "issue": "3",
+          "pages": "45-60",
+          "keywords": [
+            "synthetic",
+            "中文"
+          ],
+          "source": {
+            "batchId": "batch-0003",
+            "format": "bibtex",
+            "sourceName": "synthetic-bib.bib",
+            "recordIndex": 1,
+            "recordKey": "smith2020bib",
+            "recordSha256": "bb917d445fd47429d3458470fdb9c611e8c8f6238e21972d1408153199da5aa3"
+          }
+        },
+        {
+          "entryId": "ref-0004",
+          "entryType": "conference-paper",
+          "title": "Braces and Escapes: & 100% _ test",
+          "year": "2021",
+          "authors": [
+            "Lee",
+            "王小明"
+          ],
+          "literal": [
+            false,
+            true
+          ],
+          "identifiers": {
+            "ISBN": "978-1-0000-0002-2",
+            "URL": "https://example.invalid/lee"
+          },
+          "containerTitle": "Proceedings of Synthetic Conf",
+          "volume": "",
+          "issue": "",
+          "pages": "1-10",
+          "keywords": [],
+          "source": {
+            "batchId": "batch-0003",
+            "format": "bibtex",
+            "sourceName": "synthetic-bib.bib",
+            "recordIndex": 2,
+            "recordKey": "lee2021",
+            "recordSha256": "13330fa65c509a540d762d8194aae91bcb54e11bf0af54de5c0a7b6df636eee0"
+          }
+        },
+        {
+          "entryId": "ref-0005",
+          "entryType": "book",
+          "title": "Institutional Author Book",
+          "year": "2022",
+          "authors": [
+            "World Health Organization"
+          ],
+          "literal": [
+            true
+          ],
+          "identifiers": {
+            "ISBN": "978-92-4-000000-0"
+          },
+          "containerTitle": "",
+          "volume": "",
+          "issue": "",
+          "pages": "",
+          "keywords": [],
+          "source": {
+            "batchId": "batch-0003",
+            "format": "bibtex",
+            "sourceName": "synthetic-bib.bib",
+            "recordIndex": 3,
+            "recordKey": "official2022",
+            "recordSha256": "b52b9519ba0aa65df5095e9a9b5bb86addddbea5828dc35dadc5c4bdb0ca99d0"
+          }
+        }
+      ],
+      "batches": {
+        "batch-0001": {
+          "batchId": "batch-0001",
+          "format": "ris",
+          "sourceName": "synthetic-ris.txt",
+          "profile": "endnote",
+          "recordCount": 4,
+          "importedCount": 2,
+          "duplicateCount": 1,
+          "invalidCount": 1,
+          "importedEntryIds": [
+            "ref-0001",
+            "ref-0002"
+          ],
+          "duplicates": [
+            {
+              "recordIndex": 3,
+              "format": "ris",
+              "sourceName": "synthetic-ris.txt",
+              "recordKey": "",
+              "reason": "duplicate_match",
+              "matchKeys": [
+                "doi:10.1000/ris.2020.001",
+                "title-year-author:中文标题与 english title|2020|smith"
+              ],
+              "matchedEntryIds": [
+                "ref-0001"
+              ],
+              "title": "中文标题与 English Title",
+              "year": "2020",
+              "identifiers": {
+                "DOI": "10.1000/RIS.2020.001"
+              },
+              "action": "skipped"
+            }
+          ],
+          "invalid": [
+            {
+              "recordIndex": 4,
+              "format": "ris",
+              "sourceName": "synthetic-ris.txt",
+              "recordKey": "",
+              "title": "Broken record without year or authors",
+              "year": "",
+              "errors": [
+                {
+                  "reason": "invalid_year",
+                  "field": "year",
+                  "message": "year must be a 4-digit year",
+                  "value": ""
+                },
+                {
+                  "reason": "missing_authors",
+                  "field": "authors",
+                  "message": "at least one author is required"
+                }
+              ],
+              "rawSha256": "a6c42f407261726a5fb26c99e5a3045457d473bd2903592217812a06a73ec208"
+            }
+          ],
+          "warnings": [],
+          "parseErrorCount": 0
+        },
+        "batch-0002": {
+          "batchId": "batch-0002",
+          "format": "ris",
+          "sourceName": "synthetic-ris-again.txt",
+          "profile": "endnote",
+          "recordCount": 4,
+          "importedCount": 0,
+          "duplicateCount": 3,
+          "invalidCount": 1,
+          "importedEntryIds": [],
+          "duplicates": [
+            {
+              "recordIndex": 1,
+              "format": "ris",
+              "sourceName": "synthetic-ris-again.txt",
+              "recordKey": "",
+              "reason": "duplicate_match",
+              "matchKeys": [
+                "doi:10.1000/ris.2020.001",
+                "pmid:12345678",
+                "title-year-author:中文标题与 english title|2020|smith"
+              ],
+              "matchedEntryIds": [
+                "ref-0001"
+              ],
+              "title": "中文标题与 English Title",
+              "year": "2020",
+              "identifiers": {
+                "DOI": "10.1000/ris.2020.001",
+                "PMID": "12345678"
+              },
+              "action": "skipped"
+            },
+            {
+              "recordIndex": 2,
+              "format": "ris",
+              "sourceName": "synthetic-ris-again.txt",
+              "recordKey": "",
+              "reason": "duplicate_match",
+              "matchKeys": [
+                "isbn:9787000000011",
+                "title-year-author:合成公共卫生指南|2021|中国疾病预防控制中心"
+              ],
+              "matchedEntryIds": [
+                "ref-0002"
+              ],
+              "title": "合成公共卫生指南",
+              "year": "2021",
+              "identifiers": {
+                "ISBN": "978-7-0000-0001-1",
+                "URL": "https://example.invalid/guide"
+              },
+              "action": "skipped"
+            },
+            {
+              "recordIndex": 3,
+              "format": "ris",
+              "sourceName": "synthetic-ris-again.txt",
+              "recordKey": "",
+              "reason": "duplicate_match",
+              "matchKeys": [
+                "doi:10.1000/ris.2020.001",
+                "title-year-author:中文标题与 english title|2020|smith"
+              ],
+              "matchedEntryIds": [
+                "ref-0001"
+              ],
+              "title": "中文标题与 English Title",
+              "year": "2020",
+              "identifiers": {
+                "DOI": "10.1000/RIS.2020.001"
+              },
+              "action": "skipped"
+            }
+          ],
+          "invalid": [
+            {
+              "recordIndex": 4,
+              "format": "ris",
+              "sourceName": "synthetic-ris-again.txt",
+              "recordKey": "",
+              "title": "Broken record without year or authors",
+              "year": "",
+              "errors": [
+                {
+                  "reason": "invalid_year",
+                  "field": "year",
+                  "message": "year must be a 4-digit year",
+                  "value": ""
+                },
+                {
+                  "reason": "missing_authors",
+                  "field": "authors",
+                  "message": "at least one author is required"
+                }
+              ],
+              "rawSha256": "a6c42f407261726a5fb26c99e5a3045457d473bd2903592217812a06a73ec208"
+            }
+          ],
+          "warnings": [],
+          "parseErrorCount": 0
+        },
+        "batch-0003": {
+          "batchId": "batch-0003",
+          "format": "bibtex",
+          "sourceName": "synthetic-bib.bib",
+          "profile": "endnote",
+          "recordCount": 5,
+          "importedCount": 3,
+          "duplicateCount": 0,
+          "invalidCount": 2,
+          "importedEntryIds": [
+            "ref-0003",
+            "ref-0004",
+            "ref-0005"
+          ],
+          "duplicates": [],
+          "invalid": [
+            {
+              "recordIndex": 4,
+              "format": "bibtex",
+              "sourceName": "synthetic-bib.bib",
+              "recordKey": "badmissingtitle",
+              "title": "",
+              "year": "2020",
+              "errors": [
+                {
+                  "reason": "missing_title",
+                  "field": "title",
+                  "message": "title is required"
+                }
+              ],
+              "rawSha256": "1964ccfd1579b2830c746c8c82e62f7c26c8db7a19f241abb8c5d2649875eeea"
+            },
+            {
+              "recordIndex": 5,
+              "format": "bibtex",
+              "sourceName": "synthetic-bib.bib",
+              "recordKey": "badyear",
+              "title": "Bad Year",
+              "year": "",
+              "errors": [
+                {
+                  "reason": "invalid_year",
+                  "field": "year",
+                  "message": "year must be a 4-digit year",
+                  "value": "20XX"
+                }
+              ],
+              "rawSha256": "2eeea65450f24463ff614d374b8b162ddb56e18798d4b2e9e87bff712616e5f4"
+            }
+          ],
+          "warnings": [],
+          "parseErrorCount": 0
+        }
+      }
+    },
+    "zotero": {
+      "profile": "zotero",
+      "ris": {
+        "batchId": "batch-0001",
+        "counts": {
+          "records": 4,
+          "imported": 2,
+          "duplicates": 1,
+          "invalid": 1
+        },
+        "importedEntryIds": [
+          "ref-0001",
+          "ref-0002"
+        ],
+        "duplicates": [
+          {
+            "recordIndex": 3,
+            "format": "ris",
+            "sourceName": "synthetic-ris.txt",
+            "recordKey": "",
+            "reason": "duplicate_match",
+            "matchKeys": [
+              "doi:10.1000/ris.2020.001",
+              "title-year-author:中文标题与 english title|2020|smith"
+            ],
+            "matchedEntryIds": [
+              "ref-0001"
+            ],
+            "title": "中文标题与 English Title",
+            "year": "2020",
+            "identifiers": {
+              "DOI": "10.1000/RIS.2020.001"
+            },
+            "action": "skipped"
+          }
+        ],
+        "invalid": [
+          {
+            "recordIndex": 4,
+            "format": "ris",
+            "sourceName": "synthetic-ris.txt",
+            "recordKey": "",
+            "title": "Broken record without year or authors",
+            "year": "",
+            "errors": [
+              {
+                "reason": "invalid_year",
+                "field": "year",
+                "message": "year must be a 4-digit year",
+                "value": ""
+              },
+              {
+                "reason": "missing_authors",
+                "field": "authors",
+                "message": "at least one author is required"
+              }
+            ],
+            "rawSha256": "a6c42f407261726a5fb26c99e5a3045457d473bd2903592217812a06a73ec208"
+          }
+        ],
+        "reimportCounts": {
+          "records": 4,
+          "imported": 0,
+          "duplicates": 3,
+          "invalid": 1
+        }
+      },
+      "bibtex": {
+        "batchId": "batch-0003",
+        "counts": {
+          "records": 5,
+          "imported": 3,
+          "duplicates": 0,
+          "invalid": 2
+        },
+        "importedEntryIds": [
+          "ref-0003",
+          "ref-0004",
+          "ref-0005"
+        ],
+        "invalid": [
+          {
+            "recordIndex": 4,
+            "format": "bibtex",
+            "sourceName": "synthetic-bib.bib",
+            "recordKey": "badmissingtitle",
+            "title": "",
+            "year": "2020",
+            "errors": [
+              {
+                "reason": "missing_title",
+                "field": "title",
+                "message": "title is required"
+              }
+            ],
+            "rawSha256": "1964ccfd1579b2830c746c8c82e62f7c26c8db7a19f241abb8c5d2649875eeea"
+          },
+          {
+            "recordIndex": 5,
+            "format": "bibtex",
+            "sourceName": "synthetic-bib.bib",
+            "recordKey": "badyear",
+            "title": "Bad Year",
+            "year": "",
+            "errors": [
+              {
+                "reason": "invalid_year",
+                "field": "year",
+                "message": "year must be a 4-digit year",
+                "value": "20XX"
+              }
+            ],
+            "rawSha256": "2eeea65450f24463ff614d374b8b162ddb56e18798d4b2e9e87bff712616e5f4"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "entryId": "ref-0001",
+          "entryType": "article-journal",
+          "title": "中文标题与 English Title",
+          "year": "2020",
+          "authors": [
+            "Smith",
+            "张三",
+            "World Health Organization"
+          ],
+          "literal": [
+            false,
+            true,
+            true
+          ],
+          "identifiers": {
+            "DOI": "10.1000/ris.2020.001",
+            "PMID": "12345678"
+          },
+          "containerTitle": "Journal of Synthetic Tests",
+          "volume": "12",
+          "issue": "3",
+          "pages": "45-60",
+          "keywords": [
+            "synthetic",
+            "中文"
+          ],
+          "source": {
+            "batchId": "batch-0001",
+            "format": "ris",
+            "sourceName": "synthetic-ris.txt",
+            "recordIndex": 1,
+            "recordKey": "",
+            "recordSha256": "e87b75c25c3a8a07f71c4332cf7a5b5d3bbc9596957402cd8524537775410f9e"
+          }
+        },
+        {
+          "entryId": "ref-0002",
+          "entryType": "book",
+          "title": "合成公共卫生指南",
+          "year": "2021",
+          "authors": [
+            "中国疾病预防控制中心"
+          ],
+          "literal": [
+            true
+          ],
+          "identifiers": {
+            "ISBN": "978-7-0000-0001-1",
+            "URL": "https://example.invalid/guide"
+          },
+          "containerTitle": "",
+          "volume": "",
+          "issue": "",
+          "pages": "",
+          "keywords": [],
+          "source": {
+            "batchId": "batch-0001",
+            "format": "ris",
+            "sourceName": "synthetic-ris.txt",
+            "recordIndex": 2,
+            "recordKey": "",
+            "recordSha256": "47e5cd11f1468fda188766fc25bf3ffd5e1068f774b1f9a33280999aa2a75ec8"
+          }
+        },
+        {
+          "entryId": "ref-0003",
+          "entryType": "article-journal",
+          "title": "A Study of Café and Österreich and çava",
+          "year": "2020",
+          "authors": [
+            "Smith",
+            "张三",
+            "World Health Organization"
+          ],
+          "literal": [
+            false,
+            true,
+            true
+          ],
+          "identifiers": {
+            "DOI": "10.1000/bib.2020.002",
+            "ISSN": "1234-5678"
+          },
+          "containerTitle": "Journal of Synthetic Tests",
+          "volume": "12",
+          "issue": "3",
+          "pages": "45-60",
+          "keywords": [
+            "synthetic",
+            "中文"
+          ],
+          "source": {
+            "batchId": "batch-0003",
+            "format": "bibtex",
+            "sourceName": "synthetic-bib.bib",
+            "recordIndex": 1,
+            "recordKey": "smith2020bib",
+            "recordSha256": "bb917d445fd47429d3458470fdb9c611e8c8f6238e21972d1408153199da5aa3"
+          }
+        },
+        {
+          "entryId": "ref-0004",
+          "entryType": "conference-paper",
+          "title": "Braces and Escapes: & 100% _ test",
+          "year": "2021",
+          "authors": [
+            "Lee",
+            "王小明"
+          ],
+          "literal": [
+            false,
+            true
+          ],
+          "identifiers": {
+            "ISBN": "978-1-0000-0002-2",
+            "URL": "https://example.invalid/lee"
+          },
+          "containerTitle": "Proceedings of Synthetic Conf",
+          "volume": "",
+          "issue": "",
+          "pages": "1-10",
+          "keywords": [],
+          "source": {
+            "batchId": "batch-0003",
+            "format": "bibtex",
+            "sourceName": "synthetic-bib.bib",
+            "recordIndex": 2,
+            "recordKey": "lee2021",
+            "recordSha256": "13330fa65c509a540d762d8194aae91bcb54e11bf0af54de5c0a7b6df636eee0"
+          }
+        },
+        {
+          "entryId": "ref-0005",
+          "entryType": "book",
+          "title": "Institutional Author Book",
+          "year": "2022",
+          "authors": [
+            "World Health Organization"
+          ],
+          "literal": [
+            true
+          ],
+          "identifiers": {
+            "ISBN": "978-92-4-000000-0"
+          },
+          "containerTitle": "",
+          "volume": "",
+          "issue": "",
+          "pages": "",
+          "keywords": [],
+          "source": {
+            "batchId": "batch-0003",
+            "format": "bibtex",
+            "sourceName": "synthetic-bib.bib",
+            "recordIndex": 3,
+            "recordKey": "official2022",
+            "recordSha256": "b52b9519ba0aa65df5095e9a9b5bb86addddbea5828dc35dadc5c4bdb0ca99d0"
+          }
+        }
+      ],
+      "batches": {
+        "batch-0001": {
+          "batchId": "batch-0001",
+          "format": "ris",
+          "sourceName": "synthetic-ris.txt",
+          "profile": "zotero",
+          "recordCount": 4,
+          "importedCount": 2,
+          "duplicateCount": 1,
+          "invalidCount": 1,
+          "importedEntryIds": [
+            "ref-0001",
+            "ref-0002"
+          ],
+          "duplicates": [
+            {
+              "recordIndex": 3,
+              "format": "ris",
+              "sourceName": "synthetic-ris.txt",
+              "recordKey": "",
+              "reason": "duplicate_match",
+              "matchKeys": [
+                "doi:10.1000/ris.2020.001",
+                "title-year-author:中文标题与 english title|2020|smith"
+              ],
+              "matchedEntryIds": [
+                "ref-0001"
+              ],
+              "title": "中文标题与 English Title",
+              "year": "2020",
+              "identifiers": {
+                "DOI": "10.1000/RIS.2020.001"
+              },
+              "action": "skipped"
+            }
+          ],
+          "invalid": [
+            {
+              "recordIndex": 4,
+              "format": "ris",
+              "sourceName": "synthetic-ris.txt",
+              "recordKey": "",
+              "title": "Broken record without year or authors",
+              "year": "",
+              "errors": [
+                {
+                  "reason": "invalid_year",
+                  "field": "year",
+                  "message": "year must be a 4-digit year",
+                  "value": ""
+                },
+                {
+                  "reason": "missing_authors",
+                  "field": "authors",
+                  "message": "at least one author is required"
+                }
+              ],
+              "rawSha256": "a6c42f407261726a5fb26c99e5a3045457d473bd2903592217812a06a73ec208"
+            }
+          ],
+          "warnings": [],
+          "parseErrorCount": 0
+        },
+        "batch-0002": {
+          "batchId": "batch-0002",
+          "format": "ris",
+          "sourceName": "synthetic-ris-again.txt",
+          "profile": "zotero",
+          "recordCount": 4,
+          "importedCount": 0,
+          "duplicateCount": 3,
+          "invalidCount": 1,
+          "importedEntryIds": [],
+          "duplicates": [
+            {
+              "recordIndex": 1,
+              "format": "ris",
+              "sourceName": "synthetic-ris-again.txt",
+              "recordKey": "",
+              "reason": "duplicate_match",
+              "matchKeys": [
+                "doi:10.1000/ris.2020.001",
+                "pmid:12345678",
+                "title-year-author:中文标题与 english title|2020|smith"
+              ],
+              "matchedEntryIds": [
+                "ref-0001"
+              ],
+              "title": "中文标题与 English Title",
+              "year": "2020",
+              "identifiers": {
+                "DOI": "10.1000/ris.2020.001",
+                "PMID": "12345678"
+              },
+              "action": "skipped"
+            },
+            {
+              "recordIndex": 2,
+              "format": "ris",
+              "sourceName": "synthetic-ris-again.txt",
+              "recordKey": "",
+              "reason": "duplicate_match",
+              "matchKeys": [
+                "isbn:9787000000011",
+                "title-year-author:合成公共卫生指南|2021|中国疾病预防控制中心"
+              ],
+              "matchedEntryIds": [
+                "ref-0002"
+              ],
+              "title": "合成公共卫生指南",
+              "year": "2021",
+              "identifiers": {
+                "ISBN": "978-7-0000-0001-1",
+                "URL": "https://example.invalid/guide"
+              },
+              "action": "skipped"
+            },
+            {
+              "recordIndex": 3,
+              "format": "ris",
+              "sourceName": "synthetic-ris-again.txt",
+              "recordKey": "",
+              "reason": "duplicate_match",
+              "matchKeys": [
+                "doi:10.1000/ris.2020.001",
+                "title-year-author:中文标题与 english title|2020|smith"
+              ],
+              "matchedEntryIds": [
+                "ref-0001"
+              ],
+              "title": "中文标题与 English Title",
+              "year": "2020",
+              "identifiers": {
+                "DOI": "10.1000/RIS.2020.001"
+              },
+              "action": "skipped"
+            }
+          ],
+          "invalid": [
+            {
+              "recordIndex": 4,
+              "format": "ris",
+              "sourceName": "synthetic-ris-again.txt",
+              "recordKey": "",
+              "title": "Broken record without year or authors",
+              "year": "",
+              "errors": [
+                {
+                  "reason": "invalid_year",
+                  "field": "year",
+                  "message": "year must be a 4-digit year",
+                  "value": ""
+                },
+                {
+                  "reason": "missing_authors",
+                  "field": "authors",
+                  "message": "at least one author is required"
+                }
+              ],
+              "rawSha256": "a6c42f407261726a5fb26c99e5a3045457d473bd2903592217812a06a73ec208"
+            }
+          ],
+          "warnings": [],
+          "parseErrorCount": 0
+        },
+        "batch-0003": {
+          "batchId": "batch-0003",
+          "format": "bibtex",
+          "sourceName": "synthetic-bib.bib",
+          "profile": "zotero",
+          "recordCount": 5,
+          "importedCount": 3,
+          "duplicateCount": 0,
+          "invalidCount": 2,
+          "importedEntryIds": [
+            "ref-0003",
+            "ref-0004",
+            "ref-0005"
+          ],
+          "duplicates": [],
+          "invalid": [
+            {
+              "recordIndex": 4,
+              "format": "bibtex",
+              "sourceName": "synthetic-bib.bib",
+              "recordKey": "badmissingtitle",
+              "title": "",
+              "year": "2020",
+              "errors": [
+                {
+                  "reason": "missing_title",
+                  "field": "title",
+                  "message": "title is required"
+                }
+              ],
+              "rawSha256": "1964ccfd1579b2830c746c8c82e62f7c26c8db7a19f241abb8c5d2649875eeea"
+            },
+            {
+              "recordIndex": 5,
+              "format": "bibtex",
+              "sourceName": "synthetic-bib.bib",
+              "recordKey": "badyear",
+              "title": "Bad Year",
+              "year": "",
+              "errors": [
+                {
+                  "reason": "invalid_year",
+                  "field": "year",
+                  "message": "year must be a 4-digit year",
+                  "value": "20XX"
+                }
+              ],
+              "rawSha256": "2eeea65450f24463ff614d374b8b162ddb56e18798d4b2e9e87bff712616e5f4"
+            }
+          ],
+          "warnings": [],
+          "parseErrorCount": 0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,2501 @@
+{
+  "task": "PACT-01",
+  "scenario": "S1-contract-replay (mock core; boundary only, not scientific engine)",
+  "contractVersion": "1.0.0",
+  "steps": [
+    {
+      "step": 1,
+      "intent": "capabilities.open",
+      "method": "open",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-open-1",
+        "format": "xlsx",
+        "fileHandle": {
+          "handleId": "handle-1",
+          "access": "readWrite",
+          "scope": "project:proj:lab:001",
+          "locator": "fixtures/复制预览.xlsx"
+        }
+      },
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "requestId": "req-open-1",
+        "sessionId": "sess-1",
+        "format": "xlsx",
+        "readOnly": false,
+        "readOnlyReason": null,
+        "currentRevision": "r7",
+        "capabilities": [
+          {
+            "capabilityId": "sheet.read",
+            "version": "1.0.0",
+            "required": true
+          },
+          {
+            "capabilityId": "sheet.edit",
+            "version": "1.0.0",
+            "required": true
+          },
+          {
+            "capabilityId": "analysis.run",
+            "version": "1.0.0",
+            "required": false
+          },
+          {
+            "capabilityId": "file.prepare",
+            "version": "1.0.0",
+            "required": false
+          },
+          {
+            "capabilityId": "file.commit",
+            "version": "1.0.0",
+            "required": false
+          },
+          {
+            "capabilityId": "session.snapshot",
+            "version": "1.0.0",
+            "required": false
+          },
+          {
+            "capabilityId": "document.text",
+            "version": "1.0.0",
+            "required": false
+          },
+          {
+            "capabilityId": "slide.edit",
+            "version": "1.0.0",
+            "required": false
+          }
+        ]
+      },
+      "schema_def": "OpenResult",
+      "schema_errors": []
+    },
+    {
+      "step": 2,
+      "intent": "selection.resolve",
+      "method": "resolve",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-resolve-1",
+        "sessionId": "sess-1",
+        "ref": {
+          "projectId": "proj:lab:001",
+          "assetId": "asset:G1:main",
+          "objectId": "range:Raw!B2:B4",
+          "kind": "range",
+          "selector": {
+            "kind": "sheet.range",
+            "sheet": "Raw",
+            "range": "B2:B4"
+          },
+          "revision": "r7"
+        }
+      },
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "requestId": "req-resolve-1",
+        "sessionId": "sess-1",
+        "ref": {
+          "projectId": "proj:lab:001",
+          "assetId": "asset:G1:main",
+          "objectId": "range:Raw!B2:B4",
+          "kind": "range",
+          "selector": {
+            "kind": "sheet.range",
+            "sheet": "Raw",
+            "range": "B2:B4"
+          },
+          "revision": "r7"
+        },
+        "type": "range",
+        "coordinates": {
+          "sheet": "Raw",
+          "range": "B2:B4",
+          "startRow": 2,
+          "startColumn": 2,
+          "endRow": 4,
+          "endColumn": 2
+        },
+        "source": {
+          "assetId": "asset:G1:main",
+          "revision": "r7"
+        },
+        "unit": null,
+        "valid": true
+      },
+      "schema_def": "ResolveResult",
+      "schema_errors": []
+    },
+    {
+      "step": 3,
+      "intent": "apply",
+      "method": "apply",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-apply-1",
+        "sessionId": "sess-1",
+        "commandId": "cmd-B4-3to6",
+        "baseRev": "r7",
+        "operation": {
+          "op": "set",
+          "target": {
+            "projectId": "proj:lab:001",
+            "assetId": "asset:G1:main",
+            "objectId": "cell:Raw!B4",
+            "kind": "cell",
+            "selector": {
+              "kind": "sheet.cell",
+              "sheet": "Raw",
+              "cell": "B4"
+            },
+            "revision": "r7"
+          },
+          "value": 6,
+          "valueType": "number"
+        }
+      },
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "requestId": "req-apply-1",
+        "sessionId": "sess-1",
+        "commandId": "cmd-B4-3to6",
+        "transactionId": "tx17",
+        "baseRev": "r7",
+        "nextRev": "r8",
+        "changedRange": {
+          "assetId": "asset:G1:main",
+          "range": "Raw!B4",
+          "selector": {
+            "kind": "sheet.cell",
+            "sheet": "Raw",
+            "cell": "B4"
+          }
+        },
+        "inverse": [
+          {
+            "op": "set",
+            "target": {
+              "projectId": "proj:lab:001",
+              "assetId": "asset:G1:main",
+              "objectId": "cell:Raw!B4",
+              "kind": "cell",
+              "selector": {
+                "kind": "sheet.cell",
+                "sheet": "Raw",
+                "cell": "B4"
+              },
+              "revision": "r8"
+            },
+            "value": 3,
+            "valueType": "number",
+            "previousValue": 6
+          }
+        ],
+        "events": [
+          {
+            "contractVersion": "1.0.0",
+            "eventId": "evt-0001",
+            "seq": 1,
+            "type": "DatasetChanged",
+            "sessionId": "sess-1",
+            "transactionId": "tx17",
+            "assetId": "asset:G1:main",
+            "changedRange": {
+              "assetId": "asset:G1:main",
+              "range": "Raw!B4",
+              "selector": {
+                "kind": "sheet.cell",
+                "sheet": "Raw",
+                "cell": "B4"
+              }
+            },
+            "nextRev": "r8",
+            "versionVector": {
+              "asset:G1:main": "r8"
+            }
+          }
+        ]
+      },
+      "schema_def": "ApplyResult",
+      "schema_errors": []
+    },
+    {
+      "step": 4,
+      "intent": "apply",
+      "method": "apply",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-apply-1-repeat",
+        "sessionId": "sess-1",
+        "commandId": "cmd-B4-3to6",
+        "baseRev": "r7",
+        "operation": {
+          "op": "set",
+          "target": {
+            "projectId": "proj:lab:001",
+            "assetId": "asset:G1:main",
+            "objectId": "cell:Raw!B4",
+            "kind": "cell",
+            "selector": {
+              "kind": "sheet.cell",
+              "sheet": "Raw",
+              "cell": "B4"
+            },
+            "revision": "r7"
+          },
+          "value": 6,
+          "valueType": "number"
+        }
+      },
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "requestId": "req-apply-1-repeat",
+        "sessionId": "sess-1",
+        "commandId": "cmd-B4-3to6",
+        "transactionId": "tx17",
+        "baseRev": "r7",
+        "nextRev": "r8",
+        "changedRange": {
+          "assetId": "asset:G1:main",
+          "range": "Raw!B4",
+          "selector": {
+            "kind": "sheet.cell",
+            "sheet": "Raw",
+            "cell": "B4"
+          }
+        },
+        "inverse": [
+          {
+            "op": "set",
+            "target": {
+              "projectId": "proj:lab:001",
+              "assetId": "asset:G1:main",
+              "objectId": "cell:Raw!B4",
+              "kind": "cell",
+              "selector": {
+                "kind": "sheet.cell",
+                "sheet": "Raw",
+                "cell": "B4"
+              },
+              "revision": "r8"
+            },
+            "value": 3,
+            "valueType": "number",
+            "previousValue": 6
+          }
+        ],
+        "events": [
+          {
+            "contractVersion": "1.0.0",
+            "eventId": "evt-0001",
+            "seq": 1,
+            "type": "DatasetChanged",
+            "sessionId": "sess-1",
+            "transactionId": "tx17",
+            "assetId": "asset:G1:main",
+            "changedRange": {
+              "assetId": "asset:G1:main",
+              "range": "Raw!B4",
+              "selector": {
+                "kind": "sheet.cell",
+                "sheet": "Raw",
+                "cell": "B4"
+              }
+            },
+            "nextRev": "r8",
+            "versionVector": {
+              "asset:G1:main": "r8"
+            }
+          }
+        ],
+        "idempotentReplay": true
+      },
+      "schema_def": "ApplyResult",
+      "schema_errors": []
+    },
+    {
+      "step": 5,
+      "intent": "apply",
+      "method": "apply",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-apply-2",
+        "sessionId": "sess-1",
+        "commandId": "cmd-B4-conflict",
+        "baseRev": "r7",
+        "operation": {
+          "op": "set",
+          "target": {
+            "projectId": "proj:lab:001",
+            "assetId": "asset:G1:main",
+            "objectId": "cell:Raw!B4",
+            "kind": "cell",
+            "selector": {
+              "kind": "sheet.cell",
+              "sheet": "Raw",
+              "cell": "B4"
+            },
+            "revision": "r7"
+          },
+          "value": 9,
+          "valueType": "number"
+        }
+      },
+      "response": {
+        "ok": false,
+        "contractVersion": "1.0.0",
+        "error": {
+          "code": "version_conflict",
+          "message": "baseRev r7 does not match current r8",
+          "scope": {
+            "summary": "baseRev r7 does not match current r8",
+            "assetId": "asset:G1:main",
+            "sessionId": "sess-1",
+            "target": {
+              "projectId": "proj:lab:001",
+              "assetId": "asset:G1:main",
+              "objectId": "cell:Raw!B4",
+              "kind": "cell",
+              "selector": {
+                "kind": "sheet.cell",
+                "sheet": "Raw",
+                "cell": "B4"
+              },
+              "revision": "r7"
+            }
+          },
+          "recoverable": true,
+          "actions": [
+            "compare",
+            "reload",
+            "saveAs"
+          ],
+          "traceId": "trace-0001",
+          "details": {
+            "baseRev": "r7",
+            "currentRev": "r8",
+            "target": {
+              "projectId": "proj:lab:001",
+              "assetId": "asset:G1:main",
+              "objectId": "cell:Raw!B4",
+              "kind": "cell",
+              "selector": {
+                "kind": "sheet.cell",
+                "sheet": "Raw",
+                "cell": "B4"
+              },
+              "revision": "r7"
+            }
+          }
+        },
+        "requestId": "req-apply-2"
+      },
+      "schema_def": "ErrorResponse",
+      "schema_errors": []
+    },
+    {
+      "step": 6,
+      "intent": "apply",
+      "method": "apply",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-apply-3",
+        "sessionId": "sess-1",
+        "commandId": "cmd-frozen",
+        "baseRev": "r8",
+        "operation": {
+          "op": "set",
+          "target": {
+            "projectId": "proj:lab:001",
+            "assetId": "asset:G1:main",
+            "objectId": "cell:Raw!B4",
+            "kind": "cell",
+            "selector": {
+              "kind": "sheet.cell",
+              "sheet": "Raw",
+              "cell": "B4"
+            },
+            "revision": "r1"
+          },
+          "value": 3,
+          "valueType": "number"
+        }
+      },
+      "response": {
+        "ok": false,
+        "contractVersion": "1.0.0",
+        "error": {
+          "code": "frozen_target",
+          "message": "revision r1 is frozen",
+          "scope": {
+            "summary": "revision r1 is frozen",
+            "assetId": "asset:G1:main",
+            "sessionId": "sess-1",
+            "target": {
+              "projectId": "proj:lab:001",
+              "assetId": "asset:G1:main",
+              "objectId": "cell:Raw!B4",
+              "kind": "cell",
+              "selector": {
+                "kind": "sheet.cell",
+                "sheet": "Raw",
+                "cell": "B4"
+              },
+              "revision": "r1"
+            }
+          },
+          "recoverable": false,
+          "actions": [
+            "none"
+          ],
+          "traceId": "trace-0002",
+          "details": {
+            "frozenRevision": "r1"
+          }
+        },
+        "requestId": "req-apply-3"
+      },
+      "schema_def": "ErrorResponse",
+      "schema_errors": []
+    },
+    {
+      "step": 7,
+      "intent": "apply",
+      "method": "apply",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-apply-4",
+        "sessionId": "sess-1",
+        "commandId": "cmd-type",
+        "baseRev": "r8",
+        "operation": {
+          "op": "set",
+          "target": {
+            "projectId": "proj:lab:001",
+            "assetId": "asset:G1:main",
+            "objectId": "cell:Raw!A2",
+            "kind": "cell",
+            "selector": {
+              "kind": "sheet.cell",
+              "sheet": "Raw",
+              "cell": "A2"
+            },
+            "revision": "r8"
+          },
+          "value": 42,
+          "valueType": "number"
+        }
+      },
+      "response": {
+        "ok": false,
+        "contractVersion": "1.0.0",
+        "error": {
+          "code": "type_mismatch",
+          "message": "value type number cannot be written to Raw!A2 (text)",
+          "scope": {
+            "summary": "value type number cannot be written to Raw!A2 (text)",
+            "assetId": "asset:G1:main",
+            "sessionId": "sess-1",
+            "target": {
+              "projectId": "proj:lab:001",
+              "assetId": "asset:G1:main",
+              "objectId": "cell:Raw!A2",
+              "kind": "cell",
+              "selector": {
+                "kind": "sheet.cell",
+                "sheet": "Raw",
+                "cell": "A2"
+              },
+              "revision": "r8"
+            }
+          },
+          "recoverable": false,
+          "actions": [
+            "none"
+          ],
+          "traceId": "trace-0003",
+          "details": {
+            "expectedType": "text",
+            "actualType": "number"
+          }
+        },
+        "requestId": "req-apply-4"
+      },
+      "schema_def": "ErrorResponse",
+      "schema_errors": []
+    },
+    {
+      "step": 8,
+      "intent": "capabilities.open",
+      "method": "open",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-open-ro",
+        "format": "xlsx",
+        "fileHandle": {
+          "handleId": "handle-ro",
+          "access": "read",
+          "scope": "project:proj:lab:001"
+        }
+      },
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "requestId": "req-open-ro",
+        "sessionId": "sess-2",
+        "format": "xlsx",
+        "readOnly": true,
+        "readOnlyReason": "read_only_handle",
+        "currentRevision": "r8",
+        "capabilities": [
+          {
+            "capabilityId": "sheet.read",
+            "version": "1.0.0",
+            "required": true
+          },
+          {
+            "capabilityId": "sheet.edit",
+            "version": "1.0.0",
+            "required": true
+          },
+          {
+            "capabilityId": "analysis.run",
+            "version": "1.0.0",
+            "required": false
+          },
+          {
+            "capabilityId": "file.prepare",
+            "version": "1.0.0",
+            "required": false
+          },
+          {
+            "capabilityId": "file.commit",
+            "version": "1.0.0",
+            "required": false
+          },
+          {
+            "capabilityId": "session.snapshot",
+            "version": "1.0.0",
+            "required": false
+          },
+          {
+            "capabilityId": "document.text",
+            "version": "1.0.0",
+            "required": false
+          },
+          {
+            "capabilityId": "slide.edit",
+            "version": "1.0.0",
+            "required": false
+          }
+        ]
+      },
+      "schema_def": "OpenResult",
+      "schema_errors": []
+    },
+    {
+      "step": 9,
+      "intent": "apply",
+      "method": "apply",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-apply-ro",
+        "sessionId": "sess-2",
+        "commandId": "cmd-ro",
+        "baseRev": "r8",
+        "operation": {
+          "op": "set",
+          "target": {
+            "projectId": "proj:lab:001",
+            "assetId": "asset:G1:main",
+            "objectId": "cell:Raw!B4",
+            "kind": "cell",
+            "selector": {
+              "kind": "sheet.cell",
+              "sheet": "Raw",
+              "cell": "B4"
+            },
+            "revision": "r8"
+          },
+          "value": 7,
+          "valueType": "number"
+        }
+      },
+      "response": {
+        "ok": false,
+        "contractVersion": "1.0.0",
+        "error": {
+          "code": "read_only",
+          "message": "session is read-only",
+          "scope": {
+            "summary": "session is read-only",
+            "sessionId": "sess-2"
+          },
+          "recoverable": false,
+          "actions": [
+            "none"
+          ],
+          "traceId": "trace-0004"
+        },
+        "requestId": "req-apply-ro"
+      },
+      "schema_def": "ErrorResponse",
+      "schema_errors": []
+    },
+    {
+      "step": 10,
+      "intent": "dispose",
+      "method": "dispose",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-dispose-ro",
+        "sessionId": "sess-2",
+        "reason": "close",
+        "releaseSubscriptions": true
+      },
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "requestId": "req-dispose-ro",
+        "sessionId": "sess-2",
+        "disposed": true,
+        "released": {
+          "subscriptions": 1,
+          "handles": 1,
+          "timers": 0
+        },
+        "resourcesFreed": [
+          "subscriptions",
+          "fileHandle"
+        ],
+        "alreadyDisposed": false
+      },
+      "schema_def": "DisposeResult",
+      "schema_errors": []
+    },
+    {
+      "step": 11,
+      "intent": "selection.resolve",
+      "method": "resolve",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-resolve-missing",
+        "sessionId": "sess-1",
+        "ref": {
+          "projectId": "proj:lab:001",
+          "assetId": "asset:G1:main",
+          "objectId": "cell:Raw!ZZ99",
+          "kind": "cell",
+          "selector": {
+            "kind": "sheet.cell",
+            "sheet": "Raw",
+            "cell": "ZZ99"
+          },
+          "revision": "r8"
+        }
+      },
+      "response": {
+        "ok": false,
+        "contractVersion": "1.0.0",
+        "error": {
+          "code": "not_found",
+          "message": "object 'cell:Raw!ZZ99' not found",
+          "scope": {
+            "summary": "object 'cell:Raw!ZZ99' not found",
+            "assetId": "asset:G1:main",
+            "sessionId": "sess-1",
+            "target": {
+              "projectId": "proj:lab:001",
+              "assetId": "asset:G1:main",
+              "objectId": "cell:Raw!ZZ99",
+              "kind": "cell",
+              "selector": {
+                "kind": "sheet.cell",
+                "sheet": "Raw",
+                "cell": "ZZ99"
+              },
+              "revision": "r8"
+            }
+          },
+          "recoverable": true,
+          "actions": [
+            "reload"
+          ],
+          "traceId": "trace-0005"
+        },
+        "requestId": "req-resolve-missing"
+      },
+      "schema_def": "ErrorResponse",
+      "schema_errors": []
+    },
+    {
+      "step": 12,
+      "intent": "selection.resolve",
+      "method": "resolve",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-resolve-inval",
+        "sessionId": "sess-1",
+        "ref": {
+          "projectId": "proj:lab:001",
+          "assetId": "asset:G1:main",
+          "objectId": "range:Raw!B2:B4",
+          "kind": "range",
+          "selector": {
+            "kind": "sheet.range",
+            "sheet": "Raw",
+            "range": "B2:B4"
+          },
+          "revision": "r8"
+        }
+      },
+      "response": {
+        "ok": false,
+        "contractVersion": "1.0.0",
+        "error": {
+          "code": "ref_invalidated",
+          "message": "reference is invalidated or ambiguous after external edit",
+          "scope": {
+            "summary": "reference is invalidated or ambiguous after external edit",
+            "assetId": "asset:G1:main",
+            "sessionId": "sess-1",
+            "target": {
+              "projectId": "proj:lab:001",
+              "assetId": "asset:G1:main",
+              "objectId": "range:Raw!B2:B4",
+              "kind": "range",
+              "selector": {
+                "kind": "sheet.range",
+                "sheet": "Raw",
+                "range": "B2:B4"
+              },
+              "revision": "r8"
+            }
+          },
+          "recoverable": true,
+          "actions": [
+            "compare",
+            "reload",
+            "reselect"
+          ],
+          "traceId": "trace-0006",
+          "details": {
+            "reason": "ambiguous_column_match"
+          }
+        },
+        "requestId": "req-resolve-inval"
+      },
+      "schema_def": "ErrorResponse",
+      "schema_errors": []
+    },
+    {
+      "step": 13,
+      "intent": "undo",
+      "method": "undo",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-undo-1",
+        "sessionId": "sess-1",
+        "commandId": "cmd-undo-tx17",
+        "baseRev": "r8",
+        "targetTransactionId": "tx17"
+      },
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "requestId": "req-undo-1",
+        "sessionId": "sess-1",
+        "commandId": "cmd-undo-tx17",
+        "transactionId": "tx18",
+        "undoneTransactionId": "tx17",
+        "baseRev": "r8",
+        "nextRev": "r9",
+        "restoredRange": {
+          "assetId": "asset:G1:main",
+          "range": "Raw!B4",
+          "selector": {
+            "kind": "sheet.cell",
+            "sheet": "Raw",
+            "cell": "B4"
+          }
+        },
+        "inverse": [
+          {
+            "op": "set",
+            "target": {
+              "projectId": "proj:lab:001",
+              "assetId": "asset:G1:main",
+              "objectId": "cell:Raw!B4",
+              "kind": "cell",
+              "selector": {
+                "kind": "sheet.cell",
+                "sheet": "Raw",
+                "cell": "B4"
+              },
+              "revision": "r9"
+            },
+            "value": 6,
+            "valueType": "number",
+            "previousValue": 3
+          }
+        ],
+        "events": [
+          {
+            "contractVersion": "1.0.0",
+            "eventId": "evt-0003",
+            "seq": 2,
+            "type": "DatasetChanged",
+            "sessionId": "sess-1",
+            "transactionId": "tx18",
+            "assetId": "asset:G1:main",
+            "changedRange": {
+              "assetId": "asset:G1:main",
+              "range": "Raw!B4",
+              "selector": {
+                "kind": "sheet.cell",
+                "sheet": "Raw",
+                "cell": "B4"
+              }
+            },
+            "nextRev": "r9",
+            "versionVector": {
+              "asset:G1:main": "r9"
+            }
+          }
+        ]
+      },
+      "schema_def": "UndoResult",
+      "schema_errors": []
+    },
+    {
+      "step": 14,
+      "intent": "undo",
+      "method": "undo",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-undo-1-repeat",
+        "sessionId": "sess-1",
+        "commandId": "cmd-undo-tx17",
+        "baseRev": "r8",
+        "targetTransactionId": "tx17"
+      },
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "requestId": "req-undo-1-repeat",
+        "sessionId": "sess-1",
+        "commandId": "cmd-undo-tx17",
+        "transactionId": "tx18",
+        "undoneTransactionId": "tx17",
+        "baseRev": "r8",
+        "nextRev": "r9",
+        "restoredRange": {
+          "assetId": "asset:G1:main",
+          "range": "Raw!B4",
+          "selector": {
+            "kind": "sheet.cell",
+            "sheet": "Raw",
+            "cell": "B4"
+          }
+        },
+        "inverse": [
+          {
+            "op": "set",
+            "target": {
+              "projectId": "proj:lab:001",
+              "assetId": "asset:G1:main",
+              "objectId": "cell:Raw!B4",
+              "kind": "cell",
+              "selector": {
+                "kind": "sheet.cell",
+                "sheet": "Raw",
+                "cell": "B4"
+              },
+              "revision": "r9"
+            },
+            "value": 6,
+            "valueType": "number",
+            "previousValue": 3
+          }
+        ],
+        "events": [
+          {
+            "contractVersion": "1.0.0",
+            "eventId": "evt-0003",
+            "seq": 2,
+            "type": "DatasetChanged",
+            "sessionId": "sess-1",
+            "transactionId": "tx18",
+            "assetId": "asset:G1:main",
+            "changedRange": {
+              "assetId": "asset:G1:main",
+              "range": "Raw!B4",
+              "selector": {
+                "kind": "sheet.cell",
+                "sheet": "Raw",
+                "cell": "B4"
+              }
+            },
+            "nextRev": "r9",
+            "versionVector": {
+              "asset:G1:main": "r9"
+            }
+          }
+        ]
+      },
+      "schema_def": "UndoResult",
+      "schema_errors": []
+    },
+    {
+      "step": 15,
+      "intent": "link.create",
+      "method": "link_create",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-link-1",
+        "sessionId": "sess-1",
+        "source": {
+          "projectId": "proj:lab:001",
+          "assetId": "asset:G1:main",
+          "objectId": "cell:Raw!B4",
+          "kind": "cell",
+          "selector": {
+            "kind": "sheet.cell",
+            "sheet": "Raw",
+            "cell": "B4"
+          },
+          "revision": "r9"
+        },
+        "target": {
+          "projectId": "proj:lab:001",
+          "assetId": "asset:G1:main",
+          "objectId": "analysis:run-s1-001:pValue",
+          "kind": "analysisResult",
+          "selector": {
+            "kind": "analysis.field",
+            "runId": "run-s1-001",
+            "field": "pValue"
+          },
+          "revision": "r9"
+        },
+        "mode": "reference",
+        "policy": {
+          "onInvalid": "markStale",
+          "onAmbiguous": "requireReselect"
+        }
+      },
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "requestId": "req-link-1",
+        "sessionId": "sess-1",
+        "linkId": "link-1",
+        "affected": [
+          {
+            "projectId": "proj:lab:001",
+            "assetId": "asset:G1:main",
+            "objectId": "cell:Raw!B4",
+            "kind": "cell",
+            "selector": {
+              "kind": "sheet.cell",
+              "sheet": "Raw",
+              "cell": "B4"
+            },
+            "revision": "r9"
+          },
+          {
+            "projectId": "proj:lab:001",
+            "assetId": "asset:G1:main",
+            "objectId": "analysis:run-s1-001:pValue",
+            "kind": "analysisResult",
+            "selector": {
+              "kind": "analysis.field",
+              "runId": "run-s1-001",
+              "field": "pValue"
+            },
+            "revision": "r9"
+          }
+        ]
+      },
+      "schema_def": "LinkCreateResult",
+      "schema_errors": []
+    },
+    {
+      "step": 16,
+      "intent": "link.create",
+      "method": "link_create",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-link-2",
+        "sessionId": "sess-1",
+        "source": {
+          "projectId": "proj:lab:001",
+          "assetId": "asset:G1:main",
+          "objectId": "analysis:run-s1-001:pValue",
+          "kind": "analysisResult",
+          "selector": {
+            "kind": "analysis.field",
+            "runId": "run-s1-001",
+            "field": "pValue"
+          },
+          "revision": "r9"
+        },
+        "target": {
+          "projectId": "proj:lab:001",
+          "assetId": "asset:G1:main",
+          "objectId": "chart:chart-1",
+          "kind": "chart",
+          "selector": {
+            "kind": "analysis.field",
+            "runId": "run-s1-001",
+            "field": "chart"
+          },
+          "revision": "r9"
+        },
+        "mode": "reference",
+        "policy": {
+          "onInvalid": "markStale",
+          "onAmbiguous": "requireReselect"
+        }
+      },
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "requestId": "req-link-2",
+        "sessionId": "sess-1",
+        "linkId": "link-2",
+        "affected": [
+          {
+            "projectId": "proj:lab:001",
+            "assetId": "asset:G1:main",
+            "objectId": "analysis:run-s1-001:pValue",
+            "kind": "analysisResult",
+            "selector": {
+              "kind": "analysis.field",
+              "runId": "run-s1-001",
+              "field": "pValue"
+            },
+            "revision": "r9"
+          },
+          {
+            "projectId": "proj:lab:001",
+            "assetId": "asset:G1:main",
+            "objectId": "chart:chart-1",
+            "kind": "chart",
+            "selector": {
+              "kind": "analysis.field",
+              "runId": "run-s1-001",
+              "field": "chart"
+            },
+            "revision": "r9"
+          }
+        ]
+      },
+      "schema_def": "LinkCreateResult",
+      "schema_errors": []
+    },
+    {
+      "step": 17,
+      "intent": "link.create",
+      "method": "link_create",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-link-3",
+        "sessionId": "sess-1",
+        "source": {
+          "projectId": "proj:lab:001",
+          "assetId": "asset:G1:main",
+          "objectId": "chart:chart-1",
+          "kind": "chart",
+          "selector": {
+            "kind": "analysis.field",
+            "runId": "run-s1-001",
+            "field": "chart"
+          },
+          "revision": "r9"
+        },
+        "target": {
+          "projectId": "proj:lab:001",
+          "assetId": "asset:G1:main",
+          "objectId": "cell:Raw!B4",
+          "kind": "cell",
+          "selector": {
+            "kind": "sheet.cell",
+            "sheet": "Raw",
+            "cell": "B4"
+          },
+          "revision": "r9"
+        },
+        "mode": "reference",
+        "policy": {
+          "onInvalid": "markStale",
+          "onAmbiguous": "requireReselect"
+        }
+      },
+      "response": {
+        "ok": false,
+        "contractVersion": "1.0.0",
+        "error": {
+          "code": "cycle_detected",
+          "message": "link would create a cycle",
+          "scope": {
+            "summary": "link would create a cycle",
+            "assetId": "asset:G1:main",
+            "sessionId": "sess-1"
+          },
+          "recoverable": false,
+          "actions": [
+            "none"
+          ],
+          "traceId": "trace-0007",
+          "details": {
+            "path": [
+              "chart:chart-1",
+              "cell:Raw!B4",
+              "analysis:run-s1-001:pValue",
+              "chart:chart-1"
+            ]
+          }
+        },
+        "requestId": "req-link-3"
+      },
+      "schema_def": "ErrorResponse",
+      "schema_errors": []
+    },
+    {
+      "step": 18,
+      "intent": "link.unlink",
+      "method": "link_unlink",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-unlink-1",
+        "sessionId": "sess-1",
+        "linkId": "link-1"
+      },
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "requestId": "req-unlink-1",
+        "sessionId": "sess-1",
+        "linkId": "link-1",
+        "removed": true,
+        "affected": [
+          {
+            "projectId": "proj:lab:001",
+            "assetId": "asset:G1:main",
+            "objectId": "cell:Raw!B4",
+            "kind": "cell",
+            "selector": {
+              "kind": "sheet.cell",
+              "sheet": "Raw",
+              "cell": "B4"
+            },
+            "revision": "r9"
+          },
+          {
+            "projectId": "proj:lab:001",
+            "assetId": "asset:G1:main",
+            "objectId": "analysis:run-s1-001:pValue",
+            "kind": "analysisResult",
+            "selector": {
+              "kind": "analysis.field",
+              "runId": "run-s1-001",
+              "field": "pValue"
+            },
+            "revision": "r9"
+          }
+        ]
+      },
+      "schema_def": "UnlinkResult",
+      "schema_errors": []
+    },
+    {
+      "step": 19,
+      "intent": "run.start",
+      "method": "run_start",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-run-1",
+        "sessionId": "sess-1",
+        "runId": "run-s1-001",
+        "inputRefs": [
+          {
+            "projectId": "proj:lab:001",
+            "assetId": "asset:G1:main",
+            "objectId": "range:Raw!B2:B4",
+            "kind": "range",
+            "selector": {
+              "kind": "sheet.range",
+              "sheet": "Raw",
+              "range": "B2:B4"
+            },
+            "revision": "r9"
+          },
+          {
+            "projectId": "proj:lab:001",
+            "assetId": "asset:G1:main",
+            "objectId": "range:Raw!C2:C4",
+            "kind": "range",
+            "selector": {
+              "kind": "sheet.range",
+              "sheet": "Raw",
+              "range": "C2:C4"
+            },
+            "revision": "r9"
+          }
+        ],
+        "method": "ttest_independent_two_sample",
+        "params": {
+          "equalVar": true,
+          "twoSided": true,
+          "alpha": 0.05
+        },
+        "resourceBudget": {
+          "maxMemoryMb": 256,
+          "timeoutMs": 30000
+        }
+      },
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "requestId": "req-run-1",
+        "sessionId": "sess-1",
+        "runId": "run-s1-001",
+        "status": "running",
+        "inputVersions": {
+          "asset:G1:main": "r9"
+        },
+        "paramsDigest": "sha256:23edd0bf147d9f3271136a09851294b7b55816dabff2f3ea21d1cc96b84d629d",
+        "engine": {
+          "name": "mock-ttest",
+          "version": "1.0.0"
+        },
+        "outputs": [],
+        "diagnostics": [],
+        "applied": false,
+        "historyOnly": false
+      },
+      "schema_def": "RunResult",
+      "schema_errors": []
+    },
+    {
+      "step": "internal:run_complete(run-s1-001)",
+      "intent": "run.start",
+      "request": null,
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "sess-1",
+        "runId": "run-s1-001",
+        "status": "succeeded",
+        "inputVersions": {
+          "asset:G1:main": "r9"
+        },
+        "currentVersions": {
+          "asset:G1:main": "r9"
+        },
+        "paramsDigest": "sha256:23edd0bf147d9f3271136a09851294b7b55816dabff2f3ea21d1cc96b84d629d",
+        "engine": {
+          "name": "mock-ttest",
+          "version": "1.0.0"
+        },
+        "outputs": [
+          {
+            "outputId": "pValue",
+            "kind": "number",
+            "value": 0.021311641128756387,
+            "unit": null
+          },
+          {
+            "outputId": "tStatistic",
+            "kind": "number",
+            "value": -3.6742346141747673,
+            "unit": null
+          },
+          {
+            "outputId": "df",
+            "kind": "number",
+            "value": 4,
+            "unit": null
+          }
+        ],
+        "diagnostics": [],
+        "applied": true,
+        "historyOnly": false
+      },
+      "schema_def": "RunResult",
+      "schema_errors": []
+    },
+    {
+      "step": 20,
+      "intent": "run.start",
+      "method": "run_start",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-run-old",
+        "sessionId": "sess-1",
+        "runId": "run-s1-old",
+        "inputRefs": [
+          {
+            "projectId": "proj:lab:001",
+            "assetId": "asset:G1:main",
+            "objectId": "range:Raw!B2:B4",
+            "kind": "range",
+            "selector": {
+              "kind": "sheet.range",
+              "sheet": "Raw",
+              "range": "B2:B4"
+            },
+            "revision": "r7"
+          },
+          {
+            "projectId": "proj:lab:001",
+            "assetId": "asset:G1:main",
+            "objectId": "range:Raw!C2:C4",
+            "kind": "range",
+            "selector": {
+              "kind": "sheet.range",
+              "sheet": "Raw",
+              "range": "C2:C4"
+            },
+            "revision": "r7"
+          }
+        ],
+        "method": "ttest_independent_two_sample",
+        "params": {
+          "equalVar": true,
+          "twoSided": true,
+          "alpha": 0.05
+        },
+        "resourceBudget": {
+          "maxMemoryMb": 256,
+          "timeoutMs": 30000
+        }
+      },
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "requestId": "req-run-old",
+        "sessionId": "sess-1",
+        "runId": "run-s1-old",
+        "status": "running",
+        "inputVersions": {
+          "asset:G1:main": "r7"
+        },
+        "paramsDigest": "sha256:23edd0bf147d9f3271136a09851294b7b55816dabff2f3ea21d1cc96b84d629d",
+        "engine": {
+          "name": "mock-ttest",
+          "version": "1.0.0"
+        },
+        "outputs": [],
+        "diagnostics": [],
+        "applied": false,
+        "historyOnly": false
+      },
+      "schema_def": "RunResult",
+      "schema_errors": []
+    },
+    {
+      "step": "internal:run_complete(run-s1-old)",
+      "intent": "run.start",
+      "request": null,
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "sess-1",
+        "runId": "run-s1-old",
+        "status": "stale",
+        "inputVersions": {
+          "asset:G1:main": "r7"
+        },
+        "currentVersions": {
+          "asset:G1:main": "r9"
+        },
+        "paramsDigest": "sha256:23edd0bf147d9f3271136a09851294b7b55816dabff2f3ea21d1cc96b84d629d",
+        "engine": {
+          "name": "mock-ttest",
+          "version": "1.0.0"
+        },
+        "outputs": [
+          {
+            "outputId": "pValue",
+            "kind": "number",
+            "value": 0.021311641128756387,
+            "unit": null
+          },
+          {
+            "outputId": "tStatistic",
+            "kind": "number",
+            "value": -3.6742346141747673,
+            "unit": null
+          },
+          {
+            "outputId": "df",
+            "kind": "number",
+            "value": 4,
+            "unit": null
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "stale_input",
+            "message": "input revision is behind current revision",
+            "severity": "warning"
+          }
+        ],
+        "applied": false,
+        "historyOnly": true
+      },
+      "schema_def": "RunResult",
+      "schema_errors": []
+    },
+    {
+      "step": 21,
+      "intent": "run.start",
+      "method": "run_start",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-run-cancel",
+        "sessionId": "sess-1",
+        "runId": "run-cancel-1",
+        "inputRefs": [
+          {
+            "projectId": "proj:lab:001",
+            "assetId": "asset:G1:main",
+            "objectId": "range:Raw!B2:B4",
+            "kind": "range",
+            "selector": {
+              "kind": "sheet.range",
+              "sheet": "Raw",
+              "range": "B2:B4"
+            },
+            "revision": "r9"
+          },
+          {
+            "projectId": "proj:lab:001",
+            "assetId": "asset:G1:main",
+            "objectId": "range:Raw!C2:C4",
+            "kind": "range",
+            "selector": {
+              "kind": "sheet.range",
+              "sheet": "Raw",
+              "range": "C2:C4"
+            },
+            "revision": "r9"
+          }
+        ],
+        "method": "ttest_independent_two_sample",
+        "params": {
+          "equalVar": true,
+          "twoSided": true,
+          "alpha": 0.05
+        },
+        "resourceBudget": {
+          "maxMemoryMb": 256,
+          "timeoutMs": 30000
+        }
+      },
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "requestId": "req-run-cancel",
+        "sessionId": "sess-1",
+        "runId": "run-cancel-1",
+        "status": "running",
+        "inputVersions": {
+          "asset:G1:main": "r9"
+        },
+        "paramsDigest": "sha256:23edd0bf147d9f3271136a09851294b7b55816dabff2f3ea21d1cc96b84d629d",
+        "engine": {
+          "name": "mock-ttest",
+          "version": "1.0.0"
+        },
+        "outputs": [],
+        "diagnostics": [],
+        "applied": false,
+        "historyOnly": false
+      },
+      "schema_def": "RunResult",
+      "schema_errors": []
+    },
+    {
+      "step": 22,
+      "intent": "run.cancel",
+      "method": "run_cancel",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-cancel-1",
+        "sessionId": "sess-1",
+        "runId": "run-cancel-1"
+      },
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "requestId": "req-cancel-1",
+        "sessionId": "sess-1",
+        "runId": "run-cancel-1",
+        "cancelled": true,
+        "status": "cancelled"
+      },
+      "schema_def": "RunCancelResult",
+      "schema_errors": []
+    },
+    {
+      "step": "internal:run_complete(run-cancel-1)",
+      "intent": "run.cancel",
+      "request": null,
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "sess-1",
+        "runId": "run-cancel-1",
+        "status": "cancelled",
+        "inputVersions": {
+          "asset:G1:main": "r9"
+        },
+        "paramsDigest": "sha256:23edd0bf147d9f3271136a09851294b7b55816dabff2f3ea21d1cc96b84d629d",
+        "engine": {
+          "name": "mock-ttest",
+          "version": "1.0.0"
+        },
+        "outputs": [],
+        "diagnostics": [
+          {
+            "code": "run_cancelled",
+            "message": "run was cancelled",
+            "severity": "warning"
+          }
+        ],
+        "applied": false,
+        "historyOnly": true
+      },
+      "schema_def": "RunResult",
+      "schema_errors": []
+    },
+    {
+      "step": 23,
+      "intent": "run.cancel",
+      "method": "run_cancel",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-cancel-2",
+        "sessionId": "sess-1",
+        "runId": "run-s1-001"
+      },
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "requestId": "req-cancel-2",
+        "sessionId": "sess-1",
+        "runId": "run-s1-001",
+        "cancelled": false,
+        "status": "alreadyFinished"
+      },
+      "schema_def": "RunCancelResult",
+      "schema_errors": []
+    },
+    {
+      "step": 24,
+      "intent": "prepare",
+      "method": "prepare",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-prep-1",
+        "sessionId": "sess-1",
+        "assetId": "asset:G1:main",
+        "expectedRevision": "r9",
+        "expectedFingerprint": "sha256:144d8c11238851fe0fb2b38c878a38035d5fe7dbaa1d49ad27505cc7bc8ad605",
+        "candidate": {
+          "candidateId": "cand-001",
+          "mediaType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "sha256": "sha256:454e526d845da29c0588b47b30db17397c300b6ac144128c3755e35743e60c20",
+          "sizeBytes": 6399
+        }
+      },
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "requestId": "req-prep-1",
+        "sessionId": "sess-1",
+        "assetId": "asset:G1:main",
+        "candidateId": "cand-001",
+        "valid": true,
+        "issues": [],
+        "backupRef": "backup:r9:001",
+        "impactList": [
+          {
+            "assetId": "asset:G1:main",
+            "target": "Raw!B4",
+            "kind": "cell"
+          }
+        ]
+      },
+      "schema_def": "PrepareResult",
+      "schema_errors": []
+    },
+    {
+      "step": 25,
+      "intent": "prepare",
+      "method": "prepare",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-prep-empty",
+        "sessionId": "sess-1",
+        "assetId": "asset:G1:main",
+        "expectedRevision": "r9",
+        "expectedFingerprint": "sha256:144d8c11238851fe0fb2b38c878a38035d5fe7dbaa1d49ad27505cc7bc8ad605",
+        "candidate": {
+          "candidateId": "cand-empty",
+          "mediaType": "application/octet-stream",
+          "sha256": "sha256:454e526d845da29c0588b47b30db17397c300b6ac144128c3755e35743e60c20",
+          "sizeBytes": 0
+        }
+      },
+      "response": {
+        "ok": false,
+        "contractVersion": "1.0.0",
+        "error": {
+          "code": "validation_failed",
+          "message": "candidate file is empty",
+          "scope": {
+            "summary": "candidate file is empty",
+            "assetId": "asset:G1:main",
+            "sessionId": "sess-1"
+          },
+          "recoverable": true,
+          "actions": [
+            "reload"
+          ],
+          "traceId": "trace-0008",
+          "details": {
+            "candidateId": "cand-empty",
+            "issues": [
+              "sizeBytes=0"
+            ]
+          }
+        },
+        "requestId": "req-prep-empty"
+      },
+      "schema_def": "ErrorResponse",
+      "schema_errors": []
+    },
+    {
+      "step": 26,
+      "intent": "commit",
+      "method": "commit",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-commit-1",
+        "sessionId": "sess-1",
+        "assetId": "asset:G1:main",
+        "expectedRevision": "r9",
+        "expectedFingerprint": "sha256:144d8c11238851fe0fb2b38c878a38035d5fe7dbaa1d49ad27505cc7bc8ad605",
+        "candidateId": "cand-001",
+        "idempotencyKey": "idem-commit-001"
+      },
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "requestId": "req-commit-1",
+        "sessionId": "sess-1",
+        "assetId": "asset:G1:main",
+        "transactionId": "tx19",
+        "previousRevision": "r9",
+        "committedRevision": "r10",
+        "backupRef": "backup:r9:001",
+        "idempotentReplay": false
+      },
+      "schema_def": "CommitResult",
+      "schema_errors": []
+    },
+    {
+      "step": 27,
+      "intent": "commit",
+      "method": "commit",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-commit-1-repeat",
+        "sessionId": "sess-1",
+        "assetId": "asset:G1:main",
+        "expectedRevision": "r9",
+        "expectedFingerprint": "sha256:144d8c11238851fe0fb2b38c878a38035d5fe7dbaa1d49ad27505cc7bc8ad605",
+        "candidateId": "cand-001",
+        "idempotencyKey": "idem-commit-001"
+      },
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "requestId": "req-commit-1-repeat",
+        "sessionId": "sess-1",
+        "assetId": "asset:G1:main",
+        "transactionId": "tx19",
+        "previousRevision": "r9",
+        "committedRevision": "r10",
+        "backupRef": "backup:r9:001",
+        "idempotentReplay": true
+      },
+      "schema_def": "CommitResult",
+      "schema_errors": []
+    },
+    {
+      "step": 28,
+      "intent": "commit",
+      "method": "commit",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-commit-other",
+        "sessionId": "sess-1",
+        "assetId": "asset:G1:main",
+        "expectedRevision": "r9",
+        "expectedFingerprint": "sha256:144d8c11238851fe0fb2b38c878a38035d5fe7dbaa1d49ad27505cc7bc8ad605",
+        "candidateId": "cand-other",
+        "idempotencyKey": "idem-commit-001"
+      },
+      "response": {
+        "ok": false,
+        "contractVersion": "1.0.0",
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "idempotencyKey reused with a different candidate",
+          "scope": {
+            "summary": "idempotencyKey reused with a different candidate",
+            "assetId": "asset:G1:main",
+            "sessionId": "sess-1"
+          },
+          "recoverable": false,
+          "actions": [
+            "none"
+          ],
+          "traceId": "trace-0009"
+        },
+        "requestId": "req-commit-other"
+      },
+      "schema_def": "ErrorResponse",
+      "schema_errors": []
+    },
+    {
+      "step": 29,
+      "intent": "prepare",
+      "method": "prepare",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-prep-stale",
+        "sessionId": "sess-1",
+        "assetId": "asset:G1:main",
+        "expectedRevision": "r9",
+        "expectedFingerprint": "sha256:144d8c11238851fe0fb2b38c878a38035d5fe7dbaa1d49ad27505cc7bc8ad605",
+        "candidate": {
+          "candidateId": "cand-001",
+          "mediaType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "sha256": "sha256:454e526d845da29c0588b47b30db17397c300b6ac144128c3755e35743e60c20",
+          "sizeBytes": 6399
+        }
+      },
+      "response": {
+        "ok": false,
+        "contractVersion": "1.0.0",
+        "error": {
+          "code": "fingerprint_mismatch",
+          "message": "expected revision/fingerprint does not match current file",
+          "scope": {
+            "summary": "expected revision/fingerprint does not match current file",
+            "assetId": "asset:G1:main",
+            "sessionId": "sess-1"
+          },
+          "recoverable": true,
+          "actions": [
+            "compare",
+            "reload",
+            "saveAs"
+          ],
+          "traceId": "trace-0010",
+          "details": {
+            "expectedRevision": "r9",
+            "currentRevision": "r10",
+            "expectedFingerprint": "sha256:144d8c11238851fe0fb2b38c878a38035d5fe7dbaa1d49ad27505cc7bc8ad605",
+            "actualFingerprint": "sha256:454e526d845da29c0588b47b30db17397c300b6ac144128c3755e35743e60c20"
+          }
+        },
+        "requestId": "req-prep-stale"
+      },
+      "schema_def": "ErrorResponse",
+      "schema_errors": []
+    },
+    {
+      "step": 30,
+      "intent": "snapshot",
+      "method": "snapshot",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-snap-1",
+        "sessionId": "sess-1",
+        "version": "v1",
+        "reason": "close"
+      },
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "requestId": "req-snap-1",
+        "sessionId": "sess-1",
+        "snapshotId": "snap-1",
+        "version": "v1",
+        "revision": "r10",
+        "recoverableView": {
+          "sessionId": "sess-1",
+          "revision": "r10",
+          "documents": [
+            {
+              "assetId": "asset:G1:main",
+              "revision": "r10"
+            }
+          ],
+          "draftCount": 0
+        },
+        "createdAt": "2026-12-16T10:00:00+08:00"
+      },
+      "schema_def": "SnapshotResult",
+      "schema_errors": []
+    },
+    {
+      "step": 31,
+      "intent": "snapshot",
+      "method": "snapshot",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-snap-gap",
+        "sessionId": "sess-1",
+        "version": "v1-gap",
+        "reason": "crashRecovery"
+      },
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "requestId": "req-snap-gap",
+        "sessionId": "sess-1",
+        "snapshotId": "snap-2",
+        "version": "v1-gap",
+        "revision": "r10",
+        "recoverableView": {
+          "sessionId": "sess-1",
+          "revision": "r10",
+          "documents": [
+            {
+              "assetId": "asset:G1:main",
+              "revision": "r10"
+            }
+          ],
+          "draftCount": 0
+        },
+        "createdAt": "2026-12-16T10:00:00+08:00"
+      },
+      "schema_def": "SnapshotResult",
+      "schema_errors": []
+    },
+    {
+      "step": 32,
+      "intent": "dispose",
+      "method": "dispose",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-dispose-1",
+        "sessionId": "sess-1",
+        "reason": "close",
+        "releaseSubscriptions": true
+      },
+      "response": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "requestId": "req-dispose-1",
+        "sessionId": "sess-1",
+        "disposed": true,
+        "released": {
+          "subscriptions": 2,
+          "handles": 1,
+          "timers": 0
+        },
+        "resourcesFreed": [
+          "subscriptions",
+          "fileHandle"
+        ],
+        "alreadyDisposed": false
+      },
+      "schema_def": "DisposeResult",
+      "schema_errors": []
+    },
+    {
+      "step": 33,
+      "intent": "apply",
+      "method": "apply",
+      "request": {
+        "contractVersion": "1.0.0",
+        "requestId": "req-apply-disposed",
+        "sessionId": "sess-1",
+        "commandId": "cmd-after-dispose",
+        "baseRev": "r10",
+        "operation": {
+          "op": "set",
+          "target": {
+            "projectId": "proj:lab:001",
+            "assetId": "asset:G1:main",
+            "objectId": "cell:Raw!B4",
+            "kind": "cell",
+            "selector": {
+              "kind": "sheet.cell",
+              "sheet": "Raw",
+              "cell": "B4"
+            },
+            "revision": "r10"
+          },
+          "value": 1,
+          "valueType": "number"
+        }
+      },
+      "response": {
+        "ok": false,
+        "contractVersion": "1.0.0",
+        "error": {
+          "code": "session_disposed",
+          "message": "session sess-1 was disposed",
+          "scope": {
+            "summary": "session sess-1 was disposed",
+            "sessionId": "sess-1"
+          },
+          "recoverable": false,
+          "actions": [
+            "reconnect"
+          ],
+          "traceId": "trace-0011"
+        },
+        "requestId": "req-apply-disposed"
+      },
+      "schema_def": "ErrorResponse",
+      "schema_errors": []
+    }
+  ],
+  "assertions": [
+    {
+      "id": "R01_capabilities.open_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_open_fields",
+      "ok": true,
+      "detail": "{\"sessionId\": \"sess-1\", \"currentRevision\": \"r7\", \"readOnly\": false}"
+    },
+    {
+      "id": "R02_selection.resolve_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_resolve_range_fields",
+      "ok": true,
+      "detail": "{\"sheet\": \"Raw\", \"range\": \"B2:B4\", \"startRow\": 2, \"startColumn\": 2, \"endRow\": 4, \"endColumn\": 2}"
+    },
+    {
+      "id": "R03_apply_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_apply_success_fields",
+      "ok": true,
+      "detail": "{\"nextRev\": \"r8\", \"transactionId\": \"tx17\", \"changedRange\": {\"assetId\": \"asset:G1:main\", \"range\": \"Raw!B4\", \"selector\": {\"kind\": \"sheet.cell\", \"sheet\": \"Raw\", \"cell\": \"B4\"}}}"
+    },
+    {
+      "id": "R04_apply_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_apply_idempotent_replay",
+      "ok": true,
+      "detail": "{\"idempotentReplay\": true, \"nextRev\": \"r8\"}"
+    },
+    {
+      "id": "R05_apply_version_conflict_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_apply_conflict_fields",
+      "ok": true,
+      "detail": "[\"compare\", \"reload\", \"saveAs\"]"
+    },
+    {
+      "id": "R06_apply_frozen_target_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_frozen_target_refused",
+      "ok": true,
+      "detail": "frozen_target"
+    },
+    {
+      "id": "R07_apply_type_mismatch_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_type_mismatch_refused",
+      "ok": true,
+      "detail": "type_mismatch"
+    },
+    {
+      "id": "R08_capabilities.open_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_open_readonly",
+      "ok": true,
+      "detail": "read_only_handle"
+    },
+    {
+      "id": "R09_apply_read_only_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_read_only_refused",
+      "ok": true,
+      "detail": "read_only"
+    },
+    {
+      "id": "R10_dispose_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R11_selection.resolve_not_found_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_resolve_missing_not_found",
+      "ok": true,
+      "detail": "not_found"
+    },
+    {
+      "id": "R12_selection.resolve_ref_invalidated_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_resolve_invalidated_explicit",
+      "ok": true,
+      "detail": "[\"compare\", \"reload\", \"reselect\"]"
+    },
+    {
+      "id": "R13_undo_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_undo_fields",
+      "ok": true,
+      "detail": "{\"nextRev\": \"r9\", \"transactionId\": \"tx18\", \"undoneTransactionId\": \"tx17\"}"
+    },
+    {
+      "id": "R14_undo_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_undo_duplicate_no_new_mutation",
+      "ok": true,
+      "detail": "{\"nextRev\": \"r9\"}"
+    },
+    {
+      "id": "R15_link.create_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R16_link.create_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_link_create_success",
+      "ok": true,
+      "detail": "[\"link-1\", \"link-2\"]"
+    },
+    {
+      "id": "R17_link.create_cycle_detected_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_link_cycle_path",
+      "ok": true,
+      "detail": "[\"chart:chart-1\", \"cell:Raw!B4\", \"analysis:run-s1-001:pValue\", \"chart:chart-1\"]"
+    },
+    {
+      "id": "R18_link.unlink_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_unlink_success",
+      "ok": true,
+      "detail": "{\"remaining\": [\"link-2\"]}"
+    },
+    {
+      "id": "R19_run.start_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_run_start_running",
+      "ok": true,
+      "detail": "{\"asset:G1:main\": \"r9\"}"
+    },
+    {
+      "id": "R_run_complete_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_run_success_binds_version_and_current",
+      "ok": true,
+      "detail": "{\"status\": \"succeeded\", \"outputs\": [\"pValue\", \"tStatistic\", \"df\"]}"
+    },
+    {
+      "id": "R20_run.start_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_stale_run_start_uses_r7",
+      "ok": true,
+      "detail": "{\"asset:G1:main\": \"r7\"}"
+    },
+    {
+      "id": "R_stale_result_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_stale_result_history_only",
+      "ok": true,
+      "detail": "{\"status\": \"stale\", \"currentResult\": \"run-s1-001\"}"
+    },
+    {
+      "id": "R21_run.start_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R22_run.cancel_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_cancel_confirmed",
+      "ok": true,
+      "detail": "cancelled"
+    },
+    {
+      "id": "R_cancelled_run_not_applied",
+      "ok": true,
+      "detail": "cancelled"
+    },
+    {
+      "id": "R23_run.cancel_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_cancel_finished_alreadyFinished",
+      "ok": true,
+      "detail": "alreadyFinished"
+    },
+    {
+      "id": "R24_prepare_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_prepare_success",
+      "ok": true,
+      "detail": "backup:r9:001"
+    },
+    {
+      "id": "R25_prepare_validation_failed_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_prepare_empty_candidate_fails",
+      "ok": true,
+      "detail": "validation_failed"
+    },
+    {
+      "id": "R26_commit_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_commit_success",
+      "ok": true,
+      "detail": "{\"previousRevision\": \"r9\", \"committedRevision\": \"r10\", \"transactionId\": \"tx19\"}"
+    },
+    {
+      "id": "R27_commit_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_commit_idempotent_replay",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "id": "R28_commit_idempotency_conflict_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_commit_idempotency_conflict",
+      "ok": true,
+      "detail": "idempotency_conflict"
+    },
+    {
+      "id": "R29_prepare_fingerprint_mismatch_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_prepare_fingerprint_mismatch",
+      "ok": true,
+      "detail": "[\"compare\", \"reload\", \"saveAs\"]"
+    },
+    {
+      "id": "R30_snapshot_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_snapshot_recoverable_view",
+      "ok": true,
+      "detail": "snap-1"
+    },
+    {
+      "id": "R_events_monotonic_unique",
+      "ok": true,
+      "detail": "[1, 2, 3, 4, 5, 6, 7, 8, 9]"
+    },
+    {
+      "id": "R_event_reconnect_after_seq",
+      "ok": true,
+      "detail": "[2, 3, 4, 5, 6, 7, 8, 9]"
+    },
+    {
+      "id": "R_event_duplicate_dedupe",
+      "ok": true,
+      "detail": "{\"count\": 8}"
+    },
+    {
+      "id": "R31_snapshot_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_event_gap_triggers_snapshot",
+      "ok": true,
+      "detail": "{\"last_seq\": 2, \"seen_seq\": 4}"
+    },
+    {
+      "id": "R32_dispose_ok_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_dispose_releases",
+      "ok": true,
+      "detail": "{\"subscriptions\": 2, \"handles\": 1, \"timers\": 0}"
+    },
+    {
+      "id": "R33_apply_session_disposed_schema",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "R_disposed_session_refused",
+      "ok": true,
+      "detail": "session_disposed"
+    },
+    {
+      "id": "R_legacy_consumer_replays_responses",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "events": [
+    {
+      "contractVersion": "1.0.0",
+      "eventId": "evt-0001",
+      "seq": 1,
+      "type": "DatasetChanged",
+      "sessionId": "sess-1",
+      "transactionId": "tx17",
+      "assetId": "asset:G1:main",
+      "changedRange": {
+        "assetId": "asset:G1:main",
+        "range": "Raw!B4",
+        "selector": {
+          "kind": "sheet.cell",
+          "sheet": "Raw",
+          "cell": "B4"
+        }
+      },
+      "nextRev": "r8",
+      "versionVector": {
+        "asset:G1:main": "r8"
+      }
+    },
+    {
+      "contractVersion": "1.0.0",
+      "eventId": "evt-0002",
+      "seq": 1,
+      "type": "SessionDisposed",
+      "sessionId": "sess-2",
+      "payload": {
+        "reason": "close"
+      }
+    },
+    {
+      "contractVersion": "1.0.0",
+      "eventId": "evt-0003",
+      "seq": 2,
+      "type": "DatasetChanged",
+      "sessionId": "sess-1",
+      "transactionId": "tx18",
+      "assetId": "asset:G1:main",
+      "changedRange": {
+        "assetId": "asset:G1:main",
+        "range": "Raw!B4",
+        "selector": {
+          "kind": "sheet.cell",
+          "sheet": "Raw",
+          "cell": "B4"
+        }
+      },
+      "nextRev": "r9",
+      "versionVector": {
+        "asset:G1:main": "r9"
+      }
+    },
+    {
+      "contractVersion": "1.0.0",
+      "eventId": "evt-0004",
+      "seq": 3,
+      "type": "LinkChanged",
+      "sessionId": "sess-1",
+      "payload": {
+        "linkId": "link-1",
+        "mode": "reference"
+      }
+    },
+    {
+      "contractVersion": "1.0.0",
+      "eventId": "evt-0005",
+      "seq": 4,
+      "type": "LinkChanged",
+      "sessionId": "sess-1",
+      "payload": {
+        "linkId": "link-2",
+        "mode": "reference"
+      }
+    },
+    {
+      "contractVersion": "1.0.0",
+      "eventId": "evt-0006",
+      "seq": 5,
+      "type": "LinkChanged",
+      "sessionId": "sess-1",
+      "payload": {
+        "linkId": "link-1",
+        "removed": true
+      }
+    },
+    {
+      "contractVersion": "1.0.0",
+      "eventId": "evt-0007",
+      "seq": 6,
+      "type": "RunCompleted",
+      "sessionId": "sess-1",
+      "runId": "run-s1-001",
+      "versionVector": {
+        "asset:G1:main": "r9"
+      }
+    },
+    {
+      "contractVersion": "1.0.0",
+      "eventId": "evt-0008",
+      "seq": 7,
+      "type": "RunStale",
+      "sessionId": "sess-1",
+      "runId": "run-s1-old",
+      "versionVector": {
+        "asset:G1:main": "r9"
+      }
+    },
+    {
+      "contractVersion": "1.0.0",
+      "eventId": "evt-0009",
+      "seq": 8,
+      "type": "RunCancelled",
+      "sessionId": "sess-1",
+      "runId": "run-cancel-1"
+    },
+    {
+      "contractVersion": "1.0.0",
+      "eventId": "evt-0010",
+      "seq": 9,
+      "type": "RevisionCommitted",
+      "sessionId": "sess-1",
+      "transactionId": "tx19",
+      "assetId": "asset:G1:main",
+      "nextRev": "r10",
+      "versionVector": {
+        "asset:G1:main": "r10"
+      }
+    },
+    {
+      "contractVersion": "1.0.0",
+      "eventId": "evt-0011",
+      "seq": 10,
+      "type": "SessionDisposed",
+      "sessionId": "sess-1",
+      "payload": {
+        "reason": "close"
+      }
+    }
+  ],
+  "finalState": {
+    "asset": {
+      "assetId": "asset:G1:main",
+      "currentRevision": "r10",
+      "fingerprint": "sha256:454e526d845da29c0588b47b30db17397c300b6ac144128c3755e35743e60c20"
+    },
+    "cell_Raw_B4": {
+      "value": 3,
+      "valueType": "number"
+    },
+    "currentResult": "run-s1-001",
+    "linksRemaining": [
+      "link-2"
+    ],
+    "sessionDisposed": true
+  }
+}

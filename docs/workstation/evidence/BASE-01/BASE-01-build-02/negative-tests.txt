@@ -1,0 +1,38 @@
+# BASE-01-build-02 负测记录（脱敏，临时路径统一记为 $TMP）
+
+## A-D 篡改与缺件：恢复一份干净副本后分别改动，再用 verify_snapshot.py 比对
+改动：
+  A 内容篡改  mac/ArchiveApp.swift 末尾追加一行注释
+  B 缺件      删除 qa/main.swift
+  C 权限位    chmod 0755 win/README.md（原为 0644）
+  D 多余文件  新增 mac/extra-not-in-manifest.swift
+命令：python3 verify_snapshot.py $TMP/tampered $SNAP
+实测输出：
+listed: 129 present: 129
+missing: 1
+  MISSING qa/main.swift
+unexplained extra: 1
+  EXTRA mac/extra-not-in-manifest.swift
+hash/mode/size mismatches: 2
+  MISMATCH ('mac/ArchiveApp.swift', 'acf6417c3c9300eaef904bbc14dc34bd54924cc510420f6f7164ccbce25ee078', 'cab6651ee09adcc72d15f9ae20e4a05171b32df83ff690701f09df3d956d52eb', '0600', '0600', 34653, 34666)
+  MISMATCH ('win/README.md', 'bd1f1fe5c13cbaab5c39959eb6608fa41c517ca77125bc5d80d6b8e1d5cba41b', 'bd1f1fe5c13cbaab5c39959eb6608fa41c517ca77125bc5d80d6b8e1d5cba41b', '0644', '0755', 4093, 4093)
+VERIFY FAILED: unexplained differences present
+exit=1 （期望非零）
+
+## E 恢复目标非空
+命令：python3 restore_snapshot.py source-snapshot.tar.gz $TMP/tampered --manifest $SNAP
+RESTORE FAILED: target directory is not empty
+exit=1 （期望非零）
+
+## F 归档被改动（复制归档后追加 1 字节）
+命令：python3 restore_snapshot.py $TMP/tampered-archive.tar.gz $TMP/restore-bad2 --manifest $SNAP
+RESTORE FAILED: archive sha256 mismatch: expected a6e4d6aa70367616c28de1900243d8ee2aac6dcecc9e9801aad66bb09e214aad got 6ba9c5a7b1eb39aa2ad4554b063e163f195d28d868a64eee339ce8c09f660703
+exit=1 （期望非零）
+
+## G 归档含路径穿越成员 ../escaped.txt
+命令：python3 restore_snapshot.py $TMP/evil.tar.gz $TMP/restore-evil2
+RESTORE FAILED: unsafe member path: ../escaped.txt
+exit=1 （期望非零）
+逃逸检查：目标目录之外未生成 escaped.txt；restore-evil2 内无任何文件。
+
+结论：篡改、缺件、权限位变化、多余文件、非空目标、被改动归档、路径穿越成员均可被检出并拒绝。

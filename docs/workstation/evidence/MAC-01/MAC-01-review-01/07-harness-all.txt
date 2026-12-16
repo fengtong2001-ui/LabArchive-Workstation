@@ -1,0 +1,130 @@
+MAC-01-review-01 步骤2/3：独立保存路径 harness 全部用例（脱敏：$REPO=仓库根，$WORK=$REPO/构建/工作站-M0/MAC-01/MAC-01-review-01）
+cmd: $WORK/mac01r-save-harness $WORK/run-all all
+harness-cases: R1,R2,R3,R4,R5,R6,R7
+app-temporary-directory-equals-TMPDIR: true
+pre-existing-private-temp-entries: 2
+CASE R1 policy=默认不写
+  input: 合成 CSV 数据.csv（实验一，0640）；同名异路径 实验二/数据.csv；同目录旁证 说明.csv；根外同名 数据.csv
+  call: FolderArchive.index(root) + ArchiveOriginalSave.openSnapshot(source, within: FolderWriteTarget) ×2 + availableBackupDirectory
+  expect: 只读打开与索引不改动任何字节、不建备份夹、备份发现为空、目录条目不变、无暂存与新增私有工作目录
+  assert[1] PASS 索引读到实验一两个文件 
+  assert[2] PASS 两次只读打开得到同一文件戳（读取幂等） 
+  assert[3] PASS 快照戳记录权限 0640 got=0640
+  assert[4] PASS 只读打开得到 CSV 文档 
+  assert[5] PASS 目标字节不变 sha256=b9bc0ee31a54db35
+  assert[6] PASS 同名异路径文件不变 sha256=2a9c19edae1bfbf0
+  assert[7] PASS 同目录旁证不变 
+  assert[8] PASS 根目录外同名文件不变 
+  assert[9] PASS 未创建备份夹 
+  assert[10] PASS 备份发现返回空 
+  assert[11] PASS 实验一条目集合不变 数据.csv,说明.csv
+  assert[12] PASS 实验一无暂存文件 
+  assert[13] PASS 每用户临时目录无新增私有工作目录 
+  result: PASS (13/13 assertions) case=R1
+CASE R2 policy=明确允许才写
+  input: 目标 实验一/数据.csv（0640，sha256=b9bc0ee31a54db35），期望戳=当前；回写内容 sha256=2e8760fbbefd6581
+  call: ArchiveOriginalSave.run(source:root:expected:write:)
+  expect: 目标变为新内容；写前备份逐字节等于旧内容；备份落在同实验目录的私有备份夹；目标权限保留；同名异路径/旁证/根外哈希不变；原子替换（inode 变化）
+  assert[1] PASS 保存调用成功 
+  assert[2] PASS 目标写回新内容 sha256=2e8760fbbefd6581
+  assert[3] PASS 写前备份逐字节等于旧内容 sha256=b9bc0ee31a54db35
+  assert[4] PASS 备份位于同实验目录的备份夹 数据-保存前-20261215-011432-17F83884.csv
+  assert[5] PASS 备份夹权限 0700 0700
+  assert[6] PASS 备份文件权限位与写前原件一致（实测记录） backup=0640 original=0640
+  assert[7] PASS 目标权限保留 0640
+  assert[8] PASS 返回戳权限 0640 0640
+  assert[9] PASS 返回戳非空（保存后文件未再变化） 
+  assert[10] PASS 目标 inode 变化（原子替换而非就地改写） before=16777232:48371552 after=16777232:48371558
+  assert[11] PASS 同名异路径文件哈希不变 
+  assert[12] PASS 旁证文件哈希不变 
+  assert[13] PASS 根目录外同名文件哈希不变 
+  assert[14] PASS 备份夹可被发现 
+  assert[15] PASS 未保存的实验二无备份夹 
+  assert[16] PASS 实验二条目集合不变 数据.csv
+  assert[17] PASS 实验一无暂存文件 
+  assert[18] PASS 每用户临时目录无新增私有工作目录 
+  result: PASS (18/18 assertions) case=R2
+CASE R3 policy=冲突不覆盖
+  input: 先成功保存一次生成备份；外部改写目标后用过期戳再存；另一次在写入闭包内由外部改写目标
+  call: ArchiveOriginalSave.run(source:root:expected:write:)（过期戳 / 暂存期外部写入）
+  expect: 两次都被拒绝；目标保留外部写入字节且 inode 不变；备份夹条目不新增；同名异路径与根外文件不变；无暂存与新增私有工作目录
+  assert[1] PASS 过期版本被拒绝 原文件已被其他应用修改。未覆盖，草稿可以另存。
+  assert[2] PASS 目标保留外部写入字节 sha256=d2bbb5032b21f264
+  assert[3] PASS 冲突后目标 inode 未变（未发生替换） 16777232:48371572
+  assert[4] PASS 冲突后不新增备份 数据-保存前-20261215-011432-00E34B83.csv
+  assert[5] PASS 暂存期外部写入被拒绝 原文件已被其他应用修改。未覆盖，草稿可以另存。
+  assert[6] PASS 目标保留暂存期外部字节 sha256=b9bc0ee31a54db35
+  assert[7] PASS 暂存冲突后不新增备份 
+  assert[8] PASS 同名异路径与根外文件不变 
+  assert[9] PASS 实验一无暂存文件 
+  assert[10] PASS 每用户临时目录无新增私有工作目录 
+  result: PASS (10/10 assertions) case=R3
+CASE R4 policy=备份可恢复
+  input: 成功保存一次后取出备份；按用户方式把备份字节拷回原路径（应用本身只提供在访达打开备份夹，无应用内恢复接口）；再用应用读取路径重开
+  call: ArchiveOriginalSave.run(...) → 备份字节核对 → 文件级恢复 → ArchiveEditable.load(target) 重开 → 再次保存
+  expect: 备份逐字节等于写前原件；恢复后目标哈希等于写前原件；重开读到写前内容；备份文件未被恢复动作改动；再次保存生成独立新备份
+  assert[1] PASS 备份逐字节等于写前原件 sha256=b9bc0ee31a54db35
+  assert[2] PASS 写后重开读到新内容 A1|20
+  assert[3] PASS 恢复后目标哈希等于写前原件 sha256=b9bc0ee31a54db35
+  assert[4] PASS 恢复后重开读到写前内容 A1|10
+  assert[5] PASS 备份文件未被恢复动作改动 
+  assert[6] PASS 备份夹仍可被发现 
+  assert[7] PASS 恢复后再保存的备份等于写前原件 
+  assert[8] PASS 两次备份互不覆盖 数据-保存前-20261215-011432-36F20FD5.csv
+  assert[9] PASS 备份夹内两份独立备份 数据-保存前-20261215-011432-36F20FD5.csv,数据-保存前-20261215-011432-8E051AEE.csv
+  assert[10] PASS 实验一无暂存文件 
+  assert[11] PASS 每用户临时目录无新增私有工作目录 
+  result: PASS (11/11 assertions) case=R4
+CASE R5 policy=取消（写入方中止）
+  input: 期望戳=当前；写入闭包先写出候选再抛出「用户取消保存」
+  call: ArchiveOriginalSave.run(source:root:expected:write:)
+  expect: 整体失败且错误如实报告；目标字节与 inode 不变；不产生备份夹与备份文件；无暂存文件与新增私有工作目录
+  assert[1] PASS 取消后保存失败 用户取消保存
+  assert[2] PASS 错误如实报告且未伪装成功 用户取消保存
+  note: 取消错误原文是否含「未覆盖」= false
+  assert[3] PASS 目标字节不变 sha256=b9bc0ee31a54db35
+  assert[4] PASS 目标 inode 未变 16777232:48371600
+  assert[5] PASS 实验一条目集合不变 数据.csv,说明.csv
+  assert[6] PASS 取消后不留下备份夹 
+  assert[7] PASS 实验一无暂存文件 
+  assert[8] PASS 每用户临时目录无新增私有工作目录 
+  result: PASS (8/8 assertions) case=R5
+CASE R6 policy=越界链接拒绝
+  input: a) 源是符号链接指向根外同名文件；b) 备份夹是符号链接指向根外目录；c) 目标本身位于档案根之外
+  call: ArchiveOriginalSave.run(source:root:expected:write:)
+  expect: 三种情形全部拒绝；根外目录无新增文件；目标与根外文件字节不变；实验目录无暂存与备份残留
+  assert[1] PASS 符号链接源被拒绝 只编辑普通文件，不会通过符号链接写入。
+  assert[2] PASS 链接指向的根外文件不变 
+  assert[3] PASS 备份夹为链接时被拒绝 备份路径不可写或是符号链接，未覆盖。
+  assert[4] PASS 目标字节不变 
+  assert[5] PASS 根外目录无新增文件 数据.csv
+  assert[6] PASS 档案根之外的目标被拒绝 目标文件夹已移动、是链接，或不在当前档案目录内。请刷新后再选。
+  assert[7] PASS 根外文件不变 
+  assert[8] PASS 根外目录仍无新增文件 数据.csv
+  assert[9] PASS 实验一无暂存文件 
+  assert[10] PASS 每用户临时目录无新增私有工作目录 
+  result: PASS (10/10 assertions) case=R6
+CASE R7 policy=无权写入拒绝
+  input: a) 目标权限 0444；b) 所在目录权限 0500；c) 目标存在第二个硬链接；d) 备份夹权限 0755（非当前用户私有）
+  call: ArchiveOriginalSave.run(source:root:expected:write:) / availableBackupDirectory
+  expect: 四种情形全部拒绝；目标与硬链接对端字节不变；不产生备份；无暂存与新增私有工作目录
+  assert[1] PASS 0444 只读文件被拒绝 原文件没有写入权限，或与别处共用硬链接。请另存副本。
+  note: 0444 错误原文是否含「未覆盖」= false，是否含「另存副本」= true
+  assert[2] PASS 0444 目标字节与 inode 不变 
+  assert[3] PASS 只读目录内保存被拒绝 无法创建安全写入文件，未覆盖。
+  assert[4] PASS 只读目录场景目标字节与 inode 不变 
+  assert[5] PASS 多硬链接目标被拒绝 原文件没有写入权限，或与别处共用硬链接。请另存副本。
+  note: 硬链接错误原文是否含「未覆盖」= false，是否含「另存副本」= true
+  assert[6] PASS 目标与硬链接对端字节不变 
+  assert[7] PASS 实验一条目集合不变 数据.csv,硬链接.csv,说明.csv
+  assert[8] PASS 未创建备份夹 
+  assert[9] PASS 权限过宽的备份夹不被发现 0755
+  assert[10] PASS 权限过宽的备份夹下保存被拒绝 备份文件夹不是当前用户的私有文件夹，未覆盖。
+  assert[11] PASS 该场景目标字节与 inode 不变 
+  assert[12] PASS 权限过宽的备份夹内无备份文件 
+  assert[13] PASS 实验一无暂存文件 
+  assert[14] PASS 每用户临时目录无新增私有工作目录 
+  result: PASS (14/14 assertions) case=R7
+SUMMARY cases=7 asserts=84 failed=0
+post-run-new-private-temp-entries: 
+harness_all_exit=0

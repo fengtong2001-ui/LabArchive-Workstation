@@ -1,0 +1,43 @@
+# FIX-DOCVER-01 M1 回归与 ARCH 检查
+
+时间：2026-12-16T15:00:17+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；Python：3.9.6
+
+## QA-01 M1 regression
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+M1 verification (QA-01)
+root: <REPO>
+workdir: <TMP>/work  outDir: <TMP>/out
+python: /usr/bin/python3 (Python 3.9.6)  platform: macOS-27.2.1-arm64-arm-64bit
+preflight: ok
+steps:
+  [PASS] arch-checker (arch) exit=0 175ms log=_logs/arch-checker.log
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 55ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 79ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1301ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 72ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3656ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+
+## ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+ARCH-01 dependency direction check
+root: <REPO>
+scanned roots: contracts, core, shell, hosts, editors, adapters, workers, tests
+present roots: contracts, core, shell, hosts, editors, adapters, workers, tests
+absent roots: (none)
+files scanned: 149 (python=73, js/ts=1), imports checked: 337, resolved edges: 92
+layer file counts: adapters=10, contracts=51, core=11, editors=21, hosts=10, shell=7, tests=33, workers=6
+violations: 0 {}
+legacy exceptions (listed; not checked by new layer rules):
+  - mac/ exists=true files=60 py=0 owner=legacy BASE-01 snapshot planned=M5/M6 退役评估（WIN-01/REL-01） | 旧版 macOS Swift/AppKit 应用源码，既有 BASE-01 基线，单目录混合宿主/界面/存储，不按新工作台分层
+  - win/ exists=true files=165 py=0 owner=legacy BASE-01 snapshot planned=WIN-01 / REL-01 | 旧版 Windows .NET/WinUI 源码，既有基线且未实机验证
+  - qa/ exists=true files=25 py=14 owner=legacy QA scripts planned=QA-01 | 旧版构建/复验脚本与 Swift/Java 测试辅助，属旧应用工程工具
+  - experiments/ exists=true files=64 py=11 owner=ADR-01 / ADR-02 planned=保留（不迁入正式层） | ADR-01/ADR-02 独立试验与证据脚本，一次性研究代码，不属于正式分层
+RESULT: ARCH CHECK PASS
+

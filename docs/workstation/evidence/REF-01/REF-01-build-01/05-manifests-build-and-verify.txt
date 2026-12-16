@@ -1,0 +1,54 @@
+# 清单构建与总校验（相对仓库根执行）
+cmd_build=python3 docs/workstation/evidence/REF-01/REF-01-build-01/programs/ref01_build_manifests.py --catalog docs/workstation/catalog.tsv --inventory docs/workstation/evidence/REF-01/REF-01-build-01/manifests/app-inventory-v1.json --outdir docs/workstation/evidence/REF-01/REF-01-build-01/manifests
+SEEDS 104 WEIGHT 338 CASES 478 PROFILE_ROWS 16 GAPS 10
+build_exit=0
+cmd_verify=python3 docs/workstation/evidence/REF-01/REF-01-build-01/programs/ref01_verify.py --catalog docs/workstation/catalog.tsv --manifests docs/workstation/evidence/REF-01/REF-01-build-01/manifests --fixtures 构建/工作站-M0/REF-01/REF-01-build-01/fixtures
+PASS catalog 种子数 104 | 104
+PASS catalog 无重复 ID
+PASS catalog 优先级分布 P0=39 P1=39 P2=26 | {'P0': 39, 'P1': 39, 'P2': 26}
+PASS catalog 含 13 个参考配置 | 13
+PASS 每个参考配置都有 P0 用例
+catalog_sha256=0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe
+PASS seed-coverage 行数 104 | 104
+PASS seed-coverage 与 catalog ID 集合相同 | 缺 [] 多 []
+PASS seed-coverage 无重复
+PASS 分母权重和 338 | 338
+PASS 种子原文与 catalog 逐字一致 | []
+PASS case-map 无重复 case_id | 478 项
+PASS 子项 ID 列表与 case-map 一致 | 列表 478 / 表 478
+PASS 每条种子至少一个子项
+PASS 子项数与列表长度一致
+PASS 子项操作子句是 catalog 原文子串 | []
+PASS 子项断言基句是 catalog 原文子串 | []
+PASS 拟定补充均以「拟定：」开头 | []
+PASS 全部子项状态为 UNTESTED
+PASS 交互路径取值限于第 03 节五条 | []
+PASS counts 覆盖 13 配置 × 2 平台 | 13/13
+PASS counts 种子合计 104（macOS）
+PASS counts 权重合计 338（macOS）
+PASS counts 子项合计与 case-map 一致 | 478 vs 478
+PASS counts 已验数全为 0
+PASS counts 通过权重全为 0
+PASS profile-registry 含 13 个配置 | ['EndNote', 'Excel', 'Fiji', 'FlowJo', 'Illustrator', 'ImageJ', 'Origin', 'PowerPoint', 'Prism', 'SPSS', 'WPS', 'Word', 'Zotero']
+PASS WPS 三组件分项登记 | ['整包', '文字', '表格', '演示']
+PASS 配置安装状态与实测登记一致 | []
+PASS 出现的缺口代码都有定义 | []
+PASS 缺口表含最小补证条件
+PASS results 表头符合 TEMPLATES 第 3 节 | ['case_id', 'profile', 'ref_version', 'platform', 'build', 'fixture_sha256', 'function', 'interaction', 'visual', 'roundtrip', 'evidence', 'reviewer', 'date']
+PASS results 行数与子项数一致 | 478 vs 478
+PASS results 全部为 UNTESTED
+PASS results 无 PASS 或 FAIL 冒充
+PASS 夹具清单散列与磁盘一致 | 16 项，异常 []
+TOTAL 35 FAILED 0
+verify_exit=0
+--- 清单文件清单与散列 ---
+MANIFEST-v1.md	2999	306bb3b7184dd1b2e1e765803a74363c209a7923a5ab97d87bc93888cdf01e0f
+app-inventory-v1.json	17666	3cd598aea197a63fe81c0767c8ba4a553e5b30a42e29bc2de835a682cea25f31
+case-map-v1.tsv	224226	badae2ffa6d58decec35c5594280afc0ffb2d76cda51604b505de0689888f2d8
+counts-v1.tsv	1746	0ae7404aba4f1240bf62802e73ff9aa42b72998ada5beeefcb6d2ccd3fe6bc2d
+expected-values-v1.tsv	688	971eaf63d9bf2dbb121bec813a815ada8973d170a8fb6f2a70908369d2f501b8
+gaps-v1.tsv	1906	9e86e98459b428c17d27b8b00c5b443c9df351176fd74136eaa9fdf2e2cc40c0
+profile-registry-v1.tsv	9969	64ec907f86e600b739391b5de305878644792de03a8f9a96e77d4ec6d52906d9
+results-v1.tsv	102043	3a2bb4080e60621416c8a6bec087967ef09859100fe3f4083dbfadf95da8c03c
+scope-boundary-v1.tsv	989	5c5d0098284457216002957b0da6d428d4813cf3f39d639d20b26d55ca44b00b
+seed-coverage-v1.tsv	41138	1ebc1cd01114157fd8ef899595a1fde7b41bd30dcb84a79fd7ebaf5917ac3af4

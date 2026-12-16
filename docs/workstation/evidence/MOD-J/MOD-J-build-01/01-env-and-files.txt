@@ -1,0 +1,35 @@
+# MOD-J 环境与文件清单（01-env-and-files）
+
+时间：2026-12-16T18:00:25+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无网络；无新依赖下载/安装；未启动 GUI/Office/WPS/EndNote/Zotero/LibreOffice/ImageJ 窗口或进程；未读取/修改用户真实文献库/附件/配置）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：editors/references/、tests/references/、tools/references/；交接资料 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；证据目录 docs/workstation/evidence/MOD-J/MOD-J-build-01/。
+说明：测试层在 workdir 下创建合成附件文件仅用于 sandbox-ref 元数据散列核对（编辑器不读取/不拷贝）；未修改既有 contracts/core/shell/hosts/editors/adapters/workers/旧证据/正式应用/夹具；未下载/安装依赖；未启动 GUI/Office/文献软件；未提交/推送。
+
+## files in editors/references
+6b694341468773d60ef852189e5c5e3e1b603d1d17296702899486a0cfef6443      6775  editors/references/README.md
+081c63bde0355073dc2c35511e021d19761efc8281b1b8375ce944b44a1d5290      1268  editors/references/__init__.py
+c6bf48e936a3682b65b338cb705bcb670675e09b1ae7740ddb42bb44bc7f7d2d      4627  editors/references/authors.py
+c9aea34b218ea31268aeb9bd8777b22bef22582931f5171127d7ec15a6950c60     20764  editors/references/bibtex.py
+f5bd66583aa3ed127dec9d8a58c4734d4eae2f5a8f7e3783fed23cbb271b2c32     22983  editors/references/citation_port.py
+7752b9178b1f9c1f91e1236e8f9585530cbfb31ee0dba9a41cf8542677a0bc89      1261  editors/references/envelope.py
+fcf964515f777643eb8b750db2e94e548dac02b194d8ea7b987c0f72e16a7e2f     11288  editors/references/profiles.py
+dab1420400f75e3efb4e321fe9197b72ed93f082c0ca23c762180123097a4726      7718  editors/references/ris.py
+a6e014b18d4008468ab1ebefe3a3c6f39486a1f455fe7591f3ae198852fc8016     41062  editors/references/session.py
+78fc85c18670d7ecd345ce1cebe6c1740962ba30584edb35c5c34c89b22a976e      8884  editors/references/styles.py
+
+## files in tests/references
+dab0179c9c9fe1f9ddc83e76721c56936f2086d9214abddd2929477c3239c241      8079  tests/references/README.md
+b3af3b90e74e04f38ec81c43767b4f74aaeabb16615ae5cadaf81a1b2b2c9349       934  tests/references/run_tests.py
+
+## files in tools/references
+b136ee15354aa3325e92eb813f4817293abd42fd793e7c29cd5e6146a4459f92     78169  tools/references/run_references_tests.py
+
+## 说明
+- 新增代码/README/tests 入口/工具套件如上，均为纯 Python 3.9 标准库；editors/references 只导入同目录模块与 copy/hashlib/json/re，不导入 document/shell/core/adapters/workers，不读写文件系统/数据库/GUI。
+- 两套参考配置 endnote/zotero 共享同一 ReferenceSession/CitationPort 实现、ref-NNNN 文献 ID、附件引用 schema 与引文渲染接口，各自独立测试。
+- MOD-F 真实缺口：DocumentSession 无原生引文锚点/文本范围替换；CitationPort 仅用公开 insert_paragraph/delete_block/paragraph_order 插入可撤销引文展示段落并托管锚点映射（显式有限降级，未改 MOD-F）。
+- 既有受保护文件与参考夹具散列核对见 09-final-check.txt；未修改 00-pre-state.json 所记录的既有文件。
+- 外部 EndNote/Zotero 桌面软件/原生库/Word 插件域/云同步/PDF 批注均未启动/未读取/未修改、登记未验（07-external-unverified.json）。
+- 原始证据 00-pre-state.json、ADR-06、README/WORKLOG、02–09 见本目录；01 不列自身/证据散列（09 统一列证据散列）。
+

@@ -1,0 +1,137 @@
+{
+ "startup": {
+  "A": {
+   "n": 30,
+   "valid": 30,
+   "exit0": 30,
+   "operable": 30,
+   "min": 343.92,
+   "median": 370.53999999999996,
+   "p95": 393.29,
+   "p95_idx": 28,
+   "max": 395.79,
+   "self_median": 357.0
+  },
+  "B": {
+   "n": 30,
+   "valid": 30,
+   "exit0": 30,
+   "operable": 30,
+   "min": 295.71,
+   "median": 314.145,
+   "p95": 338.73,
+   "p95_idx": 28,
+   "max": 378.28,
+   "self_median": 299.0
+  }
+ },
+ "memory": {
+  "A": {
+   "n": 30,
+   "exit0": 30,
+   "rss_min": 110528,
+   "rss_median": 110752.0,
+   "rss_max": 111696,
+   "res_median": 111696.0,
+   "phys_median": 30777.1953125,
+   "phys_max": 31489.171875
+  },
+  "B": {
+   "n": 30,
+   "exit0": 30,
+   "rss_min": 116736,
+   "rss_median": 117624.0,
+   "rss_max": 118032,
+   "res_median": 118568.0,
+   "phys_median": 34209.2421875,
+   "phys_max": 34593.21875
+  }
+ },
+ "weights": {
+  "保真度": 30,
+  "可联动": 25,
+  "交互": 20,
+  "性能": 15,
+  "维护成本": 10
+ },
+ "scores": {
+  "A": {
+   "保真度": 4,
+   "可联动": 4,
+   "交互": 4,
+   "性能": 5,
+   "维护成本": 5
+  },
+  "B": {
+   "保真度": 4,
+   "可联动": 4,
+   "交互": 4,
+   "性能": 3,
+   "维护成本": 3
+  },
+  "rationale": {
+   "保真度": "两条路线均使用系统 WebKit（A=WKWebView，B=wry/WebKit）并运行逐字节相同的 shared-web；未接入办公引擎，引擎保真度不在本卡结论内。两者宿主承载层同分，待 ADR-02 验证。",
+   "可联动": "同一 spec、核心、合成文档、日志与事件集合；归一化事件序列 A/B 完全相同；均实现对象草稿隔离与事件。两者同分。",
+   "交互": "解锁桌面会话下 30/30 冷启动可操作；双窗口/双实例焦点、真实 NSEvent 键盘输入、原生输入客户端中文组合态、选区、命令只到当前窗、跨实例夺焦后 no_focus_window 拒绝且恢复聚焦后成功提交、撤销、关窗重开 5 次、崩溃恢复与身份错配拒绝均通过；同等计分，真实人工录屏/三档窗口截图与可访问性未验。",
+   "性能": "A→B：冷启动 P95 393.29→338.73ms（B 快 54.56ms，约 13.9%）；外部 RSS 每次峰值最大样本 111696→118032KB（A 低约 5.4%）；phys_footprint 最大 31489.2→34593.2KB（A 低约 9.0%）；可分发 du -sk 328→6964KB（A 约为 B 的 1/21.2）。B 启动略快，但体积/内存明显更大；A=5,B=3。",
+   "维护成本": "A 单条 swiftc 构建约 4s（本轮观测），无外部包管理依赖、21 条系统动态依赖、约 0.3MB 产物；B 需 Rust/Cargo 与 432 个 Cargo.lock 包、离线增量构建 cargo 自报 12.50s、1.1GB 构建目录（含依赖编译缓存）、7.1MB 产物、18 条动态依赖。B 的跨平台潜力未在 Windows 实测；维护成本 A=5,B=3。"
+  }
+ },
+ "checks": [
+  {
+   "name": "startup_counts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "startup_p95_matches_report",
+   "ok": true,
+   "detail": "A=393.29 B=338.73"
+  },
+  {
+   "name": "memory_counts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "memory_values_match_report",
+   "ok": true,
+   "detail": "A_rss_max=111696 B_rss_max=118032 A_phys_med=30777.2 B_phys_med=34209.2"
+  },
+  {
+   "name": "size_values",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "cargo_lock_packages_432",
+   "ok": true,
+   "detail": "packages=432"
+  },
+  {
+   "name": "weights_sum_100",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "weighted_A",
+   "ok": true,
+   "detail": "raw=425 norm=85.00"
+  },
+  {
+   "name": "scores_range_A",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "weighted_B",
+   "ok": true,
+   "detail": "raw=375 norm=75.00"
+  },
+  {
+   "name": "scores_range_B",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

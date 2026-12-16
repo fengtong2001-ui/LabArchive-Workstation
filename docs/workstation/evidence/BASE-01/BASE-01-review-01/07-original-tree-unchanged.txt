@@ -1,0 +1,36 @@
+# BASE-01-review-01 原树未变复核（F1–F4、G4）
+
+### F1/F2 分支、HEAD、索引
+  branch identical
+  HEAD identical
+  index identical (100 entries)
+
+### F3 git status 差异（应只有本会话证据目录）
+  33a34,35
+  > ?? docs/workstation/evidence/BASE-01/BASE-01-review-01/REVIEW-PLAN.md
+  > ?? docs/workstation/evidence/BASE-01/BASE-01-review-01/indep_compare.py
+
+### F3b --baseline
+OK 32 tasks, 104 cases, current BASE-01
+BASELINE MATCH 122 listed files (additions not checked)
+  exit=0
+
+### F4 原树对清单（reviewer 自写比对，自列 allow 前缀）
+head: illegal line count -- 0
+  listed 129 present 511
+  missing 0 []
+  unexplained extra 0 []
+  allowed extra 382
+  hash/mode/size mismatch 0 []
+  RESULT ZERO UNEXPLAINED DIFFERENCES
+
+### G4 校验器与快照未被改动
+f96e86c76b3203d23113d44809ccbe59e1e19f2d7cf7338e8aa5a770024d8b05  docs/workstation/check.py
+5396e0adbe76f2928d1e3a6dfea99ded15598be9bd477eb92d3ce531c4b8bd4f  SNAP/RESTORE.md
+a60282d0ff57f344da90d8c0fe8fc78bd827abbc7f48e7cb1fca2b0edcade230  SNAP/collect_snapshot.py
+020f525505cad419012bdffd4bc81afa29688afce86de690d8d98baa83e093ff  SNAP/manifest-detail.tsv
+aac2f1e34e2bc0c2e4ee2d86fdc4e00f0c72388d35573034e901ee0f49c308dc  SNAP/manifest-sha256.txt
+c49fe41c965f8323f7bb4d9906dba1e606350c2e86ebf083a15a161e424958d2  SNAP/restore_snapshot.py
+ca8b9336cdc17473b7b39f6f941d5143da1875c38f282130d4d1a914956c8ff2  SNAP/snapshot.sha256
+a6e4d6aa70367616c28de1900243d8ee2aac6dcecc9e9801aad66bb09e214aad  SNAP/source-snapshot.tar.gz
+def1ec05e4138eddce512572eafdd8fa488140893a3eb3797c9f6ce81b61a93b  SNAP/verify_snapshot.py

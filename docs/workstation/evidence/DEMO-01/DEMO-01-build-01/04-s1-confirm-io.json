@@ -1,0 +1,169 @@
+{
+  "task": "DEMO-01",
+  "scenario": "S1 confirm write via IO-01 transaction, backups/receipts/journal, idempotent replay, external conflict rejection",
+  "result": {
+    "confirm": {
+      "plan": {
+        "selected": [
+          {
+            "target": "originals/G1.xlsx",
+            "kind": "grid",
+            "baseFingerprint": "sha256:feecbc0320cbe69a7c5c40370c172d6b7c7ed6737ddd76d922b8a42daf81fd96",
+            "currentFingerprint": "sha256:feecbc0320cbe69a7c5c40370c172d6b7c7ed6737ddd76d922b8a42daf81fd96",
+            "newFingerprint": "sha256:cdb762d851d61e89db773050efa90237870d1e7101dd9a67452499fb05711e6f",
+            "changesContent": true,
+            "currentMatchesBase": true
+          },
+          {
+            "target": "originals/report.docx",
+            "kind": "doc",
+            "baseFingerprint": "sha256:1482f54ac7a812a036669a16d45685b163c75c076d94fec66b7466f8993e90fc",
+            "currentFingerprint": "sha256:1482f54ac7a812a036669a16d45685b163c75c076d94fec66b7466f8993e90fc",
+            "newFingerprint": "sha256:3680de60fb1acb62fd79edc5ebb70a32a8ba642e3a05e2f3eec3f45059c44649",
+            "changesContent": true,
+            "currentMatchesBase": true
+          }
+        ],
+        "affected": {
+          "dynamicFieldId": "fld1",
+          "dynamicFieldVersion": "r4",
+          "dynamicFieldDisplay": "P = 0.28786413473",
+          "dynamicGraphId": "img1",
+          "dynamicGraphVersion": "r4",
+          "prismResultVersion": "r4",
+          "linkNodeVersion": "r4",
+          "draftRound": 3
+        },
+        "frozen": {
+          "frozenFieldVersion": "r1",
+          "frozenFieldDisplay": "P = 0.02131164113（冻结副本，来源 r1）",
+          "frozenGraphVersion": "r1",
+          "frozenLinkVersion": "r1",
+          "frozenPrismVersion": "r1"
+        },
+        "excluded": [
+          {
+            "target": "originals/distractor/G1.xlsx",
+            "reason": "same-name distractor not selected"
+          },
+          {
+            "target": "originals/distractor/report.docx",
+            "reason": "same-name distractor not selected"
+          },
+          {
+            "target": "sandbox/",
+            "reason": "STORE draft/revision sandbox only, not original file"
+          },
+          {
+            "target": "frozen copies",
+            "reason": "frozen field/graph/link/prism copies not rewritten"
+          }
+        ]
+      },
+      "receipt": {
+        "ok": true,
+        "txId": "tx-1",
+        "status": "committed",
+        "idempotentReplay": false,
+        "backupDirs": [
+          "originals/.labarchive_backups"
+        ],
+        "journalPath": ".labarchive_txn/journal.jsonl",
+        "items": [
+          {
+            "index": 0,
+            "path": "originals/G1.xlsx",
+            "status": "replaced",
+            "oldFingerprint": "sha256:feecbc0320cbe69a7c5c40370c172d6b7c7ed6737ddd76d922b8a42daf81fd96",
+            "newFingerprint": "sha256:cdb762d851d61e89db773050efa90237870d1e7101dd9a67452499fb05711e6f",
+            "size": 1659,
+            "modeOctal": "0640",
+            "backupPath": "originals/.labarchive_backups/G1.xlsx.tx-1.0.bak",
+            "backupExists": true,
+            "backupMatchesOld": true
+          },
+          {
+            "index": 1,
+            "path": "originals/report.docx",
+            "status": "replaced",
+            "oldFingerprint": "sha256:1482f54ac7a812a036669a16d45685b163c75c076d94fec66b7466f8993e90fc",
+            "newFingerprint": "sha256:3680de60fb1acb62fd79edc5ebb70a32a8ba642e3a05e2f3eec3f45059c44649",
+            "size": 4515,
+            "modeOctal": "0640",
+            "backupPath": "originals/.labarchive_backups/report.docx.tx-1.1.bak",
+            "backupExists": true,
+            "backupMatchesOld": true
+          }
+        ]
+      },
+      "replay": {
+        "ok": true,
+        "txId": "tx-1",
+        "idempotentReplay": true,
+        "journalStable": true,
+        "backupsStable": true
+      },
+      "backups": [
+        {
+          "path": "originals/.labarchive_backups/G1.xlsx.tx-1.0.bak",
+          "sha256": "feecbc0320cbe69a7c5c40370c172d6b7c7ed6737ddd76d922b8a42daf81fd96",
+          "bytes": 1660,
+          "modeOctal": "0640"
+        },
+        {
+          "path": "originals/.labarchive_backups/report.docx.tx-1.1.bak",
+          "sha256": "1482f54ac7a812a036669a16d45685b163c75c076d94fec66b7466f8993e90fc",
+          "bytes": 4514,
+          "modeOctal": "0640"
+        }
+      ],
+      "journalTypes": [
+        "intent",
+        "item",
+        "item",
+        "confirm"
+      ],
+      "coordinatorCalls": [
+        "originals/G1.xlsx",
+        "originals/report.docx"
+      ],
+      "targetsNow": {
+        "originals/G1.xlsx": "cdb762d851d61e89db773050efa90237870d1e7101dd9a67452499fb05711e6f",
+        "originals/report.docx": "3680de60fb1acb62fd79edc5ebb70a32a8ba642e3a05e2f3eec3f45059c44649"
+      },
+      "distractorUnchanged": true
+    },
+    "conflict": {
+      "error": {
+        "code": "fingerprint_mismatch",
+        "reason": "stale_fingerprint",
+        "recoverable": true,
+        "actions": [
+          "compare",
+          "reload",
+          "saveAs"
+        ],
+        "message": "file changed externally; refusing to overwrite"
+      },
+      "hint": {
+        "code": "fingerprint_mismatch",
+        "reason": "stale_fingerprint",
+        "recoverable": true,
+        "actions": [
+          "compare",
+          "reload",
+          "saveAs"
+        ],
+        "hint": "目标指纹已变化；已停止覆盖，请对比、重载或另存（compare/reload/saveAs）。"
+      },
+      "planTargets": [
+        "originals/G1.xlsx",
+        "originals/report.docx"
+      ],
+      "gridPreserved": true,
+      "externalReportPreserved": true,
+      "backups": [],
+      "journalExists": false
+    }
+  }
+}

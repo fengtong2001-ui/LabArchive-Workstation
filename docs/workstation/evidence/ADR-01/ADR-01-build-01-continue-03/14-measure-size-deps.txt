@@ -1,0 +1,68 @@
+## 路线 A
+应用目录=Adr01RouteA.app
+du -sk=328 KB  逐文件字节合计=317169
+可执行文件字节=304080 SHA-256=7d60f26567f014439f36fbc856dd36385f3c90487a4c4375b3dad95a56c9d0d6
+版本=0.1/1 bundle_id=local.adr01.routeA
+codesign 校验退出码=0
+文件清单:
+  Contents/Info.plist  691  3c885af5f0c782a20b48ef04b4b97d4f4c0ba720ce3e74d7fea803bd1fd00fe1
+  Contents/MacOS/Adr01RouteA  304080  7d60f26567f014439f36fbc856dd36385f3c90487a4c4375b3dad95a56c9d0d6
+  Contents/Resources/web/app.css  1025  7f2355f3c974b6e3af161fa655e2a7fc366ae41fc870777c9164722e6fa5e083
+  Contents/Resources/web/app.js  5902  305b0ff203adb23be200ab42845687a24d85b346aa685ed8886582dc328a94d0
+  Contents/Resources/web/bridge.js  1170  8133115b324fb07f5c960db65141154aee8b9d5fb0b64f9ffa7606bce4337396
+  Contents/Resources/web/index.html  1165  1c45e8ead6c84cafca01433ee5bc1488e7cff5a7dd27031b2c92d4e3568106f2
+  Contents/_CodeSignature/CodeResources  3136  ce1bbd78a614cf9c3761026e8f745c178ee2673e1e6afadd08fa7bef9ee4f267
+动态依赖（otool -L，共 21 条）:
+  /System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2775.10.103)
+  /System/Library/Frameworks/WebKit.framework/Versions/A/WebKit (compatibility version 1.0.0, current version 625.1.29)
+  /System/Library/Frameworks/CryptoKit.framework/Versions/A/CryptoKit (compatibility version 1.0.0, current version 1.0.0)
+  /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+  /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5027.0.69)
+  /usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+  /usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)
+  /usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0, weak)
+  /usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 3.0.0, weak)
+  /usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 1605.0.2)
+  /usr/lib/swift/libswiftIOKit.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+  /usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 382.5.3, weak)
+  /usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 10.0.0, weak)
+  /usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0, weak)
+  /usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 5.0.0, weak)
+  /usr/lib/swift/libswiftSpatial.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+  /usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 917.0.1, weak)
+  /usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 167.0.2, weak)
+  /usr/lib/swift/libswift_Builtin_float.dylib (compatibility version 0.0.0, current version 0.0.0, weak)
+  /usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1090.0.0, weak)
+  /usr/lib/swift/libswiftsimd.dylib (compatibility version 1.0.0, current version 25.0.0, weak)
+
+## 路线 B
+应用目录=Adr01RouteB.app
+du -sk=6964 KB  逐文件字节合计=7121428
+可执行文件字节=7118128 SHA-256=a10a456dd1075b280c9fa052e2b62f45932b28c6d1640437b12d5e5ca3d93fe1
+版本=0.1/1 bundle_id=local.adr01.routeB
+codesign 校验退出码=0
+文件清单:
+  Contents/Info.plist  691  a6e4c9a48793d45fd579fe03e20c095eea1ca3b9aec31deb537affc0356657e3
+  Contents/MacOS/Adr01RouteB  7118128  a10a456dd1075b280c9fa052e2b62f45932b28c6d1640437b12d5e5ca3d93fe1
+  Contents/Resources/icon.png  171  adf71269f8b5300a6ecbebf2d371f4d23d1263d2b480807397ba058281a8f306
+  Contents/_CodeSignature/CodeResources  2438  00c39a496e206dba85370b715d26bd042de08b1be897b3970e49ef4b404d7b1a
+动态依赖（otool -L，共 18 条）:
+  /System/Library/Frameworks/WebKit.framework/Versions/A/WebKit (compatibility version 1.0.0, current version 625.1.29)
+  /System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices (compatibility version 1.0.0, current version 66.0.0)
+  /System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics (compatibility version 64.0.0, current version 2050.0.0)
+  /System/Library/Frameworks/Carbon.framework/Versions/A/Carbon (compatibility version 2.0.0, current version 170.0.0)
+  /System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo (compatibility version 1.2.0, current version 758.27.0)
+  /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 5027.0.69)
+  /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+  /System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2775.10.103)
+  /System/Library/Frameworks/CoreData.framework/Versions/A/CoreData (compatibility version 1.0.0, current version 1629.1.0)
+  /System/Library/Frameworks/CoreText.framework/Versions/A/CoreText (compatibility version 1.0.0, current version 904.0.0)
+  /System/Library/Frameworks/CoreImage.framework/Versions/A/CoreImage (compatibility version 1.0.1, current version 7.0.0)
+  /System/Library/Frameworks/CloudKit.framework/Versions/A/CloudKit (compatibility version 1.0.0, current version 2710.120.0)
+  /System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore (compatibility version 1.2.0, current version 1223.2.2)
+  /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5027.0.69)
+  /usr/lib/libiconv.2.dylib (compatibility version 7.0.0, current version 7.0.0)
+  /usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+  /System/Library/Frameworks/ColorSync.framework/Versions/A/ColorSync (compatibility version 1.0.0, current version 3929.0.0)
+  /System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices (compatibility version 1.0.0, current version 1226.0.0)
+

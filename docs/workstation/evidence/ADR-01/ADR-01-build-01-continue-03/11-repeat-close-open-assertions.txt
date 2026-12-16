@@ -1,0 +1,8 @@
+PASS	A.repeat_exit0	exit=0
+PASS	A.repeat_counts	closed=5 w1_opened=6 recovered=[{'records': 0, 'skipped': 0, 'torn': False}, {'records': 1, 'skipped': 0, 'torn': False}, {'records': 1, 'skipped': 0, 'torn': False}, {'records': 1, 'skipped': 0, 'torn': False}, {'records': 1, 'skipped': 0, 'torn': False}, {'records': 1, 'skipped': 0, 'torn': False}]
+PASS	A.repeat_state	final_windows=2
+PASS	A.repeat_files_unchanged	
+PASS	B.repeat_exit0	exit=0
+PASS	B.repeat_counts	closed=5 w1_opened=6 recovered=[{'records': 0, 'skipped': 0, 'torn': False}, {'records': 1, 'skipped': 0, 'torn': False}, {'records': 1, 'skipped': 0, 'torn': False}, {'records': 1, 'skipped': 0, 'torn': False}, {'records': 1, 'skipped': 0, 'torn': False}, {'records': 1, 'skipped': 0, 'torn': False}]
+PASS	B.repeat_state	final_windows=2
+PASS	B.repeat_files_unchanged	

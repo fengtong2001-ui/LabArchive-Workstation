@@ -1,0 +1,26 @@
+PASS L01_contract_version | 1.0.0
+PASS L02_core_links_pure_memory_stdlib_only
+PASS L03_no_gui_launch_tokens
+PASS L04_frozen_contracts_unchanged | {"compared": 56, "diffs": []}
+PASS L05_core_project_shell_hosts_untouched | {"compared": 17, "diffs": []}
+PASS G01_add_three_nodes_and_unrelated
+PASS G02_links_valid_and_topo_order | {"links": ["link-1", "link-2"], "order": ["other", "source", "analysis", "field"]}
+PASS G03_single_modification_marks_only_downstream_stale | {"affected": ["analysis", "field"], "eventErrors": []}
+PASS G04_reference_display_only_and_read_only_value | {"writeCode": "read_only", "reason": "reference_read_only"}
+PASS G05_recompute_analysis_version_binding | {"inputVersions": {"source": "v2"}, "status": "succeeded"}
+PASS G06_recompute_field_full_input_vector_and_display_preserved | {"fieldInputs": {"analysis": "v2", "source": "v2"}, "fieldVersion": 2}
+PASS G07_frozen_snapshot_semantics_and_upgrade | {"snapshotVersion": 2, "audit": {"type": "frozen_upgrade", "seq": 1, "snapshotId": "frozen_analysis", "sourceId": "analysis", "fromSourceVersion": 2, "toSourceVersion": 3, "snapshotVersion": 2, "requestedBy": "user:alice", "reason": "refresh after explicit confirmation"}}
+PASS P01_copy_independent_no_link | {"copyLink": null, "src": {"B": [1, 2, 4]}, "copy": {"B": [9]}}
+PASS P02_reference_one_way_display_only_and_stale | {"refLink": "link-1", "staleBeforeRecompute": true}
+PASS P03_shared_authority_version_check_and_views | {"datasetId": "ds-1", "views": ["share1", "src"], "version": 5}
+PASS P04_frozen_snapshot_no_propagation_and_upgrade | {"snapshotBefore": {"B": [10]}, "upgradedVersion": 2, "audit": {"type": "frozen_upgrade", "seq": 1, "snapshotId": "frozen1", "sourceId": "share1", "fromSourceVersion": 5, "toSourceVersion": 6, "snapshotVersion": 2, "requestedBy": "user:bob", "reason": "manual refresh"}}
+PASS T02_20_changes_out_of_order_duplicates_and_unrelated | {"sourceVersion": 21, "staleBeforeLatest": 18, "appliedResults": 3, "staleResults": 20, "duplicates": 2, "analysisValue": {"pValue": 1.02, "df": 4, "b4": 23}, "fieldValue": {"text": "P = 1.020000"}, "otherVersion": 2, "events": 47, "eventReplayDuplicates": 47}
+PASS T02_latest_valid_display_only | {"analysisVersion": 2, "fieldVersion": 2}
+PASS T02_duplicate_events_and_results_deduped | {"events": 47, "duplicates": 47}
+PASS T02_unrelated_not_recomputed | {"otherDerivedVersion": 2, "otherDerivedComputeCount": 1}
+PASS T03_cycle_detection_path_no_edge_no_state_change | {"path": ["C", "A", "B", "C"], "selfPath": ["A", "A"], "linksBefore": 2, "linksAfter": 3}
+PASS T03_delete_column_invalidates_chain_keeps_last_trusted | {"affected": ["analysis", "field"], "resolveCode": "ref_invalidated", "lateStatus": "stale"}
+PASS T03_explicit_rebind_audited_and_recompute_recovers | {"audit": 1, "analysis": {"pValue": 0.2878641347266906}, "field": {"text": "P = 0.28786413473"}}
+PASS T03_ambiguous_match_requires_explicit_reselect | {"candidates": ["Raw!C2:C4", "Raw!C2:D4"], "resolve": "explicit rebind clears"}
+PASS T03_external_change_conflict_no_overwrite_frozen_survives | {"conflict": {"assetId": "asset:G1:main", "oldFingerprint": "sha256:1111111111111111111111111111111111111111111111111111111111111111", "newFingerprint": "sha256:2222222222222222222222222222222222222222222222222222222222222222", "locator": "G1-renamed.xlsx"}, "affected": ["analysis", "field", "source"], "frozenAvailable
+SUMMARY LINK-01 pass=25 fail=0 contractVersion=1.0.0

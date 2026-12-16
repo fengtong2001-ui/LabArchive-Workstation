@@ -1,0 +1,10 @@
+{
+  "task": "MOD-C",
+  "scenario": "STORE-01 snapshot hooks",
+  "result": {
+    "commit": "r2",
+    "replay": true,
+    "originalHashUnchanged": true,
+    "gateCode": "read_only"
+  }
+}

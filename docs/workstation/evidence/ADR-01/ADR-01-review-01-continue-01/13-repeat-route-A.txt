@@ -1,0 +1,75 @@
+route=A session={"IOConsoleLocked": false, "CGSSessionScreenIsLocked": null, "kCGSSessionOnConsoleKey": true, "managername": "Aqua", "cg": "CGSSessionScreenIsLocked=nil"}
+root=<TMP>/repeat-A
+exit=0 closed=5 opened_w1=6 w2=1
+recovered_counts=[1, 2, 3, 4, 5]
+final_w1=('155.5', 5, False) final_w2=('242.5', 1)
+
+## 事件
+1	69	doc.opened	w1	{"bytes": 258, "cols": 3, "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/repeat-A/甲/记录.md", "rows": 4}
+2	69	draft.recovered	w1	{"records": 0, "skipped": 0, "torn": false}
+3	148	window.opened	w1	{"locator": "<TMP>/repeat-A/甲/记录.md", "title": "记录.md · 689ae2303330808c"}
+4	148	doc.opened	w2	{"bytes": 258, "cols": 3, "fingerprint": "682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", "locator": "<TMP>/repeat-A/乙/记录.md", "rows": 4}
+5	148	draft.recovered	w2	{"records": 0, "skipped": 0, "torn": false}
+6	172	window.opened	w2	{"locator": "<TMP>/repeat-A/乙/记录.md", "title": "记录.md · 0b3b0627d36dfd18"}
+7	214	window.key	w2	{"appActive": true}
+8	345	app.ready		{"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 345, "windows": 2}
+9	650	window.key	w1	{"appActive": true}
+10	777	window.focus_request	w1	{"appActive": true, "ok": true}
+11	885	edit.applied	w2	{"c": 1, "old": "202.0", "op": "setCell", "r": 0, "value": "242.5"}
+12	987	edit.applied	w1	{"c": 0, "old": "101.0", "op": "setCell", "r": 0, "value": "151.5"}
+13	1086	command.routed	w1	{"keyWindow": "w1", "name": "close", "via": "menu"}
+14	1088	window.closed	w1	{"locator": "<TMP>/repeat-A/甲/记录.md"}
+15	1113	window.key	w2	{"appActive": true}
+16	1764	doc.opened	w1	{"bytes": 258, "cols": 3, "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/repeat-A/甲/记录.md", "rows": 4}
+17	1764	draft.recovered	w1	{"records": 1, "skipped": 1, "torn": false}
+18	1788	window.key	w1	{"appActive": true}
+19	1816	window.opened	w1	{"locator": "<TMP>/repeat-A/甲/记录.md", "title": "记录.md · 689ae2303330808c"}
+20	3438	window.focus_request	w1	{"appActive": true, "ok": true}
+21	3544	edit.applied	w1	{"c": 0, "old": "151.5", "op": "setCell", "r": 0, "value": "152.5"}
+22	3648	command.routed	w1	{"keyWindow": "w1", "name": "close", "via": "key"}
+23	3655	window.closed	w1	{"locator": "<TMP>/repeat-A/甲/记录.md"}
+24	3658	window.key	w2	{"appActive": true}
+25	4323	doc.opened	w1	{"bytes": 258, "cols": 3, "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/repeat-A/甲/记录.md", "rows": 4}
+26	4323	draft.recovered	w1	{"records": 2, "skipped": 1, "torn": false}
+27	4342	window.key	w1	{"appActive": true}
+28	4372	window.opened	w1	{"locator": "<TMP>/repeat-A/甲/记录.md", "title": "记录.md · 689ae2303330808c"}
+29	6007	window.focus_request	w1	{"appActive": true, "ok": true}
+30	6112	edit.applied	w1	{"c": 0, "old": "152.5", "op": "setCell", "r": 0, "value": "153.5"}
+31	6210	command.routed	w1	{"keyWindow": "w1", "name": "close", "via": "menu"}
+32	6218	window.closed	w1	{"locator": "<TMP>/repeat-A/甲/记录.md"}
+33	6220	window.key	w2	{"appActive": true}
+34	6887	doc.opened	w1	{"bytes": 258, "cols": 3, "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/repeat-A/甲/记录.md", "rows": 4}
+35	6888	draft.recovered	w1	{"records": 3, "skipped": 1, "torn": false}
+36	6904	window.key	w1	{"appActive": true}
+37	6935	window.opened	w1	{"locator": "<TMP>/repeat-A/甲/记录.md", "title": "记录.md · 689ae2303330808c"}
+38	8574	window.focus_request	w1	{"appActive": true, "ok": true}
+39	8680	edit.applied	w1	{"c": 0, "old": "153.5", "op": "setCell", "r": 0, "value": "154.5"}
+40	8782	command.routed	w1	{"keyWindow": "w1", "name": "close", "via": "menu"}
+41	8790	window.closed	w1	{"locator": "<TMP>/repeat-A/甲/记录.md"}
+42	8792	window.key	w2	{"appActive": true}
+43	9455	doc.opened	w1	{"bytes": 258, "cols": 3, "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/repeat-A/甲/记录.md", "rows": 4}
+44	9456	draft.recovered	w1	{"records": 4, "skipped": 1, "torn": false}
+45	9476	window.key	w1	{"appActive": true}
+46	9506	window.opened	w1	{"locator": "<TMP>/repeat-A/甲/记录.md", "title": "记录.md · 689ae2303330808c"}
+47	11141	window.focus_request	w1	{"appActive": true, "ok": true}
+48	11246	edit.applied	w1	{"c": 0, "old": "154.5", "op": "setCell", "r": 0, "value": "155.5"}
+49	11350	command.routed	w1	{"keyWindow": "w1", "name": "close", "via": "page"}
+50	11358	window.closed	w1	{"locator": "<TMP>/repeat-A/甲/记录.md"}
+51	11361	window.key	w2	{"appActive": true}
+52	12028	doc.opened	w1	{"bytes": 258, "cols": 3, "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/repeat-A/甲/记录.md", "rows": 4}
+53	12028	draft.recovered	w1	{"records": 5, "skipped": 1, "torn": false}
+54	12049	window.key	w1	{"appActive": true}
+55	12078	window.opened	w1	{"locator": "<TMP>/repeat-A/甲/记录.md", "title": "记录.md · 689ae2303330808c"}
+56	13762	window.focus_request	w1	{"appActive": true, "ok": true}
+57	13866	host.note		{"kind": "dump", "state": [{"cells": [["201.0", "242.5", "203.0"], ["204.0", "205.0", "206.0"], ["207.0", "208.0", "209.0"], ["210.0", "211.0", "212.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "0b3b0627d36dfd18", "fingerprint": "682330d8ee36a95aae0ab8d4db7e14d3b1184f075ff8d7fab749eee52735c36f", "locator": "<TMP>/repeat-A/乙/记录.md", "note": "验收合成文档乙。", "rev": 1, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成乙", "undoDepth": 1, "window": "w2"}, {"cells": [["155.5", "102.0", "103.0"], ["104.0", "105.0", "106.0"], ["107.0", "108.0", "109.0"], ["110.0", "111.0", "112.0"]], "cols": 3, "committed": false, "composing": false, "docKey": "689ae2303330808c", "fingerprint": "66b75b699d7d9557e4865edeef9230555c5e2ca0e4e00cde179087c957e40951", "locator": "<TMP>/repeat-A/甲/记录.md", "note": "验收合成文档甲。", "rev": 5, "rows": 4, "selection": {"kind": "none"}, "title": "验收合成甲", "undoDepth": 5, "window": "w1"}]}
+58	13970	host.metrics		{"phys_footprint": 30770328, "resident_size": 109215744, "resident_size_peak": 109821952, "windows": 2}
+59	13970	app.exit		{"code": 0, "reason": "drive-quit"}
+
+## 断言
+PASS	A.repeat_exit0	exit=0 stderr=
+PASS	A.repeat_five_closed	closed=5 windows=['w1', 'w1', 'w1', 'w1', 'w1']
+PASS	A.repeat_five_reopen_opened	opened_w1=6 opened_w2=1
+PASS	A.repeat_recovered_each	recovered_counts_all=[0, 1, 2, 3, 4, 5] after_first_close=[1, 2, 3, 4, 5] torn=[False, False, False, False, False, False, False]
+PASS	A.repeat_final_state	w1=('155.5', 5) w2=('242.5', 1)
+PASS	A.repeat_files_unchanged	
+PASS	A.repeat_no_rejects	rejects=[]

@@ -1,0 +1,26 @@
+PASS	A.scenario_ready_operable	A.scenario app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 357, "windows": 2} exit=0
+PASS	A.scenario_pre_ready_window_key	pre_ready_window.key=[[7, "w2", "a3572592aa22bae3", {"appActive": true}]]
+PASS	A.scenario_routes_and_files	routed=[('w2', 'save', 'w2'), ('w1', 'undo', 'w1'), ('w1', 'save', 'w1')] 甲_changed=True 乙_changed=True 丙_unchanged=True
+PASS	A.focus	focus_requests=[{"appActive": true, "ok": true}, {"appActive": true, "ok": true}, {"appActive": true, "ok": true}]
+PASS	A.window.key	window.key=[('w2', True), ('w1', True), ('w2', True), ('w1', True)]
+PASS	A.no_reject	rejected=[]
+PASS	A.selection	selection kinds=['cell', 'note']
+PASS	A.ime.composition_silent	marked=2 committed=1 between_types=['ime.marked', 'ime.marked', 'host.note']
+PASS	A.ime.committed_text	
+PASS	A.draft_isolation	first_dump w1_committed=False w2_committed=True
+PASS	A.final_state	w1_note='验收合成文档甲。q' w2_note='验收合成文档乙。'
+PASS	A.files	changed甲=True changed乙=True 丙_unchanged=True
+PASS	B.scenario_ready_operable	B.scenario app.ready={"appActive": true, "keyWindow": "w2", "pagesReady": 2, "t_ready_ms": 423, "windows": 2} exit=0
+PASS	B.scenario_pre_ready_window_key	pre_ready_window.key=[[7, "w2", "a3572592aa22bae3", {"appActive": true}]]
+PASS	B.scenario_routes_and_files	routed=[('w2', 'save', 'w2'), ('w1', 'undo', 'w1'), ('w1', 'save', 'w1')] 甲_changed=True 乙_changed=True 丙_unchanged=True
+PASS	B.focus	focus_requests=[{"appActive": true, "ok": true}, {"appActive": true, "ok": true}, {"appActive": true, "ok": true}]
+PASS	B.window.key	window.key=[('w2', True), ('w1', True), ('w2', True), ('w1', True)]
+PASS	B.no_reject	rejected=[]
+PASS	B.selection	selection kinds=['cell', 'note']
+PASS	B.ime.composition_silent	marked=2 committed=1 between_types=['ime.marked', 'ime.marked', 'host.note']
+PASS	B.ime.committed_text	
+PASS	B.draft_isolation	first_dump w1_committed=False w2_committed=True
+PASS	B.final_state	w1_note='验收合成文档甲。q' w2_note='验收合成文档乙。'
+PASS	B.files	changed甲=True changed乙=True 丙_unchanged=True
+PASS	cross_route.normalized_events_equal	events A=34 B=34 equal=True type_seq_A=['doc.opened', 'draft.recovered', 'window.opened', 'doc.opened', 'draft.recovered', 'window.opened', 'window.key', 'app.ready', 'window.key', 'window.focus_request', 'selection.changed', 'edit.applied', 'edit.applied', 'selection.changed', 'selection.changed', 'selection.changed', 'ime.marked', 'ime.marked', 'ime.committed', 'edit.applied', 'window.key', 'window.focus_request', 'edit.applied', 'command.routed', 'commit.done', 'host.note', 'window.key', 'window.focus_request', 'command.routed', 'edit.undone', 'command.routed', 'commit.done', 'host.note', 'app.exit'] type_seq_B=['doc.opened', 'draft.recovered', 'window.opened', 'doc.opened', 'draft.recovered', 'window.opened', 'window.key', 'app.ready', 'window.key', 'window.focus_request', 'selection.changed', 'edit.applied', 'edit.applied', 'selection.changed', 'selection.changed', 'selection.changed', 'ime.marked', 'ime.marked', 'ime.committed', 'edit.applied', 'window.key', 'window.focus_request', 'edit.applied', 'command.routed', 'commit.done', 'host.note', 'window.key', 'window.focus_request', 'command.routed', 'edit.undone', 'command.routed', 'commit.done', 'host.note', 'app.exit']
+PASS	cross_route.app_ready_equal	A[7]={"docKey": "", "payload": {"appActive": true, "keyWindow": "w2", "pagesReady": 2, "windows": 2}, "rev": 0, "type": "app.ready", "window": ""} B[7]={"docKey": "", "payload": {"appActive": true, "keyWindow": "w2", "pagesReady": 2, "windows": 2}, "rev": 0, "type": "app.ready", "window": ""}
