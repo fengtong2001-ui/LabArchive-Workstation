@@ -1,0 +1,226 @@
+{
+  "task": "MOD-I",
+  "scenario": "I02 conditional view filter (hide not delete, clear restores), recode to new variable with provenance, invalid recodes and snapshot reopen",
+  "result": {
+    "filter": {
+      "first": {
+        "filterId": "filter-0001",
+        "name": "score>=3",
+        "condition": {
+          "variableId": "var-0001",
+          "operator": "ge",
+          "value": 3
+        },
+        "hiddenRowIds": [
+          "row-0001",
+          "row-0003",
+          "row-0004"
+        ]
+      },
+      "hiddenRowIds": [
+        "row-0001",
+        "row-0003",
+        "row-0004"
+      ],
+      "visibleRowIds": [
+        "row-0002"
+      ],
+      "specialSelections": {
+        "system": [
+          "row-0003"
+        ],
+        "user": [
+          "row-0004"
+        ],
+        "valid": [
+          "row-0001",
+          "row-0002"
+        ],
+        "combo": [
+          "row-0001",
+          "row-0003"
+        ]
+      },
+      "clearVisibleRows": [
+        "row-0001",
+        "row-0002",
+        "row-0003",
+        "row-0004"
+      ],
+      "rawValuesAfterClear": [
+        1,
+        3,
+        null,
+        99
+      ],
+      "invalidErrors": {
+        "unknown-var": [
+          "not_found",
+          "variable_not_found"
+        ],
+        "bad-op": [
+          "validation_failed",
+          "invalid_filter_operator"
+        ],
+        "bad-value-type": [
+          "type_mismatch",
+          "filter_value_type_mismatch"
+        ],
+        "null-value": [
+          "type_mismatch",
+          "filter_value_type_mismatch"
+        ],
+        "empty-and": [
+          "validation_failed",
+          "invalid_filter_condition"
+        ],
+        "bad-op-value": [
+          "validation_failed",
+          "invalid_filter_condition"
+        ]
+      }
+    },
+    "recode": {
+      "newVariable": {
+        "variableId": "var-0002",
+        "dictionaryId": "dict-0001",
+        "name": "score_recoded",
+        "dataType": "numeric",
+        "measure": "scale",
+        "decimals": 0,
+        "width": 8,
+        "label": "重编码分数",
+        "valueLabels": [],
+        "userMissing": [],
+        "provenance": {
+          "kind": "recode",
+          "sourceVariableId": "var-0001",
+          "sourceVariableName": "score",
+          "sourceDataDigest": "sha256:dd57ba50096d9911341396b6de2863d8d90f5c5139fe228caa0bedb3fbbb82d2",
+          "mapping": [
+            {
+              "kind": "discrete",
+              "from": 1,
+              "to": 10
+            },
+            {
+              "kind": "range",
+              "min": 3,
+              "max": 99,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "to": 30
+            }
+          ],
+          "elseRule": "error",
+          "parametersDigest": "sha256:6a7ee07f7606321dfaee1efdb521e9501f2f774f1b09c9dcb963a8647fd25307",
+          "affectedRows": 4,
+          "matchedRows": 3,
+          "elseRows": 0,
+          "systemMissingRows": 1
+        }
+      },
+      "newValues": [
+        10,
+        30,
+        null,
+        30
+      ],
+      "sourceValues": [
+        1,
+        3,
+        null,
+        99
+      ],
+      "history": [
+        {
+          "recodeId": "recode-0001",
+          "sourceVariableId": "var-0001",
+          "sourceVariableName": "score",
+          "outputVariableId": "var-0002",
+          "outputVariableName": "score_recoded",
+          "mapping": [
+            {
+              "kind": "discrete",
+              "from": 1,
+              "to": 10
+            },
+            {
+              "kind": "range",
+              "min": 3,
+              "max": 99,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "to": 30
+            }
+          ],
+          "elseRule": "error",
+          "parametersDigest": "sha256:6a7ee07f7606321dfaee1efdb521e9501f2f774f1b09c9dcb963a8647fd25307",
+          "affectedRows": 4,
+          "matchedRows": 3,
+          "elseRows": 0,
+          "systemMissingRows": 1
+        }
+      ]
+    },
+    "invalidRecodeErrors": {
+      "unknown-source": [
+        "not_found",
+        "variable_not_found"
+      ],
+      "dup-name": [
+        "validation_failed",
+        "duplicate_variable_name"
+      ],
+      "overlap": [
+        "validation_failed",
+        "overlapping_recode_rules"
+      ],
+      "dup-rule": [
+        "validation_failed",
+        "duplicate_recode_rule"
+      ],
+      "bad-target-type": [
+        "type_mismatch",
+        "recode_target_type_mismatch"
+      ],
+      "bad-else-type": [
+        "type_mismatch",
+        "recode_target_type_mismatch"
+      ],
+      "unmatched": [
+        "validation_failed",
+        "unmapped_recode_value"
+      ],
+      "copy-type": [
+        "type_mismatch",
+        "recode_copy_type_mismatch"
+      ],
+      "mapping-not-list": [
+        "validation_failed",
+        "invalid_recode_mapping"
+      ],
+      "bad-range": [
+        "validation_failed",
+        "invalid_recode_mapping"
+      ],
+      "bad-new-labels": [
+        "type_mismatch",
+        "value_label_type_mismatch"
+      ]
+    },
+    "snapshotReopen": {
+      "equal": true,
+      "visibleRows": [
+        "row-0001"
+      ],
+      "recodedValues": [
+        10,
+        30,
+        null,
+        null
+      ],
+      "filterActive": true
+    }
+  }
+}

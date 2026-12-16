@@ -1,0 +1,110 @@
+{
+  "task": "MOD-I",
+  "scenario": "I01 variable dictionary metadata, value labels display-only toggle, user missing rules, invalid dictionary errors and snapshot reopen",
+  "result": {
+    "variable": {
+      "variableId": "var-0001",
+      "dictionaryId": "dict-0001",
+      "name": "score",
+      "dataType": "numeric",
+      "measure": "scale",
+      "decimals": 0,
+      "width": 8,
+      "label": "分数",
+      "valueLabels": [
+        {
+          "value": 1,
+          "label": "低"
+        },
+        {
+          "value": 3,
+          "label": "高"
+        },
+        {
+          "value": 99,
+          "label": "用户缺失"
+        }
+      ],
+      "userMissing": [
+        {
+          "kind": "discrete",
+          "values": [
+            99
+          ]
+        }
+      ]
+    },
+    "displayOff": [
+      "1",
+      "3",
+      ".",
+      "99"
+    ],
+    "displayOn": [
+      "低",
+      "高",
+      ".",
+      "用户缺失"
+    ],
+    "digestUnchangedOnDisplayToggle": true,
+    "invalidDictionaryErrors": {
+      "dup-name": [
+        "validation_failed",
+        "duplicate_variable_name"
+      ],
+      "dup-name-case": [
+        "validation_failed",
+        "duplicate_variable_name"
+      ],
+      "bad-label-type": [
+        "type_mismatch",
+        "value_label_type_mismatch"
+      ],
+      "bad-label-empty": [
+        "validation_failed",
+        "invalid_value_label"
+      ],
+      "bad-missing-kind": [
+        "validation_failed",
+        "invalid_missing_rule"
+      ],
+      "bad-missing-range": [
+        "validation_failed",
+        "invalid_missing_range"
+      ],
+      "bad-row-count": [
+        "validation_failed",
+        "row_count_mismatch"
+      ],
+      "bad-value-type": [
+        "type_mismatch",
+        "value_type_mismatch"
+      ],
+      "bad-measure": [
+        "validation_failed",
+        "invalid_measure"
+      ],
+      "bad-decimals": [
+        "validation_failed",
+        "invalid_decimals"
+      ],
+      "protected-name": [
+        "validation_failed",
+        "invalid_variable_property"
+      ],
+      "protected-type": [
+        "validation_failed",
+        "invalid_variable_property"
+      ],
+      "bad-label-dup": [
+        "validation_failed",
+        "duplicate_value_label"
+      ],
+      "bad-missing-dup": [
+        "validation_failed",
+        "duplicate_missing_value"
+      ]
+    },
+    "snapshotReopenEqual": true
+  }
+}

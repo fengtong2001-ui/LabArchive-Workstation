@@ -1,0 +1,726 @@
+{
+  "task": "MOD-I",
+  "scenario": "I03/Q04 fixed fixture [1,3,null,99]: 99 user missing -> valid 2 missing 2 mean 2; removing rule keeps raw 99 -> valid 3 missing 1 mean 103/3; output tree traceability and label display",
+  "result": {
+    "fixture": {
+      "fixtureId": "Q04-fixed-score-column",
+      "task": "MOD-I",
+      "scenario": "Q04",
+      "variable": {
+        "name": "score",
+        "dataType": "numeric",
+        "measure": "scale",
+        "decimals": 0,
+        "width": 8,
+        "label": "分数",
+        "values": [
+          1,
+          3,
+          null,
+          99
+        ],
+        "valueLabels": [
+          {
+            "value": 1,
+            "label": "低"
+          },
+          {
+            "value": 3,
+            "label": "高"
+          },
+          {
+            "value": 99,
+            "label": "用户缺失"
+          }
+        ],
+        "userMissing": [
+          {
+            "kind": "discrete",
+            "values": [
+              99
+            ]
+          }
+        ]
+      }
+    },
+    "withUserMissing99": {
+      "descriptiveNode": {
+        "nodeId": "out-0001",
+        "outputId": "out-0001",
+        "nodeType": "OutputTable",
+        "kind": "descriptive",
+        "title": "描述统计：score",
+        "dictionaryId": "dict-0001",
+        "variableId": "var-0001",
+        "variableName": "score",
+        "parameters": {
+          "method": "descriptive",
+          "missingRules": [
+            {
+              "kind": "discrete",
+              "values": [
+                99
+              ]
+            }
+          ],
+          "labelDisplay": false,
+          "valueLabels": [
+            {
+              "value": 1,
+              "label": "低"
+            },
+            {
+              "value": 3,
+              "label": "高"
+            },
+            {
+              "value": 99,
+              "label": "用户缺失"
+            }
+          ],
+          "filterId": null,
+          "filterApplied": false,
+          "inputRowIds": [
+            "row-0001",
+            "row-0002",
+            "row-0003",
+            "row-0004"
+          ],
+          "underlyingRowCount": 4
+        },
+        "engine": {
+          "name": "workers.statistics",
+          "version": "1.0.0"
+        },
+        "runId": "stats-run-ec8ed79ce287",
+        "inputDigest": "sha256:2afe1d7286080342160dcfcf48357991ad3fa5b507b2def86bf392288583df88",
+        "rawValuesDigest": "sha256:dd57ba50096d9911341396b6de2863d8d90f5c5139fe228caa0bedb3fbbb82d2",
+        "labelDisplay": false,
+        "totalN": 4,
+        "validN": 2,
+        "missingN": 2,
+        "userMissingN": 1,
+        "systemMissingN": 1,
+        "mean": 2.0,
+        "sum": 4.0,
+        "min": 1.0,
+        "max": 3.0,
+        "median": 2.0,
+        "variance": 2.0,
+        "stdDev": 1.4142135623730951,
+        "varianceKind": "sample_n_minus_1"
+      },
+      "frequencyResult": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "schema": "statistics.frequency.v1",
+        "method": "frequency",
+        "engine": {
+          "name": "workers.statistics",
+          "version": "1.0.0"
+        },
+        "runId": "stats-run-afe0ae189e8c",
+        "inputDigest": "sha256:9335ece5e8e55880c63c5013598062551e1c9e363ceb316f4667f4a2ba62fc44",
+        "parameters": {
+          "method": "frequency",
+          "missingRules": [
+            {
+              "kind": "discrete",
+              "values": [
+                99
+              ]
+            }
+          ],
+          "labelDisplay": false,
+          "valueLabels": [
+            {
+              "value": 1,
+              "label": "低"
+            },
+            {
+              "value": 3,
+              "label": "高"
+            },
+            {
+              "value": 99,
+              "label": "用户缺失"
+            }
+          ],
+          "filterId": null,
+          "filterApplied": false,
+          "inputRowIds": [
+            "row-0001",
+            "row-0002",
+            "row-0003",
+            "row-0004"
+          ],
+          "underlyingRowCount": 4
+        },
+        "variable": {
+          "variableId": "var-0001",
+          "variableName": "score",
+          "dataType": "numeric"
+        },
+        "labelDisplay": false,
+        "totalN": 4,
+        "validN": 2,
+        "missingN": 2,
+        "userMissingN": 1,
+        "systemMissingN": 1,
+        "validCategories": [
+          {
+            "value": 1,
+            "label": "低",
+            "display": "1",
+            "count": 1,
+            "percentOfValid": 0.5,
+            "percentOfTotal": 0.25
+          },
+          {
+            "value": 3,
+            "label": "高",
+            "display": "3",
+            "count": 1,
+            "percentOfValid": 0.5,
+            "percentOfTotal": 0.25
+          }
+        ],
+        "missingCategories": [
+          {
+            "value": 99,
+            "label": "用户缺失",
+            "display": "99",
+            "count": 1,
+            "missingKind": "user",
+            "percentOfTotal": 0.25
+          }
+        ],
+        "systemMissingCount": 1,
+        "systemMissingPercentOfTotal": 0.25,
+        "rawValuesDigest": "sha256:dd57ba50096d9911341396b6de2863d8d90f5c5139fe228caa0bedb3fbbb82d2"
+      }
+    },
+    "afterRemovingRule": {
+      "rawValues": [
+        1,
+        3,
+        null,
+        99
+      ],
+      "descriptiveNode": {
+        "nodeId": "out-0003",
+        "outputId": "out-0003",
+        "nodeType": "OutputTable",
+        "kind": "descriptive",
+        "title": "描述统计：score",
+        "dictionaryId": "dict-0001",
+        "variableId": "var-0001",
+        "variableName": "score",
+        "parameters": {
+          "method": "descriptive",
+          "missingRules": [],
+          "labelDisplay": false,
+          "valueLabels": [
+            {
+              "value": 1,
+              "label": "低"
+            },
+            {
+              "value": 3,
+              "label": "高"
+            },
+            {
+              "value": 99,
+              "label": "用户缺失"
+            }
+          ],
+          "filterId": null,
+          "filterApplied": false,
+          "inputRowIds": [
+            "row-0001",
+            "row-0002",
+            "row-0003",
+            "row-0004"
+          ],
+          "underlyingRowCount": 4
+        },
+        "engine": {
+          "name": "workers.statistics",
+          "version": "1.0.0"
+        },
+        "runId": "stats-run-e7d9aea4392f",
+        "inputDigest": "sha256:dda2c84a0df7bc3e0bbc40e81a75de5692134b05765ed1df9b4058bbb508683f",
+        "rawValuesDigest": "sha256:dd57ba50096d9911341396b6de2863d8d90f5c5139fe228caa0bedb3fbbb82d2",
+        "labelDisplay": false,
+        "totalN": 4,
+        "validN": 3,
+        "missingN": 1,
+        "userMissingN": 0,
+        "systemMissingN": 1,
+        "mean": 34.333333333333336,
+        "sum": 103.0,
+        "min": 1.0,
+        "max": 99.0,
+        "median": 3.0,
+        "variance": 3137.333333333333,
+        "stdDev": 56.01190349678658,
+        "varianceKind": "sample_n_minus_1"
+      },
+      "frequencyResult": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "schema": "statistics.frequency.v1",
+        "method": "frequency",
+        "engine": {
+          "name": "workers.statistics",
+          "version": "1.0.0"
+        },
+        "runId": "stats-run-8bf32f461fc4",
+        "inputDigest": "sha256:d86521e26ccfbcb69280fe2fcfaac9ca83c83d4ad84270297acc0cb1a59c7c4e",
+        "parameters": {
+          "method": "frequency",
+          "missingRules": [],
+          "labelDisplay": false,
+          "valueLabels": [
+            {
+              "value": 1,
+              "label": "低"
+            },
+            {
+              "value": 3,
+              "label": "高"
+            },
+            {
+              "value": 99,
+              "label": "用户缺失"
+            }
+          ],
+          "filterId": null,
+          "filterApplied": false,
+          "inputRowIds": [
+            "row-0001",
+            "row-0002",
+            "row-0003",
+            "row-0004"
+          ],
+          "underlyingRowCount": 4
+        },
+        "variable": {
+          "variableId": "var-0001",
+          "variableName": "score",
+          "dataType": "numeric"
+        },
+        "labelDisplay": false,
+        "totalN": 4,
+        "validN": 3,
+        "missingN": 1,
+        "userMissingN": 0,
+        "systemMissingN": 1,
+        "validCategories": [
+          {
+            "value": 1,
+            "label": "低",
+            "display": "1",
+            "count": 1,
+            "percentOfValid": 0.3333333333333333,
+            "percentOfTotal": 0.25
+          },
+          {
+            "value": 3,
+            "label": "高",
+            "display": "3",
+            "count": 1,
+            "percentOfValid": 0.3333333333333333,
+            "percentOfTotal": 0.25
+          },
+          {
+            "value": 99,
+            "label": "用户缺失",
+            "display": "99",
+            "count": 1,
+            "percentOfValid": 0.3333333333333333,
+            "percentOfTotal": 0.25
+          }
+        ],
+        "missingCategories": [],
+        "systemMissingCount": 1,
+        "systemMissingPercentOfTotal": 0.25,
+        "rawValuesDigest": "sha256:dd57ba50096d9911341396b6de2863d8d90f5c5139fe228caa0bedb3fbbb82d2"
+      }
+    },
+    "outputTree": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "schema": "statistics.output-tree.v1",
+      "root": {
+        "nodeId": "output-root",
+        "nodeType": "OutputRoot",
+        "dictionaryId": "dict-0001",
+        "datasetLabel": "dataset-0001",
+        "children": [
+          {
+            "nodeId": "out-0001",
+            "outputId": "out-0001",
+            "nodeType": "OutputTable",
+            "kind": "descriptive",
+            "title": "描述统计：score",
+            "dictionaryId": "dict-0001",
+            "variableId": "var-0001",
+            "variableName": "score",
+            "parameters": {
+              "method": "descriptive",
+              "missingRules": [
+                {
+                  "kind": "discrete",
+                  "values": [
+                    99
+                  ]
+                }
+              ],
+              "labelDisplay": false,
+              "valueLabels": [
+                {
+                  "value": 1,
+                  "label": "低"
+                },
+                {
+                  "value": 3,
+                  "label": "高"
+                },
+                {
+                  "value": 99,
+                  "label": "用户缺失"
+                }
+              ],
+              "filterId": null,
+              "filterApplied": false,
+              "inputRowIds": [
+                "row-0001",
+                "row-0002",
+                "row-0003",
+                "row-0004"
+              ],
+              "underlyingRowCount": 4
+            },
+            "engine": {
+              "name": "workers.statistics",
+              "version": "1.0.0"
+            },
+            "runId": "stats-run-ec8ed79ce287",
+            "inputDigest": "sha256:2afe1d7286080342160dcfcf48357991ad3fa5b507b2def86bf392288583df88",
+            "rawValuesDigest": "sha256:dd57ba50096d9911341396b6de2863d8d90f5c5139fe228caa0bedb3fbbb82d2",
+            "labelDisplay": false,
+            "totalN": 4,
+            "validN": 2,
+            "missingN": 2,
+            "userMissingN": 1,
+            "systemMissingN": 1,
+            "mean": 2.0,
+            "sum": 4.0,
+            "min": 1.0,
+            "max": 3.0,
+            "median": 2.0,
+            "variance": 2.0,
+            "stdDev": 1.4142135623730951,
+            "varianceKind": "sample_n_minus_1"
+          },
+          {
+            "nodeId": "out-0002",
+            "outputId": "out-0002",
+            "nodeType": "OutputTable",
+            "kind": "frequency",
+            "title": "频数：score",
+            "dictionaryId": "dict-0001",
+            "variableId": "var-0001",
+            "variableName": "score",
+            "parameters": {
+              "method": "frequency",
+              "missingRules": [
+                {
+                  "kind": "discrete",
+                  "values": [
+                    99
+                  ]
+                }
+              ],
+              "labelDisplay": false,
+              "valueLabels": [
+                {
+                  "value": 1,
+                  "label": "低"
+                },
+                {
+                  "value": 3,
+                  "label": "高"
+                },
+                {
+                  "value": 99,
+                  "label": "用户缺失"
+                }
+              ],
+              "filterId": null,
+              "filterApplied": false,
+              "inputRowIds": [
+                "row-0001",
+                "row-0002",
+                "row-0003",
+                "row-0004"
+              ],
+              "underlyingRowCount": 4
+            },
+            "engine": {
+              "name": "workers.statistics",
+              "version": "1.0.0"
+            },
+            "runId": "stats-run-afe0ae189e8c",
+            "inputDigest": "sha256:9335ece5e8e55880c63c5013598062551e1c9e363ceb316f4667f4a2ba62fc44",
+            "rawValuesDigest": "sha256:dd57ba50096d9911341396b6de2863d8d90f5c5139fe228caa0bedb3fbbb82d2",
+            "labelDisplay": false,
+            "totalN": 4,
+            "validN": 2,
+            "missingN": 2,
+            "userMissingN": 1,
+            "systemMissingN": 1,
+            "validCategoryCount": 2,
+            "missingCategoryCount": 1,
+            "systemMissingCount": 1
+          },
+          {
+            "nodeId": "out-0003",
+            "outputId": "out-0003",
+            "nodeType": "OutputTable",
+            "kind": "descriptive",
+            "title": "描述统计：score",
+            "dictionaryId": "dict-0001",
+            "variableId": "var-0001",
+            "variableName": "score",
+            "parameters": {
+              "method": "descriptive",
+              "missingRules": [],
+              "labelDisplay": false,
+              "valueLabels": [
+                {
+                  "value": 1,
+                  "label": "低"
+                },
+                {
+                  "value": 3,
+                  "label": "高"
+                },
+                {
+                  "value": 99,
+                  "label": "用户缺失"
+                }
+              ],
+              "filterId": null,
+              "filterApplied": false,
+              "inputRowIds": [
+                "row-0001",
+                "row-0002",
+                "row-0003",
+                "row-0004"
+              ],
+              "underlyingRowCount": 4
+            },
+            "engine": {
+              "name": "workers.statistics",
+              "version": "1.0.0"
+            },
+            "runId": "stats-run-e7d9aea4392f",
+            "inputDigest": "sha256:dda2c84a0df7bc3e0bbc40e81a75de5692134b05765ed1df9b4058bbb508683f",
+            "rawValuesDigest": "sha256:dd57ba50096d9911341396b6de2863d8d90f5c5139fe228caa0bedb3fbbb82d2",
+            "labelDisplay": false,
+            "totalN": 4,
+            "validN": 3,
+            "missingN": 1,
+            "userMissingN": 0,
+            "systemMissingN": 1,
+            "mean": 34.333333333333336,
+            "sum": 103.0,
+            "min": 1.0,
+            "max": 99.0,
+            "median": 3.0,
+            "variance": 3137.333333333333,
+            "stdDev": 56.01190349678658,
+            "varianceKind": "sample_n_minus_1"
+          },
+          {
+            "nodeId": "out-0004",
+            "outputId": "out-0004",
+            "nodeType": "OutputTable",
+            "kind": "frequency",
+            "title": "频数：score",
+            "dictionaryId": "dict-0001",
+            "variableId": "var-0001",
+            "variableName": "score",
+            "parameters": {
+              "method": "frequency",
+              "missingRules": [],
+              "labelDisplay": false,
+              "valueLabels": [
+                {
+                  "value": 1,
+                  "label": "低"
+                },
+                {
+                  "value": 3,
+                  "label": "高"
+                },
+                {
+                  "value": 99,
+                  "label": "用户缺失"
+                }
+              ],
+              "filterId": null,
+              "filterApplied": false,
+              "inputRowIds": [
+                "row-0001",
+                "row-0002",
+                "row-0003",
+                "row-0004"
+              ],
+              "underlyingRowCount": 4
+            },
+            "engine": {
+              "name": "workers.statistics",
+              "version": "1.0.0"
+            },
+            "runId": "stats-run-8bf32f461fc4",
+            "inputDigest": "sha256:d86521e26ccfbcb69280fe2fcfaac9ca83c83d4ad84270297acc0cb1a59c7c4e",
+            "rawValuesDigest": "sha256:dd57ba50096d9911341396b6de2863d8d90f5c5139fe228caa0bedb3fbbb82d2",
+            "labelDisplay": false,
+            "totalN": 4,
+            "validN": 3,
+            "missingN": 1,
+            "userMissingN": 0,
+            "systemMissingN": 1,
+            "validCategoryCount": 3,
+            "missingCategoryCount": 0,
+            "systemMissingCount": 1
+          }
+        ]
+      }
+    },
+    "locateOut1": {
+      "outputId": "out-0001",
+      "variableId": "var-0001",
+      "variableName": "score",
+      "dictionaryId": "dict-0001",
+      "parameters": {
+        "method": "descriptive",
+        "missingRules": [
+          {
+            "kind": "discrete",
+            "values": [
+              99
+            ]
+          }
+        ],
+        "labelDisplay": false,
+        "valueLabels": [
+          {
+            "value": 1,
+            "label": "低"
+          },
+          {
+            "value": 3,
+            "label": "高"
+          },
+          {
+            "value": 99,
+            "label": "用户缺失"
+          }
+        ],
+        "filterId": null,
+        "filterApplied": false,
+        "inputRowIds": [
+          "row-0001",
+          "row-0002",
+          "row-0003",
+          "row-0004"
+        ],
+        "underlyingRowCount": 4
+      },
+      "engine": {
+        "name": "workers.statistics",
+        "version": "1.0.0"
+      },
+      "runId": "stats-run-ec8ed79ce287",
+      "inputDigest": "sha256:2afe1d7286080342160dcfcf48357991ad3fa5b507b2def86bf392288583df88",
+      "validN": 2,
+      "missingN": 2,
+      "mean": 2.0,
+      "userMissingN": 1,
+      "systemMissingN": 1
+    },
+    "labelDisplay": {
+      "on": [
+        {
+          "value": 1,
+          "label": "低",
+          "display": "低",
+          "count": 1,
+          "percentOfValid": 0.3333333333333333,
+          "percentOfTotal": 0.25
+        },
+        {
+          "value": 3,
+          "label": "高",
+          "display": "高",
+          "count": 1,
+          "percentOfValid": 0.3333333333333333,
+          "percentOfTotal": 0.25
+        },
+        {
+          "value": 99,
+          "label": "用户缺失",
+          "display": "用户缺失",
+          "count": 1,
+          "percentOfValid": 0.3333333333333333,
+          "percentOfTotal": 0.25
+        }
+      ],
+      "off": [
+        {
+          "value": 1,
+          "label": "低",
+          "display": "1",
+          "count": 1,
+          "percentOfValid": 0.3333333333333333,
+          "percentOfTotal": 0.25
+        },
+        {
+          "value": 3,
+          "label": "高",
+          "display": "3",
+          "count": 1,
+          "percentOfValid": 0.3333333333333333,
+          "percentOfTotal": 0.25
+        },
+        {
+          "value": 99,
+          "label": "用户缺失",
+          "display": "99",
+          "count": 1,
+          "percentOfValid": 0.3333333333333333,
+          "percentOfTotal": 0.25
+        }
+      ]
+    },
+    "snapshotReopenEqual": true,
+    "reopenedOutputMeans": [
+      2.0,
+      34.333333333333336,
+      2.0
+    ],
+    "reopenedNewOutputMean": 34.333333333333336,
+    "undoAfterReopenRestoresMissing": [
+      {
+        "kind": "discrete",
+        "values": [
+          99
+        ]
+      }
+    ]
+  }
+}

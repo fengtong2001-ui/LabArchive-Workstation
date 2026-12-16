@@ -1,0 +1,132 @@
+{
+  "task": "MOD-I",
+  "contractVersion": "1.0.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-17T00:31:55+0800",
+  "pass": 24,
+  "fail": 0,
+  "scope": "headless SPSS-style statistics workspace: I01 variable dictionary/value labels/user missing, I02 view filter + recode to new variable, I03 frequency/descriptive output + Q04; injected workers.statistics; no GUI/SPSS/native SAV/ZSAV/SPV",
+  "results": [
+    {
+      "id": "B01_contract_version_and_frozen_contracts_56",
+      "ok": true,
+      "detail": "{\"contractVersion\": \"1.0.0\"}"
+    },
+    {
+      "id": "B02_frozen_contracts_unchanged_56_files",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B03_prestate_protected_old_files_and_reference_fixtures_unchanged",
+      "ok": true,
+      "detail": "{\"protectedFiles\": 1312, \"changedCount\": 0, \"changedSample\": [], \"referenceCompared\": 7, \"referenceDiffs\": [], \"contractsDiff\": []}"
+    },
+    {
+      "id": "B04_editor_statistics_imports_stdlib_and_same_package_only_no_io_gui",
+      "ok": true,
+      "detail": "{\"editorFiles\": [\"__init__.py\", \"envelope.py\", \"profiles.py\", \"session.py\"], \"badImports\": [], \"badTokens\": []}"
+    },
+    {
+      "id": "B05_worker_statistics_imports_stdlib_and_self_only_no_io_gui",
+      "ok": true,
+      "detail": "{\"workerFiles\": [\"__init__.py\", \"engine.py\", \"envelope.py\"], \"badImports\": [], \"badTokens\": []}"
+    },
+    {
+      "id": "B06_thin_wrapper_stdlib_only_and_readmes_exist",
+      "ok": true,
+      "detail": "{\"wrapperImports\": [\"__future__\", \"os\", \"subprocess\", \"sys\", \"pathlib\"], \"wrapperBad\": []}"
+    },
+    {
+      "id": "B07_error_envelopes_pact_schema_valid",
+      "ok": true,
+      "detail": "{\"valid\": [true, true, true, true, true, true], \"reasons\": [\"variable_not_found\", \"duplicate_variable_name\", \"invalid_filter_operator\", \"unmapped_recode_value\", \"output_not_found\", \"stats_engine_not_injected\"], \"codes\": [\"not_found\", \"validation_failed\", \"validation_failed\", \"validation_failed\", \"not_found\", \"unsupported_capability\"]}"
+    },
+    {
+      "id": "B08_synthetic_fixture_in_workdir_and_no_third_party_gui_modules",
+      "ok": true,
+      "detail": "{\"fixture\": \"fixtures/q04-variable.json\", \"sha256\": \"febe590d0ff2ed60e5fdd5f350300120505827fb443a78d796c3ca379c4765f2\", \"bytes\": 628, \"thirdPartyModules\": []}"
+    },
+    {
+      "id": "W01_worker_descriptive_frequency_q04_missing_and_label_semantics",
+      "ok": true,
+      "detail": "{\"desc\": {\"schema\": \"statistics.descriptive.v1\", \"validN\": 2, \"missingN\": 2, \"mean\": 2.0, \"sum\": 4.0, \"median\": 2.0, \"variance\": 2.0, \"stdDev\": 1.4142135623730951, \"runId\": \"stats-run-2b183fb4ee16\", \"inputDigest\": \"sha256:fe4ae2f202e6abdacf41cf09e30b6af6c5e12ac6ffb30f6b34fa9de3a9a5e04b\"}, \"freq\": {\"validN\": 2, \"missingN\": 2, \"validCategories\": [{\"value\": 1, \"label\": \"低\", \"display\": \"1\", \"count\": 1, \"percentOfValid\": 0.5, \"percentOfTotal\": 0.25}, {\"value\": 3, \"label\": \"高\", \"display\": \"3\", \"count\": 1, \"percentOfValid\": 0.5, \"percentOfTotal\": 0.25}], \"missingCategories\": [{\"value\": 99, \"label\": \"用户缺失\", \"display\": \"99\", \"count\": 1, \"missingKind\": \"user\", \"percentOfTotal\": 0.25}], \"systemMissingCount\": 1}, \"plain\": {\"validN\": 3, \"missingN\": 1, \"mean\": 34.333333333333336}, \"labeled99\": [{\"value\": 99, \"label\": \"用户缺失\", \"display\": \"99\", \"count\": 1, \"percentOfValid\": 0.3333333333333333, \"percentOfTotal\": 0.25}]}"
+    },
+    {
+      "id": "W02_worker_range_missing_zero_valid_string_and_single_valid_variance",
+      "ok": true,
+      "detail": "{\"all\": {\"validN\": 4, \"mean\": 83.75}, \"range\": {\"validN\": 1, \"missingN\": 4, \"mean\": 50.0, \"variance\": null}, \"zero\": {\"validN\": 0, \"mean\": null}, \"string\": {\"validN\": 3, \"validCategories\": [{\"value\": \"a\", \"label\": \"甲\", \"display\": \"甲\", \"count\": 2, \"percentOfValid\": 0.6666666666666666, \"percentOfTotal\": 0.4}, {\"value\": \"b\", \"label\": null, \"display\": \"b\", \"count\": 1, \"percentOfValid\": 0.3333333333333333, \"percentOfTotal\": 0.2}], \"missingCategories\": [{\"value\": \"NA\", \"label\": null, \"display\": \"NA\", \"count\": 1, \"missingKind\": \"user\", \"percentOfTotal\": 0.2}]}}"
+    },
+    {
+      "id": "W03_worker_error_envelopes_schema_valid_and_unsupported_capabilities",
+      "ok": true,
+      "detail": "{\"schemaValid\": [true, true, true, true, true, true, true, true, true, true], \"got\": {\"bad-type\": [\"invalid_request\", \"invalid_request\"], \"missing-version\": [\"invalid_request\", \"invalid_contract_version\"], \"bad-major\": [\"unsupported_version\", \"unsupported_version\"], \"bad-method\": [\"unsupported_operation\", \"unsupported_method\"], \"non-numeric\": [\"type_mismatch\", \"non_numeric_variable\"], \"bad-range\": [\"validation_failed\", \"invalid_missing_range\"], \"bad-rule-kind\": [\"validation_failed\", \"invalid_missing_rule\"], \"bad-value-type\": [\"type_mismatch\", \"value_type_mismatch\"], \"bad-label-type\": [\"type_mismatch\", \"value_label_type_mismatch\"], \"bad-labels-kind\": [\"validation_failed\", \"invalid_value_labels\"]}}"
+    },
+    {
+      "id": "I01_01_variable_dictionary_metadata_labels_missing_and_invalid_errors_no_partial_change",
+      "ok": true,
+      "detail": "{\"variable\": {\"variableId\": \"var-0001\", \"dictionaryId\": \"dict-0001\", \"name\": \"score\", \"dataType\": \"numeric\", \"measure\": \"scale\", \"decimals\": 0, \"width\": 8, \"label\": \"分数\", \"valueLabels\": [{\"value\": 1, \"label\": \"低\"}, {\"value\": 3, \"label\": \"高\"}, {\"value\": 99, \"label\": \"用户缺失\"}], \"userMissing\": [{\"kind\": \"discrete\", \"values\": [99]}], \"provenance\": {\"kind\": \"source\", \"affectedRows\": 4}}, \"badReasons\": {\"dup-name\": [\"validation_failed\", \"duplicate_variable_name\"], \"dup-name-case\": [\"validation_failed\", \"duplicate_variable_name\"], \"bad-label-type\": [\"type_mismatch\", \"value_label_type_mismatch\"], \"bad-label-empty\": [\"validation_failed\", \"invalid_value_label\"], \"bad-missing-kind\": [\"validation_failed\", \"invalid_missing_rule\"], \"bad-missing-range\": [\"validation_failed\", \"invalid_missing_range\"], \"bad-row-count\": [\"validation_failed\", \"row_count_mismatch\"], \"bad-value-type\": [\"type_mismatch\", \"value_type_mismatch\"], \"bad-measure\": [\"validation_failed\", \"invalid_measure\"], \"bad-decimals\": [\"validation_failed\", \"invalid_decimals\"], \"protected-name\": [\"validation_failed\", \"invalid_variable_property\"], \"protected-type\": [\"validation_failed\", \"invalid_variable_property\"], \"bad-label-dup\": [\"validation_failed\", \"duplicate_value_label\"], \"bad-missing-dup\": [\"validation_failed\", \"duplicate_missing_value\"]}, \"schemaValid\": [true, true, true, true, true, true, true, true, true, true, true, true, tru..."
+    },
+    {
+      "id": "I01_02_value_label_display_and_view_switch_only_change_display_not_raw_values",
+      "ok": true,
+      "detail": "{\"displayOff\": [\"1\", \"3\", \".\", \"99\"], \"displayOn\": [\"低\", \"高\", \".\", \"用户缺失\"], \"rawValues\": [1, 3, null, 99], \"digestUnchanged\": true, \"variableViewEqual\": true, \"viewModes\": [\"variable\", \"variable\", \"data\"]}"
+    },
+    {
+      "id": "I01_03_dictionary_updates_undo_redo_and_snapshot_reopen",
+      "ok": true,
+      "detail": "{\"updated\": {\"measure\": \"ordinal\", \"decimals\": 2, \"label\": \"更新分数\"}, \"afterUndo\": {\"measure\": \"scale\", \"decimals\": 0, \"label\": \"分数\"}, \"afterRedo\": {\"measure\": \"ordinal\", \"decimals\": 2, \"label\": \"更新分数\"}, \"afterTwoUndo\": {\"userMissing\": [{\"kind\": \"discrete\", \"values\": [99]}], \"valueLabels\": [{\"value\": 1, \"label\": \"低\"}, {\"value\": 3, \"label\": \"高\"}, {\"value\": 99, \"label\": \"用户缺失\"}], \"measure\": \"ordinal\"}, \"snapshotReopenEqual\": true, \"reopenAfterRedo\": {\"valueLabels\": [{\"value\": 1, \"label\": \"新低\"}], \"userMissing\": [{\"kind\": \"discrete\", \"values\": [99]}]}, \"rawDigestUnchanged\": true}"
+    },
+    {
+      "id": "I02_01_conditional_filter_hides_rows_without_deleting_and_clear_restores",
+      "ok": true,
+      "detail": "{\"filter\": {\"filterId\": \"filter-0001\", \"name\": \"score>=3\", \"condition\": {\"variableId\": \"var-0001\", \"operator\": \"ge\", \"value\": 3}, \"hiddenRowIds\": [\"row-0001\", \"row-0003\", \"row-0004\"]}, \"visibleRowIds\": [\"row-0002\"], \"invalidCases\": {\"unknown-var\": [\"not_found\", \"variable_not_found\"], \"bad-op\": [\"validation_failed\", \"invalid_filter_operator\"], \"bad-value-type\": [\"type_mismatch\", \"filter_value_type_mismatch\"], \"null-value\": [\"type_mismatch\", \"filter_value_type_mismatch\"], \"empty-and\": [\"validation_failed\", \"invalid_filter_condition\"], \"bad-op-value\": [\"validation_failed\", \"invalid_filter_condition\"]}, \"specialSelections\": {\"system\": [\"row-0003\"], \"user\": [\"row-0004\"], \"valid\": [\"row-0001\", \"row-0002\"], \"combo\": [\"row-0001\", \"row-0003\"]}, \"rawValuesDigest\": \"sha256:49fb7a2a71060d72b096b698514f8224b3a215dab1436342aad7bd5f632bf558\"}"
+    },
+    {
+      "id": "I02_02_recode_to_new_variable_preserves_source_provenance_and_mapping",
+      "ok": true,
+      "detail": "{\"newVariable\": {\"variableId\": \"var-0002\", \"name\": \"score_recoded\", \"label\": \"重编码分数\", \"dataType\": \"numeric\", \"measure\": \"scale\", \"decimals\": 0, \"provenance\": {\"kind\": \"recode\", \"sourceVariableId\": \"var-0001\", \"sourceVariableName\": \"score\", \"sourceDataDigest\": \"sha256:dd57ba50096d9911341396b6de2863d8d90f5c5139fe228caa0bedb3fbbb82d2\", \"mapping\": [{\"kind\": \"discrete\", \"from\": 1, \"to\": 10}, {\"kind\": \"range\", \"min\": 3, \"max\": 99, \"minInclusive\": true, \"maxInclusive\": true, \"to\": 30}], \"elseRule\": \"error\", \"parametersDigest\": \"sha256:6a7ee07f7606321dfaee1efdb521e9501f2f774f1b09c9dcb963a8647fd25307\", \"affectedRows\": 4, \"matchedRows\": 3, \"elseRows\": 0, \"systemMissingRows\": 1}}, \"newValues\": [10, 30, null, 30], \"sourceValues\": [1, 3, null, 99], \"history\": [{\"recodeId\": \"recode-0001\", \"sourceVariableId\": \"var-0001\", \"sourceVariableName\": \"score\", \"outputVariableId\": \"var-0002\", \"outputVariableName\": \"score_recoded\", \"mapping\": [{\"kind\": \"discrete\", \"from\": 1, \"to\": 10}, {\"kind\": \"range\", \"min\": 3, \"max\": 99, \"minInclusive\": true, \"maxInclusive\": true, \"to\": 30}], \"elseRule\": \"error\", \"parametersDigest\": \"sha256:6a7ee07f7606321dfaee1efdb521e9501f2f774f1b09c9dcb963a8647fd25307\", \"affectedRows\": 4, \"matchedRows\": 3, \"elseRows\": 0, \"systemMissingRows\": 1}], \"filterHiddenWhileRecoding\": [\"row-0003\", \"row-0004\"]}"
+    },
+    {
+      "id": "I02_03_invalid_recode_errors_and_no_partial_change",
+      "ok": true,
+      "detail": "{\"invalid\": {\"unknown-source\": [\"not_found\", \"variable_not_found\"], \"dup-name\": [\"validation_failed\", \"duplicate_variable_name\"], \"overlap\": [\"validation_failed\", \"overlapping_recode_rules\"], \"dup-rule\": [\"validation_failed\", \"duplicate_recode_rule\"], \"bad-target-type\": [\"type_mismatch\", \"recode_target_type_mismatch\"], \"bad-else-type\": [\"type_mismatch\", \"recode_target_type_mismatch\"], \"unmatched\": [\"validation_failed\", \"unmapped_recode_value\"], \"copy-type\": [\"type_mismatch\", \"recode_copy_type_mismatch\"], \"mapping-not-list\": [\"validation_failed\", \"invalid_recode_mapping\"], \"bad-range\": [\"validation_failed\", \"invalid_recode_mapping\"], \"bad-new-labels\": [\"type_mismatch\", \"value_label_type_mismatch\"]}, \"schemaValid\": [true, true, true, true, true, true, true, true, true, true, true], \"snapshotUnchanged\": true, \"nextValidIds\": [\"var-0002\", \"var-0003\"], \"elseSystemMissingValues\": [10, null, null, null], \"elseCopyValues\": [10, 30, null, 99]}"
+    },
+    {
+      "id": "I02_04_filter_recode_undo_redo_snapshot_reopen_and_continue",
+      "ok": true,
+      "detail": "{\"snapshotReopenEqual\": true, \"reopenedVisibleRows\": [\"row-0001\"], \"reopenedRecodedValues\": [10, 30, null, null], \"descriptiveOnFiltered\": {\"outputId\": \"out-0001\", \"validN\": 1, \"mean\": 10.0, \"inputRowIds\": [\"row-0001\"]}, \"undoSteps\": [\"recode_variable:score_group\", \"filter_rows:score=1\"], \"redoSteps\": [\"filter_rows:score=1\", \"recode_variable:score_group\"], \"afterClearVisible\": 4, \"undoClearFilterActive\": true}"
+    },
+    {
+      "id": "Q04_01_user_missing_99_gives_valid2_missing2_mean2_then_removing_rule_keeps_raw99",
+      "ok": true,
+      "detail": "{\"withUserMissing99\": {\"outputId\": \"out-0001\", \"validN\": 2, \"missingN\": 2, \"userMissingN\": 1, \"systemMissingN\": 1, \"totalN\": 4, \"mean\": 2.0, \"sum\": 4.0, \"min\": 1.0, \"max\": 3.0, \"median\": 2.0, \"variance\": 2.0, \"stdDev\": 1.4142135623730951}, \"frequencyWithUserMissing99\": {\"validCategories\": [{\"value\": 1, \"label\": \"低\", \"display\": \"1\", \"count\": 1, \"percentOfValid\": 0.5, \"percentOfTotal\": 0.25}, {\"value\": 3, \"label\": \"高\", \"display\": \"3\", \"count\": 1, \"percentOfValid\": 0.5, \"percentOfTotal\": 0.25}], \"missingCategories\": [{\"value\": 99, \"label\": \"用户缺失\", \"display\": \"99\", \"count\": 1, \"missingKind\": \"user\", \"percentOfTotal\": 0.25}], \"systemMissingCount\": 1}, \"badVariableError\": \"variable_not_found\", \"noEngineError\": \"stats_engine_not_injected\"}"
+    },
+    {
+      "id": "Q04_02_remove_99_missing_rule_raw99_kept_valid3_missing1_mean_34_333_frequency",
+      "ok": true,
+      "detail": "{\"afterRemovingRule\": {\"rawValues\": [1, 3, null, 99], \"rawDigestUnchanged\": true, \"display\": [\"1\", \"3\", \".\", \"99\"], \"validN\": 3, \"missingN\": 1, \"mean\": 34.333333333333336, \"sum\": 103.0, \"median\": 3.0}, \"frequencyAfterRemovingRule\": {\"validCategories\": [{\"value\": 1, \"label\": \"低\", \"display\": \"1\", \"count\": 1, \"percentOfValid\": 0.3333333333333333, \"percentOfTotal\": 0.25}, {\"value\": 3, \"label\": \"高\", \"display\": \"3\", \"count\": 1, \"percentOfValid\": 0.3333333333333333, \"percentOfTotal\": 0.25}, {\"value\": 99, \"label\": \"用户缺失\", \"display\": \"99\", \"count\": 1, \"percentOfValid\": 0.3333333333333333, \"percentOfTotal\": 0.25}], \"missingCategories\": [], \"systemMissingCount\": 1}}"
+    },
+    {
+      "id": "Q04_03_output_tree_nodes_trace_variable_params_and_label_display_keeps_raw",
+      "ok": true,
+      "detail": "{\"treeRoot\": \"output-root\", \"childIds\": [\"out-0001\", \"out-0002\", \"out-0003\", \"out-0004\"], \"out1Node\": {\"nodeId\": \"out-0001\", \"outputId\": \"out-0001\", \"nodeType\": \"OutputTable\", \"kind\": \"descriptive\", \"title\": \"描述统计：score\", \"dictionaryId\": \"dict-0001\", \"variableId\": \"var-0001\", \"variableName\": \"score\", \"parameters\": {\"method\": \"descriptive\", \"missingRules\": [{\"kind\": \"discrete\", \"values\": [99]}], \"labelDisplay\": false, \"valueLabels\": [{\"value\": 1, \"label\": \"低\"}, {\"value\": 3, \"label\": \"高\"}, {\"value\": 99, \"label\": \"用户缺失\"}], \"filterId\": null, \"filterApplied\": false, \"inputRowIds\": [\"row-0001\", \"row-0002\", \"row-0003\", \"row-0004\"], \"underlyingRowCount\": 4}, \"engine\": {\"name\": \"workers.statistics\", \"version\": \"1.0.0\"}, \"runId\": \"stats-run-ec8ed79ce287\", \"inputDigest\": \"sha256:2afe1d7286080342160dcfcf48357991ad3fa5b507b2def86bf392288583df88\", \"rawValuesDigest\": \"sha256:dd57ba50096d9911341396b6de2863d8d90f5c5139fe228caa0bedb3fbbb82d2\", \"labelDisplay\": false, \"totalN\": 4, \"validN\": 2, \"missingN\": 2, \"userMissingN\": 1, \"systemMissingN\": 1, \"mean\": 2.0, \"sum\": 4.0, \"min\": 1.0, \"max\": 3.0, \"median\": 2.0, \"variance\": 2.0, \"stdDev\": 1.4142135623730951, \"varianceKind\": \"sample_n_minus_1\"}, \"locateOut1\": {\"outputId\": \"out-0001\", \"variableId\": \"var-0001\", \"variableName\": \"score\", \"dictionaryId\": \"dict-0001\", \"parameters\": {\"method\": \"descriptive\", \"missingRules\": [{\"kind\": \"discrete\", \"values\": [..."
+    },
+    {
+      "id": "Q04_04_missing_rule_undo_redo_snapshot_reopen_outputs_preserved",
+      "ok": true,
+      "detail": "{\"descriptiveMeans\": [2.0, 34.333333333333336, 2.0], \"reopenedOutputCount\": 3, \"reopenedOutputMeans\": [2.0, 34.333333333333336, 2.0], \"reopenedNewOutputMean\": 34.333333333333336, \"reopenedRawValues\": [1, 3, null, 99], \"snapshotReopenEqual\": true, \"undoAfterReopenRestoresMissing\": [{\"kind\": \"discrete\", \"values\": [99]}], \"secondReopenEqual\": true}"
+    },
+    {
+      "id": "C01_capability_diff_counts_boundaries_and_deep_copy_isolation",
+      "ok": true,
+      "detail": "{\"profile\": {\"profileId\": \"spss-style\", \"label\": \"SPSS 风格统计工作区（内部参考配置）\", \"referenceKind\": \"internal-reference-profile\", \"desktopSoftware\": \"IBM SPSS Statistics desktop not installed/downloaded/launched; not a real SPSS acceptance\", \"dictionarySchema\": \"statistics.dictionary.v1\", \"sessionSchema\": \"statistics.session.v1\", \"idSchemes\": {\"dictionaryId\": \"dict-0001 (stable per session)\", \"variableId\": \"var-0001... stable per variable; never reused after undo/redo\", \"rowId\": \"row-0001... stable per underlying row; filtering hides but never deletes\", \"outputId\": \"out-0001... stable per output node\", \"filterId\": \"filter-0001... stable per applied filter\"}, \"missingSemantics\": {\"systemMissing\": \"raw value null (JSON null); always counted as missing\", \"userMissingRules\": [\"discrete values (numeric or string)\", \"numeric range (open or closed bounds)\"], \"missingN\": \"userMissingN + systemMissingN\", \"meanDenominator\": \"validN only (system and user missing excluded)\", \"percentages\": \"stored as 0..1 ratios; 0.5 = 50%\"}, \"valueLabelSemantics\": \"labelDisplay is a view preference; switching it changes display text only, never raw row values or variable metadata\", \"publicCapabilities\": [\"I01 variable dictionary/value labels/user missing\", \"I02 view filter and recode to new variable\", \"I03 frequency and descriptive output via injected engine\"]}, \"summary\": {\"supported\": 3, \"limited_degradation\": 1,..."
+    },
+    {
+      "id": "C02_external_unverified_spss_no_launch_and_native_files_not_verified",
+      "ok": true,
+      "detail": "{\"report\": {\"verified\": false, \"profileId\": \"spss-style\", \"policy\": \"headless boundary: no IBM SPSS Statistics/SPSS desktop or GUI launch; no download/install; no user SPSS data/syntax/output/config read or write; native .sav/.zsav/.spv parsing/writing not implemented\", \"softwareStatement\": \"IBM SPSS Statistics desktop software not installed/downloaded/launched by this card; native files and user data not accessed\", \"nativeFormats\": [\".sav\", \".zsav\", \".spv\"], \"features\": {\"desktopReopen\": false, \"nativeSavRoundTrip\": false, \"nativeZsavRoundTrip\": false, \"spvOutputViewer\": false, \"crosstabsTests\": false, \"regressionModels\": false, \"syntaxReplay\": false, \"complexDesigns\": false, \"outputExport\": false}, \"requiredForVerification\": \"Owner-approved isolated machine with genuine IBM SPSS Statistics desktop and synthetic native .sav/.zsav/.spv fixtures; never download/install/launch from this card or read user workspaces.\", \"noLaunchStatement\": \"This card did not launch, install, download or connect to IBM SPSS Statistics, any GUI toolkit or any user dataset/output file.\"}}"
+    }
+  ]
+}

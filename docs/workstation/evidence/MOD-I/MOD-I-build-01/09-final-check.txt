@@ -1,0 +1,166 @@
+# MOD-I-build-01 最终检查（09-final-check）
+
+日期：2026-12-17T00:31:55+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-I-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6
+
+## 1. tests/statistics final runs (fresh workdir/out-dir A/B)
+command: python3 tests/statistics/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+A rc=0; B rc=0
+A tail:
+PASS C01_capability_diff_counts_boundaries_and_deep_copy_isolation | {"profile": {"profileId": "spss-style", "label": "SPSS 风格统计工作区（内部参考配置）", "referenceKind": "internal-reference-profile", "desktopSoftware": "IBM SPSS Statistics desktop not installed/downloaded/launched; not a real SPSS acceptance", "dictionarySchema": "statistics.dictionary.v1", "sessionSchema": "statistics.session.v1"
+PASS C02_external_unverified_spss_no_launch_and_native_files_not_verified | {"report": {"verified": false, "profileId": "spss-style", "policy": "headless boundary: no IBM SPSS Statistics/SPSS desktop or GUI launch; no download/install; no user SPSS data/syntax/output/config read or write; native .sav/.zsav/.spv parsing/writing not implemented", "softwareStatement": "IBM SPSS Statistics desktop
+SUMMARY MOD-I pass=24 fail=0 contractVersion=1.0.0
+B tail:
+PASS C01_capability_diff_counts_boundaries_and_deep_copy_isolation | {"profile": {"profileId": "spss-style", "label": "SPSS 风格统计工作区（内部参考配置）", "referenceKind": "internal-reference-profile", "desktopSoftware": "IBM SPSS Statistics desktop not installed/downloaded/launched; not a real SPSS acceptance", "dictionarySchema": "statistics.dictionary.v1", "sessionSchema": "statistics.session.v1"
+PASS C02_external_unverified_spss_no_launch_and_native_files_not_verified | {"report": {"verified": false, "profileId": "spss-style", "policy": "headless boundary: no IBM SPSS Statistics/SPSS desktop or GUI launch; no download/install; no user SPSS data/syntax/output/config read or write; native .sav/.zsav/.spv parsing/writing not implemented", "softwareStatement": "IBM SPSS Statistics desktop
+SUMMARY MOD-I pass=24 fail=0 contractVersion=1.0.0
+02-statistics-tests A/B equal after removing ranAt = True
+03-07 scenario JSON A/B equal = True
+pass=24 fail=0 assertions=24
+
+## 2. QA-01 M1 regression (6 steps unchanged)
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 50ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 79ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1092ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 63ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3604ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 3. existing module regressions (unchanged tests)
+tests/document rc=0 SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0
+tests/grid rc=0 SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0
+tests/slides rc=0 SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0
+tests/image rc=0 SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0
+tests/wps rc=0 SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0
+tests/references rc=0 SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0
+tests/plots rc=0 SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0
+tests/events rc=0 SUMMARY MOD-H pass=22 fail=0 contractVersion=1.0.0
+tests/demo01 rc=0 SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0
+tests/demo02 rc=0 SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0
+
+## 4. ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 233 (python=135, js/ts=1), imports checked: 586, resolved edges: 162
+layer file counts: adapters=33, contracts=51, core=11, editors=58, hosts=10, shell=7, tests=49, workers=14
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## 5. check.py, git, task/evidence, pycache/process checks
+### check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 34 tasks, 104 cases, current MOD-I
+
+### check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 34 tasks, 104 cases, current MOD-I
+
+### check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 34 tasks, 104 cases, current MOD-I
+BASELINE MATCH 122 listed files (additions not checked)
+
+### git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? demo/
+?? docs/
+?? editors/
+?? experiments/
+?? h01/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+?? workers/
+
+### git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+### git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+### git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+### pycache check (new dirs; must be empty)
+$ find editors/statistics workers/statistics tests/statistics tools/statistics docs/workstation/evidence/MOD-I -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+### external process check (SPSS/FlowJo/Origin/Office/GUI/ImageJHelper must be empty)
+$ pgrep -f '[I]mageJHelper' || true; ps -axo comm= | grep -Ei 'IBM SPSS|SPSSStatistics|spssengine|FlowJo\.app/Contents/MacOS/|Origin\.app/Contents/MacOS/|OriginPro\.app/Contents/MacOS/|EndNote\.app/Contents/MacOS/|Zotero\.app/Contents/MacOS/|/soffice$|powerpnt|Microsoft PowerPoint|OnlyOffice|/Contents/MacOS/wpsoffice$|/ImageJ\.app/Contents/MacOS/|/Fiji\.app/Contents/MacOS/|/Prism\.app/Contents/MacOS/' || true
+rc=0
+(no output)
+
+### task/evidence check
+$ python3 -c "import json,os; d=json.load(open('docs/workstation/tasks.json')); t=[x for x in d['tasks'] if x['id']=='MOD-I'][0]; print('MOD-I',t['state'],t.get('owner'),len(t.get('evidence',[])),repr(t.get('reviewer'))); print('evidenceAllExist',all(os.path.isfile('docs/workstation/'+p) for p in t.get('evidence',[]))); print('current',d['current'],'tasks',len(d['tasks'])); print([(x['id'],x['state']) for x in d['tasks'] if x['id'] in ('MOD-I','MOD-H','MOD-E','DEMO-02','MOD-J','MOD-G','MOD-D','MOD-B','MOD-F','IO-01')])"
+rc=0
+MOD-I REVIEW 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-I-build-01，2026-12-17） 14 ''
+evidenceAllExist True
+current MOD-I tasks 34
+[('IO-01', 'DONE'), ('MOD-F', 'DONE'), ('MOD-D', 'DONE'), ('MOD-G', 'DONE'), ('MOD-B', 'DONE'), ('MOD-J', 'DONE'), ('DEMO-02', 'DONE'), ('MOD-E', 'DONE'), ('MOD-H', 'DONE'), ('MOD-I', 'REVIEW')]
+
+## 6. frozen contracts 56 files
+rc=0
+compared 56 diffs []
+
+## 7. MOD-I prestate protected files / reference fixtures / new dirs
+protected compared=1312 diffs=[]
+reference compared=7 diffs=[]
+protected count = 1312; reference count = 7
+new dirs exist now={'editors/statistics': True, 'workers/statistics': True, 'tests/statistics': True, 'tools/statistics': True, 'docs/workstation/evidence/MOD-I/MOD-I-build-01': True}
+
+## 8. 01-env-and-files.txt hash consistency
+mismatched: none
+
+## 9. repository leftover state / sanitization / pycache scan
+leftover .labarchive_txn/.labarchive_backups: none
+token/pycache hits (before writing this file): none
+
+## 10. evidence files (14 total; self-hash omitted for 09-final-check.txt)
+5911e20b08b9d7411a6e81ad74f59f907243f19d1725ce9628b7a2d7a8876a2c  00-pre-state.json  182632 bytes
+2434e6892a4c7e6d4df6c3227cf9b66b40d1af7ffccca181b7e2f5355387f21d  01-env-and-files.txt  3724 bytes
+079979bea7a578c748c6f3d9df8e6bbe34ffdea7fa7be7f14b773aa77f64715f  02-statistics-tests.json  19774 bytes
+9b9f6e609a4754308bb36069acf6d5acf075002478e5e705cd8807850a0ae800  02-statistics-tests.txt  7858 bytes
+22ce4948f2897b7376b64a7c9a5168c2d5bef27b05fa81a329039734742d4009  03-i01-variable-dictionary.json  2399 bytes
+225cc6b7343889ba29f711afa2543272b1ec1d62233313c42939e6a835f93f10  04-i02-data-preparation.json  5288 bytes
+bdc3dbfb32de585648887bf2ed5acae02a16a56263250878bbaf40e6ebbbff89  05-i03-q04-output.json  20138 bytes
+5d2c0bece6762c64ddb903add4d56b249dd2aa7f7c679ad422869e727b58ca33  06-capabilities.json  6730 bytes
+97aabef46eb610375143276905b5e111c9f81106445b59ee4a13d0bcc78a51f7  07-external-unverified.json  1318 bytes
+e7a62a338a6f48acdbe0097f043ae748475a8c90ff595643c05950ea2b363fdd  08-boundary-static.json  5341 bytes
+(this file)  09-final-check.txt
+73bbbc4e29889cefc7c625b57eaac3cfff3cfb85c1575c3fe9c19a4f03fb78e4  ADR-10-spss-statistics-workspace.md  17105 bytes
+a161988b549368b88636e70873e5ee59fbe6993ec5024d747f73e8144ce78b67  README.md  14002 bytes
+c49d3750e6d9d3ddde9e0006ea7d7afcf8c990b384c26d71ecc23b0928f30ff6  WORKLOG.md  13368 bytes
+
+## scope / boundary confirmation
+- Route: added pure-stdlib headless SPSS-style statistics workspace editors/statistics (StatisticsSession: stable dictionaryId dict-0001/variableId var-0001.../rowId row-0001.../outputId out-0001.../filter-0001...; I01 variable dictionary metadata name/dataType/measure/decimals/width/label, value labels [{value,label}], user missing discrete/range rules, display-only labelDisplay toggle never changing raw values or rawValuesDigest, data/variable views share rows, invalid dictionary errors PACT ErrorResponse with no partial mutation; I02 conditional filter with hiddenRowIds only and clear_filter restoring all rows, recode_to_new_variable with mapping/range/else error/copy/system_missing/literal preserved source variable and provenance sourceVariableId/sourceDataDigest/mapping/parametersDigest/counts/history, hidden rows recoded, filter/recode undo/redo/snapshot reopen; I03 run_frequency/run_descriptive via injected stats_engine port producing OutputTable tree nodes with outputId/variableId/dictionaryId/parameters/missingRules/validN/missingN/mean/engine/runId/inputDigest and locate_output/get_output/list_outputs/outputs_for_variable reverse lookup, value-label display output, undo/redo/snapshot reopen preserving outputs) + independent workers/statistics (deterministic stateless StatisticsEngine.frequency/descriptive/run: null=system missing always missing, discrete/range user missing, missingN=userMissingN+systemMissingN, frequency valid/missing categories/counts/percentages 0..1 and value/label/display, descriptive numeric mean/sum/min/max/median/sample variance (N-1)/stdDev with null for zero/one valid, runId/inputDigest/parameters/rawValuesDigest/engine workers.statistics 1.0.0; PACT ErrorResponse for invalid requests/versions/methods/types/rules). No new storage layer; no downloads/installs/GUI/SPSS launch; user data/syntax/output untouched.
+- Q04 fixed fixture: score=[1,3,null,99], labels 1:低/3:高/99:用户缺失, userMissing discrete [99] -> validN=2, missingN=2 (user 1 + system 1), mean=2.0, sum=4.0, median=2.0, variance=2.0, stdDev=sqrt(2); frequency valid categories 1/3 count 1 each, missing category 99 count 1, system missing 1. Removing rule -> raw [1,3,null,99] retained, rawValuesDigest unchanged -> validN=3, missingN=1, mean=103/3=34.333333333333336, sum=103.0, median=3.0; frequency valid categories 1/3/99 count 1 each, no user-missing category, system missing 1; labelDisplay on shows 低/高/用户缺失 while raw value remains 1/3/99; output tree/traceability verified; missing-rule toggle undo/redo/snapshot reopen verified.
+- Capability/unverified: 10 capabilities supported=3 (I01/I02/I03), limited_degradation=1 (basic stats + discrete/range missing subset), unsupported=5 (I04 crosstabs, I05 regression, I06 syntax replay, I07 complex designs, I08 SAV/ZSAV/output exchange), unverified_external=1 (real IBM SPSS Statistics desktop/native .sav/.zsav/.spv/output viewer); external report verified=false, no SPSS/GUI launch, no download/install, no user SPSS data/syntax/output/config read/write; native files not implemented; existing-module gaps reported not modified (no existing SPSS/statistics workspace or native file layer in repo; new isolated editors/statistics + workers/statistics created).
+- Untouched: contracts/ (56 files 0 diffs), core/, shell/, hosts/, existing editors/adapters/workers, demo/s1/, demo/s2/, tests/demo01/, tests/demo02/, existing tests, old evidence, formal app source, fixtures; prestate 1312 protected files 0 diffs, reference fixtures 7 files 0 diffs; git index empty; no commit/push/publish; no downloads/installs/new dependencies (no numpy/pandas/scipy); no GUI/SPSS/FlowJo/Origin/Office/WPS/Java/ImageJHelper processes or user data read/written; no __pycache__/repository leftover state dirs; tests wrote only fresh temp workdir/out-dir (synthetic Q04 fixture in workdir).
+- Task state: MOD-I REVIEW owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-I-build-01，2026-12-17）, evidence=14 files, reviewer empty (DONE not claimed), current=MOD-I; MOD-H/MOD-E/DEMO-02/MOD-J/MOD-G/MOD-D/MOD-B/MOD-F/IO-01 remain DONE.
+- Limitations/unverified: real IBM SPSS Statistics desktop/native .sav/.zsav/.spv/output viewer unverified; I04 crosstabs/chi-square/Fisher, I05 linear/logistic regression, I06 syntax generation/replay, I07 weights/split-file/repeated measures, I08 SAV/ZSAV/output exchange unimplemented unsupported; weighted stats/percentiles/confidence intervals/standard error/skewness/kurtosis/streaming, GUI/IME/recording, Windows/Linux, concurrency/performance gates (PLAN 26-30) unverified; descriptive numeric only; user missing discrete/numeric range only; output records append-only not undone; labelDisplay session-level view preference; snapshot JSON saved by caller (no new storage layer).
+- Final results: tests/statistics A rc=0 B rc=0 (24 PASS / 0 FAIL; A/B equal after removing ranAt=True; 03-07 equal=True); M1 rc=0 (6/6, 215 assertions); existing regressions: document rc=0 (SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0); grid rc=0 (SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0); slides rc=0 (SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0); image rc=0 (SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0); wps rc=0 (SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0); references rc=0 (SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0); plots rc=0 (SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0); events rc=0 (SUMMARY MOD-H pass=22 fail=0 contractVersion=1.0.0); demo01 rc=0 (SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0); demo02 rc=0 (SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0); arch rc=0 (0 violations); check.py 3 modes exit 0 (34 tasks, 104 cases, current MOD-I; BASELINE MATCH 122); protected 1312 diffs=[]; reference 7 diffs=[]; contracts 56 diffs=compared 56 diffs []; env01 mismatched=[]; leftover=[]; scan hits=[].

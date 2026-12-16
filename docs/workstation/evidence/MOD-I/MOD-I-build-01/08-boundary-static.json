@@ -1,0 +1,151 @@
+{
+  "task": "MOD-I",
+  "boundaryChecks": [
+    {
+      "id": "B01_contract_version_and_frozen_contracts_56",
+      "ok": true,
+      "detail": "{\"contractVersion\": \"1.0.0\"}"
+    },
+    {
+      "id": "B02_frozen_contracts_unchanged_56_files",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B03_prestate_protected_old_files_and_reference_fixtures_unchanged",
+      "ok": true,
+      "detail": "{\"protectedFiles\": 1312, \"changedCount\": 0, \"changedSample\": [], \"referenceCompared\": 7, \"referenceDiffs\": [], \"contractsDiff\": []}"
+    },
+    {
+      "id": "B04_editor_statistics_imports_stdlib_and_same_package_only_no_io_gui",
+      "ok": true,
+      "detail": "{\"editorFiles\": [\"__init__.py\", \"envelope.py\", \"profiles.py\", \"session.py\"], \"badImports\": [], \"badTokens\": []}"
+    },
+    {
+      "id": "B05_worker_statistics_imports_stdlib_and_self_only_no_io_gui",
+      "ok": true,
+      "detail": "{\"workerFiles\": [\"__init__.py\", \"engine.py\", \"envelope.py\"], \"badImports\": [], \"badTokens\": []}"
+    },
+    {
+      "id": "B06_thin_wrapper_stdlib_only_and_readmes_exist",
+      "ok": true,
+      "detail": "{\"wrapperImports\": [\"__future__\", \"os\", \"subprocess\", \"sys\", \"pathlib\"], \"wrapperBad\": []}"
+    },
+    {
+      "id": "B07_error_envelopes_pact_schema_valid",
+      "ok": true,
+      "detail": "{\"valid\": [true, true, true, true, true, true], \"reasons\": [\"variable_not_found\", \"duplicate_variable_name\", \"invalid_filter_operator\", \"unmapped_recode_value\", \"output_not_found\", \"stats_engine_not_injected\"], \"codes\": [\"not_found\", \"validation_failed\", \"validation_failed\", \"validation_failed\", \"not_found\", \"unsupported_capability\"]}"
+    },
+    {
+      "id": "B08_synthetic_fixture_in_workdir_and_no_third_party_gui_modules",
+      "ok": true,
+      "detail": "{\"fixture\": \"fixtures/q04-variable.json\", \"sha256\": \"febe590d0ff2ed60e5fdd5f350300120505827fb443a78d796c3ca379c4765f2\", \"bytes\": 628, \"thirdPartyModules\": []}"
+    }
+  ],
+  "summary": {
+    "statisticsPass": 24,
+    "statisticsFail": 0,
+    "assertions": 24,
+    "ABEqualWithoutRanAt": true,
+    "scenarioEqual": true
+  },
+  "prestate": {
+    "protectedFiles": 1312,
+    "protectedDiffs": [],
+    "referenceCompared": 7,
+    "referenceDiffs": [],
+    "contracts": "compared 56 diffs []"
+  },
+  "env01Mismatch": [],
+  "arch": {
+    "rc": 0,
+    "lines": [
+      "files scanned: 233 (python=135, js/ts=1), imports checked: 586, resolved edges: 162",
+      "layer file counts: adapters=33, contracts=51, core=11, editors=58, hosts=10, shell=7, tests=49, workers=14",
+      "violations: 0 {}",
+      "RESULT: ARCH CHECK PASS"
+    ]
+  },
+  "regressions": {
+    "m1": {
+      "rc": 0,
+      "tail": "  [PASS] arch (arch) exit=0 pass=20 fail=0 3604ms log=_logs/arch.log\nENVIRONMENT ISSUES (reported separately from test failures): none\nTEST FAILURES: none\nRESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0"
+    },
+    "existing": {
+      "document": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0"
+      },
+      "grid": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0"
+      },
+      "slides": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0"
+      },
+      "image": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0"
+      },
+      "wps": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0"
+      },
+      "references": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0"
+      },
+      "plots": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0"
+      },
+      "events": {
+        "rc": 0,
+        "summary": "SUMMARY MOD-H pass=22 fail=0 contractVersion=1.0.0"
+      },
+      "demo01": {
+        "rc": 0,
+        "summary": "SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0"
+      },
+      "demo02": {
+        "rc": 0,
+        "summary": "SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0"
+      }
+    }
+  },
+  "checks": {
+    "check.py --sync": {
+      "rc": 0,
+      "out": "OK 34 tasks, 104 cases, current MOD-I"
+    },
+    "check.py": {
+      "rc": 0,
+      "out": "OK 34 tasks, 104 cases, current MOD-I"
+    },
+    "check.py --baseline": {
+      "rc": 0,
+      "out": "OK 34 tasks, 104 cases, current MOD-I\nBASELINE MATCH 122 listed files (additions not checked)"
+    },
+    "git diff --cached --stat": {
+      "rc": 0,
+      "out": ""
+    },
+    "git rev-parse HEAD": {
+      "rc": 0,
+      "out": "c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0"
+    },
+    "git branch --show-current": {
+      "rc": 0,
+      "out": "main"
+    },
+    "task/evidence check": {
+      "rc": 0,
+      "out": "MOD-I REVIEW 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-I-build-01，2026-12-17） 14 ''\nevidenceAllExist True\ncurrent MOD-I tasks 34\n[('IO-01', 'DONE'), ('MOD-F', 'DONE'), ('MOD-D', 'DONE'), ('MOD-G', 'DONE'), ('MOD-B', 'DONE'), ('MOD-J', 'DONE'), ('DEMO-02', 'DONE'), ('MOD-E', 'DONE'), ('MOD-H', 'DONE'), ('MOD-I', 'REVIEW')]"
+    }
+  },
+  "scan": {
+    "leftover": [],
+    "bad": []
+  }
+}

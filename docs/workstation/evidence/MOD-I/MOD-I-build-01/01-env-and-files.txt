@@ -1,0 +1,35 @@
+# MOD-I 环境与文件清单（01-env-and-files）
+
+时间：2026-12-17T00:31:55+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无网络；无新依赖下载/安装；无 numpy/pandas/scipy/tkinter/PyQt/PySide；未启动 GUI/SPSS/FlowJo/Origin/Office/WPS/EndNote/Zotero/LibreOffice 窗口或进程；未读写用户真实数据/语法/输出/配置）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：editors/statistics/、workers/statistics/、tests/statistics/、tools/statistics/；交接资料 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；证据目录 docs/workstation/evidence/MOD-I/MOD-I-build-01/。
+说明：统计工作区与统计计算包均为纯标准库无头实现；无外部资产/下载/安装；合成 Q04 夹具只在 --workdir/--out-dir 全新临时目录生成；未修改既有 contracts/core/shell/hosts/editors/adapters/workers/demo/s1/demo/s2/tests/demo01/tests/demo02/旧证据/正式应用/夹具；未提交/推送。
+
+## files in editors/statistics
+4132d68b9768bb41750b9ab4207225967743fe372d41d3921416527d6340221a      6735  editors/statistics/README.md
+e5b384c65c58257832282be80275c2bd4d4aa96b20d7e5401fe579ac66c48eb5       942  editors/statistics/__init__.py
+0b1bc73bc454d9ccd5553730aafad0c25b741a2dd728031ddb0672acf7127bd9      1277  editors/statistics/envelope.py
+6a6f9441e5ef048a34d2be78e3e520acd147d85b101764499f314f7aef5df10a      8796  editors/statistics/profiles.py
+d74ea0a927343c282f4d09ebb43dd807649d4062d9a98075f7261c69cbef5d51     67964  editors/statistics/session.py
+
+## files in workers/statistics
+f288060fe9f76e4c49d4d606b61354c69c939308dd8465b6fea3b4bb25919b1f      3540  workers/statistics/README.md
+0cb2790c32aba300b1870df0a7d86251faaf74f478c99ba5ac7ab001f5c27b36      1089  workers/statistics/__init__.py
+63fda01b5c2e2d0a97de358b942d13ab977e27f54bfc683e76e05668223d171f     22014  workers/statistics/engine.py
+f9f6a904318f728453404bddd5cfddf8dde371c4b9cb7692f275a66f96471dd2      1249  workers/statistics/envelope.py
+
+## files in tests/statistics
+b93150e5757a6de9cc403efbc3dec25cd67eb54c327443738a114b5383bbe9b8      5250  tests/statistics/README.md
+5999e197d090bb7bef73d46b04bfc9d2d70ff59d04fcf7624d06659e74bac97c       835  tests/statistics/run_tests.py
+
+## files in tools/statistics
+aba9c5366594cce9e5eec1b1e8f3232baff57871c9766847c5cf4b4d44ddbcae     72425  tools/statistics/run_statistics_tests.py
+
+## 说明
+- 新增代码均为纯 Python 3.9 标准库；editors/statistics 仅标准库白名单（copy/hashlib/json/math）与同目录模块（不导入 adapters/workers/其他编辑器/core/shell/hosts），统计计算通过注入端口 stats_engine；workers/statistics 仅标准库（copy/hashlib/json/math）与同目录模块；无文件系统/数据库/GUI/网络访问。
+- 缺失语义：null=系统缺失始终计缺失；用户缺失支持离散值（数值/字符串）与数值范围（至少一边有界，min<=max 可选 inclusive）；missingN=userMissingN+systemMissingN；百分比为 0..1 比值（0.5=50%，0.4=40%）。值标签显示切换只改 display 文本，原始编码/数据摘要不变。
+- Q04 固定夹具 [1,3,null,99]：99 为用户缺失 → 有效 2、缺失 2、均值 2；解除规则后底层 99 保留 → 有效 3、缺失 1、均值 103/3≈34.3333。
+- 能力差异：supported=3 I01/I02/I03、limited_degradation=1 基础统计与缺失子集、unsupported=5 I04–I08、unverified_external=1 真实 IBM SPSS 桌面/原生 SAV/ZSAV/SPV；外部未验报告 verified=false（07-external-unverified.json）。
+- 01 不列自身/证据散列；09 统一列证据散列；00-pre-state.json、ADR-10、README/WORKLOG、02–08 见本目录。
+

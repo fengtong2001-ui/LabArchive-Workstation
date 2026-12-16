@@ -2,21 +2,21 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-17。工程任务已验收 25/34。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-17。工程任务已验收 26/34。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
-## 当前 M4 / MOD-I　SPSS 统计工作区
+## 当前 M4 / MOD-K　Illustrator 科研组版
 
-状态 TODO　职责 统计　负责人 待领取
+状态 TODO　职责 矢量　负责人 待领取
 
-下一步　先定义变量字典和标签显示策略
+下一步　先做两个有独立链接的图框
 
-范围　editors/statistics、统计计算包
+范围　editors/vector、渲染适配器
 
-通过条件　I01–I03、Q04 通过，缺失和值标签语义可复验
+通过条件　K01–K03 通过，更新图不改变版面
 
-其他可推进项　STAB-01、MOD-K
+其他可推进项　STAB-01
 
 直接后续项（仍需核对全部依赖）　DEMO-03
 
@@ -50,7 +50,7 @@
 | M3 | DEMO-02 | 图像至汇报与引文 | MOD-B, MOD-D, MOD-G, MOD-J | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 DEMO-02-build-01，2026-12-16） |
 | M4 | MOD-E | Origin 科学绘图 | DEMO-02 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-E-build-01，2026-12-16） |
 | M4 | MOD-H | FlowJo 数据工作区 | DEMO-02 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-H-build-01，2026-12-17） |
-| M4 | MOD-I | SPSS 统计工作区 | DEMO-02 | TODO | 统计 |
+| M4 | MOD-I | SPSS 统计工作区 | DEMO-02 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-I-build-01，2026-12-17） |
 | M4 | MOD-K | Illustrator 科研组版 | DEMO-02 | TODO | 矢量 |
 | M4 | DEMO-03 | 专业分析与组版联动 | MOD-E, MOD-H, MOD-I, MOD-K | TODO | 集成 |
 | M5 | MIG-01 | 旧库导入与回退 | DEMO-03 | TODO | 迁移 |
@@ -323,9 +323,11 @@ H01–H03 及 Q03 通过，逐个比对成员身份
 
 I01–I03、Q04 通过，缺失和值标签语义可复验
 
-接续动作　先定义变量字典和标签显示策略
+接续动作　已复核通过并关闭（DONE，2026-12-17 复核：肥鱼新 workdir/out-dir A/B 复跑 tests/statistics/run_tests.py 两次 exit 0、24 PASS / 0 FAIL，02–07 去 ranAt 与证据一致且 A/B 一致；tests/m1 6/6、215 断言；既有回归 document 47/0、grid 56/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、demo01 35/0、demo02 43/0；tools/arch/check_deps.py 0 违规；check.py/--baseline 均 0；抽查 README/WORKLOG/ADR-10/03–09，prestate 1312 个受保护旧文件、参考夹具 7 文件（含 复制预览.pptx 散列 404febf3…）0 变化，editors/statistics 与 workers/statistics 仅标准库+同目录导入、无文件系统/第三方/GUI，无残留进程；未验与 I04–I08 未实现登记属实）。交付：新增独立纯 Python 3.9 标准库统计计算包 workers/statistics/（仅标准库 copy/hashlib/json/math+同目录，无 editors/adapters/其他层导入、无文件 IO/GUI/网络/第三方依赖）：envelope.py、engine.py（无状态确定性 StatisticsEngine.frequency/descriptive/run、compute_frequency/compute_descriptive、normalize_missing_rules/normalize_value_labels/is_user_missing/classify_values；空值 null=系统缺失始终计缺失；用户缺失离散值（数值/字符串）或数值范围（min<=max 可开/闭边界）；missingN=userMissingN+systemMissingN；频数 statistics.frequency.v1 含 validN/missingN/validCategories(value/label/display/count/percentOfValid/percentOfTotal)/missingCategories(missingKind=user)/systemMissingCount；描述统计 statistics.descriptive.v1 仅数值变量含 mean/sum/min/max/median/variance(sample n-1)/stdDev，N=0 均值等 null、N=1 方差/标准差 null；runId=stats-run-<请求 sha 前12位>、inputDigest=sha256:...、parameters 含 missingRules/labelDisplay/valueLabels/附加参数、rawValuesDigest、engine workers.statistics 1.0.0；所有失败 PACT ErrorResponse（invalid_request/unsupported_version/unsupported_operation/validation_failed/type_mismatch/internal_error））；__init__.py、README.md。新增 editors/statistics/（仅标准库 copy/hashlib/json/math+同目录，不导入 adapters/workers/其他编辑器/core/shell/hosts，不读写文件/GUI，统计经注入端口 stats_engine）：envelope.py、profiles.py（spss-style 内部参考配置、缺失/值标签/百分比/ID 方案声明、10 项能力差异 supported=3 I01/I02/I03、limited_degradation=1 基础统计与缺失子集、unsupported=5 I04 交叉表 I05 回归 I06 语法重放 I07 复杂设计 I08 SAV/ZSAV/输出交换、unverified_external=1 真实 IBM SPSS 桌面/原生 SAV/ZSAV/SPV；capability_diff 深拷贝隔离；unverified_external_report verified=false 不启动/不下载/不安装 SPSS、不读写用户数据/语法/输出/配置）；session.py StatisticsSession（schema statistics.session.v1；稳定 dict-0001/dataset-0001/var-0001…/row-0001…/out-0001…/filter-0001…/recode-0001…；_commit 验证失败恢复快照且不烧 ID；I01 add_variable/update_variable/set_value_labels/set_user_missing/set_measure/set_decimals/set_value_label_display/set_view_mode/list_variables/get_variable/data_view/variable_view/current_view/raw_values_digest：名称大小写不敏感唯一、dataType numeric|string、measure nominal|ordinal|scale、decimals 0..12、width 1..64、label、值标签[{value,label}]类型/唯一/非空校验、用户缺失离散/范围校验、所有变量行数一致、数值有限非 bool；数据/变量视图共享底层 rows；labelDisplay 切换只改 display 文本，原始值/rawValuesDigest/元数据不变；非法字典错误 PACT ErrorResponse 且快照逐字段不变；I02 apply_filter/clear_filter/get_filter/visible_row_ids（叶子 eq/ne/lt/le/gt/ge/in/not_in/is_system_missing/is_user_missing/is_valid/is_missing 与 and/or 组合；缺失参与比较为假；只记录 hiddenRowIds 隐藏不删行，data_view 仅可见行、include_hidden=True 全行；清除筛选恢复全部原行；筛选入撤销栈）；recode_to_new_variable/recode_history（mapping from/to、discrete values/to、range min/max/minInclusive/maxInclusive/to，重叠/重复检测；else_rule error/copy/system_missing/字面量；系统缺失传播、覆盖全部底层行含隐藏行；源变量/原值不变；新变量 provenance 含 sourceVariableId/sourceVariableName/sourceDataDigest/mapping/elseRule/parametersDigest/affectedRows/matchedRows/elseRows/systemMissingRows，历史 recode-0001…；非法重编码 PACT ErrorResponse 且不改状态/不烧 ID）；I03 run_frequency/run_descriptive 经注入引擎对当前可见行计算，请求含 parameters{filterId,filterApplied,inputRowIds,underlyingRowCount}；无引擎返回 unsupported_capability/stats_engine_not_injected；成功分配 out-0001… 并生成 OutputTable 节点与输出记录（variableId/dictionaryId/parameters/validN/missingN/mean/engine/runId/inputDigest/rawValuesDigest/labelDisplay/变量快照）；get_output/list_outputs/output_tree(root output-root)/locate_output/outputs_for_variable 反查；值标签显示只变 display；输出追加保留；undo/redo 覆盖变量新增、字典更新、筛选/清除、重编码（空栈 invalid_command/empty_undo_stack|empty_redo_stack）；to_snapshot/snapshot_json/from_snapshot 保存恢复变量/原始行/筛选/重编码历史/输出/计数/版本/撤销重做栈/labelDisplay/viewMode，去 sessionId 快照一致且可继续）；__init__.py、README.md。新增 tests/statistics/run_tests.py 薄入口（仅标准库 __future__/os/subprocess/sys/pathlib，无第一方导入）+ README；tools/statistics/run_statistics_tests.py 24 断言：B01–B08（契约1.0.0/冻结 contracts56/prestate1312 受保护旧文件与参考夹具7 0 变化/editors 与 workers 仅标准库白名单+同目录无 IO·GUI·第三方 token/薄入口与三 README/PACT ErrorResponse Schema/合成 Q04 夹具写 workdir SHA-256 稳定且无 numpy·pandas·scipy·tkinter·PyQt·PySide 加载）、W01–W03（计算包直接调用：Q04 99 缺失有效2缺失2均值2、解除后有效3缺失1均值103/3、范围缺失/全缺失/单值方差 null/字符串缺失/标签显示、10 类非法请求错误 Schema 合法）、I01_01–03（字典元数据与14类非法操作快照不变、标签显示冲突仅变 display/视图共享、更新/标签/缺失规则撤销重做与快照重开继续）、I02_01–04（筛选隐藏/清除恢复/特殊缺失选择/6类非法条件；重编码新变量及 provenance/历史/隐藏行；11类非法重编码无部分修改且下一合法变量 var-0002；筛选+重编码快照重开、按筛选统计、undo/redo、清除与撤销清除继续）、Q04_01–04（固定夹具 [1,3,null,99] 99用户缺失→有效2/缺失2/均值2/和4/中位2/方差2/标准差√2/频数类别；解除后原始99保留/摘要不变→有效3/缺失1/均值 103/3≈34.3333/和103/中位3/频数1,3,99各1；输出树4节点与 locate_output 反查变量/参数/引擎/runId/inputDigest；标签显示 display 低/高/用户缺失 与 code 1/3/99 切换原值不变；99规则切换 undo/redo、输出保留、快照重开与重开后续输出/撤销）、C01–C02（10项能力计数与深拷贝隔离、外部未验 verified=false 不启动/不下载/不安装 SPSS、不读写用户数据/语法/输出/配置、原生 .sav/.zsav/.spv 未实现）。ADR-10、README/WORKLOG 与证据14项在 docs/workstation/evidence/MOD-I/MOD-I-build-01/。验证：tests/statistics 24/0 exit0（A/B 新目录去 ranAt 一致、03–07 场景 JSON 一致）；tests/m1 6/6、215 断言；既有回归 document 47/0、grid 56/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、demo01 35/0、demo02 43/0 均 exit0；tools/arch/check_deps.py 0 违规（233 文件/135 py/1 JS-TS/586 imports/162 解析边；layers adapters33/contracts51/core11/editors58/hosts10/shell7/tests49/workers14）；check.py 三模式0（OK 34 tasks,104 cases,current MOD-I；BASELINE MATCH 122）；冻结 contracts56/prestate1312受保护旧文件/参考夹具7 0 变化；git index空、未提交/推送；无 __pycache__/残留状态/脱敏命中；无 GUI/SPSS/FlowJo/Origin/Office/WPS/Java/ImageJHelper 残留进程。既有模块缺口/限制：仓库无既有 SPSS 统计工作区/统计计算包，新增独立 editors/statistics 与 workers/statistics（经注入引擎端口，不互引）；描述统计仅数值变量、用户缺失仅离散/数值范围、else_rule 关键字保留、输出追加不随撤销删除、labelDisplay 会话级偏好、快照 JSON 由调用方保存；I04–I08 未实现 unsupported；真实 SPSS 桌面/原生 .sav/.zsav/.spv/输出查看器未验 unverified_external。
 
 范围　editors/statistics、统计计算包
+
+[evidence/MOD-I/MOD-I-build-01/00-pre-state.json](evidence/MOD-I/MOD-I-build-01/00-pre-state.json)　[evidence/MOD-I/MOD-I-build-01/01-env-and-files.txt](evidence/MOD-I/MOD-I-build-01/01-env-and-files.txt)　[evidence/MOD-I/MOD-I-build-01/02-statistics-tests.json](evidence/MOD-I/MOD-I-build-01/02-statistics-tests.json)　[evidence/MOD-I/MOD-I-build-01/02-statistics-tests.txt](evidence/MOD-I/MOD-I-build-01/02-statistics-tests.txt)　[evidence/MOD-I/MOD-I-build-01/03-i01-variable-dictionary.json](evidence/MOD-I/MOD-I-build-01/03-i01-variable-dictionary.json)　[evidence/MOD-I/MOD-I-build-01/04-i02-data-preparation.json](evidence/MOD-I/MOD-I-build-01/04-i02-data-preparation.json)　[evidence/MOD-I/MOD-I-build-01/05-i03-q04-output.json](evidence/MOD-I/MOD-I-build-01/05-i03-q04-output.json)　[evidence/MOD-I/MOD-I-build-01/06-capabilities.json](evidence/MOD-I/MOD-I-build-01/06-capabilities.json)　[evidence/MOD-I/MOD-I-build-01/07-external-unverified.json](evidence/MOD-I/MOD-I-build-01/07-external-unverified.json)　[evidence/MOD-I/MOD-I-build-01/08-boundary-static.json](evidence/MOD-I/MOD-I-build-01/08-boundary-static.json)　[evidence/MOD-I/MOD-I-build-01/09-final-check.txt](evidence/MOD-I/MOD-I-build-01/09-final-check.txt)　[evidence/MOD-I/MOD-I-build-01/ADR-10-spss-statistics-workspace.md](evidence/MOD-I/MOD-I-build-01/ADR-10-spss-statistics-workspace.md)　[evidence/MOD-I/MOD-I-build-01/README.md](evidence/MOD-I/MOD-I-build-01/README.md)　[evidence/MOD-I/MOD-I-build-01/WORKLOG.md](evidence/MOD-I/MOD-I-build-01/WORKLOG.md)
 
 ### MOD-K　Illustrator 科研组版
 

@@ -1,0 +1,28 @@
+{
+  "task": "MOD-I",
+  "scenario": "IBM SPSS Statistics desktop/native SAV/ZSAV/SPV external unverified report",
+  "result": {
+    "verified": false,
+    "profileId": "spss-style",
+    "policy": "headless boundary: no IBM SPSS Statistics/SPSS desktop or GUI launch; no download/install; no user SPSS data/syntax/output/config read or write; native .sav/.zsav/.spv parsing/writing not implemented",
+    "softwareStatement": "IBM SPSS Statistics desktop software not installed/downloaded/launched by this card; native files and user data not accessed",
+    "nativeFormats": [
+      ".sav",
+      ".zsav",
+      ".spv"
+    ],
+    "features": {
+      "desktopReopen": false,
+      "nativeSavRoundTrip": false,
+      "nativeZsavRoundTrip": false,
+      "spvOutputViewer": false,
+      "crosstabsTests": false,
+      "regressionModels": false,
+      "syntaxReplay": false,
+      "complexDesigns": false,
+      "outputExport": false
+    },
+    "requiredForVerification": "Owner-approved isolated machine with genuine IBM SPSS Statistics desktop and synthetic native .sav/.zsav/.spv fixtures; never download/install/launch from this card or read user workspaces.",
+    "noLaunchStatement": "This card did not launch, install, download or connect to IBM SPSS Statistics, any GUI toolkit or any user dataset/output file."
+  }
+}
