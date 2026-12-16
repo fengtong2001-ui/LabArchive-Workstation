@@ -1,0 +1,324 @@
+{
+  "task": "MOD-K",
+  "scenario": "K01 closed-intersect marquee selection, move/resize aspect lock/free/exact geometry, invalid numbers/constraints and multistep undo/redo/snapshot reopen",
+  "result": {
+    "marquee": {
+      "boundaryRule": "closed_intersect",
+      "hitObjectIds": [
+        "shape-0001",
+        "shape-0002",
+        "shape-0003"
+      ],
+      "strictGapHitObjectIds": [
+        "shape-0003"
+      ]
+    },
+    "transform": {
+      "afterMove": {
+        "objectId": "shape-0001",
+        "kind": "shape",
+        "shapeType": "rect",
+        "artboardId": "artboard-0001",
+        "layerId": "layer-0001",
+        "name": "Rect 1",
+        "x": 25.0,
+        "y": 15.0,
+        "width": 100.0,
+        "height": 50.0,
+        "locked": false,
+        "visible": true,
+        "style": {
+          "fill": "#1F77B4",
+          "stroke": "#000000",
+          "strokeWidth": 1.0
+        },
+        "effectiveLocked": false,
+        "effectiveVisible": true
+      },
+      "afterResizeAspectWidth": {
+        "objectId": "shape-0001",
+        "kind": "shape",
+        "shapeType": "rect",
+        "artboardId": "artboard-0001",
+        "layerId": "layer-0001",
+        "name": "Rect 1",
+        "x": 25.0,
+        "y": 15.0,
+        "width": 200.0,
+        "height": 100.0,
+        "locked": false,
+        "visible": true,
+        "style": {
+          "fill": "#1F77B4",
+          "stroke": "#000000",
+          "strokeWidth": 1.0
+        },
+        "effectiveLocked": false,
+        "effectiveVisible": true
+      },
+      "afterResizeAspectHeight": {
+        "objectId": "shape-0001",
+        "kind": "shape",
+        "shapeType": "rect",
+        "artboardId": "artboard-0001",
+        "layerId": "layer-0001",
+        "name": "Rect 1",
+        "x": 25.0,
+        "y": 15.0,
+        "width": 100.0,
+        "height": 50.0,
+        "locked": false,
+        "visible": true,
+        "style": {
+          "fill": "#1F77B4",
+          "stroke": "#000000",
+          "strokeWidth": 1.0
+        },
+        "effectiveLocked": false,
+        "effectiveVisible": true
+      },
+      "afterFreeResize": {
+        "objectId": "shape-0001",
+        "kind": "shape",
+        "shapeType": "rect",
+        "artboardId": "artboard-0001",
+        "layerId": "layer-0001",
+        "name": "Rect 1",
+        "x": 25.0,
+        "y": 15.0,
+        "width": 80.0,
+        "height": 80.0,
+        "locked": false,
+        "visible": true,
+        "style": {
+          "fill": "#1F77B4",
+          "stroke": "#000000",
+          "strokeWidth": 1.0
+        },
+        "effectiveLocked": false,
+        "effectiveVisible": true
+      },
+      "exactGeometry": {
+        "objectId": "shape-0001",
+        "kind": "shape",
+        "shapeType": "rect",
+        "artboardId": "artboard-0001",
+        "layerId": "layer-0001",
+        "name": "Rect 1",
+        "x": 5.5,
+        "y": 6.5,
+        "width": 120.0,
+        "height": 60.0,
+        "locked": false,
+        "visible": true,
+        "style": {
+          "fill": "#1F77B4",
+          "stroke": "#000000",
+          "strokeWidth": 1.0
+        },
+        "effectiveLocked": false,
+        "effectiveVisible": true
+      },
+      "aspectHeight30": {
+        "objectId": "shape-0001",
+        "kind": "shape",
+        "shapeType": "rect",
+        "artboardId": "artboard-0001",
+        "layerId": "layer-0001",
+        "name": "Rect 1",
+        "x": 5.5,
+        "y": 6.5,
+        "width": 60.0,
+        "height": 30.0,
+        "locked": false,
+        "visible": true,
+        "style": {
+          "fill": "#1F77B4",
+          "stroke": "#000000",
+          "strokeWidth": 1.0
+        },
+        "effectiveLocked": false,
+        "effectiveVisible": true
+      },
+      "centerAnchor": {
+        "objectId": "shape-0002",
+        "kind": "shape",
+        "shapeType": "ellipse",
+        "artboardId": "artboard-0001",
+        "layerId": "layer-0001",
+        "name": "Ellipse 2",
+        "x": 180.0,
+        "y": 60.0,
+        "width": 80.0,
+        "height": 160.0,
+        "locked": false,
+        "visible": true,
+        "style": {
+          "fill": "#1F77B4",
+          "stroke": "#000000",
+          "strokeWidth": 1.0
+        },
+        "effectiveLocked": false,
+        "effectiveVisible": true
+      },
+      "badReasons": {
+        "aspect-conflict": [
+          "validation_failed",
+          "aspect_ratio_mismatch"
+        ],
+        "neg-width": [
+          "validation_failed",
+          "invalid_dimensions"
+        ],
+        "zero-height": [
+          "validation_failed",
+          "invalid_dimensions"
+        ],
+        "bool-height": [
+          "validation_failed",
+          "invalid_number"
+        ],
+        "bad-lock": [
+          "validation_failed",
+          "invalid_boolean"
+        ],
+        "bad-anchor": [
+          "validation_failed",
+          "invalid_anchor"
+        ],
+        "no-dims": [
+          "validation_failed",
+          "no_dimensions"
+        ],
+        "geom-nan": [
+          "validation_failed",
+          "invalid_number"
+        ],
+        "geom-neg": [
+          "validation_failed",
+          "invalid_dimensions"
+        ],
+        "geom-conflict": [
+          "validation_failed",
+          "aspect_ratio_mismatch"
+        ],
+        "geom-empty": [
+          "validation_failed",
+          "no_geometry_change"
+        ],
+        "move-nan": [
+          "validation_failed",
+          "invalid_number"
+        ]
+      }
+    },
+    "undoRedo": {
+      "afterStep3": {
+        "objectId": "shape-0001",
+        "kind": "shape",
+        "shapeType": "rect",
+        "artboardId": "artboard-0001",
+        "layerId": "layer-0001",
+        "name": "Rect 1",
+        "x": 0.0,
+        "y": 0.0,
+        "width": 300.0,
+        "height": 150.0,
+        "locked": false,
+        "visible": true,
+        "style": {
+          "fill": "#1F77B4",
+          "stroke": "#000000",
+          "strokeWidth": 1.0
+        },
+        "effectiveLocked": false,
+        "effectiveVisible": true
+      },
+      "undo1": {
+        "objectId": "shape-0001",
+        "kind": "shape",
+        "shapeType": "rect",
+        "artboardId": "artboard-0001",
+        "layerId": "layer-0001",
+        "name": "Rect 1",
+        "x": 20.0,
+        "y": 30.0,
+        "width": 200.0,
+        "height": 100.0,
+        "locked": false,
+        "visible": true,
+        "style": {
+          "fill": "#1F77B4",
+          "stroke": "#000000",
+          "strokeWidth": 1.0
+        },
+        "effectiveLocked": false,
+        "effectiveVisible": true
+      },
+      "undo2": {
+        "objectId": "shape-0001",
+        "kind": "shape",
+        "shapeType": "rect",
+        "artboardId": "artboard-0001",
+        "layerId": "layer-0001",
+        "name": "Rect 1",
+        "x": 20.0,
+        "y": 30.0,
+        "width": 100.0,
+        "height": 50.0,
+        "locked": false,
+        "visible": true,
+        "style": {
+          "fill": "#1F77B4",
+          "stroke": "#000000",
+          "strokeWidth": 1.0
+        },
+        "effectiveLocked": false,
+        "effectiveVisible": true
+      },
+      "undo3": {
+        "objectId": "shape-0001",
+        "kind": "shape",
+        "shapeType": "rect",
+        "artboardId": "artboard-0001",
+        "layerId": "layer-0001",
+        "name": "Rect 1",
+        "x": 10.0,
+        "y": 10.0,
+        "width": 100.0,
+        "height": 50.0,
+        "locked": false,
+        "visible": true,
+        "style": {
+          "fill": "#1F77B4",
+          "stroke": "#000000",
+          "strokeWidth": 1.0
+        },
+        "effectiveLocked": false,
+        "effectiveVisible": true
+      },
+      "redo4": {
+        "objectId": "shape-0001",
+        "kind": "shape",
+        "shapeType": "rect",
+        "artboardId": "artboard-0001",
+        "layerId": "layer-0001",
+        "name": "Rect 1",
+        "x": 0.0,
+        "y": 0.0,
+        "width": 300.0,
+        "height": 150.0,
+        "locked": false,
+        "visible": true,
+        "style": {
+          "fill": "#1F77B4",
+          "stroke": "#000000",
+          "strokeWidth": 1.0
+        },
+        "effectiveLocked": false,
+        "effectiveVisible": true
+      },
+      "snapshotReopenEqual": true
+    }
+  }
+}

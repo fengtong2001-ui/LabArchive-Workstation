@@ -1,0 +1,27 @@
+{
+  "task": "MOD-K",
+  "scenario": "Adobe Illustrator desktop/native .ai external unverified report",
+  "result": {
+    "verified": false,
+    "profileId": "illustrator-style",
+    "policy": "headless boundary: no Adobe Illustrator/Illustrator desktop or GUI launch; no download/install; no user Illustrator project/font/config read or write; native .ai/.ait/.pdf parsing/writing not implemented",
+    "softwareStatement": "Adobe Illustrator desktop software not installed/downloaded/launched by this card; native files, fonts and user data not accessed",
+    "nativeFormats": [
+      ".ai",
+      ".ait",
+      ".pdf"
+    ],
+    "features": {
+      "desktopReopen": false,
+      "nativeAiRoundTrip": false,
+      "editableNativeLayers": false,
+      "pdfExport": false,
+      "rasterExport": false,
+      "fontSubstitution": false,
+      "cmykColorManagement": false,
+      "maskClipping": false
+    },
+    "requiredForVerification": "Owner-approved isolated machine with genuine Adobe Illustrator desktop and synthetic native .ai fixtures; never download/install/launch from this card or read user projects.",
+    "noLaunchStatement": "This card did not launch, install, download or connect to Adobe Illustrator, any GUI toolkit or any user project/font/config file."
+  }
+}

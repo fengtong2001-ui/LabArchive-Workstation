@@ -1,0 +1,85 @@
+{
+  "task": "MOD-K",
+  "scenario": "K02 multi-artboard/layers z-order export order, cross-artboard move, locked objects unchanged, align/distribute exact positions, zero recalc notifications",
+  "result": {
+    "paintOrderBefore": [
+      "shape-0001",
+      "shape-0005",
+      "shape-0002"
+    ],
+    "paintOrderAfterLayerReorder": [
+      "shape-0002",
+      "shape-0001",
+      "shape-0005"
+    ],
+    "svgExportedAfterReorder": [
+      "shape-0002",
+      "shape-0001",
+      "shape-0005"
+    ],
+    "crossArtboardMoveToList": [
+      [
+        "shape-0002",
+        "artboard-0001",
+        "layer-0002"
+      ],
+      [
+        "shape-0003",
+        "artboard-0001",
+        "layer-0001"
+      ],
+      [
+        "shape-0005",
+        "artboard-0001",
+        "layer-0001"
+      ],
+      [
+        "shape-0001",
+        "artboard-0001",
+        "layer-0001"
+      ]
+    ],
+    "invalidErrors": {
+      "unknown-artboard": [
+        "not_found",
+        "artboard_not_found"
+      ],
+      "unknown-layer": [
+        "not_found",
+        "layer_not_found"
+      ],
+      "layer-mismatch": [
+        "validation_failed",
+        "layer_artboard_mismatch"
+      ],
+      "bad-layer-index": [
+        "validation_failed",
+        "invalid_index"
+      ],
+      "bad-layer-index-type": [
+        "validation_failed",
+        "invalid_index"
+      ],
+      "bad-object-index": [
+        "validation_failed",
+        "invalid_index"
+      ],
+      "bad-object-mismatch": [
+        "validation_failed",
+        "object_layer_mismatch"
+      ],
+      "conflict-move": [
+        "validation_failed",
+        "conflicting_movement"
+      ],
+      "bad-artboard-index": [
+        "validation_failed",
+        "invalid_index"
+      ],
+      "bad-stroke": [
+        "validation_failed",
+        "invalid_style"
+      ]
+    }
+  }
+}

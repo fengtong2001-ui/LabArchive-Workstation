@@ -1,0 +1,36 @@
+# MOD-K 环境与文件清单（01-env-and-files）
+
+时间：2026-12-17T00:52:40+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无网络；无新依赖下载/安装；无 numpy/pillow/cairo/tkinter/PyQt/PySide；未启动 GUI/Illustrator/SPSS/FlowJo/Origin/Office/WPS/EndNote/Zotero/LibreOffice 窗口或进程；未读写用户真实工程/字体/配置）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：editors/vector/、adapters/vector_render/、tests/vector/、tools/vector/；交接资料 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；证据目录 docs/workstation/evidence/MOD-K/MOD-K-build-01/。
+说明：矢量组版会话与 SVG 渲染适配器均为纯标准库无头实现；无外部资产/下载/安装；合成 K03 场景夹具只在 --workdir/--out-dir 全新临时目录生成；未修改既有 contracts/core/shell/hosts/editors/adapters/workers/demo/s1/demo/s2/tests/demo01/tests/demo02/旧证据/正式应用/夹具；未提交/推送。
+
+## files in editors/vector
+c2c270aa391aa0f10da90c8e8ad6c932f8d9192541c571cefc7dae27ea052f31      7749  editors/vector/README.md
+39615caccac63e6b1abf606a80de2b09cf1c88c71dfa76b1d1869d8968b1c9c3       868  editors/vector/__init__.py
+b1050f3de575d7790f02a0bebb783d3982d66905213a3782611745b2e0df4519      1269  editors/vector/envelope.py
+89d35b691450549a4d4b35bc80d4eb774e9d0166e5b9091d5e970edce07562fa      9831  editors/vector/profiles.py
+57b44fa1da21352d89b47ce0696040471bfc489bfee174d2252b72b68845a7d9     69664  editors/vector/session.py
+
+## files in adapters/vector_render
+68c5b03940e4ce39d75e5145ea7fbad81544938257de6120134ed16e01a01139      3934  adapters/vector_render/README.md
+cb2f8e9f836507d45cae720085a88abd5dc8d4c1d9584cedfce240c2bdba2337       924  adapters/vector_render/__init__.py
+100d8d263345d5d4cfa2f9bb525118aad69298d3b209ef73dfdb39932af78f9d      1281  adapters/vector_render/envelope.py
+f658f997755e15ae8cbb03eb9536edc8887c2c820f67e5ad332ad14a3df83e3a     21474  adapters/vector_render/svg.py
+
+## files in tests/vector
+4a401a4e2ddc8f16e3414ea3302f9dcdbc64fccad7d07e0ff43fd4749a071ad3      6609  tests/vector/README.md
+ee227a871b9d9f96e35df489f02f07e43f744c5cb2026186baf799766f5789ec       814  tests/vector/run_tests.py
+
+## files in tools/vector
+c0beb077a050826919dac0db985a96a354de1f934f5055bbb91fce9a61456de4     92870  tools/vector/run_vector_tests.py
+
+## 说明
+- 新增代码均为纯 Python 3.9 标准库；editors/vector 仅标准库白名单（copy/hashlib/json/math）与同目录模块（不导入 adapters/workers/其他编辑器/core/shell/hosts，无文件 IO/GUI/网络）；adapters/vector_render 仅标准库+同目录（无文件系统写入/GUI/外部字体/位图栅格化/网络下载）；只读渲染消费 vector.document.v1 快照字典。
+- 稳定 ID：artboard-0001…/layer-0001…/shape-0001…/frame-0001…/link-0001…；图层/导出顺序 artboardOrder→layerOrder→objectOrder（底→顶）；框选边界 closed_intersect；锁定对象/图层对象在变换/移动/删除/对齐/分布中保持逐字段不变；锁定可见对象导出包含并标 locked，隐藏对象/图层跳过。
+- K03 数据组版：两个独立图框 frame-0001/link-0001（面板 A，chart-A bars）与 frame-0002/link-0002（面板 B，chart-B points）；更新 A 仅改 A 的 content/binding/sourceVersion/bindingVersion/contentDigest，B 对象与 SVG 组整段不变，A 外框/面板字母两行不变，布局/顺序/画板不变。
+- 隔离：所有布局/图层/选择/变换/锁定操作不调用 recalc_port（0 通知，frameDataUpdateCount 0）；仅成功 update_frame_data 通知 1 次并递增计数；同一数据被两个会话引用时各自深拷贝、版式独立。
+- 能力差异：supported=3 K01/K02/K03、limited_degradation=1 SVG 子集、unsupported=5 K04–K08、unverified_external=1 真实 Illustrator 桌面/原生 .ai；外部未验报告 verified=false（07-external-unverified.json）；渲染适配器显式拒绝 PDF/PNG/AI/外部字体/栅格化/蒙版/裁切/色彩管理等选项。
+- 01 不列自身/证据散列；09 统一列证据散列；00-pre-state.json、ADR-11、README/WORKLOG、02–08 见本目录。
+

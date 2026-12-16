@@ -1,0 +1,167 @@
+# MOD-K-build-01 最终检查（09-final-check）
+
+日期：2026-12-17T00:52:40+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-K-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6
+
+## 1. tests/vector final runs (fresh workdir/out-dir A/B)
+command: python3 tests/vector/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out
+A rc=0; B rc=0
+A tail:
+PASS C01_capability_diff_counts_profiles_and_deep_copy_isolation | {"profile": {"profileId": "illustrator-style", "label": "Illustrator 风格科研矢量组版（内部参考配置）", "referenceKind": "internal-reference-profile", "desktopSoftware": "Adobe Illustrator desktop not installed/downloaded/launched; not a real Illustrator acceptance", "documentSchema": "vector.document.v1", "svgSchema": "vector.svg.v1"
+PASS C02_external_unverified_illustrator_no_launch_and_adapter_matrix | {"report": {"verified": false, "profileId": "illustrator-style", "policy": "headless boundary: no Adobe Illustrator/Illustrator desktop or GUI launch; no download/install; no user Illustrator project/font/config read or write; native .ai/.ait/.pdf parsing/writing not implemented", "softwareStatement": "Adobe Illustrato
+SUMMARY MOD-K pass=22 fail=0 contractVersion=1.0.0
+B tail:
+PASS C01_capability_diff_counts_profiles_and_deep_copy_isolation | {"profile": {"profileId": "illustrator-style", "label": "Illustrator 风格科研矢量组版（内部参考配置）", "referenceKind": "internal-reference-profile", "desktopSoftware": "Adobe Illustrator desktop not installed/downloaded/launched; not a real Illustrator acceptance", "documentSchema": "vector.document.v1", "svgSchema": "vector.svg.v1"
+PASS C02_external_unverified_illustrator_no_launch_and_adapter_matrix | {"report": {"verified": false, "profileId": "illustrator-style", "policy": "headless boundary: no Adobe Illustrator/Illustrator desktop or GUI launch; no download/install; no user Illustrator project/font/config read or write; native .ai/.ait/.pdf parsing/writing not implemented", "softwareStatement": "Adobe Illustrato
+SUMMARY MOD-K pass=22 fail=0 contractVersion=1.0.0
+02-vector-tests A/B equal after removing ranAt = True
+03-07 scenario JSON A/B equal = True
+pass=22 fail=0 assertions=22
+
+## 2. QA-01 M1 regression (6 steps unchanged)
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 51ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 76ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1083ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 63ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3626ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 3. existing module regressions (unchanged tests)
+tests/document rc=0 SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0
+tests/grid rc=0 SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0
+tests/slides rc=0 SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0
+tests/image rc=0 SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0
+tests/wps rc=0 SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0
+tests/references rc=0 SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0
+tests/plots rc=0 SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0
+tests/events rc=0 SUMMARY MOD-H pass=22 fail=0 contractVersion=1.0.0
+tests/statistics rc=0 SUMMARY MOD-I pass=24 fail=0 contractVersion=1.0.0
+tests/demo01 rc=0 SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0
+tests/demo02 rc=0 SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0
+
+## 4. ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 244 (python=143, js/ts=1), imports checked: 615, resolved edges: 170
+layer file counts: adapters=37, contracts=51, core=11, editors=63, hosts=10, shell=7, tests=51, workers=14
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## 5. check.py, git, task/evidence, pycache/process checks
+### check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 34 tasks, 104 cases, current MOD-K
+
+### check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 34 tasks, 104 cases, current MOD-K
+
+### check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 34 tasks, 104 cases, current MOD-K
+BASELINE MATCH 122 listed files (additions not checked)
+
+### git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? demo/
+?? docs/
+?? editors/
+?? experiments/
+?? h01/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+?? workers/
+
+### git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+### git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+### git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+### pycache check (new dirs; must be empty)
+$ find editors/vector adapters/vector_render tests/vector tools/vector docs/workstation/evidence/MOD-K -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+### external process check (Illustrator/SPSS/FlowJo/Origin/Office/GUI/ImageJHelper must be empty)
+$ pgrep -f '[I]mageJHelper' || true; ps -axo comm= | grep -Ei 'Adobe Illustrator|Illustrator\\.app/Contents/MacOS/|IBM SPSS|SPSSStatistics|spssengine|FlowJo\\.app/Contents/MacOS/|Origin\\.app/Contents/MacOS/|OriginPro\\.app/Contents/MacOS/|EndNote\\.app/Contents/MacOS/|Zotero\\.app/Contents/MacOS/|/soffice$|powerpnt|Microsoft PowerPoint|OnlyOffice|/Contents/MacOS/wpsoffice$|/ImageJ\\.app/Contents/MacOS/|/Fiji\\.app/Contents/MacOS/|/Prism\\.app/Contents/MacOS/' || true
+rc=0
+(no output)
+
+### task/evidence check
+$ python3 -c "import json,os; d=json.load(open('docs/workstation/tasks.json')); t=[x for x in d['tasks'] if x['id']=='MOD-K'][0]; print('MOD-K',t['state'],t.get('owner'),len(t.get('evidence',[])),repr(t.get('reviewer'))); print('evidenceAllExist',all(os.path.isfile('docs/workstation/'+p) for p in t.get('evidence',[]))); print('current',d['current'],'tasks',len(d['tasks'])); print([(x['id'],x['state']) for x in d['tasks'] if x['id'] in ('MOD-K','MOD-I','MOD-H','MOD-E','DEMO-02','MOD-J','MOD-D','IO-01')])"
+rc=0
+MOD-K REVIEW 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-K-build-01，2026-12-17） 14 ''
+evidenceAllExist True
+current MOD-K tasks 34
+[('IO-01', 'DONE'), ('MOD-D', 'DONE'), ('MOD-J', 'DONE'), ('DEMO-02', 'DONE'), ('MOD-E', 'DONE'), ('MOD-H', 'DONE'), ('MOD-I', 'DONE'), ('MOD-K', 'REVIEW')]
+
+## 6. frozen contracts 56 files
+rc=0
+compared 56 diffs []
+
+## 7. MOD-K prestate protected files / reference fixtures / new dirs
+protected compared=1338 diffs=[]
+reference compared=7 diffs=[]
+protected count = 1338; reference count = 7
+new dirs exist now={'editors/vector': True, 'adapters/vector_render': True, 'tests/vector': True, 'tools/vector': True, 'docs/workstation/evidence/MOD-K/MOD-K-build-01': True}
+
+## 8. 01-env-and-files.txt hash consistency
+mismatched: none
+
+## 9. repository leftover state / sanitization / pycache scan
+leftover .labarchive_txn/.labarchive_backups: none
+token/pycache hits (before writing this file): none
+
+## 10. evidence files (14 total; self-hash omitted for 09-final-check.txt)
+013e997a5661cdc25d48daa56713f36a762775139516a776f9134ea4bae8a609  00-pre-state.json  185902 bytes
+a2464cfc28ac1e3277d28ff79f74837e61db6ae69744d101d8f5f4b97bd0bc99  01-env-and-files.txt  4231 bytes
+7fc11416d11534db50f4d6a7ce6dcbb1c7f1cea488b03ca003f0f67b76b4f102  02-vector-tests.json  18998 bytes
+d2f29b42b25e32dc4e7f04af47804b5341a4c977b741a6380d4e00ed919b7ff7  02-vector-tests.txt  6958 bytes
+3169ea30303b4d546d440c993090b20345a0f966e49b036be22eb51f663f6f1a  03-k01-selection-transform.json  8181 bytes
+7826256b1ebf398c7a1d57820cc9230c87e0e8ea1c04805eb5f3ce82a24a9452  04-k02-artboards-layers-locking.json  1824 bytes
+c9e59b2253ff26e837951e7a272e94d6da278928992e6e0ffb6e5fef90afb564  05-k03-data-layout-frames.json  4819 bytes
+14d6469dadf5d1c5388d5f06dc107e181ac8eb6ec89f638a31248a84a88a32c7  06-capabilities.json  12375 bytes
+4e61d9e89adc3355a828030b4ad20b0de8b86b9b36cb40fe331a903be4219cb2  07-external-unverified.json  1276 bytes
+bbffa8f7aa182fa63e79188d9d128c3219124797953d8abaa6790f3b9e83c603  08-boundary-static.json  5401 bytes
+(this file)  09-final-check.txt
+c8feeaeb98d9f500e1d0f4b670131f01749d96b06fefa6c79aef170a3e3a24ec  ADR-11-vector-layout-workspace.md  19186 bytes
+67907013805725c8e39d66ea941b9ba3e478f87970ff816c95ccf135562cfe3d  README.md  14293 bytes
+1f2bbc6a469b55cac557e79f9b3dc25dfda9a0249c7379a07762b665313d9e05  WORKLOG.md  16647 bytes
+
+## scope / boundary confirmation
+- Route: added pure-stdlib headless Illustrator-style vector layout editors/vector (VectorSession: stable artboard-0001.../layer-0001.../shape-0001.../frame-0001.../link-0001... IDs; schema vector.document.v1; K01 marquee select closed_intersect boundary exact hit IDs, move_selection/resize_selection aspect lock/free/exact geometry/set_object_geometry x/y/width/height and invalid numbers/dimensions/aspect errors PACT ErrorResponse with snapshot unchanged, multistep undo/redo/snapshot reopen; K02 multi-artboard/multi-layer z-order, layerOrder->objectOrder paint and SVG export order, cross-artboard layer move preserving local coords, move_artboard page position without changing objects/SVG, reorder_artboard/layer/object, locked objects/layers skipped unchanged in transform/move/delete/align/distribute and direct locked ops rejected invalid_command/object_locked|layer_locked, align left/right/top/bottom/centerX/centerY and horizontal/vertical equal-center distribute exact positions, zero recalc notifications for layout/selection/transform ops; K03 two independent linked frames frame-0001/link-0001 panel A chart-A and frame-0002/link-0002 panel B chart-B, update_frame_data/refresh_frame changes only frame content/binding/sourceVersion/bindingVersion/contentDigest keeping other frame/panel labels/outer geometry/style/layer/artboard layout unchanged, get_frame_binding/frame_provenance traceability, source mismatch/missing data/unsupported data/bad data/non-frame/unknown/frozen/locked errors retain old value with snapshot unchanged and no notification, same source data in two documents independent layout, snapshot reopen preserving bindings/layout and continuing refresh) + independent read-only adapters/vector_render (render_svg/render_document deterministic SVG text/bytes with sha256, artboard background/viewBox, layer/object order, locked visible included with data-locked markers, hidden objects/layers skipped, rect/ellipse geometry/style, data frame outer box/panel-label escaped text/bars/points content/binding attrs, generic sans-serif only, no external resources/fonts/raster; explicit unsupported_capability/unsupported_format/validation_failed/not_found for pdf/png/ai formats, external font/embed/rasterize/dpi/mask/clip/opacity/cmyk/colorProfile/filter options, unknown object/shape/content kinds, invalid snapshot, unknown artboard). No new storage layer; no downloads/installs/GUI/Illustrator launch; user projects/fonts/config untouched.
+- Existing-module gaps reported NOT modified: no existing scientific vector layout editor or read-only SVG renderer package in repo; existing editors cannot cross-import each other under ARCH-01, so new isolated editors/vector + adapters/vector_render created consuming plain snapshot dicts; no AI/PDF/raster/fonts/color-management/native .ai round-trip.
+- Capability/unverified: 10 capabilities supported=3 (K01 selection+transform, K02 artboards+layers+lock+align, K03 linked data frames layout), limited_degradation=1 (deterministic SVG subset rect/ellipse/bars/points), unsupported=5 (K04 paths/anchors/bezier/boolean, K05 typography/fonts/subscript, K06 PDF/raster/full scientific SVG, K07 color management/masks/clipping, K08 Adobe Illustrator .ai native roundtrip), unverified_external=1 (real Adobe Illustrator desktop/native .ai); external report verified=false, no Illustrator/GUI launch, no download/install, no user project/font/config read/write; renderer capabilities list unsupported_capability/unverified_external matrix and noExternalResources/noBitmapRasterization/noExternalFonts/originalWriteEnabled=false.
+- Untouched: contracts/ (56 files 0 diffs), core/, shell/, hosts/, existing editors/adapters/workers, demo/s1/, demo/s2/, tests/demo01/, tests/demo02/, existing tests, old evidence, formal app source, fixtures; prestate 1338 protected files 0 diffs, reference fixtures 7 files 0 diffs; git index empty; no commit/push/publish; no downloads/installs/new dependencies (no numpy/pillow/cairo); no GUI/Illustrator/SPSS/FlowJo/Origin/Office/WPS/Java/ImageJHelper processes or user data read/written; no __pycache__/repository leftover state dirs; tests wrote only fresh temp workdir/out-dir (synthetic scene fixture in workdir).
+- Task state: MOD-K REVIEW owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-K-build-01，2026-12-17）, evidence=14 files, reviewer empty (DONE not claimed), current=MOD-K; MOD-I/MOD-H/MOD-E/DEMO-02/MOD-J/MOD-D/IO-01 remain DONE.
+- Limitations/unverified: real Adobe Illustrator desktop/native .ai/.ait/.pdf roundtrip/editable native layers unverified; K04 paths/anchors/bezier/boolean, K05 typography/font substitution/superscript, K06 PDF/PNG/TIFF/full scientific SVG, K07 color management/opacity/masks/clipping, K08 native .ai unimplemented unsupported; GUI/IME/recording, Windows/Linux, concurrency/performance gates (PLAN 26-30) unverified; only axis-aligned rect/ellipse shapes and bars/points frame data; SVG numbers max 6 decimals; frameDataUpdateCount cumulative diagnostic not decremented by undo; recalc_port only notified on successful frame data update; whole-SVG layer group order changes on layer reorder by design while frame group/other document/stat notifications stay unchanged.
+- Final results: tests/vector A rc=0 B rc=0 (22 PASS / 0 FAIL; A/B equal after removing ranAt=True; 03-07 equal=True); M1 rc=0 (6/6, 215 assertions); existing regressions: document rc=0 (SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0); grid rc=0 (SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0); slides rc=0 (SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0); image rc=0 (SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0); wps rc=0 (SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0); references rc=0 (SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0); plots rc=0 (SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0); events rc=0 (SUMMARY MOD-H pass=22 fail=0 contractVersion=1.0.0); statistics rc=0 (SUMMARY MOD-I pass=24 fail=0 contractVersion=1.0.0); demo01 rc=0 (SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0); demo02 rc=0 (SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0); arch rc=0 (0 violations); check.py 3 modes exit 0 (34 tasks, 104 cases, current MOD-K; BASELINE MATCH 122); protected 1338 diffs=[]; reference 7 diffs=[]; contracts 56=compared 56 diffs []; env01 mismatched=[]; leftover=[]; scan hits=[].

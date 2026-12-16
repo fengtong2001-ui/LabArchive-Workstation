@@ -2,23 +2,23 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-17。工程任务已验收 26/34。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-17。工程任务已验收 27/34。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
-## 当前 M4 / MOD-K　Illustrator 科研组版
+## 当前 M4 / DEMO-03　专业分析与组版联动
 
-状态 TODO　职责 矢量　负责人 待领取
+状态 TODO　职责 集成　负责人 待领取
 
-下一步　先做两个有独立链接的图框
+下一步　从事件子集进入统计表，再置入图版
 
-范围　editors/vector、渲染适配器
+范围　S3、S4、专业模块回归
 
-通过条件　K01–K03 通过，更新图不改变版面
+通过条件　完成 S3、S4，S1 与 S2 无回归
 
 其他可推进项　STAB-01
 
-直接后续项（仍需核对全部依赖）　DEMO-03
+直接后续项（仍需核对全部依赖）　MIG-01、WIN-01、GAP-01
 
 ## 全部任务
 
@@ -51,7 +51,7 @@
 | M4 | MOD-E | Origin 科学绘图 | DEMO-02 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-E-build-01，2026-12-16） |
 | M4 | MOD-H | FlowJo 数据工作区 | DEMO-02 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-H-build-01，2026-12-17） |
 | M4 | MOD-I | SPSS 统计工作区 | DEMO-02 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-I-build-01，2026-12-17） |
-| M4 | MOD-K | Illustrator 科研组版 | DEMO-02 | TODO | 矢量 |
+| M4 | MOD-K | Illustrator 科研组版 | DEMO-02 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 MOD-K-build-01，2026-12-17） |
 | M4 | DEMO-03 | 专业分析与组版联动 | MOD-E, MOD-H, MOD-I, MOD-K | TODO | 集成 |
 | M5 | MIG-01 | 旧库导入与回退 | DEMO-03 | TODO | 迁移 |
 | M5 | WIN-01 | Windows 宿主与实机 | DEMO-03 | TODO | 平台 |
@@ -333,9 +333,11 @@ I01–I03、Q04 通过，缺失和值标签语义可复验
 
 K01–K03 通过，更新图不改变版面
 
-接续动作　先做两个有独立链接的图框
+接续动作　已复核通过并关闭（DONE，2026-12-17 复核：肥鱼新 workdir/out-dir A/B 复跑 tests/vector/run_tests.py 两次 exit 0、22 PASS / 0 FAIL，02–07 去 ranAt 与证据一致且 A/B 一致；tests/m1 6/6、215 断言；既有回归 document 47/0、grid 56/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、demo01 35/0、demo02 43/0；tools/arch/check_deps.py 0 违规；check.py/--baseline 均 0；抽查 README/WORKLOG/ADR-11/03–09，prestate 1338 个受保护旧文件、参考夹具 7 文件（含 复制预览.pptx 散列 404febf3…）0 变化，editors/vector 与 adapters/vector_render 仅标准库+同目录导入、无文件系统/第三方/GUI，无残留进程；未验与 K04–K08 未实现登记属实）。交付：新增纯 Python 3.9 标准库无头 editors/vector/（仅标准库 copy/hashlib/json/math+同目录，不导入其他层/不 IO/GUI）：envelope.py、profiles.py（illustrator-style 内部参考配置、ID/坐标/图层导出顺序/closed_intersect/锁定/重算隔离声明、10 项能力差异 supported=3 K01/K02/K03、limited_degradation=1 SVG 子集、unsupported=5 K04 路径·锚点·贝塞尔·布尔/K05 排字·字体·上下标/K06 PDF·位图·完整科学 SVG/K07 色彩管理·蒙版·裁切/K08 原生 .ai 往返、unverified_external=1 真实 Adobe Illustrator 桌面/原生 .ai；capability_diff 深拷贝隔离/unsupportedCodes；unverified_external_report verified=false 不启动/不下载/不安装 Illustrator、不读写用户工程/字体/配置）、session.py VectorSession（schema vector.document.v1；默认 artboard-0001 800×600 + layer-0001；稳定 artboard-0001…/layer-0001…/shape-0001…/frame-0001…/link-0001…/版本 rN；_commit 失败恢复快照不烧 ID/无部分修改；K01 marquee_select 闭区间相交 closed_intersect 精确命中集合含锁定可见对象、隐藏对象/图层排除；select_object/clear_selection/get_selection；move_selection 仅未锁定对象并列 skippedLockedIds；resize_selection 按未锁定包围盒缩放、lock_aspect 宽高推导/比例冲突 aspect_ratio_mismatch、anchor topLeft|center、返回前后包围盒/比例/逐对象几何；set_object_geometry 精确 x/y/width/height、锁定对象 invalid_command/object_locked|layer_locked、非法数字/非正尺寸/无字段显式错误且快照不变；K02 add_artboard/move_artboard/reorder_artboard/add_layer/reorder_layer/set_layer_locked/set_layer_visible；add_shape rect/ellipse 与样式校验（其它 unsupported_capability/unsupported_shape_type）；move_object 跨画板/图层保留局部坐标、reorder_object z-order、delete_object/delete_selection、set_object_locked/lock_selection/unlock_selection；锁定对象/锁定图层对象在变换/移动/删除/对齐/分布中跳过且逐字段不变；align_selection left/right/top/bottom/centerX/centerY；distribute_selection horizontal/vertical 中心等距/首尾固定；所有布局/选择/变换/锁定操作不调用 recalc_port（0 通知、layoutRecalcNotifications=0）；K03 add_data_frame 创建独立 frame-000N/link-000N、bars/points 校验、binding={linkId,sourceId,sourceVersion,bindingVersion,contentDigest,frozen}、外框样式/面板字母固定；update_frame_data/refresh_frame 仅改该图框 content/binding/sourceVersion/bindingVersion/contentDigest 并保持其它图框/面板字母/外框几何样式/层级/画板布局不变；get_frame_binding/frame_provenance 追溯；set_frame_frozen；source 不匹配/非法版本/缺失数据/不支持内容/坏数据/非图框/未知图框/冻结/锁定错误均 PACT ErrorResponse 保留旧值且不通知；仅成功数据刷新调用 recalc_port.notify 并递增 frameDataUpdateCount；undo/redo 覆盖全部模型变更；to_snapshot/snapshot_json/from_snapshot 保存恢复画板/图层/对象/选择/计数/版本/更新计数/撤销重做栈）；__init__.py、README.md。新增 adapters/vector_render/（仅标准库 copy/hashlib/json/math+同目录，无文件系统写入/GUI/外部字体/位图栅格化）：envelope.py、svg.py render_svg(snapshot, artboard_id=None, format="svg", options=None) 只读确定性 SVG 文本/字节（XML 头、viewBox、画板背景、layerOrder→objectOrder 图层/对象组、rect/ellipse 几何样式、数据图框外框 rect[data-role=frame-outer]、面板字母 text[data-role=panel-label] XML 转义+通用 sans-serif、bars/points 内容与绑定属性；锁定可见对象包含并标 data-locked="true"，隐藏对象/图层跳过并列入 skippedHiddenObjectIds/skippedHiddenLayerIds；数字 6 位小数去尾零/-0→0；返回 svgBytes/svgSha256/exportedObjects/lockedObjectIds/panelLabels；render_document 按 artboardOrder 输出全部画板；非 svg 格式/外部字体·嵌入·栅格化·DPI·蒙版·裁切·透明度·CMYK·色彩配置·滤镜等选项/未知对象·形状·内容 kind/坏 schema/缺字段/未知画板均显式 PACT ErrorResponse unsupported_capability/unsupported_format/validation_failed/not_found；capabilities() 格式 supported/degraded/rejectedWith、featureMatrix K04–K08 unsupported_capability/真实桌面 .ai unverified_external、noExternalResources/noBitmapRasterization/noExternalFonts/originalWriteEnabled=false）；__init__.py、README.md。新增 tests/vector/run_tests.py 薄入口（仅标准库 __future__/os/subprocess/sys/pathlib，无第一方导入）+ README；tools/vector/run_vector_tests.py 22 断言：B01–B08（契约1.0.0/冻结 contracts56/prestate1338 受保护旧文件与参考夹具7 0 变化/editors 与 adapter 仅标准库白名单+同目录无 IO·GUI·字体·栅格化 token/薄入口与三 README/PACT ErrorResponse Schema/合成 K03 场景夹具写 workdir SHA-256 稳定且无 numpy·PIL·cairo·tkinter·PyQt·PySide 加载）、R01/R01b/R02（确定性 SVG 重复渲染同文本/字节/SHA；画板背景/viewBox；图层对象顺序/锁定包含标 locked/隐藏跳过/面板字母 A 与 XML 转义 B<&/bars 与 points 内容/绑定属性；render_document 两画板；PDF/PNG/AI 格式、外部字体/栅格化/蒙版/未知选项、坏 schema/缺字段、未知画板/对象/形状/内容 kind 共 14 类显式 ErrorResponse Schema 合法；capabilities 矩阵）、K01_01–03（closed_intersect 命中含接触边、偏移不命中、隐藏排除、锁定可见可命中；add/remove；7 类非法框选错误快照不变；移动/锁定长宽比宽或高推导/比例冲突/自由缩放/精确几何/center 锚点/12 类非法变换错误快照不变且无部分修改；多步 undo/redo/空栈错误/快照重开继续）、K02_01–03（多画板/多图层 z-order/跨画板移动/导出顺序/5 步 undo/redo/10 类非法层级错误快照不变；锁定对象与锁定图层对象在框选移动/缩放/对齐/删除中逐字段不变并 skipped、直接锁定错误 object_locked|layer_locked、仅锁定 0 项、解锁恢复；6 种对齐/水平垂直均匀分布/不足错误、布局/变换/选择 probe 调用 0 且 frameDataUpdateCount=0）、K03_01–03（workdir 场景两独立链接图框 A/B：更新 A 仅 A 内容/绑定变化、A 外框与面板字母 SVG 两行不变、B 对象与 SVG 组整段不变、层级/panelLabels/画板不变、probe 仅 A 1 次；独立刷新 B 不影响 A；provenance/9 类错误快照不变无通知/冻结 frame_frozen 与锁定 object_locked 保留旧值/解冻刷新；同一数据两文档深拷贝独立、doc1 布局操作 0 通知且不改图框组/其他文档、doc1 更新仅 doc1 probe 1 次、快照重开一致并继续布局 0 通知/刷新 1 通知）、C01–C02（10 项能力计数与深拷贝隔离、外部未验 verified=false 不启动/不下载/不安装 Illustrator、不读写用户工程/字体/配置、原生 .ai/.ait/.pdf 未实现；渲染适配器 supportedFormats=["svg"]/featureMatrix/外部未验）。ADR-11、README/WORKLOG 与证据14项在 docs/workstation/evidence/MOD-K/MOD-K-build-01/。验证：tests/vector 22/0 exit0（A/B 新目录去 ranAt 一致、03–07 场景 JSON 一致）；tests/m1 6/6、215 断言；既有回归 document 47/0、grid 56/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、demo01 35/0、demo02 43/0 均 exit0；tools/arch/check_deps.py 0 违规（244 文件/143 py/1 JS-TS/615 imports/170 解析边；layers adapters37/contracts51/core11/editors63/hosts10/shell7/tests51/workers14）；check.py 三模式0（OK 34 tasks,104 cases,current MOD-K；BASELINE MATCH 122）；冻结 contracts56/prestate1338受保护旧文件/参考夹具7 0 变化；git index空、未提交/推送；无 __pycache__/残留状态/脱敏命中；无 GUI/Illustrator/SPSS/FlowJo/Origin/Office/WPS/Java/ImageJHelper 残留进程。既有模块缺口/限制：仓库无既有科研矢量组版或只读 SVG 渲染适配器，新增独立 editors/vector 与 adapters/vector_render（调用方传快照字典，不互引/不访问文件系统）；仅 rect/ellipse 轴对齐形状与 bars/points 图框；无路径/锚点/贝塞尔/布尔 K04、排字/字体/上下标 K05、PDF/位图/完整 SVG K06、色彩管理/蒙版/裁切 K07、原生 .ai 往返 K08 标 unsupported；真实 Adobe Illustrator 桌面/原生 .ai/.ait/.pdf 未验 unverified_external；SVG 数字最多 6 位小数；frameDataUpdateCount 累计不随撤销递减；recalc_port 仅成功数据刷新通知；布局/图层重排会改变整份 SVG 图层组顺序（预期），图框组/其他文档/统计通知不变。
 
 范围　editors/vector、渲染适配器
+
+[evidence/MOD-K/MOD-K-build-01/00-pre-state.json](evidence/MOD-K/MOD-K-build-01/00-pre-state.json)　[evidence/MOD-K/MOD-K-build-01/01-env-and-files.txt](evidence/MOD-K/MOD-K-build-01/01-env-and-files.txt)　[evidence/MOD-K/MOD-K-build-01/02-vector-tests.json](evidence/MOD-K/MOD-K-build-01/02-vector-tests.json)　[evidence/MOD-K/MOD-K-build-01/02-vector-tests.txt](evidence/MOD-K/MOD-K-build-01/02-vector-tests.txt)　[evidence/MOD-K/MOD-K-build-01/03-k01-selection-transform.json](evidence/MOD-K/MOD-K-build-01/03-k01-selection-transform.json)　[evidence/MOD-K/MOD-K-build-01/04-k02-artboards-layers-locking.json](evidence/MOD-K/MOD-K-build-01/04-k02-artboards-layers-locking.json)　[evidence/MOD-K/MOD-K-build-01/05-k03-data-layout-frames.json](evidence/MOD-K/MOD-K-build-01/05-k03-data-layout-frames.json)　[evidence/MOD-K/MOD-K-build-01/06-capabilities.json](evidence/MOD-K/MOD-K-build-01/06-capabilities.json)　[evidence/MOD-K/MOD-K-build-01/07-external-unverified.json](evidence/MOD-K/MOD-K-build-01/07-external-unverified.json)　[evidence/MOD-K/MOD-K-build-01/08-boundary-static.json](evidence/MOD-K/MOD-K-build-01/08-boundary-static.json)　[evidence/MOD-K/MOD-K-build-01/09-final-check.txt](evidence/MOD-K/MOD-K-build-01/09-final-check.txt)　[evidence/MOD-K/MOD-K-build-01/ADR-11-vector-layout-workspace.md](evidence/MOD-K/MOD-K-build-01/ADR-11-vector-layout-workspace.md)　[evidence/MOD-K/MOD-K-build-01/README.md](evidence/MOD-K/MOD-K-build-01/README.md)　[evidence/MOD-K/MOD-K-build-01/WORKLOG.md](evidence/MOD-K/MOD-K-build-01/WORKLOG.md)
 
 ### DEMO-03　专业分析与组版联动
 

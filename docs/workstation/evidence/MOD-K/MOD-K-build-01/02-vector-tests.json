@@ -1,0 +1,122 @@
+{
+  "task": "MOD-K",
+  "contractVersion": "1.0.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-17T00:52:41+0800",
+  "pass": 22,
+  "fail": 0,
+  "scope": "headless Illustrator-style vector layout: K01 marquee selection/transform, K02 artboards/layers/z-order/locking/align/distribute, K03 two independent linked data frames with update-one keeping layout; read-only deterministic SVG render adapter; no GUI/Illustrator/native .ai",
+  "results": [
+    {
+      "id": "B01_contract_version_and_frozen_contracts_56",
+      "ok": true,
+      "detail": "{\"contractVersion\": \"1.0.0\"}"
+    },
+    {
+      "id": "B02_frozen_contracts_unchanged_56_files",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B03_prestate_protected_old_files_and_reference_fixtures_unchanged",
+      "ok": true,
+      "detail": "{\"protectedFiles\": 1338, \"changedCount\": 0, \"changedSample\": [], \"referenceCompared\": 7, \"referenceDiffs\": [], \"contractsDiff\": []}"
+    },
+    {
+      "id": "B04_editor_vector_imports_stdlib_and_same_package_only_no_io_gui",
+      "ok": true,
+      "detail": "{\"editorFiles\": [\"__init__.py\", \"envelope.py\", \"profiles.py\", \"session.py\"], \"badImports\": [], \"badTokens\": []}"
+    },
+    {
+      "id": "B05_vector_render_adapter_imports_stdlib_and_self_only_no_io_gui",
+      "ok": true,
+      "detail": "{\"adapterFiles\": [\"__init__.py\", \"envelope.py\", \"svg.py\"], \"badImports\": [], \"badTokens\": []}"
+    },
+    {
+      "id": "B06_thin_wrapper_stdlib_only_and_readmes_exist",
+      "ok": true,
+      "detail": "{\"wrapperImports\": [\"__future__\", \"os\", \"subprocess\", \"sys\", \"pathlib\"], \"wrapperBad\": []}"
+    },
+    {
+      "id": "B07_error_envelopes_pact_schema_valid",
+      "ok": true,
+      "detail": "{\"valid\": [true, true, true, true, true, true], \"codes\": [\"not_found\", \"validation_failed\", \"validation_failed\", \"validation_failed\", \"unsupported_capability\", \"not_found\"], \"reasons\": [\"artboard_not_found\", \"invalid_dimensions\", \"invalid_number\", \"invalid_dimensions\", \"unsupported_shape_type\", \"frame_not_found\"]}"
+    },
+    {
+      "id": "B08_synthetic_scene_fixture_in_workdir_and_no_canvas_or_third_party_modules",
+      "ok": true,
+      "detail": "{\"fixture\": \"scenes/k03-layout.json\", \"sha256\": \"82eb5ce2f09a7c570f071672192b3ff0937f6da7ef7ae0f3bd9390f659bef8c4\", \"bytes\": 1506, \"thirdPartyModules\": []}"
+    },
+    {
+      "id": "R01_svg_render_deterministic_order_locked_invisible_panel_labels_and_content",
+      "ok": true,
+      "detail": "{\"renderer\": {\"name\": \"adapters.vector_render\", \"version\": \"1.0.0\"}, \"svgBytes\": 3014, \"svgSha256\": \"5e10754a4cfe84ee756ade3cd9ac73cbaabdee7a335dd6a9c4c9e6854961bb98\", \"layerOrder\": [\"layer-0001\", \"layer-0002\", \"layer-0003\"], \"exportedObjectIds\": [\"shape-0001\", \"frame-0001\", \"frame-0002\", \"shape-0002\"], \"skippedHiddenObjectIds\": [\"shape-0003\", \"shape-0004\"], \"skippedHiddenLayerIds\": [\"layer-0003\"], \"lockedObjectIds\": [\"shape-0002\"], \"panelLabels\": [{\"objectId\": \"frame-0001\", \"panelLabel\": \"A\"}, {\"objectId\": \"frame-0002\", \"panelLabel\": \"B<&\"}], \"barCount\": 2, \"pointCount\": 5}"
+    },
+    {
+      "id": "R01b_render_document_and_second_artboard_deterministic",
+      "ok": true,
+      "detail": "{\"documentArtboards\": [\"artboard-0001\", \"artboard-0002\"], \"artboard2Objects\": [\"shape-0005\"], \"artboard2Sha\": \"7eecf18750be692ab9f182900b8ec8f85f552b84aa49bdbb4ca2d439d82548a1\"}"
+    },
+    {
+      "id": "R02_adapter_unsupported_matrix_errors_and_capabilities",
+      "ok": true,
+      "detail": "{\"results\": {\"pdf\": [false, \"unsupported_capability\", \"unsupported_export_format\"], \"png\": [false, \"unsupported_capability\", \"unsupported_export_format\"], \"ai\": [false, \"unsupported_capability\", \"unsupported_export_format\"], \"font-option\": [false, \"unsupported_capability\", \"unsupported_render_option\"], \"raster-option\": [false, \"unsupported_capability\", \"unsupported_render_option\"], \"mask-option\": [false, \"unsupported_capability\", \"unsupported_render_option\"], \"unknown-option\": [false, \"unsupported_capability\", \"unsupported_render_option\"], \"options-type\": [false, \"invalid_request\", \"invalid_options\"], \"schema\": [false, \"unsupported_format\", \"unsupported_snapshot_schema\"], \"fields\": [false, \"validation_failed\", \"invalid_snapshot\"], \"artboard\": [false, \"not_found\", \"artboard_not_found\"], \"object-kind\": [false, \"unsupported_capability\", \"unsupported_object_kind\"], \"shape-type\": [false, \"unsupported_capability\", \"unsupported_shape_type\"], \"content-kind\": [false, \"unsupported_capability\", \"unsupported_frame_data_kind\"]}, \"schemaValid\": true, \"supportedFormats\": [\"svg\"], \"featureMatrix\": [{\"id\": \"svg_rect_ellipse_bars_points\", \"status\": \"supported\"}, {\"id\": \"svg_layers_order_locked_invisible_rules\", \"status\": \"supported\"}, {\"id\": \"svg_panel_labels_plain_text\", \"status\": \"supported\"}, {\"id\": \"K04_paths_anchors_bezier_boolean\", \"status\": \"unsupported_capability\"}, {\"id\": \"K05_typograph..."
+    },
+    {
+      "id": "K01_01_marquee_closed_boundary_exact_hits_modes_and_errors",
+      "ok": true,
+      "detail": "{\"boundaryHits\": [\"shape-0001\", \"shape-0002\", \"shape-0003\"], \"strictTouchGapHits\": [\"shape-0003\"], \"selection\": [\"shape-0003\", \"shape-0004\"], \"badReasons\": {\"bad-mode\": [\"validation_failed\", \"invalid_selection_mode\"], \"bad-rect\": [\"validation_failed\", \"invalid_marquee\"], \"neg-width\": [\"validation_failed\", \"invalid_dimensions\"], \"bool-width\": [\"validation_failed\", \"invalid_number\"], \"nan-height\": [\"validation_failed\", \"invalid_number\"], \"unknown-artboard\": [\"not_found\", \"artboard_not_found\"], \"select-missing\": [\"not_found\", \"object_not_found\"]}, \"selectionNoVersionBump\": true}"
+    },
+    {
+      "id": "K01_02_move_constrained_resize_free_resize_exact_geometry_and_invalid_no_change",
+      "ok": true,
+      "detail": "{\"moved\": [25.0, 15.0, 100.0, 50.0], \"resize200\": [25.0, 15.0, 200.0, 100.0], \"resizeH50\": [25.0, 15.0, 100.0, 50.0], \"free80x80\": [25.0, 15.0, 80.0, 80.0], \"exactGeometry\": [5.5, 6.5, 120.0, 60.0], \"aspectHeight30\": [5.5, 6.5, 60.0, 30.0], \"centerAnchor\": [180.0, 60.0, 80.0, 160.0], \"badReasons\": {\"aspect-conflict\": [\"validation_failed\", \"aspect_ratio_mismatch\"], \"neg-width\": [\"validation_failed\", \"invalid_dimensions\"], \"zero-height\": [\"validation_failed\", \"invalid_dimensions\"], \"bool-height\": [\"validation_failed\", \"invalid_number\"], \"bad-lock\": [\"validation_failed\", \"invalid_boolean\"], \"bad-anchor\": [\"validation_failed\", \"invalid_anchor\"], \"no-dims\": [\"validation_failed\", \"no_dimensions\"], \"geom-nan\": [\"validation_failed\", \"invalid_number\"], \"geom-neg\": [\"validation_failed\", \"invalid_dimensions\"], \"geom-conflict\": [\"validation_failed\", \"aspect_ratio_mismatch\"], \"geom-empty\": [\"validation_failed\", \"no_geometry_change\"], \"move-nan\": [\"validation_failed\", \"invalid_number\"]}}"
+    },
+    {
+      "id": "K01_03_multistep_transform_undo_redo_and_snapshot_reopen",
+      "ok": true,
+      "detail": "{\"afterStep3\": [0.0, 0.0, 300.0, 150.0], \"undo1\": [20.0, 30.0, 200.0, 100.0], \"undo2\": [20.0, 30.0, 100.0, 50.0], \"undo3\": [10.0, 10.0, 100.0, 50.0], \"undo4Objects\": [], \"redo1\": [10.0, 10.0, 100.0, 50.0], \"redo4\": [0.0, 0.0, 300.0, 150.0], \"snapshotReopenEqual\": true, \"reopenUndoGeometry\": [10.0, 10.0, 100.0, 50.0]}"
+    },
+    {
+      "id": "K02_01_multi_artboard_layers_zorder_cross_artboard_and_export_order",
+      "ok": true,
+      "detail": "{\"layerOrderOriginal\": 3, \"paintOrderBefore\": [\"shape-0001\", \"shape-0005\", \"shape-0002\"], \"paintOrderAfterLayerReorder\": [\"shape-0002\", \"shape-0001\", \"shape-0005\"], \"svgExportedAfterReorder\": [\"shape-0002\", \"shape-0001\", \"shape-0005\"], \"afterObjectReorder\": [\"shape-0002\", \"shape-0005\", \"shape-0001\"], \"afterCrossArtboardMove\": [[\"shape-0002\", \"artboard-0001\", \"layer-0002\"], [\"shape-0003\", \"artboard-0001\", \"layer-0001\"], [\"shape-0005\", \"artboard-0001\", \"layer-0001\"], [\"shape-0001\", \"artboard-0001\", \"layer-0001\"]], \"artboard2AfterCrossMove\": [{\"paintIndex\": 0, \"objectId\": \"shape-0004\", \"artboardId\": \"artboard-0002\", \"layerId\": \"layer-0004\", \"layerIndex\": 1, \"objectIndex\": 0, \"kind\": \"shape\", \"visible\": true, \"locked\": false, \"effectiveLocked\": false, \"effectiveVisible\": true}], \"badReasons\": {\"unknown-artboard\": [\"not_found\", \"artboard_not_found\"], \"unknown-layer\": [\"not_found\", \"layer_not_found\"], \"layer-mismatch\": [\"validation_failed\", \"layer_artboard_mismatch\"], \"bad-layer-index\": [\"validation_failed\", \"invalid_index\"], \"bad-layer-index-type\": [\"validation_failed\", \"invalid_index\"], \"bad-object-index\": [\"validation_failed\", \"invalid_index\"], \"bad-object-mismatch\": [\"validation_failed\", \"object_layer_mismatch\"], \"conflict-move\": [\"validation_failed\", \"conflicting_movement\"], \"bad-artboard-index\": [\"validation_failed\", \"invalid_index\"], \"bad-stroke\": [\"validation_failed\", \"invali..."
+    },
+    {
+      "id": "K02_02_locked_objects_and_layers_stay_unchanged_in_selection_ops_and_errors",
+      "ok": true,
+      "detail": "{\"movedIds\": [\"shape-0001\", \"shape-0003\"], \"skippedLockedIds\": [\"shape-0002\", \"shape-0004\", \"shape-0005\"], \"resizeSkippedLocked\": [\"shape-0002\", \"shape-0004\", \"shape-0005\"], \"alignSkippedLocked\": [\"shape-0002\", \"shape-0004\", \"shape-0005\"], \"deletedIds\": [\"shape-0001\", \"shape-0003\"], \"remainingAfterDelete\": [\"shape-0002\", \"shape-0004\", \"shape-0005\"], \"directErrorReasons\": {\"geom-locked\": [\"invalid_command\", \"object_locked\"], \"delete-locked\": [\"invalid_command\", \"object_locked\"], \"move-locked\": [\"invalid_command\", \"object_locked\"], \"reorder-locked\": [\"invalid_command\", \"object_locked\"], \"layer-locked-move\": [\"invalid_command\", \"layer_locked\"], \"layer-locked-geom\": [\"invalid_command\", \"layer_locked\"]}, \"onlyLockedMove\": {\"count\": 0, \"skipped\": [\"shape-0002\"]}, \"afterUnlockMoved\": [60.0, 10.0], \"afterLayerUnlockMoved\": [200.0, 205.0]}"
+    },
+    {
+      "id": "K02_03_align_distribute_exact_positions_insufficient_errors_and_zero_recalc",
+      "ok": true,
+      "detail": "{\"alignModes\": {\"left\": {\"ok\": true, \"probeCalls\": 0}, \"right\": {\"ok\": true, \"probeCalls\": 0}, \"top\": {\"ok\": true, \"probeCalls\": 0}, \"bottom\": {\"ok\": true, \"probeCalls\": 0}, \"centerX\": {\"ok\": true, \"probeCalls\": 0}, \"centerY\": {\"ok\": true, \"probeCalls\": 0}}, \"horizontalDistribution\": {\"ok\": true, \"order\": [\"shape-0001\", \"shape-0002\", \"shape-0003\"], \"centersAfter\": [20.0, 112.5, 205.0], \"gaps\": [92.5, 92.5], \"spacing\": 92.5, \"lockedUnchanged\": true, \"probeCalls\": 0}, \"verticalDistribution\": {\"ok\": true, \"order\": [\"shape-0001\", \"shape-0002\", \"shape-0003\"], \"centersAfter\": [30.0, 82.5, 135.0], \"gaps\": [52.5, 52.5], \"spacing\": 52.5, \"lockedUnchanged\": true, \"probeCalls\": 0}, \"invalidInsufficient\": [\"insufficient_selection\", \"insufficient_selection\"], \"layoutOpsProbeCalls\": 0, \"frameDataUpdateCount\": 0}"
+    },
+    {
+      "id": "K03_01_update_one_frame_changes_only_its_content_other_frame_panel_outer_layout_unchanged",
+      "ok": true,
+      "detail": "{\"update\": {\"frameId\": \"frame-0001\", \"linkId\": \"link-0001\", \"sourceId\": \"chart-A\", \"sourceVersion\": 2, \"bindingVersion\": 2, \"previousSourceVersion\": 1, \"previousBindingVersion\": 1, \"previousContentDigest\": \"sha256:c7599f5d73a7d71b10a7ec3dc2b42a6dddd12c47853c50b87e552c344375ebe6\", \"contentDigest\": \"sha256:82bc76dc0612a9c8b786f4fcc6a6704fef55891cfb57479b93fb90785c0eb4d9\", \"onlyFrameContentChanged\": true}, \"frameAOuterBefore\": [\"      <rect data-role=\\\"frame-outer\\\" x=\\\"40\\\" y=\\\"60\\\" width=\\\"320\\\" height=\\\"240\\\" fill=\\\"#FFFFFF\\\" stroke=\\\"#222222\\\" stroke-width=\\\"1\\\"/>\", \"      <text data-role=\\\"panel-label\\\" x=\\\"52\\\" y=\\\"82\\\" font-family=\\\"sans-serif\\\" font-size=\\\"18\\\" fill=\\\"#222222\\\">A</text>\"], \"frameAOuterAfter\": [\"      <rect data-role=\\\"frame-outer\\\" x=\\\"40\\\" y=\\\"60\\\" width=\\\"320\\\" height=\\\"240\\\" fill=\\\"#FFFFFF\\\" stroke=\\\"#222222\\\" stroke-width=\\\"1\\\"/>\", \"      <text data-role=\\\"panel-label\\\" x=\\\"52\\\" y=\\\"82\\\" font-family=\\\"sans-serif\\\" font-size=\\\"18\\\" fill=\\\"#222222\\\">A</text>\"], \"frameBGroupUnchanged\": true, \"frameAGroupChanged\": true, \"exportedObjectIds\": [\"shape-0001\", \"frame-0001\", \"frame-0002\"], \"panelLabels\": [{\"objectId\": \"frame-0001\", \"panelLabel\": \"A\"}, {\"objectId\": \"frame-0002\", \"panelLabel\": \"B\"}], \"probeCalls\": [{\"kind\": \"frame_data_updated\", \"frameId\": \"frame-0001\", \"linkId\": \"link-0001\", \"sourceId\": \"chart-A\", \"sourceVersion\": 2}], \"frameDataUpdateCount\": 1}"
+    },
+    {
+      "id": "K03_02_independent_refresh_provenance_frozen_and_error_retention",
+      "ok": true,
+      "detail": "{\"provA\": {\"frameId\": \"frame-0001\", \"linkId\": \"link-0001\", \"sourceId\": \"chart-A\", \"sourceVersion\": 1, \"bindingVersion\": 1, \"panelLabel\": \"A\", \"geometry\": {\"x\": 40.0, \"y\": 60.0, \"width\": 320.0, \"height\": 240.0}, \"frozen\": false, \"contentDigest\": \"sha256:c7599f5d73a7d71b10a7ec3dc2b42a6dddd12c47853c50b87e552c344375ebe6\"}, \"provBAfter\": {\"frameId\": \"frame-0002\", \"linkId\": \"link-0002\", \"sourceId\": \"chart-B\", \"sourceVersion\": 3, \"bindingVersion\": 2, \"panelLabel\": \"B\", \"contentDigest\": \"sha256:9284f8107a7495e772ca7a8d95f5e8861394d8efd5b6ad81d73cda2a84791b17\"}, \"errorCases\": {\"source-mismatch\": [\"validation_failed\", \"source_id_mismatch\"], \"bad-source-version-type\": [\"validation_failed\", \"invalid_source_version\"], \"zero-source-version\": [\"validation_failed\", \"invalid_source_version\"], \"missing-data\": [\"not_found\", \"source_data_missing\"], \"unsupported-kind\": [\"unsupported_capability\", \"unsupported_frame_data_kind\"], \"bad-bars\": [\"validation_failed\", \"invalid_frame_data\"], \"negative-bars\": [\"validation_failed\", \"invalid_frame_data\"], \"not-frame\": [\"type_mismatch\", \"not_a_data_frame\"], \"unknown-frame\": [\"not_found\", \"frame_not_found\"]}, \"errorSchemaValid\": true, \"errorsSnapshotUnchanged\": true, \"frozenReason\": \"frame_frozen\", \"frozenSnapshotUnchanged\": true, \"afterUnfreeze\": {\"sourceVersion\": 4, \"bindingVersion\": 3}, \"lockedReason\": \"object_locked\", \"probeCalls\": [\"frame-0002\", \"frame-0002..."
+    },
+    {
+      "id": "K03_03_same_source_two_documents_independent_layout_snapshot_reopen_zero_layout_recalc",
+      "ok": true,
+      "detail": "{\"sharedSourceDeepCopy\": {\"kind\": \"bars\", \"categories\": [\"a\", \"b\"], \"values\": [1.0, 2.0]}, \"layoutOpsProbeCalls\": 0, \"layoutOpsDoNotChangeFrameOrOtherDoc\": true, \"update1\": {\"sourceVersion\": 2, \"bindingVersion\": 2, \"contentDigest\": \"sha256:4d236593be07eced65a12be155065deb00d70137299454f1da540d0dfae45fdd\"}, \"doc1ArtboardAfterLayout\": [120.0, 80.0], \"doc1FrameLocalAfterLayoutAndUpdate\": [30.0, 40.0], \"otherDocSnapshotUnchanged\": true, \"probeCalls\": {\"doc1\": 1, \"doc2\": 0}, \"frameGroupChanged\": true, \"snapshotReopenEqual\": true, \"reopenProbeCallsAfterLayoutAndRefresh\": [0, 1]}"
+    },
+    {
+      "id": "C01_capability_diff_counts_profiles_and_deep_copy_isolation",
+      "ok": true,
+      "detail": "{\"profile\": {\"profileId\": \"illustrator-style\", \"label\": \"Illustrator 风格科研矢量组版（内部参考配置）\", \"referenceKind\": \"internal-reference-profile\", \"desktopSoftware\": \"Adobe Illustrator desktop not installed/downloaded/launched; not a real Illustrator acceptance\", \"documentSchema\": \"vector.document.v1\", \"svgSchema\": \"vector.svg.v1\", \"idSchemes\": {\"artboardId\": \"artboard-0001... stable per artboard\", \"layerId\": \"layer-0001... stable per layer\", \"shapeId\": \"shape-0001... stable per basic shape object\", \"frameId\": \"frame-0001... stable per linked data frame object\", \"linkId\": \"link-0001... stable per frame data binding link\", \"version\": \"r1, r2, ... monotonic document versions\"}, \"coordinateSemantics\": {\"artboard\": \"page position (x,y) plus width/height; objects use artboard-local coordinates\", \"shape\": \"axis-aligned bounding box x,y,width,height with top-left origin; positive finite sizes\", \"frame\": \"outer box geometry/style/panel label fixed across data refresh; only content/binding change on data update\"}, \"layerAndExportOrder\": \"artboardOrder -> artboard.layerOrder (back-to-front) -> layer.objectOrder (back-to-front); locked visible objects are exported with locked markers; invisible layers/objects are skipped\", \"marqueeBoundaryRule\": \"closed_intersect (closed rectangle intersection: touching edges count as hit)\", \"lockSemantics\": \"locked objects and objects on locked layers are skipped by..."
+    },
+    {
+      "id": "C02_external_unverified_illustrator_no_launch_and_adapter_matrix",
+      "ok": true,
+      "detail": "{\"report\": {\"verified\": false, \"profileId\": \"illustrator-style\", \"policy\": \"headless boundary: no Adobe Illustrator/Illustrator desktop or GUI launch; no download/install; no user Illustrator project/font/config read or write; native .ai/.ait/.pdf parsing/writing not implemented\", \"softwareStatement\": \"Adobe Illustrator desktop software not installed/downloaded/launched by this card; native files, fonts and user data not accessed\", \"nativeFormats\": [\".ai\", \".ait\", \".pdf\"], \"features\": {\"desktopReopen\": false, \"nativeAiRoundTrip\": false, \"editableNativeLayers\": false, \"pdfExport\": false, \"rasterExport\": false, \"fontSubstitution\": false, \"cmykColorManagement\": false, \"maskClipping\": false}, \"requiredForVerification\": \"Owner-approved isolated machine with genuine Adobe Illustrator desktop and synthetic native .ai fixtures; never download/install/launch from this card or read user projects.\", \"noLaunchStatement\": \"This card did not launch, install, download or connect to Adobe Illustrator, any GUI toolkit or any user project/font/config file.\"}, \"adapterSupportedFormats\": [\"svg\"], \"adapterFeatureMatrix\": [{\"id\": \"svg_rect_ellipse_bars_points\", \"status\": \"supported\"}, {\"id\": \"svg_layers_order_locked_invisible_rules\", \"status\": \"supported\"}, {\"id\": \"svg_panel_labels_plain_text\", \"status\": \"supported\"}, {\"id\": \"K04_paths_anchors_bezier_boolean\", \"status\": \"unsupported_capability\"}, {\"..."
+    }
+  ]
+}

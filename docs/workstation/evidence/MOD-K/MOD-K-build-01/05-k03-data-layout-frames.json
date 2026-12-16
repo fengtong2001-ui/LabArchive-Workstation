@@ -1,0 +1,160 @@
+{
+  "task": "MOD-K",
+  "scenario": "K03 two independent linked frames A/B: update A only changes frame A content; panel labels/outer geometry/layout/other frame unchanged; provenance/frozen/errors; shared source in two documents independent; zero layout recalc",
+  "result": {
+    "fixtureSceneId": "k03-two-independent-linked-frames",
+    "frameA": {
+      "frameId": "frame-0001",
+      "linkId": "link-0001",
+      "panelLabel": "A",
+      "sourceId": "chart-A",
+      "bindingBefore": {
+        "linkId": "link-0001",
+        "sourceId": "chart-A",
+        "sourceVersion": 1,
+        "bindingVersion": 1,
+        "contentDigest": "sha256:c7599f5d73a7d71b10a7ec3dc2b42a6dddd12c47853c50b87e552c344375ebe6",
+        "frozen": false
+      },
+      "bindingAfter": {
+        "linkId": "link-0001",
+        "sourceId": "chart-A",
+        "sourceVersion": 2,
+        "bindingVersion": 2,
+        "contentDigest": "sha256:82bc76dc0612a9c8b786f4fcc6a6704fef55891cfb57479b93fb90785c0eb4d9",
+        "frozen": false
+      },
+      "outerBefore": [
+        "      <rect data-role=\"frame-outer\" x=\"40\" y=\"60\" width=\"320\" height=\"240\" fill=\"#FFFFFF\" stroke=\"#222222\" stroke-width=\"1\"/>",
+        "      <text data-role=\"panel-label\" x=\"52\" y=\"82\" font-family=\"sans-serif\" font-size=\"18\" fill=\"#222222\">A</text>"
+      ],
+      "outerAfter": [
+        "      <rect data-role=\"frame-outer\" x=\"40\" y=\"60\" width=\"320\" height=\"240\" fill=\"#FFFFFF\" stroke=\"#222222\" stroke-width=\"1\"/>",
+        "      <text data-role=\"panel-label\" x=\"52\" y=\"82\" font-family=\"sans-serif\" font-size=\"18\" fill=\"#222222\">A</text>"
+      ],
+      "geometryBefore": {
+        "x": 40.0,
+        "y": 60.0,
+        "width": 320.0,
+        "height": 240.0
+      },
+      "geometryAfter": {
+        "x": 40.0,
+        "y": 60.0,
+        "width": 320.0,
+        "height": 240.0
+      },
+      "styleBefore": {
+        "fill": "#FFFFFF",
+        "stroke": "#222222",
+        "strokeWidth": 1.0
+      },
+      "styleAfter": {
+        "fill": "#FFFFFF",
+        "stroke": "#222222",
+        "strokeWidth": 1.0
+      }
+    },
+    "frameB": {
+      "frameId": "frame-0002",
+      "linkId": "link-0002",
+      "panelLabel": "B",
+      "sourceId": "chart-B",
+      "binding": {
+        "linkId": "link-0002",
+        "sourceId": "chart-B",
+        "sourceVersion": 1,
+        "bindingVersion": 1,
+        "contentDigest": "sha256:d46601b90cf7dce2f04dce0d0fb13cc8fb194e78f198cd93e1ccf1bea6269eac",
+        "frozen": false
+      },
+      "groupUnchangedAfterAUpdate": true,
+      "outer": [
+        "      <rect data-role=\"frame-outer\" x=\"420\" y=\"60\" width=\"320\" height=\"240\" fill=\"#FFFFFF\" stroke=\"#111111\" stroke-width=\"1.5\"/>",
+        "      <text data-role=\"panel-label\" x=\"432\" y=\"82\" font-family=\"sans-serif\" font-size=\"18\" fill=\"#222222\">B</text>"
+      ]
+    },
+    "layout": {
+      "exportedObjectIds": [
+        "shape-0001",
+        "frame-0001",
+        "frame-0002"
+      ],
+      "layerOrder": [
+        "layer-0001",
+        "layer-0002"
+      ],
+      "panelLabels": [
+        {
+          "objectId": "frame-0001",
+          "panelLabel": "A"
+        },
+        {
+          "objectId": "frame-0002",
+          "panelLabel": "B"
+        }
+      ],
+      "probeCallsAfterAUpdate": [
+        {
+          "kind": "frame_data_updated",
+          "frameId": "frame-0001",
+          "linkId": "link-0001",
+          "sourceId": "chart-A",
+          "sourceVersion": 2
+        }
+      ],
+      "frameDataUpdateCount": 1
+    },
+    "provenanceErrors": {
+      "source-mismatch": [
+        "validation_failed",
+        "source_id_mismatch"
+      ],
+      "bad-source-version-type": [
+        "validation_failed",
+        "invalid_source_version"
+      ],
+      "zero-source-version": [
+        "validation_failed",
+        "invalid_source_version"
+      ],
+      "missing-data": [
+        "not_found",
+        "source_data_missing"
+      ],
+      "unsupported-kind": [
+        "unsupported_capability",
+        "unsupported_frame_data_kind"
+      ],
+      "bad-bars": [
+        "validation_failed",
+        "invalid_frame_data"
+      ],
+      "negative-bars": [
+        "validation_failed",
+        "invalid_frame_data"
+      ],
+      "not-frame": [
+        "type_mismatch",
+        "not_a_data_frame"
+      ],
+      "unknown-frame": [
+        "not_found",
+        "frame_not_found"
+      ]
+    },
+    "frozenAndLocked": {
+      "frozenReason": "frame_frozen",
+      "lockedReason": "object_locked"
+    },
+    "sharedSourceDocs": {
+      "layoutOpsProbeCalls": 0,
+      "snapshotReopenEqual": true,
+      "doc1ProbeCalls": 1,
+      "doc2ProbeCalls": 0,
+      "otherDocUnchanged": true,
+      "reopenProbeCallsAfterLayout": 0,
+      "reopenProbeCallsAfterRefresh": 1
+    }
+  }
+}
