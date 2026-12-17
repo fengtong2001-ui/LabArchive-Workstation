@@ -8,7 +8,7 @@
 
 ## 当前 EXT / EXT-G06　PowerPoint 图片裁切与表格结构编辑（G06 扩展）
 
-状态 TODO　职责 演示　负责人 待领取
+状态 ACTIVE　职责 演示　负责人 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G06-build-01，2026-12-17）
 
 下一步　在 editors/slides 增量实现图片形状与可恢复裁切、表格行列/单元格结构编辑及快照/撤销兼容（保持 tests/slides 57/0、ext_g04 26/0、ext_g05 22/0 与既有回归）
 
@@ -70,7 +70,7 @@
 | EXT | EXT-F06 | Word 引文、图注、目录与交叉引用（F06 扩展） | MOD-F, MOD-J, EXT-F04, EXT-F05, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F06-build-01，2026-12-17） |
 | EXT | EXT-G04 | PowerPoint 主题、母版、版式与占位符（G04 扩展） | MOD-G, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G04-build-01，2026-12-17） |
 | EXT | EXT-G05 | PowerPoint 放映、演讲者视图与备注隔离（G05 扩展） | MOD-G, EXT-G04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G05-build-01，2026-12-17） |
-| EXT | EXT-G06 | PowerPoint 图片裁切与表格结构编辑（G06 扩展） | MOD-G, EXT-G04, EXT-G05, GAP-01 | TODO | 演示 |
+| EXT | EXT-G06 | PowerPoint 图片裁切与表格结构编辑（G06 扩展） | MOD-G, EXT-G04, EXT-G05, GAP-01 | ACTIVE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G06-build-01，2026-12-17） |
 
 ## 交付和复验条件
 
@@ -533,3 +533,5 @@ G06 通过：裁切图片并修改表格行列；裁切可恢复，表格结构�
 接续动作　在 editors/slides 增量实现图片形状与可恢复裁切、表格行列/单元格结构编辑及快照/撤销兼容（保持 tests/slides 57/0、ext_g04 26/0、ext_g05 22/0 与既有回归）
 
 范围　editors/slides、图片裁切与表格结构模型（从 GAP-01 子卡 GAP-EXT-powerpoint-G06-macos-arm64 立卡）
+
+[evidence/EXT-G06/EXT-G06-build-01/00-pre-state.json](evidence/EXT-G06/EXT-G06-build-01/00-pre-state.json)　[evidence/EXT-G06/EXT-G06-build-01/01-env-and-files.txt](evidence/EXT-G06/EXT-G06-build-01/01-env-and-files.txt)　[evidence/EXT-G06/EXT-G06-build-01/02-ext-g06-tests.json](evidence/EXT-G06/EXT-G06-build-01/02-ext-g06-tests.json)　[evidence/EXT-G06/EXT-G06-build-01/02-ext-g06-tests.txt](evidence/EXT-G06/EXT-G06-build-01/02-ext-g06-tests.txt)　[evidence/EXT-G06/EXT-G06-build-01/03-g06-image-png-insert.json](evidence/EXT-G06/EXT-G06-build-01/03-g06-image-png-insert.json)　[evidence/EXT-G06/EXT-G06-build-01/04-g06-image-crop-restore.json](evidence/EXT-G06/EXT-G06-build-01/04-g06-image-crop-restore.json)　[evidence/EXT-G06/EXT-G06-build-01/05-g06-table-structure-rows-cols.json](evidence/EXT-G06/EXT-G06-build-01/05-g06-table-structure-rows-cols.json)　[evidence/EXT-G06/EXT-G06-build-01/06-g06-table-cells-structure-preserved.json](evidence/EXT-G06/EXT-G06-build-01/06-g06-table-cells-structure-preserved.json)　[evidence/EXT-G06/EXT-G06-build-01/07-g06-clone-snapshot-undo-errors.json](evidence/EXT-G06/EXT-G06-build-01/07-g06-clone-snapshot-undo-errors.json)　[evidence/EXT-G06/EXT-G06-build-01/08-g06-unicode-boundary-static.json](evidence/EXT-G06/EXT-G06-build-01/08-g06-unicode-boundary-static.json)　[evidence/EXT-G06/EXT-G06-build-01/09-g06-capabilities-external.json](evidence/EXT-G06/EXT-G06-build-01/09-g06-capabilities-external.json)　[evidence/EXT-G06/EXT-G06-build-01/10-boundary-guard.json](evidence/EXT-G06/EXT-G06-build-01/10-boundary-guard.json)　[evidence/EXT-G06/EXT-G06-build-01/11-final-check.txt](evidence/EXT-G06/EXT-G06-build-01/11-final-check.txt)　[evidence/EXT-G06/EXT-G06-build-01/ADR-27-slides-image-crop-table.md](evidence/EXT-G06/EXT-G06-build-01/ADR-27-slides-image-crop-table.md)　[evidence/EXT-G06/EXT-G06-build-01/README.md](evidence/EXT-G06/EXT-G06-build-01/README.md)　[evidence/EXT-G06/EXT-G06-build-01/WORKLOG.md](evidence/EXT-G06/EXT-G06-build-01/WORKLOG.md)

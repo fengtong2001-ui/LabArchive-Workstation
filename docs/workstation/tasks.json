@@ -1621,10 +1621,27 @@
       "scope": "editors/slides、图片裁切与表格结构模型（从 GAP-01 子卡 GAP-EXT-powerpoint-G06-macos-arm64 立卡）",
       "accept": "G06 通过：裁切图片并修改表格行列；裁切可恢复，表格结构保持",
       "resume": "在 editors/slides 增量实现图片形状与可恢复裁切、表格行列/单元格结构编辑及快照/撤销兼容（保持 tests/slides 57/0、ext_g04 26/0、ext_g05 22/0 与既有回归）",
-      "state": "TODO",
-      "owner": "",
+      "state": "ACTIVE",
+      "owner": "叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G06-build-01，2026-12-17）",
       "blocker": "",
-      "evidence": [],
+      "evidence": [
+        "evidence/EXT-G06/EXT-G06-build-01/00-pre-state.json",
+        "evidence/EXT-G06/EXT-G06-build-01/01-env-and-files.txt",
+        "evidence/EXT-G06/EXT-G06-build-01/02-ext-g06-tests.json",
+        "evidence/EXT-G06/EXT-G06-build-01/02-ext-g06-tests.txt",
+        "evidence/EXT-G06/EXT-G06-build-01/03-g06-image-png-insert.json",
+        "evidence/EXT-G06/EXT-G06-build-01/04-g06-image-crop-restore.json",
+        "evidence/EXT-G06/EXT-G06-build-01/05-g06-table-structure-rows-cols.json",
+        "evidence/EXT-G06/EXT-G06-build-01/06-g06-table-cells-structure-preserved.json",
+        "evidence/EXT-G06/EXT-G06-build-01/07-g06-clone-snapshot-undo-errors.json",
+        "evidence/EXT-G06/EXT-G06-build-01/08-g06-unicode-boundary-static.json",
+        "evidence/EXT-G06/EXT-G06-build-01/09-g06-capabilities-external.json",
+        "evidence/EXT-G06/EXT-G06-build-01/10-boundary-guard.json",
+        "evidence/EXT-G06/EXT-G06-build-01/11-final-check.txt",
+        "evidence/EXT-G06/EXT-G06-build-01/ADR-27-slides-image-crop-table.md",
+        "evidence/EXT-G06/EXT-G06-build-01/README.md",
+        "evidence/EXT-G06/EXT-G06-build-01/WORKLOG.md"
+      ],
       "reviewer": ""
     }
   ]
