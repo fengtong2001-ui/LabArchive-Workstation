@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-17",
-  "current": "WIN-01",
+  "current": "EXT-C04",
   "handoff": "HANDOFF.md",
   "tasks": [
     {
@@ -1252,6 +1252,24 @@
         "evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/WORKLOG.md"
       ],
       "reviewer": "肥鱼独立复跑 tests/prism 50/0、tests/fileio 31/0、tests/gap 16/0 全 exit 0，A/B 去 ranAt 与 inode/mtimeNs 元数据后 02 与场景 JSON 一致且与证据一致；13 个 runner 的 fix_guard_changed 逐文件确认为对照 prestate 散列（ext_a04/fileio/gap 正确、prism 空集）；独立复算 06 的 17 文件原/新散列、fixGuardScope 与 prestate∩17 runner、actualChanged 均一致且 unauthorizedDiffs 0；07 all17Changed/onlyGuardSectionsChanged/testsGridUnchanged 与 08 的 14 项证据自检散列核对通过，检查 ID 除授权 G11 改名外全部一致；prestate 1441 受保护旧文件、参考夹具 7、contracts 56、catalog SHA 0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe 0 变化，其他 35 项任务未变；全量套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、grid 56/0、ext_a04 20/0、document 47/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0、m1 6/6 215 断言、arch 0 违规、check.py/--baseline 均 0；无残留进程/__pycache__"
+    },
+    {
+      "id": "EXT-C04",
+      "phase": "EXT",
+      "title": "Prism 分组数据与子列（C04 扩展）",
+      "depends": [
+        "MOD-C",
+        "GAP-01"
+      ],
+      "role": "统计",
+      "scope": "editors/prism、统计计算包（从 GAP-01 子卡 GAP-EXT-prism-C04-macos-arm64 立卡）",
+      "accept": "C04 通过：建立 Grouped、XY、重复值子列，组与子列映射明确，配对错位时拒绝计算",
+      "resume": "在 editors/prism 增量实现 Grouped/XY/重复值子列与组-子列映射、配对错位拒绝计算（含快照/撤销/错误信封/兼容守卫透明同步），保持 Column 表与 C01–C03/Q01 既有回归与 tests/prism 50/0",
+      "state": "TODO",
+      "owner": "",
+      "blocker": "",
+      "evidence": [],
+      "reviewer": ""
     }
   ]
 }

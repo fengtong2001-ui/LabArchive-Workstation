@@ -2,23 +2,23 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-17。工程任务已验收 32/36。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-17。工程任务已验收 32/37。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
-## 当前 M5 / WIN-01　Windows 宿主与实机
+## 当前 EXT / EXT-C04　Prism 分组数据与子列（C04 扩展）
 
-状态 TODO　职责 平台　负责人 待领取
+状态 TODO　职责 统计　负责人 待领取
 
-下一步　先核对系统能力表与文件锁行为
+下一步　在 editors/prism 增量实现 Grouped/XY/重复值子列与组-子列映射、配对错位拒绝计算（含快照/撤销/错误信封/兼容守卫透明同步），保持 Column 表与 C01–C03/Q01 既有回归与 tests/prism 50/0
 
-范围　hosts/win 及跨平台兼容夹具
+范围　editors/prism、统计计算包（从 GAP-01 子卡 GAP-EXT-prism-C04-macos-arm64 立卡）
 
-通过条件　两平台独立跑 S1–S5；WinUI、安装、中文输入和路径均有实机证据
+通过条件　C04 通过：建立 Grouped、XY、重复值子列，组与子列映射明确，配对错位时拒绝计算
 
-其他可推进项　STAB-01
+其他可推进项　STAB-01、WIN-01
 
-直接后续项（仍需核对全部依赖）　REL-01
+直接后续项（仍需核对全部依赖）　无
 
 ## 全部任务
 
@@ -60,6 +60,7 @@
 | 持续 | FULL-01 | 逐款完成还原验收 | REL-01 | TODO | 产品与质量 |
 | EXT | EXT-A04 | Excel 筛选与多列排序（A04 扩展） | MOD-A, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-A04-build-01，2026-12-17） |
 | EXT | FIX-GUARD-01 | 旧测试守卫同步（Prism、IO、GAP） | EXT-A04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 FIX-GUARD-01-build-01，2026-12-17） |
+| EXT | EXT-C04 | Prism 分组数据与子列（C04 扩展） | MOD-C, GAP-01 | TODO | 统计 |
 
 ## 交付和复验条件
 
@@ -414,3 +415,11 @@ A04 通过：隐藏部分行后按多列排序，整行记录的身份与公式�
 范围　tools/prism、tools/fileio、tools/gap 及既有 17 个跨任务 prestate 守卫 runner（仅守卫豁免段与 GAP-01 G11 只读断言；不改业务代码与行为断言）
 
 [evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/00-pre-state.json](evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/00-pre-state.json)　[evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/01-env-and-files.txt](evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/01-env-and-files.txt)　[evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/02-prism-tests.json](evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/02-prism-tests.json)　[evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/02-prism-tests.txt](evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/02-prism-tests.txt)　[evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/03-fileio-tests.json](evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/03-fileio-tests.json)　[evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/03-fileio-tests.txt](evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/03-fileio-tests.txt)　[evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/04-gap-tests.json](evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/04-gap-tests.json)　[evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/04-gap-tests.txt](evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/04-gap-tests.txt)　[evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/05-all-suites.json](evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/05-all-suites.json)　[evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/06-guard-sync-original-and-new-hashes.json](evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/06-guard-sync-original-and-new-hashes.json)　[evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/07-boundary-static.json](evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/07-boundary-static.json)　[evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/08-final-check.txt](evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/08-final-check.txt)　[evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/ADR-16-guard-sync.md](evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/ADR-16-guard-sync.md)　[evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/README.md](evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/README.md)　[evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/WORKLOG.md](evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/WORKLOG.md)
+
+### EXT-C04　Prism 分组数据与子列（C04 扩展）
+
+C04 通过：建立 Grouped、XY、重复值子列，组与子列映射明确，配对错位时拒绝计算
+
+接续动作　在 editors/prism 增量实现 Grouped/XY/重复值子列与组-子列映射、配对错位拒绝计算（含快照/撤销/错误信封/兼容守卫透明同步），保持 Column 表与 C01–C03/Q01 既有回归与 tests/prism 50/0
+
+范围　editors/prism、统计计算包（从 GAP-01 子卡 GAP-EXT-prism-C04-macos-arm64 立卡）

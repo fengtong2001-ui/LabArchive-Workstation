@@ -1,5 +1,11 @@
 # 交接日志
 
+## 2026-12-17　按主人指示从 GAP-01 扩展子卡立卡 EXT-C04（Prism 分组数据与子列）
+
+**来源**　主人指示「从扩展子卡里选功能继续」。EXT-A04 关闭后从 GAP-01 的 macOS P1 高频缺口选 **GAP-EXT-prism-C04-macos-arm64**（Prism C04 分组数据：建立 Grouped、XY、重复值子列；通过条件：组与子列映射明确，配对错位时拒绝计算）立为正式扩展任务 **EXT-C04**，phase EXT、role 统计、depends MOD-C/GAP-01、scope「editors/prism、统计计算包（从 GAP-01 子卡 GAP-EXT-prism-C04-macos-arm64 立卡）」；其余 128 张扩展子卡保持证据记录，未改 WIN-01/REL-01/FULL-01/STAB-01 状态。
+
+**状态**　`tasks.json`：新增 EXT-C04（TODO，current 切到 EXT-C04）；36→37 tasks、DONE 32/37；`check.py --sync` 重建 STATUS.md；待派叮咚鸡。注：EXT-C04 若修改既有 `editors/prism`（或 `workers/stats`）文件，会触发 16 个既有 prestate 守卫的 `ext_c04_scope` 透明豁免更新（`tools/grid` 不涉）；`fix_guard_scope` 机制已使守卫 runner 自豁免，不再级联。
+
 ## 2026-12-17　FIX-GUARD-01 二轮复核通过，置 DONE（工单 FIX-GUARD-01-build-01）
 
 **复核**　肥鱼在全新 workdir/out-dir 复跑 `tests/prism` 50/0、`tests/fileio` 31/0、`tests/gap` 16/0 全 exit 0；A/B 去 `ranAt` 与 inode/mtimeNs 元数据后 02 与场景 JSON 一致且与证据一致；逐文件核对 13 个 runner 的 `fix_guard_changed` 已改为 `sha_file(gp) != pre_hash`（JSON 类 runner 用 `sha_bytes`），不再恒真；`ext_a04`/`fileio`/`gap` 写法正确，`prism` 空集不涉及；独立复算 06 的 17 个 runner 原/新散列与磁盘一致且均实际变更、`fixGuardScope` 等于各 prestate ∩ 17 runner、`actualChangedVsPrestate` 一致、`unauthorizedDiffs` 0；07 的 `all17Changed`/`onlyGuardSectionsChanged`/`testsGridUnchanged` 与 08 的 14 项证据自检散列均核对通过；检查 ID 除授权 G11 改名外全部一致；全量套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、grid 56/0、ext_a04 20/0、document 47/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0、m1 6/6 215 断言、arch 0 违规、check.py/--baseline 均 0；prestate 1441 受保护旧文件、参考夹具 7、contracts 56、catalog SHA-256 `0ece6bac…` 0 变化，其他 35 项任务未变；无 `__pycache__`/残留进程。
