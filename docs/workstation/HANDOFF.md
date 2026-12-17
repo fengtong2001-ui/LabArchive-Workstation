@@ -1,5 +1,11 @@
 # 交接日志
 
+## 2026-12-17　按主人指示从 GAP-01 扩展子卡立卡 EXT-G05（PowerPoint 放映、演讲者视图与备注隔离）
+
+**来源**　主人指示「从扩展子卡里选功能继续」。EXT-G04 关闭后从 GAP-01 的 macOS P1 缺口选 **GAP-EXT-powerpoint-G05-macos-arm64**（PowerPoint G05 放映与备注：从当前页放映，切至演讲者视图；通过条件：观众视图不含备注，退出回到原页）立为正式扩展任务 **EXT-G05**，phase EXT、role 演示、depends MOD-G/EXT-G04/GAP-01、scope「editors/slides、放映与演讲者视图模型（从 GAP-01 子卡 GAP-EXT-powerpoint-G05-macos-arm64 立卡）」；其余扩展子卡保持证据记录，未改 WIN-01/REL-01/FULL-01/STAB-01 状态。
+
+**状态**　`tasks.json`：新增 EXT-G05（TODO，current 切到 EXT-G05）；45→46 tasks、DONE 41/46；`check.py --sync` 重建 STATUS.md；待派叮咚鸡。注：若仅改已被 19 个守卫 `ext_g04_scope` 覆盖的 `editors/slides/{session.py,README.md}` + 新文件，无需再改守卫；真实 PowerPoint 放映/演讲者视图/GUI/双屏未验如实登记。
+
 ## 2026-12-17　EXT-G04 独立复核通过，置 DONE（工单 EXT-G04-build-01）
 
 **复核**　肥鱼在全新 workdir/out-dir 串行复跑 `tests/ext_g04/run_tests.py` A/B 两次均 exit 0，`SUMMARY EXT-G04 pass=26 fail=0 contractVersion=1.0.0`；02 去 `ranAt` 与证据一致、03–10 场景 JSON A/B 逐字节一致且与证据一致、无绝对临时路径；独立直接调用 `SlidesSession` 冒烟：内置 `theme1/theme2`、标题形状局部颜色覆盖 `#FF0000` 切换 `theme2` 后保留而正文继承 `#F9FAFB`、reset 后恢复主题色；新建母版 `master2`/版式 `layout2` 切换版式后标题/正文文本保留不串页且页面尺寸不变；切到仅标题版式时正文保留为 `orphan=true/layout_placeholder_missing`、切回自动重挂接；显式设 4:3 后切主题/版式保持 4:3；使用中的 `master2/layout2` 删除被拒 `master_in_use/layout_in_use`；按页 `theme1` 覆盖生效；快照含 `design` 重开 `design` 一致且 `get_slide`/尺寸仅 `sessionId` 差异；6 类非法操作 PACT `ErrorResponse` 且状态不变。`tests/slides` 57/0、`tests/document` 47/0、`tests/demo01` 35/0、`tests/demo02` 43/0、`tests/demo03` 16/0、`tests/ext_f04` 26/0、`tests/ext_f05` 27/0、`tests/ext_f06` 27/0、`tests/grid` 56/0、`tests/ext_a04` 20/0、`tests/ext_a05` 23/0、`tests/ext_a06` 23/0、`tests/prism` 50/0、`tests/ext_c04` 25/0、`tests/ext_c05` 24/0、`tests/ext_c06` 23/0；既有全量套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、migrate 17/0、gap 16/0、fileio 31/0 全 exit 0；`tests/m1` 6/6、215 断言；`tools/arch/check_deps.py` 0 违规；`check.py`/`--baseline` 均 0。独立核对 prestate 1614 受保护旧文件 0 差异、allowedScope 2 个 slides 文件实际变更、19 个守卫 runner 仅新增 `ext_g04_scope`（闭包无漏项、预哈希对照非恒真、其余 0 差异；原/新散列与 10 一致），19 套件检查 ID/计数不变；参考夹具 7、contracts 56、`catalog.tsv` SHA-256 `0ece6bac…` 0 变化，其他 44 项任务与立卡前一致；11 的 15 项证据自检散列核对通过；抽查 README/WORKLOG/ADR-25 与能力 6/2/1/2、external `verified=false`、PPTX 适配器降级登记，真实 PowerPoint/WPS 未验已如实登记；无 `__pycache__`/残留进程。
