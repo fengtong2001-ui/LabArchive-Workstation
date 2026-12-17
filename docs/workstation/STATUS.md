@@ -2,23 +2,23 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-17。工程任务已验收 39/44。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-17。工程任务已验收 40/44。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
-## 当前 EXT / EXT-F06　Word 引文、图注、目录与交叉引用（F06 扩展）
+## 当前 M5 / WIN-01　Windows 宿主与实机
 
-状态 TODO　职责 文档　负责人 待领取
+状态 TODO　职责 平台　负责人 待领取
 
-下一步　在 editors/document 增量实现引文/参考文献、图注表注、自动目录与交叉引用及段落移动后同步更新（保持 tests/document 47/0、demo01 35/0、ext_f04 26/0、ext_f05 27/0 与旧快照/DOCX 兼容）
+下一步　先核对系统能力表与文件锁行为
 
-范围　editors/document、引用与目录模型（从 GAP-01 子卡 GAP-EXT-word-F06-macos-arm64 立卡）
+范围　hosts/win 及跨平台兼容夹具
 
-通过条件　F06 通过：插引文、图注、目录及交叉引用；移动段落后编号和参考文献可同步更新
+通过条件　两平台独立跑 S1–S5；WinUI、安装、中文输入和路径均有实机证据
 
-其他可推进项　STAB-01、WIN-01
+其他可推进项　STAB-01
 
-直接后续项（仍需核对全部依赖）　无
+直接后续项（仍需核对全部依赖）　REL-01
 
 ## 全部任务
 
@@ -67,7 +67,7 @@
 | EXT | EXT-A05 | Excel 样式、冻结窗格与分页打印（A05 扩展） | MOD-A, EXT-A04, EXT-A06, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-A05-build-01，2026-12-17） |
 | EXT | EXT-F04 | Word 分节、页眉页脚、页码与横向页面（F04 扩展） | MOD-F, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F04-build-01，2026-12-17） |
 | EXT | EXT-F05 | Word 批注回复、作者范围与修订接受拒绝（F05 扩展） | MOD-F, EXT-F04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F05-build-01，2026-12-17） |
-| EXT | EXT-F06 | Word 引文、图注、目录与交叉引用（F06 扩展） | MOD-F, MOD-J, EXT-F04, EXT-F05, GAP-01 | TODO | 文档 |
+| EXT | EXT-F06 | Word 引文、图注、目录与交叉引用（F06 扩展） | MOD-F, MOD-J, EXT-F04, EXT-F05, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F06-build-01，2026-12-17） |
 
 ## 交付和复验条件
 
@@ -497,6 +497,8 @@ F05 通过：添加批注，开启修订，接受再撤销；作者、范围、�
 
 F06 通过：插引文、图注、目录及交叉引用；移动段落后编号和参考文献可同步更新
 
-接续动作　在 editors/document 增量实现引文/参考文献、图注表注、自动目录与交叉引用及段落移动后同步更新（保持 tests/document 47/0、demo01 35/0、ext_f04 26/0、ext_f05 27/0 与旧快照/DOCX 兼容）
+接续动作　已复核通过并关闭（DONE，2026-12-17 复核：肥鱼新 workdir/out-dir A/B 复跑 tests/ext_f06 两次 exit 0、27 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–10 场景 JSON 逐字节一致且与证据一致、无绝对路径；独立直接调用 DocumentSession 冒烟验证 2 条引文 numeric 首现编号 [1]/[1,2]、参考文献表按首现顺序；移动含 wang+smith 引文的段落前后引文显示变为 [1,2]/[2] 且文献表编号/顺序同步交换；插入两表及交叉引用「表 1」「表 2 第二表」后移动第二表到首位，两表题注/书签与交叉引用同步更新为「表 2」「表 1 第二表」；TOC 生成两级标题条目并随标题段落移动重排；author-year 引文按姓/作者数/年份格式化且文献表按姓排序；快照含 documentRefs 重开完全一致、export_snapshot 不含 documentRefs、旧文档快照无 documentRefs；5 类非法引文条目/未知 key/块/目标/TOC 级别返回 PACT ErrorResponse 且状态不变；tests/document 47/0、tests/demo01 35/0、tests/ext_f04 26/0、tests/ext_f05 27/0、tests/grid 56/0、tests/ext_a04 20/0、tests/ext_a05 23/0、tests/ext_a06 23/0、tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c05 24/0、tests/ext_c06 23/0；全量既有套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0 全 exit 0；m1 6/6 215 断言；arch 0 违规；check.py/--baseline 均 0；prestate 1612 受保护旧文件 0 差异（25 守卫 runner 未改）、allowedScope 2 文档文件实际变更、参考夹具 7/contracts 56/catalog SHA 0ece6bac… 0 变化，其他 43 项任务与立卡前一致；11 的 15 项证据自检散列核对通过；抽查 README/WORKLOG/ADR-24 与能力 5/1/1/2、external verified=false、DOCX 扁平文本降级登记，真实 Word/WPS 域更新未验已如实登记；无残留进程/__pycache__）。交付：在 editors/document 增量实现引文/参考文献、图注表注、自动目录与交叉引用及段落移动后同步更新（保持 tests/document 47/0、demo01 35/0、ext_f04 26/0、ext_f05 27/0 与旧快照/DOCX 兼容）
 
 范围　editors/document、引用与目录模型（从 GAP-01 子卡 GAP-EXT-word-F06-macos-arm64 立卡）
+
+[evidence/EXT-F06/EXT-F06-build-01/00-pre-state.json](evidence/EXT-F06/EXT-F06-build-01/00-pre-state.json)　[evidence/EXT-F06/EXT-F06-build-01/01-env-and-files.txt](evidence/EXT-F06/EXT-F06-build-01/01-env-and-files.txt)　[evidence/EXT-F06/EXT-F06-build-01/02-ext-f06-tests.json](evidence/EXT-F06/EXT-F06-build-01/02-ext-f06-tests.json)　[evidence/EXT-F06/EXT-F06-build-01/02-ext-f06-tests.txt](evidence/EXT-F06/EXT-F06-build-01/02-ext-f06-tests.txt)　[evidence/EXT-F06/EXT-F06-build-01/03-f06-block-move-numbering.json](evidence/EXT-F06/EXT-F06-build-01/03-f06-block-move-numbering.json)　[evidence/EXT-F06/EXT-F06-build-01/04-f06-citations-bibliography.json](evidence/EXT-F06/EXT-F06-build-01/04-f06-citations-bibliography.json)　[evidence/EXT-F06/EXT-F06-build-01/05-f06-cross-references.json](evidence/EXT-F06/EXT-F06-build-01/05-f06-cross-references.json)　[evidence/EXT-F06/EXT-F06-build-01/06-f06-toc-page-numbers.json](evidence/EXT-F06/EXT-F06-build-01/06-f06-toc-page-numbers.json)　[evidence/EXT-F06/EXT-F06-build-01/07-f06-snapshot-undo-errors.json](evidence/EXT-F06/EXT-F06-build-01/07-f06-snapshot-undo-errors.json)　[evidence/EXT-F06/EXT-F06-build-01/08-f06-unicode-boundary-static.json](evidence/EXT-F06/EXT-F06-build-01/08-f06-unicode-boundary-static.json)　[evidence/EXT-F06/EXT-F06-build-01/09-f06-capabilities-external.json](evidence/EXT-F06/EXT-F06-build-01/09-f06-capabilities-external.json)　[evidence/EXT-F06/EXT-F06-build-01/10-boundary-guard.json](evidence/EXT-F06/EXT-F06-build-01/10-boundary-guard.json)　[evidence/EXT-F06/EXT-F06-build-01/11-final-check.txt](evidence/EXT-F06/EXT-F06-build-01/11-final-check.txt)　[evidence/EXT-F06/EXT-F06-build-01/ADR-24-document-citations-toc.md](evidence/EXT-F06/EXT-F06-build-01/ADR-24-document-citations-toc.md)　[evidence/EXT-F06/EXT-F06-build-01/README.md](evidence/EXT-F06/EXT-F06-build-01/README.md)　[evidence/EXT-F06/EXT-F06-build-01/WORKLOG.md](evidence/EXT-F06/EXT-F06-build-01/WORKLOG.md)

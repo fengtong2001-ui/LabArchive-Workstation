@@ -1,0 +1,438 @@
+{
+  "task": "EXT-F06",
+  "scenario": "F06 optional documentRefs snapshot, reopen parity, strict validation and undo/redo",
+  "result": {
+    "S01": {
+      "legacyKeys": [
+        "blocks",
+        "bookmarks",
+        "comments",
+        "documentId",
+        "fields",
+        "header",
+        "pageCapacity",
+        "pageUnits",
+        "schema",
+        "sessionId",
+        "sources",
+        "styles",
+        "title",
+        "version"
+      ],
+      "noRefsKeys": [
+        "blocks",
+        "bookmarks",
+        "comments",
+        "documentId",
+        "fields",
+        "header",
+        "pageCapacity",
+        "pageUnits",
+        "review",
+        "schema",
+        "sections",
+        "sessionId",
+        "sources",
+        "styles",
+        "title",
+        "version"
+      ],
+      "afterKeys": [
+        "blocks",
+        "bookmarks",
+        "comments",
+        "documentId",
+        "documentRefs",
+        "fields",
+        "header",
+        "pageCapacity",
+        "pageUnits",
+        "review",
+        "schema",
+        "sections",
+        "sessionId",
+        "sources",
+        "styles",
+        "title",
+        "version"
+      ]
+    },
+    "S02": {
+      "keys": [
+        "blocks",
+        "bookmarks",
+        "comments",
+        "documentId",
+        "documentRefs",
+        "fields",
+        "header",
+        "pageCapacity",
+        "pageUnits",
+        "review",
+        "schema",
+        "sections",
+        "sessionId",
+        "sources",
+        "styles",
+        "title",
+        "version"
+      ],
+      "planDigest": "sha256:5bdf2491adb48ccd85b8f18c0b7759fa55b6feb44b8554949d59e0d58827d57a",
+      "continued": {
+        "citation": "cit3",
+        "crossRef": "xref4",
+        "bib": "bn2",
+        "toc": "toc2"
+      },
+      "tocEntriesAfter": [
+        {
+          "level": 2,
+          "text": "第二章 方法",
+          "blockId": "p3",
+          "bookmark": "ch2",
+          "page": 2
+        },
+        {
+          "level": 1,
+          "text": "第一章 引言",
+          "blockId": "p1",
+          "bookmark": "ch1",
+          "page": 2
+        }
+      ]
+    },
+    "S03": {
+      "caseCount": 64,
+      "invalid": [
+        {
+          "tag": "refs_not_object",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "refs_wrong_schema",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "refs_extra_key",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "refs_missing_key",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "items_not_list",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "item_unknown_field",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "item_duplicate_key",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "item_empty_title",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "item_bad_year",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "citations_not_list",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "citation_extra_field",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "citation_missing_field",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "citation_dup_id",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "citation_keys_empty",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "citation_key_missing",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "citation_bad_style",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "citation_offsets_bad",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "citation_end_le_start",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "citation_display_text_len",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "citation_block_missing",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "citation_block_non_paragraph",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "citation_block_field",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "crossrefs_not_list",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "crossref_extra_field",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "crossref_missing_field",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "crossref_dup_id",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "crossref_bad_kind",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "crossref_broken_non_bool",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "crossref_empty_target",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "crossref_empty_target_ref",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "crossref_missing_target_broken_false",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "crossref_valid_target_broken_true",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "crossref_invalid_target_nonbroken",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "crossref_block_missing",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "crossref_display_mismatch",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "tocs_not_list",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "toc_extra_field",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "toc_missing_field",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "toc_dup_id",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "toc_block_missing",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "toc_levels_empty",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "toc_levels_bad",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "toc_title_bad",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "toc_title_long",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "toc_entries_not_list",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "toc_entry_bad_level",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "toc_entry_missing_heading",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "toc_entry_page_negative",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "toc_entry_bookmark_bad",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "toc_display_mismatch",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "bibs_not_list",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "bib_extra_field",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "bib_missing_field",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "bib_dup_id",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "bib_block_missing",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "bib_title_bad",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "bib_style_bad",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "bib_entries_not_list",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "bib_entry_extra",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "bib_entry_key_missing",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "bib_entry_number_bad",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "bib_entry_author_year_number",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "bib_entry_text_empty",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "bib_display_mismatch",
+          "rejected": true,
+          "inputUnchanged": true
+        }
+      ]
+    },
+    "S04": {
+      "steps": 7,
+      "undoOk": true,
+      "baseRestored": true,
+      "redoOk": true,
+      "finalTextP": "[1]第 2 章正文",
+      "errorsAtomic": true
+    }
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "task": "EXT-F06",
+  "scenario": "F06 block move, caption/bookmark/section ownership sync and atomic errors",
+  "result": {
+    "M01": {
+      "order1": [
+        "p1",
+        "p3",
+        "p2"
+      ],
+      "order2": [
+        "p3",
+        "p1",
+        "p2"
+      ],
+      "order3": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "noChange": true,
+      "errors": [
+        {
+          "tag": "M01_unknown_block",
+          "code": "not_found",
+          "reason": "block_not_found"
+        },
+        {
+          "tag": "M01_unknown_after",
+          "code": "not_found",
+          "reason": "block_not_found"
+        },
+        {
+          "tag": "M01_unknown_before",
+          "code": "not_found",
+          "reason": "block_not_found"
+        },
+        {
+          "tag": "M01_after_self",
+          "code": "validation_failed",
+          "reason": "invalid_block_move"
+        },
+        {
+          "tag": "M01_before_self",
+          "code": "validation_failed",
+          "reason": "invalid_block_move"
+        },
+        {
+          "tag": "M01_both_targets",
+          "code": "validation_failed",
+          "reason": "invalid_move_target"
+        },
+        {
+          "tag": "M01_after_and_index",
+          "code": "validation_failed",
+          "reason": "invalid_move_target"
+        },
+        {
+          "tag": "M01_no_target",
+          "code": "validation_failed",
+          "reason": "invalid_move_target"
+        },
+        {
+          "tag": "M01_index_negative",
+          "code": "validation_failed",
+          "reason": "invalid_block_move"
+        },
+        {
+          "tag": "M01_index_high",
+          "code": "validation_failed",
+          "reason": "invalid_block_move"
+        },
+        {
+          "tag": "M01_index_float",
+          "code": "validation_failed",
+          "reason": "invalid_block_move"
+        },
+        {
+          "tag": "M01_index_bool",
+          "code": "validation_failed",
+          "reason": "invalid_block_move"
+        }
+      ],
+      "leadingBreakError": {
+        "code": "validation_failed",
+        "reason": "section_break_at_start"
+      }
+    },
+    "M02": {
+      "figures": {
+        "img2": {
+          "number": 1,
+          "bookmark": "fig_1",
+          "caption": "图 1 图乙"
+        },
+        "img1": {
+          "number": 2,
+          "bookmark": "my_fig",
+          "caption": "图 2 图甲"
+        }
+      },
+      "tables": {
+        "t2": {
+          "number": 1,
+          "bookmark": "tbl_1",
+          "caption": "表 1 表乙"
+        },
+        "t1": {
+          "number": 2,
+          "bookmark": "my_tbl",
+          "caption": "表 2 表甲"
+        }
+      },
+      "bookmarks": [
+        "intro_bm",
+        "fig_1",
+        "my_fig",
+        "tbl_1",
+        "my_tbl"
+      ],
+      "commentTargetStable": true,
+      "fieldParagraphStable": true
+    },
+    "M03": {
+      "before": [
+        [
+          "section-0001",
+          [
+            "p1"
+          ]
+        ],
+        [
+          "section-0002",
+          [
+            "p2"
+          ]
+        ]
+      ],
+      "after": [
+        [
+          "section-0001",
+          [
+            "p1",
+            "p2"
+          ]
+        ],
+        [
+          "section-0002",
+          []
+        ]
+      ],
+      "orientations": [
+        "portrait",
+        "landscape"
+      ],
+      "pageCount": 2
+    }
+  }
+}

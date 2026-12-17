@@ -1,0 +1,269 @@
+{
+  "task": "EXT-F06",
+  "scenario": "F06 unicode/boundaries, F04/F05/field coexist and error corpus audit",
+  "result": {
+    "U01": {
+      "pText": "📊[1](李四 & 王五, 2023; 赵六 et al., 2022)(张三, 2024; 张三, 2020)甲乙",
+      "displays": [
+        "[1]",
+        "(李四 & 王五, 2023; 赵六 et al., 2022)",
+        "(张三, 2024; 张三, 2020)"
+      ],
+      "toc": {
+        "title": "目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目目",
+        "entries": [
+          {
+            "level": 1,
+            "text": "第一章 🧪 中文标题",
+            "blockId": "p2",
+            "bookmark": "zh",
+            "page": 1
+          }
+        ]
+      },
+      "bibEntries": [
+        {
+          "key": "zhang2020",
+          "number": null,
+          "authors": [
+            "张三"
+          ],
+          "year": 2020,
+          "title": "同一作者旧作",
+          "journal": "实验学报",
+          "text": "张三 (2020). 同一作者旧作. 实验学报."
+        },
+        {
+          "key": "zhang2024",
+          "number": null,
+          "authors": [
+            "张三"
+          ],
+          "year": 2024,
+          "title": "中文研究一",
+          "journal": "实验学报",
+          "text": "张三 (2024). 中文研究一. 实验学报."
+        },
+        {
+          "key": "li2023",
+          "number": null,
+          "authors": [
+            "李四",
+            "王五"
+          ],
+          "year": 2023,
+          "title": "双作者研究",
+          "journal": "科学通报",
+          "text": "李四; 王五 (2023). 双作者研究. 科学通报."
+        },
+        {
+          "key": "zhao2022",
+          "number": null,
+          "authors": [
+            "赵六",
+            "钱七",
+            "孙八"
+          ],
+          "year": 2022,
+          "title": "三作者研究",
+          "journal": "化学杂志",
+          "text": "赵六; 钱七; 孙八 (2022). 三作者研究. 化学杂志."
+        }
+      ],
+      "crossRef": "第 1 章 第一章 🧪 中文标题",
+      "errors": [
+        {
+          "tag": "U01_author_81",
+          "code": "validation_failed",
+          "reason": "author_too_long"
+        },
+        {
+          "tag": "U01_title_301",
+          "code": "validation_failed",
+          "reason": "citation_title_too_long"
+        },
+        {
+          "tag": "U01_journal_201",
+          "code": "validation_failed",
+          "reason": "journal_too_long"
+        },
+        {
+          "tag": "U01_toc_title_201",
+          "code": "validation_failed",
+          "reason": "invalid_title"
+        },
+        {
+          "tag": "U01_toc_levels_invalid",
+          "code": "validation_failed",
+          "reason": "invalid_toc_levels"
+        },
+        {
+          "tag": "U01_toc_levels_non_list",
+          "code": "validation_failed",
+          "reason": "invalid_toc_levels"
+        },
+        {
+          "tag": "U01_toc_dup_id",
+          "code": "validation_failed",
+          "reason": "duplicate_toc_id"
+        },
+        {
+          "tag": "U01_toc_bad_pos",
+          "code": "not_found",
+          "reason": "block_not_found"
+        },
+        {
+          "tag": "U01_toc_both_pos",
+          "code": "validation_failed",
+          "reason": "invalid_block_move"
+        },
+        {
+          "tag": "U01_update_unknown_toc",
+          "code": "not_found",
+          "reason": "toc_not_found"
+        },
+        {
+          "tag": "U01_delete_unknown_toc",
+          "code": "not_found",
+          "reason": "toc_not_found"
+        },
+        {
+          "tag": "U01_delete_unknown_bib",
+          "code": "not_found",
+          "reason": "bibliography_not_found"
+        }
+      ]
+    },
+    "U02": {
+      "afterF05": {
+        "text": "修正文[1]",
+        "citation": {
+          "citationId": "cit1",
+          "keys": [
+            "smith2024"
+          ],
+          "style": "numeric",
+          "blockId": "p1",
+          "start": 3,
+          "end": 6,
+          "displayText": "[1]"
+        },
+        "pendingRevisions": 1
+      },
+      "tocEntries": [
+        {
+          "level": 1,
+          "text": "第一节 标题",
+          "blockId": "p2",
+          "bookmark": "s1",
+          "page": 2
+        },
+        {
+          "level": 1,
+          "text": "第二节 标题",
+          "blockId": "p3",
+          "bookmark": "s2",
+          "page": 3
+        }
+      ],
+      "crossRefPage": "3",
+      "fieldStale": "P = [待刷新：绑定 r1，源 r2]",
+      "fieldFresh": "P = 0.50000000000",
+      "recordedErrors": 112,
+      "reasons": [
+        "author_too_long",
+        "bibliography_not_found",
+        "block_not_found",
+        "citation_key_in_use",
+        "citation_key_not_found",
+        "citation_key_too_long",
+        "citation_not_found",
+        "citation_title_too_long",
+        "comment_not_found",
+        "cross_reference_self",
+        "duplicate_bibliography_id",
+        "duplicate_citation_id",
+        "duplicate_citation_key",
+        "duplicate_reference_id",
+        "duplicate_toc_id",
+        "field_paragraph_not_editable",
+        "invalid_bibliography_id",
+        "invalid_block_move",
+        "invalid_citation_id",
+        "invalid_citation_item",
+        "invalid_citation_key",
+        "invalid_citation_keys",
+        "invalid_citation_style",
+        "invalid_cross_reference_kind",
+        "invalid_cross_reference_target",
+        "invalid_move_target",
+        "invalid_reference_anchor",
+        "invalid_reference_id",
+        "invalid_reference_offset",
+        "invalid_title",
+        "invalid_toc_levels",
+        "journal_too_long",
+        "reference_anchor_conflict",
+        "reference_managed_block",
+        "reference_not_found",
+        "reference_target_not_found",
+        "revision_not_found",
+        "section_break_at_start",
+        "section_break_move_unsupported",
+        "toc_not_found"
+      ],
+      "codes": [
+        "not_found",
+        "validation_failed"
+      ],
+      "allCleanJson": true,
+      "auditErrors": [
+        {
+          "tag": "U02_unknown_item_key",
+          "code": "not_found",
+          "reason": "citation_key_not_found"
+        },
+        {
+          "tag": "U02_bad_toc_level",
+          "code": "validation_failed",
+          "reason": "invalid_toc_levels"
+        },
+        {
+          "tag": "U02_dup_toc",
+          "code": "validation_failed",
+          "reason": "duplicate_toc_id"
+        },
+        {
+          "tag": "U02_bad_crossref_kind",
+          "code": "validation_failed",
+          "reason": "invalid_cross_reference_kind"
+        },
+        {
+          "tag": "U02_bad_bib_style",
+          "code": "validation_failed",
+          "reason": "invalid_citation_style"
+        },
+        {
+          "tag": "U02_bad_move",
+          "code": "validation_failed",
+          "reason": "invalid_block_move"
+        },
+        {
+          "tag": "U02_remove_cited_item",
+          "code": "validation_failed",
+          "reason": "citation_key_in_use"
+        },
+        {
+          "tag": "U02_bad_reply",
+          "code": "not_found",
+          "reason": "comment_not_found"
+        },
+        {
+          "tag": "U02_bad_revision",
+          "code": "not_found",
+          "reason": "revision_not_found"
+        }
+      ]
+    }
+  }
+}

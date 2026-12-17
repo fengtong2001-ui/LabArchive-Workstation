@@ -1,0 +1,596 @@
+{
+  "task": "EXT-F06",
+  "scenario": "F06 citation items, numeric/author-year citations, bibliography and errors",
+  "result": {
+    "C01": {
+      "keys": [
+        "smith2024",
+        "wang2023",
+        "zhao2022",
+        "smith2020",
+        "new2021"
+      ],
+      "errors": [
+        {
+          "tag": "C01_not_list",
+          "code": "validation_failed",
+          "reason": "invalid_citation_item"
+        },
+        {
+          "tag": "C01_item_not_object",
+          "code": "validation_failed",
+          "reason": "invalid_citation_item"
+        },
+        {
+          "tag": "C01_unknown_field",
+          "code": "validation_failed",
+          "reason": "invalid_citation_item"
+        },
+        {
+          "tag": "C01_duplicate_key",
+          "code": "validation_failed",
+          "reason": "duplicate_citation_key"
+        },
+        {
+          "tag": "C01_empty_key",
+          "code": "validation_failed",
+          "reason": "invalid_citation_key"
+        },
+        {
+          "tag": "C01_whitespace_key",
+          "code": "validation_failed",
+          "reason": "invalid_citation_key"
+        },
+        {
+          "tag": "C01_long_key",
+          "code": "validation_failed",
+          "reason": "citation_key_too_long"
+        },
+        {
+          "tag": "C01_authors_not_list",
+          "code": "validation_failed",
+          "reason": "invalid_citation_item"
+        },
+        {
+          "tag": "C01_authors_empty",
+          "code": "validation_failed",
+          "reason": "invalid_citation_item"
+        },
+        {
+          "tag": "C01_author_not_string",
+          "code": "validation_failed",
+          "reason": "invalid_citation_item"
+        },
+        {
+          "tag": "C01_author_empty",
+          "code": "validation_failed",
+          "reason": "invalid_citation_item"
+        },
+        {
+          "tag": "C01_author_long",
+          "code": "validation_failed",
+          "reason": "author_too_long"
+        },
+        {
+          "tag": "C01_year_bool",
+          "code": "validation_failed",
+          "reason": "invalid_citation_item"
+        },
+        {
+          "tag": "C01_year_float",
+          "code": "validation_failed",
+          "reason": "invalid_citation_item"
+        },
+        {
+          "tag": "C01_year_string",
+          "code": "validation_failed",
+          "reason": "invalid_citation_item"
+        },
+        {
+          "tag": "C01_year_zero",
+          "code": "validation_failed",
+          "reason": "invalid_citation_item"
+        },
+        {
+          "tag": "C01_year_high",
+          "code": "validation_failed",
+          "reason": "invalid_citation_item"
+        },
+        {
+          "tag": "C01_title_empty",
+          "code": "validation_failed",
+          "reason": "invalid_citation_item"
+        },
+        {
+          "tag": "C01_title_long",
+          "code": "validation_failed",
+          "reason": "citation_title_too_long"
+        },
+        {
+          "tag": "C01_journal_bad",
+          "code": "validation_failed",
+          "reason": "invalid_citation_item"
+        },
+        {
+          "tag": "C01_journal_long",
+          "code": "validation_failed",
+          "reason": "journal_too_long"
+        },
+        {
+          "tag": "C01_key_id_conflict",
+          "code": "validation_failed",
+          "reason": "invalid_citation_item"
+        },
+        {
+          "tag": "C01_journal_container_conflict",
+          "code": "validation_failed",
+          "reason": "invalid_citation_item"
+        }
+      ],
+      "snapshotSchema": "doc.refs.v1"
+    },
+    "C02": {
+      "beforeDelete": [
+        "ab[1]cdef",
+        "g[1,2]hijkl",
+        "mn[2,3][1]opqr"
+      ],
+      "citations": [
+        {
+          "citationId": "cit1",
+          "keys": [
+            "smith2024"
+          ],
+          "style": "numeric",
+          "blockId": "p1",
+          "start": 2,
+          "end": 5,
+          "displayText": "[1]"
+        },
+        {
+          "citationId": "cit2",
+          "keys": [
+            "wang2023",
+            "smith2024"
+          ],
+          "style": "numeric",
+          "blockId": "p2",
+          "start": 1,
+          "end": 6,
+          "displayText": "[1,2]"
+        },
+        {
+          "citationId": "cit3",
+          "keys": [
+            "zhao2022",
+            "wang2023"
+          ],
+          "style": "numeric",
+          "blockId": "p3",
+          "start": 2,
+          "end": 7,
+          "displayText": "[2,3]"
+        },
+        {
+          "citationId": "cit4",
+          "keys": [
+            "smith2024"
+          ],
+          "style": "numeric",
+          "blockId": "p3",
+          "start": 7,
+          "end": 10,
+          "displayText": "[1]"
+        }
+      ],
+      "bibEntries": [
+        {
+          "key": "smith2024",
+          "number": 1,
+          "authors": [
+            "Smith, J."
+          ],
+          "year": 2024,
+          "title": "Alpha Study",
+          "journal": "Nature",
+          "text": "[1] Smith, J. (2024). Alpha Study. Nature."
+        },
+        {
+          "key": "wang2023",
+          "number": 2,
+          "authors": [
+            "Wang, L.",
+            "Li, M."
+          ],
+          "year": 2023,
+          "title": "Beta Study",
+          "journal": "Science",
+          "text": "[2] Wang, L.; Li, M. (2023). Beta Study. Science."
+        },
+        {
+          "key": "zhao2022",
+          "number": 3,
+          "authors": [
+            "Zhao, Q.",
+            "Sun, R.",
+            "Mu, S."
+          ],
+          "year": 2022,
+          "title": "Gamma Study",
+          "journal": "Cell",
+          "text": "[3] Zhao, Q.; Sun, R.; Mu, S. (2022). Gamma Study. Cell."
+        }
+      ],
+      "afterDelete": {
+        "texts": [
+          "ab[1]cdef",
+          "ghijkl",
+          "mn[2,3][1]opqr"
+        ],
+        "citations": [
+          {
+            "citationId": "cit1",
+            "keys": [
+              "smith2024"
+            ],
+            "style": "numeric",
+            "blockId": "p1",
+            "start": 2,
+            "end": 5,
+            "displayText": "[1]"
+          },
+          {
+            "citationId": "cit3",
+            "keys": [
+              "zhao2022",
+              "wang2023"
+            ],
+            "style": "numeric",
+            "blockId": "p3",
+            "start": 2,
+            "end": 7,
+            "displayText": "[2,3]"
+          },
+          {
+            "citationId": "cit4",
+            "keys": [
+              "smith2024"
+            ],
+            "style": "numeric",
+            "blockId": "p3",
+            "start": 7,
+            "end": 10,
+            "displayText": "[1]"
+          }
+        ],
+        "bibEntries": [
+          {
+            "key": "smith2024",
+            "number": 1,
+            "authors": [
+              "Smith, J."
+            ],
+            "year": 2024,
+            "title": "Alpha Study",
+            "journal": "Nature",
+            "text": "[1] Smith, J. (2024). Alpha Study. Nature."
+          },
+          {
+            "key": "zhao2022",
+            "number": 2,
+            "authors": [
+              "Zhao, Q.",
+              "Sun, R.",
+              "Mu, S."
+            ],
+            "year": 2022,
+            "title": "Gamma Study",
+            "journal": "Cell",
+            "text": "[2] Zhao, Q.; Sun, R.; Mu, S. (2022). Gamma Study. Cell."
+          },
+          {
+            "key": "wang2023",
+            "number": 3,
+            "authors": [
+              "Wang, L.",
+              "Li, M."
+            ],
+            "year": 2023,
+            "title": "Beta Study",
+            "journal": "Science",
+            "text": "[3] Wang, L.; Li, M. (2023). Beta Study. Science."
+          }
+        ]
+      },
+      "removeCitedKeyError": {
+        "code": "validation_failed",
+        "reason": "citation_key_in_use"
+      }
+    },
+    "C03": {
+      "displays": [
+        "(Smith, 2024)",
+        "(Wang & Li, 2023; Smith, 2024)",
+        "(Zhao et al., 2022; Smith, 2020)",
+        "[1]",
+        "(Smith, 2024; Smith, 2020)"
+      ],
+      "bibNumeric": [
+        {
+          "key": "smith2024",
+          "number": 1,
+          "authors": [
+            "Smith, J."
+          ],
+          "year": 2024,
+          "title": "Alpha Study",
+          "journal": "Nature",
+          "text": "[1] Smith, J. (2024). Alpha Study. Nature."
+        },
+        {
+          "key": "wang2023",
+          "number": 2,
+          "authors": [
+            "Wang, L.",
+            "Li, M."
+          ],
+          "year": 2023,
+          "title": "Beta Study",
+          "journal": "Science",
+          "text": "[2] Wang, L.; Li, M. (2023). Beta Study. Science."
+        },
+        {
+          "key": "zhao2022",
+          "number": 3,
+          "authors": [
+            "Zhao, Q.",
+            "Sun, R.",
+            "Mu, S."
+          ],
+          "year": 2022,
+          "title": "Gamma Study",
+          "journal": "Cell",
+          "text": "[3] Zhao, Q.; Sun, R.; Mu, S. (2022). Gamma Study. Cell."
+        },
+        {
+          "key": "smith2020",
+          "number": 4,
+          "authors": [
+            "Smith, J."
+          ],
+          "year": 2020,
+          "title": "Old Study",
+          "journal": "Nature",
+          "text": "[4] Smith, J. (2020). Old Study. Nature."
+        }
+      ],
+      "bibAuthorYear": [
+        {
+          "key": "smith2020",
+          "number": null,
+          "authors": [
+            "Smith, J."
+          ],
+          "year": 2020,
+          "title": "Old Study",
+          "journal": "Nature",
+          "text": "Smith, J. (2020). Old Study. Nature."
+        },
+        {
+          "key": "smith2024",
+          "number": null,
+          "authors": [
+            "Smith, J."
+          ],
+          "year": 2024,
+          "title": "Alpha Study",
+          "journal": "Nature",
+          "text": "Smith, J. (2024). Alpha Study. Nature."
+        },
+        {
+          "key": "wang2023",
+          "number": null,
+          "authors": [
+            "Wang, L.",
+            "Li, M."
+          ],
+          "year": 2023,
+          "title": "Beta Study",
+          "journal": "Science",
+          "text": "Wang, L.; Li, M. (2023). Beta Study. Science."
+        },
+        {
+          "key": "zhao2022",
+          "number": null,
+          "authors": [
+            "Zhao, Q.",
+            "Sun, R.",
+            "Mu, S."
+          ],
+          "year": 2022,
+          "title": "Gamma Study",
+          "journal": "Cell",
+          "text": "Zhao, Q.; Sun, R.; Mu, S. (2022). Gamma Study. Cell."
+        }
+      ],
+      "afterModifyCit1": {
+        "citationId": "cit1",
+        "keys": [
+          "smith2024"
+        ],
+        "style": "author-year",
+        "blockId": "p1",
+        "start": 0,
+        "end": 13,
+        "displayText": "(Smith, 2025)"
+      },
+      "badStyle": {
+        "code": "validation_failed",
+        "reason": "invalid_citation_style"
+      }
+    },
+    "C04": {
+      "errors": [
+        {
+          "tag": "C04_unknown_key",
+          "code": "not_found",
+          "reason": "citation_key_not_found"
+        },
+        {
+          "tag": "C04_keys_not_list",
+          "code": "validation_failed",
+          "reason": "invalid_citation_keys"
+        },
+        {
+          "tag": "C04_keys_empty",
+          "code": "validation_failed",
+          "reason": "invalid_citation_keys"
+        },
+        {
+          "tag": "C04_keys_non_string",
+          "code": "validation_failed",
+          "reason": "invalid_citation_key"
+        },
+        {
+          "tag": "C04_keys_duplicate",
+          "code": "validation_failed",
+          "reason": "duplicate_citation_key"
+        },
+        {
+          "tag": "C04_bad_style",
+          "code": "validation_failed",
+          "reason": "invalid_citation_style"
+        },
+        {
+          "tag": "C04_offset_negative",
+          "code": "validation_failed",
+          "reason": "invalid_reference_offset"
+        },
+        {
+          "tag": "C04_offset_bool",
+          "code": "validation_failed",
+          "reason": "invalid_reference_offset"
+        },
+        {
+          "tag": "C04_offset_float",
+          "code": "validation_failed",
+          "reason": "invalid_reference_offset"
+        },
+        {
+          "tag": "C04_offset_high",
+          "code": "validation_failed",
+          "reason": "invalid_reference_offset"
+        },
+        {
+          "tag": "C04_block_unknown",
+          "code": "not_found",
+          "reason": "block_not_found"
+        },
+        {
+          "tag": "C04_block_non_paragraph",
+          "code": "validation_failed",
+          "reason": "invalid_reference_anchor"
+        },
+        {
+          "tag": "C04_field_paragraph",
+          "code": "validation_failed",
+          "reason": "field_paragraph_not_editable"
+        },
+        {
+          "tag": "C04_offset_inside_anchor",
+          "code": "validation_failed",
+          "reason": "reference_anchor_conflict"
+        },
+        {
+          "tag": "C04_duplicate_citation_id",
+          "code": "validation_failed",
+          "reason": "duplicate_citation_id"
+        },
+        {
+          "tag": "C04_empty_citation_id",
+          "code": "validation_failed",
+          "reason": "invalid_citation_id"
+        },
+        {
+          "tag": "C04_bad_bib_style",
+          "code": "validation_failed",
+          "reason": "invalid_citation_style"
+        },
+        {
+          "tag": "C04_bad_bib_title",
+          "code": "validation_failed",
+          "reason": "invalid_title"
+        },
+        {
+          "tag": "C04_long_bib_title",
+          "code": "validation_failed",
+          "reason": "invalid_title"
+        },
+        {
+          "tag": "C04_empty_bib_id",
+          "code": "validation_failed",
+          "reason": "invalid_bibliography_id"
+        },
+        {
+          "tag": "C04_dup_bib_id",
+          "code": "validation_failed",
+          "reason": "duplicate_bibliography_id"
+        },
+        {
+          "tag": "C04_bib_unknown_pos",
+          "code": "not_found",
+          "reason": "block_not_found"
+        },
+        {
+          "tag": "C04_bib_both_pos",
+          "code": "validation_failed",
+          "reason": "invalid_block_move"
+        },
+        {
+          "tag": "C04_managed_block",
+          "code": "validation_failed",
+          "reason": "reference_managed_block"
+        },
+        {
+          "tag": "C04_delete_unknown_cit",
+          "code": "not_found",
+          "reason": "citation_not_found"
+        },
+        {
+          "tag": "C04_get_unknown_cit",
+          "code": "not_found",
+          "reason": "citation_not_found"
+        },
+        {
+          "tag": "C04_get_unknown_bib",
+          "code": "not_found",
+          "reason": "bibliography_not_found"
+        }
+      ],
+      "afterInsertBeforeAnchor": {
+        "text": "X[1]abc",
+        "citation": {
+          "citationId": "cit1",
+          "keys": [
+            "smith2024"
+          ],
+          "style": "numeric",
+          "blockId": "p1",
+          "start": 1,
+          "end": 4,
+          "displayText": "[1]"
+        }
+      },
+      "conflicts": [
+        {
+          "code": "validation_failed",
+          "reason": "reference_anchor_conflict"
+        },
+        {
+          "code": "validation_failed",
+          "reason": "reference_anchor_conflict"
+        }
+      ]
+    }
+  }
+}

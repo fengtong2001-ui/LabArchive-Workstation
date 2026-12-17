@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-17",
-  "current": "EXT-F06",
+  "current": "WIN-01",
   "handoff": "HANDOFF.md",
   "tasks": [
     {
@@ -1512,12 +1512,29 @@
       "role": "文档",
       "scope": "editors/document、引用与目录模型（从 GAP-01 子卡 GAP-EXT-word-F06-macos-arm64 立卡）",
       "accept": "F06 通过：插引文、图注、目录及交叉引用；移动段落后编号和参考文献可同步更新",
-      "resume": "在 editors/document 增量实现引文/参考文献、图注表注、自动目录与交叉引用及段落移动后同步更新（保持 tests/document 47/0、demo01 35/0、ext_f04 26/0、ext_f05 27/0 与旧快照/DOCX 兼容）",
-      "state": "TODO",
-      "owner": "",
+      "resume": "已复核通过并关闭（DONE，2026-12-17 复核：肥鱼新 workdir/out-dir A/B 复跑 tests/ext_f06 两次 exit 0、27 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–10 场景 JSON 逐字节一致且与证据一致、无绝对路径；独立直接调用 DocumentSession 冒烟验证 2 条引文 numeric 首现编号 [1]/[1,2]、参考文献表按首现顺序；移动含 wang+smith 引文的段落前后引文显示变为 [1,2]/[2] 且文献表编号/顺序同步交换；插入两表及交叉引用「表 1」「表 2 第二表」后移动第二表到首位，两表题注/书签与交叉引用同步更新为「表 2」「表 1 第二表」；TOC 生成两级标题条目并随标题段落移动重排；author-year 引文按姓/作者数/年份格式化且文献表按姓排序；快照含 documentRefs 重开完全一致、export_snapshot 不含 documentRefs、旧文档快照无 documentRefs；5 类非法引文条目/未知 key/块/目标/TOC 级别返回 PACT ErrorResponse 且状态不变；tests/document 47/0、tests/demo01 35/0、tests/ext_f04 26/0、tests/ext_f05 27/0、tests/grid 56/0、tests/ext_a04 20/0、tests/ext_a05 23/0、tests/ext_a06 23/0、tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c05 24/0、tests/ext_c06 23/0；全量既有套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0 全 exit 0；m1 6/6 215 断言；arch 0 违规；check.py/--baseline 均 0；prestate 1612 受保护旧文件 0 差异（25 守卫 runner 未改）、allowedScope 2 文档文件实际变更、参考夹具 7/contracts 56/catalog SHA 0ece6bac… 0 变化，其他 43 项任务与立卡前一致；11 的 15 项证据自检散列核对通过；抽查 README/WORKLOG/ADR-24 与能力 5/1/1/2、external verified=false、DOCX 扁平文本降级登记，真实 Word/WPS 域更新未验已如实登记；无残留进程/__pycache__）。交付：在 editors/document 增量实现引文/参考文献、图注表注、自动目录与交叉引用及段落移动后同步更新（保持 tests/document 47/0、demo01 35/0、ext_f04 26/0、ext_f05 27/0 与旧快照/DOCX 兼容）",
+      "state": "DONE",
+      "owner": "叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F06-build-01，2026-12-17）",
       "blocker": "",
-      "evidence": [],
-      "reviewer": ""
+      "evidence": [
+        "evidence/EXT-F06/EXT-F06-build-01/00-pre-state.json",
+        "evidence/EXT-F06/EXT-F06-build-01/01-env-and-files.txt",
+        "evidence/EXT-F06/EXT-F06-build-01/02-ext-f06-tests.json",
+        "evidence/EXT-F06/EXT-F06-build-01/02-ext-f06-tests.txt",
+        "evidence/EXT-F06/EXT-F06-build-01/03-f06-block-move-numbering.json",
+        "evidence/EXT-F06/EXT-F06-build-01/04-f06-citations-bibliography.json",
+        "evidence/EXT-F06/EXT-F06-build-01/05-f06-cross-references.json",
+        "evidence/EXT-F06/EXT-F06-build-01/06-f06-toc-page-numbers.json",
+        "evidence/EXT-F06/EXT-F06-build-01/07-f06-snapshot-undo-errors.json",
+        "evidence/EXT-F06/EXT-F06-build-01/08-f06-unicode-boundary-static.json",
+        "evidence/EXT-F06/EXT-F06-build-01/09-f06-capabilities-external.json",
+        "evidence/EXT-F06/EXT-F06-build-01/10-boundary-guard.json",
+        "evidence/EXT-F06/EXT-F06-build-01/11-final-check.txt",
+        "evidence/EXT-F06/EXT-F06-build-01/ADR-24-document-citations-toc.md",
+        "evidence/EXT-F06/EXT-F06-build-01/README.md",
+        "evidence/EXT-F06/EXT-F06-build-01/WORKLOG.md"
+      ],
+      "reviewer": "肥鱼独立复跑 tests/ext_f06 A/B：新 workdir/out-dir 两次 exit 0，27 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–10 场景 JSON 字节一致且与证据一致、无绝对临时路径；独立调用 DocumentSession 冒烟：numeric 引文编号/参考文献表、移动段落后引文编号与文献表顺序同步交换、两表移动后题注/书签/交叉引用「表 1/表 2」同步互换、TOC 条目随标题移动重排、author-year 引文与文献表排序、快照 documentRefs 重开一致且 export_snapshot/旧文档无 documentRefs、5 类非法操作 PACT ErrorResponse 且快照不变；tests/document 47/0、tests/demo01 35/0、tests/ext_f04 26/0、tests/ext_f05 27/0、tests/grid 56/0、tests/ext_a04 20/0、tests/ext_a05 23/0、tests/ext_a06 23/0、tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c05 24/0、tests/ext_c06 23/0；既有全量套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0；m1 6/6 215 断言；tools/arch/check_deps.py 0 违规；check.py/--baseline 均 0；prestate 1612 受保护旧文件 0 差异（25 守卫 runner 未改）、allowedScope 2 个文档文件实际变更、参考夹具 7/contracts 56/catalog SHA 256 0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe 0 变化，其他 43 项任务与立卡前一致；11 的 15 项证据自检散列核对通过；能力 5/1/1/2、external verified=false、DOCX 扁平文本降级已如实登记；无残留进程/__pycache__。"
     }
   ]
 }

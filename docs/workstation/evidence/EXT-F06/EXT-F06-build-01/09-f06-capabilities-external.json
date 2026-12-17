@@ -1,0 +1,104 @@
+{
+  "task": "EXT-F06",
+  "scenario": "F06 capability report, external unverified report and legacy DOCX flat export",
+  "result": {
+    "capabilityReport": {
+      "profile": {
+        "profileId": "word-citations-toc-crossrefs-f06-headless",
+        "label": "F06 Word 引文、图注、目录与交叉引用（内部无头扩展）",
+        "referenceKind": "internal-headless-profile",
+        "task": "EXT-F06",
+        "catalogId": "F06",
+        "gapCardId": "GAP-EXT-word-F06-macos-arm64",
+        "notRealDesktopAcceptance": true
+      },
+      "summary": {
+        "supported": 5,
+        "limited_degradation": 1,
+        "unsupported": 1,
+        "unverified_external": 2
+      },
+      "total": 9,
+      "capabilityIds": [
+        "f06_block_move_caption_bookmark_sync",
+        "f06_citations_bibliography_sync",
+        "f06_cross_references_sync",
+        "f06_automatic_toc_page_numbers",
+        "f06_refs_snapshot_undo_legacy_shape",
+        "f06_format_and_manuscript_scope_limits",
+        "f06_native_word_wps_fields_and_gui",
+        "f06_real_word_wps_reopen_update_parity",
+        "f06_real_gui_visual_parity"
+      ],
+      "statuses": [
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "limited_degradation",
+        "unsupported",
+        "unverified_external",
+        "unverified_external"
+      ],
+      "unsupportedCodes": {
+        "f06_native_word_wps_fields_and_gui": "unsupported",
+        "f06_real_word_wps_reopen_update_parity": "unverified_external",
+        "f06_real_gui_visual_parity": "unverified_external"
+      },
+      "disclaimer": "F06 supports only internal headless block moves, plain-text citation/bibliography numbering and formatting, figure/table/heading/page cross-references, generated TOC entries/pages sync, optional documentRefs snapshot and undo; real Word/WPS reopen/field update parity, native DOCX citation/TOC/cross-reference/SEQ fields and GUI/visual acceptance remain unverified or unsupported."
+    },
+    "externalReport": {
+      "verified": false,
+      "profileId": "word-citations-toc-crossrefs-f06-headless",
+      "policy": "headless boundary: no Microsoft Word/WPS/LibreOffice/GUI launch; no download/install; no real user document/config read or write",
+      "softwareStatement": "Microsoft Word, WPS Writer and LibreOffice Writer desktop software were not downloaded, installed or launched by this card; real Word/WPS reopen/update parity for citations/bibliography styles/TOC pages/cross-references and DOCX field parts were not compared",
+      "nativeFormats": [
+        ".docx",
+        ".doc",
+        ".rtf",
+        ".odt"
+      ],
+      "features": {
+        "wordWpsCitationFieldUpdateParity": false,
+        "wordWpsBibliographyStyleFormattingParity": false,
+        "wordWpsTOCPageNumberUpdateParity": false,
+        "wordWpsCrossRefREFSEQUpdateParity": false,
+        "nativeDocxCitationTOCQueryFieldsWriteBack": false,
+        "citationManagerLibraryIntegrationParity": false,
+        "guiLiteratureTOCInteraction": false,
+        "visualAcceptance": false
+      },
+      "requiredForVerification": "Owner-approved isolated machine with genuine Word/WPS desktop and synthetic fixtures; never download/install/launch from this card.",
+      "noLaunchStatement": "This card did not launch, install, download or connect to Word, WPS, LibreOffice, any GUI toolkit, printer driver or any real user document/data/config."
+    },
+    "legacyDocx": {
+      "exportKeys": [
+        "blocks",
+        "bookmarks",
+        "comments",
+        "documentId",
+        "header",
+        "schema",
+        "styles",
+        "title"
+      ],
+      "parts": [
+        "[Content_Types].xml",
+        "_rels/.rels",
+        "word/_rels/document.xml.rels",
+        "word/comments.xml",
+        "word/document.xml",
+        "word/header1.xml",
+        "word/media/image1.png",
+        "word/styles.xml"
+      ],
+      "warnings": [],
+      "hasCitation": true,
+      "hasToc": true,
+      "hasBibliography": true,
+      "hasFieldMarkup": false,
+      "hasTrackedMarkup": false
+    }
+  }
+}

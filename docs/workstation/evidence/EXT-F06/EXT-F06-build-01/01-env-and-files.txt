@@ -1,0 +1,22 @@
+# EXT-F06 环境与文件清单（01-env-and-files）
+
+时间：2026-12-17T19:51:53+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无第三方库/无网络；无新依赖下载/安装；无 GUI/Word/WPS/LibreOffice/Office/打印机/外部桌面软件启动；未读写真实用户文档/配置）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：仅新增 editors/document/outline.py、tests/ext_f06、tools/ext_f06；最小修改既有允许 2 文件 editors/document/{README.md,session.py}；未修改任何守卫 runner（25 个 tools 守卫 runner 全部在 prestate 保护散列内未改，authorizedRegressionGuardOriginalHashes={}）；新增 EXT-F06 证据；交接 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；未改 layout.py/sections.py/review.py/envelope.py/imaging.py/__init__.py、adapters/doc_formats、其他编辑器/适配器/workers、contracts、fixtures、旧证据/catalog/其余 43 任务。
+
+## changed/new source/test files
+a3bb2034a3744f6e82885141a3b20bfa159595243e19a8dd0e3befc2880f488f     28075  editors/document/README.md
+78ac6ef190c31c163cbf6199fe21cc630313256e62789deb6eed39ffd13802f8    159545  editors/document/session.py
+e188d1554b2a0123705883e9f4a587be44689002849f4922d71a78afaa93fbc1     35109  editors/document/outline.py
+0970680db9f2192eb10d9b6b6107e8bcd3436dbadec6f787bff87c9d5257f83f       580  tests/ext_f06/run_tests.py
+a9a0ca4782a2244edc8fec2740b0c068a012a8446795b48fedb70d7705051f79       806  tests/ext_f06/README.md
+14b528573650a95ad2ebe523e511892fa160cce510d1044f72a365f6e80fc774    120744  tools/ext_f06/run_ext_f06_tests.py
+0b7e92ae36abca8a4537e16f444e1684ad611cce8e2e639add485bca2966a9a0       576  tools/ext_f06/README.md
+
+## 说明
+- 既有 editors/document 2 文件原散列见 00-pre-state.json allowedScopeOriginalHashes；outline.py 等新文件不进入 prestate 散列。
+- 00-pre-state.json 捕获于任何代码修改前：protectedTreeFileCount=1612 未排除任何守卫 runner（authorizedRegressionGuardOriginalHashes={}），全部 25 个 tools 守卫保持未改并在 00 受保护散列中 0 差异。
+- 00/01–11/ADR-24/README/WORKLOG 共 16 项证据；11 统一列证据散列（自身除外）；00-pre-state.json 捕获后未改。
+- 无第三方库/下载/安装/网络/GUI/Word/WPS/LibreOffice/Office/打印机/外部桌面软件；临时测试输出只在全新临时目录。
+
