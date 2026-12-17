@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-17",
-  "current": "WIN-01",
+  "current": "EXT-A05",
   "handoff": "HANDOFF.md",
   "tasks": [
     {
@@ -1391,6 +1391,26 @@
         "evidence/EXT-C05/EXT-C05-build-01/WORKLOG.md"
       ],
       "reviewer": "肥鱼独立复跑 tests/ext_c05 A/B：新 workdir/out-dir 两次 exit 0，24 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–09 场景 JSON 字节一致且与证据一致、无绝对临时路径；用 scipy.stats 与手算公式独立交叉核对：单因素不等 n/等均值/4 组 F/p/SS/df/eta² 一致（<1e-9），零组内方差稳定拒绝；平衡 2×3×n=3 双因素 SS 2/292/52/12/358、df/F/各 p/partial eta² 一致，嵌套映射=列表 digest，缺格/不等重复/n=1 稳定拒绝；Bonferroni/Holm 的 raw/adjusted/rank/alphaThreshold/reject 全部与 scipy t 分布+手算一致，并列确定性、显式 pairs 子集正确；f_survival/t_two_sided_p 临界值与网格最大相对误差 5e-15；Grouped 来源 excluded 计数与只读快照不变，Column 返回 unsupported_operation；tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c06 23/0、tests/ext_a06 23/0（检查 ID/计数不变）、tests/grid 56/0、tests/ext_a04 20/0；既有全量套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、document 47/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0；m1 6/6 215 断言；tools/arch/check_deps.py 0 违规；check.py/--baseline 均 0；prestate 1529 受保护旧文件 0 差异、allowedScope 3 个 prism 文件实际变更、ext_a06 守卫仅新增 ext_c05_scope 且预哈希对照/原新散列一致、参考夹具 7/contracts 56/catalog SHA 256 0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe 0 变化，其他 39 项任务与立卡前一致；10 的 14 项证据自检散列核对通过；能力 4/1/1/2、verified=false、真实 Prism/SPSS 未验与不支持方法已如实登记；无残留进程/__pycache__。"
+    },
+    {
+      "id": "EXT-A05",
+      "phase": "EXT",
+      "title": "Excel 样式、冻结窗格与分页打印（A05 扩展）",
+      "depends": [
+        "MOD-A",
+        "EXT-A04",
+        "EXT-A06",
+        "GAP-01"
+      ],
+      "role": "表格",
+      "scope": "editors/grid、样式与打印视图模型（从 GAP-01 子卡 GAP-EXT-excel-A05-macos-arm64 立卡）",
+      "accept": "A05 通过：调整边框、数值格式、冻结窗格及分页；重开后样式、视图与打印区域一致",
+      "resume": "在 editors/grid 增量实现单元格边框/数值格式、冻结窗格、分页与打印区域/打印设置模型及快照兼容（保持 A01–A04/A06/Q05 与 tests/grid 56/0、tests/ext_a04 20/0、tests/ext_a06 23/0）",
+      "state": "TODO",
+      "owner": "",
+      "blocker": "",
+      "evidence": [],
+      "reviewer": ""
     }
   ]
 }
