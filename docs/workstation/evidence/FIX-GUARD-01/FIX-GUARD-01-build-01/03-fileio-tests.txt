@@ -5,11 +5,11 @@ PASS B04_fileio_stdlib_only_no_core_ui_network_user_paths | {"badImports": [], "
 PASS B05_global_original_write_gate_off | {"gate": false}
 PASS B06_error_codes_exist_in_frozen_contract
 PASS B07_pact_schema_available | ErrorResponse
-PASS S01_read_snapshot_no_side_effects_and_idempotent | {"snapshot": {"sha256": "bc0edf827fb648d8fff7be066511846ede5f636605c006be329cdcf81ab94cf7", "size": 6, "modeOctal": "0640", "inode": 49824252}}
+PASS S01_read_snapshot_no_side_effects_and_idempotent | {"snapshot": {"sha256": "bc0edf827fb648d8fff7be066511846ede5f636605c006be329cdcf81ab94cf7", "size": 6, "modeOctal": "0640", "inode": 49833352}}
 PASS S02_single_write_atomic_backup_mode_inode_receipt_journal | {"receipt": {"txId": "tx-1", "items": [{"index": 0, "path": "exp/记录.csv", "oldFingerprint": "sha256:bc0edf827fb648d8fff7be066511846ede5f636605c006be329cdcf81ab94cf7", "newFingerprint": "sha256:7f39e8b726b22f4e2f05a1f6529171a2f7ad9d450b778f4cacfeea4855710ed2", "size": 6, "mode": 416, "modeOctal": "0640", "backupPath": "exp/.labarchive_backups/记录.csv.tx-1.0.ba
 PASS S03_single_idempotent_replay_and_key_conflict | {"replay": true, "conflict": "idempotency_conflict"}
 PASS S04_external_change_stale_fingerprint_conflict_no_overwrite | {"error": {"code": "fingerprint_mismatch", "message": "file changed externally; refusing to overwrite", "scope": {"summary": "file changed externally; refusing to overwrite", "reason": "stale_fingerprint"}, "recoverable": true, "actions": ["compare", "reload", "saveAs"], "traceId": "fileio-0002", "reason": "stale_fingerprint", "details": {"path": "exp/记录.csv
-PASS S05_stale_stat_version_conflict_same_bytes_new_inode | {"error": {"inode": {"expected": 49824260, "current": 49824261}, "mtimeNs": {"expected": 1797490391417513568, "current": 1797490391417688818}}}
+PASS S05_stale_stat_version_conflict_same_bytes_new_inode | {"error": {"inode": {"expected": 49833360, "current": 49833361}, "mtimeNs": {"expected": 1797491058451564212, "current": 1797491058451725919}}}
 PASS S06_staged_external_modification_during_commit_aborts_no_backup_left | {"error": "fingerprint_mismatch", "bytes": "STAGED-EXTERNAL\n"}
 PASS S07_cancel_returns_run_cancelled_no_backup_or_state_dir | {"error": "run_cancelled"}
 PASS S08_readonly_file_rejected_no_side_effects | {"error": "target_not_writable"}

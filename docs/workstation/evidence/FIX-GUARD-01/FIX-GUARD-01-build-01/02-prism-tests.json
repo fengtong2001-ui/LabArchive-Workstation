@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "platform": "macOS-27.2.1-arm64-arm-64bit",
   "python": "3.9.6",
-  "ranAt": "2026-12-17T14:53:11+0800",
+  "ranAt": "2026-12-17T15:04:18+0800",
   "pass": 50,
   "fail": 0,
   "scope": "Q01 numeric baseline, C01 column table/exclusion, C02 equal-variance/Welch, C03 result/graph versioning/styles, STORE hooks",

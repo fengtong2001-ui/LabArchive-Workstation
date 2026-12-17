@@ -45,6 +45,14 @@ python3 docs/workstation/check.py --sync && python3 docs/workstation/check.py &&
 
 前置：`构建/imagej/`（隔离 JRE/JAR/helper 资产）保持存在（仅 `image`/`demo02` 回归使用）；缺失时如实失败，不伪造。FIX-GUARD-01 未下载/安装依赖或启动任何 GUI/Office/外部桌面软件，未读写真实用户数据/库/配置。
 
+## 复核退回修正（2026-12-17 第二轮）
+
+独立复核在首轮全绿基础上发现一处守卫缺陷：13 个下游回归 runner（`demo01/demo02/demo03/document/events/image/migrate/plots/references/slides/statistics/vector/wps`）的 `fix_guard_changed` 循环误写为 `if not gp.exists() or sha_file(gp):`（JSON 类 runner 为 `sha_bytes(gp.read_bytes()):`），非空 64 位 hex 字符串恒真，导致「`fix_guard_scope` 内文件确实已变更」检查恒真而未对照 prestate 散列；`ext_a04`/`fileio`/`gap` 写法原本正确，`prism` 空集不涉及。首轮 17 文件确已变更故套件真实全绿，但该条件可能漏检回退，已修正为：
+
+`pre_hash = pre.get("protectedTreeHashes", {}).get(fg_rel)`，条件 `if not gp.exists() or sha_file(gp) != pre_hash:`（或 `sha_bytes(gp.read_bytes()) != pre_hash`）。
+
+其他断言/计数/豁免集合未改。修正后重跑 22 套件 + m1 + arch + check 三模式全绿，重新生成 `01–08` 证据（`06` 更新新散列/实际变更；`07` 增加 13 runner 对照 prestate 散列的静态核验），并再次置 REVIEW。详见 WORKLOG 第 7 条与 ADR-16。
+
 ## 改动位置与验收映射
 
 | 要求 | 实测/产物 | 证据 |
@@ -58,10 +66,10 @@ python3 docs/workstation/check.py --sync && python3 docs/workstation/check.py &&
 
 ## 证据文件（15 个）
 
-`00-pre-state.json`（修复前 FIX-GUARD-01 TODO/36 任务/current=FIX-GUARD-01/DONE 31、17 runner 原散列、1441 受保护文件散列、contracts/catalog/参考夹具/全套件修复前基线）；`01-env-and-files.txt`；`02-prism-tests.json/.txt`；`03-fileio-tests.json/.txt`；`04-gap-tests.json/.txt`；`05-all-suites.json`（22 套件+m1+arch+check 全量结果与 A/B 原始/规范化标记）；`06-guard-sync-original-and-new-hashes.json`（17 文件原/新散列、逐 runner fix_guard/ext_a04/fix_docver 豁免集合、实际变更清单、授权外 prestate 差异=[]）；`07-boundary-static.json`（仅授权 runner 守卫段改动、业务/旧证据/契约/夹具无变化、无禁用依赖/网络/GUI、无残留进程）；`08-final-check.txt`（最终校验）；`ADR-16-guard-sync.md`；`README.md`；`WORKLOG.md`。
+`00-pre-state.json`（修复前 FIX-GUARD-01 TODO/36 任务/current=FIX-GUARD-01/DONE 31、17 runner 原散列、1441 受保护文件散列、contracts/catalog/参考夹具/全套件修复前基线）；`01-env-and-files.txt`；`02-prism-tests.json/.txt`；`03-fileio-tests.json/.txt`；`04-gap-tests.json/.txt`；`05-all-suites.json`（22 套件+m1+arch+check 全量结果与 A/B 原始/规范化标记）；`06-guard-sync-original-and-new-hashes.json`（17 文件原/新散列、逐 runner fix_guard/ext_a04/fix_docver 豁免集合、实际变更清单、授权外 prestate 差异=[]）；`07-boundary-static.json`（仅授权 runner 守卫段改动、业务/旧证据/契约/夹具无变化、无禁用依赖/网络/GUI、无残留进程；含 13 个下游 runner `fix_guard_changed` 对照 prestate 散列的静态核验与 17 文件 marker 检查）；`08-final-check.txt`（最终校验）；`ADR-16-guard-sync.md`；`README.md`；`WORKLOG.md`。
 
 ## 未验与交接
 
 - 本任务不改变产品能力与真实外部软件验证范围；既有未验项（真实 Excel/WPS/FlowJo/SPSS/Illustrator 等桌面软件、GUI/输入法/录屏、Windows 实机/宿主、PLAN 26–30 性能门槛等）保持原状，未新增未验；未启动任何外部桌面软件/GUI，未读写真实用户数据/库/配置。
 - G11 不再断言任务表冻结计数是该任务接受的显式调整：只保留只读不变量与任务表结构合法性，任务数 ≥34、current 指向有效任务、states 合法；这避免后续合法扩展卡加入时再次误报，同时不削弱只读/确定性检查。
-- 交接：`tasks.json` FIX-GUARD-01 置 REVIEW（owner 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 FIX-GUARD-01-build-01，2026-12-17），evidence 15 项，reviewer/blocker 空，current=FIX-GUARD-01；36 tasks，DONE 31、REVIEW 1、TODO 4；其余 35 项任务定义/依赖/状态未改）；`HANDOFF.md` 顶部追加条目；`STATUS.md` 已由 `check.py --sync` 重建。独立复核请按上方命令在全新临时目录串行运行，抽查 02–08、ADR-16、README/WORKLOG，核对 17 runner 仅守卫段改动、原/新散列、prestate 1441 受保护文件 0 变化与无残留进程；通过后置 DONE，失败退回 ACTIVE。回退：按 `00-pre-state.json` `authorizedGuardSyncOriginalHashes` 恢复 17 runner 原稿（等价逆操作删除守卫豁免段并恢复 G11 旧断言），删除 `docs/workstation/evidence/FIX-GUARD-01/`，恢复 `tasks.json` FIX-GUARD-01 为 `state=TODO`、`owner=""`、`evidence=[]`、`blocker=""`、`reviewer=""`、原 `resume`，删除 HANDOFF 顶部 FIX-GUARD-01 条目并运行 `check.py --sync`。
+- 交接：`tasks.json` FIX-GUARD-01 置 REVIEW（owner 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 FIX-GUARD-01-build-01，2026-12-17），evidence 15 项，reviewer/blocker 空，current=FIX-GUARD-01；36 tasks，DONE 31、REVIEW 1、TODO 4；其余 35 项任务定义/依赖/状态未改）；`HANDOFF.md` 顶部追加条目；`STATUS.md` 已由 `check.py --sync` 重建。独立复核请按上方命令在全新临时目录串行运行，抽查 02–08、ADR-16、README/WORKLOG，重点核对 13 个下游 runner 的 `fix_guard_changed` 已对照 `prestate["protectedTreeHashes"]` 散列且无恒真条件、17 runner 仅守卫段改动与原/新散列、prestate 1441 受保护文件 0 变化与无残留进程；通过后置 DONE，失败退回 ACTIVE。回退：按 `00-pre-state.json` `authorizedGuardSyncOriginalHashes` 恢复 17 runner 原稿（等价逆操作删除守卫豁免段并恢复 G11 旧断言），删除 `docs/workstation/evidence/FIX-GUARD-01/`，恢复 `tasks.json` FIX-GUARD-01 为 `state=TODO`、`owner=""`、`evidence=[]`、`blocker=""`、`reviewer=""`、原 `resume`，删除 HANDOFF 顶部 FIX-GUARD-01 条目并运行 `check.py --sync`。

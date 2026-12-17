@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "platform": "macOS-27.2.1-arm64-arm-64bit",
   "python": "3.9.6",
-  "ranAt": "2026-12-17T14:53:12+0800",
+  "ranAt": "2026-12-17T15:04:19+0800",
   "pass": 31,
   "fail": 0,
   "scope": "single atomic write/backup/conflict/guards, multi-target receipt+compensation, T04 prepare/replace/log_confirm crash recovery, unsafe recovery",
@@ -46,12 +46,12 @@
     {
       "id": "S01_read_snapshot_no_side_effects_and_idempotent",
       "ok": true,
-      "detail": "{\"snapshot\": {\"sha256\": \"bc0edf827fb648d8fff7be066511846ede5f636605c006be329cdcf81ab94cf7\", \"size\": 6, \"modeOctal\": \"0640\", \"inode\": 49824252}}"
+      "detail": "{\"snapshot\": {\"sha256\": \"bc0edf827fb648d8fff7be066511846ede5f636605c006be329cdcf81ab94cf7\", \"size\": 6, \"modeOctal\": \"0640\", \"inode\": 49833352}}"
     },
     {
       "id": "S02_single_write_atomic_backup_mode_inode_receipt_journal",
       "ok": true,
-      "detail": "{\"receipt\": {\"txId\": \"tx-1\", \"items\": [{\"index\": 0, \"path\": \"exp/记录.csv\", \"oldFingerprint\": \"sha256:bc0edf827fb648d8fff7be066511846ede5f636605c006be329cdcf81ab94cf7\", \"newFingerprint\": \"sha256:7f39e8b726b22f4e2f05a1f6529171a2f7ad9d450b778f4cacfeea4855710ed2\", \"size\": 6, \"mode\": 416, \"modeOctal\": \"0640\", \"backupPath\": \"exp/.labarchive_backups/记录.csv.tx-1.0.bak\", \"inodeBefore\": 49824252, \"inodeAfter\": 49824257, \"status\": \"replaced\"}]}, \"journalTypes\": [\"intent\", \"item\", \"confirm\"]}"
+      "detail": "{\"receipt\": {\"txId\": \"tx-1\", \"items\": [{\"index\": 0, \"path\": \"exp/记录.csv\", \"oldFingerprint\": \"sha256:bc0edf827fb648d8fff7be066511846ede5f636605c006be329cdcf81ab94cf7\", \"newFingerprint\": \"sha256:7f39e8b726b22f4e2f05a1f6529171a2f7ad9d450b778f4cacfeea4855710ed2\", \"size\": 6, \"mode\": 416, \"modeOctal\": \"0640\", \"backupPath\": \"exp/.labarchive_backups/记录.csv.tx-1.0.bak\", \"inodeBefore\": 49833352, \"inodeAfter\": 49833357, \"status\": \"replaced\"}]}, \"journalTypes\": [\"intent\", \"item\", \"confirm\"]}"
     },
     {
       "id": "S03_single_idempotent_replay_and_key_conflict",
@@ -66,7 +66,7 @@
     {
       "id": "S05_stale_stat_version_conflict_same_bytes_new_inode",
       "ok": true,
-      "detail": "{\"error\": {\"inode\": {\"expected\": 49824260, \"current\": 49824261}, \"mtimeNs\": {\"expected\": 1797490391417513568, \"current\": 1797490391417688818}}}"
+      "detail": "{\"error\": {\"inode\": {\"expected\": 49833360, \"current\": 49833361}, \"mtimeNs\": {\"expected\": 1797491058451564212, \"current\": 1797491058451725919}}}"
     },
     {
       "id": "S06_staged_external_modification_during_commit_aborts_no_backup_left",

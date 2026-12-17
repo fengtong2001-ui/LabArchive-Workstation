@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "platform": "macOS-27.2.1-arm64-arm-64bit",
   "python": "3.9.6",
-  "ranAt": "2026-12-17T14:53:13+0800",
+  "ranAt": "2026-12-17T15:04:20+0800",
   "pass": 16,
   "fail": 0,
   "scope": "full-catalog gap registry (104 catalog rows x 2 platforms): per-item matrix, profile/platform/module/priority summaries, P0 blockers, P1/P2 extension cards, external software/platform unverified gaps; stdlib-only read-only on repo evidence; no GUI/network/external desktop/real user data",
@@ -97,7 +97,7 @@
     {
       "id": "G11_tool_read_only_no_repo_mutation_and_valid_tasks",
       "ok": true,
-      "detail": "{\"tasksHash\": \"a2f46ae8590bc762d8417ec65864b5710de16c416c096ece30398e1c83c4708f\", \"catalogHash\": \"0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe\", \"prestateHash\": \"a5338f331f5c0fb8e172ac2498b3e2a9010811d23c160ca898b141daf160a0f2\", \"tasks\": 36, \"current\": \"FIX-GUARD-01\", \"validTasks\": true, \"catalogMatchesPrestate\": true, \"reportDeterministic\": true, \"states\": {\"DONE\": 31, \"REVIEW\": 1, \"TODO\": 4}}"
+      "detail": "{\"tasksHash\": \"4d064d4f80169a19ce3f24636dee058e2b759ec761c275808917f4102b19b8bd\", \"catalogHash\": \"0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe\", \"prestateHash\": \"a5338f331f5c0fb8e172ac2498b3e2a9010811d23c160ca898b141daf160a0f2\", \"tasks\": 36, \"current\": \"FIX-GUARD-01\", \"validTasks\": true, \"catalogMatchesPrestate\": true, \"reportDeterministic\": true, \"states\": {\"DONE\": 31, \"REVIEW\": 1, \"TODO\": 4}}"
     }
   ]
 }
