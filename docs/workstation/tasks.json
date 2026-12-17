@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-17",
-  "current": "WIN-01",
+  "current": "EXT-F05",
   "handoff": "HANDOFF.md",
   "tasks": [
     {
@@ -1461,6 +1461,25 @@
         "evidence/EXT-F04/EXT-F04-build-01/WORKLOG.md"
       ],
       "reviewer": "肥鱼独立复跑 tests/ext_f04 A/B：新 workdir/out-dir 两次 exit 0，26 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–09 场景 JSON 字节一致且与证据一致、无绝对临时路径；独立调用 DocumentSession 冒烟：分节/landscape/页眉页脚 4 占位符/restart 与 continue 页码/逐页渲染/planDigest 正确，快照含 sections 重开 pages/sections/digest 一致、旧无节快照无 sections 键、删除节符合并、旧 set_header 兼容、5 类非法操作 PACT ErrorResponse 且快照不变；tests/document 47/0、tests/demo01 35/0、tests/grid 56/0、tests/ext_a04 20/0、tests/ext_a05 23/0、tests/ext_a06 23/0、tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c05 24/0、tests/ext_c06 23/0；既有全量套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0；m1 6/6 215 断言；tools/arch/check_deps.py 0 违规；check.py/--baseline 均 0；prestate 1551 受保护旧文件 0 差异、allowedScope 2 个文档文件实际变更、20 个守卫 runner 仅新增 ext_f04_scope 且预哈希对照/原新散列一致、20 套件检查 ID 与计数全部不变；参考夹具 7/contracts 56/catalog SHA 256 0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe 0 变化，其他 41 项任务与立卡前一致；10 的 14 项证据自检散列核对通过；能力 5/1/1/2、external verified=false、旧 DOCX 单一 header1 降级与真实 Word/WPS 未验已如实登记；无残留进程/__pycache__。"
+    },
+    {
+      "id": "EXT-F05",
+      "phase": "EXT",
+      "title": "Word 批注回复、作者范围与修订接受拒绝（F05 扩展）",
+      "depends": [
+        "MOD-F",
+        "EXT-F04",
+        "GAP-01"
+      ],
+      "role": "文档",
+      "scope": "editors/document、审阅模型（从 GAP-01 子卡 GAP-EXT-word-F05-macos-arm64 立卡）",
+      "accept": "F05 通过：添加批注，开启修订，接受再撤销；作者、范围、回复与修订不串段",
+      "resume": "在 editors/document 增量实现精确范围批注/作者/回复线程与修订追踪/接受拒绝/撤销重做（保持 tests/document 47/0、demo01 35/0、ext_f04 26/0 与旧批注/快照/DOCX 兼容）",
+      "state": "TODO",
+      "owner": "",
+      "blocker": "",
+      "evidence": [],
+      "reviewer": ""
     }
   ]
 }

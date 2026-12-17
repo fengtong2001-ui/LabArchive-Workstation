@@ -1,5 +1,11 @@
 # 交接日志
 
+## 2026-12-17　按主人指示从 GAP-01 扩展子卡立卡 EXT-F05（Word 批注回复、作者范围与修订接受拒绝）
+
+**来源**　主人指示「从扩展子卡里选功能继续」。EXT-F04 关闭后从 GAP-01 的 macOS P1 缺口选 **GAP-EXT-word-F05-macos-arm64**（Word F05 审阅：添加批注，开启修订，接受再撤销；通过条件：作者、范围、回复与修订不串段）立为正式扩展任务 **EXT-F05**，phase EXT、role 文档、depends MOD-F/EXT-F04/GAP-01、scope「editors/document、审阅模型（从 GAP-01 子卡 GAP-EXT-word-F05-macos-arm64 立卡）」；其余扩展子卡保持证据记录，未改 WIN-01/REL-01/FULL-01/STAB-01 状态。
+
+**状态**　`tasks.json`：新增 EXT-F05（TODO，current 切到 EXT-F05）；42→43 tasks、DONE 38/43；`check.py --sync` 重建 STATUS.md；待派叮咚鸡。注：若仅改 `editors/document/{session.py,README.md}` + 新文件，20 个既有守卫的 `ext_f04_scope` 已覆盖这 2 文件（仍相对各自 prestate 已变更），无需再改守卫；DOCX 适配器保持不改，真实 Word 修订/批注窗格与 DOCX 修订部件未验如实登记。
+
 ## 2026-12-17　EXT-F04 独立复核通过，置 DONE（工单 EXT-F04-build-01）
 
 **复核**　肥鱼在全新 workdir/out-dir 串行复跑 `tests/ext_f04/run_tests.py` A/B 两次均 exit 0，`SUMMARY EXT-F04 pass=26 fail=0 contractVersion=1.0.0`；02 去 `ranAt` 与证据一致、03–09 场景 JSON A/B 逐字节一致且与证据一致、无绝对临时路径；独立直接调用 `DocumentSession` 冒烟：8 段文档 capacity=4 在第 4 段后分节、section-0002 设 landscape + 页眉 `页眉 {page}/{pages} 节{sectionPage}/{sectionPages}` + 页脚 + restart 1 得 3 页（页1 section1 portrait 页码1；页2/3 section2 landscape 页码1/2、header 渲染 `1/3 节1/2` 与 `2/3 节2/2`）；改 continue 后显示页码 1/2/3 且 header 同步；快照含 `sections` 重开 `planDigest/pages/sections` 完全一致；旧无节快照无 `sections` 键；删除节符合并回 1 节；旧 `set_header` 兼容 `doc.header`；5 类非法 block/orientation/占位符/section/margins 返回 PACT `ErrorResponse` 且快照不变。`tests/document` 47/0、`tests/demo01` 35/0、`tests/grid` 56/0、`tests/ext_a04` 20/0、`tests/ext_a05` 23/0、`tests/ext_a06` 23/0、`tests/prism` 50/0、`tests/ext_c04` 25/0、`tests/ext_c05` 24/0、`tests/ext_c06` 23/0；既有全量套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0 全 exit 0；`tests/m1` 6/6、215 断言；`tools/arch/check_deps.py` 0 违规；`check.py`/`--baseline` 均 0。独立核对 prestate 1551 受保护旧文件 0 差异、allowedScope 2 个文档文件实际变更、20 个守卫 runner 仅新增 `ext_f04_scope`（含守卫闭包、预哈希对照非恒真、其余 0 差异；原/新散列与 09 一致），20 套件检查 ID 与计数逐一比对不变；参考夹具 7、contracts 56、`catalog.tsv` SHA-256 `0ece6bac…` 0 变化，其他 41 项任务与立卡前一致；10 的 14 项证据自检散列核对通过；抽查 README/WORKLOG/ADR-22 与能力 5/1/1/2、external `verified=false`、旧 DOCX 单一 header1 降级映射，真实 Word/WPS 未验已如实登记；无 `__pycache__`/残留进程。
