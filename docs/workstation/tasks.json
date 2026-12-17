@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-17",
-  "current": "WIN-01",
+  "current": "EXT-F04",
   "handoff": "HANDOFF.md",
   "tasks": [
     {
@@ -1427,6 +1427,24 @@
         "evidence/EXT-A05/EXT-A05-build-01/WORKLOG.md"
       ],
       "reviewer": "肥鱼独立复跑 tests/ext_a05 A/B：新 workdir/out-dir 两次 exit 0，23 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–09 场景 JSON 字节一致且与证据一致、无绝对临时路径；独立调用 GridSession 冒烟：数值格式 11 码/半远离零/千分位/百分比/科学计数/负零/文本 0007/公式缓存实时显示均符合文档，边框四边/outline/颜色规范化/查询正确，冻结 (1,2) 字段正确，打印区域+断点分页计划 6 页 ranges 正确，快照 styles/printView 重开逐项一致，undo/redo 恢复打印断点，6 类非法操作 PACT ErrorResponse 且快照不变，样式操作不触发 A06 stale，旧无 A05 状态快照仅 schema/displayName/sheets；tests/grid 56/0、tests/ext_a04 20/0、tests/ext_a06 23/0、tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c05 24/0（检查 ID/计数 24 不变）、tests/ext_c06 23/0；既有全量套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、document 47/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0；m1 6/6 215 断言；tools/arch/check_deps.py 0 违规；check.py/--baseline 均 0；prestate 1549 受保护旧文件 0 差异、allowedScope 3 个 grid 文件实际变更、仅 ext_c05 守卫新增 ext_a05_scope 且预哈希对照/原新散列一致、参考夹具 7/contracts 56/catalog SHA 256 0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe 0 变化，其他 40 项任务与立卡前一致；10 的 14 项证据自检散列核对通过；能力 4/1/1/2、verified=false、真实 Excel/WPS 未验与 xlsx 忽略 A05 元数据已如实登记；无残留进程/__pycache__。"
+    },
+    {
+      "id": "EXT-F04",
+      "phase": "EXT",
+      "title": "Word 分节、页眉页脚、页码与横向页面（F04 扩展）",
+      "depends": [
+        "MOD-F",
+        "GAP-01"
+      ],
+      "role": "文档",
+      "scope": "editors/document、文档布局模型（从 GAP-01 子卡 GAP-EXT-word-F04-macos-arm64 立卡）",
+      "accept": "F04 通过：分节、页眉页脚、页码及横向页面；重开后页序与节设置一致",
+      "resume": "在 editors/document 增量实现分节、分节页眉/页脚、页码与横向页面及节感知分页顺序模型与快照重开一致（保持 tests/document 47/0、demo01 35/0 与既有回归；守卫透明同步）",
+      "state": "TODO",
+      "owner": "",
+      "blocker": "",
+      "evidence": [],
+      "reviewer": ""
     }
   ]
 }

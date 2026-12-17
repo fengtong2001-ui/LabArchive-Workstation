@@ -2,23 +2,23 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-17。工程任务已验收 37/41。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-17。工程任务已验收 37/42。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
-## 当前 M5 / WIN-01　Windows 宿主与实机
+## 当前 EXT / EXT-F04　Word 分节、页眉页脚、页码与横向页面（F04 扩展）
 
-状态 TODO　职责 平台　负责人 待领取
+状态 TODO　职责 文档　负责人 待领取
 
-下一步　先核对系统能力表与文件锁行为
+下一步　在 editors/document 增量实现分节、分节页眉/页脚、页码与横向页面及节感知分页顺序模型与快照重开一致（保持 tests/document 47/0、demo01 35/0 与既有回归；守卫透明同步）
 
-范围　hosts/win 及跨平台兼容夹具
+范围　editors/document、文档布局模型（从 GAP-01 子卡 GAP-EXT-word-F04-macos-arm64 立卡）
 
-通过条件　两平台独立跑 S1–S5；WinUI、安装、中文输入和路径均有实机证据
+通过条件　F04 通过：分节、页眉页脚、页码及横向页面；重开后页序与节设置一致
 
-其他可推进项　STAB-01
+其他可推进项　STAB-01、WIN-01
 
-直接后续项（仍需核对全部依赖）　REL-01
+直接后续项（仍需核对全部依赖）　无
 
 ## 全部任务
 
@@ -65,6 +65,7 @@
 | EXT | EXT-A06 | Excel 透视表与关联图表（A06 扩展） | MOD-A, EXT-A04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-A06-build-01，2026-12-17） |
 | EXT | EXT-C05 | Prism 方差分析与多重比较（C05 扩展） | MOD-C, EXT-C04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-C05-build-01，2026-12-17） |
 | EXT | EXT-A05 | Excel 样式、冻结窗格与分页打印（A05 扩展） | MOD-A, EXT-A04, EXT-A06, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-A05-build-01，2026-12-17） |
+| EXT | EXT-F04 | Word 分节、页眉页脚、页码与横向页面（F04 扩展） | MOD-F, GAP-01 | TODO | 文档 |
 
 ## 交付和复验条件
 
@@ -469,3 +470,11 @@ A05 通过：调整边框、数值格式、冻结窗格及分页；重开后样�
 范围　editors/grid、样式与打印视图模型（从 GAP-01 子卡 GAP-EXT-excel-A05-macos-arm64 立卡）
 
 [evidence/EXT-A05/EXT-A05-build-01/00-pre-state.json](evidence/EXT-A05/EXT-A05-build-01/00-pre-state.json)　[evidence/EXT-A05/EXT-A05-build-01/01-env-and-files.txt](evidence/EXT-A05/EXT-A05-build-01/01-env-and-files.txt)　[evidence/EXT-A05/EXT-A05-build-01/02-ext-a05-tests.json](evidence/EXT-A05/EXT-A05-build-01/02-ext-a05-tests.json)　[evidence/EXT-A05/EXT-A05-build-01/02-ext-a05-tests.txt](evidence/EXT-A05/EXT-A05-build-01/02-ext-a05-tests.txt)　[evidence/EXT-A05/EXT-A05-build-01/03-a05-borders-numberformat.json](evidence/EXT-A05/EXT-A05-build-01/03-a05-borders-numberformat.json)　[evidence/EXT-A05/EXT-A05-build-01/04-a05-freeze-panes.json](evidence/EXT-A05/EXT-A05-build-01/04-a05-freeze-panes.json)　[evidence/EXT-A05/EXT-A05-build-01/05-a05-print-area-pagination.json](evidence/EXT-A05/EXT-A05-build-01/05-a05-print-area-pagination.json)　[evidence/EXT-A05/EXT-A05-build-01/06-a05-snapshot-reopen-undo-errors.json](evidence/EXT-A05/EXT-A05-build-01/06-a05-snapshot-reopen-undo-errors.json)　[evidence/EXT-A05/EXT-A05-build-01/07-a05-unicode-boundary-static.json](evidence/EXT-A05/EXT-A05-build-01/07-a05-unicode-boundary-static.json)　[evidence/EXT-A05/EXT-A05-build-01/08-a05-capabilities-external.json](evidence/EXT-A05/EXT-A05-build-01/08-a05-capabilities-external.json)　[evidence/EXT-A05/EXT-A05-build-01/09-boundary-guard.json](evidence/EXT-A05/EXT-A05-build-01/09-boundary-guard.json)　[evidence/EXT-A05/EXT-A05-build-01/10-final-check.txt](evidence/EXT-A05/EXT-A05-build-01/10-final-check.txt)　[evidence/EXT-A05/EXT-A05-build-01/ADR-21-grid-style-print.md](evidence/EXT-A05/EXT-A05-build-01/ADR-21-grid-style-print.md)　[evidence/EXT-A05/EXT-A05-build-01/README.md](evidence/EXT-A05/EXT-A05-build-01/README.md)　[evidence/EXT-A05/EXT-A05-build-01/WORKLOG.md](evidence/EXT-A05/EXT-A05-build-01/WORKLOG.md)
+
+### EXT-F04　Word 分节、页眉页脚、页码与横向页面（F04 扩展）
+
+F04 通过：分节、页眉页脚、页码及横向页面；重开后页序与节设置一致
+
+接续动作　在 editors/document 增量实现分节、分节页眉/页脚、页码与横向页面及节感知分页顺序模型与快照重开一致（保持 tests/document 47/0、demo01 35/0 与既有回归；守卫透明同步）
+
+范围　editors/document、文档布局模型（从 GAP-01 子卡 GAP-EXT-word-F04-macos-arm64 立卡）

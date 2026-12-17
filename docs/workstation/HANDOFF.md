@@ -1,5 +1,11 @@
 # 交接日志
 
+## 2026-12-17　按主人指示从 GAP-01 扩展子卡立卡 EXT-F04（Word 分节、页眉页脚、页码与横向页面）
+
+**来源**　主人指示「从扩展子卡里选功能继续」。EXT-A05 关闭后从 GAP-01 的 macOS P1 缺口选 **GAP-EXT-word-F04-macos-arm64**（Word F04 页面设置：分节、页眉页脚、页码及横向页面；通过条件：重开后页序与节设置一致）立为正式扩展任务 **EXT-F04**，phase EXT、role 文档、depends MOD-F/GAP-01、scope「editors/document、文档布局模型（从 GAP-01 子卡 GAP-EXT-word-F04-macos-arm64 立卡）」；其余扩展子卡保持证据记录，未改 WIN-01/REL-01/FULL-01/STAB-01 状态。
+
+**状态**　`tasks.json`：新增 EXT-F04（TODO，current 切到 EXT-F04）；41→42 tasks、DONE 37/42；`check.py --sync` 重建 STATUS.md；待派叮咚鸡。注：修改既有 `editors/document/{session.py,README.md}`（及可能 `layout.py`）会触发 20 个既有守卫 runner 的 `ext_f04_scope` 透明豁免（含守卫自身改动闭包，见工单）；DOCX 适配器保持不改，真实 Word/DOCX 分节写盘与重开如实登记未验。
+
 ## 2026-12-17　EXT-A05 独立复核通过，置 DONE（工单 EXT-A05-build-01）
 
 **复核**　肥鱼在全新 workdir/out-dir 串行复跑 `tests/ext_a05/run_tests.py` A/B 两次均 exit 0，`SUMMARY EXT-A05 pass=23 fail=0 contractVersion=1.0.0`；02 去 `ranAt` 与证据一致、03–09 场景 JSON A/B 逐字节一致且与证据一致、无绝对临时路径；独立直接调用 `GridSession` 冒烟：11 码数值格式（2.5→`3`、-2.5→`-3` 半远离零、0.125→`0.13`、0.256→`25.6%`、1234.5→`1.23E+03`、-0.001→`0.00`、文本 `0007` 保持、公式 `=A1*2` 缓存随 A1 更新实时显示 `20.00`→`2,469.00`）、边框四边/outline/颜色大写规范化/查询、冻结 (1,2) 字段（frozenRows [1]、frozenCols A/B、scrollableStartCell C2）、打印区域 `A1:D20` + 10×2 + 行断点 6 得 6 页 `A1:B5,C1:D5,A6:B15,C6:D15,A16:B20,C16:D20`、快照含 `styles`/`printView` 重开后显示/边框/冻结/页数/`planDigest` 一致、undo/redo 恢复断点、6 类非法操作 PACT `ErrorResponse` 且状态不变、样式操作不使 A06 pivot stale、无 A05 旧快照仅 `schema/displayName/sheets` 三键。`tests/grid` 56/0、`tests/ext_a04` 20/0、`tests/ext_a06` 23/0、`tests/prism` 50/0、`tests/ext_c04` 25/0、`tests/ext_c05` 24/0（检查 ID/计数 24 不变）、`tests/ext_c06` 23/0；既有全量套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、document 47/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0 全 exit 0；`tests/m1` 6/6、215 断言；`tools/arch/check_deps.py` 0 违规；`check.py`/`--baseline` 均 0。独立核对 prestate 1549 受保护旧文件 0 差异、allowedScope 3 个 grid 文件实际变更、仅 `tools/ext_c05/run_ext_c05_tests.py` 守卫新增 `ext_a05_scope`（预哈希对照、3 文件实际变更、其余 0 差异；原/新散列与 09 一致），参考夹具 7、contracts 56、`catalog.tsv` SHA-256 `0ece6bac…` 0 变化，其他 40 项任务与立卡前一致；10 的 14 项证据自检散列核对通过；抽查 README/WORKLOG/ADR-21 与能力 4/1/1/2、`verified=false`，真实 Excel/WPS 重开/打印/写盘与 xlsx 忽略 A05 元数据已如实登记；无 `__pycache__`/残留进程。
