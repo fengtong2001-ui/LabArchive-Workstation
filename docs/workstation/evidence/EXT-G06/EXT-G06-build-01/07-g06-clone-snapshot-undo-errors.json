@@ -1,0 +1,199 @@
+{
+  "task": "EXT-G06",
+  "scenario": "G06 duplicate independent/snapshot reopen/strict validation/undo/coexist",
+  "result": {
+    "S01": {
+      "originalImage": {
+        "shapeId": "sh3",
+        "crop": {
+          "left": 0,
+          "top": 1,
+          "right": 4,
+          "bottom": 4
+        },
+        "pngSha256": "08c02236bc2f3f49f98d05bebbd7ac3a406acfb1b7671ad944d21651670656c1"
+      },
+      "duplicateImage": {
+        "shapeId": "sh7",
+        "crop": {
+          "left": 2,
+          "top": 2,
+          "right": 6,
+          "bottom": 4
+        },
+        "pngSha256": "08c02236bc2f3f49f98d05bebbd7ac3a406acfb1b7671ad944d21651670656c1"
+      },
+      "originalTableTexts": [
+        [
+          "1",
+          "2"
+        ],
+        [
+          "3",
+          "改原表"
+        ]
+      ],
+      "duplicateTableTexts": [
+        [
+          "改副本",
+          "2"
+        ],
+        [
+          "3",
+          "4"
+        ]
+      ],
+      "duplicateSlideId": "s2"
+    },
+    "S02": {
+      "reopenEqual": true,
+      "continuedReopenEqual": true,
+      "audienceImage": {
+        "shapeId": "sh7",
+        "kind": "image",
+        "pngSha256": "850ec7c53310165bf56511829964340c4467fbaa68c6dab64a09753e730ae1d9",
+        "pixelWidth": 6,
+        "pixelHeight": 4,
+        "crop": {
+          "left": 1,
+          "top": 1,
+          "right": 5,
+          "bottom": 3
+        }
+      },
+      "audienceTable": {
+        "shapeId": "sh8",
+        "texts": [
+          [
+            "甲",
+            "乙改"
+          ],
+          [
+            "丙",
+            "丁"
+          ],
+          [
+            "",
+            ""
+          ]
+        ]
+      },
+      "presenterNotes": "内部讲者备注·第二页🗝️",
+      "audienceNoteHits": [
+        [],
+        []
+      ],
+      "showGuardErrors": [
+        [
+          "S02_crop_blocked",
+          true
+        ],
+        [
+          "S02_reset_blocked",
+          true
+        ],
+        [
+          "S02_insert_row_blocked",
+          true
+        ],
+        [
+          "S02_set_cell_blocked",
+          true
+        ],
+        [
+          "S02_insert_image_blocked",
+          true
+        ],
+        [
+          "S02_insert_table_blocked",
+          true
+        ]
+      ],
+      "snapshotUnchangedAfterShow": true
+    },
+    "S03": {
+      "caseCount": 67,
+      "rejected": 67,
+      "acceptedInvalid": [],
+      "inputUnchanged": true,
+      "legacyStillAccepted": true
+    },
+    "R01": {
+      "steps": [
+        "insert_image",
+        "crop_a",
+        "crop_b",
+        "reset_crop",
+        "insert_table",
+        "set_cell",
+        "insert_row",
+        "insert_col",
+        "delete_row",
+        "delete_col"
+      ],
+      "results": [
+        [
+          "insert_image",
+          true
+        ],
+        [
+          "crop_a",
+          true
+        ],
+        [
+          "crop_b",
+          true
+        ],
+        [
+          "reset_crop",
+          true
+        ],
+        [
+          "insert_table",
+          true
+        ],
+        [
+          "set_cell",
+          true
+        ],
+        [
+          "insert_row",
+          true
+        ],
+        [
+          "insert_col",
+          true
+        ],
+        [
+          "delete_row",
+          true
+        ],
+        [
+          "delete_col",
+          true
+        ]
+      ],
+      "undoAll": true,
+      "redoAll": true,
+      "reopenEqual": true
+    },
+    "R02": {
+      "selection": [
+        "sh3",
+        "sh4",
+        "sh5"
+      ],
+      "afterMove": {
+        "x": 333000,
+        "y": 444000
+      },
+      "finalOrder": [
+        "sh4",
+        "sh1",
+        "sh2",
+        "sh5",
+        "sh3"
+      ]
+    }
+  }
+}

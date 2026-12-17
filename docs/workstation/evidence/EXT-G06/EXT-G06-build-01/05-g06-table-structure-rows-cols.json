@@ -1,0 +1,590 @@
+{
+  "task": "EXT-G06",
+  "scenario": "G06 table create/rows-cols insert-delete structure preservation/boundaries",
+  "result": {
+    "T01": {
+      "meta": {
+        "shapeId": "sh-tbl-a",
+        "rows": 2,
+        "cols": 3,
+        "colWidths": [
+          1,
+          2,
+          3
+        ],
+        "rowHeights": [
+          1,
+          3
+        ],
+        "effectiveColWidths": [
+          100000,
+          200000,
+          300000
+        ],
+        "effectiveRowHeights": [
+          50000,
+          150000
+        ],
+        "cellCount": 6,
+        "structureDigest": "6744dfc409baadff72be40b2cb28e580bc22bfe34b1f4a18dd317a071154ef1b"
+      },
+      "texts": [
+        [
+          "甲",
+          "乙",
+          ""
+        ],
+        [
+          "丙",
+          "丁",
+          "戊"
+        ]
+      ],
+      "styledCell": {
+        "text": "丁",
+        "style": {
+          "fontSize": 18.0,
+          "bold": true,
+          "italic": false,
+          "color": "#ABCDEF",
+          "fontFamily": "表格字体"
+        },
+        "alignment": "center"
+      },
+      "defaultCell": {
+        "text": "",
+        "style": {
+          "fontSize": 14.0,
+          "bold": false,
+          "italic": false,
+          "color": "#202733"
+        },
+        "alignment": "left"
+      }
+    },
+    "T04": {
+      "steps": [
+        {
+          "op": "insert_row0",
+          "texts": [
+            [
+              "N1",
+              "N2"
+            ],
+            [
+              "A1",
+              "B1"
+            ],
+            [
+              "A2",
+              "B2"
+            ]
+          ],
+          "rowHeights": [
+            1,
+            1,
+            2
+          ],
+          "digest": "4addca6438127d0ee6322960b5159d2734f51e96e425b21e7baff22493aff7aa"
+        },
+        {
+          "op": "append_row",
+          "texts": [
+            [
+              "N1",
+              "N2"
+            ],
+            [
+              "A1",
+              "B1"
+            ],
+            [
+              "A2",
+              "B2"
+            ],
+            [
+              "",
+              ""
+            ]
+          ],
+          "rowHeights": [
+            1,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "op": "delete_row2",
+          "texts": [
+            [
+              "N1",
+              "N2"
+            ],
+            [
+              "A1",
+              "B1"
+            ],
+            [
+              "",
+              ""
+            ]
+          ],
+          "rowHeights": [
+            1,
+            1,
+            1
+          ],
+          "removed": {
+            "cells": [
+              {
+                "text": "A2",
+                "style": {
+                  "fontSize": 14.0,
+                  "bold": false,
+                  "italic": false,
+                  "color": "#202733"
+                },
+                "alignment": "left"
+              },
+              {
+                "text": "B2",
+                "style": {
+                  "fontSize": 14.0,
+                  "bold": false,
+                  "italic": false,
+                  "color": "#202733"
+                },
+                "alignment": "left"
+              }
+            ],
+            "height": 2
+          }
+        },
+        {
+          "op": "insert_col1",
+          "texts": [
+            [
+              "N1",
+              "C1",
+              "N2"
+            ],
+            [
+              "A1",
+              "C2",
+              "B1"
+            ],
+            [
+              "",
+              "C3",
+              ""
+            ]
+          ],
+          "colWidths": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "op": "append_col",
+          "texts": [
+            [
+              "N1",
+              "C1",
+              "N2",
+              ""
+            ],
+            [
+              "A1",
+              "C2",
+              "B1",
+              ""
+            ],
+            [
+              "",
+              "C3",
+              "",
+              ""
+            ]
+          ],
+          "colWidths": [
+            2,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "op": "delete_col0",
+          "texts": [
+            [
+              "C1",
+              "N2",
+              ""
+            ],
+            [
+              "C2",
+              "B1",
+              ""
+            ],
+            [
+              "C3",
+              "",
+              ""
+            ]
+          ],
+          "colWidths": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "op": "delete_col1",
+          "texts": [
+            [
+              "C1",
+              ""
+            ],
+            [
+              "C2",
+              ""
+            ],
+            [
+              "C3",
+              ""
+            ]
+          ],
+          "colWidths": [
+            1,
+            1
+          ],
+          "removed": {
+            "cells": [
+              {
+                "text": "N2",
+                "style": {
+                  "fontSize": 14.0,
+                  "bold": false,
+                  "italic": false,
+                  "color": "#202733"
+                },
+                "alignment": "left"
+              },
+              {
+                "text": "B1",
+                "style": {
+                  "fontSize": 14.0,
+                  "bold": false,
+                  "italic": false,
+                  "color": "#202733"
+                },
+                "alignment": "left"
+              },
+              {
+                "text": "",
+                "style": {
+                  "fontSize": 14.0,
+                  "bold": false,
+                  "italic": false,
+                  "color": "#202733"
+                },
+                "alignment": "left"
+              }
+            ],
+            "width": 1
+          }
+        }
+      ],
+      "initialDigest": "7df4a3bb10540550bafac0b8c05e09867080e8e707bfccb23afc1039690ecd68",
+      "finalDigest": "1699ab3c0e28e742ba4808f7316405f461c486823d6fb4e84cbeb4614ad4fcd8",
+      "finalEffective": [
+        [
+          500000,
+          500000
+        ],
+        [
+          200000,
+          200000,
+          200000
+        ]
+      ]
+    },
+    "T05": {
+      "errorChecks": [
+        [
+          "T05_insert_row_neg",
+          true
+        ],
+        [
+          "T05_insert_row_oob",
+          true
+        ],
+        [
+          "T05_insert_row_bool",
+          true
+        ],
+        [
+          "T05_insert_row_str",
+          true
+        ],
+        [
+          "T05_insert_row_data",
+          true
+        ],
+        [
+          "T05_insert_col_neg",
+          true
+        ],
+        [
+          "T05_insert_col_oob",
+          true
+        ],
+        [
+          "T05_insert_col_bool",
+          true
+        ],
+        [
+          "T05_insert_col_data",
+          true
+        ],
+        [
+          "T05_delete_row_neg",
+          true
+        ],
+        [
+          "T05_delete_row_oob",
+          true
+        ],
+        [
+          "T05_delete_row_bool",
+          true
+        ],
+        [
+          "T05_delete_col_oob",
+          true
+        ],
+        [
+          "T05_delete_col_str",
+          true
+        ],
+        [
+          "T05_missing_shape",
+          true
+        ],
+        [
+          "T05_not_table",
+          true
+        ],
+        [
+          "delete_last_row",
+          true
+        ],
+        [
+          "delete_last_col",
+          true
+        ]
+      ],
+      "finalTable": {
+        "rows": 1,
+        "cols": 1,
+        "cells": [
+          [
+            {
+              "text": "x",
+              "style": {
+                "fontSize": 14.0,
+                "bold": false,
+                "italic": false,
+                "color": "#202733"
+              },
+              "alignment": "left"
+            }
+          ]
+        ],
+        "colWidths": [
+          1
+        ],
+        "rowHeights": [
+          1
+        ]
+      }
+    },
+    "T06": {
+      "errorChecks": [
+        [
+          "T06_rows_zero",
+          true
+        ],
+        [
+          "T06_rows_51",
+          true
+        ],
+        [
+          "T06_cols_zero",
+          true
+        ],
+        [
+          "T06_cols_21",
+          true
+        ],
+        [
+          "T06_rows_bool",
+          true
+        ],
+        [
+          "T06_cols_str",
+          true
+        ],
+        [
+          "T06_rows_float",
+          true
+        ],
+        [
+          "T06_frame_too_small",
+          true
+        ],
+        [
+          "T06_frame_neg",
+          true
+        ],
+        [
+          "T06_data_rows",
+          true
+        ],
+        [
+          "T06_data_cols",
+          true
+        ],
+        [
+          "T06_data_cell_type",
+          true
+        ],
+        [
+          "T06_weights_cols",
+          true
+        ],
+        [
+          "T06_weights_zero",
+          true
+        ],
+        [
+          "T06_weights_bool",
+          true
+        ],
+        [
+          "T06_weights_large",
+          true
+        ],
+        [
+          "T06_name_empty",
+          true
+        ],
+        [
+          "T06_name_long",
+          true
+        ],
+        [
+          "T06_bad_shape_id",
+          true
+        ],
+        [
+          "T06_missing_slide",
+          true
+        ],
+        [
+          "insert_row_over_max",
+          true
+        ],
+        [
+          "insert_col_over_max",
+          true
+        ]
+      ],
+      "maxMeta": {
+        "rows": 50,
+        "cols": 20,
+        "cellCount": 1000,
+        "colWidths": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rowHeights": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "maxEffectiveSums": [
+        1000000,
+        1000000
+      ]
+    }
+  }
+}

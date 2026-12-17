@@ -1,0 +1,215 @@
+{
+  "task": "EXT-G06",
+  "scenario": "G06 image PNG validation insertion/query and payload errors",
+  "result": {
+    "I01": {
+      "shape": {
+        "shapeId": "sh-img-a",
+        "kind": "image",
+        "name": "实验图片🧪",
+        "x": 100000,
+        "y": 200000,
+        "width": 1500000,
+        "height": 1000000,
+        "pngSha256": "6d18652f2e221897c430f10369af6d2464eb60b89eb11e14f1ef493d92ede2f3",
+        "mime": "image/png",
+        "pixelWidth": 6,
+        "pixelHeight": 4,
+        "crop": {
+          "left": 0,
+          "top": 0,
+          "right": 6,
+          "bottom": 4
+        },
+        "altText": "替代文本"
+      },
+      "info": {
+        "ok": true,
+        "shapeId": "sh-img-a",
+        "slideId": "s1",
+        "pngSha256": "6d18652f2e221897c430f10369af6d2464eb60b89eb11e14f1ef493d92ede2f3",
+        "pngBytesLength": 112,
+        "pixelWidth": 6,
+        "pixelHeight": 4,
+        "cropRect": {
+          "left": 0,
+          "top": 0,
+          "right": 6,
+          "bottom": 4
+        },
+        "effectiveSourceRect": {
+          "left": 0,
+          "top": 0,
+          "right": 6,
+          "bottom": 4
+        },
+        "effectivePixelWidth": 6,
+        "effectivePixelHeight": 4,
+        "cropped": false,
+        "fullImage": true,
+        "effectiveAreaRatio": 1.0
+      },
+      "listedCount": 2,
+      "autoShapeId": "sh5",
+      "snapshotKeys": [
+        "idSeed",
+        "layouts",
+        "masters",
+        "presentationId",
+        "schema",
+        "selection",
+        "selectionSlideId",
+        "sessionId",
+        "slideHeight",
+        "slideWidth",
+        "slides",
+        "sourceHistory",
+        "sources",
+        "title",
+        "version"
+      ]
+    },
+    "I02": {
+      "errorChecks": [
+        [
+          "I02_bad_type",
+          true
+        ],
+        [
+          "I02_empty",
+          true
+        ],
+        [
+          "I02_bad_b64",
+          true
+        ],
+        [
+          "I02_b64_whitespace",
+          true
+        ],
+        [
+          "I02_not_png",
+          true
+        ],
+        [
+          "I02_bad_sig",
+          true
+        ],
+        [
+          "I02_truncated",
+          true
+        ],
+        [
+          "I02_bad_crc",
+          true
+        ],
+        [
+          "I02_no_iend",
+          true
+        ],
+        [
+          "I02_trailing",
+          true
+        ],
+        [
+          "I02_no_idat",
+          true
+        ],
+        [
+          "I02_dup_ihdr",
+          true
+        ],
+        [
+          "I02_bad_ihdr",
+          true
+        ],
+        [
+          "I02_b64_not_png",
+          true
+        ],
+        [
+          "I02_huge_dim",
+          true
+        ],
+        [
+          "I02_huge_pixels",
+          true
+        ],
+        [
+          "I02_too_large",
+          true
+        ]
+      ],
+      "shapeCount": 2
+    },
+    "I03": {
+      "errorChecks": [
+        [
+          "I03_x_neg",
+          true
+        ],
+        [
+          "I03_y_neg",
+          true
+        ],
+        [
+          "I03_width_zero",
+          true
+        ],
+        [
+          "I03_height_neg",
+          true
+        ],
+        [
+          "I03_width_float",
+          true
+        ],
+        [
+          "I03_x_bool",
+          true
+        ],
+        [
+          "I03_name_empty",
+          true
+        ],
+        [
+          "I03_name_long",
+          true
+        ],
+        [
+          "I03_alt_type",
+          true
+        ],
+        [
+          "I03_alt_long",
+          true
+        ],
+        [
+          "I03_bad_shape_id",
+          true
+        ],
+        [
+          "I03_missing_slide",
+          true
+        ],
+        [
+          "I03_get_missing",
+          true
+        ],
+        [
+          "I03_get_non_image",
+          true
+        ],
+        [
+          "I03_reset_missing",
+          true
+        ],
+        [
+          "duplicate_shape_id",
+          true
+        ]
+      ],
+      "shapeCount": 3
+    }
+  }
+}

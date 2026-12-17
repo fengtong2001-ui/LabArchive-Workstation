@@ -1,0 +1,111 @@
+{
+  "task": "EXT-G06",
+  "scenario": "G06 table cell editing/merge/clear and cell errors",
+  "result": {
+    "T02": {
+      "editedCell": {
+        "text": "甲改",
+        "style": {
+          "fontSize": 14.0,
+          "bold": false,
+          "italic": true,
+          "color": "#FF0000"
+        },
+        "alignment": "right"
+      },
+      "sameEditNoChange": true,
+      "clearedCell": {
+        "text": "",
+        "style": {
+          "fontSize": 14.0,
+          "bold": false,
+          "italic": false,
+          "color": "#202733"
+        },
+        "alignment": "left"
+      },
+      "styleOnlyCell": {
+        "text": "乙",
+        "style": {
+          "fontSize": 20.0,
+          "bold": false,
+          "italic": false,
+          "color": "#202733"
+        },
+        "alignment": "left"
+      }
+    },
+    "T03": {
+      "errorChecks": [
+        [
+          "T03_empty_update",
+          true
+        ],
+        [
+          "T03_row_neg",
+          true
+        ],
+        [
+          "T03_row_oob",
+          true
+        ],
+        [
+          "T03_row_bool",
+          true
+        ],
+        [
+          "T03_row_str",
+          true
+        ],
+        [
+          "T03_col_oob",
+          true
+        ],
+        [
+          "T03_col_bool",
+          true
+        ],
+        [
+          "T03_text_type",
+          true
+        ],
+        [
+          "T03_text_long",
+          true
+        ],
+        [
+          "T03_style_unknown",
+          true
+        ],
+        [
+          "T03_style_color",
+          true
+        ],
+        [
+          "T03_style_size",
+          true
+        ],
+        [
+          "T03_style_bool",
+          true
+        ],
+        [
+          "T03_style_font",
+          true
+        ],
+        [
+          "T03_alignment",
+          true
+        ],
+        [
+          "T03_not_table",
+          true
+        ],
+        [
+          "T03_missing_shape",
+          true
+        ]
+      ]
+    }
+  }
+}

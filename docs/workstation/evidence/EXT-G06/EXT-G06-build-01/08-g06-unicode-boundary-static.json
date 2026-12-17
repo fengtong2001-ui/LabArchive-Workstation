@@ -1,0 +1,119 @@
+{
+  "task": "EXT-G06",
+  "scenario": "G06 unicode boundaries, deterministic reopen and PACT error corpus audit",
+  "result": {
+    "U01": {
+      "imageNameLen": 100,
+      "altLen": 500,
+      "tableNameLen": 100,
+      "cellLen": 1000,
+      "unicodeCell": {
+        "text": "中文单元格 🧪",
+        "style": {
+          "fontSize": 20.0,
+          "bold": true,
+          "italic": false,
+          "color": "#ABCDEF",
+          "fontFamily": "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+        },
+        "alignment": "right"
+      },
+      "errorChecks": [
+        [
+          "U01_img_name_101",
+          true
+        ],
+        [
+          "U01_img_alt_501",
+          true
+        ],
+        [
+          "U01_cell_1001",
+          true
+        ],
+        [
+          "U01_table_name_101",
+          true
+        ]
+      ],
+      "reopenEqual": true,
+      "deterministicSecondSession": true
+    },
+    "U02": {
+      "recordedErrors": 123,
+      "reasonCount": 25,
+      "codes": [
+        "invalid_request",
+        "not_found",
+        "validation_failed"
+      ],
+      "reasons": [
+        "duplicate_shape_id",
+        "empty_cell_update",
+        "image_data_too_large",
+        "image_dimensions_too_large",
+        "invalid_cell_alignment",
+        "invalid_cell_style",
+        "invalid_cell_text",
+        "invalid_image_crop",
+        "invalid_image_data",
+        "invalid_image_frame",
+        "invalid_image_metadata",
+        "invalid_image_png",
+        "invalid_shape_id",
+        "invalid_table_data",
+        "invalid_table_dimensions",
+        "invalid_table_frame",
+        "invalid_table_index",
+        "invalid_table_metadata",
+        "invalid_table_weights",
+        "not_a_table",
+        "not_an_image",
+        "shape_not_found",
+        "show_active",
+        "slide_not_found",
+        "table_index_out_of_range"
+      ],
+      "invalid": [],
+      "allCleanJson": true,
+      "auditErrors": [
+        [
+          "U02_image_missing_shape",
+          true
+        ],
+        [
+          "U02_crop_non_image",
+          true
+        ],
+        [
+          "U02_table_missing_shape",
+          true
+        ],
+        [
+          "U02_row_non_table",
+          true
+        ],
+        [
+          "U02_cell_empty",
+          true
+        ],
+        [
+          "U02_insert_bad_png",
+          true
+        ],
+        [
+          "U02_insert_bad_rows",
+          true
+        ],
+        [
+          "U02_list_missing_slide",
+          true
+        ],
+        [
+          "U02_tables_missing_slide",
+          true
+        ]
+      ]
+    }
+  }
+}

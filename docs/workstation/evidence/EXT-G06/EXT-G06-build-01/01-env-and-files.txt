@@ -1,0 +1,29 @@
+# EXT-G06 环境与文件清单（01-env-and-files）
+
+时间：2026-12-17T21:45:47+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无第三方库/无网络；无新依赖下载/安装；无 GUI/PowerPoint/WPS/LibreOffice/Office/外部图像解码器/打印机/外部桌面软件启动；未读写真实演示文稿/图片/配置）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：仅新增 editors/slides/media.py、tests/ext_g06、tools/ext_g06；最小修改既有允许 2 文件 editors/slides/{README.md,session.py}；28 个既有 tools 守卫 runner 中 27 个未改，仅 tools/ext_g05/run_ext_g05_tests.py 做 1 处最小透明同步（G06 新 runner 触发其 B03 动态计数 27→28；guard_files 仅统计 G05 自身 prestate 保护路径仍 27，断言 ID/计数/逻辑不变，EXT-G06 guard sync 标记；原散列 457313eea1f745617c2a5396b4ec103d972655f25b0b24e7ec955ff56c95fa3b → 新散列 92dba43afb5a2eb0926348e1bc6d69ad655e069cf76b4d59a5e02d6842fbea96；记入 00 authorizedRegressionGuardOriginalHashes；其余 27 守卫 0 差异；19 个 G04 守卫 ext_g04_scope 未改）；新增 EXT-G06 证据；交接 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；未改 design.py/show.py/__init__.py/envelope.py/imaging.py、adapters/slide_formats、其他编辑器/适配器/workers、contracts、fixtures、demo、catalog、旧证据/46 项任务。
+
+## changed/new source/test files and authorized guard sync
+
+a7c0fc6be31dc824318571e5721d23e8365b50f87a1c7ea67e14cdd3d9eee354     36828  editors/slides/README.md
+0fe8b0a4d36d0b5e762ea783bc0c54f4f182643e06b08dce36a6541a868fc12b    175806  editors/slides/session.py
+4d6b3b2373ad79b61e5df6209011d0ce2d29312e06fb8ee268b6b9c64c9a15fd     35963  editors/slides/media.py
+a6a405e063270beb20f0171f7f90d812b8861ed3a2186395b7d01d5bfb034688       918  tests/ext_g06/run_tests.py
+264bb3cf735d4f9b2a8bda823d12f09879baf2f2eaa52b39681d7686239d1228      6021  tests/ext_g06/README.md
+0873e8fd20e8bb3254208bf1ecb1780e142a21b29372cc44f6ec1b611b3e9b50    108860  tools/ext_g06/run_ext_g06_tests.py
+8549e022e8162cb5187cf21a20e7a8db34ab913adcfc2df4634efe446cc1171f      1742  tools/ext_g06/README.md
+92dba43afb5a2eb0926348e1bc6d69ad655e069cf76b4d59a5e02d6842fbea96     94425  tools/ext_g05/run_ext_g05_tests.py
+
+## prestate sequence / guard compatibility
+
+prestate note: initial G06 code edits (media.py/session.py/README.md) occurred before 00-pre-state.json; prestate was rebuilt before any G06 tests/evidence edits: allowedScopeOriginalHashes taken from EXT-G05 final evidence 01-env-and-files.txt (G05 final pre-G06 README/session hashes); protected tree computed from all other unchanged existing files; later final check found ext_g05 runner B03 count 27->28 due new G06 runner, minimal transparent guard sync applied and its original hash moved from protectedTreeHashes to authorizedRegressionGuardOriginalHashes; final protectedTreeFileCount=1674 (0 diffs), 1 authorized guard changed with marker, other 27 existing guard runners unchanged.
+authorizedRegressionGuardOriginalHashes={"tools/ext_g05/run_ext_g05_tests.py": "457313eea1f745617c2a5396b4ec103d972655f25b0b24e7ec955ff56c95fa3b"}
+authorizedRegressionGuardNewHashes={"tools/ext_g05/run_ext_g05_tests.py": "92dba43afb5a2eb0926348e1bc6d69ad655e069cf76b4d59a5e02d6842fbea96"}
+authorizedGuardChanged=['tools/ext_g05/run_ext_g05_tests.py'] markersOk=True; otherGuardRunners=27 unchanged=True; G04 guard markers=19/19
+
+## 说明
+- 00/01–11/ADR-27/README/WORKLOG 共 16 项证据；11 统一列证据散列（自身除外）；00-pre-state.json 捕获后仅在最终检查发现守卫同步时透明更新授权表并在 note/updatedAt 记录（不再有未记录修改）。
+- 无第三方库/下载/安装/网络/GUI/PowerPoint/WPS/LibreOffice/Office/外部图像解码器/打印机/外部桌面软件；临时测试输出只在全新临时目录。
+

@@ -1,0 +1,76 @@
+{
+  "task": "EXT-G06",
+  "scenario": "EXT-G06 prestate/allowed scope/one-authorized-guard-sync boundary and static scan",
+  "result": {
+    "task": "EXT-G06",
+    "prestateProtectedCount": 1674,
+    "protectedDiffs": [],
+    "allowedScopeOriginalHashes": {
+      "editors/slides/README.md": "57fef1e39b23813569091e33a6571af7567b9927fefcfa7797ff18d0c277f87d",
+      "editors/slides/session.py": "832baaee161ab41455edf36b6a264470cc882ccd4905f48da81702ba4c2beeaf"
+    },
+    "allowedScopeChanged": [
+      "editors/slides/README.md",
+      "editors/slides/session.py"
+    ],
+    "allowedScopeRuntimeHashes": {
+      "editors/slides/README.md": "a7c0fc6be31dc824318571e5721d23e8365b50f87a1c7ea67e14cdd3d9eee354",
+      "editors/slides/session.py": "0fe8b0a4d36d0b5e762ea783bc0c54f4f182643e06b08dce36a6541a868fc12b"
+    },
+    "authorizedRegressionGuardOriginalHashes": {
+      "tools/ext_g05/run_ext_g05_tests.py": "457313eea1f745617c2a5396b4ec103d972655f25b0b24e7ec955ff56c95fa3b"
+    },
+    "authorizedRegressionGuardChanged": [
+      "tools/ext_g05/run_ext_g05_tests.py"
+    ],
+    "authorizedRegressionGuardNewHashes": {
+      "tools/ext_g05/run_ext_g05_tests.py": "92dba43afb5a2eb0926348e1bc6d69ad655e069cf76b4d59a5e02d6842fbea96"
+    },
+    "authorizedRegressionGuardMarkersOk": true,
+    "existingGuardRunnerCount": 28,
+    "otherGuardRunnerCount": 27,
+    "otherGuardRunnersUnchanged": true,
+    "g04GuardMarkersOk": true,
+    "referenceCompared": 7,
+    "referenceDiffs": [],
+    "contractsCompared": 56,
+    "contractsDiffs": [],
+    "catalogInfo": {
+      "path": "docs/workstation/catalog.tsv",
+      "rows": 104,
+      "sha256": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe"
+    },
+    "catalogShaNow": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe",
+    "gapCardId": "GAP-EXT-powerpoint-G06-macos-arm64",
+    "existenceBefore": {
+      "editors/slides/media.py": false,
+      "tests/ext_g06": false,
+      "tools/ext_g06": false,
+      "docs/workstation/evidence/EXT-G06": false,
+      "docs/workstation/evidence/EXT-G06/EXT-G06-build-01": false
+    },
+    "staticScan": {
+      "slideFiles": [
+        "__init__.py",
+        "design.py",
+        "envelope.py",
+        "imaging.py",
+        "media.py",
+        "session.py",
+        "show.py"
+      ],
+      "badImports": [],
+      "badTokens": [],
+      "fsCalls": [],
+      "wrapperImports": [
+        "__future__",
+        "os",
+        "subprocess",
+        "sys",
+        "pathlib"
+      ],
+      "wrapperOk": true,
+      "readmeOk": true
+    }
+  }
+}

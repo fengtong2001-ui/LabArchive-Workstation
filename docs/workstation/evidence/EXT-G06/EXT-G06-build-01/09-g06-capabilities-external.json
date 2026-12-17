@@ -1,0 +1,92 @@
+{
+  "task": "EXT-G06",
+  "scenario": "G06 capability report, external unverified report and export behavior",
+  "result": {
+    "K01": {
+      "capabilityReport": {
+        "profile": {
+          "profileId": "powerpoint-image-crop-table-g06-headless",
+          "label": "G06 PowerPoint 图片裁切与表格结构编辑（内部无头扩展）",
+          "referenceKind": "internal-headless-profile",
+          "task": "EXT-G06",
+          "catalogId": "G06",
+          "gapCardId": "GAP-EXT-powerpoint-G06-macos-arm64",
+          "notRealDesktopAcceptance": true
+        },
+        "summary": {
+          "supported": 6,
+          "limited_degradation": 2,
+          "unsupported": 1,
+          "unverified_external": 2
+        },
+        "total": 11,
+        "capabilityIds": [
+          "g06_image_png_insert_validation",
+          "g06_image_crop_restore",
+          "g06_table_create_cells_structure",
+          "g06_table_row_col_insert_delete_preserve",
+          "g06_duplicate_snapshot_undo_errors_atomic",
+          "g06_g04_g05_legacy_compat_degraded_export",
+          "g06_grid_weights_no_pixel_resampling",
+          "g06_no_merged_cells_formulas_autofit",
+          "g06_real_powerpoint_wps_crop_native_table_ooxml",
+          "g06_real_powerpoint_wps_reopen_crop_table_parity",
+          "g06_real_gui_visual_print_acceptance"
+        ],
+        "statuses": [
+          "supported",
+          "supported",
+          "supported",
+          "supported",
+          "supported",
+          "supported",
+          "limited_degradation",
+          "limited_degradation",
+          "unsupported",
+          "unverified_external",
+          "unverified_external"
+        ],
+        "unsupportedCodes": {
+          "g06_real_powerpoint_wps_crop_native_table_ooxml": "unsupported",
+          "g06_real_powerpoint_wps_reopen_crop_table_parity": "unverified_external",
+          "g06_real_gui_visual_print_acceptance": "unverified_external"
+        },
+        "disclaimer": "G06 supports only internal headless PNG structural validation, source-pixel crop metadata/restore, simple 2D tables with row/col insert-delete and cell text/style/alignment, duplicate/snapshot/undo/error atomicity and G04/G05/legacy coexistence; real PowerPoint/WPS image-crop/table UI, native OOXML write-back, pixel rendering, GUI and print acceptance remain unsupported or unverified, and export_snapshot explicitly rejects G06 shapes."
+      }
+    },
+    "K02": {
+      "externalReport": {
+        "verified": false,
+        "profileId": "powerpoint-image-crop-table-g06-headless",
+        "policy": "headless boundary: no Microsoft PowerPoint/WPS/LibreOffice/GUI launch; no download/install; no real user presentation/image/table data read or write",
+        "softwareStatement": "Microsoft PowerPoint, WPS Presentation and LibreOffice Impress desktop software were not downloaded, installed or launched by this card; real image crop rendering, native table editing, reopen parity and GUI/print visual acceptance were not compared",
+        "nativeFormats": [
+          ".pptx",
+          ".ppt",
+          ".dps",
+          ".odp",
+          ".png"
+        ],
+        "features": {
+          "realPowerPointImageCropUIParity": false,
+          "realWpsImageCropUIParity": false,
+          "realPowerPointTableEditingParity": false,
+          "realWpsTableEditingParity": false,
+          "nativePptxSrcRectTablePartsRoundtrip": false,
+          "imageDecodeAndPixelRendering": false,
+          "realCropTableReopenParity": false,
+          "visualAndPrintAcceptance": false
+        },
+        "requiredForVerification": "Owner-approved isolated machine with genuine PowerPoint/WPS desktop and synthetic fixtures; never download/install/launch from this card.",
+        "noLaunchStatement": "This card did not launch, install, download or connect to PowerPoint, WPS, LibreOffice, any GUI toolkit, image editor, printer driver or any real user presentation/image/table data/config."
+      },
+      "legacyExport": {
+        "sha256": "915eb74245670f264e686c9dcd91be9ef5ea76e5c52ac9cfa735a284a82b6d38",
+        "bytesLength": 8138,
+        "warnings": []
+      },
+      "g06ExportRejected": true,
+      "exportErrorMessage": "G06 image/table shapes cannot be exported: the unchanged PPTX adapter has no native crop/table support (explicit export rejection, no silent data loss)"
+    }
+  }
+}

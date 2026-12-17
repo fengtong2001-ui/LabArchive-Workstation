@@ -1,0 +1,114 @@
+{
+  "task": "EXT-G06",
+  "scenario": "G06 image source-pixel crop set/idempotent/errors/restore/undo",
+  "result": {
+    "C01": {
+      "crop": {
+        "left": 1,
+        "top": 2,
+        "right": 7,
+        "bottom": 5
+      },
+      "effective": {
+        "left": 1,
+        "top": 2,
+        "right": 7,
+        "bottom": 5
+      },
+      "effectivePixels": [
+        6,
+        3
+      ],
+      "areaRatio": 0.375,
+      "sameCropNoChange": true,
+      "crop2": {
+        "left": 2,
+        "top": 1,
+        "right": 6,
+        "bottom": 4
+      }
+    },
+    "C02": {
+      "errorChecks": [
+        [
+          "C02_left_neg",
+          true
+        ],
+        [
+          "C02_right_oob",
+          true
+        ],
+        [
+          "C02_left_eq_right",
+          true
+        ],
+        [
+          "C02_left_gt_right",
+          true
+        ],
+        [
+          "C02_top_neg",
+          true
+        ],
+        [
+          "C02_bottom_oob",
+          true
+        ],
+        [
+          "C02_top_eq_bottom",
+          true
+        ],
+        [
+          "C02_left_float",
+          true
+        ],
+        [
+          "C02_right_bool",
+          true
+        ],
+        [
+          "C02_top_str",
+          true
+        ],
+        [
+          "C02_missing_shape",
+          true
+        ],
+        [
+          "C02_non_image_placeholder",
+          true
+        ],
+        [
+          "C02_non_image_table",
+          true
+        ],
+        [
+          "C02_reset_non_image",
+          true
+        ]
+      ]
+    },
+    "C03": {
+      "resetEqual": true,
+      "resetInfo": {
+        "cropRect": {
+          "left": 0,
+          "top": 0,
+          "right": 8,
+          "bottom": 6
+        },
+        "cropped": false,
+        "fullImage": true,
+        "pngSha256": "9d4728a11f267fc0860af472a063f00ad5e70077208f7284e14677c4093a3a04"
+      },
+      "cycleFullEqual": true,
+      "undoRedo": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "finalEqual": true
+    }
+  }
+}

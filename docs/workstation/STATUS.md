@@ -2,23 +2,23 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-17。工程任务已验收 42/47。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-17。工程任务已验收 43/47。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
-## 当前 EXT / EXT-G06　PowerPoint 图片裁切与表格结构编辑（G06 扩展）
+## 当前 M5 / WIN-01　Windows 宿主与实机
 
-状态 ACTIVE　职责 演示　负责人 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G06-build-01，2026-12-17）
+状态 TODO　职责 平台　负责人 待领取
 
-下一步　在 editors/slides 增量实现图片形状与可恢复裁切、表格行列/单元格结构编辑及快照/撤销兼容（保持 tests/slides 57/0、ext_g04 26/0、ext_g05 22/0 与既有回归）
+下一步　先核对系统能力表与文件锁行为
 
-范围　editors/slides、图片裁切与表格结构模型（从 GAP-01 子卡 GAP-EXT-powerpoint-G06-macos-arm64 立卡）
+范围　hosts/win 及跨平台兼容夹具
 
-通过条件　G06 通过：裁切图片并修改表格行列；裁切可恢复，表格结构保持
+通过条件　两平台独立跑 S1–S5；WinUI、安装、中文输入和路径均有实机证据
 
-其他可推进项　STAB-01、WIN-01
+其他可推进项　STAB-01
 
-直接后续项（仍需核对全部依赖）　无
+直接后续项（仍需核对全部依赖）　REL-01
 
 ## 全部任务
 
@@ -70,7 +70,7 @@
 | EXT | EXT-F06 | Word 引文、图注、目录与交叉引用（F06 扩展） | MOD-F, MOD-J, EXT-F04, EXT-F05, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F06-build-01，2026-12-17） |
 | EXT | EXT-G04 | PowerPoint 主题、母版、版式与占位符（G04 扩展） | MOD-G, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G04-build-01，2026-12-17） |
 | EXT | EXT-G05 | PowerPoint 放映、演讲者视图与备注隔离（G05 扩展） | MOD-G, EXT-G04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G05-build-01，2026-12-17） |
-| EXT | EXT-G06 | PowerPoint 图片裁切与表格结构编辑（G06 扩展） | MOD-G, EXT-G04, EXT-G05, GAP-01 | ACTIVE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G06-build-01，2026-12-17） |
+| EXT | EXT-G06 | PowerPoint 图片裁切与表格结构编辑（G06 扩展） | MOD-G, EXT-G04, EXT-G05, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G06-build-01，2026-12-17） |
 
 ## 交付和复验条件
 
@@ -530,7 +530,7 @@ G05 通过：从当前页放映，切至演讲者视图；观众视图不含备�
 
 G06 通过：裁切图片并修改表格行列；裁切可恢复，表格结构保持
 
-接续动作　在 editors/slides 增量实现图片形状与可恢复裁切、表格行列/单元格结构编辑及快照/撤销兼容（保持 tests/slides 57/0、ext_g04 26/0、ext_g05 22/0 与既有回归）
+接续动作　已复核通过并关闭（DONE，2026-12-17 二轮复核：肥鱼新 workdir/out-dir A/B 复跑 tests/ext_g06 两次 exit 0、25 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–10 场景 JSON 逐字节一致且与证据一致、无绝对路径；独立直接调用 SlidesSession 冒烟验证 PNG 校验/插入/裁切 (0,1,4,3) 不改原图 pngSha256/重复裁切 noChange/恢复重置回原图、坏 PNG 与非法裁切 PACT 且状态不变；表格 2×2 插入行/列迁移与删除行/列内容映射正确、最后列删除拒绝 invalid_table_dimensions、set 单元格中文/重开 image/table 仅 sessionId 差异、G05 观众视图含 image/table 且备注标记零泄露、含 image/table 导出显式 ValueError、旧 deck 导出正常；evidence 文本已全部更正自洽（无“守卫未改/零守卫改动/改前捕获”残留），README/01/ADR-27/WORKLOG 统一为真实情况：28 守卫中 27 未改、仅 ext_g05 最小透明同步 457313ee…→92dba43a…、prestate 初始编辑后测试/证据前重建且 allowed 原散列与 EXT-G05 最终 env 一致、protected 1674 0 差异；10 补新散列、11 的 15 项证据自检散列通过；tests/ext_g05 22/0（ID/计数不变）、tests/slides 57/0、tests/ext_g04 26/0、tests/document 47/0、tests/demo01 35/0、tests/demo02 43/0、tests/demo03 16/0、tests/ext_f04 26/0、tests/ext_f05 27/0、tests/ext_f06 27/0、tests/grid 56/0、tests/ext_a04 20/0、tests/ext_a05 23/0、tests/ext_a06 23/0、tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c05 24/0、tests/ext_c06 23/0；全量既有套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、migrate 17/0、gap 16/0、fileio 31/0 全 exit 0；m1 6/6 215 断言；arch 0 违规；check.py/--baseline 均 0；参考夹具 7/contracts 56/catalog SHA 0ece6bac… 0 变化，其他 46 项任务与立卡前一致；抽查能力 6/2/1/2、external verified=false、PPTX 适配器不支持新形状显式拒绝登记，真实 PowerPoint/WPS 未验如实登记；无残留进程/__pycache__）。交付：在 editors/slides 增量实现图片形状与可恢复裁切、表格行列/单元格结构编辑及快照/撤销兼容（保持 tests/slides 57/0、ext_g04 26/0、ext_g05 22/0 与既有回归）
 
 范围　editors/slides、图片裁切与表格结构模型（从 GAP-01 子卡 GAP-EXT-powerpoint-G06-macos-arm64 立卡）
 
