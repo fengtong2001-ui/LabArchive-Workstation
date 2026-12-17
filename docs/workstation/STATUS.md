@@ -2,23 +2,23 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-17。工程任务已验收 39/43。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-17。工程任务已验收 39/44。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
-## 当前 M5 / WIN-01　Windows 宿主与实机
+## 当前 EXT / EXT-F06　Word 引文、图注、目录与交叉引用（F06 扩展）
 
-状态 TODO　职责 平台　负责人 待领取
+状态 TODO　职责 文档　负责人 待领取
 
-下一步　先核对系统能力表与文件锁行为
+下一步　在 editors/document 增量实现引文/参考文献、图注表注、自动目录与交叉引用及段落移动后同步更新（保持 tests/document 47/0、demo01 35/0、ext_f04 26/0、ext_f05 27/0 与旧快照/DOCX 兼容）
 
-范围　hosts/win 及跨平台兼容夹具
+范围　editors/document、引用与目录模型（从 GAP-01 子卡 GAP-EXT-word-F06-macos-arm64 立卡）
 
-通过条件　两平台独立跑 S1–S5；WinUI、安装、中文输入和路径均有实机证据
+通过条件　F06 通过：插引文、图注、目录及交叉引用；移动段落后编号和参考文献可同步更新
 
-其他可推进项　STAB-01
+其他可推进项　STAB-01、WIN-01
 
-直接后续项（仍需核对全部依赖）　REL-01
+直接后续项（仍需核对全部依赖）　无
 
 ## 全部任务
 
@@ -67,6 +67,7 @@
 | EXT | EXT-A05 | Excel 样式、冻结窗格与分页打印（A05 扩展） | MOD-A, EXT-A04, EXT-A06, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-A05-build-01，2026-12-17） |
 | EXT | EXT-F04 | Word 分节、页眉页脚、页码与横向页面（F04 扩展） | MOD-F, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F04-build-01，2026-12-17） |
 | EXT | EXT-F05 | Word 批注回复、作者范围与修订接受拒绝（F05 扩展） | MOD-F, EXT-F04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F05-build-01，2026-12-17） |
+| EXT | EXT-F06 | Word 引文、图注、目录与交叉引用（F06 扩展） | MOD-F, MOD-J, EXT-F04, EXT-F05, GAP-01 | TODO | 文档 |
 
 ## 交付和复验条件
 
@@ -491,3 +492,11 @@ F05 通过：添加批注，开启修订，接受再撤销；作者、范围、�
 范围　editors/document、审阅模型（从 GAP-01 子卡 GAP-EXT-word-F05-macos-arm64 立卡）
 
 [evidence/EXT-F05/EXT-F05-build-01/00-pre-state.json](evidence/EXT-F05/EXT-F05-build-01/00-pre-state.json)　[evidence/EXT-F05/EXT-F05-build-01/01-env-and-files.txt](evidence/EXT-F05/EXT-F05-build-01/01-env-and-files.txt)　[evidence/EXT-F05/EXT-F05-build-01/02-ext-f05-tests.json](evidence/EXT-F05/EXT-F05-build-01/02-ext-f05-tests.json)　[evidence/EXT-F05/EXT-F05-build-01/02-ext-f05-tests.txt](evidence/EXT-F05/EXT-F05-build-01/02-ext-f05-tests.txt)　[evidence/EXT-F05/EXT-F05-build-01/03-f05-comments-ranges-authors.json](evidence/EXT-F05/EXT-F05-build-01/03-f05-comments-ranges-authors.json)　[evidence/EXT-F05/EXT-F05-build-01/04-f05-replies-threads.json](evidence/EXT-F05/EXT-F05-build-01/04-f05-replies-threads.json)　[evidence/EXT-F05/EXT-F05-build-01/05-f05-tracked-revisions.json](evidence/EXT-F05/EXT-F05-build-01/05-f05-tracked-revisions.json)　[evidence/EXT-F05/EXT-F05-build-01/06-f05-accept-reject-undo.json](evidence/EXT-F05/EXT-F05-build-01/06-f05-accept-reject-undo.json)　[evidence/EXT-F05/EXT-F05-build-01/07-f05-snapshot-reopen-compat-errors.json](evidence/EXT-F05/EXT-F05-build-01/07-f05-snapshot-reopen-compat-errors.json)　[evidence/EXT-F05/EXT-F05-build-01/08-f05-unicode-boundary-static.json](evidence/EXT-F05/EXT-F05-build-01/08-f05-unicode-boundary-static.json)　[evidence/EXT-F05/EXT-F05-build-01/09-f05-capabilities-external.json](evidence/EXT-F05/EXT-F05-build-01/09-f05-capabilities-external.json)　[evidence/EXT-F05/EXT-F05-build-01/10-boundary-guard.json](evidence/EXT-F05/EXT-F05-build-01/10-boundary-guard.json)　[evidence/EXT-F05/EXT-F05-build-01/11-final-check.txt](evidence/EXT-F05/EXT-F05-build-01/11-final-check.txt)　[evidence/EXT-F05/EXT-F05-build-01/ADR-23-document-review-revisions.md](evidence/EXT-F05/EXT-F05-build-01/ADR-23-document-review-revisions.md)　[evidence/EXT-F05/EXT-F05-build-01/README.md](evidence/EXT-F05/EXT-F05-build-01/README.md)　[evidence/EXT-F05/EXT-F05-build-01/WORKLOG.md](evidence/EXT-F05/EXT-F05-build-01/WORKLOG.md)
+
+### EXT-F06　Word 引文、图注、目录与交叉引用（F06 扩展）
+
+F06 通过：插引文、图注、目录及交叉引用；移动段落后编号和参考文献可同步更新
+
+接续动作　在 editors/document 增量实现引文/参考文献、图注表注、自动目录与交叉引用及段落移动后同步更新（保持 tests/document 47/0、demo01 35/0、ext_f04 26/0、ext_f05 27/0 与旧快照/DOCX 兼容）
+
+范围　editors/document、引用与目录模型（从 GAP-01 子卡 GAP-EXT-word-F06-macos-arm64 立卡）

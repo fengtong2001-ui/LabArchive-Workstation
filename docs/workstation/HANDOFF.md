@@ -1,5 +1,11 @@
 # 交接日志
 
+## 2026-12-17　按主人指示从 GAP-01 扩展子卡立卡 EXT-F06（Word 引文、图注、目录与交叉引用）
+
+**来源**　主人指示「从扩展子卡里选功能继续」。EXT-F05 关闭后从 GAP-01 的 macOS P1 缺口选 **GAP-EXT-word-F06-macos-arm64**（Word F06 引用与目录：插引文、图注、目录及交叉引用；通过条件：移动段落后编号和参考文献可同步更新）立为正式扩展任务 **EXT-F06**，phase EXT、role 文档、depends MOD-F/MOD-J/EXT-F04/EXT-F05/GAP-01、scope「editors/document、引用与目录模型（从 GAP-01 子卡 GAP-EXT-word-F06-macos-arm64 立卡）」；其余扩展子卡保持证据记录，未改 WIN-01/REL-01/FULL-01/STAB-01 状态。
+
+**状态**　`tasks.json`：新增 EXT-F06（TODO，current 切到 EXT-F06）；43→44 tasks、DONE 39/44；`check.py --sync` 重建 STATUS.md；待派叮咚鸡。注：若仅改 `editors/document/{session.py,README.md}` + 新文件，20 个既有守卫的 `ext_f04_scope` 仍覆盖 2 文件（相对各自 prestate 已变更），无需再改守卫；DOCX 适配器保持不改，真实 Word 目录/交叉引用/引文域未验如实登记。
+
 ## 2026-12-17　EXT-F05 独立复核通过，置 DONE（工单 EXT-F05-build-01）
 
 **复核**　肥鱼在全新 workdir/out-dir 串行复跑 `tests/ext_f05/run_tests.py` A/B 两次均 exit 0，`SUMMARY EXT-F05 pass=27 fail=0 contractVersion=1.0.0`；02 去 `ranAt` 与证据一致、03–10 场景 JSON A/B 逐字节一致且与证据一致、无绝对临时路径；独立直接调用 `DocumentSession` 冒烟：两段同偏移范围批注分别绑定 p1/p2，编辑 p1 后仅 p1 批注 `stale=true`/`currentText=AB`、p2 仍 `BC` 不串段；回复对回复扁平化到同一线程且两线程隔离；开启修订后三段生成 pending 插入/删除修订（作者甲/乙、删除 p3 `[3,5]` 随前插 A 平移、重叠插入拒绝 `revision_overlap`）；接受 rev1 后 undo 回到 pending 且文本保持、redo 再 accepted；拒绝 rev2 移除 QQ、接受删除 p3 移 34、拒绝插入 p3 移 A；重复/未知修订稳定拒绝；快照含 `review`（15 键）重开 `review` 完全一致，旧无审阅快照无 `review` 键且旧 `add_comment` 4 键形状保留；4 类非法范围/回复 PACT `ErrorResponse` 且状态不变。`tests/document` 47/0、`tests/demo01` 35/0、`tests/ext_f04` 26/0、`tests/grid` 56/0、`tests/ext_a04` 20/0、`tests/ext_a05` 23/0、`tests/ext_a06` 23/0、`tests/prism` 50/0、`tests/ext_c04` 25/0、`tests/ext_c05` 24/0、`tests/ext_c06` 23/0；既有全量套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0 全 exit 0；`tests/m1` 6/6、215 断言；`tools/arch/check_deps.py` 0 违规；`check.py`/`--baseline` 均 0。独立核对 prestate 1591 受保护旧文件 0 差异（24 守卫 runner 全部未改）、allowedScope 2 个文档文件实际变更、参考夹具 7、contracts 56、`catalog.tsv` SHA-256 `0ece6bac…` 0 变化，其他 42 项任务与立卡前一致；11 的 15 项证据自检散列核对通过；抽查 README/WORKLOG/ADR-23 与能力 5/1/1/2、external `verified=false`、旧 DOCX 平面 comments 兼容与新回复/修订不写盘登记，真实 Word/WPS 审阅未验已如实登记；无 `__pycache__`/残留进程。
