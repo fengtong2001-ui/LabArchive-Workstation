@@ -1,0 +1,26 @@
+# EXT-C05 环境与文件清单（01-env-and-files）
+
+时间：2026-12-17T17:01:05+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无第三方统计库/无网络；无新依赖下载/安装；无 GUI/Prism/SPSS/Office/外部桌面软件启动；未读写真实用户数据/项目/配置）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：仅新增 editors/prism/anova.py、tests/ext_c05、tools/ext_c05；最小修改既有允许 3 文件 editors/prism/{__init__.py,README.md,session.py}；透明同步 1 个历史守卫 runner tools/ext_a06/run_ext_a06_tests.py 的 B03 守卫豁免段 ext_c05_scope（不改 A06 行为断言/ID/计数，原散列见 00 authorizedRegressionGuardOriginalHashes）；新增 EXT-C05 证据；交接 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；未改 editors/prism 其他既有文件、workers/stats、16 既有守卫、其余既有 tests/tools、契约/夹具/旧证据/catalog/其余 39 任务。
+
+## changed/new source/test files (incl. 1 scope-synced historical guard runner)
+
+## files
+7ae57fdaaf6ec7e6e9a6b787d1cb7fb2e7729e77b441062f29d6557fed37aefd     27177  editors/prism/README.md
+38a3da46dd286c3267f3887c90a877e0186aeca0f629d14aad050d775cc62380      2153  editors/prism/__init__.py
+9a8475f2168f4103525e4474f50707c43508ae7c33365d276dbadacb093a558a     56087  editors/prism/session.py
+cdb9e39883a38a0ddaf2aec9358875e483fedf9d7c98c697f65394db817fb15e     81932  tools/ext_a06/run_ext_a06_tests.py
+cb4d51424797bd73255eb2fba3ec5790a01210e29d96ecc9bcf7b08acc45aa1f     56994  editors/prism/anova.py
+5cfe55a84177e8148317b67dd7f790739df0c2b5171787238196c81e7133a1cf       580  tests/ext_c05/run_tests.py
+98d41352b8afc9bc9ff8ed58d7c951f8a67086d30a9ab22f3c43f0d41f4d871c       813  tests/ext_c05/README.md
+72fdbd5f02c31c8e365493d1cd761350d6edcf2fddaf883f4b8a8e769eb97987    100967  tools/ext_c05/run_ext_c05_tests.py
+658d2ac0eb0be64c9c6efaaea115510569d56558424b5f140a6e98d3d06dee25       877  tools/ext_c05/README.md
+
+## 说明
+- 既有 editors/prism 3 文件原散列见 00-pre-state.json allowedScopeOriginalHashes；anova.py 等新文件不进入 prestate 散列；16 个既有守卫 runner 未改且在 prestate protectedTreeHashes 中 0 差异。
+- tools/ext_a06/run_ext_a06_tests.py 原 pre-edit 散列见 00-pre-state.json authorizedRegressionGuardOriginalHashes（捕获 00 时已排除该 runner，protectedTreeFileCount=1529）；上方为当前新散列，仅 B03 守卫豁免段新增 ext_c05_scope，未改 A06 断言 ID/计数 23；A06 旧 prestate/旧证据未改。
+- 00/01–10/ADR-20/README/WORKLOG 共 15 项证据；10 统一列证据散列（自身除外）；00-pre-state.json 捕获后未改。
+- 无第三方统计库/下载/安装/网络/GUI/Prism/SPSS/Office/外部桌面软件；临时测试输出只在全新临时目录。
+

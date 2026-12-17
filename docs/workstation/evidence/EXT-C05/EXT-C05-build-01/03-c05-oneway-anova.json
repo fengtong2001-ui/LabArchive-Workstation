@@ -1,0 +1,527 @@
+{
+  "task": "EXT-C05",
+  "scenario": "C05 one-way ANOVA SS/df/MS/F/p/eta squared, t-test baseline, distribution and boundaries",
+  "result": {
+    "explicit": {
+      "result": {
+        "schema": "prism.anova.oneway.v1",
+        "analysisType": "one_way_anova",
+        "method": "one_way_anova_fixed_samples",
+        "methodLabel": "One-way ANOVA (fixed samples, pooled within-group error)",
+        "source": {
+          "kind": "explicit"
+        },
+        "groups": [
+          {
+            "groupId": "group-0001",
+            "name": "G1",
+            "n": 3,
+            "mean": 2.0,
+            "ssWithin": 2.0,
+            "sd": 1.0
+          },
+          {
+            "groupId": "group-0002",
+            "name": "G2",
+            "n": 4,
+            "mean": 5.5,
+            "ssWithin": 5.0,
+            "sd": 1.2909944487358056
+          },
+          {
+            "groupId": "group-0003",
+            "name": "G3",
+            "n": 2,
+            "mean": 8.5,
+            "ssWithin": 0.5,
+            "sd": 0.7071067811865476
+          }
+        ],
+        "groupIds": [
+          "group-0001",
+          "group-0002",
+          "group-0003"
+        ],
+        "groupNames": [
+          "G1",
+          "G2",
+          "G3"
+        ],
+        "k": 3,
+        "N": 9,
+        "grandMean": 5.0,
+        "ssBetween": 52.5,
+        "ssWithin": 7.5,
+        "ssTotal": 60.0,
+        "dfBetween": 2,
+        "dfWithin": 6,
+        "dfTotal": 8,
+        "msBetween": 26.25,
+        "msWithin": 1.25,
+        "F": 21.0,
+        "pValue": 0.001953125000000002,
+        "etaSquared": 0.875,
+        "effectSize": {
+          "name": "etaSquared",
+          "value": 0.875,
+          "formula": "ssBetween/ssTotal"
+        },
+        "distribution": {
+          "name": "F",
+          "df1": 2,
+          "df2": 6,
+          "test": "upper_tail",
+          "survivalFunction": "regularized incomplete beta I_{df2/(df2+df1*F)}(df2/2, df1/2)"
+        },
+        "assumptions": {
+          "design": "one_way_between_subjects",
+          "fixedSamples": true,
+          "independentGroups": true,
+          "unbalancedAllowed": true,
+          "varianceHomogeneityAssumed": true
+        },
+        "precision": {
+          "numericFormat": "IEEE-754 float64 (Python float)",
+          "rounding": "unrounded; display formatting belongs to consumers",
+          "toleranceRule": "abs(actual-reference) <= 1e-9 + 1e-8*abs(reference)",
+          "fSurvival": "upper tail via regularized incomplete beta (Lentz continued fraction)",
+          "tTwoSided": "two-sided Student t via regularized incomplete beta"
+        },
+        "inputDigest": "sha256:df6d72b16980df6601c20d86d39f668a33e5234b23abe25b1f04759126126e96",
+        "resultDigest": "sha256:636d8fe6f125bb4ac5dd16a1fe7c6472d217c11209b6299b1c06a5fc76799439"
+      },
+      "invariants": {
+        "ssBetween": 52.5,
+        "ssWithin": 7.5,
+        "ssTotal": 60.0,
+        "dfBetween": 2,
+        "dfWithin": 6,
+        "dfTotal": 8,
+        "msBetween": 26.25,
+        "msWithin": 1.25,
+        "F": 21.0,
+        "pValue": 0.001953125000000002,
+        "etaSquared": 0.875
+      }
+    },
+    "ttestBaseline": {
+      "t": -3.6742346141747673,
+      "df": 4,
+      "tSquared": 13.5,
+      "workersP": 0.02131164112875673,
+      "anovaF": 13.5,
+      "anovaP": 0.02131164112875673,
+      "dfWithin": 4
+    },
+    "distribution": {
+      "fCriticalP": [
+        0.05000000083187171,
+        0.05000000146458562,
+        0.05000000056998022
+      ],
+      "fMonotonic": [
+        1.0,
+        0.4218749999999999,
+        0.05273437500000002,
+        5.999999999960036e-24
+      ],
+      "tCriticalP": 0.04999999999999978,
+      "tSymmetricP": 0.04999999999999978,
+      "tZeroP": 1.0,
+      "errors": {
+        "negF": "invalid_f_value",
+        "zeroDf1": "invalid_df",
+        "badDf2": "invalid_df",
+        "nanF": "invalid_f_value",
+        "zeroTdf": "invalid_df",
+        "nanT": "invalid_t_value"
+      }
+    },
+    "edgeSuccess": {
+      "singleton": {
+        "schema": "prism.anova.oneway.v1",
+        "analysisType": "one_way_anova",
+        "method": "one_way_anova_fixed_samples",
+        "methodLabel": "One-way ANOVA (fixed samples, pooled within-group error)",
+        "source": {
+          "kind": "explicit"
+        },
+        "groups": [
+          {
+            "groupId": "group-0001",
+            "name": "OnlyOne",
+            "n": 1,
+            "mean": 1.0,
+            "ssWithin": 0.0,
+            "sd": null
+          },
+          {
+            "groupId": "group-0002",
+            "name": "Pair",
+            "n": 2,
+            "mean": 3.0,
+            "ssWithin": 2.0,
+            "sd": 1.4142135623730951
+          }
+        ],
+        "groupIds": [
+          "group-0001",
+          "group-0002"
+        ],
+        "groupNames": [
+          "OnlyOne",
+          "Pair"
+        ],
+        "k": 2,
+        "N": 3,
+        "grandMean": 2.3333333333333335,
+        "ssBetween": 2.6666666666666665,
+        "ssWithin": 2.0,
+        "ssTotal": 4.666666666666666,
+        "dfBetween": 1,
+        "dfWithin": 1,
+        "dfTotal": 2,
+        "msBetween": 2.6666666666666665,
+        "msWithin": 2.0,
+        "F": 1.3333333333333333,
+        "pValue": 0.45437105165700986,
+        "etaSquared": 0.5714285714285715,
+        "effectSize": {
+          "name": "etaSquared",
+          "value": 0.5714285714285715,
+          "formula": "ssBetween/ssTotal"
+        },
+        "distribution": {
+          "name": "F",
+          "df1": 1,
+          "df2": 1,
+          "test": "upper_tail",
+          "survivalFunction": "regularized incomplete beta I_{df2/(df2+df1*F)}(df2/2, df1/2)"
+        },
+        "assumptions": {
+          "design": "one_way_between_subjects",
+          "fixedSamples": true,
+          "independentGroups": true,
+          "unbalancedAllowed": true,
+          "varianceHomogeneityAssumed": true
+        },
+        "precision": {
+          "numericFormat": "IEEE-754 float64 (Python float)",
+          "rounding": "unrounded; display formatting belongs to consumers",
+          "toleranceRule": "abs(actual-reference) <= 1e-9 + 1e-8*abs(reference)",
+          "fSurvival": "upper tail via regularized incomplete beta (Lentz continued fraction)",
+          "tTwoSided": "two-sided Student t via regularized incomplete beta"
+        },
+        "inputDigest": "sha256:985f559c4265cb77ed164a8f6bd61a5fa0cc12ddbf8c6aa0f2420b240034fade",
+        "resultDigest": "sha256:707eafbca3721e91176d0de97ea9b5254ef20600e7dc10962c729420e9000f96"
+      },
+      "equalMeans": {
+        "schema": "prism.anova.oneway.v1",
+        "analysisType": "one_way_anova",
+        "method": "one_way_anova_fixed_samples",
+        "methodLabel": "One-way ANOVA (fixed samples, pooled within-group error)",
+        "source": {
+          "kind": "explicit"
+        },
+        "groups": [
+          {
+            "groupId": "group-0001",
+            "name": "A",
+            "n": 2,
+            "mean": 2.0,
+            "ssWithin": 2.0,
+            "sd": 1.4142135623730951
+          },
+          {
+            "groupId": "group-0002",
+            "name": "B",
+            "n": 2,
+            "mean": 2.0,
+            "ssWithin": 2.0,
+            "sd": 1.4142135623730951
+          }
+        ],
+        "groupIds": [
+          "group-0001",
+          "group-0002"
+        ],
+        "groupNames": [
+          "A",
+          "B"
+        ],
+        "k": 2,
+        "N": 4,
+        "grandMean": 2.0,
+        "ssBetween": 0.0,
+        "ssWithin": 4.0,
+        "ssTotal": 4.0,
+        "dfBetween": 1,
+        "dfWithin": 2,
+        "dfTotal": 3,
+        "msBetween": 0.0,
+        "msWithin": 2.0,
+        "F": 0.0,
+        "pValue": 1.0,
+        "etaSquared": 0.0,
+        "effectSize": {
+          "name": "etaSquared",
+          "value": 0.0,
+          "formula": "ssBetween/ssTotal"
+        },
+        "distribution": {
+          "name": "F",
+          "df1": 1,
+          "df2": 2,
+          "test": "upper_tail",
+          "survivalFunction": "regularized incomplete beta I_{df2/(df2+df1*F)}(df2/2, df1/2)"
+        },
+        "assumptions": {
+          "design": "one_way_between_subjects",
+          "fixedSamples": true,
+          "independentGroups": true,
+          "unbalancedAllowed": true,
+          "varianceHomogeneityAssumed": true
+        },
+        "precision": {
+          "numericFormat": "IEEE-754 float64 (Python float)",
+          "rounding": "unrounded; display formatting belongs to consumers",
+          "toleranceRule": "abs(actual-reference) <= 1e-9 + 1e-8*abs(reference)",
+          "fSurvival": "upper tail via regularized incomplete beta (Lentz continued fraction)",
+          "tTwoSided": "two-sided Student t via regularized incomplete beta"
+        },
+        "inputDigest": "sha256:dd02a237ae0fef8b1b10ee8bc05ba6e1849a76da349b946f4e1390d7b1199183",
+        "resultDigest": "sha256:6b20096e03bebd6524c086728bc54a09f57b0dde0f3c29c59e973c917b777573"
+      },
+      "negativeMeans": {
+        "schema": "prism.anova.oneway.v1",
+        "analysisType": "one_way_anova",
+        "method": "one_way_anova_fixed_samples",
+        "methodLabel": "One-way ANOVA (fixed samples, pooled within-group error)",
+        "source": {
+          "kind": "explicit"
+        },
+        "groups": [
+          {
+            "groupId": "group-0001",
+            "name": "Neg1",
+            "n": 3,
+            "mean": -8.0,
+            "ssWithin": 8.0,
+            "sd": 2.0
+          },
+          {
+            "groupId": "group-0002",
+            "name": "Neg2",
+            "n": 3,
+            "mean": -2.0,
+            "ssWithin": 8.0,
+            "sd": 2.0
+          },
+          {
+            "groupId": "group-0003",
+            "name": "Neg3",
+            "n": 3,
+            "mean": -2.0,
+            "ssWithin": 2.0,
+            "sd": 1.0
+          }
+        ],
+        "groupIds": [
+          "group-0001",
+          "group-0002",
+          "group-0003"
+        ],
+        "groupNames": [
+          "Neg1",
+          "Neg2",
+          "Neg3"
+        ],
+        "k": 3,
+        "N": 9,
+        "grandMean": -4.0,
+        "ssBetween": 72.0,
+        "ssWithin": 18.0,
+        "ssTotal": 90.0,
+        "dfBetween": 2,
+        "dfWithin": 6,
+        "dfTotal": 8,
+        "msBetween": 36.0,
+        "msWithin": 3.0,
+        "F": 12.0,
+        "pValue": 0.008000000000000007,
+        "etaSquared": 0.8,
+        "effectSize": {
+          "name": "etaSquared",
+          "value": 0.8,
+          "formula": "ssBetween/ssTotal"
+        },
+        "distribution": {
+          "name": "F",
+          "df1": 2,
+          "df2": 6,
+          "test": "upper_tail",
+          "survivalFunction": "regularized incomplete beta I_{df2/(df2+df1*F)}(df2/2, df1/2)"
+        },
+        "assumptions": {
+          "design": "one_way_between_subjects",
+          "fixedSamples": true,
+          "independentGroups": true,
+          "unbalancedAllowed": true,
+          "varianceHomogeneityAssumed": true
+        },
+        "precision": {
+          "numericFormat": "IEEE-754 float64 (Python float)",
+          "rounding": "unrounded; display formatting belongs to consumers",
+          "toleranceRule": "abs(actual-reference) <= 1e-9 + 1e-8*abs(reference)",
+          "fSurvival": "upper tail via regularized incomplete beta (Lentz continued fraction)",
+          "tTwoSided": "two-sided Student t via regularized incomplete beta"
+        },
+        "inputDigest": "sha256:77a5d1f19ecc00e3ca5a8ad681f35a5cbb9219cb734edd63377d9bdb8a282a52",
+        "resultDigest": "sha256:e57d5ea229099e04270fcfcc39caa935c5580a149e135b757858fb7243b79d12"
+      },
+      "extreme": {
+        "schema": "prism.anova.oneway.v1",
+        "analysisType": "one_way_anova",
+        "method": "one_way_anova_fixed_samples",
+        "methodLabel": "One-way ANOVA (fixed samples, pooled within-group error)",
+        "source": {
+          "kind": "explicit"
+        },
+        "groups": [
+          {
+            "groupId": "group-0001",
+            "name": "Low",
+            "n": 3,
+            "mean": 0.001,
+            "ssWithin": 2e-06,
+            "sd": 0.001
+          },
+          {
+            "groupId": "group-0002",
+            "name": "High",
+            "n": 3,
+            "mean": 1000.0009999999999,
+            "ssWithin": 1.9999999999054126e-06,
+            "sd": 0.0009999999999763531
+          }
+        ],
+        "groupIds": [
+          "group-0001",
+          "group-0002"
+        ],
+        "groupNames": [
+          "Low",
+          "High"
+        ],
+        "k": 2,
+        "N": 6,
+        "grandMean": 500.001,
+        "ssBetween": 1499999.9999999995,
+        "ssWithin": 3.9999999999054125e-06,
+        "ssTotal": 1500000.0000039996,
+        "dfBetween": 1,
+        "dfWithin": 4,
+        "dfTotal": 5,
+        "msBetween": 1499999.9999999995,
+        "msWithin": 9.999999999763531e-07,
+        "F": 1500000000035.4697,
+        "pValue": 2.666666666528696e-24,
+        "etaSquared": 0.9999999999973334,
+        "effectSize": {
+          "name": "etaSquared",
+          "value": 0.9999999999973334,
+          "formula": "ssBetween/ssTotal"
+        },
+        "distribution": {
+          "name": "F",
+          "df1": 1,
+          "df2": 4,
+          "test": "upper_tail",
+          "survivalFunction": "regularized incomplete beta I_{df2/(df2+df1*F)}(df2/2, df1/2)"
+        },
+        "assumptions": {
+          "design": "one_way_between_subjects",
+          "fixedSamples": true,
+          "independentGroups": true,
+          "unbalancedAllowed": true,
+          "varianceHomogeneityAssumed": true
+        },
+        "precision": {
+          "numericFormat": "IEEE-754 float64 (Python float)",
+          "rounding": "unrounded; display formatting belongs to consumers",
+          "toleranceRule": "abs(actual-reference) <= 1e-9 + 1e-8*abs(reference)",
+          "fSurvival": "upper tail via regularized incomplete beta (Lentz continued fraction)",
+          "tTwoSided": "two-sided Student t via regularized incomplete beta"
+        },
+        "inputDigest": "sha256:b474a635f9c003d074e2c471b782571d684d1b9a441b49995ffe54451071c9f9",
+        "resultDigest": "sha256:1ef41cce0762aa1adedf8044397fc6248ce11ceb8e3d3d6f46b186baa15f0937"
+      }
+    },
+    "invalidErrors": {
+      "notList": {
+        "code": "validation_failed",
+        "reason": "invalid_groups"
+      },
+      "oneGroup": {
+        "code": "validation_failed",
+        "reason": "invalid_group_count"
+      },
+      "badObj": {
+        "code": "validation_failed",
+        "reason": "invalid_group"
+      },
+      "blankName": {
+        "code": "validation_failed",
+        "reason": "invalid_group_name"
+      },
+      "longName": {
+        "code": "validation_failed",
+        "reason": "invalid_group_name"
+      },
+      "dupName": {
+        "code": "validation_failed",
+        "reason": "duplicate_group_name"
+      },
+      "dupId": {
+        "code": "validation_failed",
+        "reason": "duplicate_group_id"
+      },
+      "badValues": {
+        "code": "validation_failed",
+        "reason": "invalid_group_values"
+      },
+      "emptyGroup": {
+        "code": "validation_failed",
+        "reason": "empty_group_values"
+      },
+      "nonNumeric": {
+        "code": "validation_failed",
+        "reason": "non_numeric_value"
+      },
+      "boolValue": {
+        "code": "validation_failed",
+        "reason": "non_numeric_value"
+      },
+      "nan": {
+        "code": "validation_failed",
+        "reason": "non_finite_value"
+      },
+      "inf": {
+        "code": "validation_failed",
+        "reason": "non_finite_value"
+      },
+      "dfZero": {
+        "code": "validation_failed",
+        "reason": "invalid_degrees_of_freedom"
+      },
+      "zeroWithin": {
+        "code": "validation_failed",
+        "reason": "zero_within_variance"
+      },
+      "overflow": {
+        "code": "validation_failed",
+        "reason": "numeric_overflow"
+      }
+    }
+  }
+}

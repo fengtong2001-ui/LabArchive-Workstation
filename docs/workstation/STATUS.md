@@ -2,23 +2,23 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-17。工程任务已验收 35/40。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-17。工程任务已验收 36/40。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
-## 当前 EXT / EXT-C05　Prism 方差分析与多重比较（C05 扩展）
+## 当前 M5 / WIN-01　Windows 宿主与实机
 
-状态 TODO　职责 统计　负责人 待领取
+状态 TODO　职责 平台　负责人 待领取
 
-下一步　在 editors/prism 增量实现单因素/双因素方差分析与多重比较（明确比较族、校正方法、调整后 P 值、效应量与错误信封），保持 tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c06 23/0 与既有回归
+下一步　先核对系统能力表与文件锁行为
 
-范围　editors/prism、统计计算包（从 GAP-01 子卡 GAP-EXT-prism-C05-macos-arm64 立卡）
+范围　hosts/win 及跨平台兼容夹具
 
-通过条件　C05 通过：对固定样本进行单、双因素与多重比较；自由度、比较族、校正方法和调整后 P 值可核对
+通过条件　两平台独立跑 S1–S5；WinUI、安装、中文输入和路径均有实机证据
 
-其他可推进项　STAB-01、WIN-01
+其他可推进项　STAB-01
 
-直接后续项（仍需核对全部依赖）　无
+直接后续项（仍需核对全部依赖）　REL-01
 
 ## 全部任务
 
@@ -63,7 +63,7 @@
 | EXT | EXT-C04 | Prism 分组数据与子列（C04 扩展） | MOD-C, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-C04-build-01，2026-12-17） |
 | EXT | EXT-C06 | Prism 多图布局与 SVG 导出（C06 扩展） | MOD-C, EXT-C04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-C06-build-01，2026-12-17） |
 | EXT | EXT-A06 | Excel 透视表与关联图表（A06 扩展） | MOD-A, EXT-A04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-A06-build-01，2026-12-17） |
-| EXT | EXT-C05 | Prism 方差分析与多重比较（C05 扩展） | MOD-C, EXT-C04, GAP-01 | TODO | 统计 |
+| EXT | EXT-C05 | Prism 方差分析与多重比较（C05 扩展） | MOD-C, EXT-C04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-C05-build-01，2026-12-17） |
 
 ## 交付和复验条件
 
@@ -453,6 +453,8 @@ A06 通过：按组汇总，追加样本并刷新关联图；总数、分组标�
 
 C05 通过：对固定样本进行单、双因素与多重比较；自由度、比较族、校正方法和调整后 P 值可核对
 
-接续动作　在 editors/prism 增量实现单因素/双因素方差分析与多重比较（明确比较族、校正方法、调整后 P 值、效应量与错误信封），保持 tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c06 23/0 与既有回归
+接续动作　已复核通过并关闭（DONE，2026-12-17 复核：肥鱼新 workdir/out-dir A/B 复跑 tests/ext_c05 两次 exit 0、24 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–09 场景 JSON 逐字节一致且与证据一致、无绝对路径；独立用 scipy.stats 与手算公式交叉核对：单因素不等 n 三组 SS/F/p/eta²、等均值 F=0/p=1、4 组负数/小数 F/p 与 scipy.f_oneway 一致（差 <1e-9）、组内零方差返回 zero_within_variance；平衡 2×3×n=3 双因素 ssA/ssB/ssAB/ssError/ssTotal=2/292/52/12/358、df/FA/FB/FAB/各 p 及 partial eta² 与手算/ scipy.f.sf 一致，嵌套映射与列表结果 digest 相等，缺格/不等重复/n=1 稳定拒绝；多重比较 raw/adjusted/rank/alphaThreshold/reject 对 Bonferroni 与 Holm 全对 (scipy t 分布+手算公式)，并列 p 按原索引确定性排序、显式 pairs 子集族与方向保持；f_survival/t_two_sided_p 对 0.05 临界值及 5×6×7 网格与 scipy 最大相对误差 5e-15；C04 Grouped 来源跳过 excluded 并计数正确且前后 session 快照逐字节不变；Column 表返回 unsupported_operation/unsupported_table_kind_for_anova；tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c06 23/0、tests/ext_a06 23/0（guard ID/计数 23 不变）、tests/grid 56/0、tests/ext_a04 20/0；全量既有套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、document 47/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0 全 exit 0；m1 6/6 215 断言；arch 0 违规；check.py/--baseline 均 0；prestate 1529 受保护旧文件 0 差异（含 16 主守卫及 ext_c04/ext_c06 原散列）、allowedScope 3 个 prism 文件实际变更、仅 ext_a06 守卫新增 ext_c05_scope（预哈希对照、要求 3 文件实际变更、其余 0 差异、原/新散列与 09 一致）、参考夹具 7/contracts 56/catalog SHA 0ece6bac… 0 变化，其他 39 项任务与立卡前一致；10 的 14 项证据自检散列核对通过；抽查 README/WORKLOG/ADR-20 与能力 4/1/1/2、verified=false，真实 Prism/SPSS 桌面数值对拍、Tukey/Dunnett/Games-Howell/不平衡/加权/重复测量未实现/未验已如实登记；无残留进程/__pycache__）。交付：在 editors/prism 增量实现 C05 内部无头固定样本单/双因素方差分析与多重比较。新增 editors/prism/anova.py（AnovaError、one_way_anova、two_way_anova、compare_means/multiple_comparisons、f_survival、t_two_sided_p、C05_PROFILE/c05_profile_info/c05_capability_report/c05_unverified_external_report）；最小修改 editors/prism/{session.py,__init__.py,README.md}：session 只读 run_one_way_anova(groups=None)（从 C04 Grouped 重复值子列取 usable 数值，excluded/empty/非数值/非有限跳过并记 sourceCounts；非 Grouped 返回 unsupported_operation/unsupported_table_kind_for_anova）、run_two_way_anova(design=None)、run_multiple_comparisons/compare_means；__init__ 导出新 API；README 增 C05 章节并修正旧限制句。语义：单因素 k≥2、不等 n/单元素组允许但 N>k、ssBetween/ssWithin/ssTotal/df/ms/F/pViaF/eta²=ssBetween/ssTotal，msWithin<=0 返回 validation_failed/zero_within_variance，等均值非零组内方差 F=0/p=1，溢出 numeric_overflow；双因素平衡 a,b≥2、每格同 n≥2、支持列表或嵌套映射，缺格/不等重复/n<2/零误差方差/非数值/NaN/Inf/溢出稳定拒绝，输出 ssA/ssB/ssAB/ssError/ssTotal 恒等、df、ms、FA/FB/FAB、p、partial eta²=ssEffect/(ssEffect+ssError)、eta²=ssEffect/ssTotal，列表乱序/嵌套映射结果与 digest 相同；多重比较默认 all_pairwise m=k(k-1)/2 或显式 pairs 子集，meanDifference=A-B、se=sqrt(msWithin*(1/nA+1/nB))、t、dfWithin、rawP=双尾 pooled-MSE Student t，Bonferroni min(1,raw*m)、Holm 按 (rawP,原索引) rank 单调 step-down，reject=adjustedP<=alpha，Holm 拒绝集⊇Bonferroni，并列确定。分布：Lentz 连分式正则化不完全 beta 实现 F 上尾与 t 双尾；k=2 F=t² 与 worker 等方差 t 及 p=0.02131164112875673 在 1e-11 内一致，F/t 临界 p≈0.05 与单调/对称/有界。142 条错误全部 PACT 1.0.0 ErrorResponse Schema 合法（39 种 reason/2 code）。只读/兼容：成功/失败均不改表/图/result/frozen/documentVersion/撤销栈/快照；无 figure 的旧 snapshot 精确 13 键形状保持，Grouped 重开重算结果相同。能力 8 项 summary supported 4/limited_degradation 1/unsupported 1/unverified_external 2；外部报告 verified=false 全 features false。守卫：16 个既有守卫 runner（demo01…wps）及 C04/C06 守卫、workers/stats 未改且 00-pre-state 1529 其余受保护旧文件 0 差异；因 tools/ext_a06/run_ext_a06_tests.py 的 A06 历史 B03 保护旧 prism 3 文件，编辑前把其原散列记录进 00 authorizedRegressionGuardOriginalHashes 并从 protectedTree 排除，仅在该 B03 守卫豁免段透明新增 ext_c05_scope（要求 3 prism 文件相对 A06 prestate 实际变更、其余 A06 受保护旧文件 0 差异，不改 A06 断言 ID/23 计数；新散列记录 09/10/01，A06 旧 prestate/证据未改）。测试新增 tests/ext_c05/run_tests.py（仅标准库薄入口）+ tools/ext_c05/run_ext_c05_tests.py 24 断言（B01–B05、O01–O05、T01–T04、M01–M04、I01、E01、U01–U02、A01–A02）：实测 24/0 exit 0，A/B 去 ranAt 一致、03–09 场景逐字节一致；tests/prism 50/0、ext_c04 25/0、ext_c06 23/0、ext_a06 23/0、grid 56/0、ext_a04 20/0、contracts 97/0、links 25/0、shell 46/0、store 27/0、document 47/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0 均 exit 0；m1 6/6、215 断言；arch 0 违规；check.py --sync/无参/--baseline 均 0（OK 40 tasks, 104 cases, current EXT-C05；BASELINE MATCH 122）；参考夹具 7/contracts 56/catalog SHA 0ece6bac…/104 行 0 变化；git index 空、未提交/推送；无 __pycache__/残留进程。证据 15 项在 docs/workstation/evidence/EXT-C05/EXT-C05-build-01/：00-pre-state.json、01-env-and-files.txt、02-ext-c05-tests.json/.txt、03-c05-oneway-anova.json、04-c05-twoway-anova.json、05-c05-multiple-comparisons.json、06-c05-grouped-source-and-errors.json、07-c05-unicode-boundary-static.json、08-c05-capabilities-external.json、09-boundary-guard.json、10-final-check.txt、ADR-20-prism-anova-comparisons.md、README.md、WORKLOG.md。限制：仅固定样本单因素/平衡双因素（每格 n≥2）/pooled-MSE 两两比较 Bonferroni·Holm/F·t 分布 p 与 eta²·partial eta²；无 Tukey/Dunnett/Games-Howell/非参数/加权/不平衡/Type III/重复测量/稳健/自动方差齐性检验；真实 Prism/SPSS 桌面数值对拍、全量数据集容差、GUI/图表/标注/导出/目视验收未验/未实现，不冒充。独立复核请按 README 全新 workdir/out-dir 串行复跑 tests/ext_c05（24/0、A/B 与证据一致）、tests/prism（50/0）、tests/ext_c04（25/0）、tests/ext_c06（23/0）、tests/ext_a06（23/0）、tests/grid（56/0）、tests/ext_a04（20/0）及全部既有套件/m1/arch/check 三模式；抽查 02–10/ADR-20/README/WORKLOG，核对单/双因素 SS/df/MS/F/p/效应量恒等与 F=t² 基准、非法/零方差/不平衡/溢出原子错误、Holm/Bonferroni 调整 p/rank/并列/拒绝规则/族、Grouped 跳过计数与只读 13 键快照、ext_a06 守卫仅 ext_c05_scope 透明同步且 prestate 1529/夹具 7/contracts 56/catalog 0 变化与无残留进程；通过后置 DONE，失败退回 ACTIVE。回退：删除 editors/prism/anova.py、tests/ext_c05/、tools/ext_c05/、docs/workstation/evidence/EXT-C05/，按 00-pre-state.json allowedScopeOriginalHashes 还原 editors/prism/{__init__.py,README.md,session.py}，按 authorizedRegressionGuardOriginalHashes 还原 tools/ext_a06/run_ext_a06_tests.py，恢复 tasks.json EXT-C05 为 state=TODO/owner=""/evidence=[]/blocker=""/reviewer=""/原 resume，删除 HANDOFF 顶部 EXT-C05 条目并运行 check.py --sync；16 既有守卫/旧证据/业务/契约/夹具未改，既有 prism/ext_c04/ext_c06/ext_a06 不受影响。
 
 范围　editors/prism、统计计算包（从 GAP-01 子卡 GAP-EXT-prism-C05-macos-arm64 立卡）
+
+[evidence/EXT-C05/EXT-C05-build-01/00-pre-state.json](evidence/EXT-C05/EXT-C05-build-01/00-pre-state.json)　[evidence/EXT-C05/EXT-C05-build-01/01-env-and-files.txt](evidence/EXT-C05/EXT-C05-build-01/01-env-and-files.txt)　[evidence/EXT-C05/EXT-C05-build-01/02-ext-c05-tests.json](evidence/EXT-C05/EXT-C05-build-01/02-ext-c05-tests.json)　[evidence/EXT-C05/EXT-C05-build-01/02-ext-c05-tests.txt](evidence/EXT-C05/EXT-C05-build-01/02-ext-c05-tests.txt)　[evidence/EXT-C05/EXT-C05-build-01/03-c05-oneway-anova.json](evidence/EXT-C05/EXT-C05-build-01/03-c05-oneway-anova.json)　[evidence/EXT-C05/EXT-C05-build-01/04-c05-twoway-anova.json](evidence/EXT-C05/EXT-C05-build-01/04-c05-twoway-anova.json)　[evidence/EXT-C05/EXT-C05-build-01/05-c05-multiple-comparisons.json](evidence/EXT-C05/EXT-C05-build-01/05-c05-multiple-comparisons.json)　[evidence/EXT-C05/EXT-C05-build-01/06-c05-grouped-source-and-errors.json](evidence/EXT-C05/EXT-C05-build-01/06-c05-grouped-source-and-errors.json)　[evidence/EXT-C05/EXT-C05-build-01/07-c05-unicode-boundary-static.json](evidence/EXT-C05/EXT-C05-build-01/07-c05-unicode-boundary-static.json)　[evidence/EXT-C05/EXT-C05-build-01/08-c05-capabilities-external.json](evidence/EXT-C05/EXT-C05-build-01/08-c05-capabilities-external.json)　[evidence/EXT-C05/EXT-C05-build-01/09-boundary-guard.json](evidence/EXT-C05/EXT-C05-build-01/09-boundary-guard.json)　[evidence/EXT-C05/EXT-C05-build-01/10-final-check.txt](evidence/EXT-C05/EXT-C05-build-01/10-final-check.txt)　[evidence/EXT-C05/EXT-C05-build-01/ADR-20-prism-anova-comparisons.md](evidence/EXT-C05/EXT-C05-build-01/ADR-20-prism-anova-comparisons.md)　[evidence/EXT-C05/EXT-C05-build-01/README.md](evidence/EXT-C05/EXT-C05-build-01/README.md)　[evidence/EXT-C05/EXT-C05-build-01/WORKLOG.md](evidence/EXT-C05/EXT-C05-build-01/WORKLOG.md)

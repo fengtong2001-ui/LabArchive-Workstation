@@ -1,0 +1,65 @@
+{
+  "task": "EXT-C05",
+  "scenario": "EXT-C05 prestate/guard/static boundary",
+  "result": {
+    "task": "EXT-C05",
+    "prestateProtectedCount": 1529,
+    "protectedDiffs": [],
+    "allowedScopeOriginalHashes": {
+      "editors/prism/__init__.py": "5eba2a80b9b0303158ecdd6c7ea45c9e53c1e58d850822c55f4e65b41071c63d",
+      "editors/prism/README.md": "ef78862fb664e818552a98e4107cb493b2e9d9255b496c112e36afc8ac36664f",
+      "editors/prism/session.py": "1433f820e127af57c8f166661335215af479d442f4fc073cce7a7743ead8f152"
+    },
+    "allowedScopeChanged": [
+      "editors/prism/README.md",
+      "editors/prism/__init__.py",
+      "editors/prism/session.py"
+    ],
+    "legacyGuardRunnersInProtected": true,
+    "legacyGuardRunnersUnchanged": true,
+    "authorizedRegressionGuardOriginalHashes": {
+      "tools/ext_a06/run_ext_a06_tests.py": "1a8db3d87e9ae8189834a1df3d46eab777dc8fecb7f1788a7256543b462d1a2c"
+    },
+    "authorizedRegressionGuardNewHashes": {
+      "tools/ext_a06/run_ext_a06_tests.py": "cdb9e39883a38a0ddaf2aec9358875e483fedf9d7c98c697f65394db817fb15e"
+    },
+    "authorizedRegressionGuardChanged": [
+      "tools/ext_a06/run_ext_a06_tests.py"
+    ],
+    "authorizedRegressionGuardMarkersOk": true,
+    "referenceCompared": 7,
+    "referenceDiffs": [],
+    "contractsCompared": 56,
+    "contractsDiffs": [],
+    "catalogInfo": {
+      "path": "docs/workstation/catalog.tsv",
+      "sha256": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe",
+      "rows": 104
+    },
+    "catalogShaNow": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe",
+    "gapCardId": "GAP-EXT-prism-C05-macos-arm64",
+    "staticScan": {
+      "prismFiles": [
+        "__init__.py",
+        "anova.py",
+        "envelope.py",
+        "figure.py",
+        "graph.py",
+        "layouts.py",
+        "session.py",
+        "table.py"
+      ],
+      "badImports": [],
+      "badTokens": [],
+      "fsImports": [],
+      "wrapperImports": [
+        "__future__",
+        "os",
+        "subprocess",
+        "sys",
+        "pathlib"
+      ],
+      "wrapperOk": true
+    }
+  }
+}

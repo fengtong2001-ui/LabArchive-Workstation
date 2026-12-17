@@ -1,0 +1,134 @@
+{
+  "task": "EXT-C05",
+  "scenario": "C05 capability profile/report and external unverified report",
+  "result": {
+    "profile": {
+      "profileId": "prism-anova-c05-headless",
+      "label": "C05 方差分析与多重比较（内部无头扩展）",
+      "referenceKind": "internal-headless-profile",
+      "task": "EXT-C05",
+      "catalogId": "C05",
+      "gapCardId": "GAP-EXT-prism-C05-macos-arm64",
+      "notRealDesktopAcceptance": true
+    },
+    "capabilityReport": {
+      "profile": {
+        "profileId": "prism-anova-c05-headless",
+        "label": "C05 方差分析与多重比较（内部无头扩展）",
+        "referenceKind": "internal-headless-profile",
+        "task": "EXT-C05",
+        "catalogId": "C05",
+        "gapCardId": "GAP-EXT-prism-C05-macos-arm64",
+        "notRealDesktopAcceptance": true
+      },
+      "capabilities": [
+        {
+          "id": "c05_one_way_anova_fixed_samples",
+          "title": "固定样本单因素方差分析",
+          "status": "supported",
+          "publicApi": [
+            "one_way_anova",
+            "PrismSession.run_one_way_anova"
+          ],
+          "note": "Explicit groups or grouped-table replicate subcolumns; SS/df/MS/F/p/etaSquared; unbalanced group n allowed; zero within variance explicitly rejected."
+        },
+        {
+          "id": "c05_two_way_anova_balanced_fixed_cells",
+          "title": "平衡固定样本双因素方差分析",
+          "status": "supported",
+          "publicApi": [
+            "two_way_anova",
+            "PrismSession.run_two_way_anova"
+          ],
+          "note": "Two fixed factors with equal cell replicate count n>=2; SS_A/B/AB/Error/Total, df, MS, F, p, partial eta squared and eta squared; balanced orthogonal decomposition."
+        },
+        {
+          "id": "c05_multiple_comparisons_bonferroni_holm",
+          "title": "多重比较（Bonferroni / Holm）",
+          "status": "supported",
+          "publicApi": [
+            "multiple_comparisons",
+            "compare_means",
+            "PrismSession.run_multiple_comparisons"
+          ],
+          "note": "All-pairs family or explicit subset; pooled MSE Student t raw p; Bonferroni and Holm adjusted p; deterministic rank/ties; rejection rule adjustedPValue <= alpha."
+        },
+        {
+          "id": "c05_f_t_distribution_p_values_and_effect_sizes",
+          "title": "F/t 分布 p 值与效应量",
+          "status": "supported",
+          "publicApi": [
+            "f_survival",
+            "t_two_sided_p"
+          ],
+          "note": "F upper tail and two-sided Student t via regularized incomplete beta (Lentz continued fraction); eta squared and partial eta squared with documented formulas."
+        },
+        {
+          "id": "c05_scope_limitations",
+          "title": "内部无头固定设计范围限制",
+          "status": "limited_degradation",
+          "publicApi": null,
+          "note": "Only fixed-sample one-way and balanced two-way between-subjects designs, pooled-variance pairwise comparisons with Bonferroni/Holm; no Tukey/Dunnett/Games-Howell/nonparametric/weighted/unbalanced/Type III/repeated-measures/robust methods or automatic assumption tests."
+        },
+        {
+          "id": "c05_prism_native_models_gui_annotations",
+          "title": "原生 Prism/SPSS 完整模型、GUI 图形与标注",
+          "status": "unsupported",
+          "publicApi": null,
+          "note": "No native Prism/SPSS project model, full analysis dialog/options, graph/annotation/table result sheet, interactive comparison brackets, or native project/export writer."
+        },
+        {
+          "id": "c05_real_prism_desktop_numeric_parity",
+          "title": "真实 Prism 桌面方差分析与多重比较数值对拍",
+          "status": "unverified_external",
+          "publicApi": null,
+          "note": "Not compared against genuine Prism desktop ANOVA or multiple-comparison output; no desktop software launched or installed."
+        },
+        {
+          "id": "c05_full_dataset_tolerance_and_visual_gui_export_parity",
+          "title": "全量数据集容差、GUI/图表/导出与目视验收对拍",
+          "status": "unverified_external",
+          "publicApi": null,
+          "note": "Not verified on full reference datasets or in desktop GUI/graphs/exports; no GUI interaction or external software acceptance."
+        }
+      ],
+      "summary": {
+        "supported": 4,
+        "limited_degradation": 1,
+        "unsupported": 1,
+        "unverified_external": 2
+      },
+      "total": 8,
+      "unsupportedCodes": {
+        "c05_prism_native_models_gui_annotations": "unsupported",
+        "c05_real_prism_desktop_numeric_parity": "unverified_external",
+        "c05_full_dataset_tolerance_and_visual_gui_export_parity": "unverified_external"
+      },
+      "disclaimer": "C05 supports only internal headless fixed-sample one-way ANOVA, balanced two-way ANOVA, Bonferroni/Holm multiple comparisons, F/t p-values and effect sizes; real Prism/SPSS desktop parity, full-dataset tolerance, GUI/graphs/annotations/export remain unverified or unsupported."
+    },
+    "unverifiedExternalReport": {
+      "verified": false,
+      "profileId": "prism-anova-c05-headless",
+      "policy": "headless boundary: no Prism/SPSS/desktop GUI launch; no download/install; no real user project/data/config read or write",
+      "softwareStatement": "Prism and SPSS desktop software were not downloaded, installed or launched by this card; real Prism/SPSS ANOVA and multiple-comparison numeric parity, full-dataset tolerance and GUI/graphs/annotation/export parity were not compared",
+      "nativeFormats": [
+        ".pzfx",
+        ".pzf",
+        ".csv",
+        ".xlsx"
+      ],
+      "features": {
+        "oneWayAnovaDesktopParity": false,
+        "twoWayAnovaDesktopParity": false,
+        "multipleComparisonsDesktopParity": false,
+        "fullDatasetTolerance": false,
+        "tukeyDunnettGamesHowellMethods": false,
+        "unbalancedTypeIIIAnova": false,
+        "repeatedMeasuresAnova": false,
+        "guiGraphsAnnotationsExport": false
+      },
+      "requiredForVerification": "Owner-approved isolated machine with genuine Prism desktop and synthetic fixtures; never download/install/launch from this card.",
+      "noLaunchStatement": "This card did not launch, install, download or connect to Prism, SPSS, any GUI toolkit, or any real user project/data file."
+    }
+  }
+}

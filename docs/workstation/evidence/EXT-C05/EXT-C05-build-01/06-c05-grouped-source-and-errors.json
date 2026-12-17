@@ -1,0 +1,313 @@
+{
+  "task": "EXT-C05",
+  "scenario": "C05 grouped source extraction, unsupported kinds, snapshot/errors audit",
+  "result": {
+    "groupedOneWay": {
+      "schema": "prism.anova.oneway.v1",
+      "analysisType": "one_way_anova",
+      "method": "one_way_anova_fixed_samples",
+      "methodLabel": "One-way ANOVA (fixed samples, pooled within-group error)",
+      "source": {
+        "kind": "grouped_table",
+        "tableId": "table-c05-g",
+        "tableName": "C05 Grouped",
+        "tableKind": "grouped",
+        "rowCount": 3,
+        "groupCount": 2,
+        "tableSnapshotDigest": "sha256:c01913b6a1cfd882c7a0afcd10332503207a4937ce9cab475de98f8594f76534"
+      },
+      "groups": [
+        {
+          "groupId": "group-0001",
+          "name": "对照组",
+          "n": 4,
+          "mean": 3.0,
+          "ssWithin": 10.0,
+          "sd": 1.8257418583505538,
+          "sourceCounts": {
+            "rawCellCount": 9,
+            "usableValues": 4,
+            "excludedCells": 1,
+            "emptyCells": 2,
+            "nonNumericValues": 2,
+            "nonFiniteValues": 0
+          }
+        },
+        {
+          "groupId": "group-0002",
+          "name": "处理组",
+          "n": 6,
+          "mean": 17.0,
+          "ssWithin": 166.0,
+          "sd": 5.761944116355173,
+          "sourceCounts": {
+            "rawCellCount": 6,
+            "usableValues": 6,
+            "excludedCells": 0,
+            "emptyCells": 0,
+            "nonNumericValues": 0,
+            "nonFiniteValues": 0
+          }
+        }
+      ],
+      "groupIds": [
+        "group-0001",
+        "group-0002"
+      ],
+      "groupNames": [
+        "对照组",
+        "处理组"
+      ],
+      "k": 2,
+      "N": 10,
+      "grandMean": 11.4,
+      "ssBetween": 470.4,
+      "ssWithin": 176.0,
+      "ssTotal": 646.4,
+      "dfBetween": 1,
+      "dfWithin": 8,
+      "dfTotal": 9,
+      "msBetween": 470.4,
+      "msWithin": 22.0,
+      "F": 21.38181818181818,
+      "pValue": 0.0017011961399435141,
+      "etaSquared": 0.7277227722772277,
+      "effectSize": {
+        "name": "etaSquared",
+        "value": 0.7277227722772277,
+        "formula": "ssBetween/ssTotal"
+      },
+      "distribution": {
+        "name": "F",
+        "df1": 1,
+        "df2": 8,
+        "test": "upper_tail",
+        "survivalFunction": "regularized incomplete beta I_{df2/(df2+df1*F)}(df2/2, df1/2)"
+      },
+      "assumptions": {
+        "design": "one_way_between_subjects",
+        "fixedSamples": true,
+        "independentGroups": true,
+        "unbalancedAllowed": true,
+        "varianceHomogeneityAssumed": true
+      },
+      "precision": {
+        "numericFormat": "IEEE-754 float64 (Python float)",
+        "rounding": "unrounded; display formatting belongs to consumers",
+        "toleranceRule": "abs(actual-reference) <= 1e-9 + 1e-8*abs(reference)",
+        "fSurvival": "upper tail via regularized incomplete beta (Lentz continued fraction)",
+        "tTwoSided": "two-sided Student t via regularized incomplete beta"
+      },
+      "inputDigest": "sha256:5e995742b8ac29571a7332789c16754dee613af14b3828d5bfad20bed2a8026a",
+      "resultDigest": "sha256:b34941b651a855ed6d6ac5cd2702c36522fc56e0565eb9adffe81fca20b9a4b6"
+    },
+    "groupedMultiple": {
+      "schema": "prism.anova.comparisons.v1",
+      "analysisType": "multiple_comparisons",
+      "method": "pairwise_pooled_within_ms",
+      "methodLabel": "Pairwise mean comparisons using pooled within-group MSE (Student t)",
+      "correctionMethod": "holm",
+      "alpha": 0.05,
+      "family": {
+        "type": "all_pairwise",
+        "definition": "all k(k-1)/2 unordered pairwise comparisons among k groups",
+        "k": 2,
+        "m": 1,
+        "familySize": 1,
+        "comparisonCount": 1,
+        "allPairwise": true,
+        "pairOrder": "original_group_order"
+      },
+      "correction": {
+        "method": "holm",
+        "formula": "Sort by ascending rawPValue (ties by original index); for rank r=1..m, stepCandidate = min(1, rawP * (m - r + 1)); adjustedPValue_r = max(adjustedPValue_{r-1}, stepCandidate) with adjustedPValue_0 = 0; reject if adjustedPValue <= alpha",
+        "alpha": 0.05,
+        "rejectionRule": "adjustedPValue <= alpha",
+        "adjustedAlphaRule": "step-dependent threshold alpha/(m - rank + 1), equivalent to adjustedPValue <= alpha",
+        "adjustedPUpperBound": 1.0
+      },
+      "comparisons": [
+        {
+          "comparisonId": "cmp-0001",
+          "index": 1,
+          "groupA": {
+            "groupId": "group-0001",
+            "name": "对照组",
+            "n": 4,
+            "mean": 3.0
+          },
+          "groupB": {
+            "groupId": "group-0002",
+            "name": "处理组",
+            "n": 6,
+            "mean": 17.0
+          },
+          "meanDifference": -14.0,
+          "differenceDirection": "groupA - groupB",
+          "standardError": 3.0276503540974917,
+          "t": -4.624047813530715,
+          "df": 8,
+          "rawPValue": 0.0017011961399435135,
+          "rank": 1,
+          "adjustedPValue": 0.0017011961399435135,
+          "alphaThreshold": 0.05,
+          "reject": true,
+          "correctionMethod": "holm"
+        }
+      ],
+      "comparisonCount": 1,
+      "rejectedCount": 1,
+      "k": 2,
+      "N": 10,
+      "dfWithin": 8,
+      "msWithin": 22.0,
+      "oneWay": {
+        "schema": "prism.anova.oneway.v1",
+        "resultDigest": "sha256:b34941b651a855ed6d6ac5cd2702c36522fc56e0565eb9adffe81fca20b9a4b6",
+        "groups": [
+          {
+            "groupId": "group-0001",
+            "name": "对照组",
+            "n": 4,
+            "mean": 3.0
+          },
+          {
+            "groupId": "group-0002",
+            "name": "处理组",
+            "n": 6,
+            "mean": 17.0
+          }
+        ],
+        "ssWithin": 176.0,
+        "dfWithin": 8,
+        "msWithin": 22.0
+      },
+      "methodDetails": {
+        "meanDifference": "groupA.mean - groupB.mean",
+        "standardError": "sqrt(msWithin * (1/nA + 1/nB))",
+        "tStatistic": "meanDifference / standardError",
+        "df": 8,
+        "rawPValue": "two-sided Student t survival via regularized incomplete beta"
+      },
+      "source": {
+        "kind": "grouped_table",
+        "tableId": "table-c05-g",
+        "tableName": "C05 Grouped",
+        "tableKind": "grouped",
+        "rowCount": 3,
+        "groupCount": 2,
+        "tableSnapshotDigest": "sha256:c01913b6a1cfd882c7a0afcd10332503207a4937ce9cab475de98f8594f76534"
+      },
+      "inputDigest": "sha256:3f7bca254c91697eb1d5f2fec527c9195298822bd277ebb7cedd106a47dd326f",
+      "oneWayResultDigest": "sha256:b34941b651a855ed6d6ac5cd2702c36522fc56e0565eb9adffe81fca20b9a4b6",
+      "precision": {
+        "numericFormat": "IEEE-754 float64 (Python float)",
+        "rounding": "unrounded; display formatting belongs to consumers",
+        "toleranceRule": "abs(actual-reference) <= 1e-9 + 1e-8*abs(reference)",
+        "fSurvival": "upper tail via regularized incomplete beta (Lentz continued fraction)",
+        "tTwoSided": "two-sided Student t via regularized incomplete beta"
+      },
+      "resultDigest": "sha256:6d0e38270c524df6c6679ea7e6b5096af60680d6e0eecf6214fa96979ac748d3"
+    },
+    "unsupported": {
+      "column": {
+        "oneWay": {
+          "code": "unsupported_operation",
+          "reason": "unsupported_table_kind_for_anova"
+        },
+        "compare": {
+          "code": "unsupported_operation",
+          "reason": "unsupported_table_kind_for_anova"
+        },
+        "explicitStillWorks": true
+      },
+      "xy": {
+        "oneWay": {
+          "code": "unsupported_operation",
+          "reason": "unsupported_table_kind_for_anova"
+        },
+        "compare": {
+          "code": "unsupported_operation",
+          "reason": "unsupported_table_kind_for_anova"
+        }
+      },
+      "groupedEmpty": "empty_group_values",
+      "groupedSingleGroup": "invalid_group_count",
+      "groupedZeroWithin": "zero_within_variance"
+    },
+    "snapshotShape": {
+      "topLevelKeys": [
+        "analysisColumns",
+        "analysisStarted",
+        "documentVersion",
+        "frozen",
+        "graph",
+        "parameters",
+        "result",
+        "resultError",
+        "runCounter",
+        "schema",
+        "sessionId",
+        "table",
+        "versionCounter"
+      ],
+      "reopenResultEqual": true,
+      "keysCount": 13
+    },
+    "errorAudit": {
+      "errorCount": 142,
+      "reasons": [
+        "conflicting_correction_method",
+        "duplicate_cell",
+        "duplicate_comparison_pair",
+        "duplicate_factor_level",
+        "duplicate_group_id",
+        "duplicate_group_name",
+        "empty_cell_values",
+        "empty_group_values",
+        "insufficient_factor_levels",
+        "insufficient_replicates",
+        "invalid_alpha",
+        "invalid_cell_values",
+        "invalid_cells",
+        "invalid_comparison_pair",
+        "invalid_comparison_pairs",
+        "invalid_comparison_source",
+        "invalid_correction_method",
+        "invalid_degrees_of_freedom",
+        "invalid_design",
+        "invalid_factor",
+        "invalid_factor_level",
+        "invalid_group",
+        "invalid_group_count",
+        "invalid_group_id",
+        "invalid_group_name",
+        "invalid_group_values",
+        "invalid_groups",
+        "invalid_one_way_result",
+        "missing_cell",
+        "missing_factor",
+        "non_finite_value",
+        "non_numeric_value",
+        "numeric_overflow",
+        "unequal_replicates",
+        "unknown_factor_level",
+        "unknown_group",
+        "unsupported_table_kind_for_anova",
+        "zero_error_variance",
+        "zero_within_variance"
+      ],
+      "codes": [
+        "unsupported_operation",
+        "validation_failed"
+      ],
+      "allCleanJson": true,
+      "missingRequired": []
+    },
+    "errorSchema": {
+      "count": 142,
+      "invalid": [],
+      "reasonCount": 39
+    }
+  }
+}

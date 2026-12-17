@@ -1,0 +1,1072 @@
+{
+  "task": "EXT-C05",
+  "scenario": "C05 multiple comparisons Bonferroni/Holm family, ranks, ties, thresholds and subsets",
+  "result": {
+    "bonferroni": {
+      "schema": "prism.anova.comparisons.v1",
+      "analysisType": "multiple_comparisons",
+      "method": "pairwise_pooled_within_ms",
+      "methodLabel": "Pairwise mean comparisons using pooled within-group MSE (Student t)",
+      "correctionMethod": "bonferroni",
+      "alpha": 0.05,
+      "family": {
+        "type": "all_pairwise",
+        "definition": "all k(k-1)/2 unordered pairwise comparisons among k groups",
+        "k": 3,
+        "m": 3,
+        "familySize": 3,
+        "comparisonCount": 3,
+        "allPairwise": true,
+        "pairOrder": "original_group_order"
+      },
+      "correction": {
+        "method": "bonferroni",
+        "formula": "adjustedPValue = min(1, rawPValue * m); reject if adjustedPValue <= alpha",
+        "alpha": 0.05,
+        "rejectionRule": "adjustedPValue <= alpha",
+        "adjustedAlphaRule": "alpha/m for every comparison",
+        "adjustedPUpperBound": 1.0
+      },
+      "comparisons": [
+        {
+          "comparisonId": "cmp-0001",
+          "index": 1,
+          "groupA": {
+            "groupId": "group-0001",
+            "name": "A",
+            "n": 3,
+            "mean": 2.0
+          },
+          "groupB": {
+            "groupId": "group-0002",
+            "name": "B",
+            "n": 3,
+            "mean": 5.0
+          },
+          "meanDifference": -3.0,
+          "differenceDirection": "groupA - groupB",
+          "standardError": 0.816496580927726,
+          "t": -3.6742346141747673,
+          "df": 6,
+          "rawPValue": 0.010401720935464022,
+          "rank": 2,
+          "adjustedPValue": 0.031205162806392066,
+          "alphaThreshold": 0.016666666666666666,
+          "reject": true,
+          "correctionMethod": "bonferroni"
+        },
+        {
+          "comparisonId": "cmp-0002",
+          "index": 2,
+          "groupA": {
+            "groupId": "group-0001",
+            "name": "A",
+            "n": 3,
+            "mean": 2.0
+          },
+          "groupB": {
+            "groupId": "group-0003",
+            "name": "C",
+            "n": 3,
+            "mean": 8.0
+          },
+          "meanDifference": -6.0,
+          "differenceDirection": "groupA - groupB",
+          "standardError": 0.816496580927726,
+          "t": -7.3484692283495345,
+          "df": 6,
+          "rawPValue": 0.0003249746792710837,
+          "rank": 1,
+          "adjustedPValue": 0.0009749240378132512,
+          "alphaThreshold": 0.016666666666666666,
+          "reject": true,
+          "correctionMethod": "bonferroni"
+        },
+        {
+          "comparisonId": "cmp-0003",
+          "index": 3,
+          "groupA": {
+            "groupId": "group-0002",
+            "name": "B",
+            "n": 3,
+            "mean": 5.0
+          },
+          "groupB": {
+            "groupId": "group-0003",
+            "name": "C",
+            "n": 3,
+            "mean": 8.0
+          },
+          "meanDifference": -3.0,
+          "differenceDirection": "groupA - groupB",
+          "standardError": 0.816496580927726,
+          "t": -3.6742346141747673,
+          "df": 6,
+          "rawPValue": 0.010401720935464022,
+          "rank": 3,
+          "adjustedPValue": 0.031205162806392066,
+          "alphaThreshold": 0.016666666666666666,
+          "reject": true,
+          "correctionMethod": "bonferroni"
+        }
+      ],
+      "comparisonCount": 3,
+      "rejectedCount": 3,
+      "k": 3,
+      "N": 9,
+      "dfWithin": 6,
+      "msWithin": 1.0,
+      "oneWay": {
+        "schema": "prism.anova.oneway.v1",
+        "resultDigest": "sha256:33d8c58d2148d867d2d6ac38f534101e035749deb664b8a04a35bd00a7208b13",
+        "groups": [
+          {
+            "groupId": "group-0001",
+            "name": "A",
+            "n": 3,
+            "mean": 2.0
+          },
+          {
+            "groupId": "group-0002",
+            "name": "B",
+            "n": 3,
+            "mean": 5.0
+          },
+          {
+            "groupId": "group-0003",
+            "name": "C",
+            "n": 3,
+            "mean": 8.0
+          }
+        ],
+        "ssWithin": 6.0,
+        "dfWithin": 6,
+        "msWithin": 1.0
+      },
+      "methodDetails": {
+        "meanDifference": "groupA.mean - groupB.mean",
+        "standardError": "sqrt(msWithin * (1/nA + 1/nB))",
+        "tStatistic": "meanDifference / standardError",
+        "df": 6,
+        "rawPValue": "two-sided Student t survival via regularized incomplete beta"
+      },
+      "source": {
+        "kind": "explicit"
+      },
+      "inputDigest": "sha256:38127670c91e89a4e185d75d0544708db11ea1c8340e1c755a2801e33f76af38",
+      "oneWayResultDigest": "sha256:33d8c58d2148d867d2d6ac38f534101e035749deb664b8a04a35bd00a7208b13",
+      "precision": {
+        "numericFormat": "IEEE-754 float64 (Python float)",
+        "rounding": "unrounded; display formatting belongs to consumers",
+        "toleranceRule": "abs(actual-reference) <= 1e-9 + 1e-8*abs(reference)",
+        "fSurvival": "upper tail via regularized incomplete beta (Lentz continued fraction)",
+        "tTwoSided": "two-sided Student t via regularized incomplete beta"
+      },
+      "resultDigest": "sha256:8c671e6aaa5241a9d4ecc471581b17e7a181401069cff24533c80d5bc4f94818"
+    },
+    "holm": {
+      "schema": "prism.anova.comparisons.v1",
+      "analysisType": "multiple_comparisons",
+      "method": "pairwise_pooled_within_ms",
+      "methodLabel": "Pairwise mean comparisons using pooled within-group MSE (Student t)",
+      "correctionMethod": "holm",
+      "alpha": 0.05,
+      "family": {
+        "type": "all_pairwise",
+        "definition": "all k(k-1)/2 unordered pairwise comparisons among k groups",
+        "k": 3,
+        "m": 3,
+        "familySize": 3,
+        "comparisonCount": 3,
+        "allPairwise": true,
+        "pairOrder": "original_group_order"
+      },
+      "correction": {
+        "method": "holm",
+        "formula": "Sort by ascending rawPValue (ties by original index); for rank r=1..m, stepCandidate = min(1, rawP * (m - r + 1)); adjustedPValue_r = max(adjustedPValue_{r-1}, stepCandidate) with adjustedPValue_0 = 0; reject if adjustedPValue <= alpha",
+        "alpha": 0.05,
+        "rejectionRule": "adjustedPValue <= alpha",
+        "adjustedAlphaRule": "step-dependent threshold alpha/(m - rank + 1), equivalent to adjustedPValue <= alpha",
+        "adjustedPUpperBound": 1.0
+      },
+      "comparisons": [
+        {
+          "comparisonId": "cmp-0001",
+          "index": 1,
+          "groupA": {
+            "groupId": "group-0001",
+            "name": "A",
+            "n": 3,
+            "mean": 2.0
+          },
+          "groupB": {
+            "groupId": "group-0002",
+            "name": "B",
+            "n": 3,
+            "mean": 5.0
+          },
+          "meanDifference": -3.0,
+          "differenceDirection": "groupA - groupB",
+          "standardError": 0.816496580927726,
+          "t": -3.6742346141747673,
+          "df": 6,
+          "rawPValue": 0.010401720935464022,
+          "rank": 2,
+          "adjustedPValue": 0.020803441870928044,
+          "alphaThreshold": 0.025,
+          "reject": true,
+          "correctionMethod": "holm"
+        },
+        {
+          "comparisonId": "cmp-0002",
+          "index": 2,
+          "groupA": {
+            "groupId": "group-0001",
+            "name": "A",
+            "n": 3,
+            "mean": 2.0
+          },
+          "groupB": {
+            "groupId": "group-0003",
+            "name": "C",
+            "n": 3,
+            "mean": 8.0
+          },
+          "meanDifference": -6.0,
+          "differenceDirection": "groupA - groupB",
+          "standardError": 0.816496580927726,
+          "t": -7.3484692283495345,
+          "df": 6,
+          "rawPValue": 0.0003249746792710837,
+          "rank": 1,
+          "adjustedPValue": 0.0009749240378132512,
+          "alphaThreshold": 0.016666666666666666,
+          "reject": true,
+          "correctionMethod": "holm"
+        },
+        {
+          "comparisonId": "cmp-0003",
+          "index": 3,
+          "groupA": {
+            "groupId": "group-0002",
+            "name": "B",
+            "n": 3,
+            "mean": 5.0
+          },
+          "groupB": {
+            "groupId": "group-0003",
+            "name": "C",
+            "n": 3,
+            "mean": 8.0
+          },
+          "meanDifference": -3.0,
+          "differenceDirection": "groupA - groupB",
+          "standardError": 0.816496580927726,
+          "t": -3.6742346141747673,
+          "df": 6,
+          "rawPValue": 0.010401720935464022,
+          "rank": 3,
+          "adjustedPValue": 0.020803441870928044,
+          "alphaThreshold": 0.05,
+          "reject": true,
+          "correctionMethod": "holm"
+        }
+      ],
+      "comparisonCount": 3,
+      "rejectedCount": 3,
+      "k": 3,
+      "N": 9,
+      "dfWithin": 6,
+      "msWithin": 1.0,
+      "oneWay": {
+        "schema": "prism.anova.oneway.v1",
+        "resultDigest": "sha256:33d8c58d2148d867d2d6ac38f534101e035749deb664b8a04a35bd00a7208b13",
+        "groups": [
+          {
+            "groupId": "group-0001",
+            "name": "A",
+            "n": 3,
+            "mean": 2.0
+          },
+          {
+            "groupId": "group-0002",
+            "name": "B",
+            "n": 3,
+            "mean": 5.0
+          },
+          {
+            "groupId": "group-0003",
+            "name": "C",
+            "n": 3,
+            "mean": 8.0
+          }
+        ],
+        "ssWithin": 6.0,
+        "dfWithin": 6,
+        "msWithin": 1.0
+      },
+      "methodDetails": {
+        "meanDifference": "groupA.mean - groupB.mean",
+        "standardError": "sqrt(msWithin * (1/nA + 1/nB))",
+        "tStatistic": "meanDifference / standardError",
+        "df": 6,
+        "rawPValue": "two-sided Student t survival via regularized incomplete beta"
+      },
+      "source": {
+        "kind": "explicit"
+      },
+      "inputDigest": "sha256:c5de87df6c82a9480986685af0890bd4040737f0317c648140971221c0615ef9",
+      "oneWayResultDigest": "sha256:33d8c58d2148d867d2d6ac38f534101e035749deb664b8a04a35bd00a7208b13",
+      "precision": {
+        "numericFormat": "IEEE-754 float64 (Python float)",
+        "rounding": "unrounded; display formatting belongs to consumers",
+        "toleranceRule": "abs(actual-reference) <= 1e-9 + 1e-8*abs(reference)",
+        "fSurvival": "upper tail via regularized incomplete beta (Lentz continued fraction)",
+        "tTwoSided": "two-sided Student t via regularized incomplete beta"
+      },
+      "resultDigest": "sha256:584bac7df12a2421ec9436a7a4415c4f9885cba35a206fd19f1ac4504355d32c"
+    },
+    "subset": {
+      "result": {
+        "schema": "prism.anova.comparisons.v1",
+        "analysisType": "multiple_comparisons",
+        "method": "pairwise_pooled_within_ms",
+        "methodLabel": "Pairwise mean comparisons using pooled within-group MSE (Student t)",
+        "correctionMethod": "holm",
+        "alpha": 0.05,
+        "family": {
+          "type": "explicit_subset",
+          "definition": "explicit requested subset of pairwise comparisons; family size m equals the number of requested pairs",
+          "k": 3,
+          "m": 2,
+          "familySize": 2,
+          "comparisonCount": 2,
+          "allPairwise": false,
+          "pairOrder": "requested"
+        },
+        "correction": {
+          "method": "holm",
+          "formula": "Sort by ascending rawPValue (ties by original index); for rank r=1..m, stepCandidate = min(1, rawP * (m - r + 1)); adjustedPValue_r = max(adjustedPValue_{r-1}, stepCandidate) with adjustedPValue_0 = 0; reject if adjustedPValue <= alpha",
+          "alpha": 0.05,
+          "rejectionRule": "adjustedPValue <= alpha",
+          "adjustedAlphaRule": "step-dependent threshold alpha/(m - rank + 1), equivalent to adjustedPValue <= alpha",
+          "adjustedPUpperBound": 1.0
+        },
+        "comparisons": [
+          {
+            "comparisonId": "cmp-0001",
+            "index": 1,
+            "groupA": {
+              "groupId": "group-0003",
+              "name": "C",
+              "n": 3,
+              "mean": 8.0
+            },
+            "groupB": {
+              "groupId": "group-0001",
+              "name": "A",
+              "n": 3,
+              "mean": 2.0
+            },
+            "meanDifference": 6.0,
+            "differenceDirection": "groupA - groupB",
+            "standardError": 0.816496580927726,
+            "t": 7.3484692283495345,
+            "df": 6,
+            "rawPValue": 0.0003249746792710837,
+            "rank": 1,
+            "adjustedPValue": 0.0006499493585421675,
+            "alphaThreshold": 0.025,
+            "reject": true,
+            "correctionMethod": "holm"
+          },
+          {
+            "comparisonId": "cmp-0002",
+            "index": 2,
+            "groupA": {
+              "groupId": "group-0002",
+              "name": "B",
+              "n": 3,
+              "mean": 5.0
+            },
+            "groupB": {
+              "groupId": "group-0003",
+              "name": "C",
+              "n": 3,
+              "mean": 8.0
+            },
+            "meanDifference": -3.0,
+            "differenceDirection": "groupA - groupB",
+            "standardError": 0.816496580927726,
+            "t": -3.6742346141747673,
+            "df": 6,
+            "rawPValue": 0.010401720935464022,
+            "rank": 2,
+            "adjustedPValue": 0.010401720935464022,
+            "alphaThreshold": 0.05,
+            "reject": true,
+            "correctionMethod": "holm"
+          }
+        ],
+        "comparisonCount": 2,
+        "rejectedCount": 2,
+        "k": 3,
+        "N": 9,
+        "dfWithin": 6,
+        "msWithin": 1.0,
+        "oneWay": {
+          "schema": "prism.anova.oneway.v1",
+          "resultDigest": "sha256:33d8c58d2148d867d2d6ac38f534101e035749deb664b8a04a35bd00a7208b13",
+          "groups": [
+            {
+              "groupId": "group-0001",
+              "name": "A",
+              "n": 3,
+              "mean": 2.0
+            },
+            {
+              "groupId": "group-0002",
+              "name": "B",
+              "n": 3,
+              "mean": 5.0
+            },
+            {
+              "groupId": "group-0003",
+              "name": "C",
+              "n": 3,
+              "mean": 8.0
+            }
+          ],
+          "ssWithin": 6.0,
+          "dfWithin": 6,
+          "msWithin": 1.0
+        },
+        "methodDetails": {
+          "meanDifference": "groupA.mean - groupB.mean",
+          "standardError": "sqrt(msWithin * (1/nA + 1/nB))",
+          "tStatistic": "meanDifference / standardError",
+          "df": 6,
+          "rawPValue": "two-sided Student t survival via regularized incomplete beta"
+        },
+        "source": {
+          "kind": "explicit"
+        },
+        "inputDigest": "sha256:aeece77aa13e0dc238a099b8733e567f36ad87e057e8d9d9d89b647824903acb",
+        "oneWayResultDigest": "sha256:33d8c58d2148d867d2d6ac38f534101e035749deb664b8a04a35bd00a7208b13",
+        "precision": {
+          "numericFormat": "IEEE-754 float64 (Python float)",
+          "rounding": "unrounded; display formatting belongs to consumers",
+          "toleranceRule": "abs(actual-reference) <= 1e-9 + 1e-8*abs(reference)",
+          "fSurvival": "upper tail via regularized incomplete beta (Lentz continued fraction)",
+          "tTwoSided": "two-sided Student t via regularized incomplete beta"
+        },
+        "resultDigest": "sha256:147f052e696666644e577ba2af9069ac954f924903383a5c743b1b16dd9313a6"
+      }
+    },
+    "ties": {
+      "holm": {
+        "schema": "prism.anova.comparisons.v1",
+        "analysisType": "multiple_comparisons",
+        "method": "pairwise_pooled_within_ms",
+        "methodLabel": "Pairwise mean comparisons using pooled within-group MSE (Student t)",
+        "correctionMethod": "holm",
+        "alpha": 0.05,
+        "family": {
+          "type": "all_pairwise",
+          "definition": "all k(k-1)/2 unordered pairwise comparisons among k groups",
+          "k": 4,
+          "m": 6,
+          "familySize": 6,
+          "comparisonCount": 6,
+          "allPairwise": true,
+          "pairOrder": "original_group_order"
+        },
+        "correction": {
+          "method": "holm",
+          "formula": "Sort by ascending rawPValue (ties by original index); for rank r=1..m, stepCandidate = min(1, rawP * (m - r + 1)); adjustedPValue_r = max(adjustedPValue_{r-1}, stepCandidate) with adjustedPValue_0 = 0; reject if adjustedPValue <= alpha",
+          "alpha": 0.05,
+          "rejectionRule": "adjustedPValue <= alpha",
+          "adjustedAlphaRule": "step-dependent threshold alpha/(m - rank + 1), equivalent to adjustedPValue <= alpha",
+          "adjustedPUpperBound": 1.0
+        },
+        "comparisons": [
+          {
+            "comparisonId": "cmp-0001",
+            "index": 1,
+            "groupA": {
+              "groupId": "group-0001",
+              "name": "A",
+              "n": 2,
+              "mean": 0.0
+            },
+            "groupB": {
+              "groupId": "group-0002",
+              "name": "B",
+              "n": 2,
+              "mean": 1.0
+            },
+            "meanDifference": -1.0,
+            "differenceDirection": "groupA - groupB",
+            "standardError": 1.4142135623730951,
+            "t": -0.7071067811865475,
+            "df": 4,
+            "rawPValue": 0.5185185185185185,
+            "rank": 4,
+            "adjustedPValue": 1.0,
+            "alphaThreshold": 0.016666666666666666,
+            "reject": false,
+            "correctionMethod": "holm"
+          },
+          {
+            "comparisonId": "cmp-0002",
+            "index": 2,
+            "groupA": {
+              "groupId": "group-0001",
+              "name": "A",
+              "n": 2,
+              "mean": 0.0
+            },
+            "groupB": {
+              "groupId": "group-0003",
+              "name": "C",
+              "n": 2,
+              "mean": 2.0
+            },
+            "meanDifference": -2.0,
+            "differenceDirection": "groupA - groupB",
+            "standardError": 1.4142135623730951,
+            "t": -1.414213562373095,
+            "df": 4,
+            "rawPValue": 0.23019964108049862,
+            "rank": 2,
+            "adjustedPValue": 1.0,
+            "alphaThreshold": 0.01,
+            "reject": false,
+            "correctionMethod": "holm"
+          },
+          {
+            "comparisonId": "cmp-0003",
+            "index": 3,
+            "groupA": {
+              "groupId": "group-0001",
+              "name": "A",
+              "n": 2,
+              "mean": 0.0
+            },
+            "groupB": {
+              "groupId": "group-0004",
+              "name": "D",
+              "n": 2,
+              "mean": 3.0
+            },
+            "meanDifference": -3.0,
+            "differenceDirection": "groupA - groupB",
+            "standardError": 1.4142135623730951,
+            "t": -2.1213203435596424,
+            "df": 4,
+            "rawPValue": 0.10119150721829547,
+            "rank": 1,
+            "adjustedPValue": 0.6071490433097728,
+            "alphaThreshold": 0.008333333333333333,
+            "reject": false,
+            "correctionMethod": "holm"
+          },
+          {
+            "comparisonId": "cmp-0004",
+            "index": 4,
+            "groupA": {
+              "groupId": "group-0002",
+              "name": "B",
+              "n": 2,
+              "mean": 1.0
+            },
+            "groupB": {
+              "groupId": "group-0003",
+              "name": "C",
+              "n": 2,
+              "mean": 2.0
+            },
+            "meanDifference": -1.0,
+            "differenceDirection": "groupA - groupB",
+            "standardError": 1.4142135623730951,
+            "t": -0.7071067811865475,
+            "df": 4,
+            "rawPValue": 0.5185185185185185,
+            "rank": 5,
+            "adjustedPValue": 1.0,
+            "alphaThreshold": 0.025,
+            "reject": false,
+            "correctionMethod": "holm"
+          },
+          {
+            "comparisonId": "cmp-0005",
+            "index": 5,
+            "groupA": {
+              "groupId": "group-0002",
+              "name": "B",
+              "n": 2,
+              "mean": 1.0
+            },
+            "groupB": {
+              "groupId": "group-0004",
+              "name": "D",
+              "n": 2,
+              "mean": 3.0
+            },
+            "meanDifference": -2.0,
+            "differenceDirection": "groupA - groupB",
+            "standardError": 1.4142135623730951,
+            "t": -1.414213562373095,
+            "df": 4,
+            "rawPValue": 0.23019964108049862,
+            "rank": 3,
+            "adjustedPValue": 1.0,
+            "alphaThreshold": 0.0125,
+            "reject": false,
+            "correctionMethod": "holm"
+          },
+          {
+            "comparisonId": "cmp-0006",
+            "index": 6,
+            "groupA": {
+              "groupId": "group-0003",
+              "name": "C",
+              "n": 2,
+              "mean": 2.0
+            },
+            "groupB": {
+              "groupId": "group-0004",
+              "name": "D",
+              "n": 2,
+              "mean": 3.0
+            },
+            "meanDifference": -1.0,
+            "differenceDirection": "groupA - groupB",
+            "standardError": 1.4142135623730951,
+            "t": -0.7071067811865475,
+            "df": 4,
+            "rawPValue": 0.5185185185185185,
+            "rank": 6,
+            "adjustedPValue": 1.0,
+            "alphaThreshold": 0.05,
+            "reject": false,
+            "correctionMethod": "holm"
+          }
+        ],
+        "comparisonCount": 6,
+        "rejectedCount": 0,
+        "k": 4,
+        "N": 8,
+        "dfWithin": 4,
+        "msWithin": 2.0,
+        "oneWay": {
+          "schema": "prism.anova.oneway.v1",
+          "resultDigest": "sha256:bb5273aaf16e68ef450d1dac048faac37ae2fbd06b370ed927349ff8a0b96275",
+          "groups": [
+            {
+              "groupId": "group-0001",
+              "name": "A",
+              "n": 2,
+              "mean": 0.0
+            },
+            {
+              "groupId": "group-0002",
+              "name": "B",
+              "n": 2,
+              "mean": 1.0
+            },
+            {
+              "groupId": "group-0003",
+              "name": "C",
+              "n": 2,
+              "mean": 2.0
+            },
+            {
+              "groupId": "group-0004",
+              "name": "D",
+              "n": 2,
+              "mean": 3.0
+            }
+          ],
+          "ssWithin": 8.0,
+          "dfWithin": 4,
+          "msWithin": 2.0
+        },
+        "methodDetails": {
+          "meanDifference": "groupA.mean - groupB.mean",
+          "standardError": "sqrt(msWithin * (1/nA + 1/nB))",
+          "tStatistic": "meanDifference / standardError",
+          "df": 4,
+          "rawPValue": "two-sided Student t survival via regularized incomplete beta"
+        },
+        "source": {
+          "kind": "explicit"
+        },
+        "inputDigest": "sha256:5c7391890f9bbc5635e169ed94672bb8bfaa355b13e1c1b8bfa978e0794f5ee6",
+        "oneWayResultDigest": "sha256:bb5273aaf16e68ef450d1dac048faac37ae2fbd06b370ed927349ff8a0b96275",
+        "precision": {
+          "numericFormat": "IEEE-754 float64 (Python float)",
+          "rounding": "unrounded; display formatting belongs to consumers",
+          "toleranceRule": "abs(actual-reference) <= 1e-9 + 1e-8*abs(reference)",
+          "fSurvival": "upper tail via regularized incomplete beta (Lentz continued fraction)",
+          "tTwoSided": "two-sided Student t via regularized incomplete beta"
+        },
+        "resultDigest": "sha256:bd17552b5437535899918a55d3414859d37bf270d2202dc4ad5b2f30a924866e"
+      },
+      "bonferroni": {
+        "schema": "prism.anova.comparisons.v1",
+        "analysisType": "multiple_comparisons",
+        "method": "pairwise_pooled_within_ms",
+        "methodLabel": "Pairwise mean comparisons using pooled within-group MSE (Student t)",
+        "correctionMethod": "bonferroni",
+        "alpha": 0.05,
+        "family": {
+          "type": "all_pairwise",
+          "definition": "all k(k-1)/2 unordered pairwise comparisons among k groups",
+          "k": 4,
+          "m": 6,
+          "familySize": 6,
+          "comparisonCount": 6,
+          "allPairwise": true,
+          "pairOrder": "original_group_order"
+        },
+        "correction": {
+          "method": "bonferroni",
+          "formula": "adjustedPValue = min(1, rawPValue * m); reject if adjustedPValue <= alpha",
+          "alpha": 0.05,
+          "rejectionRule": "adjustedPValue <= alpha",
+          "adjustedAlphaRule": "alpha/m for every comparison",
+          "adjustedPUpperBound": 1.0
+        },
+        "comparisons": [
+          {
+            "comparisonId": "cmp-0001",
+            "index": 1,
+            "groupA": {
+              "groupId": "group-0001",
+              "name": "A",
+              "n": 2,
+              "mean": 0.0
+            },
+            "groupB": {
+              "groupId": "group-0002",
+              "name": "B",
+              "n": 2,
+              "mean": 1.0
+            },
+            "meanDifference": -1.0,
+            "differenceDirection": "groupA - groupB",
+            "standardError": 1.4142135623730951,
+            "t": -0.7071067811865475,
+            "df": 4,
+            "rawPValue": 0.5185185185185185,
+            "rank": 4,
+            "adjustedPValue": 1.0,
+            "alphaThreshold": 0.008333333333333333,
+            "reject": false,
+            "correctionMethod": "bonferroni"
+          },
+          {
+            "comparisonId": "cmp-0002",
+            "index": 2,
+            "groupA": {
+              "groupId": "group-0001",
+              "name": "A",
+              "n": 2,
+              "mean": 0.0
+            },
+            "groupB": {
+              "groupId": "group-0003",
+              "name": "C",
+              "n": 2,
+              "mean": 2.0
+            },
+            "meanDifference": -2.0,
+            "differenceDirection": "groupA - groupB",
+            "standardError": 1.4142135623730951,
+            "t": -1.414213562373095,
+            "df": 4,
+            "rawPValue": 0.23019964108049862,
+            "rank": 2,
+            "adjustedPValue": 1.0,
+            "alphaThreshold": 0.008333333333333333,
+            "reject": false,
+            "correctionMethod": "bonferroni"
+          },
+          {
+            "comparisonId": "cmp-0003",
+            "index": 3,
+            "groupA": {
+              "groupId": "group-0001",
+              "name": "A",
+              "n": 2,
+              "mean": 0.0
+            },
+            "groupB": {
+              "groupId": "group-0004",
+              "name": "D",
+              "n": 2,
+              "mean": 3.0
+            },
+            "meanDifference": -3.0,
+            "differenceDirection": "groupA - groupB",
+            "standardError": 1.4142135623730951,
+            "t": -2.1213203435596424,
+            "df": 4,
+            "rawPValue": 0.10119150721829547,
+            "rank": 1,
+            "adjustedPValue": 0.6071490433097728,
+            "alphaThreshold": 0.008333333333333333,
+            "reject": false,
+            "correctionMethod": "bonferroni"
+          },
+          {
+            "comparisonId": "cmp-0004",
+            "index": 4,
+            "groupA": {
+              "groupId": "group-0002",
+              "name": "B",
+              "n": 2,
+              "mean": 1.0
+            },
+            "groupB": {
+              "groupId": "group-0003",
+              "name": "C",
+              "n": 2,
+              "mean": 2.0
+            },
+            "meanDifference": -1.0,
+            "differenceDirection": "groupA - groupB",
+            "standardError": 1.4142135623730951,
+            "t": -0.7071067811865475,
+            "df": 4,
+            "rawPValue": 0.5185185185185185,
+            "rank": 5,
+            "adjustedPValue": 1.0,
+            "alphaThreshold": 0.008333333333333333,
+            "reject": false,
+            "correctionMethod": "bonferroni"
+          },
+          {
+            "comparisonId": "cmp-0005",
+            "index": 5,
+            "groupA": {
+              "groupId": "group-0002",
+              "name": "B",
+              "n": 2,
+              "mean": 1.0
+            },
+            "groupB": {
+              "groupId": "group-0004",
+              "name": "D",
+              "n": 2,
+              "mean": 3.0
+            },
+            "meanDifference": -2.0,
+            "differenceDirection": "groupA - groupB",
+            "standardError": 1.4142135623730951,
+            "t": -1.414213562373095,
+            "df": 4,
+            "rawPValue": 0.23019964108049862,
+            "rank": 3,
+            "adjustedPValue": 1.0,
+            "alphaThreshold": 0.008333333333333333,
+            "reject": false,
+            "correctionMethod": "bonferroni"
+          },
+          {
+            "comparisonId": "cmp-0006",
+            "index": 6,
+            "groupA": {
+              "groupId": "group-0003",
+              "name": "C",
+              "n": 2,
+              "mean": 2.0
+            },
+            "groupB": {
+              "groupId": "group-0004",
+              "name": "D",
+              "n": 2,
+              "mean": 3.0
+            },
+            "meanDifference": -1.0,
+            "differenceDirection": "groupA - groupB",
+            "standardError": 1.4142135623730951,
+            "t": -0.7071067811865475,
+            "df": 4,
+            "rawPValue": 0.5185185185185185,
+            "rank": 6,
+            "adjustedPValue": 1.0,
+            "alphaThreshold": 0.008333333333333333,
+            "reject": false,
+            "correctionMethod": "bonferroni"
+          }
+        ],
+        "comparisonCount": 6,
+        "rejectedCount": 0,
+        "k": 4,
+        "N": 8,
+        "dfWithin": 4,
+        "msWithin": 2.0,
+        "oneWay": {
+          "schema": "prism.anova.oneway.v1",
+          "resultDigest": "sha256:bb5273aaf16e68ef450d1dac048faac37ae2fbd06b370ed927349ff8a0b96275",
+          "groups": [
+            {
+              "groupId": "group-0001",
+              "name": "A",
+              "n": 2,
+              "mean": 0.0
+            },
+            {
+              "groupId": "group-0002",
+              "name": "B",
+              "n": 2,
+              "mean": 1.0
+            },
+            {
+              "groupId": "group-0003",
+              "name": "C",
+              "n": 2,
+              "mean": 2.0
+            },
+            {
+              "groupId": "group-0004",
+              "name": "D",
+              "n": 2,
+              "mean": 3.0
+            }
+          ],
+          "ssWithin": 8.0,
+          "dfWithin": 4,
+          "msWithin": 2.0
+        },
+        "methodDetails": {
+          "meanDifference": "groupA.mean - groupB.mean",
+          "standardError": "sqrt(msWithin * (1/nA + 1/nB))",
+          "tStatistic": "meanDifference / standardError",
+          "df": 4,
+          "rawPValue": "two-sided Student t survival via regularized incomplete beta"
+        },
+        "source": {
+          "kind": "explicit"
+        },
+        "inputDigest": "sha256:a2e870a21a63fb654f9ae8c7601c21002265301f637407f86dfab35c49f9b44f",
+        "oneWayResultDigest": "sha256:bb5273aaf16e68ef450d1dac048faac37ae2fbd06b370ed927349ff8a0b96275",
+        "precision": {
+          "numericFormat": "IEEE-754 float64 (Python float)",
+          "rounding": "unrounded; display formatting belongs to consumers",
+          "toleranceRule": "abs(actual-reference) <= 1e-9 + 1e-8*abs(reference)",
+          "fSurvival": "upper tail via regularized incomplete beta (Lentz continued fraction)",
+          "tTwoSided": "two-sided Student t via regularized incomplete beta"
+        },
+        "resultDigest": "sha256:c35a32e305067ef38e100c1d65ab5b8d800bc41f2c9b28a970bd5c978d7f0fd1"
+      }
+    },
+    "rejectionBoundary": {
+      "alpha": 0.6071490433097728,
+      "atReject": true,
+      "belowReject": false
+    },
+    "errors": {
+      "unknownGroup": {
+        "code": "validation_failed",
+        "reason": "unknown_group"
+      },
+      "duplicatePair": {
+        "code": "validation_failed",
+        "reason": "duplicate_comparison_pair"
+      },
+      "sameGroup": {
+        "code": "validation_failed",
+        "reason": "invalid_comparison_pair"
+      },
+      "badPairShape": {
+        "code": "validation_failed",
+        "reason": "invalid_comparison_pair"
+      },
+      "emptyPairs": {
+        "code": "validation_failed",
+        "reason": "invalid_comparison_pairs"
+      },
+      "badPairsType": {
+        "code": "validation_failed",
+        "reason": "invalid_comparison_pairs"
+      },
+      "badPairObj": {
+        "code": "validation_failed",
+        "reason": "invalid_comparison_pair"
+      },
+      "alpha_0": {
+        "code": "validation_failed",
+        "reason": "invalid_alpha"
+      },
+      "alpha_1": {
+        "code": "validation_failed",
+        "reason": "invalid_alpha"
+      },
+      "alpha_2": {
+        "code": "validation_failed",
+        "reason": "invalid_alpha"
+      },
+      "alpha_3": {
+        "code": "validation_failed",
+        "reason": "invalid_alpha"
+      },
+      "alpha_4": {
+        "code": "validation_failed",
+        "reason": "invalid_alpha"
+      },
+      "alpha_5": {
+        "code": "validation_failed",
+        "reason": "invalid_alpha"
+      },
+      "alpha_6": {
+        "code": "validation_failed",
+        "reason": "invalid_alpha"
+      },
+      "method_0": {
+        "code": "validation_failed",
+        "reason": "invalid_correction_method"
+      },
+      "method_1": {
+        "code": "validation_failed",
+        "reason": "invalid_correction_method"
+      },
+      "method_2": {
+        "code": "validation_failed",
+        "reason": "invalid_correction_method"
+      },
+      "method_3": {
+        "code": "validation_failed",
+        "reason": "invalid_correction_method"
+      },
+      "conflict": {
+        "code": "validation_failed",
+        "reason": "conflicting_correction_method"
+      },
+      "badSource": {
+        "code": "validation_failed",
+        "reason": "invalid_comparison_source"
+      },
+      "malformedOneWay": {
+        "code": "validation_failed",
+        "reason": "invalid_one_way_result"
+      },
+      "oneGroupList": {
+        "code": "validation_failed",
+        "reason": "invalid_group_count"
+      },
+      "zeroWithin": {
+        "code": "validation_failed",
+        "reason": "zero_within_variance"
+      }
+    },
+    "sourceFormDigests": {
+      "direct": "sha256:584bac7df12a2421ec9436a7a4415c4f9885cba35a206fd19f1ac4504355d32c",
+      "viaResult": "sha256:584bac7df12a2421ec9436a7a4415c4f9885cba35a206fd19f1ac4504355d32c",
+      "viaEnvelope": "sha256:584bac7df12a2421ec9436a7a4415c4f9885cba35a206fd19f1ac4504355d32c",
+      "viaMultiple": "sha256:584bac7df12a2421ec9436a7a4415c4f9885cba35a206fd19f1ac4504355d32c"
+    }
+  }
+}
