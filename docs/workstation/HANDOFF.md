@@ -1,5 +1,11 @@
 # 交接日志
 
+## 2026-12-17　按主人指示从 GAP-01 扩展子卡立卡 EXT-A06（Excel 透视表与关联图表）
+
+**来源**　主人指示「从扩展子卡里选功能继续」。EXT-C06 关闭后从 GAP-01 的 macOS P1 缺口选 **GAP-EXT-excel-A06-macos-arm64**（Excel A06 透视与图表：按组汇总，追加样本并刷新关联图；通过条件：总数、分组标签和系列引用一致）立为正式扩展任务 **EXT-A06**，phase EXT、role 表格、depends MOD-A/EXT-A04/GAP-01、scope「editors/grid、表格适配器（从 GAP-01 子卡 GAP-EXT-excel-A06-macos-arm64 立卡）」；其余扩展子卡保持证据记录，未改 WIN-01/REL-01/FULL-01/STAB-01 状态。
+
+**状态**　`tasks.json`：新增 EXT-A06（TODO，current 切到 EXT-A06）；38→39 tasks、DONE 34/39；`check.py --sync` 重建 STATUS.md；待派叮咚鸡。注：EXT-A06 若仅改已被 `ext_a04_scope` 覆盖的 `editors/grid/{editor.py,workbook.py,README.md}` + 新文件，无需再改 16 个守卫 runner；若改 `views.py` 或其他未授权既有文件须透明加 `ext_a06_scope`。
+
 ## 2026-12-17　EXT-C06 独立复核通过，置 DONE（工单 EXT-C06-build-01）
 
 **复核**　肥鱼在全新 workdir/out-dir 串行复跑 `tests/ext_c06/run_tests.py` A/B 两次均 exit 0，`SUMMARY EXT-C06 pass=23 fail=0 contractVersion=1.0.0`；02 去 `ranAt` 与证据一致、03–09 场景 JSON A/B 逐字节一致且与证据一致、无绝对临时路径；独立直接调用 `PrismSession` 冒烟：多图 grid 布局与 `plotRect`/像素坐标、误差线 `topPx/bottomPx` 与端帽 ±5、显著性括号左右 xPx 与引用点 xPx 独立复算均在 1e-6 内一致；Grouped 重复值子列 SD/SEM 独立复算（对照 n=4 mean13 SD 2.581988897 SEM 1.290994449；处理 mean26 SD 5.163977795 SEM 2.581988897）一致；导出 SVG 合法 XML、标签仅 `circle/desc/g/line/rect/svg/text/title`，无 `image/script/foreignObject/base64/外链`，`width=1920` 时 `scale=2` 几何/线宽/字号等比缩放（cx 162→324、cy 383.6→767.2、字号 9→18）且重复导出字节/散列一致；负误差/非法导出宽度返回 PACT `ErrorResponse` 且状态不变；撤销/重做显著性恢复；有 figure 快照 14 键重开导出散列一致且往返快照相等，无 figure 旧快照仍 13 键；统计引擎 0 调用。`tests/prism` 50/0、`tests/ext_c04` 25/0 且既有 `tests`/`tools` 未改、`tests/grid` 56/0；既有全量套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、ext_a04 20/0、document 47/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0 全 exit 0；`tests/m1` 6/6、215 断言；`tools/arch/check_deps.py` 0 违规；`check.py`/`--baseline` 均 0。独立核对 prestate 1490 受保护旧文件 0 差异（含 16 守卫 runner 零修改）、allowedScope 3 文件实际变更、参考夹具 7、contracts 56、`catalog.tsv` SHA-256 `0ece6bac…` 0 变化，其他 37 项任务与立卡前一致；10 的 14 项证据自检散列核对通过；抽查 README/WORKLOG/ADR-18 与能力 5/0/1/2、外部报告 `verified=false`，真实 Prism 桌面/字体度量/主观清晰度/PDF/EPS/原生 pzfx/GUI 未验已如实登记，无外部软件/GUI/真实用户数据访问，无 `__pycache__`/残留进程。

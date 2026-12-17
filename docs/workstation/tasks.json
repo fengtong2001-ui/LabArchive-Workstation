@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-17",
-  "current": "WIN-01",
+  "current": "EXT-A06",
   "handoff": "HANDOFF.md",
   "tasks": [
     {
@@ -1321,6 +1321,25 @@
         "evidence/EXT-C06/EXT-C06-build-01/WORKLOG.md"
       ],
       "reviewer": "肥鱼独立复跑 tests/ext_c06 A/B：新 workdir/out-dir 两次 exit 0，23 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–09 场景 JSON 字节一致且与证据一致、无绝对临时路径；独立直接调用 PrismSession 冒烟：多图 grid/plotRect/像素坐标与误差线 top/bottom、端帽 ±5、显著性 bracket 左右 xPx 独立复算一致；Grouped SD/SEM 独立公式复算一致；SVG 合法 XML 纯矢量标签无 image/script/foreignObject/base64/外链，width=1920 scale=2 几何/线宽/字号等比缩放且重复导出散列一致；负误差/非法宽度 PACT ErrorResponse 原子不变；撤销/重做显著性恢复；有 figure 快照 14 键重开导出散列一致、往返快照相等，无 figure 旧快照 13 键；统计引擎 0 调用；tests/prism 50/0、tests/ext_c04 25/0 且既有 tests/tools 未改、tests/grid 56/0；既有全量套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、ext_a04 20/0、document 47/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0；m1 6/6 215 断言；tools/arch/check_deps.py 0 违规；check.py/--baseline 均 0；prestate 1490 受保护旧文件（含 16 守卫 runner 零修改）0 差异、allowedScope 3 文件实际变更、参考夹具 7/contracts 56/catalog SHA 256 0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe 0 变化，其他 37 项任务与立卡前一致；10 的 14 项证据自检散列核对通过；抽查 README/WORKLOG/ADR-18 与能力差异 5 supported/0 limited/1 unsupported/2 unverified_external、verified=false，真实 Prism 桌面/字体度量/主观清晰度/PDF/EPS/原生 pzfx/GUI 未验已如实登记；无残留进程/__pycache__。"
+    },
+    {
+      "id": "EXT-A06",
+      "phase": "EXT",
+      "title": "Excel 透视表与关联图表（A06 扩展）",
+      "depends": [
+        "MOD-A",
+        "EXT-A04",
+        "GAP-01"
+      ],
+      "role": "表格",
+      "scope": "editors/grid、表格适配器（从 GAP-01 子卡 GAP-EXT-excel-A06-macos-arm64 立卡）",
+      "accept": "A06 通过：按组汇总，追加样本并刷新关联图；总数、分组标签和系列引用一致",
+      "resume": "在 editors/grid 增量实现按组汇总透视表、关联图表系列引用、追加样本后显式刷新与快照兼容（保持 A01–A04/Q05 既有断言与 tests/grid 56/0、tests/ext_c04 20/0）",
+      "state": "TODO",
+      "owner": "",
+      "blocker": "",
+      "evidence": [],
+      "reviewer": ""
     }
   ]
 }
