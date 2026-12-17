@@ -1,0 +1,127 @@
+{
+  "task": "EXT-C06",
+  "contractVersion": "1.0.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-17T16:04:07+0800",
+  "pass": 23,
+  "fail": 0,
+  "scope": "C06 headless multi-panel figure layout, explicit/grouped SD/SEM error bars, significance markers, deterministic pure-vector SVG export/scaling, snapshots/undo/errors, capabilities/external report",
+  "results": [
+    {
+      "id": "B01_contract_version",
+      "ok": true,
+      "detail": "1.0.0"
+    },
+    {
+      "id": "B02_frozen_contracts_56_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B03_ext_c06_prestate_allowed_scope_no_guard_edits_boundary",
+      "ok": true,
+      "detail": "{\"protectedCount\": 1490, \"protectedDiffs\": [], \"allowedScope\": [\"editors/prism/README.md\", \"editors/prism/__init__.py\", \"editors/prism/session.py\"], \"allowedScopeChanged\": [\"editors/prism/README.md\", \"editors/prism/__init__.py\", \"editors/prism/session.py\"], \"guardInProtected\": true, \"referenceDiffs\": [], \"contractsDiff\": [], \"catalogSha\": \"0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe\", \"guardRunnersEdited\": []}"
+    },
+    {
+      "id": "B04_static_stdlib_only_no_forbidden_tokens_thin_wrapper",
+      "ok": true,
+      "detail": "{\"prismFiles\": [\"__init__.py\", \"envelope.py\", \"figure.py\", \"graph.py\", \"layouts.py\", \"session.py\", \"table.py\"], \"badImports\": [], \"badTokens\": [], \"fsImports\": [], \"wrapperImports\": [\"__future__\", \"os\", \"subprocess\", \"sys\", \"pathlib\"], \"wrapperOk\": true}"
+    },
+    {
+      "id": "L01_create_figure_grid_layout_ids_rects_plotrects_binding",
+      "ok": true,
+      "detail": "{\"figureId\": \"figure-0001\", \"layoutMode\": \"grid\", \"grid\": {\"rows\": 1, \"cols\": 2, \"margin\": 16.0, \"gap\": 12.0, \"titleBand\": 28.0, \"cellWidth\": 458.0, \"cellHeight\": 460.0}, \"panels\": [{\"panelId\": \"panel-0001\", \"rect\": {\"x\": 16.0, \"y\": 44.0, \"width\": 458.0, \"height\": 460.0}, \"plotRect\": {\"x\": 64.0, \"y\": 70.0, \"width\": 392.0, \"height\": 392.0}, \"title\": \"Panel A <&>\"}, {\"panelId\": \"panel-0002\", \"rect\": {\"x\": 486.0, \"y\": 44.0, \"width\": 458.0, \"height\": 460.0}, \"plotRect\": {\"x\": 534.0, \"y\": 70.0, \"width\": 392.0, \"height\": 392.0}, \"title\": \"Panel B\"}]}"
+    },
+    {
+      "id": "L02_explicit_rect_layout_and_invalid_layouts_atomic",
+      "ok": true,
+      "detail": "{\"layoutMode\": \"explicit\", \"rects\": [{\"x\": 10.0, \"y\": 10.0, \"width\": 400.0, \"height\": 400.0}, {\"x\": 420.0, \"y\": 10.0, \"width\": 420.0, \"height\": 400.0}], \"errors\": {\"count1\": [\"validation_failed\", \"invalid_panel_count\"], \"count13\": [\"validation_failed\", \"invalid_panel_count\"], \"dupId\": [\"validation_failed\", \"duplicate_panel_id\"], \"mixed\": [\"validation_failed\", \"mixed_panel_rects\"], \"oob\": [\"validation_failed\", \"panel_out_of_bounds\"], \"overlap\": [\"validation_failed\", \"panel_overlap\"], \"small\": [\"validation_failed\", \"panel_too_small\"], \"figSmall\": [\"validation_failed\", \"invalid_figure_size\"], \"gridDim\": [\"validation_failed\", \"invalid_grid_dimensions\"], \"title\": [\"validation_failed\", \"invalid_figure_title\"]}, \"unchanged\": true}"
+    },
+    {
+      "id": "L03_session_sources_column_grouped_xy_binding_and_means",
+      "ok": true,
+      "detail": "{\"column\": {\"values\": [2.0, 5.0], \"digestMatch\": true}, \"grouped\": {\"values\": [2.5, 13.0], \"samples\": [[1.0, 3.0, 2.0, 4.0], [10.0, 14.0, 12.0, 16.0]]}, \"xy\": {\"values\": [20.0], \"samples\": [10.0, 20.0, 30.0]}}"
+    },
+    {
+      "id": "E01_symmetric_errorbars_definition_values_pixel_mapping",
+      "ok": true,
+      "detail": "{\"kind\": \"symmetric\", \"formula\": \"yerrLow = yerrHigh = yerr (per point)\", \"values\": [{\"pointId\": \"point-0001\", \"yerrLow\": 0.2, \"yerrHigh\": 0.2}, {\"pointId\": \"point-0002\", \"yerrLow\": 0.3, \"yerrHigh\": 0.3}, {\"pointId\": \"point-0003\", \"yerrLow\": 0.5, \"yerrHigh\": 0.5}], \"axis\": {\"mode\": \"auto\", \"xMin\": 0.5, \"xMax\": 3.5, \"yMin\": 0.0, \"yMax\": 5.0, \"yTicks\": [0.0, 1.0, 2.0, 3.0, 4.0, 5.0], \"yTicksPx\": [{\"value\": 0.0, \"yPx\": 462.0}, {\"value\": 1.0, \"yPx\": 383.6}, {\"value\": 2.0, \"yPx\": 305.2}, {\"value\": 3.0, \"yPx\": 226.8}, {\"value\": 4.0, \"yPx\": 148.4}, {\"value\": 5.0, \"yPx\": 70.0}], \"xTicks\": [{\"index\": 1, \"label\": \"A\", \"xPx\": 129.33333333333331}, {\"index\": 2, \"label\": \"B\", \"xPx\": 260.0}, {\"index\": 3, \"label\": \"C\", \"xPx\": 390.6666666666667}]}, \"points\": [{\"value\": 1.0, \"xPx\": 129.33333333333331, \"yPx\": 383.6, \"errorBar\": {\"topValue\": 1.2, \"bottomValue\": 0.8, \"topPx\": 367.92, \"bottomPx\": 399.28000000000003, \"capHalfPx\": 5.0, \"capLeftPx\": 124.33333333333331, \"capRightPx\": 134.33333333333331}}, {\"value\": 2.5, \"xPx\": 260.0, \"yPx\": 266.0, \"errorBar\": {\"topValue\": 2.8, \"bottomValue\": 2.2, \"topPx\": 242.48000000000002, \"bottomPx\": 289.52, \"capHalfPx\": 5.0, \"capLeftPx\": 255.0, \"capRightPx\": 265.0}}, {\"value\": 4.0, \"xPx\": 390.6666666666667, \"yPx\": 148.4, \"errorBar\": {\"topValue\": 4.5, \"bottomValue\": 3.5, \"topPx\": 109.2, \"bottomPx\": 187.6, \"capHalfPx\": 5.0, \"capLeftPx\": 385.6666666666667, \"capRightPx\": 395.6666666666667}}]}"
+    },
+    {
+      "id": "E02_asymmetric_errorbars_definition_values_pixel_mapping",
+      "ok": true,
+      "detail": "{\"kind\": \"asymmetric\", \"formula\": \"yerrLow and yerrHigh explicit; top = y + yerrHigh, bottom = y - yerrLow\", \"values\": [{\"pointId\": \"point-0001\", \"yerrLow\": 0.2, \"yerrHigh\": 0.5}, {\"pointId\": \"point-0002\", \"yerrLow\": 0.4, \"yerrHigh\": 0.3}, {\"pointId\": \"point-0003\", \"yerrLow\": 0.6, \"yerrHigh\": 0.1}], \"points\": [{\"value\": 1.0, \"errorLow\": 0.2, \"errorHigh\": 0.5, \"topPx\": 334.0, \"bottomPx\": 375.06666666666666}, {\"value\": 3.0, \"errorLow\": 0.4, \"errorHigh\": 0.3, \"topPx\": 228.4, \"bottomPx\": 269.4666666666667}, {\"value\": 5.0, \"errorLow\": 0.6, \"errorHigh\": 0.1, \"topPx\": 122.80000000000001, \"bottomPx\": 163.86666666666665}]}"
+    },
+    {
+      "id": "E03_grouped_replicate_sd_sem_formula_values_pixels",
+      "ok": true,
+      "detail": "{\"sd\": {\"formula\": \"sample_sd = sqrt(sum((x - mean)^2) / (n - 1)); yerrLow = yerrHigh = sample_sd\", \"definition\": {\"kind\": \"sd\", \"formula\": \"sample_sd = sqrt(sum((x - mean)^2) / (n - 1)); yerrLow = yerrHigh = sample_sd\", \"denominator\": \"n-1\", \"nByPoint\": [4, 4], \"pairing\": \"one computed sd per group point\"}, \"points\": [{\"value\": 2.5, \"errorLow\": 1.2909944487358056, \"topPx\": 387.6965088047782, \"bottomPx\": 438.3034911952218}, {\"value\": 13.0, \"errorLow\": 2.581988897471611, \"topPx\": 156.59301760955643, \"bottomPx\": 257.8069823904436}]}, \"sem\": {\"formula\": \"sample_sd = sqrt(sum((x - mean)^2) / (n - 1)); sem = sample_sd / sqrt(n); yerrLow = yerrHigh = sem\", \"definition\": {\"kind\": \"sem\", \"formula\": \"sample_sd = sqrt(sum((x - mean)^2) / (n - 1)); sem = sample_sd / sqrt(n); yerrLow = yerrHigh = sem\", \"denominator\": \"n-1 for sample_sd, sqrt(n) for sem\", \"nByPoint\": [4, 4], \"pairing\": \"one computed sem per group point\"}, \"points\": [{\"value\": 2.5, \"errorLow\": 0.6454972243679028, \"topPx\": 379.7976725365188, \"bottomPx\": 413.5356607968145}, {\"value\": 13.0, \"errorLow\": 1.2909944487358056, \"topPx\": 88.52867840637096, \"bottomPx\": 156.00465492696236}]}}"
+    },
+    {
+      "id": "E04_error_validation_negative_nonfinite_count_kind_and_grouped_requirement_atomic",
+      "ok": true,
+      "detail": "{\"errors\": {\"negative\": [\"validation_failed\", \"invalid_error_value\"], \"nan\": [\"validation_failed\", \"non_finite_value\"], \"inf\": [\"validation_failed\", \"non_finite_value\"], \"count\": [\"validation_failed\", \"error_count_mismatch\"], \"kind\": [\"validation_failed\", \"unknown_error_kind\"], \"semCol\": [\"validation_failed\", \"error_requires_grouped_replicates\"], \"explicitSd\": [\"validation_failed\", \"error_requires_grouped_replicates\"], \"insufficient\": [\"validation_failed\", \"insufficient_replicate_values\"]}, \"updateError\": \"invalid_error_value\", \"unchanged\": true}"
+    },
+    {
+      "id": "E05_point_level_errors_and_mixed_or_ambiguous_definitions_rejected",
+      "ok": true,
+      "detail": "{\"pointKinds\": [\"symmetric\", \"asymmetric\"], \"errors\": {\"mix\": \"error_definition_mismatch\", \"partial\": \"error_definition_mismatch\", \"ambiguous\": \"ambiguous_error_definition\", \"both\": \"invalid_error_spec\"}}"
+    },
+    {
+      "id": "S01_significance_brackets_resolve_ids_labels_x_and_pixels",
+      "ok": true,
+      "detail": "{\"markers\": [{\"markerId\": \"sig-0001\", \"leftPointId\": \"point-0001\", \"rightPointId\": \"point-0002\", \"leftIndex\": 1, \"rightIndex\": 2, \"span\": 1, \"label\": \"*\", \"leftXPx\": 129.33333333333331, \"rightXPx\": 260.0, \"bracketYPx\": 225.5, \"tickBottomYPx\": 230.5, \"labelXPx\": 194.66666666666666, \"labelYPx\": 221.5}, {\"markerId\": \"sig-0002\", \"leftPointId\": \"point-0001\", \"rightPointId\": \"point-0002\", \"leftIndex\": 1, \"rightIndex\": 2, \"span\": 1, \"label\": \"**\", \"leftXPx\": 129.33333333333331, \"rightXPx\": 260.0, \"bracketYPx\": 211.5, \"tickBottomYPx\": 216.5, \"labelXPx\": 194.66666666666666, \"labelYPx\": 207.5}, {\"markerId\": \"sig-0003\", \"leftPointId\": \"point-0001\", \"rightPointId\": \"point-0003\", \"leftIndex\": 1, \"rightIndex\": 3, \"span\": 2, \"label\": \"p=0.012\", \"leftXPx\": 129.33333333333331, \"rightXPx\": 390.6666666666667, \"bracketYPx\": 197.5, \"tickBottomYPx\": 202.5, \"labelXPx\": 260.0, \"labelYPx\": 193.5}], \"panelAxis\": {\"mode\": \"auto\", \"xMin\": 0.5, \"xMax\": 3.5, \"yMin\": 0.0, \"yMax\": 8.0, \"yTicks\": [0.0, 2.0, 4.0, 6.0, 8.0], \"yTicksPx\": [{\"value\": 0.0, \"yPx\": 462.0}, {\"value\": 2.0, \"yPx\": 364.0}, {\"value\": 4.0, \"yPx\": 266.0}, {\"value\": 6.0, \"yPx\": 168.0}, {\"value\": 8.0, \"yPx\": 70.0}], \"xTicks\": [{\"index\": 1, \"label\": \"Control\", \"xPx\": 129.33333333333331}, {\"index\": 2, \"label\": \"Treated\", \"xPx\": 260.0}, {\"index\": 3, \"label\": \"High\", \"xPx\": 390.6666666666667}]}, \"groupedMarkers\": [{\"markerId\": \"sig-0001\", \"leftPointId\": \"point-0001\", \"rightPointId\": \"point-0002\", \"leftIndex\": 1, \"rightIndex\": 2, \"span\": 1, \"label\": \"†\", \"leftXPx\": 162.0, \"rightXPx\": 358.0, \"bracketYPx\": 140.59301760955643, \"tickBottomYPx\": 145.59301760955643, \"labelXPx\": 260.0, \"labelYPx\": 136.59301760955643}], \"groupedPoints\": [{\"xPx\": 162.0, \"topPx\": 387.6965088047782}, {\"xPx\": 358.0, \"topPx\": 156.59301760955643}]}"
+    },
+    {
+      "id": "S02_significance_validation_unknown_ambiguous_span_label_errors_atomic",
+      "ok": true,
+      "detail": "{\"errors\": {\"unknown\": [\"validation_failed\", \"unknown_significance_reference\"], \"ambiguous\": [\"validation_failed\", \"ambiguous_significance_reference\"], \"range\": [\"validation_failed\", \"significance_reference_out_of_range\"], \"span\": [\"validation_failed\", \"invalid_significance_span\"], \"empty\": [\"validation_failed\", \"empty_significance_label\"], \"tooLong\": [\"validation_failed\", \"significance_label_too_long\"], \"notList\": [\"validation_failed\", \"invalid_significance_spec\"], \"missing\": [\"validation_failed\", \"invalid_significance_spec\"]}, \"updateError\": \"significance_reference_out_of_range\", \"unchanged\": true}"
+    },
+    {
+      "id": "V01_svg_valid_pure_vector_metadata_and_no_raster_or_scripts",
+      "ok": true,
+      "detail": "{\"parseOk\": true, \"tags\": [\"circle\", \"desc\", \"g\", \"line\", \"rect\", \"svg\", \"text\", \"title\"], \"badTags\": [], \"forbiddenHits\": [], \"urls\": [\"http://www.w3.org/2000/svg\"], \"rootAttrs\": {\"width\": \"960\", \"height\": \"520\", \"viewBox\": \"0 0 960 520\", \"data-figure-id\": \"figure-0001\", \"data-figure-revision\": \"f1\", \"data-document-version\": \"r1\", \"data-input-digest\": \"sha256:f46389539323b063f15a87327e2f2ac331b46b5d06e545cf4bfd9c06848ee43e\", \"data-error-definition\": \"symmetric,asymmetric\", \"data-panel-count\": \"2\"}, \"titleOk\": true, \"descOk\": true, \"tagCount\": 76}"
+    },
+    {
+      "id": "V02_svg_geometry_matches_records_axis_errors_brackets_and_labels",
+      "ok": true,
+      "detail": "{\"details\": {\"panels\": [{\"panelId\": \"panel-0001\", \"circles\": 3, \"lines\": 24, \"texts\": 12, \"pointPx\": [{\"xPx\": 129.33333333333331, \"yPx\": 396.6666666666667}, {\"xPx\": 260.0, \"yPx\": 298.6666666666667}, {\"xPx\": 390.6666666666667, \"yPx\": 200.66666666666666}]}, {\"panelId\": \"panel-0002\", \"circles\": 2, \"lines\": 16, \"texts\": 11, \"pointPx\": [{\"xPx\": 632.0, \"yPx\": 383.6}, {\"xPx\": 828.0, \"yPx\": 195.44}]}]}, \"axisSample\": [{\"mode\": \"auto\", \"xMin\": 0.5, \"xMax\": 3.5, \"yMin\": 0.0, \"yMax\": 6.0, \"yTicks\": [0.0, 2.0, 4.0, 6.0], \"yTicksPx\": [{\"value\": 0.0, \"yPx\": 462.0}, {\"value\": 2.0, \"yPx\": 331.3333333333333}, {\"value\": 4.0, \"yPx\": 200.66666666666666}, {\"value\": 6.0, \"yPx\": 70.0}], \"xTicks\": [{\"index\": 1, \"label\": \"Control\", \"xPx\": 129.33333333333331}, {\"index\": 2, \"label\": \"Treated\", \"xPx\": 260.0}, {\"index\": 3, \"label\": \"High\", \"xPx\": 390.6666666666667}]}, {\"mode\": \"auto\", \"xMin\": 0.5, \"xMax\": 2.5, \"yMin\": 2.5, \"yMax\": 5.0, \"yTicks\": [2.5, 3.0, 3.5, 4.0, 4.5, 5.0], \"yTicksPx\": [{\"value\": 2.5, \"yPx\": 462.0}, {\"value\": 3.0, \"yPx\": 383.6}, {\"value\": 3.5, \"yPx\": 305.2}, {\"value\": 4.0, \"yPx\": 226.8}, {\"value\": 4.5, \"yPx\": 148.4}, {\"value\": 5.0, \"yPx\": 70.0}], \"xTicks\": [{\"index\": 1, \"label\": \"P1\", \"xPx\": 632.0}, {\"index\": 2, \"label\": \"P2\", \"xPx\": 828.0}]}]}"
+    },
+    {
+      "id": "V03_svg_width_scaling_determinism_invalid_width_and_readonly",
+      "ok": true,
+      "detail": "{\"scaling\": {\"tagsEqual\": true, \"mismatches\": [], \"mismatches15\": [], \"rootBig\": {\"width\": \"1920\", \"height\": \"1040\", \"viewBox\": \"0 0 1920 1040\"}, \"root15\": {\"width\": \"1440\", \"height\": \"780\", \"viewBox\": \"0 0 1440 780\"}, \"deterministic\": true, \"pureBig\": true}, \"widthErrors\": {\"zero\": \"invalid_export_width\", \"negative\": \"invalid_export_width\", \"string\": \"invalid_export_width\", \"nan\": \"invalid_export_width\", \"inf\": \"invalid_export_width\"}, \"noFigureExport\": \"no_figure\", \"baseSha\": \"4ba47dea848dd11ed831b7c6a947caced1815d2ddcb2b1173167b02340f4566b\", \"bigSha\": \"4b8c72fc78c631f125c176b9f1a90cc5696b780334a77c6dfb66ce275bc8575a\"}"
+    },
+    {
+      "id": "R01_snapshot_optional_figure_reopen_exact_and_old_key_shape",
+      "ok": true,
+      "detail": "{\"beforeKeys\": [\"analysisColumns\", \"analysisStarted\", \"documentVersion\", \"frozen\", \"graph\", \"parameters\", \"result\", \"resultError\", \"runCounter\", \"schema\", \"sessionId\", \"table\", \"versionCounter\"], \"withFigureKeys\": 14, \"oldPartSame\": true, \"figurePreserved\": true, \"exportSame\": true}"
+    },
+    {
+      "id": "R02_figure_create_update_undo_redo_and_error_atomicity",
+      "ok": true,
+      "detail": "{\"revisions\": [\"f1\", \"f2\", \"f3\", \"f4\"], \"undoStates\": [\"F1\", \"F2\", \"F2\"], \"redoRevs\": [\"f2\", \"f3\", \"f4\"], \"undoCreate\": [true, \"f1\"], \"errors\": {\"title\": \"invalid_figure_title\", \"panel\": \"unknown_panel\", \"create\": \"invalid_panel_count\"}, \"errorsAtomic\": true, \"dataUnchanged\": true}"
+    },
+    {
+      "id": "U01_unicode_chinese_and_xml_escaping_snapshot_reopen",
+      "ok": true,
+      "detail": "{\"title\": \"图表 <A> & \\\"B\\\"\", \"panelTitle\": \"面板 <一> & 二\", \"points\": [\"对照<组>&1\", \"实验\\\"组\\\"\"], \"markerLabel\": \"显著 *\", \"xmlParseOk\": true, \"exportSame\": true}"
+    },
+    {
+      "id": "U02_boundaries_12_panels_long_labels_y_range_nonfinite_values",
+      "ok": true,
+      "detail": "{\"twelvePanelCount\": 12, \"grid\": {\"rows\": 3, \"cols\": 4, \"margin\": 16.0, \"gap\": 12.0, \"titleBand\": 28.0, \"cellWidth\": 223.0, \"cellHeight\": 145.33333333333334}, \"errors\": {\"count13\": [\"validation_failed\", \"invalid_panel_count\"], \"longTitle\": [\"validation_failed\", \"invalid_panel_title\"], \"longAxis\": [\"validation_failed\", \"invalid_axis_label\"], \"nanY\": [\"validation_failed\", \"non_finite_value\"], \"infY\": [\"validation_failed\", \"non_finite_value\"], \"boolY\": [\"validation_failed\", \"non_numeric_value\"], \"strY\": [\"validation_failed\", \"non_numeric_value\"], \"emptyPoints\": [\"validation_failed\", \"empty_panel_data\"], \"dupPointId\": [\"validation_failed\", \"duplicate_point_id\"], \"badYRange\": [\"validation_failed\", \"invalid_y_range\"], \"narrowYRange\": [\"validation_failed\", \"y_range_does_not_cover_data\"]}, \"explicitRangeAxis\": {\"mode\": \"explicit\", \"xMin\": 0.5, \"xMax\": 2.5, \"yMin\": 0.0, \"yMax\": 10.0, \"yTicks\": [0.0, 2.5, 5.0, 7.5, 10.0], \"yTicksPx\": [{\"value\": 0.0, \"yPx\": 402.0}, {\"value\": 2.5, \"yPx\": 319.0}, {\"value\": 5.0, \"yPx\": 236.0}, {\"value\": 7.5, \"yPx\": 153.0}, {\"value\": 10.0, \"yPx\": 70.0}], \"xTicks\": [{\"index\": 1, \"label\": \"A\", \"xPx\": 149.5}, {\"index\": 2, \"label\": \"B\", \"xPx\": 320.5}]}}"
+    },
+    {
+      "id": "A01_c06_capabilities_profile_and_external_unverified_report",
+      "ok": true,
+      "detail": "{\"profile\": {\"profileId\": \"prism-c06-headless\", \"label\": \"Prism 多图布局与 SVG 导出（内部无头参考扩展）\", \"task\": \"EXT-C06\", \"catalogId\": \"C06\", \"gapCardId\": \"GAP-EXT-prism-C06-macos-arm64\", \"referenceKind\": \"internal-headless-subset\", \"desktopSoftware\": \"real Prism desktop not installed/downloaded/launched; not real Prism acceptance\", \"nativeFormats\": [\".pzfx\", \".pzf\", \".pdf\", \".eps\"]}, \"summary\": {\"supported\": 5, \"limited_degradation\": 0, \"unsupported\": 1, \"unverified_external\": 2}, \"statuses\": {\"C06_multipanel_figure_layout\": \"supported\", \"C06_error_bars_explicit\": \"supported\", \"C06_error_bars_grouped_sd_sem\": \"supported\", \"C06_significance_markers\": \"supported\", \"C06_deterministic_vector_svg_export\": \"supported\", \"prism_figure_desktop_layout_export_parity\": \"unverified_external\", \"prism_font_metrics_text_rendering_subjective_clarity\": \"unverified_external\", \"prism_pdf_eps_pzfx_gui_drag_interactive_export\": \"unsupported\"}, \"externalVerified\": false, \"externalFeatures\": {\"desktopLayoutParity\": false, \"desktopSvgExportParity\": false, \"exactFontMetrics\": false, \"subjectiveVisualClarityReview\": false, \"pdfExport\": false, \"epsExport\": false, \"nativePzfxFigure\": false, \"guiDragDropEditing\": false, \"interactivePanelEditing\": false}}"
+    },
+    {
+      "id": "B05_all_recorded_errors_pact_1_0_0_error_response_schema_valid",
+      "ok": true,
+      "detail": "{\"errorCount\": 106, \"invalid\": [], \"reasons\": [\"ambiguous_error_definition\", \"ambiguous_significance_reference\", \"duplicate_panel_id\", \"duplicate_point_id\", \"empty_panel_data\", \"empty_significance_label\", \"error_count_mismatch\", \"error_definition_mismatch\", \"error_requires_grouped_replicates\", \"insufficient_replicate_values\", \"invalid_axis_label\", \"invalid_error_spec\", \"invalid_error_value\", \"invalid_export_width\", \"invalid_figure_size\", \"invalid_figure_title\", \"invalid_grid_dimensions\", \"invalid_panel_count\", \"invalid_panel_title\", \"invalid_significance_span\", \"invalid_significance_spec\", \"invalid_y_range\", \"mixed_panel_rects\", \"no_figure\", \"non_finite_value\", \"non_numeric_value\", \"panel_out_of_bounds\", \"panel_overlap\", \"panel_too_small\", \"significance_label_too_long\", \"significance_reference_out_of_range\", \"unknown_error_kind\", \"unknown_panel\", \"unknown_significance_reference\", \"y_range_does_not_cover_data\"]}"
+    }
+  ]
+}

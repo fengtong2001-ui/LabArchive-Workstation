@@ -1,0 +1,136 @@
+{
+  "task": "EXT-C06",
+  "scenario": "C06 pure vector SVG validation, geometry consistency, scaling and determinism",
+  "result": {
+    "vector": {
+      "parseOk": true,
+      "tags": [
+        "circle",
+        "desc",
+        "g",
+        "line",
+        "rect",
+        "svg",
+        "text",
+        "title"
+      ],
+      "badTags": [],
+      "forbiddenHits": [],
+      "urls": [
+        "http://www.w3.org/2000/svg"
+      ],
+      "rootAttrs": {
+        "width": "960",
+        "height": "520",
+        "viewBox": "0 0 960 520",
+        "data-figure-id": "figure-0001",
+        "data-figure-revision": "f1",
+        "data-document-version": "r1",
+        "data-input-digest": "sha256:f46389539323b063f15a87327e2f2ac331b46b5d06e545cf4bfd9c06848ee43e",
+        "data-error-definition": "symmetric,asymmetric",
+        "data-panel-count": "2"
+      },
+      "title": "Vector Figure",
+      "descKeys": [
+        "baseHeight",
+        "baseWidth",
+        "capabilities",
+        "errorDefinitions",
+        "exportHeight",
+        "exportWidth",
+        "figureId",
+        "figureRevision",
+        "layoutMode",
+        "panels",
+        "scale",
+        "sourceBindings",
+        "title"
+      ]
+    },
+    "geometry": {
+      "panels": [
+        {
+          "panelId": "panel-0001",
+          "circles": 3,
+          "lines": 24,
+          "texts": 12,
+          "pointPx": [
+            {
+              "xPx": 129.33333333333331,
+              "yPx": 396.6666666666667
+            },
+            {
+              "xPx": 260.0,
+              "yPx": 298.6666666666667
+            },
+            {
+              "xPx": 390.6666666666667,
+              "yPx": 200.66666666666666
+            }
+          ]
+        },
+        {
+          "panelId": "panel-0002",
+          "circles": 2,
+          "lines": 16,
+          "texts": 11,
+          "pointPx": [
+            {
+              "xPx": 632.0,
+              "yPx": 383.6
+            },
+            {
+              "xPx": 828.0,
+              "yPx": 195.44
+            }
+          ]
+        }
+      ]
+    },
+    "scaling": {
+      "detail": {
+        "tagsEqual": true,
+        "mismatches": [],
+        "mismatches15": [],
+        "rootBig": {
+          "width": "1920",
+          "height": "1040",
+          "viewBox": "0 0 1920 1040"
+        },
+        "root15": {
+          "width": "1440",
+          "height": "780",
+          "viewBox": "0 0 1440 780"
+        },
+        "deterministic": true,
+        "pureBig": true
+      },
+      "baseSha": "4ba47dea848dd11ed831b7c6a947caced1815d2ddcb2b1173167b02340f4566b",
+      "bigSha": "4b8c72fc78c631f125c176b9f1a90cc5696b780334a77c6dfb66ce275bc8575a",
+      "scale15": 1.5
+    },
+    "svg": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"960\" height=\"520\" viewBox=\"0 0 960 520\" data-figure-id=\"figure-0001\" data-figure-revision=\"f1\" data-document-version=\"r1\" data-input-digest=\"sha256:f46389539323b063f15a87327e2f2ac331b46b5d06e545cf4bfd9c06848ee43e\" data-error-definition=\"symmetric,asymmetric\" data-panel-count=\"2\">\n<title>Vector Figure</title>\n<desc>{&quot;baseHeight&quot;:520.0,&quot;baseWidth&quot;:960.0,&quot;capabilities&quot;:{&quot;internalHeadlessOnly&quot;:true,&quot;profileId&quot;:&quot;prism-c06-headless&quot;,&quot;realPrismVerified&quot;:false},&quot;errorDefinitions&quot;:[{&quot;definition&quot;:{&quot;count&quot;:3,&quot;formula&quot;:&quot;yerrLow = yerrHigh = yerr (per point)&quot;,&quot;kind&quot;:&quot;symmetric&quot;,&quot;pairing&quot;:&quot;one error pair per point&quot;},&quot;formula&quot;:&quot;yerrLow = yerrHigh = yerr (per point)&quot;,&quot;kind&quot;:&quot;symmetric&quot;,&quot;panelId&quot;:&quot;panel-0001&quot;},{&quot;definition&quot;:{&quot;count&quot;:2,&quot;formula&quot;:&quot;yerrLow and yerrHigh explicit; top = y + yerrHigh, bottom = y - yerrLow&quot;,&quot;kind&quot;:&quot;asymmetric&quot;,&quot;pairing&quot;:&quot;one low/high pair per point&quot;},&quot;formula&quot;:&quot;yerrLow and yerrHigh explicit; top = y + yerrHigh, bottom = y - yerrLow&quot;,&quot;kind&quot;:&quot;asymmetric&quot;,&quot;panelId&quot;:&quot;panel-0002&quot;}],&quot;exportHeight&quot;:520.0,&quot;exportWidth&quot;:960.0,&quot;figureId&quot;:&quot;figure-0001&quot;,&quot;figureRevision&quot;:&quot;f1&quot;,&quot;layoutMode&quot;:&quot;grid&quot;,&quot;panels&quot;:[{&quot;axis&quot;:{&quot;mode&quot;:&quot;auto&quot;,&quot;yMax&quot;:6.0,&quot;yMin&quot;:0.0,&quot;yTicks&quot;:[0.0,2.0,4.0,6.0]},&quot;errorDefinition&quot;:{&quot;count&quot;:3,&quot;formula&quot;:&quot;yerrLow = yerrHigh = yerr (per point)&quot;,&quot;kind&quot;:&quot;symmetric&quot;,&quot;pairing&quot;:&quot;one error pair per point&quot;},&quot;errorFormula&quot;:&quot;yerrLow = yerrHigh = yerr (per point)&quot;,&quot;errorKind&quot;:&quot;symmetric&quot;,&quot;panelId&quot;:&quot;panel-0001&quot;,&quot;significance&quot;:[{&quot;label&quot;:&quot;*&quot;,&quot;leftPointId&quot;:&quot;point-0001&quot;,&quot;markerId&quot;:&quot;sig-0001&quot;,&quot;rightPointId&quot;:&quot;point-0002&quot;,&quot;span&quot;:1},{&quot;label&quot;:&quot;p=0.012&quot;,&quot;leftPointId&quot;:&quot;point-0001&quot;,&quot;markerId&quot;:&quot;sig-0002&quot;,&quot;rightPointId&quot;:&quot;point-0003&quot;,&quot;span&quot;:2}],&quot;sourceDataDigest&quot;:&quot;sha256:4f9a8188039ada0cd1c70ea975a880de824e95e9591efb33bdf876b170ec8e56&quot;,&quot;sourceDocumentVersion&quot;:&quot;r1&quot;,&quot;sourceInputDigest&quot;:&quot;sha256:f46389539323b063f15a87327e2f2ac331b46b5d06e545cf4bfd9c06848ee43e&quot;,&quot;sourceKind&quot;:&quot;explicit&quot;,&quot;sourceTableKind&quot;:null,&quot;title&quot;:&quot;Panel A &lt;&amp;&gt;&quot;,&quot;xLabel&quot;:&quot;Group&quot;,&quot;yLabel&quot;:&quot;Response&quot;},{&quot;axis&quot;:{&quot;mode&quot;:&quot;auto&quot;,&quot;yMax&quot;:5.0,&quot;yMin&quot;:2.5,&quot;yTicks&quot;:[2.5,3.0,3.5,4.0,4.5,5.0]},&quot;errorDefinition&quot;:{&quot;count&quot;:2,&quot;formula&quot;:&quot;yerrLow and yerrHigh explicit; top = y + yerrHigh, bottom = y - yerrLow&quot;,&quot;kind&quot;:&quot;asymmetric&quot;,&quot;pairing&quot;:&quot;one low/high pair per point&quot;},&quot;errorFormula&quot;:&quot;yerrLow and yerrHigh explicit; top = y + yerrHigh, bottom = y - yerrLow&quot;,&quot;errorKind&quot;:&quot;asymmetric&quot;,&quot;panelId&quot;:&quot;panel-0002&quot;,&quot;significance&quot;:[],&quot;sourceDataDigest&quot;:&quot;sha256:47d52188135df7ff7c38f2889c7d103b94614b64f0a169a8d331aeafdbc98d48&quot;,&quot;sourceDocumentVersion&quot;:&quot;r1&quot;,&quot;sourceInputDigest&quot;:&quot;sha256:f46389539323b063f15a87327e2f2ac331b46b5d06e545cf4bfd9c06848ee43e&quot;,&quot;sourceKind&quot;:&quot;explicit&quot;,&quot;sourceTableKind&quot;:null,&quot;title&quot;:&quot;Panel B&quot;,&quot;xLabel&quot;:&quot;X&quot;,&quot;yLabel&quot;:&quot;Y&quot;}],&quot;scale&quot;:1.0,&quot;sourceBindings&quot;:{&quot;documentVersion&quot;:&quot;r1&quot;,&quot;hasExplicitPanels&quot;:true,&quot;hasSessionPanels&quot;:false,&quot;inputDigest&quot;:&quot;sha256:f46389539323b063f15a87327e2f2ac331b46b5d06e545cf4bfd9c06848ee43e&quot;,&quot;sessionId&quot;:&quot;c06-v01&quot;,&quot;tableId&quot;:&quot;table-s1&quot;,&quot;tableKind&quot;:&quot;column&quot;},&quot;title&quot;:&quot;Vector Figure&quot;}</desc>\n<rect x=\"0\" y=\"0\" width=\"960\" height=\"520\" fill=\"#FFFFFF\"/>\n<g data-panel-id=\"panel-0001\" data-panel-index=\"1\" data-error-kind=\"symmetric\">\n<rect x=\"16\" y=\"44\" width=\"458\" height=\"460\" fill=\"#FFFFFF\" stroke=\"#666666\" stroke-width=\"1\"/>\n<text x=\"26\" y=\"61\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#222222\">Panel A &lt;&amp;&gt;</text>\n<line x1=\"64\" y1=\"70\" x2=\"64\" y2=\"462\" stroke=\"#333333\" stroke-width=\"1.2\"/>\n<line x1=\"64\" y1=\"462\" x2=\"456\" y2=\"462\" stroke=\"#333333\" stroke-width=\"1.2\"/>\n<line x1=\"60\" y1=\"462\" x2=\"64\" y2=\"462\" stroke=\"#333333\" stroke-width=\"0.8\"/>\n<text x=\"58\" y=\"465\" font-family=\"sans-serif\" font-size=\"9\" text-anchor=\"end\" fill=\"#333333\">0</text>\n<line x1=\"60\" y1=\"331.333333\" x2=\"64\" y2=\"331.333333\" stroke=\"#333333\" stroke-width=\"0.8\"/>\n<text x=\"58\" y=\"334.333333\" font-family=\"sans-serif\" font-size=\"9\" text-anchor=\"end\" fill=\"#333333\">2</text>\n<line x1=\"60\" y1=\"200.666667\" x2=\"64\" y2=\"200.666667\" stroke=\"#333333\" stroke-width=\"0.8\"/>\n<text x=\"58\" y=\"203.666667\" font-family=\"sans-serif\" font-size=\"9\" text-anchor=\"end\" fill=\"#333333\">4</text>\n<line x1=\"60\" y1=\"70\" x2=\"64\" y2=\"70\" stroke=\"#333333\" stroke-width=\"0.8\"/>\n<text x=\"58\" y=\"73\" font-family=\"sans-serif\" font-size=\"9\" text-anchor=\"end\" fill=\"#333333\">6</text>\n<line x1=\"129.333333\" y1=\"462\" x2=\"129.333333\" y2=\"466\" stroke=\"#333333\" stroke-width=\"0.8\"/>\n<text x=\"129.333333\" y=\"477\" font-family=\"sans-serif\" font-size=\"9\" text-anchor=\"middle\" fill=\"#333333\">Control</text>\n<line x1=\"260\" y1=\"462\" x2=\"260\" y2=\"466\" stroke=\"#333333\" stroke-width=\"0.8\"/>\n<text x=\"260\" y=\"477\" font-family=\"sans-serif\" font-size=\"9\" text-anchor=\"middle\" fill=\"#333333\">Treated</text>\n<line x1=\"390.666667\" y1=\"462\" x2=\"390.666667\" y2=\"466\" stroke=\"#333333\" stroke-width=\"0.8\"/>\n<text x=\"390.666667\" y=\"477\" font-family=\"sans-serif\" font-size=\"9\" text-anchor=\"middle\" fill=\"#333333\">High</text>\n<text x=\"260\" y=\"499\" font-family=\"sans-serif\" font-size=\"10\" text-anchor=\"middle\" fill=\"#333333\">Group</text>\n<text x=\"24\" y=\"62\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#333333\">Response</text>\n<line x1=\"129.333333\" y1=\"383.6\" x2=\"129.333333\" y2=\"409.733333\" stroke=\"#C0392B\" stroke-width=\"1.1\"/>\n<line x1=\"124.333333\" y1=\"383.6\" x2=\"134.333333\" y2=\"383.6\" stroke=\"#C0392B\" stroke-width=\"1.1\"/>\n<line x1=\"124.333333\" y1=\"409.733333\" x2=\"134.333333\" y2=\"409.733333\" stroke=\"#C0392B\" stroke-width=\"1.1\"/>\n<line x1=\"260\" y1=\"279.066667\" x2=\"260\" y2=\"318.266667\" stroke=\"#C0392B\" stroke-width=\"1.1\"/>\n<line x1=\"255\" y1=\"279.066667\" x2=\"265\" y2=\"279.066667\" stroke=\"#C0392B\" stroke-width=\"1.1\"/>\n<line x1=\"255\" y1=\"318.266667\" x2=\"265\" y2=\"318.266667\" stroke=\"#C0392B\" stroke-width=\"1.1\"/>\n<line x1=\"390.666667\" y1=\"168\" x2=\"390.666667\" y2=\"233.333333\" stroke=\"#C0392B\" stroke-width=\"1.1\"/>\n<line x1=\"385.666667\" y1=\"168\" x2=\"395.666667\" y2=\"168\" stroke=\"#C0392B\" stroke-width=\"1.1\"/>\n<line x1=\"385.666667\" y1=\"233.333333\" x2=\"395.666667\" y2=\"233.333333\" stroke=\"#C0392B\" stroke-width=\"1.1\"/>\n<circle cx=\"129.333333\" cy=\"396.666667\" r=\"4\" fill=\"#195BBD\" stroke=\"#0B2E66\" stroke-width=\"1\"/>\n<circle cx=\"260\" cy=\"298.666667\" r=\"4\" fill=\"#195BBD\" stroke=\"#0B2E66\" stroke-width=\"1\"/>\n<circle cx=\"390.666667\" cy=\"200.666667\" r=\"4\" fill=\"#195BBD\" stroke=\"#0B2E66\" stroke-width=\"1\"/>\n<line x1=\"129.333333\" y1=\"152\" x2=\"260\" y2=\"152\" stroke=\"#333333\" stroke-width=\"1.2\"/>\n<line x1=\"129.333333\" y1=\"152\" x2=\"129.333333\" y2=\"157\" stroke=\"#333333\" stroke-width=\"1.2\"/>\n<line x1=\"260\" y1=\"152\" x2=\"260\" y2=\"157\" stroke=\"#333333\" stroke-width=\"1.2\"/>\n<text x=\"194.666667\" y=\"148\" font-family=\"sans-serif\" font-size=\"11\" text-anchor=\"middle\" fill=\"#333333\">*</text>\n<line x1=\"129.333333\" y1=\"138\" x2=\"390.666667\" y2=\"138\" stroke=\"#333333\" stroke-width=\"1.2\"/>\n<line x1=\"129.333333\" y1=\"138\" x2=\"129.333333\" y2=\"143\" stroke=\"#333333\" stroke-width=\"1.2\"/>\n<line x1=\"390.666667\" y1=\"138\" x2=\"390.666667\" y2=\"143\" stroke=\"#333333\" stroke-width=\"1.2\"/>\n<text x=\"260\" y=\"134\" font-family=\"sans-serif\" font-size=\"11\" text-anchor=\"middle\" fill=\"#333333\">p=0.012</text>\n</g>\n<g data-panel-id=\"panel-0002\" data-panel-index=\"2\" data-error-kind=\"asymmetric\">\n<rect x=\"486\" y=\"44\" width=\"458\" height=\"460\" fill=\"#FFFFFF\" stroke=\"#666666\" stroke-width=\"1\"/>\n<text x=\"496\" y=\"61\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#222222\">Panel B</text>\n<line x1=\"534\" y1=\"70\" x2=\"534\" y2=\"462\" stroke=\"#333333\" stroke-width=\"1.2\"/>\n<line x1=\"534\" y1=\"462\" x2=\"926\" y2=\"462\" stroke=\"#333333\" stroke-width=\"1.2\"/>\n<line x1=\"530\" y1=\"462\" x2=\"534\" y2=\"462\" stroke=\"#333333\" stroke-width=\"0.8\"/>\n<text x=\"528\" y=\"465\" font-family=\"sans-serif\" font-size=\"9\" text-anchor=\"end\" fill=\"#333333\">2.5</text>\n<line x1=\"530\" y1=\"383.6\" x2=\"534\" y2=\"383.6\" stroke=\"#333333\" stroke-width=\"0.8\"/>\n<text x=\"528\" y=\"386.6\" font-family=\"sans-serif\" font-size=\"9\" text-anchor=\"end\" fill=\"#333333\">3</text>\n<line x1=\"530\" y1=\"305.2\" x2=\"534\" y2=\"305.2\" stroke=\"#333333\" stroke-width=\"0.8\"/>\n<text x=\"528\" y=\"308.2\" font-family=\"sans-serif\" font-size=\"9\" text-anchor=\"end\" fill=\"#333333\">3.5</text>\n<line x1=\"530\" y1=\"226.8\" x2=\"534\" y2=\"226.8\" stroke=\"#333333\" stroke-width=\"0.8\"/>\n<text x=\"528\" y=\"229.8\" font-family=\"sans-serif\" font-size=\"9\" text-anchor=\"end\" fill=\"#333333\">4</text>\n<line x1=\"530\" y1=\"148.4\" x2=\"534\" y2=\"148.4\" stroke=\"#333333\" stroke-width=\"0.8\"/>\n<text x=\"528\" y=\"151.4\" font-family=\"sans-serif\" font-size=\"9\" text-anchor=\"end\" fill=\"#333333\">4.5</text>\n<line x1=\"530\" y1=\"70\" x2=\"534\" y2=\"70\" stroke=\"#333333\" stroke-width=\"0.8\"/>\n<text x=\"528\" y=\"73\" font-family=\"sans-serif\" font-size=\"9\" text-anchor=\"end\" fill=\"#333333\">5</text>\n<line x1=\"632\" y1=\"462\" x2=\"632\" y2=\"466\" stroke=\"#333333\" stroke-width=\"0.8\"/>\n<text x=\"632\" y=\"477\" font-family=\"sans-serif\" font-size=\"9\" text-anchor=\"middle\" fill=\"#333333\">P1</text>\n<line x1=\"828\" y1=\"462\" x2=\"828\" y2=\"466\" stroke=\"#333333\" stroke-width=\"0.8\"/>\n<text x=\"828\" y=\"477\" font-family=\"sans-serif\" font-size=\"9\" text-anchor=\"middle\" fill=\"#333333\">P2</text>\n<text x=\"730\" y=\"499\" font-family=\"sans-serif\" font-size=\"10\" text-anchor=\"middle\" fill=\"#333333\">X</text>\n<text x=\"494\" y=\"62\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#333333\">Y</text>\n<line x1=\"632\" y1=\"273.84\" x2=\"632\" y2=\"462\" stroke=\"#C0392B\" stroke-width=\"1.1\"/>\n<line x1=\"627\" y1=\"273.84\" x2=\"637\" y2=\"273.84\" stroke=\"#C0392B\" stroke-width=\"1.1\"/>\n<line x1=\"627\" y1=\"462\" x2=\"637\" y2=\"462\" stroke=\"#C0392B\" stroke-width=\"1.1\"/>\n<line x1=\"828\" y1=\"132.72\" x2=\"828\" y2=\"226.8\" stroke=\"#C0392B\" stroke-width=\"1.1\"/>\n<line x1=\"823\" y1=\"132.72\" x2=\"833\" y2=\"132.72\" stroke=\"#C0392B\" stroke-width=\"1.1\"/>\n<line x1=\"823\" y1=\"226.8\" x2=\"833\" y2=\"226.8\" stroke=\"#C0392B\" stroke-width=\"1.1\"/>\n<circle cx=\"632\" cy=\"383.6\" r=\"4\" fill=\"#195BBD\" stroke=\"#0B2E66\" stroke-width=\"1\"/>\n<circle cx=\"828\" cy=\"195.44\" r=\"4\" fill=\"#195BBD\" stroke=\"#0B2E66\" stroke-width=\"1\"/>\n</g>\n</svg>\n",
+    "widthErrors": {
+      "zero": {
+        "code": "validation_failed",
+        "reason": "invalid_export_width"
+      },
+      "negative": {
+        "code": "validation_failed",
+        "reason": "invalid_export_width"
+      },
+      "string": {
+        "code": "validation_failed",
+        "reason": "invalid_export_width"
+      },
+      "nan": {
+        "code": "validation_failed",
+        "reason": "invalid_export_width"
+      },
+      "inf": {
+        "code": "validation_failed",
+        "reason": "invalid_export_width"
+      }
+    }
+  }
+}

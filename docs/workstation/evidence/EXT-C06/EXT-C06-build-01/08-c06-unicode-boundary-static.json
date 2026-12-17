@@ -1,0 +1,185 @@
+{
+  "task": "EXT-C06",
+  "scenario": "C06 Unicode/XML escaping and boundaries/static checks",
+  "result": {
+    "unicode": {
+      "title": "图表 <A> & \"B\"",
+      "panelTitle": "面板 <一> & 二",
+      "points": [
+        "对照<组>&1",
+        "实验\"组\""
+      ],
+      "markerLabel": "显著 *",
+      "xmlParseOk": true
+    },
+    "boundaries": {
+      "twelvePanelIds": [
+        "panel-0001",
+        "panel-0002",
+        "panel-0003",
+        "panel-0004",
+        "panel-0005",
+        "panel-0006",
+        "panel-0007",
+        "panel-0008",
+        "panel-0009",
+        "panel-0010",
+        "panel-0011",
+        "panel-0012"
+      ],
+      "grid": {
+        "rows": 3,
+        "cols": 4,
+        "margin": 16.0,
+        "gap": 12.0,
+        "titleBand": 28.0,
+        "cellWidth": 223.0,
+        "cellHeight": 145.33333333333334
+      },
+      "rangeAxis": {
+        "mode": "explicit",
+        "xMin": 0.5,
+        "xMax": 2.5,
+        "yMin": 0.0,
+        "yMax": 10.0,
+        "yTicks": [
+          0.0,
+          2.5,
+          5.0,
+          7.5,
+          10.0
+        ],
+        "yTicksPx": [
+          {
+            "value": 0.0,
+            "yPx": 402.0
+          },
+          {
+            "value": 2.5,
+            "yPx": 319.0
+          },
+          {
+            "value": 5.0,
+            "yPx": 236.0
+          },
+          {
+            "value": 7.5,
+            "yPx": 153.0
+          },
+          {
+            "value": 10.0,
+            "yPx": 70.0
+          }
+        ],
+        "xTicks": [
+          {
+            "index": 1,
+            "label": "A",
+            "xPx": 149.5
+          },
+          {
+            "index": 2,
+            "label": "B",
+            "xPx": 320.5
+          }
+        ]
+      },
+      "errors": {
+        "count13": {
+          "code": "validation_failed",
+          "reason": "invalid_panel_count"
+        },
+        "longTitle": {
+          "code": "validation_failed",
+          "reason": "invalid_panel_title"
+        },
+        "longAxis": {
+          "code": "validation_failed",
+          "reason": "invalid_axis_label"
+        },
+        "nanY": {
+          "code": "validation_failed",
+          "reason": "non_finite_value"
+        },
+        "infY": {
+          "code": "validation_failed",
+          "reason": "non_finite_value"
+        },
+        "boolY": {
+          "code": "validation_failed",
+          "reason": "non_numeric_value"
+        },
+        "strY": {
+          "code": "validation_failed",
+          "reason": "non_numeric_value"
+        },
+        "emptyPoints": {
+          "code": "validation_failed",
+          "reason": "empty_panel_data"
+        },
+        "dupPointId": {
+          "code": "validation_failed",
+          "reason": "duplicate_point_id"
+        },
+        "badYRange": {
+          "code": "validation_failed",
+          "reason": "invalid_y_range"
+        },
+        "narrowYRange": {
+          "code": "validation_failed",
+          "reason": "y_range_does_not_cover_data"
+        }
+      }
+    },
+    "boundaryStatic": {
+      "task": "EXT-C06",
+      "prestateProtectedCount": 1490,
+      "protectedDiffs": [],
+      "allowedScopeOriginalHashes": {
+        "editors/prism/__init__.py": "3549cd7e843ee56f9a7138773f78b86a1110ec865385ecf377476e8b83d5bc3c",
+        "editors/prism/README.md": "63942455f708e426e09a3721a563f1310937129cca4caab459966f9dc7aaae11",
+        "editors/prism/session.py": "0547845f993a600ef2a7daeb69f1f7ffa63ee7812f1600cc2bdd6536485fc988"
+      },
+      "allowedScopeChanged": [
+        "editors/prism/README.md",
+        "editors/prism/__init__.py",
+        "editors/prism/session.py"
+      ],
+      "guardRunnersInProtected": true,
+      "guardRunnersEdited": 0,
+      "referenceCompared": 7,
+      "referenceDiffs": [],
+      "contractsCompared": 56,
+      "contractsDiffs": [],
+      "catalogInfo": {
+        "path": "docs/workstation/catalog.tsv",
+        "sha256": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe",
+        "rows": 104
+      },
+      "catalogShaNow": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe",
+      "gapCardId": "GAP-EXT-prism-C06-macos-arm64",
+      "staticScan": {
+        "prismFiles": [
+          "__init__.py",
+          "envelope.py",
+          "figure.py",
+          "graph.py",
+          "layouts.py",
+          "session.py",
+          "table.py"
+        ],
+        "badImports": [],
+        "badTokens": [],
+        "fsImports": [],
+        "wrapperImports": [
+          "__future__",
+          "os",
+          "subprocess",
+          "sys",
+          "pathlib"
+        ],
+        "wrapperOk": true
+      }
+    }
+  }
+}

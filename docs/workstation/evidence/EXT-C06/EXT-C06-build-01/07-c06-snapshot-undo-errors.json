@@ -1,0 +1,94 @@
+{
+  "task": "EXT-C06",
+  "scenario": "C06 snapshot optional figure key, reopen, undo/redo and error schema",
+  "result": {
+    "r01": {
+      "oldKeys": [
+        "analysisColumns",
+        "analysisStarted",
+        "documentVersion",
+        "frozen",
+        "graph",
+        "parameters",
+        "result",
+        "resultError",
+        "runCounter",
+        "schema",
+        "sessionId",
+        "table",
+        "versionCounter"
+      ],
+      "withFigureKeys": 14,
+      "oldPartSame": true,
+      "figureReopenEqual": true,
+      "exportSame": true
+    },
+    "r02": {
+      "revisions": [
+        "f1",
+        "f2",
+        "f3",
+        "f4"
+      ],
+      "undoRestored": [
+        true,
+        true,
+        true
+      ],
+      "redoRestored": [
+        true,
+        true,
+        true
+      ],
+      "createUndoRemoved": true,
+      "errorsAtomic": true,
+      "dataUnchanged": true,
+      "errorReasons": [
+        "invalid_figure_title",
+        "unknown_panel",
+        "invalid_panel_count"
+      ]
+    },
+    "errorSchema": {
+      "count": 106,
+      "invalid": [],
+      "reasons": [
+        "ambiguous_error_definition",
+        "ambiguous_significance_reference",
+        "duplicate_panel_id",
+        "duplicate_point_id",
+        "empty_panel_data",
+        "empty_significance_label",
+        "error_count_mismatch",
+        "error_definition_mismatch",
+        "error_requires_grouped_replicates",
+        "insufficient_replicate_values",
+        "invalid_axis_label",
+        "invalid_error_spec",
+        "invalid_error_value",
+        "invalid_export_width",
+        "invalid_figure_size",
+        "invalid_figure_title",
+        "invalid_grid_dimensions",
+        "invalid_panel_count",
+        "invalid_panel_title",
+        "invalid_significance_span",
+        "invalid_significance_spec",
+        "invalid_y_range",
+        "mixed_panel_rects",
+        "no_figure",
+        "non_finite_value",
+        "non_numeric_value",
+        "panel_out_of_bounds",
+        "panel_overlap",
+        "panel_too_small",
+        "significance_label_too_long",
+        "significance_reference_out_of_range",
+        "unknown_error_kind",
+        "unknown_panel",
+        "unknown_significance_reference",
+        "y_range_does_not_cover_data"
+      ]
+    }
+  }
+}

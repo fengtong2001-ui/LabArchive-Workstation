@@ -1,0 +1,134 @@
+{
+  "task": "EXT-C06",
+  "scenario": "C06 capability profile and unverified external report",
+  "result": {
+    "profile": {
+      "profileId": "prism-c06-headless",
+      "label": "Prism 多图布局与 SVG 导出（内部无头参考扩展）",
+      "task": "EXT-C06",
+      "catalogId": "C06",
+      "gapCardId": "GAP-EXT-prism-C06-macos-arm64",
+      "referenceKind": "internal-headless-subset",
+      "desktopSoftware": "real Prism desktop not installed/downloaded/launched; not real Prism acceptance",
+      "nativeFormats": [
+        ".pzfx",
+        ".pzf",
+        ".pdf",
+        ".eps"
+      ]
+    },
+    "capabilityReport": {
+      "profile": {
+        "profileId": "prism-c06-headless",
+        "label": "Prism 多图布局与 SVG 导出（内部无头参考扩展）",
+        "task": "EXT-C06",
+        "catalogId": "C06",
+        "gapCardId": "GAP-EXT-prism-C06-macos-arm64",
+        "referenceKind": "internal-headless-subset",
+        "desktopSoftware": "real Prism desktop not installed/downloaded/launched; not real Prism acceptance",
+        "nativeFormats": [
+          ".pzfx",
+          ".pzf",
+          ".pdf",
+          ".eps"
+        ]
+      },
+      "capabilities": [
+        {
+          "id": "C06_multipanel_figure_layout",
+          "title": "多图组合布局与稳定 figure/panel 记录（内部无头）",
+          "status": "supported",
+          "publicApi": "PrismSession.create_figure(panels, width, height, title, rows, cols)/figure_public()",
+          "note": "2-12 panels in grid or explicit non-overlapping rects; stable panel-0001 IDs, titles/labels/rect/plotRect, deterministic source binding (session table or explicit pure data) and geometry; internal headless only."
+        },
+        {
+          "id": "C06_error_bars_explicit",
+          "title": "显式对称/非对称误差线定义与像素映射（内部无头）",
+          "status": "supported",
+          "publicApi": "create_figure(panels[].errorBars={kind:symmetric|asymmetric|none,...})/set_panel_error_bars()",
+          "note": "Explicit yerr or yerrLow/yerrHigh validated non-negative finite and one-to-one with points; record formulas and top/bottom pixel endpoints use the same linear y scale as point y coordinates with caps."
+        },
+        {
+          "id": "C06_error_bars_grouped_sd_sem",
+          "title": "从 Grouped 重复值子列计算 SD/SEM（内部无头）",
+          "status": "supported",
+          "publicApi": "create_figure(panels[].source=session, errorBars={kind:sd|sem})",
+          "note": "Grouped replicate subcolumns aggregate usable numeric values; sample SD denominator n-1, SEM = sample_sd/sqrt(n), requires n>=2 and grouped source; non-grouped/insufficient/invalid errors rejected explicitly."
+        },
+        {
+          "id": "C06_significance_markers",
+          "title": "显著性括号线、端点短竖线与标签（内部无头）",
+          "status": "supported",
+          "publicApi": "create_figure(panels[].significance=[...])/set_panel_significance()",
+          "note": "References points by stable pointId/label/1-based x index; validates existence/order/span/label non-empty and <=32 chars; resolved bracket endpoints use the same x mapping as referenced point centers; deterministic bracket/label geometry."
+        },
+        {
+          "id": "C06_deterministic_vector_svg_export",
+          "title": "确定性纯矢量 SVG 导出与可选宽度等比缩放（内部无头）",
+          "status": "supported",
+          "publicApi": "PrismSession.export_figure_svg(width=None)/render_figure_svg(width=None)",
+          "note": "Complete XML SVG with xmlns/width/height/viewBox, title/desc/data-* metadata (error definition, source version/digest), only vector primitives (rect/line/circle/text/g); no image/base64/external links/scripts/foreignObject; deterministic bytes; explicit width scales all geometry, strokes and font sizes proportionally."
+        },
+        {
+          "id": "prism_figure_desktop_layout_export_parity",
+          "title": "真实 Prism 桌面多图布局/导出对拍",
+          "status": "unverified_external",
+          "publicApi": null,
+          "note": "Real Prism desktop multi-panel layout and export output were not launched/installed/read/compared; requires owner-approved isolated environment and separate evidence."
+        },
+        {
+          "id": "prism_font_metrics_text_rendering_subjective_clarity",
+          "title": "真实字体度量、文字渲染与放大清晰度目视验收",
+          "status": "unverified_external",
+          "publicApi": null,
+          "note": "SVG uses generic sans-serif text sizing and deterministic vector primitives; exact desktop/Prism font metrics, glyph rasterization and subjective visual 'clarity' review were not performed; no claim of desktop parity."
+        },
+        {
+          "id": "prism_pdf_eps_pzfx_gui_drag_interactive_export",
+          "title": "PDF/EPS/原生 pzfx 导出与 GUI 拖拽交互编辑",
+          "status": "unsupported",
+          "publicApi": null,
+          "note": "No PDF/EPS/native pzfx figure writer, GUI drag/drop, interactive panel editing, clipboard/IME or Office/WPS export is implemented."
+        }
+      ],
+      "summary": {
+        "supported": 5,
+        "limited_degradation": 0,
+        "unsupported": 1,
+        "unverified_external": 2
+      },
+      "total": 8,
+      "unsupportedCodes": {
+        "prism_pdf_eps_pzfx_gui_drag_interactive_export": "unsupported",
+        "prism_figure_desktop_layout_export_parity": "unverified_external",
+        "prism_font_metrics_text_rendering_subjective_clarity": "unverified_external"
+      },
+      "disclaimer": "C06 supports only internal headless multi-panel layout, explicit/SD/SEM error bars, significance brackets and deterministic pure-vector SVG; real Prism desktop parity, exact font metrics, subjective clarity, PDF/EPS/pzfx and GUI drag/drop remain unverified or unsupported."
+    },
+    "unverifiedExternalReport": {
+      "verified": false,
+      "profileId": "prism-c06-headless",
+      "policy": "headless boundary: no Prism desktop/GUI launch; no download/install; no real user Prism project/data/config read or write; no PDF/EPS/pzfx export",
+      "softwareStatement": "Prism desktop software not installed/downloaded/launched by this card; real Prism layout/export parity, font metrics, PDF/EPS/pzfx and subjective visual clarity were not compared",
+      "nativeFormats": [
+        ".pzfx",
+        ".pzf",
+        ".pdf",
+        ".eps"
+      ],
+      "features": {
+        "desktopLayoutParity": false,
+        "desktopSvgExportParity": false,
+        "exactFontMetrics": false,
+        "subjectiveVisualClarityReview": false,
+        "pdfExport": false,
+        "epsExport": false,
+        "nativePzfxFigure": false,
+        "guiDragDropEditing": false,
+        "interactivePanelEditing": false
+      },
+      "requiredForVerification": "Owner-approved isolated machine with genuine Prism desktop and synthetic fixtures; never download/install/launch from this card.",
+      "noLaunchStatement": "This card did not launch, install, download or connect to Prism desktop, any GUI toolkit or any user project/data file."
+    }
+  }
+}

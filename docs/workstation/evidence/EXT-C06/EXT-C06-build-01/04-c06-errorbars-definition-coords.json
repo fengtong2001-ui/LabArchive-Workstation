@@ -1,0 +1,723 @@
+{
+  "task": "EXT-C06",
+  "scenario": "C06 error bar definitions and mapped coordinates",
+  "result": {
+    "symmetric": {
+      "panel": {
+        "panelId": "panel-0001",
+        "axis": {
+          "mode": "auto",
+          "xMin": 0.5,
+          "xMax": 3.5,
+          "yMin": 0.0,
+          "yMax": 5.0,
+          "yTicks": [
+            0.0,
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            5.0
+          ],
+          "yTicksPx": [
+            {
+              "value": 0.0,
+              "yPx": 462.0
+            },
+            {
+              "value": 1.0,
+              "yPx": 383.6
+            },
+            {
+              "value": 2.0,
+              "yPx": 305.2
+            },
+            {
+              "value": 3.0,
+              "yPx": 226.8
+            },
+            {
+              "value": 4.0,
+              "yPx": 148.4
+            },
+            {
+              "value": 5.0,
+              "yPx": 70.0
+            }
+          ],
+          "xTicks": [
+            {
+              "index": 1,
+              "label": "A",
+              "xPx": 129.33333333333331
+            },
+            {
+              "index": 2,
+              "label": "B",
+              "xPx": 260.0
+            },
+            {
+              "index": 3,
+              "label": "C",
+              "xPx": 390.6666666666667
+            }
+          ]
+        },
+        "plotRect": {
+          "x": 64.0,
+          "y": 70.0,
+          "width": 392.0,
+          "height": 392.0
+        },
+        "errorBars": {
+          "kind": "symmetric",
+          "spec": {
+            "kind": "symmetric",
+            "yerr": [
+              0.2,
+              0.3,
+              0.5
+            ]
+          },
+          "formula": "yerrLow = yerrHigh = yerr (per point)",
+          "definition": {
+            "kind": "symmetric",
+            "formula": "yerrLow = yerrHigh = yerr (per point)",
+            "count": 3,
+            "pairing": "one error pair per point"
+          },
+          "values": [
+            {
+              "pointId": "point-0001",
+              "yerrLow": 0.2,
+              "yerrHigh": 0.2
+            },
+            {
+              "pointId": "point-0002",
+              "yerrLow": 0.3,
+              "yerrHigh": 0.3
+            },
+            {
+              "pointId": "point-0003",
+              "yerrLow": 0.5,
+              "yerrHigh": 0.5
+            }
+          ]
+        },
+        "points": [
+          {
+            "pointId": "point-0001",
+            "index": 1,
+            "label": "A",
+            "value": 1.0,
+            "sampleCount": 1,
+            "samples": [
+              1.0
+            ],
+            "sourceId": null,
+            "xPx": 129.33333333333331,
+            "yPx": 383.6,
+            "errorLow": 0.2,
+            "errorHigh": 0.2,
+            "errorBar": {
+              "topValue": 1.2,
+              "bottomValue": 0.8,
+              "topPx": 367.92,
+              "bottomPx": 399.28000000000003,
+              "capHalfPx": 5.0,
+              "capLeftPx": 124.33333333333331,
+              "capRightPx": 134.33333333333331
+            }
+          },
+          {
+            "pointId": "point-0002",
+            "index": 2,
+            "label": "B",
+            "value": 2.5,
+            "sampleCount": 1,
+            "samples": [
+              2.5
+            ],
+            "sourceId": null,
+            "xPx": 260.0,
+            "yPx": 266.0,
+            "errorLow": 0.3,
+            "errorHigh": 0.3,
+            "errorBar": {
+              "topValue": 2.8,
+              "bottomValue": 2.2,
+              "topPx": 242.48000000000002,
+              "bottomPx": 289.52,
+              "capHalfPx": 5.0,
+              "capLeftPx": 255.0,
+              "capRightPx": 265.0
+            }
+          },
+          {
+            "pointId": "point-0003",
+            "index": 3,
+            "label": "C",
+            "value": 4.0,
+            "sampleCount": 1,
+            "samples": [
+              4.0
+            ],
+            "sourceId": null,
+            "xPx": 390.6666666666667,
+            "yPx": 148.4,
+            "errorLow": 0.5,
+            "errorHigh": 0.5,
+            "errorBar": {
+              "topValue": 4.5,
+              "bottomValue": 3.5,
+              "topPx": 109.2,
+              "bottomPx": 187.6,
+              "capHalfPx": 5.0,
+              "capLeftPx": 385.6666666666667,
+              "capRightPx": 395.6666666666667
+            }
+          }
+        ]
+      }
+    },
+    "asymmetric": {
+      "panel": {
+        "panelId": "panel-0001",
+        "axis": {
+          "mode": "auto",
+          "xMin": 0.5,
+          "xMax": 3.5,
+          "yMin": 0.0,
+          "yMax": 6.0,
+          "yTicks": [
+            0.0,
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            5.0,
+            6.0
+          ],
+          "yTicksPx": [
+            {
+              "value": 0.0,
+              "yPx": 422.0
+            },
+            {
+              "value": 1.0,
+              "yPx": 363.33333333333337
+            },
+            {
+              "value": 2.0,
+              "yPx": 304.66666666666663
+            },
+            {
+              "value": 3.0,
+              "yPx": 246.0
+            },
+            {
+              "value": 4.0,
+              "yPx": 187.33333333333331
+            },
+            {
+              "value": 5.0,
+              "yPx": 128.66666666666666
+            },
+            {
+              "value": 6.0,
+              "yPx": 70.0
+            }
+          ],
+          "xTicks": [
+            {
+              "index": 1,
+              "label": "A",
+              "xPx": 124.33333333333333
+            },
+            {
+              "index": 2,
+              "label": "B",
+              "xPx": 245.0
+            },
+            {
+              "index": 3,
+              "label": "C",
+              "xPx": 365.6666666666667
+            }
+          ]
+        },
+        "plotRect": {
+          "x": 64.0,
+          "y": 70.0,
+          "width": 362.0,
+          "height": 352.0
+        },
+        "errorBars": {
+          "kind": "asymmetric",
+          "spec": {
+            "kind": "asymmetric",
+            "yerrLow": [
+              0.2,
+              0.4,
+              0.6
+            ],
+            "yerrHigh": [
+              0.5,
+              0.3,
+              0.1
+            ]
+          },
+          "formula": "yerrLow and yerrHigh explicit; top = y + yerrHigh, bottom = y - yerrLow",
+          "definition": {
+            "kind": "asymmetric",
+            "formula": "yerrLow and yerrHigh explicit; top = y + yerrHigh, bottom = y - yerrLow",
+            "count": 3,
+            "pairing": "one low/high pair per point"
+          },
+          "values": [
+            {
+              "pointId": "point-0001",
+              "yerrLow": 0.2,
+              "yerrHigh": 0.5
+            },
+            {
+              "pointId": "point-0002",
+              "yerrLow": 0.4,
+              "yerrHigh": 0.3
+            },
+            {
+              "pointId": "point-0003",
+              "yerrLow": 0.6,
+              "yerrHigh": 0.1
+            }
+          ]
+        },
+        "points": [
+          {
+            "pointId": "point-0001",
+            "index": 1,
+            "label": "A",
+            "value": 1.0,
+            "sampleCount": 1,
+            "samples": [
+              1.0
+            ],
+            "sourceId": null,
+            "xPx": 124.33333333333333,
+            "yPx": 363.33333333333337,
+            "errorLow": 0.2,
+            "errorHigh": 0.5,
+            "errorBar": {
+              "topValue": 1.5,
+              "bottomValue": 0.8,
+              "topPx": 334.0,
+              "bottomPx": 375.06666666666666,
+              "capHalfPx": 5.0,
+              "capLeftPx": 119.33333333333333,
+              "capRightPx": 129.33333333333331
+            }
+          },
+          {
+            "pointId": "point-0002",
+            "index": 2,
+            "label": "B",
+            "value": 3.0,
+            "sampleCount": 1,
+            "samples": [
+              3.0
+            ],
+            "sourceId": null,
+            "xPx": 245.0,
+            "yPx": 246.0,
+            "errorLow": 0.4,
+            "errorHigh": 0.3,
+            "errorBar": {
+              "topValue": 3.3,
+              "bottomValue": 2.6,
+              "topPx": 228.4,
+              "bottomPx": 269.4666666666667,
+              "capHalfPx": 5.0,
+              "capLeftPx": 240.0,
+              "capRightPx": 250.0
+            }
+          },
+          {
+            "pointId": "point-0003",
+            "index": 3,
+            "label": "C",
+            "value": 5.0,
+            "sampleCount": 1,
+            "samples": [
+              5.0
+            ],
+            "sourceId": null,
+            "xPx": 365.6666666666667,
+            "yPx": 128.66666666666666,
+            "errorLow": 0.6,
+            "errorHigh": 0.1,
+            "errorBar": {
+              "topValue": 5.1,
+              "bottomValue": 4.4,
+              "topPx": 122.80000000000001,
+              "bottomPx": 163.86666666666665,
+              "capHalfPx": 5.0,
+              "capLeftPx": 360.6666666666667,
+              "capRightPx": 370.6666666666667
+            }
+          }
+        ]
+      }
+    },
+    "groupedSdSem": {
+      "sd": {
+        "panelId": "panel-0001",
+        "axis": {
+          "mode": "auto",
+          "xMin": 0.5,
+          "xMax": 2.5,
+          "yMin": 0.0,
+          "yMax": 20.0,
+          "yTicks": [
+            0.0,
+            5.0,
+            10.0,
+            15.0,
+            20.0
+          ],
+          "yTicksPx": [
+            {
+              "value": 0.0,
+              "yPx": 462.0
+            },
+            {
+              "value": 5.0,
+              "yPx": 364.0
+            },
+            {
+              "value": 10.0,
+              "yPx": 266.0
+            },
+            {
+              "value": 15.0,
+              "yPx": 168.0
+            },
+            {
+              "value": 20.0,
+              "yPx": 70.0
+            }
+          ],
+          "xTicks": [
+            {
+              "index": 1,
+              "label": "Control",
+              "xPx": 162.0
+            },
+            {
+              "index": 2,
+              "label": "Treated",
+              "xPx": 358.0
+            }
+          ]
+        },
+        "plotRect": {
+          "x": 64.0,
+          "y": 70.0,
+          "width": 392.0,
+          "height": 392.0
+        },
+        "errorBars": {
+          "kind": "sd",
+          "spec": {
+            "kind": "sd"
+          },
+          "formula": "sample_sd = sqrt(sum((x - mean)^2) / (n - 1)); yerrLow = yerrHigh = sample_sd",
+          "definition": {
+            "kind": "sd",
+            "formula": "sample_sd = sqrt(sum((x - mean)^2) / (n - 1)); yerrLow = yerrHigh = sample_sd",
+            "denominator": "n-1",
+            "nByPoint": [
+              4,
+              4
+            ],
+            "pairing": "one computed sd per group point"
+          },
+          "values": [
+            {
+              "pointId": "point-0001",
+              "yerrLow": 1.2909944487358056,
+              "yerrHigh": 1.2909944487358056
+            },
+            {
+              "pointId": "point-0002",
+              "yerrLow": 2.581988897471611,
+              "yerrHigh": 2.581988897471611
+            }
+          ]
+        },
+        "points": [
+          {
+            "pointId": "point-0001",
+            "index": 1,
+            "label": "Control",
+            "value": 2.5,
+            "sampleCount": 4,
+            "samples": [
+              1.0,
+              3.0,
+              2.0,
+              4.0
+            ],
+            "sourceId": "group-0001",
+            "xPx": 162.0,
+            "yPx": 413.0,
+            "errorLow": 1.2909944487358056,
+            "errorHigh": 1.2909944487358056,
+            "errorBar": {
+              "topValue": 3.7909944487358054,
+              "bottomValue": 1.2090055512641944,
+              "topPx": 387.6965088047782,
+              "bottomPx": 438.3034911952218,
+              "capHalfPx": 5.0,
+              "capLeftPx": 157.0,
+              "capRightPx": 167.0
+            }
+          },
+          {
+            "pointId": "point-0002",
+            "index": 2,
+            "label": "Treated",
+            "value": 13.0,
+            "sampleCount": 4,
+            "samples": [
+              10.0,
+              14.0,
+              12.0,
+              16.0
+            ],
+            "sourceId": "group-0002",
+            "xPx": 358.0,
+            "yPx": 207.2,
+            "errorLow": 2.581988897471611,
+            "errorHigh": 2.581988897471611,
+            "errorBar": {
+              "topValue": 15.58198889747161,
+              "bottomValue": 10.41801110252839,
+              "topPx": 156.59301760955643,
+              "bottomPx": 257.8069823904436,
+              "capHalfPx": 5.0,
+              "capLeftPx": 353.0,
+              "capRightPx": 363.0
+            }
+          }
+        ]
+      },
+      "sem": {
+        "panelId": "panel-0002",
+        "axis": {
+          "mode": "auto",
+          "xMin": 0.5,
+          "xMax": 2.5,
+          "yMin": 0.0,
+          "yMax": 15.0,
+          "yTicks": [
+            0.0,
+            5.0,
+            10.0,
+            15.0
+          ],
+          "yTicksPx": [
+            {
+              "value": 0.0,
+              "yPx": 462.0
+            },
+            {
+              "value": 5.0,
+              "yPx": 331.3333333333333
+            },
+            {
+              "value": 10.0,
+              "yPx": 200.66666666666666
+            },
+            {
+              "value": 15.0,
+              "yPx": 70.0
+            }
+          ],
+          "xTicks": [
+            {
+              "index": 1,
+              "label": "Control",
+              "xPx": 632.0
+            },
+            {
+              "index": 2,
+              "label": "Treated",
+              "xPx": 828.0
+            }
+          ]
+        },
+        "plotRect": {
+          "x": 534.0,
+          "y": 70.0,
+          "width": 392.0,
+          "height": 392.0
+        },
+        "errorBars": {
+          "kind": "sem",
+          "spec": {
+            "kind": "sem"
+          },
+          "formula": "sample_sd = sqrt(sum((x - mean)^2) / (n - 1)); sem = sample_sd / sqrt(n); yerrLow = yerrHigh = sem",
+          "definition": {
+            "kind": "sem",
+            "formula": "sample_sd = sqrt(sum((x - mean)^2) / (n - 1)); sem = sample_sd / sqrt(n); yerrLow = yerrHigh = sem",
+            "denominator": "n-1 for sample_sd, sqrt(n) for sem",
+            "nByPoint": [
+              4,
+              4
+            ],
+            "pairing": "one computed sem per group point"
+          },
+          "values": [
+            {
+              "pointId": "point-0001",
+              "yerrLow": 0.6454972243679028,
+              "yerrHigh": 0.6454972243679028
+            },
+            {
+              "pointId": "point-0002",
+              "yerrLow": 1.2909944487358056,
+              "yerrHigh": 1.2909944487358056
+            }
+          ]
+        },
+        "points": [
+          {
+            "pointId": "point-0001",
+            "index": 1,
+            "label": "Control",
+            "value": 2.5,
+            "sampleCount": 4,
+            "samples": [
+              1.0,
+              3.0,
+              2.0,
+              4.0
+            ],
+            "sourceId": "group-0001",
+            "xPx": 632.0,
+            "yPx": 396.6666666666667,
+            "errorLow": 0.6454972243679028,
+            "errorHigh": 0.6454972243679028,
+            "errorBar": {
+              "topValue": 3.1454972243679027,
+              "bottomValue": 1.8545027756320973,
+              "topPx": 379.7976725365188,
+              "bottomPx": 413.5356607968145,
+              "capHalfPx": 5.0,
+              "capLeftPx": 627.0,
+              "capRightPx": 637.0
+            }
+          },
+          {
+            "pointId": "point-0002",
+            "index": 2,
+            "label": "Treated",
+            "value": 13.0,
+            "sampleCount": 4,
+            "samples": [
+              10.0,
+              14.0,
+              12.0,
+              16.0
+            ],
+            "sourceId": "group-0002",
+            "xPx": 828.0,
+            "yPx": 122.26666666666667,
+            "errorLow": 1.2909944487358056,
+            "errorHigh": 1.2909944487358056,
+            "errorBar": {
+              "topValue": 14.290994448735805,
+              "bottomValue": 11.709005551264195,
+              "topPx": 88.52867840637096,
+              "bottomPx": 156.00465492696236,
+              "capHalfPx": 5.0,
+              "capLeftPx": 823.0,
+              "capRightPx": 833.0
+            }
+          }
+        ]
+      }
+    },
+    "errors": {
+      "negative": {
+        "code": "validation_failed",
+        "reason": "invalid_error_value"
+      },
+      "nan": {
+        "code": "validation_failed",
+        "reason": "non_finite_value"
+      },
+      "inf": {
+        "code": "validation_failed",
+        "reason": "non_finite_value"
+      },
+      "count": {
+        "code": "validation_failed",
+        "reason": "error_count_mismatch"
+      },
+      "kind": {
+        "code": "validation_failed",
+        "reason": "unknown_error_kind"
+      },
+      "semCol": {
+        "code": "validation_failed",
+        "reason": "error_requires_grouped_replicates"
+      },
+      "explicitSd": {
+        "code": "validation_failed",
+        "reason": "error_requires_grouped_replicates"
+      },
+      "insufficient": {
+        "code": "validation_failed",
+        "reason": "insufficient_replicate_values"
+      }
+    },
+    "updateError": {
+      "code": "validation_failed",
+      "reason": "invalid_error_value"
+    },
+    "pointLevel": {
+      "kinds": [
+        "symmetric",
+        "asymmetric"
+      ],
+      "values": [
+        [
+          {
+            "pointId": "point-0001",
+            "yerrLow": 0.1,
+            "yerrHigh": 0.1
+          },
+          {
+            "pointId": "point-0002",
+            "yerrLow": 0.2,
+            "yerrHigh": 0.2
+          }
+        ],
+        [
+          {
+            "pointId": "point-0001",
+            "yerrLow": 0.1,
+            "yerrHigh": 0.3
+          },
+          {
+            "pointId": "point-0002",
+            "yerrLow": 0.2,
+            "yerrHigh": 0.4
+          }
+        ]
+      ]
+    }
+  }
+}

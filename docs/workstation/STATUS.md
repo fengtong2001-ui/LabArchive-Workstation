@@ -2,23 +2,23 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-17。工程任务已验收 33/38。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-17。工程任务已验收 34/38。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
-## 当前 EXT / EXT-C06　Prism 多图布局与 SVG 导出（C06 扩展）
+## 当前 M5 / WIN-01　Windows 宿主与实机
 
-状态 TODO　职责 统计　负责人 待领取
+状态 TODO　职责 平台　负责人 待领取
 
-下一步　在 editors/prism 增量实现多图组合布局、误差线、显著性标记与确定性纯矢量 SVG 导出（保持 Column/Grouped/XY 与 C01–C04/Q01 回归与 tests/prism 50/0、tests/ext_c04 25/0）
+下一步　先核对系统能力表与文件锁行为
 
-范围　editors/prism、SVG 布局导出（从 GAP-01 子卡 GAP-EXT-prism-C06-macos-arm64 立卡）
+范围　hosts/win 及跨平台兼容夹具
 
-通过条件　C06 通过：组合多图、误差线、显著性标记，输出 SVG；坐标与误差定义一致，放大后矢量清晰
+通过条件　两平台独立跑 S1–S5；WinUI、安装、中文输入和路径均有实机证据
 
-其他可推进项　STAB-01、WIN-01
+其他可推进项　STAB-01
 
-直接后续项（仍需核对全部依赖）　无
+直接后续项（仍需核对全部依赖）　REL-01
 
 ## 全部任务
 
@@ -61,7 +61,7 @@
 | EXT | EXT-A04 | Excel 筛选与多列排序（A04 扩展） | MOD-A, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-A04-build-01，2026-12-17） |
 | EXT | FIX-GUARD-01 | 旧测试守卫同步（Prism、IO、GAP） | EXT-A04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 FIX-GUARD-01-build-01，2026-12-17） |
 | EXT | EXT-C04 | Prism 分组数据与子列（C04 扩展） | MOD-C, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-C04-build-01，2026-12-17） |
-| EXT | EXT-C06 | Prism 多图布局与 SVG 导出（C06 扩展） | MOD-C, EXT-C04, GAP-01 | TODO | 统计 |
+| EXT | EXT-C06 | Prism 多图布局与 SVG 导出（C06 扩展） | MOD-C, EXT-C04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-C06-build-01，2026-12-17） |
 
 ## 交付和复验条件
 
@@ -431,6 +431,8 @@ C04 通过：建立 Grouped、XY、重复值子列，组与子列映射明确，
 
 C06 通过：组合多图、误差线、显著性标记，输出 SVG；坐标与误差定义一致，放大后矢量清晰
 
-接续动作　在 editors/prism 增量实现多图组合布局、误差线、显著性标记与确定性纯矢量 SVG 导出（保持 Column/Grouped/XY 与 C01–C04/Q01 回归与 tests/prism 50/0、tests/ext_c04 25/0）
+接续动作　已复核通过并关闭（DONE，2026-12-17 复核：肥鱼新 workdir/out-dir A/B 复跑 tests/ext_c06 两次 exit 0、23 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–09 场景 JSON 逐字节一致且与证据一致、无绝对路径；独立直接调用 PrismSession 冒烟验证多图 grid 布局与 plotRect/像素坐标：yPx 线性映射、误差线 top/bottom 与端帽 ±5、显著性括号左右 xPx 与点 xPx 独立复算一致（1e-6 内）；Grouped 重复值子列 SD/SEM 独立公式复算一致（对照 n=4 mean13 SD2.581988897 SEM1.290994449；处理 mean26 SD5.163977795 SEM2.581988897）；导出 SVG 合法 XML、纯矢量标签 circle/desc/g/line/rect/svg/text/title、无 image/script/foreignObject/base64/外链，width=1920 scale=2 几何/线宽/字号等比缩放（cx162→324、cy383.6→767.2、字号9→18）且重复导出散列一致；负误差/非法导出宽度返回 PACT ErrorResponse 且状态不变；撤销/重做显著性恢复；有 figure 快照 14 键重开导出散列一致且快照往返相等，无 figure 旧快照仍 13 键；统计引擎 0 调用；tests/prism 50/0、tests/ext_c04 25/0 且既有 tests/tools 未改、tests/grid 56/0；全部既有套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、ext_a04 20/0、document 47/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0 全 exit 0；m1 6/6 215 断言；arch 0 违规；check.py/--baseline 均 0；prestate 1490 受保护旧文件 0 差异（16 守卫 runner 零修改）、allowedScope 3 文件实际变更、参考夹具 7/contracts 56/catalog SHA 0ece6bac… 0 变化，其他 37 项任务与立卡前一致；10 的 14 项证据自检散列核对通过；抽查 README/WORKLOG/ADR-18 与能力 5/0/1/2、外部报告 verified=false，真实 Prism 桌面/字体度量/主观清晰度/PDF/EPS/原生 pzfx/GUI 未验已如实登记；无残留进程/__pycache__）。交付：在 editors/prism 增量实现 C06 内部无头多图布局、误差线、显著性标记与确定性纯矢量 SVG 导出。新增 editors/prism/figure.py（FIGURE_SCHEMA=prism.figure.v1、FigureError、build_figure、update_figure_title/update_panel_error_bars/update_panel_significance、export_figure_svg、nice_axis、validate_figure_record、C06 capability profile/外部未验报告）；最小修改 session.py/__init__.py/README.md：create_figure(panels,width,height,title,rows,cols,margin,gap,figure_id)（2–12 panels，grid 或显式 rect 不重叠/边界/最小 160×120、稳定 figure-0001/panel-0001/point-0001/sig-0001）、figure_public()、export_figure_svg(width=None)/render_figure_svg()、set_figure_title/set_panel_error_bars/set_panel_significance（figureRevision f1… 入撤销栈可撤销/重做，错误原子）；panel 来源 explicit 纯数据或 session（Column columns/Grouped groups 跨重复子列样本/XY ySeries，记录 documentVersion/inputDigest/dataDigest 绑定）；误差线 none/symmetric(yerr)/asymmetric(yerrLow,yerrHigh)/sd/sem（仅 Grouped 重复值子列，sample_sd 分母 n-1、sem=sd/sqrt(n)、n>=2；点级 yerr 支持，混用/负值/NaN/Inf/数量不符/未知 kind/非 Grouped 请求均 validation_failed 稳定 reason 原子拒绝）；统一线性 yPx 映射记录点/误差 top/bottom/caps 像素；显著性标记 left/right 支持 pointId/sourceId/label/1 起始 x 索引，校验存在/歧义/span/非空≤32 字，记录括号水平线/端点短竖线/居中标签像素（端点 x 与引用点 xPx 一致）；SVG 完整 XML（xmlns/width/height/viewBox、title/desc canonical JSON 元数据、data-* error 定义/版本/摘要），纯矢量仅 rect/line/circle/text/g/title/desc，无 image/base64/外链/脚本/foreignObject；可选 width 等比缩放所有几何/线宽/字号；相同输入重复导出字节一致（svgSha256）；快照仅 figure 非空时追加可选 figure 键（旧无 figure 快照精确 13 键旧形状保持），from_snapshot 重开 figure/导出一致；figure 操作不改变表格 documentVersion/既有分析结果/图；能力 8 项 summary supported 5（内部无头多图布局/显式误差/Grouped SD·SEM/显著性标记/纯矢量 SVG）、limited 0、unsupported 1（PDF/EPS/pzfx/GUI 拖拽交互）、unverified_external 2（真实 Prism 桌面布局导出对拍、字体度量/文字渲染/主观清晰度），外部报告 verified=false 全 false。守卫：未改任何守卫 runner；仅修改既有 3 个 editors/prism/{__init__.py,README.md,session.py}（现有 16 守卫 ext_c04_scope 仍授权并验证相对各自 prestate 已变更）+ 新增 figure.py/tests/ext_c06/tools/ext_c06/证据；00-pre-state.json 捕获 1490 受保护旧文件（含 16 守卫 runner、graph/table/layouts/envelope、workers/stats、tests/prism/ext_c04、旧证据）0 差异、参考夹具 7/contracts 56/catalog SHA 0 变化、38 任务/DONE 33/TODO 5/current=EXT-C06。测试新增 tests/ext_c06/run_tests.py（仅标准库薄入口）+ tools/ext_c06/run_ext_c06_tests.py 23 断言（B01–B05、L01–L03、E01–E05、S01–S02、V01–V03、R01–R02、U01–U02、A01）：实测 23/0 exit 0，A/B 去 ranAt 一致、03–09 场景逐字节一致；tests/prism 50/0、tests/ext_c04 25/0、grid 56/0、contracts 97/0、links 25/0、shell 46/0、store 27/0、ext_a04 20/0、document 47/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0 均 exit 0；m1 6/6、215 断言；arch 0 违规；check.py --sync/无参/--baseline 均 0（OK 38 tasks, 104 cases, current EXT-C06；BASELINE MATCH 122）；无依赖/下载/安装/网络/GUI/Prism/外部桌面软件；git index 空、未提交/推送；无 __pycache__/残留进程。证据 15 项在 docs/workstation/evidence/EXT-C06/EXT-C06-build-01/：00-pre-state.json、01-env-and-files.txt、02-ext-c06-tests.json/.txt、03-c06-multipanel-layout.json、04-c06-errorbars-definition-coords.json、05-c06-significance-markers.json、06-c06-svg-vector-scale-determinism.json、07-c06-snapshot-undo-errors.json、08-c06-unicode-boundary-static.json、09-c06-capabilities-external.json、10-final-check.txt、ADR-18-prism-figure-svg.md、README.md、WORKLOG.md。限制：真实 Prism 桌面多图版式/导出、精确字体度量/文字渲染、主观放大清晰度、PDF/EPS/pzfx/GUI 拖拽未验/未实现，不冒充；C06 仅内部无头布局/误差/括号/纯矢量 SVG。独立复核请按 README 全新 workdir/out-dir 串行复跑 tests/ext_c06（23/0、A/B 与证据一致）、tests/prism（50/0）、tests/ext_c04（25/0）及全部既有套件/m1/arch/check 三模式；抽查 02–10/ADR-18/README/WORKLOG，确认 SVG 纯矢量/XML/缩放/确定性、误差定义与像素坐标一致、显著性坐标、快照 13 键兼容与撤销/错误原子、守卫零修改/prestate 1490/夹具 7/contracts 56/catalog 0 变化与无残留进程；通过后置 DONE，失败退回 ACTIVE。回退：删除 editors/prism/figure.py、tests/ext_c06/、tools/ext_c06/、docs/workstation/evidence/EXT-C06/，按 00-pre-state.json allowedScopeOriginalHashes 还原 editors/prism/{__init__.py,README.md,session.py}，恢复 tasks.json EXT-C06 为 state=TODO/owner=""/evidence=[]/blocker=""/reviewer=""/原 resume，删除 HANDOFF 顶部 EXT-C06 条目并运行 check.py --sync；守卫/旧证据/契约/夹具未改。
 
 范围　editors/prism、SVG 布局导出（从 GAP-01 子卡 GAP-EXT-prism-C06-macos-arm64 立卡）
+
+[evidence/EXT-C06/EXT-C06-build-01/00-pre-state.json](evidence/EXT-C06/EXT-C06-build-01/00-pre-state.json)　[evidence/EXT-C06/EXT-C06-build-01/01-env-and-files.txt](evidence/EXT-C06/EXT-C06-build-01/01-env-and-files.txt)　[evidence/EXT-C06/EXT-C06-build-01/02-ext-c06-tests.json](evidence/EXT-C06/EXT-C06-build-01/02-ext-c06-tests.json)　[evidence/EXT-C06/EXT-C06-build-01/02-ext-c06-tests.txt](evidence/EXT-C06/EXT-C06-build-01/02-ext-c06-tests.txt)　[evidence/EXT-C06/EXT-C06-build-01/03-c06-multipanel-layout.json](evidence/EXT-C06/EXT-C06-build-01/03-c06-multipanel-layout.json)　[evidence/EXT-C06/EXT-C06-build-01/04-c06-errorbars-definition-coords.json](evidence/EXT-C06/EXT-C06-build-01/04-c06-errorbars-definition-coords.json)　[evidence/EXT-C06/EXT-C06-build-01/05-c06-significance-markers.json](evidence/EXT-C06/EXT-C06-build-01/05-c06-significance-markers.json)　[evidence/EXT-C06/EXT-C06-build-01/06-c06-svg-vector-scale-determinism.json](evidence/EXT-C06/EXT-C06-build-01/06-c06-svg-vector-scale-determinism.json)　[evidence/EXT-C06/EXT-C06-build-01/07-c06-snapshot-undo-errors.json](evidence/EXT-C06/EXT-C06-build-01/07-c06-snapshot-undo-errors.json)　[evidence/EXT-C06/EXT-C06-build-01/08-c06-unicode-boundary-static.json](evidence/EXT-C06/EXT-C06-build-01/08-c06-unicode-boundary-static.json)　[evidence/EXT-C06/EXT-C06-build-01/09-c06-capabilities-external.json](evidence/EXT-C06/EXT-C06-build-01/09-c06-capabilities-external.json)　[evidence/EXT-C06/EXT-C06-build-01/10-final-check.txt](evidence/EXT-C06/EXT-C06-build-01/10-final-check.txt)　[evidence/EXT-C06/EXT-C06-build-01/ADR-18-prism-figure-svg.md](evidence/EXT-C06/EXT-C06-build-01/ADR-18-prism-figure-svg.md)　[evidence/EXT-C06/EXT-C06-build-01/README.md](evidence/EXT-C06/EXT-C06-build-01/README.md)　[evidence/EXT-C06/EXT-C06-build-01/WORKLOG.md](evidence/EXT-C06/EXT-C06-build-01/WORKLOG.md)

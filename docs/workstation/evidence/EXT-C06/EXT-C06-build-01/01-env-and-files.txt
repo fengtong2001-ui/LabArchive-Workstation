@@ -1,0 +1,22 @@
+# EXT-C06 环境与文件清单（01-env-and-files）
+
+时间：2026-12-17T16:04:07+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无网络；无新依赖下载/安装；无 GUI/Prism/Office/外部桌面软件启动；未读写真实用户数据/工程/配置）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：仅新增 editors/prism/figure.py、tests/ext_c06、tools/ext_c06；最小修改既有允许 3 文件 editors/prism/{__init__.py,README.md,session.py}；新增 EXT-C06 证据；交接 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；未改 graph/table/layouts/envelope、workers/stats、既有 tests/tools/16 守卫 runner、契约/夹具/旧证据/catalog/其余 37 任务。
+
+## changed/new source/test files
+ef78862fb664e818552a98e4107cb493b2e9d9255b496c112e36afc8ac36664f     18622  editors/prism/README.md
+5eba2a80b9b0303158ecdd6c7ea45c9e53c1e58d850822c55f4e65b41071c63d      1510  editors/prism/__init__.py
+1433f820e127af57c8f166661335215af479d442f4fc073cce7a7743ead8f152     51381  editors/prism/session.py
+58ce9e817f1c5b152fce094d8a798e1ccf0b2bb7c6e3a16c121b8197e60d2a51     74953  editors/prism/figure.py
+0362bb6e0202965d93ba1c5480fb9446121464116ddee501bf94f0094f1c0987       580  tests/ext_c06/run_tests.py
+09e35600b2550d904736c883ea06ed9b21b01cc27beba41cbe7c98dc90221f13       621  tests/ext_c06/README.md
+eccff3fbff2bb6fd73dbc67bd8c05104b0c119b1074c2fe26fb2f220ef8c06b5     91026  tools/ext_c06/run_ext_c06_tests.py
+a8342989187bf36a793455331c9830fa361f3ac431accac2cc5d097de4e1d43b       853  tools/ext_c06/README.md
+
+## 说明
+- 既有 editors/prism 3 文件原散列见 00-pre-state.json allowedScopeOriginalHashes；figure.py 等新文件不进入 prestate 散列；16 守卫 runner 未改且在 prestate protectedTreeHashes 中 0 差异。
+- 00/01–10/ADR-18/README/WORKLOG 共 15 项证据；10 统一列证据散列（自身除外）；00-pre-state.json 未改。
+- 无新增依赖/下载/安装/网络/GUI/外部桌面软件；临时测试输出只在全新临时目录。
+

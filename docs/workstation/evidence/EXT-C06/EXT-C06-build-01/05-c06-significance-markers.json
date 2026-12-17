@@ -1,0 +1,108 @@
+{
+  "task": "EXT-C06",
+  "scenario": "C06 significance marker resolution and bracket geometry",
+  "result": {
+    "resolvedMarkers": [
+      {
+        "markerId": "sig-0001",
+        "leftPointId": "point-0001",
+        "rightPointId": "point-0002",
+        "leftIndex": 1,
+        "rightIndex": 2,
+        "span": 1,
+        "label": "*",
+        "leftXPx": 129.33333333333331,
+        "rightXPx": 260.0,
+        "bracketYPx": 225.5,
+        "tickBottomYPx": 230.5,
+        "labelXPx": 194.66666666666666,
+        "labelYPx": 221.5
+      },
+      {
+        "markerId": "sig-0002",
+        "leftPointId": "point-0001",
+        "rightPointId": "point-0002",
+        "leftIndex": 1,
+        "rightIndex": 2,
+        "span": 1,
+        "label": "**",
+        "leftXPx": 129.33333333333331,
+        "rightXPx": 260.0,
+        "bracketYPx": 211.5,
+        "tickBottomYPx": 216.5,
+        "labelXPx": 194.66666666666666,
+        "labelYPx": 207.5
+      },
+      {
+        "markerId": "sig-0003",
+        "leftPointId": "point-0001",
+        "rightPointId": "point-0003",
+        "leftIndex": 1,
+        "rightIndex": 3,
+        "span": 2,
+        "label": "p=0.012",
+        "leftXPx": 129.33333333333331,
+        "rightXPx": 390.6666666666667,
+        "bracketYPx": 197.5,
+        "tickBottomYPx": 202.5,
+        "labelXPx": 260.0,
+        "labelYPx": 193.5
+      }
+    ],
+    "groupedResolved": [
+      {
+        "markerId": "sig-0001",
+        "leftPointId": "point-0001",
+        "rightPointId": "point-0002",
+        "leftIndex": 1,
+        "rightIndex": 2,
+        "span": 1,
+        "label": "†",
+        "leftXPx": 162.0,
+        "rightXPx": 358.0,
+        "bracketYPx": 140.59301760955643,
+        "tickBottomYPx": 145.59301760955643,
+        "labelXPx": 260.0,
+        "labelYPx": 136.59301760955643
+      }
+    ],
+    "errors": {
+      "unknown": {
+        "code": "validation_failed",
+        "reason": "unknown_significance_reference"
+      },
+      "ambiguous": {
+        "code": "validation_failed",
+        "reason": "ambiguous_significance_reference"
+      },
+      "range": {
+        "code": "validation_failed",
+        "reason": "significance_reference_out_of_range"
+      },
+      "span": {
+        "code": "validation_failed",
+        "reason": "invalid_significance_span"
+      },
+      "empty": {
+        "code": "validation_failed",
+        "reason": "empty_significance_label"
+      },
+      "tooLong": {
+        "code": "validation_failed",
+        "reason": "significance_label_too_long"
+      },
+      "notList": {
+        "code": "validation_failed",
+        "reason": "invalid_significance_spec"
+      },
+      "missing": {
+        "code": "validation_failed",
+        "reason": "invalid_significance_spec"
+      }
+    },
+    "updateError": {
+      "code": "validation_failed",
+      "reason": "significance_reference_out_of_range"
+    }
+  }
+}
