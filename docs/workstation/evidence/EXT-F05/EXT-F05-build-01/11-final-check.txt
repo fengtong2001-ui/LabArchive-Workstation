@@ -1,0 +1,179 @@
+# EXT-F05-build-01 最终检查（11-final-check）
+
+日期：2026-12-17T19:18:11+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F05-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6
+
+## 1. tests/ext_f05 A/B（全新 workdir/out-dir）
+A rc=0 SUMMARY EXT-F05 pass=27 fail=0 contractVersion=1.0.0
+B rc=0 SUMMARY EXT-F05 pass=27 fail=0 contractVersion=1.0.0
+02 JSON A/B equal after removing ranAt = True
+03–10 scenario JSON A/B byte-equal = True; details={'03-f05-comments-ranges-authors.json': True, '04-f05-replies-threads.json': True, '05-f05-tracked-revisions.json': True, '06-f05-accept-reject-undo.json': True, '07-f05-snapshot-reopen-compat-errors.json': True, '08-f05-unicode-boundary-static.json': True, '09-f05-capabilities-external.json': True, '10-boundary-guard.json': True}
+evidence scenario files identical to A after sanitization = True; pathHits=[]
+
+## 2. existing suites（fresh workdir/out-dir）
+tests/document rc=0 SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0
+tests/demo01 rc=0 SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0
+tests/ext_f04 rc=0 SUMMARY EXT-F04 pass=26 fail=0 contractVersion=1.0.0
+tests/grid rc=0 SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0
+tests/ext_a04 rc=0 SUMMARY EXT-A04 pass=20 fail=0 contractVersion=1.0.0
+tests/ext_a05 rc=0 SUMMARY EXT-A05 pass=23 fail=0 contractVersion=1.0.0
+tests/ext_a06 rc=0 SUMMARY EXT-A06 pass=23 fail=0 contractVersion=1.0.0
+tests/prism rc=0 SUMMARY MOD-C pass=50 fail=0 contractVersion=1.0.0
+tests/ext_c04 rc=0 SUMMARY EXT-C04 pass=25 fail=0 contractVersion=1.0.0
+tests/ext_c05 rc=0 SUMMARY EXT-C05 pass=24 fail=0 contractVersion=1.0.0
+tests/ext_c06 rc=0 SUMMARY EXT-C06 pass=23 fail=0 contractVersion=1.0.0
+tests/contracts rc=0 SUMMARY PACT-01 pass=97 fail=0 contractVersion=1.0.0
+tests/links rc=0 SUMMARY LINK-01 pass=25 fail=0 contractVersion=1.0.0
+tests/shell rc=0 SUMMARY SHELL-01 pass=46 fail=0 contractVersion=1.0.0
+tests/store rc=0 SUMMARY STORE-01 pass=27 fail=0 contractVersion=1.0.0
+tests/slides rc=0 SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0
+tests/image rc=0 SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0
+tests/wps rc=0 SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0
+tests/references rc=0 SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0
+tests/plots rc=0 SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0
+tests/events rc=0 SUMMARY MOD-H pass=22 fail=0 contractVersion=1.0.0
+tests/statistics rc=0 SUMMARY MOD-I pass=24 fail=0 contractVersion=1.0.0
+tests/vector rc=0 SUMMARY MOD-K pass=22 fail=0 contractVersion=1.0.0
+tests/demo02 rc=0 SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0
+tests/demo03 rc=0 SUMMARY DEMO-03 pass=16 fail=0 contractVersion=1.0.0
+tests/migrate rc=0 SUMMARY MIG-01 pass=17 fail=0 contractVersion=1.0.0
+tests/gap rc=0 SUMMARY GAP-01 pass=16 fail=0 contractVersion=1.0.0
+tests/fileio rc=0 SUMMARY IO-01 pass=31 fail=0 contractVersion=1.0.0
+
+## 3. QA-01 M1
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0 RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 51ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 75ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1137ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 66ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 4063ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 4. ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 274 (python=162, js/ts=1), imports checked: 723, resolved edges: 194
+layer file counts: adapters=37, contracts=51, core=11, editors=71, hosts=10, shell=7, tests=73, workers=14
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## 5. check.py / git / task card / process / pycache
+### check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 43 tasks, 104 cases, current EXT-F05
+
+### check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 43 tasks, 104 cases, current EXT-F05
+
+### check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 43 tasks, 104 cases, current EXT-F05
+BASELINE MATCH 122 listed files (additions not checked)
+
+### git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? demo/
+?? docs/
+?? editors/
+?? experiments/
+?? h01/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+?? workers/
+
+### git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+### git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+### git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+### pycache check (changed dirs; must be empty)
+$ find editors/document tools/ext_f05 tests/ext_f05 docs/workstation/evidence/EXT-F05 -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+### external process check (Word/WPS/Office/desktop/GUI must be empty)
+$ pgrep -f '[I]mageJHelper' || true; ps -axo comm= | grep -Ei 'LabArchive|OpenLab|ImageJHelper|/Contents/MacOS/wpsoffice$|/soffice$|winword|Microsoft Word|LibreOffice|Pages.app|Preview.app|SPSSStatistics|spssengine|FlowJo|Adobe Illustrator|EndNote|Zotero|OriginPro|Prism|printer|cupsd' | grep -v grep || true
+rc=0
+/usr/sbin/cupsd
+
+### pre-existing macOS WPS Finder extension appex note (OS-managed; not launched by tests)
+$ ps -axo pid=,lstart=,comm= | grep -Ei 'WPSFinderMenu|recentfiles' | grep -v grep || true
+rc=0
+742 Wed Dec 16 16:45:50 2026     /Applications/wpsoffice.app/Contents/PlugIns/WPSFinderMenu.appex/Contents/MacOS/WPSFinderMenu
+  774 Wed Dec 16 16:45:51 2026     /Applications/wpsoffice.app/Contents/PlugIns/recentfiles.appex/Contents/MacOS/recentfiles
+
+### task card / board
+{"state": "REVIEW", "owner": "叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F05-build-01，2026-12-17）", "evidenceCount": 16, "allEvidenceExist": true, "reviewer": "", "blocker": "", "current": "EXT-F05", "total": 43, "done": 38, "review": 1, "todo": 4}
+
+## 6. contracts / prestate / guard boundary / static scan
+prestate protected=1591 diffs=[]
+allowed scope orig/new changed=['editors/document/README.md', 'editors/document/session.py']
+authorized guard originals={}; protected guard runner files=24 unchanged=True
+reference compared=7 diffs=[]
+contracts compared=56 diffs=[]
+catalog sha now=0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe rows=104 unchanged=True
+new files complete=True; document py files=['__init__.py', 'envelope.py', 'imaging.py', 'layout.py', 'review.py', 'sections.py', 'session.py']; static badImports=[] badTokens=[] wrapperOk=True readmeOk=True
+boundaryOk=True
+
+## 7. 01-env-and-files.txt hash mismatches
+[]
+
+## 8. repository leftover / pycache scan（exclude .git / 构建）
+leftover .labarchive_txn/.labarchive_backups: none
+pycache dirs: none
+
+## 9. evidence files (16 total; self-hash omitted for 11-final-check.txt)
+d08e26cf3db1844a363e27ddb75c503bafe80528f78cb26dc821df6978c68d20  00-pre-state.json  223529 bytes
+bbee9bb55ca02d25fb3e17fb691c797f7f833ef60a99737e0646ec1da2798468  01-env-and-files.txt  2425 bytes
+29296015f7e510d76313dff318535ac4620faebc0504d9cb05c1962d49983c98  02-ext-f05-tests.json  27117 bytes
+055ee38da1eb2eeef337cf275414a3625c04bf222193e7d26abe841e5eadd0f5  02-ext-f05-tests.txt  10699 bytes
+15a47753380d82f7b02170cc7d825de35270bcd94e7ee16f6a6e33d5ce819f74  03-f05-comments-ranges-authors.json  5085 bytes
+8d60b435114926be04358da4b60873d5720c4b32732cfbac9f9e01f609ae7a7a  04-f05-replies-threads.json  3056 bytes
+16cb60ca39fdc709b4bad7581dbeacbae0f097aed7bedacc807459bdf29d2371  05-f05-tracked-revisions.json  8061 bytes
+45b6aa685ab2965ae2c64a65314be8e085a1d8d5cfd3855651e786ea9069292c  06-f05-accept-reject-undo.json  2409 bytes
+8bd3790c550aa1692a00d7386375c5e6085e3139b5e8634f1feb2dc811b97872  07-f05-snapshot-reopen-compat-errors.json  7870 bytes
+fa9a15a04525fc170e8e8c77e2b757927f87b4efaecfd022f83732ee5cd25694  08-f05-unicode-boundary-static.json  3060 bytes
+e447494b97532f04b28c3eb9a74d50cb3b8c8d6aeb0720bf772a82485f24cd99  09-f05-capabilities-external.json  4093 bytes
+a4b79daae4ce32a6db533b2a8699dafb366ac53eb12ad91087ad2dfa55ebd1eb  10-boundary-guard.json  1733 bytes
+(this file)  11-final-check.txt
+b48e02ae9be49dcb2cf7f389208519508edb37b1313763d006cc8f3eac32f44c  ADR-23-document-review-revisions.md  16571 bytes
+c5a371993db32433d273576b585292e0ec048da77bb92354fe2ced4810b8b496  README.md  18193 bytes
+a4b1907b996ee5f16b1baa17465a8ab94923beda7b9347bf48b024fdad45a596  WORKLOG.md  17600 bytes
+
+## scope / boundary confirmation
+- EXT-F05 delivered REVIEW (not DONE): headless single-paragraph range comments with author/Unicode validation, flattened reply threads, tracked insert/delete/replace revisions with deterministic offset adjustment/overlap rejection, accept/reject/all with undo/redo, optional review snapshot with strict validation and legacy 14-key/comment/DOCX compatibility; layout.py/sections.py/DOCX adapter unchanged; no guard runner modified (authorizedRegressionGuardOriginalHashes={}, all 20 F04 guard runners unchanged in prestate protected hashes).
+- tests/ext_f05 A rc=0 (SUMMARY EXT-F05 pass=27 fail=0 contractVersion=1.0.0), B rc=0 (SUMMARY EXT-F05 pass=27 fail=0 contractVersion=1.0.0); 02 JSON equal minus ranAt=True; 03–10 scenario JSON byte-equal=True and identical to A/evidence=True; existing suites all exit 0=True; suites=document=47/0; demo01=35/0; ext_f04=26/0; grid=56/0; ext_a04=20/0; ext_a05=23/0; ext_a06=23/0; prism=50/0; ext_c04=25/0; ext_c05=24/0; ext_c06=23/0; contracts=97/0; links=25/0; shell=46/0; store=27/0; slides=57/0; image=30/0; wps=44/0; references=46/0; plots=22/0; events=22/0; statistics=24/0; vector=22/0; demo02=43/0; demo03=16/0; migrate=17/0; gap=16/0; fileio=31/0.
+- M1 rc=0 (RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0); ARCH rc=0 (files scanned: 274 (python=162, js/ts=1), imports checked: 723, resolved edges: 194 / layer file counts: adapters=37, contracts=51, core=11, editors=71, hosts=10, shell=7, tests=73, workers=14 / violations: 0 {} / RESULT: ARCH CHECK PASS); check.py modes={'check.py --sync': 0, 'check.py': 0, 'check.py --baseline': 0}.
+- Boundary: prestate protected other old files=1591 diffs=[]; allowed scope 2 changed=['editors/document/README.md', 'editors/document/session.py']; authorized guard originals={}; protected guard runner files=24 unchanged=True; references 7 diffs=[]; contracts 56 diffs=[]; catalog unchanged=True; static scan documentFiles=['__init__.py', 'envelope.py', 'imaging.py', 'layout.py', 'review.py', 'sections.py', 'session.py'] badImports=[] badTokens=[] wrapperThin=True readmeOk=True; boundaryOk=True.
+- Task board: EXT-F05=REVIEW owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F05-build-01，2026-12-17） evidence=16 allExist=True current=EXT-F05 total=43 (DONE 38, REVIEW 1, TODO 4); git index empty; pycache=none; leftover=none; 01 hash mismatches=[].
+- Unverified/limits: real Word/WPS/LibreOffice desktop review pane reopen parity, native DOCX comment replies/revision parts write-back (w:ins/w:del), real GUI review pane/balloons/author metadata/IME/visual acceptance remain unverified or unsupported; no external GUI/desktop/printer/network/download/install executed; pre-existing macOS WPS Finder extension appex OS-managed since Dec 16, not launched by tests; adapters/doc_formats unchanged, exports legacy flat comments.xml only and ignores range comments/replies/revisions/tracking.
+- Evidence 16 files listed above; hashes in section 9 validate 00–10, ADR-23, README, WORKLOG; 11-final-check self-hash omitted by design.

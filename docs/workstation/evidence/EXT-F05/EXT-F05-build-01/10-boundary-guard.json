@@ -1,0 +1,58 @@
+{
+  "task": "EXT-F05",
+  "scenario": "EXT-F05 prestate/allowed scope/no-guard-edits boundary and static scan",
+  "result": {
+    "task": "EXT-F05",
+    "prestateProtectedCount": 1591,
+    "protectedDiffs": [],
+    "allowedScopeOriginalHashes": {
+      "editors/document/README.md": "997bad5b3b7789dacd37c54cbe5819ef773b64c1f8f554b200a3050b730b4b27",
+      "editors/document/session.py": "bb2aa309c0d7a67c7020a4842cca56d9d558cc94fa31352f69769f5d25817817"
+    },
+    "allowedScopeChanged": [
+      "editors/document/README.md",
+      "editors/document/session.py"
+    ],
+    "authorizedRegressionGuardOriginalHashes": {},
+    "referenceCompared": 7,
+    "referenceDiffs": [],
+    "contractsCompared": 56,
+    "contractsDiffs": [],
+    "catalogInfo": {
+      "path": "docs/workstation/catalog.tsv",
+      "rows": 104,
+      "sha256": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe"
+    },
+    "catalogShaNow": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe",
+    "gapCardId": "GAP-EXT-word-F05-macos-arm64",
+    "existenceBefore": {
+      "docs/workstation/evidence/EXT-F05": true,
+      "docs/workstation/evidence/EXT-F05/EXT-F05-build-01": true,
+      "editors/document/review.py": false,
+      "tests/ext_f05": false,
+      "tools/ext_f05": false
+    },
+    "staticScan": {
+      "documentFiles": [
+        "__init__.py",
+        "envelope.py",
+        "imaging.py",
+        "layout.py",
+        "review.py",
+        "sections.py",
+        "session.py"
+      ],
+      "badImports": [],
+      "badTokens": [],
+      "wrapperImports": [
+        "__future__",
+        "os",
+        "subprocess",
+        "sys",
+        "pathlib"
+      ],
+      "wrapperOk": true,
+      "readmeOk": true
+    }
+  }
+}

@@ -1,0 +1,336 @@
+{
+  "task": "EXT-F05",
+  "scenario": "F05 optional review snapshot, reopen parity, strict validation and legacy DOCX behavior",
+  "result": {
+    "S01": {
+      "legacyKeys": [
+        "blocks",
+        "bookmarks",
+        "comments",
+        "documentId",
+        "fields",
+        "header",
+        "pageCapacity",
+        "pageUnits",
+        "schema",
+        "sessionId",
+        "sources",
+        "styles",
+        "title",
+        "version"
+      ],
+      "explicitKeys": [
+        "blocks",
+        "bookmarks",
+        "comments",
+        "documentId",
+        "fields",
+        "header",
+        "pageCapacity",
+        "pageUnits",
+        "review",
+        "schema",
+        "sessionId",
+        "sources",
+        "styles",
+        "title",
+        "version"
+      ],
+      "reviewCommentOrder": [
+        "c1"
+      ]
+    },
+    "S02": {
+      "reopenParity": true,
+      "snapshotEqual": true,
+      "continued": {
+        "acceptText": "Zadef",
+        "newComment": "c4",
+        "newReply": "rp4",
+        "newRevision": "rev5"
+      },
+      "invalidSnapshots": [
+        {
+          "tag": "review_not_object",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "wrong_schema",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "extra_key",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "missing_key",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "track_flag_non_bool",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "author_empty",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "author_long",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "comments_not_list",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "comment_extra_field",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "comment_missing_field",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "comment_duplicate_id",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "comment_collides_legacy",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "comment_bad_block",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "comment_bad_offsets",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "comment_negative_offsets",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "comment_bool_offsets",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "comment_empty_text",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "comment_long_text",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "comment_empty_author",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "comment_empty_initials",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "comment_empty_selected",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "comment_bad_status",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "comment_order_missing_id",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "comment_order_dup",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "comment_order_not_list",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "replies_not_list",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "reply_extra_field",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "reply_missing_field",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "reply_duplicate_id",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "reply_unknown_root",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "reply_unknown_parent",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "reply_empty_text",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "reply_empty_author",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "reply_empty_initials",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "revisions_not_list",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "revision_extra_field",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "revision_missing_field",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "revision_duplicate_id",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "revision_bad_type",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "revision_bad_status",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "revision_bad_author",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "revision_bad_block",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "revision_bad_offsets",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "revision_bool_offsets",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "revision_text_len_mismatch",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "revision_empty_text",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "pending_missing_block",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "pending_text_mismatch",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "pending_overlap",
+          "rejected": true,
+          "inputUnchanged": true
+        }
+      ],
+      "strictOk": true
+    },
+    "S03": {
+      "exportKeys": [
+        "blocks",
+        "bookmarks",
+        "comments",
+        "documentId",
+        "header",
+        "schema",
+        "styles",
+        "title"
+      ],
+      "comments": [
+        {
+          "commentId": "c1",
+          "author": "审稿甲",
+          "initials": "甲",
+          "text": "旧批注保留",
+          "targetBlockId": "p1"
+        }
+      ],
+      "docxParts": [
+        "[Content_Types].xml",
+        "_rels/.rels",
+        "word/_rels/document.xml.rels",
+        "word/comments.xml",
+        "word/document.xml",
+        "word/header1.xml",
+        "word/styles.xml"
+      ],
+      "commentsXmlCommentCount": 1,
+      "hasRangeInComments": false,
+      "hasReplyInComments": false,
+      "hasTrackedMarkup": false
+    }
+  }
+}

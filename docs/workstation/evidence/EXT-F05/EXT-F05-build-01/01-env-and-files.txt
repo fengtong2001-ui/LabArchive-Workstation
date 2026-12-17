@@ -1,0 +1,22 @@
+# EXT-F05 环境与文件清单（01-env-and-files）
+
+时间：2026-12-17T19:18:11+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无第三方库/无网络；无新依赖下载/安装；无 GUI/Word/WPS/LibreOffice/Office/打印机/外部桌面软件启动；未读写真实用户文档/配置）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：仅新增 editors/document/review.py、tests/ext_f05、tools/ext_f05；最小修改既有允许 2 文件 editors/document/{README.md,session.py}；未修改任何守卫 runner（20 个既有 F04 守卫的 ext_f04_scope 仍覆盖 2 文件变更且其余旧文件 0 差异，授权守卫原散列为空）；新增 EXT-F05 证据；交接 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；未改 layout.py/sections.py/envelope.py/imaging.py/__init__.py、adapters/doc_formats、其他编辑器/适配器/workers、contracts、fixtures、旧证据/catalog/其余 42 任务。
+
+## changed/new source/test files
+43c8b84c8b14220e120c41718297d59e3c1cdb8035e3f01f96e82d4109df35bc     17543  editors/document/README.md
+ac1ed65754b7239df73e0e30d971d36d85e9576066bb336281a63ca399559bcd    111473  editors/document/session.py
+c25fd5a670c6563177d3a4ba697bd5f66f67c1eb01316091acc000fc37e209d2     33606  editors/document/review.py
+bca306393f4499298aedc2d588ee1bfc26d0e5b8adb137c8523bec8221c9e2dd       580  tests/ext_f05/run_tests.py
+a62606022a0a4e72383c95907302a92b1e129469c274145e2828d0e33ec41aee       800  tests/ext_f05/README.md
+8c4f301f09b693087881edcf18218b3567c85b099c70b5d85b799579d6afdd40     97971  tools/ext_f05/run_ext_f05_tests.py
+b28d90fc7559ee2a3ae170ab1b8c8099dacdacea672a2b8e6f9b974460c37442       576  tools/ext_f05/README.md
+
+## 说明
+- 既有 editors/document 2 文件原散列见 00-pre-state.json allowedScopeOriginalHashes；review.py 等新文件不进入 prestate 散列。
+- 00-pre-state.json 捕获于任何代码修改前：protectedTreeFileCount=1591 未排除任何守卫 runner（authorizedRegressionGuardOriginalHashes={}），全部既有守卫保持未改并在 00 受保护散列中 0 差异。
+- 00/01–11/ADR-23/README/WORKLOG 共 16 项证据；11 统一列证据散列（自身除外）；00-pre-state.json 捕获后未改。
+- 无第三方库/下载/安装/网络/GUI/Word/WPS/LibreOffice/Office/打印机/外部桌面软件；临时测试输出只在全新临时目录。
+

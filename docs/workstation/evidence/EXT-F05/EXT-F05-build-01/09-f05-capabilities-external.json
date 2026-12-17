@@ -1,0 +1,106 @@
+{
+  "task": "EXT-F05",
+  "scenario": "F05 capability report, external unverified report and legacy DOCX behavior",
+  "result": {
+    "capabilityReport": {
+      "profile": {
+        "profileId": "word-review-comments-track-changes-f05-headless",
+        "label": "F05 Word 批注回复、作者范围与修订接受拒绝（内部无头扩展）",
+        "referenceKind": "internal-headless-profile",
+        "task": "EXT-F05",
+        "catalogId": "F05",
+        "gapCardId": "GAP-EXT-word-F05-macos-arm64",
+        "notRealDesktopAcceptance": true
+      },
+      "summary": {
+        "supported": 5,
+        "limited_degradation": 1,
+        "unsupported": 1,
+        "unverified_external": 2
+      },
+      "total": 9,
+      "capabilityIds": {
+        "p1": "p1",
+        "p2": "p2"
+      },
+      "statuses": [
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "limited_degradation",
+        "unsupported",
+        "unverified_external",
+        "unverified_external"
+      ],
+      "unsupportedCodes": {
+        "f05_native_word_wps_review_parts_gui": "unsupported",
+        "f05_real_word_wps_reopen_parity": "unverified_external",
+        "f05_real_gui_review_pane_visual_parity": "unverified_external"
+      },
+      "disclaimer": "F05 supports only internal headless single-paragraph range comments, author/Unicode validation, reply threads, text-level tracked insert/delete/replace revisions, single/all accept/reject with undo/redo, optional review snapshot persistence and legacy comment/DOCX compatibility; real Word/WPS review pane/reopen parity, native DOCX comment replies/revision parts, GUI/balloons/visual acceptance remain unverified or unsupported."
+    },
+    "externalReport": {
+      "verified": false,
+      "profileId": "word-review-comments-track-changes-f05-headless",
+      "policy": "headless boundary: no Microsoft Word/WPS/LibreOffice/GUI launch; no download/install; no real user document/config read or write",
+      "softwareStatement": "Microsoft Word, WPS Writer and LibreOffice Writer desktop software were not downloaded, installed or launched by this card; real Word/WPS comment/reply/tracked-revision reopen parity, review pane layout, author metadata, accept/reject behavior and DOCX revision parts were not compared",
+      "nativeFormats": [
+        ".docx",
+        ".doc",
+        ".rtf",
+        ".odt"
+      ],
+      "features": {
+        "wordWpsCommentRangeAuthorParity": false,
+        "wordWpsReplyThreadReopenParity": false,
+        "wordWpsTrackedInsertDeleteReplaceParity": false,
+        "wordWpsAcceptRejectUndoRedoParity": false,
+        "nativeDocxCommentsRepliesRevisionsWriteBack": false,
+        "reviewPaneBalloonsLayoutParity": false,
+        "guiAuthorMetadataInteraction": false,
+        "visualAcceptance": false
+      },
+      "requiredForVerification": "Owner-approved isolated machine with genuine Word/WPS desktop and synthetic fixtures; never download/install/launch from this card.",
+      "noLaunchStatement": "This card did not launch, install, download or connect to Word, WPS, LibreOffice, any GUI toolkit, printer driver or any real user document/data/config."
+    },
+    "legacyDocx": {
+      "exportKeys": [
+        "blocks",
+        "bookmarks",
+        "comments",
+        "documentId",
+        "header",
+        "schema",
+        "styles",
+        "title"
+      ],
+      "comments": [
+        {
+          "commentId": "c1",
+          "author": "审稿甲",
+          "initials": "甲",
+          "text": "旧批注保留",
+          "targetBlockId": "p1"
+        }
+      ],
+      "parts": [
+        "[Content_Types].xml",
+        "_rels/.rels",
+        "word/_rels/document.xml.rels",
+        "word/comments.xml",
+        "word/document.xml",
+        "word/header1.xml",
+        "word/styles.xml"
+      ],
+      "warnings": [],
+      "commentsXmlCommentCount": 1,
+      "commentsHasLegacy": true,
+      "commentsHasRange": false,
+      "commentsHasReply": false,
+      "documentHasTrackedMarkup": false,
+      "headerHasLegacy": true
+    }
+  }
+}

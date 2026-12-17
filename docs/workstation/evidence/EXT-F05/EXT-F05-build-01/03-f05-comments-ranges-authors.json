@@ -1,0 +1,207 @@
+{
+  "task": "EXT-F05",
+  "scenario": "F05 range comments, authors, multiple blocks, stale/orphan and atomic errors",
+  "result": {
+    "C01": {
+      "legacyResult": {
+        "commentId": "c1",
+        "targetBlockId": "p1"
+      },
+      "legacyRecord": {
+        "commentId": "c1",
+        "author": "审稿甲",
+        "initials": "甲",
+        "text": "旧批注",
+        "targetBlockId": "p1"
+      },
+      "rangeComment": {
+        "commentId": "c2",
+        "blockId": "p1",
+        "start": 2,
+        "end": 5,
+        "text": "范围批注 🧪",
+        "author": "审稿乙",
+        "initials": "乙",
+        "selectedText": "丙丁戊",
+        "status": "open"
+      },
+      "keywordRange": {
+        "commentId": "c3",
+        "blockId": "p2",
+        "start": 1,
+        "end": 4,
+        "text": "关键字范围",
+        "author": "作者丙",
+        "initials": "丙",
+        "selectedText": "bcd",
+        "status": "open"
+      },
+      "commentOrder": [
+        "c1",
+        "c2",
+        "c3"
+      ]
+    },
+    "C02": {
+      "commentOrder": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "block1": [
+        "c1",
+        "c3",
+        "c4"
+      ],
+      "block2": [
+        "c2"
+      ],
+      "selected": {
+        "c1": "ABC",
+        "c2": "abc",
+        "c4": "BCD"
+      }
+    },
+    "C03": {
+      "afterEditT2": "X戊己庚辛",
+      "c1": {
+        "selectedText": "乙丙",
+        "currentText": "乙丙",
+        "stale": false
+      },
+      "c2": {
+        "selectedText": "己庚",
+        "currentText": "戊己",
+        "stale": true
+      },
+      "orphan": {
+        "orphaned": true,
+        "stale": true,
+        "blockId": "p1",
+        "legacyRemoved": true
+      },
+      "undoRestored": true
+    },
+    "C04": {
+      "errors": [
+        {
+          "tag": "C04_start_negative",
+          "code": "validation_failed",
+          "reason": "invalid_comment_range"
+        },
+        {
+          "tag": "C04_end_le_start",
+          "code": "validation_failed",
+          "reason": "invalid_comment_range"
+        },
+        {
+          "tag": "C04_end_beyond",
+          "code": "validation_failed",
+          "reason": "invalid_comment_range"
+        },
+        {
+          "tag": "C04_start_float",
+          "code": "validation_failed",
+          "reason": "invalid_comment_range"
+        },
+        {
+          "tag": "C04_start_bool",
+          "code": "validation_failed",
+          "reason": "invalid_comment_range"
+        },
+        {
+          "tag": "C04_zero_length",
+          "code": "validation_failed",
+          "reason": "invalid_comment_range"
+        },
+        {
+          "tag": "C04_empty_text",
+          "code": "validation_failed",
+          "reason": "empty_comment_text"
+        },
+        {
+          "tag": "C04_non_string_text",
+          "code": "validation_failed",
+          "reason": "invalid_comment_text"
+        },
+        {
+          "tag": "C04_long_text",
+          "code": "validation_failed",
+          "reason": "comment_text_too_long"
+        },
+        {
+          "tag": "C04_empty_author",
+          "code": "validation_failed",
+          "reason": "empty_author"
+        },
+        {
+          "tag": "C04_non_string_author",
+          "code": "validation_failed",
+          "reason": "invalid_author"
+        },
+        {
+          "tag": "C04_long_author",
+          "code": "validation_failed",
+          "reason": "author_too_long"
+        },
+        {
+          "tag": "C04_empty_initials",
+          "code": "validation_failed",
+          "reason": "empty_initials"
+        },
+        {
+          "tag": "C04_long_initials",
+          "code": "validation_failed",
+          "reason": "initials_too_long"
+        },
+        {
+          "tag": "C04_unknown_block",
+          "code": "not_found",
+          "reason": "block_not_found"
+        },
+        {
+          "tag": "C04_non_paragraph_block",
+          "code": "validation_failed",
+          "reason": "invalid_comment_anchor"
+        },
+        {
+          "tag": "C04_duplicate_comment_id",
+          "code": "validation_failed",
+          "reason": "duplicate_comment_id"
+        },
+        {
+          "tag": "C04_missing_range_end",
+          "code": "validation_failed",
+          "reason": "invalid_comment_range"
+        },
+        {
+          "tag": "C04_both_target_args",
+          "code": "validation_failed",
+          "reason": "invalid_comment_target"
+        },
+        {
+          "tag": "C04_bad_comment_id",
+          "code": "validation_failed",
+          "reason": "invalid_comment_id"
+        },
+        {
+          "tag": "C04_legacy_empty_text",
+          "code": "validation_failed",
+          "reason": "empty_comment_text"
+        },
+        {
+          "tag": "C04_legacy_empty_author",
+          "code": "validation_failed",
+          "reason": "empty_author"
+        },
+        {
+          "tag": "C04_legacy_empty_initials",
+          "code": "validation_failed",
+          "reason": "empty_initials"
+        }
+      ],
+      "allAtomic": true
+    }
+  }
+}

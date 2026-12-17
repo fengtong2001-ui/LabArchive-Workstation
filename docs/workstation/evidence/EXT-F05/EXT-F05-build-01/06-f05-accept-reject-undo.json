@@ -1,0 +1,107 @@
+{
+  "task": "EXT-F05",
+  "scenario": "F05 accept/reject single/all, accept-then-undo/redo and corrupt revision errors",
+  "result": {
+    "A01": {
+      "before": "aXbcYdef",
+      "afterAcceptInsert": "aXbcYdef",
+      "afterRejectInsert": "aXbcdef",
+      "afterRejectDelete": "aXbcdef",
+      "acceptDeleteText": "ad",
+      "rejectInsertText": "abcd",
+      "rejectDeleteText": "abcd"
+    },
+    "A02": {
+      "acceptSingle": {
+        "text": [
+          "IaJc",
+          "1K23"
+        ],
+        "status": "accepted"
+      },
+      "acceptAll": {
+        "text": [
+          "IaJc",
+          "K23"
+        ],
+        "resolved": 4,
+        "ids": [
+          "rev2",
+          "rev1",
+          "rev5",
+          "rev4"
+        ],
+        "statuses": [
+          "accepted",
+          "accepted",
+          "accepted",
+          "accepted",
+          "accepted"
+        ]
+      },
+      "rejectAll": {
+        "text": [
+          "abc",
+          "123"
+        ],
+        "resolved": 4,
+        "ids": [
+          "rev2",
+          "rev1",
+          "rev4",
+          "rev3"
+        ]
+      },
+      "undoRedo": {
+        "acceptSingle": true,
+        "acceptAll": true,
+        "rejectAll": [
+          true,
+          true
+        ]
+      }
+    },
+    "A03": {
+      "errors": [
+        {
+          "tag": "A03_accept_repeat",
+          "code": "validation_failed",
+          "reason": "revision_already_resolved"
+        },
+        {
+          "tag": "A03_reject_resolved",
+          "code": "validation_failed",
+          "reason": "revision_already_resolved"
+        },
+        {
+          "tag": "A03_unknown_revision",
+          "code": "not_found",
+          "reason": "revision_not_found"
+        },
+        {
+          "tag": "A03_non_string_revision_id",
+          "code": "validation_failed",
+          "reason": "invalid_revision_id"
+        },
+        {
+          "tag": "A03_empty_revision_id",
+          "code": "validation_failed",
+          "reason": "invalid_revision_id"
+        },
+        {
+          "tag": "A03_list_bad_status",
+          "code": "validation_failed",
+          "reason": "invalid_revision_status"
+        },
+        {
+          "tag": "A03_list_bad_block",
+          "code": "validation_failed",
+          "reason": "invalid_revision_target"
+        }
+      ],
+      "corruptSingle": true,
+      "corruptAll": true,
+      "emptyAllNoChange": true
+    }
+  }
+}

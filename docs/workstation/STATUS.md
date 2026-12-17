@@ -2,23 +2,23 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-17。工程任务已验收 38/43。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-17。工程任务已验收 39/43。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
-## 当前 EXT / EXT-F05　Word 批注回复、作者范围与修订接受拒绝（F05 扩展）
+## 当前 M5 / WIN-01　Windows 宿主与实机
 
-状态 TODO　职责 文档　负责人 待领取
+状态 TODO　职责 平台　负责人 待领取
 
-下一步　在 editors/document 增量实现精确范围批注/作者/回复线程与修订追踪/接受拒绝/撤销重做（保持 tests/document 47/0、demo01 35/0、ext_f04 26/0 与旧批注/快照/DOCX 兼容）
+下一步　先核对系统能力表与文件锁行为
 
-范围　editors/document、审阅模型（从 GAP-01 子卡 GAP-EXT-word-F05-macos-arm64 立卡）
+范围　hosts/win 及跨平台兼容夹具
 
-通过条件　F05 通过：添加批注，开启修订，接受再撤销；作者、范围、回复与修订不串段
+通过条件　两平台独立跑 S1–S5；WinUI、安装、中文输入和路径均有实机证据
 
-其他可推进项　STAB-01、WIN-01
+其他可推进项　STAB-01
 
-直接后续项（仍需核对全部依赖）　无
+直接后续项（仍需核对全部依赖）　REL-01
 
 ## 全部任务
 
@@ -66,7 +66,7 @@
 | EXT | EXT-C05 | Prism 方差分析与多重比较（C05 扩展） | MOD-C, EXT-C04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-C05-build-01，2026-12-17） |
 | EXT | EXT-A05 | Excel 样式、冻结窗格与分页打印（A05 扩展） | MOD-A, EXT-A04, EXT-A06, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-A05-build-01，2026-12-17） |
 | EXT | EXT-F04 | Word 分节、页眉页脚、页码与横向页面（F04 扩展） | MOD-F, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F04-build-01，2026-12-17） |
-| EXT | EXT-F05 | Word 批注回复、作者范围与修订接受拒绝（F05 扩展） | MOD-F, EXT-F04, GAP-01 | TODO | 文档 |
+| EXT | EXT-F05 | Word 批注回复、作者范围与修订接受拒绝（F05 扩展） | MOD-F, EXT-F04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F05-build-01，2026-12-17） |
 
 ## 交付和复验条件
 
@@ -486,6 +486,8 @@ F04 通过：分节、页眉页脚、页码及横向页面；重开后页序与�
 
 F05 通过：添加批注，开启修订，接受再撤销；作者、范围、回复与修订不串段
 
-接续动作　在 editors/document 增量实现精确范围批注/作者/回复线程与修订追踪/接受拒绝/撤销重做（保持 tests/document 47/0、demo01 35/0、ext_f04 26/0 与旧批注/快照/DOCX 兼容）
+接续动作　已复核通过并关闭（DONE，2026-12-17 复核：肥鱼新 workdir/out-dir A/B 复跑 tests/ext_f05 两次 exit 0、27 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–10 场景 JSON 逐字节一致且与证据一致、无绝对路径；独立直接调用 DocumentSession 冒烟验证两段同偏移范围批注分别绑定 p1/p2、编辑 p1 后仅 p1 批注 stale=true 且 currentText 变 AB、p2 仍 BC 不串段；回复回复扁平化到同一线程且两线程隔离；开启修订后三段分别生成 pending 插入/删除修订（作者甲/乙、rev3 删除 p3 [3,5] 随前插 A 平移、重叠插入拒绝 revision_overlap）、接受 rev1 后 undo 回到 pending 且文本保持、redo 再 accepted、拒绝 rev2 移除 QQ、接受删除 p3 移 34、拒绝插入 p3 移 A、重复/未知修订稳定拒绝；快照含 review 15 键重开 review 完全一致、旧无审阅快照无 review 键且旧 add_comment 4 键形状保留；4 类非法范围/回复返回 PACT ErrorResponse 且状态不变；tests/document 47/0、tests/demo01 35/0、tests/ext_f04 26/0、tests/grid 56/0、tests/ext_a04 20/0、tests/ext_a05 23/0、tests/ext_a06 23/0、tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c05 24/0、tests/ext_c06 23/0；全量既有套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0 全 exit 0；m1 6/6 215 断言；arch 0 违规；check.py/--baseline 均 0；prestate 1591 受保护旧文件 0 差异（24 守卫 runner 全部未改）、allowedScope 2 文档文件实际变更、参考夹具 7/contracts 56/catalog SHA 0ece6bac… 0 变化，其他 42 项任务与立卡前一致；11 的 15 项证据自检散列核对通过；抽查 README/WORKLOG/ADR-23 与能力 5/1/1/2、external verified=false、旧 DOCX 平面 comments 兼容与新回复/修订不写盘登记，真实 Word/WPS 审阅未验已如实登记；无残留进程/__pycache__）。交付：在 editors/document 增量实现精确范围批注/作者/回复线程与修订追踪/接受拒绝/撤销重做（保持 tests/document 47/0、demo01 35/0、ext_f04 26/0 与旧批注/快照/DOCX 兼容）
 
 范围　editors/document、审阅模型（从 GAP-01 子卡 GAP-EXT-word-F05-macos-arm64 立卡）
+
+[evidence/EXT-F05/EXT-F05-build-01/00-pre-state.json](evidence/EXT-F05/EXT-F05-build-01/00-pre-state.json)　[evidence/EXT-F05/EXT-F05-build-01/01-env-and-files.txt](evidence/EXT-F05/EXT-F05-build-01/01-env-and-files.txt)　[evidence/EXT-F05/EXT-F05-build-01/02-ext-f05-tests.json](evidence/EXT-F05/EXT-F05-build-01/02-ext-f05-tests.json)　[evidence/EXT-F05/EXT-F05-build-01/02-ext-f05-tests.txt](evidence/EXT-F05/EXT-F05-build-01/02-ext-f05-tests.txt)　[evidence/EXT-F05/EXT-F05-build-01/03-f05-comments-ranges-authors.json](evidence/EXT-F05/EXT-F05-build-01/03-f05-comments-ranges-authors.json)　[evidence/EXT-F05/EXT-F05-build-01/04-f05-replies-threads.json](evidence/EXT-F05/EXT-F05-build-01/04-f05-replies-threads.json)　[evidence/EXT-F05/EXT-F05-build-01/05-f05-tracked-revisions.json](evidence/EXT-F05/EXT-F05-build-01/05-f05-tracked-revisions.json)　[evidence/EXT-F05/EXT-F05-build-01/06-f05-accept-reject-undo.json](evidence/EXT-F05/EXT-F05-build-01/06-f05-accept-reject-undo.json)　[evidence/EXT-F05/EXT-F05-build-01/07-f05-snapshot-reopen-compat-errors.json](evidence/EXT-F05/EXT-F05-build-01/07-f05-snapshot-reopen-compat-errors.json)　[evidence/EXT-F05/EXT-F05-build-01/08-f05-unicode-boundary-static.json](evidence/EXT-F05/EXT-F05-build-01/08-f05-unicode-boundary-static.json)　[evidence/EXT-F05/EXT-F05-build-01/09-f05-capabilities-external.json](evidence/EXT-F05/EXT-F05-build-01/09-f05-capabilities-external.json)　[evidence/EXT-F05/EXT-F05-build-01/10-boundary-guard.json](evidence/EXT-F05/EXT-F05-build-01/10-boundary-guard.json)　[evidence/EXT-F05/EXT-F05-build-01/11-final-check.txt](evidence/EXT-F05/EXT-F05-build-01/11-final-check.txt)　[evidence/EXT-F05/EXT-F05-build-01/ADR-23-document-review-revisions.md](evidence/EXT-F05/EXT-F05-build-01/ADR-23-document-review-revisions.md)　[evidence/EXT-F05/EXT-F05-build-01/README.md](evidence/EXT-F05/EXT-F05-build-01/README.md)　[evidence/EXT-F05/EXT-F05-build-01/WORKLOG.md](evidence/EXT-F05/EXT-F05-build-01/WORKLOG.md)

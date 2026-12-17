@@ -1,0 +1,102 @@
+{
+  "task": "EXT-F05",
+  "scenario": "F05 unicode/boundaries, F04/field coexistence and error corpus audit",
+  "result": {
+    "U01": {
+      "selectedText": "📊数",
+      "replyText": "回复✓日本語",
+      "revisionAuthor": "修订人·γ",
+      "revisionTextLength": 4000,
+      "errors": [
+        {
+          "tag": "U01_author_81",
+          "code": "validation_failed",
+          "reason": "author_too_long"
+        },
+        {
+          "tag": "U01_initials_17",
+          "code": "validation_failed",
+          "reason": "initials_too_long"
+        },
+        {
+          "tag": "U01_comment_2001",
+          "code": "validation_failed",
+          "reason": "comment_text_too_long"
+        },
+        {
+          "tag": "U01_reply_2001",
+          "code": "validation_failed",
+          "reason": "reply_text_too_long"
+        },
+        {
+          "tag": "U01_revision_4001",
+          "code": "validation_failed",
+          "reason": "revision_text_too_long"
+        }
+      ]
+    },
+    "U02": {
+      "pageCount": 2,
+      "planDigests": {
+        "beforeReview": "sha256:02f091b6d779fca555f516de1c83d2058eaea27c9eb27a68e4b9b4e3f714cc7f",
+        "afterCommentsReplies": "sha256:02f091b6d779fca555f516de1c83d2058eaea27c9eb27a68e4b9b4e3f714cc7f",
+        "afterTrackedInsert": "sha256:15dc24ce9fc2f7d6716df5a5f7a76c8d96c3be35b209c2acc483238a66b7eb91",
+        "afterAccept": "sha256:15dc24ce9fc2f7d6716df5a5f7a76c8d96c3be35b209c2acc483238a66b7eb91"
+      },
+      "sectionOrientations": [
+        "portrait",
+        "landscape"
+      ],
+      "fieldStale": "P = [待刷新：绑定 r1，源 r2]",
+      "fieldRefreshed": "P = 0.50000000000",
+      "frozenField": "P = 0.12345678901（冻结副本，来源 r1）",
+      "pendingDeleteBlockConflict": true
+    },
+    "U03": {
+      "recordedErrors": 85,
+      "reasons": [
+        "author_too_long",
+        "block_not_found",
+        "comment_not_found",
+        "comment_text_too_long",
+        "duplicate_comment_id",
+        "duplicate_reply_id",
+        "empty_author",
+        "empty_comment_text",
+        "empty_initials",
+        "empty_reply_text",
+        "empty_text",
+        "field_paragraph_not_editable",
+        "initials_too_long",
+        "invalid_author",
+        "invalid_comment_anchor",
+        "invalid_comment_id",
+        "invalid_comment_range",
+        "invalid_comment_target",
+        "invalid_comment_text",
+        "invalid_reply_id",
+        "invalid_reply_text",
+        "invalid_revision_id",
+        "invalid_revision_status",
+        "invalid_revision_target",
+        "invalid_text",
+        "invalid_text_range",
+        "invalid_text_target",
+        "invalid_track_changes_flag",
+        "reply_text_too_long",
+        "revision_already_resolved",
+        "revision_conflict",
+        "revision_corrupt",
+        "revision_not_found",
+        "revision_overlap",
+        "revision_text_too_long"
+      ],
+      "codes": [
+        "not_found",
+        "validation_failed"
+      ],
+      "allCleanJson": true,
+      "auditAtomic": true
+    }
+  }
+}

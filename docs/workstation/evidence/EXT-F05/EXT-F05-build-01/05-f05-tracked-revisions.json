@@ -1,0 +1,321 @@
+{
+  "task": "EXT-F05",
+  "scenario": "F05 tracking toggle, insert/delete/replace revisions, multi-author and offsets",
+  "result": {
+    "T01": {
+      "textAfterInsertDeleteReplace": "ZaXYbcdef",
+      "revisions": [
+        {
+          "revisionId": "rev1",
+          "author": "审稿甲",
+          "type": "insert",
+          "blockId": "p1",
+          "start": 2,
+          "end": 4,
+          "text": "XY",
+          "status": "pending"
+        },
+        {
+          "revisionId": "rev2",
+          "author": "审稿甲",
+          "type": "delete",
+          "blockId": "p1",
+          "start": 5,
+          "end": 7,
+          "text": "cd",
+          "status": "pending"
+        },
+        {
+          "revisionId": "rev3",
+          "author": "审稿甲",
+          "type": "delete",
+          "blockId": "p1",
+          "start": 1,
+          "end": 2,
+          "text": "a",
+          "status": "pending"
+        },
+        {
+          "revisionId": "rev4",
+          "author": "审稿甲",
+          "type": "insert",
+          "blockId": "p1",
+          "start": 0,
+          "end": 1,
+          "text": "Z",
+          "status": "pending"
+        }
+      ],
+      "textAfterDisableUntrackedInsert": "QZaXYbcdef",
+      "shiftedRevisions": [
+        {
+          "revisionId": "rev1",
+          "author": "审稿甲",
+          "type": "insert",
+          "blockId": "p1",
+          "start": 3,
+          "end": 5,
+          "text": "XY",
+          "status": "pending"
+        },
+        {
+          "revisionId": "rev2",
+          "author": "审稿甲",
+          "type": "delete",
+          "blockId": "p1",
+          "start": 6,
+          "end": 8,
+          "text": "cd",
+          "status": "pending"
+        },
+        {
+          "revisionId": "rev3",
+          "author": "审稿甲",
+          "type": "delete",
+          "blockId": "p1",
+          "start": 2,
+          "end": 3,
+          "text": "a",
+          "status": "pending"
+        },
+        {
+          "revisionId": "rev4",
+          "author": "审稿甲",
+          "type": "insert",
+          "blockId": "p1",
+          "start": 1,
+          "end": 2,
+          "text": "Z",
+          "status": "pending"
+        }
+      ]
+    },
+    "T02": {
+      "p1Text": "ZWaXbcdef",
+      "p2Text": "Y123456",
+      "p1Revisions": [
+        {
+          "revisionId": "rev1",
+          "author": "作者甲",
+          "type": "insert",
+          "blockId": "p1",
+          "start": 3,
+          "end": 4,
+          "text": "X",
+          "status": "pending"
+        },
+        {
+          "revisionId": "rev4",
+          "author": "作者丙",
+          "type": "insert",
+          "blockId": "p1",
+          "start": 0,
+          "end": 1,
+          "text": "Z",
+          "status": "pending"
+        },
+        {
+          "revisionId": "rev5",
+          "author": "作者丁",
+          "type": "insert",
+          "blockId": "p1",
+          "start": 1,
+          "end": 2,
+          "text": "W",
+          "status": "pending"
+        }
+      ],
+      "p2Revisions": [
+        {
+          "revisionId": "rev2",
+          "author": "作者乙",
+          "type": "insert",
+          "blockId": "p2",
+          "start": 0,
+          "end": 1,
+          "text": "Y",
+          "status": "pending"
+        },
+        {
+          "revisionId": "rev3",
+          "author": "作者乙",
+          "type": "delete",
+          "blockId": "p2",
+          "start": 2,
+          "end": 4,
+          "text": "23",
+          "status": "pending"
+        }
+      ]
+    },
+    "T03": {
+      "trackedCursorText": "Hihel!lo",
+      "revisionsTracked": [
+        {
+          "revisionId": "rev1",
+          "author": "作者甲",
+          "type": "insert",
+          "blockId": "p1",
+          "start": 0,
+          "end": 2,
+          "text": "Hi",
+          "status": "pending"
+        },
+        {
+          "revisionId": "rev2",
+          "author": "作者甲",
+          "type": "insert",
+          "blockId": "p1",
+          "start": 5,
+          "end": 6,
+          "text": "!",
+          "status": "pending"
+        }
+      ],
+      "textAfterUntracked": "XHihel!lo",
+      "revisionsAfterUntracked": [
+        {
+          "revisionId": "rev1",
+          "author": "作者甲",
+          "type": "insert",
+          "blockId": "p1",
+          "start": 1,
+          "end": 3,
+          "text": "Hi",
+          "status": "pending"
+        },
+        {
+          "revisionId": "rev2",
+          "author": "作者甲",
+          "type": "insert",
+          "blockId": "p1",
+          "start": 6,
+          "end": 7,
+          "text": "!",
+          "status": "pending"
+        }
+      ],
+      "revisionCountAfterStructural": 2
+    },
+    "T04": {
+      "errors": [
+        {
+          "tag": "T04_insert_inside_revision",
+          "code": "validation_failed",
+          "reason": "revision_overlap"
+        },
+        {
+          "tag": "T04_delete_overlap_revision",
+          "code": "validation_failed",
+          "reason": "revision_overlap"
+        },
+        {
+          "tag": "T04_replace_overlap_revision",
+          "code": "validation_failed",
+          "reason": "revision_overlap"
+        },
+        {
+          "tag": "T04_insert_bad_offset_high",
+          "code": "validation_failed",
+          "reason": "invalid_text_range"
+        },
+        {
+          "tag": "T04_insert_bad_offset_negative",
+          "code": "validation_failed",
+          "reason": "invalid_text_range"
+        },
+        {
+          "tag": "T04_insert_bad_offset_bool",
+          "code": "validation_failed",
+          "reason": "invalid_text_range"
+        },
+        {
+          "tag": "T04_insert_unknown_block",
+          "code": "not_found",
+          "reason": "block_not_found"
+        },
+        {
+          "tag": "T04_insert_non_paragraph",
+          "code": "validation_failed",
+          "reason": "invalid_text_target"
+        },
+        {
+          "tag": "T04_insert_field_paragraph",
+          "code": "validation_failed",
+          "reason": "field_paragraph_not_editable"
+        },
+        {
+          "tag": "T04_insert_empty",
+          "code": "validation_failed",
+          "reason": "empty_text"
+        },
+        {
+          "tag": "T04_insert_non_string",
+          "code": "validation_failed",
+          "reason": "invalid_text"
+        },
+        {
+          "tag": "T04_delete_zero_length",
+          "code": "validation_failed",
+          "reason": "invalid_text_range"
+        },
+        {
+          "tag": "T04_delete_reversed",
+          "code": "validation_failed",
+          "reason": "invalid_text_range"
+        },
+        {
+          "tag": "T04_delete_beyond",
+          "code": "validation_failed",
+          "reason": "invalid_text_range"
+        },
+        {
+          "tag": "T04_replace_reversed",
+          "code": "validation_failed",
+          "reason": "invalid_text_range"
+        },
+        {
+          "tag": "T04_replace_non_string",
+          "code": "validation_failed",
+          "reason": "invalid_text"
+        },
+        {
+          "tag": "T04_enable_non_bool",
+          "code": "validation_failed",
+          "reason": "invalid_track_changes_flag"
+        },
+        {
+          "tag": "T04_enable_empty_author",
+          "code": "validation_failed",
+          "reason": "empty_author"
+        },
+        {
+          "tag": "T04_set_author_non_string",
+          "code": "validation_failed",
+          "reason": "invalid_author"
+        },
+        {
+          "tag": "T04_set_author_empty",
+          "code": "validation_failed",
+          "reason": "empty_author"
+        },
+        {
+          "tag": "T04_set_author_long",
+          "code": "validation_failed",
+          "reason": "author_too_long"
+        },
+        {
+          "tag": "T04_delete_block_pending",
+          "code": "validation_failed",
+          "reason": "revision_conflict"
+        },
+        {
+          "tag": "T04_split_pending",
+          "code": "validation_failed",
+          "reason": "revision_conflict"
+        }
+      ],
+      "allAtomic": true
+    }
+  }
+}

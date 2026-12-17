@@ -1,0 +1,147 @@
+{
+  "task": "EXT-F05",
+  "contractVersion": "1.0.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-17T19:18:11+0800",
+  "pass": 27,
+  "fail": 0,
+  "scope": "F05 headless range comments/authors, reply threads, tracked insert/delete/replace revisions, accept/reject/undo/redo, optional review snapshot/reopen, PACT errors, capabilities/external report",
+  "results": [
+    {
+      "id": "B01_contract_version",
+      "ok": true,
+      "detail": "1.0.0"
+    },
+    {
+      "id": "B02_frozen_contracts_56_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B03_ext_f05_prestate_allowed_scope_no_guard_edits_boundary",
+      "ok": true,
+      "detail": "{\"protectedCount\": 1591, \"protectedDiffs\": [], \"allowedScope\": [\"editors/document/README.md\", \"editors/document/session.py\"], \"allowedScopeChanged\": [\"editors/document/README.md\", \"editors/document/session.py\"], \"authorizedRegressionGuards\": {}, \"referenceCompared\": 7, \"referenceDiffs\": [], \"contractsCompared\": 56, \"contractsDiff\": [], \"catalogRows\": 104, \"catalogSha\": \"0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe\", \"gapCardId\": \"GAP-EXT-word-F05-macos-arm64\", \"existenceBefore\": {\"docs/workstation/evidence/EXT-F05\": true, \"docs/workstation/evidence/EXT-F05/EXT-F05-build-01\": true, \"editors/document/review.py\": false, \"tests/ext_f05\": false, \"tools/ext_f05\": false}}"
+    },
+    {
+      "id": "B04_static_stdlib_only_no_forbidden_tokens_thin_wrapper_and_readmes",
+      "ok": true,
+      "detail": "{\"documentFiles\": [\"__init__.py\", \"envelope.py\", \"imaging.py\", \"layout.py\", \"review.py\", \"sections.py\", \"session.py\"], \"badImports\": [], \"badTokens\": [], \"wrapperImports\": [\"__future__\", \"os\", \"subprocess\", \"sys\", \"pathlib\"], \"wrapperOk\": true, \"readmeOk\": true}"
+    },
+    {
+      "id": "C01_legacy_comment_shape_and_exact_range_author_unicode",
+      "ok": true,
+      "detail": "{\"legacyResult\": {\"commentId\": \"c1\", \"targetBlockId\": \"p1\"}, \"legacyRecord\": {\"commentId\": \"c1\", \"author\": \"审稿甲\", \"initials\": \"甲\", \"text\": \"旧批注\", \"targetBlockId\": \"p1\"}, \"rangeComment\": {\"commentId\": \"c2\", \"blockId\": \"p1\", \"start\": 2, \"end\": 5, \"text\": \"范围批注 🧪\", \"author\": \"审稿乙\", \"initials\": \"乙\", \"selectedText\": \"丙丁戊\", \"status\": \"open\"}, \"selectedText\": \"丙丁戊\", \"keywordRange\": {\"commentId\": \"c3\", \"blockId\": \"p2\", \"start\": 1, \"end\": 4, \"text\": \"关键字范围\", \"author\": \"作者丙\", \"initials\": \"丙\", \"selectedText\": \"bcd\", \"status\": \"open\"}, \"commentOrder\": [\"c1\", \"c2\", \"c3\"]}"
+    },
+    {
+      "id": "C02_multiple_comments_same_offsets_blocks_do_not_cross_or_mix",
+      "ok": true,
+      "detail": "{\"commentOrder\": [\"c1\", \"c2\", \"c3\", \"c4\"], \"block1Comments\": [\"c1\", \"c3\", \"c4\"], \"block2Comments\": [\"c2\"], \"selected\": {\"c1\": \"ABC\", \"c2\": \"abc\", \"c4\": \"BCD\"}, \"legacyComments\": [{\"commentId\": \"c3\", \"author\": \"作者丙\", \"initials\": \"丙\", \"text\": \"legacy\", \"targetBlockId\": \"p1\"}]}"
+    },
+    {
+      "id": "C03_edit_stale_immutable_anchor_and_delete_block_orphan_undo",
+      "ok": true,
+      "detail": "{\"afterEditT2\": \"X戊己庚辛\", \"c1\": {\"selected\": \"乙丙\", \"current\": \"乙丙\", \"stale\": false}, \"c2\": {\"selected\": \"己庚\", \"current\": \"戊己\", \"stale\": true}, \"afterDelete\": {\"orphaned\": true, \"stale\": true, \"blockId\": \"p1\", \"legacyComments\": 1}, \"undoRestored\": true}"
+    },
+    {
+      "id": "C04_invalid_range_author_text_duplicate_errors_atomic",
+      "ok": true,
+      "detail": "{\"errorCount\": 23, \"allAtomic\": true, \"errors\": [{\"tag\": \"C04_start_negative\", \"code\": \"validation_failed\", \"reason\": \"invalid_comment_range\"}, {\"tag\": \"C04_end_le_start\", \"code\": \"validation_failed\", \"reason\": \"invalid_comment_range\"}, {\"tag\": \"C04_end_beyond\", \"code\": \"validation_failed\", \"reason\": \"invalid_comment_range\"}, {\"tag\": \"C04_start_float\", \"code\": \"validation_failed\", \"reason\": \"invalid_comment_range\"}, {\"tag\": \"C04_start_bool\", \"code\": \"validation_failed\", \"reason\": \"invalid_comment_range\"}, {\"tag\": \"C04_zero_length\", \"code\": \"validation_failed\", \"reason\": \"invalid_comment_range\"}, {\"tag\": \"C04_empty_text\", \"code\": \"validation_failed\", \"reason\": \"empty_comment_text\"}, {\"tag\": \"C04_non_string_text\", \"code\": \"validation_failed\", \"reason\": \"invalid_comment_text\"}, {\"tag\": \"C04_long_text\", \"code\": \"validation_failed\", \"reason\": \"comment_text_too_long\"}, {\"tag\": \"C04_empty_author\", \"code\": \"validation_failed\", \"reason\": \"empty_author\"}, {\"tag\": \"C04_non_string_author\", \"code\": \"validation_failed\", \"reason\": \"invalid_author\"}, {\"tag\": \"C04_long_author\", \"code\": \"validation_failed\", \"reason\": \"author_too_long\"}, {\"tag\": \"C04_empty_initials\", \"code\": \"validation_failed\", \"reason\": \"empty_initials\"}, {\"tag\": \"C04_long_initials\", \"code\": \"validation_failed\", \"reason\": \"initials_too_long\"}, {\"tag\": \"C04_unknown_block\", \"code\": \"not_found\", \"reason\": \"block_not_found\"}, {\"tag\": \"C04_non_paragraph_block\", \"code\": \"validation_failed\", \"reason\": \"invalid_comment_anchor\"}, {\"tag\": \"C04_duplicate_comment_id\", \"code\": \"validation_failed\", \"reason\": \"duplicate_comment_id\"}, {\"tag\": \"C04_missing_range_end\", \"code\": \"validation_failed\", \"reason\": \"invalid_comment_range\"}, {\"tag\": \"C04_both_target_args\", \"code\": \"validation_failed\", \"reason\": \"invalid_comment_target\"}, {\"tag\": \"C04_bad_comment_id\", \"code\": \"validation_failed\", \"reason\": \"invalid_comment_id\"}, {\"tag\": \"C04_legacy_empty_text\", \"code\": \"validation_failed\", \"reason\": \"empty_comment_text\"}, {\"tag\": \"C04_legacy_empty_author\", \"code\": \"validation_failed\", \"reason\": \"empty_author\"}, {\"tag\": \"C04_legacy_empty_initials\", \"code\": \"validation_failed\", \"reason\": \"empty_initials\"}]}"
+    },
+    {
+      "id": "R01_replies_root_reply_to_reply_flatten_order_and_queries",
+      "ok": true,
+      "detail": "{\"legacyThread\": {\"root\": \"c1\", \"replies\": [\"rp1\"]}, \"rangeThread\": {\"root\": \"c2\", \"replies\": [{\"replyId\": \"rp2\", \"parent\": \"c2\", \"sequence\": 1}, {\"replyId\": \"reply-custom\", \"parent\": \"c2\", \"sequence\": 2}, {\"replyId\": \"rp3\", \"parent\": \"rp2\", \"sequence\": 3}]}, \"threadFromReply\": {\"root\": \"c2\", \"replyCount\": 3}, \"list\": [{\"commentId\": \"c1\", \"replyCount\": 1}, {\"commentId\": \"c2\", \"replyCount\": 3}, {\"commentId\": \"c3\", \"replyCount\": 0}]}"
+    },
+    {
+      "id": "R02_multiple_threads_isolated_legacy_and_range_and_block_filter",
+      "ok": true,
+      "detail": "{\"thread1\": [{\"replyId\": \"rp1\", \"parent\": \"c1\", \"text\": \"一回复1\"}, {\"replyId\": \"rp4\", \"parent\": \"c1\", \"text\": \"一回复2\"}, {\"replyId\": \"rp5\", \"parent\": \"rp1\", \"text\": \"一回复2的子回复\"}], \"thread2\": [{\"replyId\": \"rp2\", \"text\": \"二回复1\"}], \"thread3\": [{\"replyId\": \"rp3\", \"text\": \"三回复1\"}], \"filteredBlock1\": [\"c1\", \"c3\"], \"replyCounts\": [3, 1, 1]}"
+    },
+    {
+      "id": "R03_invalid_reply_errors_duplicate_unknown_atomic",
+      "ok": true,
+      "detail": "{\"errorCount\": 14, \"allAtomic\": true, \"errors\": [{\"tag\": \"R03_unknown_comment\", \"code\": \"not_found\", \"reason\": \"comment_not_found\"}, {\"tag\": \"R03_unknown_reply_target\", \"code\": \"not_found\", \"reason\": \"comment_not_found\"}, {\"tag\": \"R03_non_string_comment_id\", \"code\": \"not_found\", \"reason\": \"comment_not_found\"}, {\"tag\": \"R03_empty_text\", \"code\": \"validation_failed\", \"reason\": \"empty_reply_text\"}, {\"tag\": \"R03_non_string_text\", \"code\": \"validation_failed\", \"reason\": \"invalid_reply_text\"}, {\"tag\": \"R03_long_text\", \"code\": \"validation_failed\", \"reason\": \"reply_text_too_long\"}, {\"tag\": \"R03_empty_author\", \"code\": \"validation_failed\", \"reason\": \"empty_author\"}, {\"tag\": \"R03_bad_author_type\", \"code\": \"validation_failed\", \"reason\": \"invalid_author\"}, {\"tag\": \"R03_long_author\", \"code\": \"validation_failed\", \"reason\": \"author_too_long\"}, {\"tag\": \"R03_empty_initials\", \"code\": \"validation_failed\", \"reason\": \"empty_initials\"}, {\"tag\": \"R03_long_initials\", \"code\": \"validation_failed\", \"reason\": \"initials_too_long\"}, {\"tag\": \"R03_duplicate_reply_id\", \"code\": \"validation_failed\", \"reason\": \"duplicate_reply_id\"}, {\"tag\": \"R03_bad_reply_id\", \"code\": \"validation_failed\", \"reason\": \"invalid_reply_id\"}, {\"tag\": \"R03_reply_id_collides_comment\", \"code\": \"validation_failed\", \"reason\": \"duplicate_reply_id\"}]}"
+    },
+    {
+      "id": "T01_tracking_toggle_insert_delete_replace_visible_semantics_and_offsets",
+      "ok": true,
+      "detail": "{\"defaultTrack\": {\"trackChanges\": false, \"reviewUsed\": false}, \"textAfterInsertDeleteReplace\": \"ZaXYbcdef\", \"revisionsBeforeDisable\": [{\"revisionId\": \"rev1\", \"author\": \"审稿甲\", \"type\": \"insert\", \"blockId\": \"p1\", \"start\": 2, \"end\": 4, \"text\": \"XY\", \"status\": \"pending\"}, {\"revisionId\": \"rev2\", \"author\": \"审稿甲\", \"type\": \"delete\", \"blockId\": \"p1\", \"start\": 5, \"end\": 7, \"text\": \"cd\", \"status\": \"pending\"}, {\"revisionId\": \"rev3\", \"author\": \"审稿甲\", \"type\": \"delete\", \"blockId\": \"p1\", \"start\": 1, \"end\": 2, \"text\": \"a\", \"status\": \"pending\"}, {\"revisionId\": \"rev4\", \"author\": \"审稿甲\", \"type\": \"insert\", \"blockId\": \"p1\", \"start\": 0, \"end\": 1, \"text\": \"Z\", \"status\": \"pending\"}], \"textAfterDisableUntrackedInsert\": \"QZaXYbcdef\", \"revisionsAfterShift\": [{\"revisionId\": \"rev1\", \"author\": \"审稿甲\", \"type\": \"insert\", \"blockId\": \"p1\", \"start\": 3, \"end\": 5, \"text\": \"XY\", \"status\": \"pending\"}, {\"revisionId\": \"rev2\", \"author\": \"审稿甲\", \"type\": \"delete\", \"blockId\": \"p1\", \"start\": 6, \"end\": 8, \"text\": \"cd\", \"status\": \"pending\"}, {\"revisionId\": \"rev3\", \"author\": \"审稿甲\", \"type\": \"delete\", \"blockId\": \"p1\", \"start\": 2, \"end\": 3, \"text\": \"a\", \"status\": \"pending\"}, {\"revisionId\": \"rev4\", \"author\": \"审稿甲\", \"type\": \"insert\", \"blockId\": \"p1\", \"start\": 1, \"end\": 2, \"text\": \"Z\", \"status\": \"pending\"}]}"
+    },
+    {
+      "id": "T02_multi_author_multi_block_independent_ranges_and_adjacent_edits",
+      "ok": true,
+      "detail": "{\"p1Text\": \"ZWaXbcdef\", \"p2Text\": \"Y123456\", \"p1Revisions\": [{\"revisionId\": \"rev1\", \"author\": \"作者甲\", \"type\": \"insert\", \"blockId\": \"p1\", \"start\": 3, \"end\": 4, \"text\": \"X\", \"status\": \"pending\"}, {\"revisionId\": \"rev4\", \"author\": \"作者丙\", \"type\": \"insert\", \"blockId\": \"p1\", \"start\": 0, \"end\": 1, \"text\": \"Z\", \"status\": \"pending\"}, {\"revisionId\": \"rev5\", \"author\": \"作者丁\", \"type\": \"insert\", \"blockId\": \"p1\", \"start\": 1, \"end\": 2, \"text\": \"W\", \"status\": \"pending\"}], \"p2Revisions\": [{\"revisionId\": \"rev2\", \"author\": \"作者乙\", \"type\": \"insert\", \"blockId\": \"p2\", \"start\": 0, \"end\": 1, \"text\": \"Y\", \"status\": \"pending\"}, {\"revisionId\": \"rev3\", \"author\": \"作者乙\", \"type\": \"delete\", \"blockId\": \"p2\", \"start\": 2, \"end\": 4, \"text\": \"23\", \"status\": \"pending\"}]}"
+    },
+    {
+      "id": "T03_existing_insert_text_tracked_untracked_and_structural_ops_not_tracked",
+      "ok": true,
+      "detail": "{\"trackedCursorText\": \"Hihel!lo\", \"textAfterUntracked\": \"XHihel!lo\", \"revisionsTracked\": [{\"revisionId\": \"rev1\", \"author\": \"作者甲\", \"type\": \"insert\", \"blockId\": \"p1\", \"start\": 0, \"end\": 2, \"text\": \"Hi\", \"status\": \"pending\"}, {\"revisionId\": \"rev2\", \"author\": \"作者甲\", \"type\": \"insert\", \"blockId\": \"p1\", \"start\": 5, \"end\": 6, \"text\": \"!\", \"status\": \"pending\"}], \"revisionsAfterUntracked\": [{\"revisionId\": \"rev1\", \"author\": \"作者甲\", \"type\": \"insert\", \"blockId\": \"p1\", \"start\": 1, \"end\": 3, \"text\": \"Hi\", \"status\": \"pending\"}, {\"revisionId\": \"rev2\", \"author\": \"作者甲\", \"type\": \"insert\", \"blockId\": \"p1\", \"start\": 6, \"end\": 7, \"text\": \"!\", \"status\": \"pending\"}], \"revisionCountAfterParagraphSplit\": 2}"
+    },
+    {
+      "id": "T04_invalid_tracked_ops_overlap_ranges_blocks_fields_atomic",
+      "ok": true,
+      "detail": "{\"errorCount\": 23, \"allAtomic\": true, \"errors\": [{\"tag\": \"T04_insert_inside_revision\", \"code\": \"validation_failed\", \"reason\": \"revision_overlap\"}, {\"tag\": \"T04_delete_overlap_revision\", \"code\": \"validation_failed\", \"reason\": \"revision_overlap\"}, {\"tag\": \"T04_replace_overlap_revision\", \"code\": \"validation_failed\", \"reason\": \"revision_overlap\"}, {\"tag\": \"T04_insert_bad_offset_high\", \"code\": \"validation_failed\", \"reason\": \"invalid_text_range\"}, {\"tag\": \"T04_insert_bad_offset_negative\", \"code\": \"validation_failed\", \"reason\": \"invalid_text_range\"}, {\"tag\": \"T04_insert_bad_offset_bool\", \"code\": \"validation_failed\", \"reason\": \"invalid_text_range\"}, {\"tag\": \"T04_insert_unknown_block\", \"code\": \"not_found\", \"reason\": \"block_not_found\"}, {\"tag\": \"T04_insert_non_paragraph\", \"code\": \"validation_failed\", \"reason\": \"invalid_text_target\"}, {\"tag\": \"T04_insert_field_paragraph\", \"code\": \"validation_failed\", \"reason\": \"field_paragraph_not_editable\"}, {\"tag\": \"T04_insert_empty\", \"code\": \"validation_failed\", \"reason\": \"empty_text\"}, {\"tag\": \"T04_insert_non_string\", \"code\": \"validation_failed\", \"reason\": \"invalid_text\"}, {\"tag\": \"T04_delete_zero_length\", \"code\": \"validation_failed\", \"reason\": \"invalid_text_range\"}, {\"tag\": \"T04_delete_reversed\", \"code\": \"validation_failed\", \"reason\": \"invalid_text_range\"}, {\"tag\": \"T04_delete_beyond\", \"code\": \"validation_failed\", \"reason\": \"invalid_text_range\"}, {\"tag\": \"T04_replace_reversed\", \"code\": \"validation_failed\", \"reason\": \"invalid_text_range\"}, {\"tag\": \"T04_replace_non_string\", \"code\": \"validation_failed\", \"reason\": \"invalid_text\"}, {\"tag\": \"T04_enable_non_bool\", \"code\": \"validation_failed\", \"reason\": \"invalid_track_changes_flag\"}, {\"tag\": \"T04_enable_empty_author\", \"code\": \"validation_failed\", \"reason\": \"empty_author\"}, {\"tag\": \"T04_set_author_non_string\", \"code\": \"validation_failed\", \"reason\": \"invalid_author\"}, {\"tag\": \"T04_set_author_empty\", \"code\": \"validation_failed\", \"reason\": \"empty_author\"}, {\"tag\": \"T04_set_author_long\", \"code\": \"validation_failed\", \"reason\": \"author_too_long\"}, {\"tag\": \"T04_delete_block_pending\", \"code\": \"validation_failed\", \"reason\": \"revision_conflict\"}, {\"tag\": \"T04_split_pending\", \"code\": \"validation_failed\", \"reason\": \"revision_conflict\"}]}"
+    },
+    {
+      "id": "A01_accept_reject_insert_and_delete_single_effects",
+      "ok": true,
+      "detail": "{\"before\": \"aXbcYdef\", \"afterAcceptInsert\": \"aXbcYdef\", \"afterRejectInsert\": \"aXbcdef\", \"afterRejectDelete\": \"aXbcdef\", \"acceptDeleteText\": \"ad\", \"rejectInsertText\": \"abcd\", \"rejectDeleteText\": \"abcd\"}"
+    },
+    {
+      "id": "A02_accept_then_undo_redo_and_accept_all_reject_all_mixed",
+      "ok": true,
+      "detail": "{\"acceptSingle\": {\"text\": [\"IaJc\", \"1K23\"], \"undoRestored\": true, \"redoRestored\": true}, \"acceptAll\": {\"text\": [\"IaJc\", \"K23\"], \"resolved\": 4, \"ids\": [\"rev2\", \"rev1\", \"rev5\", \"rev4\"], \"statuses\": [\"accepted\", \"accepted\", \"accepted\", \"accepted\", \"accepted\"]}, \"undoAcceptAllPending\": 4, \"rejectAll\": {\"text\": [\"abc\", \"123\"], \"resolved\": 4, \"ids\": [\"rev2\", \"rev1\", \"rev4\", \"rev3\"]}, \"undoRedoRejectAll\": [true, true]}"
+    },
+    {
+      "id": "A03_repeat_unknown_corrupt_revisions_atomic_and_empty_all_nochange",
+      "ok": true,
+      "detail": "{\"errors\": [{\"tag\": \"A03_accept_repeat\", \"code\": \"validation_failed\", \"reason\": \"revision_already_resolved\"}, {\"tag\": \"A03_reject_resolved\", \"code\": \"validation_failed\", \"reason\": \"revision_already_resolved\"}, {\"tag\": \"A03_unknown_revision\", \"code\": \"not_found\", \"reason\": \"revision_not_found\"}, {\"tag\": \"A03_non_string_revision_id\", \"code\": \"validation_failed\", \"reason\": \"invalid_revision_id\"}, {\"tag\": \"A03_empty_revision_id\", \"code\": \"validation_failed\", \"reason\": \"invalid_revision_id\"}, {\"tag\": \"A03_list_bad_status\", \"code\": \"validation_failed\", \"reason\": \"invalid_revision_status\"}, {\"tag\": \"A03_list_bad_block\", \"code\": \"validation_failed\", \"reason\": \"invalid_revision_target\"}], \"corruptSingle\": true, \"corruptAllAtomic\": true, \"emptyAllNoChange\": true}"
+    },
+    {
+      "id": "S01_legacy_snapshot_shape_exact_and_optional_review_key_only_when_used",
+      "ok": true,
+      "detail": "{\"legacyKeys\": [\"blocks\", \"bookmarks\", \"comments\", \"documentId\", \"fields\", \"header\", \"pageCapacity\", \"pageUnits\", \"schema\", \"sessionId\", \"sources\", \"styles\", \"title\", \"version\"], \"legacyReopenEqual\": true, \"exportKeys\": [\"blocks\", \"bookmarks\", \"comments\", \"documentId\", \"header\", \"schema\", \"styles\", \"title\"], \"explicitKeys\": [\"blocks\", \"bookmarks\", \"comments\", \"documentId\", \"fields\", \"header\", \"pageCapacity\", \"pageUnits\", \"review\", \"schema\", \"sessionId\", \"sources\", \"styles\", \"title\", \"version\"], \"reviewCommentOrder\": [\"c1\"]}"
+    },
+    {
+      "id": "S02_reopen_parity_continue_editing_and_strict_review_snapshot_validation",
+      "ok": true,
+      "detail": "{\"sectionKeys\": [\"blocks\", \"bookmarks\", \"comments\", \"documentId\", \"fields\", \"header\", \"pageCapacity\", \"pageUnits\", \"review\", \"schema\", \"sessionId\", \"sources\", \"styles\", \"title\", \"version\"], \"legacyComments\": [{\"commentId\": \"c1\", \"author\": \"审稿甲\", \"initials\": \"甲\", \"text\": \"旧批注保留\", \"targetBlockId\": \"p1\"}], \"rangeComments\": [\"c2\", \"c3\"], \"replies\": [\"rp1\", \"rp2\", \"rp3\"], \"revisions\": [{\"revisionId\": \"rev1\", \"status\": \"pending\", \"start\": 0, \"end\": 1, \"text\": \"新\"}, {\"revisionId\": \"rev2\", \"status\": \"pending\", \"start\": 2, \"end\": 4, \"text\": \"bc\"}, {\"revisionId\": \"rev3\", \"status\": \"pending\", \"start\": 1, \"end\": 2, \"text\": \"a\"}, {\"revisionId\": \"rev4\", \"status\": \"accepted\", \"start\": 0, \"end\": 1, \"text\": \"Z\"}], \"reopenParity\": true, \"continued\": {\"acceptText\": \"Zadef\", \"newComment\": \"c4\", \"newReply\": \"rp4\", \"newRevision\": \"rev5\"}, \"invalidCount\": 49, \"invalidTotal\": 49, \"invalid\": []}"
+    },
+    {
+      "id": "S03_legacy_export_and_docx_comments_only_new_review_not_exported",
+      "ok": true,
+      "detail": "{\"exportKeys\": [\"blocks\", \"bookmarks\", \"comments\", \"documentId\", \"header\", \"schema\", \"styles\", \"title\"], \"exportComments\": [{\"commentId\": \"c1\", \"author\": \"审稿甲\", \"initials\": \"甲\", \"text\": \"旧批注保留\", \"targetBlockId\": \"p1\"}], \"docxParts\": [\"[Content_Types].xml\", \"_rels/.rels\", \"word/_rels/document.xml.rels\", \"word/comments.xml\", \"word/document.xml\", \"word/header1.xml\", \"word/styles.xml\"], \"commentsXmlCommentCount\": 1, \"commentsHasLegacy\": true, \"commentsHasRange\": false, \"commentsHasReply\": false, \"documentHasTrackedMarkup\": false}"
+    },
+    {
+      "id": "U01_unicode_codepoint_offsets_authors_and_length_boundaries",
+      "ok": true,
+      "detail": "{\"selectedText\": \"📊数\", \"replyText\": \"回复✓日本語\", \"revisionAuthor\": \"修订人·γ\", \"revisionTextLength\": 4000, \"boundaryAccepted\": {\"author80\": true, \"initials16\": true, \"comment2000\": true, \"reply2000\": true, \"revision4000\": 4000}, \"errors\": [{\"tag\": \"U01_author_81\", \"code\": \"validation_failed\", \"reason\": \"author_too_long\"}, {\"tag\": \"U01_initials_17\", \"code\": \"validation_failed\", \"reason\": \"initials_too_long\"}, {\"tag\": \"U01_comment_2001\", \"code\": \"validation_failed\", \"reason\": \"comment_text_too_long\"}, {\"tag\": \"U01_reply_2001\", \"code\": \"validation_failed\", \"reason\": \"reply_text_too_long\"}, {\"tag\": \"U01_revision_4001\", \"code\": \"validation_failed\", \"reason\": \"revision_text_too_long\"}]}"
+    },
+    {
+      "id": "U02_f04_sections_page_plan_fields_and_pending_revision_coexistence",
+      "ok": true,
+      "detail": "{\"pageCount\": 2, \"planDigests\": [\"sha256:02f091b6d779fca555f516de1c83d2058eaea27c9eb27a68e4b9b4e3f714cc7f\", \"sha256:02f091b6d779fca555f516de1c83d2058eaea27c9eb27a68e4b9b4e3f714cc7f\", \"sha256:15dc24ce9fc2f7d6716df5a5f7a76c8d96c3be35b209c2acc483238a66b7eb91\", \"sha256:15dc24ce9fc2f7d6716df5a5f7a76c8d96c3be35b209c2acc483238a66b7eb91\"], \"sectionSettings\": [{\"sectionId\": \"section-0001\", \"orientation\": \"portrait\", \"pageNumbering\": {\"mode\": \"restart\", \"start\": 1, \"format\": \"decimal\"}}, {\"sectionId\": \"section-0002\", \"orientation\": \"landscape\", \"pageNumbering\": {\"mode\": \"restart\", \"start\": 5, \"format\": \"decimal\"}}], \"fieldStale\": \"P = [待刷新：绑定 r1，源 r2]\", \"fieldFresh\": \"P = 0.50000000000\", \"frozenField\": \"P = 0.12345678901（冻结副本，来源 r1）\", \"pendingDeleteConflict\": true}"
+    },
+    {
+      "id": "U03_error_corpus_pact_shape_json_clean_and_atomicity",
+      "ok": true,
+      "detail": "{\"recordedErrors\": 85, \"reasonCount\": 35, \"codes\": [\"not_found\", \"validation_failed\"], \"allCleanJson\": true, \"auditErrors\": [{\"tag\": \"U03_range_negative\", \"code\": \"validation_failed\", \"reason\": \"invalid_comment_range\"}, {\"tag\": \"U03_range_empty_text\", \"code\": \"validation_failed\", \"reason\": \"empty_comment_text\"}, {\"tag\": \"U03_reply_unknown\", \"code\": \"not_found\", \"reason\": \"comment_not_found\"}, {\"tag\": \"U03_reply_empty\", \"code\": \"validation_failed\", \"reason\": \"empty_reply_text\"}, {\"tag\": \"U03_track_non_bool\", \"code\": \"validation_failed\", \"reason\": \"invalid_track_changes_flag\"}, {\"tag\": \"U03_author_empty\", \"code\": \"validation_failed\", \"reason\": \"empty_author\"}, {\"tag\": \"U03_insert_overlap\", \"code\": \"validation_failed\", \"reason\": \"revision_overlap\"}, {\"tag\": \"U03_delete_partial_block\", \"code\": \"validation_failed\", \"reason\": \"revision_conflict\"}, {\"tag\": \"U03_resolved_accept_repeat\", \"code\": \"validation_failed\", \"reason\": \"revision_already_resolved\"}, {\"tag\": \"U03_unknown_revision\", \"code\": \"not_found\", \"reason\": \"revision_not_found\"}], \"stateUnchanged\": true, \"versionUnchanged\": true}"
+    },
+    {
+      "id": "K01_f05_capability_report_profile_counts_statuses_and_limits",
+      "ok": true,
+      "detail": "{\"profile\": {\"profileId\": \"word-review-comments-track-changes-f05-headless\", \"label\": \"F05 Word 批注回复、作者范围与修订接受拒绝（内部无头扩展）\", \"referenceKind\": \"internal-headless-profile\", \"task\": \"EXT-F05\", \"catalogId\": \"F05\", \"gapCardId\": \"GAP-EXT-word-F05-macos-arm64\", \"notRealDesktopAcceptance\": true}, \"summary\": {\"supported\": 5, \"limited_degradation\": 1, \"unsupported\": 1, \"unverified_external\": 2}, \"total\": 9, \"capabilityIds\": [\"f05_range_comments_authors_unicode\", \"f05_reply_threads\", \"f05_tracked_revisions_insert_delete_replace\", \"f05_accept_reject_undo_redo\", \"f05_review_snapshot_reopen_legacy_shape\", \"f05_layout_and_structural_scope_limits\", \"f05_native_word_wps_review_parts_gui\", \"f05_real_word_wps_reopen_parity\", \"f05_real_gui_review_pane_visual_parity\"], \"statuses\": [\"supported\", \"supported\", \"supported\", \"supported\", \"supported\", \"limited_degradation\", \"unsupported\", \"unverified_external\", \"unverified_external\"], \"unsupportedCodes\": {\"f05_native_word_wps_review_parts_gui\": \"unsupported\", \"f05_real_word_wps_reopen_parity\": \"unverified_external\", \"f05_real_gui_review_pane_visual_parity\": \"unverified_external\"}, \"mutationIsolated\": true}"
+    },
+    {
+      "id": "K02_external_unverified_report_and_legacy_docx_ignores_f05_review",
+      "ok": true,
+      "detail": "{\"externalVerified\": false, \"externalFeatures\": {\"wordWpsCommentRangeAuthorParity\": false, \"wordWpsReplyThreadReopenParity\": false, \"wordWpsTrackedInsertDeleteReplaceParity\": false, \"wordWpsAcceptRejectUndoRedoParity\": false, \"nativeDocxCommentsRepliesRevisionsWriteBack\": false, \"reviewPaneBalloonsLayoutParity\": false, \"guiAuthorMetadataInteraction\": false, \"visualAcceptance\": false}, \"externalMutationIsolated\": true, \"exportKeys\": [\"blocks\", \"bookmarks\", \"comments\", \"documentId\", \"header\", \"schema\", \"styles\", \"title\"], \"exportComments\": [{\"commentId\": \"c1\", \"author\": \"审稿甲\", \"initials\": \"甲\", \"text\": \"旧批注保留\", \"targetBlockId\": \"p1\"}], \"docxParts\": [\"[Content_Types].xml\", \"_rels/.rels\", \"word/_rels/document.xml.rels\", \"word/comments.xml\", \"word/document.xml\", \"word/header1.xml\", \"word/styles.xml\"], \"docxWarnings\": [], \"commentsXmlCommentCount\": 1, \"commentsHasLegacy\": true, \"commentsHasRange\": false, \"commentsHasReply\": false, \"documentHasTrackedMarkup\": false, \"headerHasLegacy\": true}"
+    },
+    {
+      "id": "B05_all_recorded_errors_pact_1_0_0_error_response_schema_valid",
+      "ok": true,
+      "detail": "{\"errorCount\": 85, \"invalid\": [], \"codes\": [\"not_found\", \"validation_failed\"], \"reasonCount\": 35, \"reasons\": [\"author_too_long\", \"block_not_found\", \"comment_not_found\", \"comment_text_too_long\", \"duplicate_comment_id\", \"duplicate_reply_id\", \"empty_author\", \"empty_comment_text\", \"empty_initials\", \"empty_reply_text\", \"empty_text\", \"field_paragraph_not_editable\", \"initials_too_long\", \"invalid_author\", \"invalid_comment_anchor\", \"invalid_comment_id\", \"invalid_comment_range\", \"invalid_comment_target\", \"invalid_comment_text\", \"invalid_reply_id\", \"invalid_reply_text\", \"invalid_revision_id\", \"invalid_revision_status\", \"invalid_revision_target\", \"invalid_text\", \"invalid_text_range\", \"invalid_text_target\", \"invalid_track_changes_flag\", \"reply_text_too_long\", \"revision_already_resolved\", \"revision_conflict\", \"revision_corrupt\", \"revision_not_found\", \"revision_overlap\", \"revision_text_too_long\"], \"allCleanJson\": true}"
+    }
+  ]
+}

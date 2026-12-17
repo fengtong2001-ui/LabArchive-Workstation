@@ -1,0 +1,130 @@
+{
+  "task": "EXT-F05",
+  "scenario": "F05 reply roots, reply-to-reply flattening, thread isolation and atomic errors",
+  "result": {
+    "R01": {
+      "legacyThread": [
+        {
+          "replyId": "rp1",
+          "text": "旧根回复1"
+        }
+      ],
+      "rangeThread": [
+        {
+          "replyId": "rp2",
+          "root": "c2",
+          "parent": "c2",
+          "text": "范围回复1",
+          "sequence": 1
+        },
+        {
+          "replyId": "reply-custom",
+          "root": "c2",
+          "parent": "c2",
+          "text": "范围回复2",
+          "sequence": 2
+        },
+        {
+          "replyId": "rp3",
+          "root": "c2",
+          "parent": "rp2",
+          "text": "对回复的回复",
+          "sequence": 3
+        }
+      ],
+      "threadFromReply": "c2"
+    },
+    "R02": {
+      "thread1": [
+        "rp1",
+        "rp4",
+        "rp5"
+      ],
+      "thread2": [
+        "rp2"
+      ],
+      "thread3": [
+        "rp3"
+      ],
+      "filteredBlock1": [
+        "c1",
+        "c3"
+      ]
+    },
+    "R03": {
+      "errors": [
+        {
+          "tag": "R03_unknown_comment",
+          "code": "not_found",
+          "reason": "comment_not_found"
+        },
+        {
+          "tag": "R03_unknown_reply_target",
+          "code": "not_found",
+          "reason": "comment_not_found"
+        },
+        {
+          "tag": "R03_non_string_comment_id",
+          "code": "not_found",
+          "reason": "comment_not_found"
+        },
+        {
+          "tag": "R03_empty_text",
+          "code": "validation_failed",
+          "reason": "empty_reply_text"
+        },
+        {
+          "tag": "R03_non_string_text",
+          "code": "validation_failed",
+          "reason": "invalid_reply_text"
+        },
+        {
+          "tag": "R03_long_text",
+          "code": "validation_failed",
+          "reason": "reply_text_too_long"
+        },
+        {
+          "tag": "R03_empty_author",
+          "code": "validation_failed",
+          "reason": "empty_author"
+        },
+        {
+          "tag": "R03_bad_author_type",
+          "code": "validation_failed",
+          "reason": "invalid_author"
+        },
+        {
+          "tag": "R03_long_author",
+          "code": "validation_failed",
+          "reason": "author_too_long"
+        },
+        {
+          "tag": "R03_empty_initials",
+          "code": "validation_failed",
+          "reason": "empty_initials"
+        },
+        {
+          "tag": "R03_long_initials",
+          "code": "validation_failed",
+          "reason": "initials_too_long"
+        },
+        {
+          "tag": "R03_duplicate_reply_id",
+          "code": "validation_failed",
+          "reason": "duplicate_reply_id"
+        },
+        {
+          "tag": "R03_bad_reply_id",
+          "code": "validation_failed",
+          "reason": "invalid_reply_id"
+        },
+        {
+          "tag": "R03_reply_id_collides_comment",
+          "code": "validation_failed",
+          "reason": "duplicate_reply_id"
+        }
+      ],
+      "allAtomic": true
+    }
+  }
+}
