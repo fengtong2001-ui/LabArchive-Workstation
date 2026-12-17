@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-17",
-  "current": "WIN-01",
+  "current": "EXT-G06",
   "handoff": "HANDOFF.md",
   "tasks": [
     {
@@ -1606,6 +1606,26 @@
         "evidence/EXT-G05/EXT-G05-build-01/WORKLOG.md"
       ],
       "reviewer": "肥鱼独立复跑 tests/ext_g05 A/B：新 workdir/out-dir 两次 exit 0，22 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–10 场景 JSON 字节一致且与证据一致、无绝对临时路径；独立调用 SlidesSession 冒烟：显式/当前选中页开始、观众视图无 notes 等键且备注标记零泄露（presenter 模式仍安全）、导航边界 noChange/goto、presenter 当前备注/下一页/末页 null/tick、audience 模式 presenter 拒绝、退出恢复原页/选择/快照不变、编辑恢复、未活动与活动期间错误 PACT 且状态不变、快照无 show 键/重开 inactive；tests/slides 57/0、tests/ext_g04 26/0、tests/document 47/0、tests/demo01 35/0、tests/demo02 43/0、tests/demo03 16/0、tests/ext_f04 26/0、tests/ext_f05 27/0、tests/ext_f06 27/0、tests/grid 56/0、tests/ext_a04 20/0、tests/ext_a05 23/0、tests/ext_a06 23/0、tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c05 24/0、tests/ext_c06 23/0；既有全量套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、migrate 17/0、gap 16/0、fileio 31/0；m1 6/6 215 断言；tools/arch/check_deps.py 0 违规；check.py/--baseline 均 0；prestate 1654 受保护旧文件 0 差异（27 守卫 runner 未改）、allowedScope 2 个 slides 文件实际变更、参考夹具 7/contracts 56/catalog SHA 256 0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe 0 变化，其他 45 项任务与立卡前一致；11 的 15 项证据自检散列核对通过；能力 6/2/1/2、external verified=false、PPTX notes 兼容与放映未写盘登记；无残留进程/__pycache__。"
+    },
+    {
+      "id": "EXT-G06",
+      "phase": "EXT",
+      "title": "PowerPoint 图片裁切与表格结构编辑（G06 扩展）",
+      "depends": [
+        "MOD-G",
+        "EXT-G04",
+        "EXT-G05",
+        "GAP-01"
+      ],
+      "role": "演示",
+      "scope": "editors/slides、图片裁切与表格结构模型（从 GAP-01 子卡 GAP-EXT-powerpoint-G06-macos-arm64 立卡）",
+      "accept": "G06 通过：裁切图片并修改表格行列；裁切可恢复，表格结构保持",
+      "resume": "在 editors/slides 增量实现图片形状与可恢复裁切、表格行列/单元格结构编辑及快照/撤销兼容（保持 tests/slides 57/0、ext_g04 26/0、ext_g05 22/0 与既有回归）",
+      "state": "TODO",
+      "owner": "",
+      "blocker": "",
+      "evidence": [],
+      "reviewer": ""
     }
   ]
 }

@@ -2,23 +2,23 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-17。工程任务已验收 42/46。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-17。工程任务已验收 42/47。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
-## 当前 M5 / WIN-01　Windows 宿主与实机
+## 当前 EXT / EXT-G06　PowerPoint 图片裁切与表格结构编辑（G06 扩展）
 
-状态 TODO　职责 平台　负责人 待领取
+状态 TODO　职责 演示　负责人 待领取
 
-下一步　先核对系统能力表与文件锁行为
+下一步　在 editors/slides 增量实现图片形状与可恢复裁切、表格行列/单元格结构编辑及快照/撤销兼容（保持 tests/slides 57/0、ext_g04 26/0、ext_g05 22/0 与既有回归）
 
-范围　hosts/win 及跨平台兼容夹具
+范围　editors/slides、图片裁切与表格结构模型（从 GAP-01 子卡 GAP-EXT-powerpoint-G06-macos-arm64 立卡）
 
-通过条件　两平台独立跑 S1–S5；WinUI、安装、中文输入和路径均有实机证据
+通过条件　G06 通过：裁切图片并修改表格行列；裁切可恢复，表格结构保持
 
-其他可推进项　STAB-01
+其他可推进项　STAB-01、WIN-01
 
-直接后续项（仍需核对全部依赖）　REL-01
+直接后续项（仍需核对全部依赖）　无
 
 ## 全部任务
 
@@ -70,6 +70,7 @@
 | EXT | EXT-F06 | Word 引文、图注、目录与交叉引用（F06 扩展） | MOD-F, MOD-J, EXT-F04, EXT-F05, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F06-build-01，2026-12-17） |
 | EXT | EXT-G04 | PowerPoint 主题、母版、版式与占位符（G04 扩展） | MOD-G, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G04-build-01，2026-12-17） |
 | EXT | EXT-G05 | PowerPoint 放映、演讲者视图与备注隔离（G05 扩展） | MOD-G, EXT-G04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G05-build-01，2026-12-17） |
+| EXT | EXT-G06 | PowerPoint 图片裁切与表格结构编辑（G06 扩展） | MOD-G, EXT-G04, EXT-G05, GAP-01 | TODO | 演示 |
 
 ## 交付和复验条件
 
@@ -524,3 +525,11 @@ G05 通过：从当前页放映，切至演讲者视图；观众视图不含备�
 范围　editors/slides、放映与演讲者视图模型（从 GAP-01 子卡 GAP-EXT-powerpoint-G05-macos-arm64 立卡）
 
 [evidence/EXT-G05/EXT-G05-build-01/00-pre-state.json](evidence/EXT-G05/EXT-G05-build-01/00-pre-state.json)　[evidence/EXT-G05/EXT-G05-build-01/01-env-and-files.txt](evidence/EXT-G05/EXT-G05-build-01/01-env-and-files.txt)　[evidence/EXT-G05/EXT-G05-build-01/02-ext-g05-tests.json](evidence/EXT-G05/EXT-G05-build-01/02-ext-g05-tests.json)　[evidence/EXT-G05/EXT-G05-build-01/02-ext-g05-tests.txt](evidence/EXT-G05/EXT-G05-build-01/02-ext-g05-tests.txt)　[evidence/EXT-G05/EXT-G05-build-01/03-g05-start-navigation.json](evidence/EXT-G05/EXT-G05-build-01/03-g05-start-navigation.json)　[evidence/EXT-G05/EXT-G05-build-01/04-g05-audience-view-no-notes.json](evidence/EXT-G05/EXT-G05-build-01/04-g05-audience-view-no-notes.json)　[evidence/EXT-G05/EXT-G05-build-01/05-g05-presenter-view-notes-next.json](evidence/EXT-G05/EXT-G05-build-01/05-g05-presenter-view-notes-next.json)　[evidence/EXT-G05/EXT-G05-build-01/06-g05-exit-origin-restore.json](evidence/EXT-G05/EXT-G05-build-01/06-g05-exit-origin-restore.json)　[evidence/EXT-G05/EXT-G05-build-01/07-g05-transient-snapshot-compat-errors.json](evidence/EXT-G05/EXT-G05-build-01/07-g05-transient-snapshot-compat-errors.json)　[evidence/EXT-G05/EXT-G05-build-01/08-g05-unicode-boundary-errors.json](evidence/EXT-G05/EXT-G05-build-01/08-g05-unicode-boundary-errors.json)　[evidence/EXT-G05/EXT-G05-build-01/09-g05-capabilities-external.json](evidence/EXT-G05/EXT-G05-build-01/09-g05-capabilities-external.json)　[evidence/EXT-G05/EXT-G05-build-01/10-boundary-guard.json](evidence/EXT-G05/EXT-G05-build-01/10-boundary-guard.json)　[evidence/EXT-G05/EXT-G05-build-01/11-final-check.txt](evidence/EXT-G05/EXT-G05-build-01/11-final-check.txt)　[evidence/EXT-G05/EXT-G05-build-01/ADR-26-slides-show-presenter-view.md](evidence/EXT-G05/EXT-G05-build-01/ADR-26-slides-show-presenter-view.md)　[evidence/EXT-G05/EXT-G05-build-01/README.md](evidence/EXT-G05/EXT-G05-build-01/README.md)　[evidence/EXT-G05/EXT-G05-build-01/WORKLOG.md](evidence/EXT-G05/EXT-G05-build-01/WORKLOG.md)
+
+### EXT-G06　PowerPoint 图片裁切与表格结构编辑（G06 扩展）
+
+G06 通过：裁切图片并修改表格行列；裁切可恢复，表格结构保持
+
+接续动作　在 editors/slides 增量实现图片形状与可恢复裁切、表格行列/单元格结构编辑及快照/撤销兼容（保持 tests/slides 57/0、ext_g04 26/0、ext_g05 22/0 与既有回归）
+
+范围　editors/slides、图片裁切与表格结构模型（从 GAP-01 子卡 GAP-EXT-powerpoint-G06-macos-arm64 立卡）
