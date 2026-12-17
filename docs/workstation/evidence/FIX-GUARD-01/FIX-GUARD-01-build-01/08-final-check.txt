@@ -1,0 +1,186 @@
+# FIX-GUARD-01-build-01 最终检查（08-final-check）
+
+日期：2026-12-17T14:53:10+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 FIX-GUARD-01-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6
+
+## 1. tests/prism, tests/fileio, tests/gap A/B (fresh workdir/out-dir)
+### tests/prism
+A rc=0 SUMMARY MOD-C pass=50 fail=0 contractVersion=1.0.0
+B rc=0 SUMMARY MOD-C pass=50 fail=0 contractVersion=1.0.0
+02 JSON A/B outcome equal = True; raw equal after removing ranAt = True (sanitized=True); normalized after removing ranAt+inode/inodeBefore/inodeAfter/mtimeNs = True; detail filesystem-metadata-only=True ([])
+scenario files equal=True; normalizedEqual=True; metadata-only=True; files=['02-prism-tests.json', '03-q01-worker-ttest.json', '04-c01-column-exclusion.json', '05-c02-ttest-parameters.json', '06-c03-graph-version-style.json', '07-store-hooks.json']
+
+### tests/fileio
+A rc=0 SUMMARY IO-01 pass=31 fail=0 contractVersion=1.0.0
+B rc=0 SUMMARY IO-01 pass=31 fail=0 contractVersion=1.0.0
+02 JSON A/B outcome equal = True; raw equal after removing ranAt = False (sanitized=False); normalized after removing ranAt+inode/inodeBefore/inodeAfter/mtimeNs = True; detail filesystem-metadata-only=True (['S01_read_snapshot_no_side_effects_and_idempotent', 'S02_single_write_atomic_backup_mode_inode_receipt_journal', 'S05_stale_stat_version_conflict_same_bytes_new_inode'])
+scenario files equal=False; normalizedEqual=True; metadata-only=True; files=['02-fileio-tests.json', '03-single-write-restore.json', '04-conflicts-and-guards.json', '05-multitarget-compensation.json', '06-t04-crash-stages.json', '07-journal-and-receipts.json']
+
+### tests/gap
+A rc=0 SUMMARY GAP-01 pass=16 fail=0 contractVersion=1.0.0
+B rc=0 SUMMARY GAP-01 pass=16 fail=0 contractVersion=1.0.0
+02 JSON A/B outcome equal = True; raw equal after removing ranAt = True (sanitized=True); normalized after removing ranAt+inode/inodeBefore/inodeAfter/mtimeNs = True; detail filesystem-metadata-only=True ([])
+scenario files equal=True; normalizedEqual=True; metadata-only=True; files=['02-gap-tests.json', '03-gap-matrix.json', '04-summary-by-profile-platform.json', '04-summary-by-profile-platform.md', '05-gaps-and-p0-blockers.json', '05-gaps-and-p0-blockers.md', '06-p1p2-extension-cards.json', '06-p1p2-extension-cards.md', '07-external-unverified-and-platforms.json', '07-external-unverified-and-platforms.md']
+
+## 2. all other suites (fresh temp dirs)
+tests/contracts rc=0 SUMMARY PACT-01 pass=97 fail=0 contractVersion=1.0.0
+tests/links rc=0 SUMMARY LINK-01 pass=25 fail=0 contractVersion=1.0.0
+tests/shell rc=0 SUMMARY SHELL-01 pass=46 fail=0 contractVersion=1.0.0
+tests/store rc=0 SUMMARY STORE-01 pass=27 fail=0 contractVersion=1.0.0
+tests/grid rc=0 SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0
+tests/ext_a04 rc=0 SUMMARY EXT-A04 pass=20 fail=0 contractVersion=1.0.0
+tests/document rc=0 SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0
+tests/slides rc=0 SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0
+tests/image rc=0 SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0
+tests/wps rc=0 SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0
+tests/references rc=0 SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0
+tests/plots rc=0 SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0
+tests/events rc=0 SUMMARY MOD-H pass=22 fail=0 contractVersion=1.0.0
+tests/statistics rc=0 SUMMARY MOD-I pass=24 fail=0 contractVersion=1.0.0
+tests/vector rc=0 SUMMARY MOD-K pass=22 fail=0 contractVersion=1.0.0
+tests/demo01 rc=0 SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0
+tests/demo02 rc=0 SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0
+tests/demo03 rc=0 SUMMARY DEMO-03 pass=16 fail=0 contractVersion=1.0.0
+tests/migrate rc=0 SUMMARY MIG-01 pass=17 fail=0 contractVersion=1.0.0
+
+## 3. QA-01 M1
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0 RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 50ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 74ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1096ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 64ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3828ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 4. ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 253 (python=148, js/ts=1), imports checked: 641, resolved edges: 172
+layer file counts: adapters=37, contracts=51, core=11, editors=64, hosts=10, shell=7, tests=59, workers=14
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## 5. check.py, git, pycache/process/task-evidence checks
+### check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 36 tasks, 104 cases, current FIX-GUARD-01
+
+### check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 36 tasks, 104 cases, current FIX-GUARD-01
+
+### check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 36 tasks, 104 cases, current FIX-GUARD-01
+BASELINE MATCH 122 listed files (additions not checked)
+
+### git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? demo/
+?? docs/
+?? editors/
+?? experiments/
+?? h01/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+?? workers/
+
+### git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+### git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+### git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+### pycache check (changed/repaired dirs; must be empty)
+$ find tools/prism tools/fileio tools/gap tools/document tools/slides tools/image tools/wps tools/references tools/plots tools/events tools/statistics tools/vector tools/demo01 tools/demo02 tools/demo03 tools/migrate tools/ext_a04 docs/workstation/evidence/FIX-GUARD-01 -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+### external process check (legacy app/Office/external desktop/GUI/ImageJHelper must be empty)
+$ pgrep -f '[I]mageJHelper' || true; ps -axo comm= | grep -Ei 'LabArchive|OpenLab|ImageJHelper|/Contents/MacOS/wpsoffice$|/soffice$|powerpnt|Microsoft PowerPoint|SPSSStatistics|spssengine|FlowJo|Adobe Illustrator|EndNote|Zotero|OriginPro|Origin|ImageJ|Fiji|Prism|winword' | grep -v grep || true
+rc=0
+(no output)
+
+### pre-existing macOS WPS Finder extension appex note (OS-managed, started before this task; not launched by tests)
+$ ps -axo pid=,lstart=,comm= | grep -Ei 'WPSFinderMenu|recentfiles' | grep -v grep || true
+rc=0
+742 Wed Dec 16 16:45:50 2026     /Applications/wpsoffice.app/Contents/PlugIns/WPSFinderMenu.appex/Contents/MacOS/WPSFinderMenu
+  774 Wed Dec 16 16:45:51 2026     /Applications/wpsoffice.app/Contents/PlugIns/recentfiles.appex/Contents/MacOS/recentfiles
+
+### task/evidence check
+$ python3 -c "import json,os; d=json.load(open('docs/workstation/tasks.json')); t=[x for x in d['tasks'] if x['id']=='FIX-GUARD-01'][0]; print('FIX-GUARD-01',t['state'],t.get('owner'),len(t.get('evidence',[])),repr(t.get('reviewer')),repr(t.get('blocker'))); print('evidenceAllExist',all(os.path.isfile('docs/workstation/'+p) for p in t.get('evidence',[]))); print('current',d['current'],'tasks',len(d['tasks']),'states',{s:sum(1 for x in d['tasks'] if x['state']==s) for s in sorted({x['state'] for x in d['tasks']})}); print([(x['id'],x['state']) for x in d['tasks'] if x['id'] in ('FIX-GUARD-01','EXT-A04','GAP-01','WIN-01')])"
+rc=0
+FIX-GUARD-01 REVIEW 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 FIX-GUARD-01-build-01，2026-12-17） 15 '' ''
+evidenceAllExist True
+current FIX-GUARD-01 tasks 36 states {'DONE': 31, 'REVIEW': 1, 'TODO': 4}
+[('WIN-01', 'TODO'), ('GAP-01', 'DONE'), ('EXT-A04', 'DONE'), ('FIX-GUARD-01', 'REVIEW')]
+
+## 6. frozen contracts 56 files
+rc=0
+compared 56 diffs []
+
+## 7. FIX-GUARD prestate / 17-runner guard sync
+protectedTreeFileCount=1441 (expected 1441); protected diffs=[]
+reference fixtures compared=7 diffs=[]
+catalog sha now=0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe matchPrestate=True
+17 authorized runner original hashes recorded=17; all changed=True; missing=[]
+fix_guard scope applied for all 17=True; unauthorized diffs total=0
+ext_a04 authorizedRegressionGuardOriginalHashes 13 still differ/marker=True
+
+## 8. 01-env-and-files.txt hash consistency
+mismatched: none
+
+## 9. repository leftover / pycache scan
+leftover .labarchive_txn/.labarchive_backups: none
+pycache dirs: none
+
+## 10. evidence files (15 total; self-hash omitted for 08-final-check.txt)
+b7f52547fa2a5848fc98db75830427fdac35da923205d3c837523035d0bd0a38  00-pre-state.json  207165 bytes
+496f10b2237a40bbe4be1d01449ad796879ccf370ae22f992e676bb0514181b5  01-env-and-files.txt  3542 bytes
+2ad73dd0f2197c8ae741ae51fa7a6ce02686d0945e2266491a680c7b16c4bde1  02-prism-tests.json  10365 bytes
+2e705044a0a7f91dd9c3e5cf4e9d3b8339bcb6a5adcaef53695d8874ffc1b8fc  02-prism-tests.txt  6750 bytes
+2ffef08a52868af0fa4d93094a17d8c67cf66df6e3a3d169dbfcf2b13f0228e4  03-fileio-tests.json  9151 bytes
+98070b4c6d0c2291897b9762ffd04c8145f645171ff3215c752468de54baa79d  03-fileio-tests.txt  5504 bytes
+681c1607cbb399d6e22707a89a92b7f5bbb5a34969fd65aebaea1d8caa1356bf  04-gap-tests.json  10380 bytes
+3b5184ee126cacba15f7b384800f89d2963a6b1021241a2753240ff77a0f04a6  04-gap-tests.txt  5477 bytes
+f11d3512518ffa1e76e8d1d5e98da1b5935c2f85b0e70bca84a3d94a9f9ad480  05-all-suites.json  10750 bytes
+cfbfc67728639627e591d4c9176e1bde792086d750b884c3d310f2f662fa7556  06-guard-sync-original-and-new-hashes.json  106422 bytes
+b534a090884609d57283a0ff48bb3bcad0db737c8e0199ced29202dbc025017d  07-boundary-static.json  12783 bytes
+(this file)  08-final-check.txt
+ab2adc48cd2ee9e1346db7f03e3855e4386d1921ef0787e2e7014ad143fe7603  ADR-16-guard-sync.md  11996 bytes
+23afc62fb9ede49b5c46e756e1f8491b20a15f397fe8cb56a68195b0ed0bf617  README.md  11784 bytes
+5606bb258563a6d818e8bb8cf49c3db1551c6d3c3cb58164bf55e0d1d44a840d  WORKLOG.md  14457 bytes
+
+## scope / boundary confirmation
+- What changed: only the guard exemption sections of 17 cross-task prestate runner files plus GAP-01 G11 read-only assertion sync; no business modules (editors/adapters/workers/core/shell/hosts/demo), no tests/, no contracts/, no catalog.tsv, no old evidence/prestate JSON, no fixtures, no tools/grid read_grid_tests.py edits.
+- Prestate: 00-pre-state.json captured FIX-GUARD-01 TODO/current=FIX-GUARD-01/36 tasks/DONE 31, 1441 protected old files hashes, 17 authorized runner original hashes, 7 reference fixtures, contracts frozen 56 diff [], catalog SHA 0ece6bac…, before results prism 49/1, fileio 30/1, gap 14/2/all others green; final protectedTree diffs=[]; 17 original runner hashes all differ from new hashes (all 17 changed); each runner fix_guard_scope = historical prestate protectedTreeHashes ∩ 17-runner set computed by script; all required fixGuard/EXT-A04 scope files changed (including fileio/prism/gap/ext_a04 required sets and demo01 required fix_docver session.py); demo01 allowed-but-not-required tests/document/run_tests.py stayed unchanged per its existing guard; unauthorized prestate diffs total=0.
+- Fix details: iterated exact guard sync files: tools/prism/run_prism_tests.py B03 ext_a04_scope (grid 3) only, rest 574 files identical; tools/fileio/run_fileio_tests.py B03 fix_docver_scope (3), ext_a04_scope (grid 3), fix_guard_scope (document/prism runners), all declared scopes changed and all other protected files identical; tools/gap/run_gap_tests.py B02 ext_a04_scope (grid3+13 runners) and fix_guard_scope (15 runners) all declared scope files changed, rest identical; G11 renamed G11_tool_read_only_no_repo_mutation_and_valid_tasks, keeps tasks/catalog/GAP-prestate hashes unchanged across build/report/write, r2 report==REPORT, catalog SHA matches GAP prestate, validates tasks list non-empty >=34/unique IDs/nonempty IDs/valid states/current exists, removes expired frozen 34/GAP-01/DONE29 checks, total checks stays 16; tools/ext_a04/run_ext_a04_tests.py B01 fix_guard_scope (fileio/gap/prism) all changed while preserving 1423 protected count and authorizedRegressionGuardOriginalHashes 13 still different/marker authorizedExtA04Scope; 13 older regression runners add exact fix_guard_scope and preserve ext_a04/fix_docver scopes, assertion IDs/expected values/counts unchanged.
+- Boundary: all business/contracts/tests/demo/mac/win/fixtures/catalog/tools-grid protected files 0 diffs; old evidence protected count 803 0 diffs; reference 7 diffs=[]; contracts 56 diffs=[]; 17 runner imports contain no third-party packages and no forbidden network/GUI modules (test harness existing stdlib imports only; no new imports added by this sync), no downloads/install/network/GUI/external desktop execution; build/imagej present=True; no residual GUI/Office/legacy/ImageJHelper/Java main process (pre-existing macOS WPS Finder extension appex OS-managed since Dec 16, not launched by tests); no __pycache__/repository state dirs; env01 mismatched=[]; sanitization hits=[].
+- Final results: prism A rc=0 B rc=0 (SUMMARY MOD-C pass=50 fail=0 contractVersion=1.0.0 / SUMMARY MOD-C pass=50 fail=0 contractVersion=1.0.0; outcomeEqual=True; raw minus ranAt=True; normalizedMetadataEqual=True; scenarioEqual=True); fileio A rc=0 B rc=0 (SUMMARY IO-01 pass=31 fail=0 contractVersion=1.0.0 / SUMMARY IO-01 pass=31 fail=0 contractVersion=1.0.0; outcomeEqual=True; raw minus ranAt=False but details differ only filesystem inode/mtimeNs fields in ['S01_read_snapshot_no_side_effects_and_idempotent', 'S02_single_write_atomic_backup_mode_inode_receipt_journal', 'S05_stale_stat_version_conflict_same_bytes_new_inode'], matching existing IO-01 verification normalization; normalizedMetadataEqual=True; scenario files rawEqual=False metadataOnly=True normalizedEqual=True); gap A rc=0 B rc=0 (SUMMARY GAP-01 pass=16 fail=0 contractVersion=1.0.0 / SUMMARY GAP-01 pass=16 fail=0 contractVersion=1.0.0; outcomeEqual=True; raw minus ranAt=True; normalizedMetadataEqual=True; scenarioEqual=True); other suites: contracts rc=0 (SUMMARY PACT-01 pass=97 fail=0 contractVersion=1.0.0); links rc=0 (SUMMARY LINK-01 pass=25 fail=0 contractVersion=1.0.0); shell rc=0 (SUMMARY SHELL-01 pass=46 fail=0 contractVersion=1.0.0); store rc=0 (SUMMARY STORE-01 pass=27 fail=0 contractVersion=1.0.0); grid rc=0 (SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0); ext_a04 rc=0 (SUMMARY EXT-A04 pass=20 fail=0 contractVersion=1.0.0); document rc=0 (SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0); slides rc=0 (SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0); image rc=0 (SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0); wps rc=0 (SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0); references rc=0 (SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0); plots rc=0 (SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0); events rc=0 (SUMMARY MOD-H pass=22 fail=0 contractVersion=1.0.0); statistics rc=0 (SUMMARY MOD-I pass=24 fail=0 contractVersion=1.0.0); vector rc=0 (SUMMARY MOD-K pass=22 fail=0 contractVersion=1.0.0); demo01 rc=0 (SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0); demo02 rc=0 (SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0); demo03 rc=0 (SUMMARY DEMO-03 pass=16 fail=0 contractVersion=1.0.0); migrate rc=0 (SUMMARY MIG-01 pass=17 fail=0 contractVersion=1.0.0); M1 rc=0 (RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0); ARCH rc=0 (files scanned: 253 (python=148, js/ts=1), imports checked: 641, resolved edges: 172 / layer file counts: adapters=37, contracts=51, core=11, editors=64, hosts=10, shell=7, tests=59, workers=14 / violations: 0 {} / RESULT: ARCH CHECK PASS); check.py modes={'check.py --sync': 0, 'check.py': 0, 'check.py --baseline': 0}; prestate protected 1441 diffs=[]; protected runner original/new changed=True; protectedTree 1441; reference 7 diffs=[]; contracts 56=compared 56 diffs []; evidence 15 files.

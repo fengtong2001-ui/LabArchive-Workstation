@@ -1,0 +1,31 @@
+# FIX-GUARD-01 环境与文件清单（01-env-and-files）
+
+时间：2026-12-17T14:53:10+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无网络；无新依赖下载/安装；无 numpy/pandas/scipy/PIL/cairo/tkinter/PyQt/PySide；未启动 GUI/Office/外部桌面软件窗口或进程；未读写真实用户数据/库/配置）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：仅修改 17 个跨任务 prestate 守卫 runner 的授权豁免段与 GAP-01 G11 只读断言（tools/prism、tools/fileio、tools/gap 及 14 个下游 runner）；交接资料 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；新证据目录 docs/workstation/evidence/FIX-GUARD-01/FIX-GUARD-01-build-01/；未修改业务模块/contracts/tests/旧证据/夹具/catalog.tsv/tools/grid。
+
+## modified runner files (17)
+4f8196e332cf02e3144ce9a1b5f9fa3d69983841bb764446c818dde9b71cdd0d    106631  tools/demo01/run_demo01_tests.py
+71c150ff4611223da786fb1d5becea074bfbec687172ca9047afb156b583b176     91066  tools/demo02/run_demo02_tests.py
+6b3b9746b5e49cd1d6a9c05e6fea2119a619f0d697f5e5ffb6888c74f00242b4     93829  tools/demo03/run_demo03_tests.py
+ae54c76462e1f3e8a57bdef05f8054e417257ed2693fcc0d01a476978081c08b     63127  tools/document/run_document_tests.py
+e5fa577ea3f5eeb852ae34d8bfcc6f0a594dca7faa6baff438299b2289f8a404     63148  tools/events/run_events_tests.py
+d401e9bfb5caaea7c83180422f63856a55358f4c5ba9668c1bebcb6b8af221c2     78117  tools/ext_a04/run_ext_a04_tests.py
+676b4776b6b6bd6cfb1715a941f30ad30a4377d9687ef3d50793dc1c1f64288e     47878  tools/fileio/run_fileio_tests.py
+38c88422316e1911693b79ce183ad50294491ce01c7766ccc074d5d8c896de3c     42574  tools/gap/run_gap_tests.py
+2b192e39ed4a33af9802a64c0a2b8bbc61c904d7e1007ec35862dbf0f6603a34     55545  tools/image/run_image_tests.py
+b5fa8f20a732051b4f7f6fc05a5bbfb5d830711959deed01533ab33c01fafed6     65525  tools/migrate/run_migrate_tests.py
+da63254537a73627197fab4875e8e00858455136dba312aae9fc7245b1114501     64741  tools/plots/run_plots_tests.py
+d850614c0ff7e996c0c41a191a46f1e8b7cfe2e0400e258a463071d15ef89cc6     49679  tools/prism/run_prism_tests.py
+a8b77c43399f7f0d74017e18eabc1a0c1db8d419e427588b60401a636d8bb317     80285  tools/references/run_references_tests.py
+0d21ab40c46495fcff2bc9c9820575192d411a670b8b0e8f6d4f45b3e451c1b7     96913  tools/slides/run_slides_tests.py
+f0ad82398562217d7e6b8c1cf17d2a1779d4f93471d136a691f2542fc47cb4a1     74704  tools/statistics/run_statistics_tests.py
+8c02a3253289bb8227a57b28da1b65f5e98ccbec643195529e2b068f691146d6     95201  tools/vector/run_vector_tests.py
+20e7fb9544f01499d258e7d542eab5f781a2bb85b17528c73732bc86c8e93b21     74749  tools/wps/run_wps_tests.py
+
+## 说明
+- 本任务不修改任何业务代码/测试断言/旧证据/契约/夹具；仅按 FIX-DOCVER-01/EXT-A04 先例更新 17 个跨任务 prestate 守卫 runner 的授权范围豁免（原散列/新散列/豁免集合/实际变更详见 06-guard-sync-original-and-new-hashes.json）与 GAP-01 G11 过期任务表冻结计数断言（改为只读不变量+任务结构合法性）。
+- 17 个 runner 原散列记录在 00-pre-state.json 的 authorizedGuardSyncOriginalHashes；FIX-GUARD prestate protectedTree 1441 文件 0 差异；参考夹具 7、contracts 56、catalog SHA 0 变化；无新增依赖/网络/GUI/外部桌面进程；所有交叉回归通过且行为断言总数不变。
+- 01 不列自身/证据散列；08 统一列证据散列；00/02–07/ADR-16/README/WORKLOG 见本目录。
+

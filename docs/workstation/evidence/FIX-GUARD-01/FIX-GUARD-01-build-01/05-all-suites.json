@@ -1,0 +1,423 @@
+{
+  "task": "FIX-GUARD-01",
+  "capturedAt": "2026-12-17T14:53:10+08:00",
+  "prism": {
+    "suite": "prism",
+    "rcA": 0,
+    "rcB": 0,
+    "A": {
+      "summary": "SUMMARY MOD-C pass=50 fail=0 contractVersion=1.0.0",
+      "pass": 50,
+      "fail": 0
+    },
+    "B": {
+      "summary": "SUMMARY MOD-C pass=50 fail=0 contractVersion=1.0.0",
+      "pass": 50,
+      "fail": 0
+    },
+    "ABOutcomeEqual": true,
+    "ABEqualWithoutRanAt": true,
+    "ABEqualSanitized": true,
+    "ABEqualNormalizedFilesystemMetadata": true,
+    "ABDetailDiffOnlyFilesystemMetadata": true,
+    "ABDetailDiffResultIds": [],
+    "scenarioFilesEqual": true,
+    "scenarioFiles": [
+      "02-prism-tests.json",
+      "03-q01-worker-ttest.json",
+      "04-c01-column-exclusion.json",
+      "05-c02-ttest-parameters.json",
+      "06-c03-graph-version-style.json",
+      "07-store-hooks.json"
+    ],
+    "scenarioFilesEqualNormalized": true,
+    "scenarioDiffOnlyFilesystemMetadata": true,
+    "scenarioDetails": {
+      "03-q01-worker-ttest.json": {
+        "equal": true,
+        "metadataOnly": true,
+        "normalizedEqual": true
+      },
+      "04-c01-column-exclusion.json": {
+        "equal": true,
+        "metadataOnly": true,
+        "normalizedEqual": true
+      },
+      "05-c02-ttest-parameters.json": {
+        "equal": true,
+        "metadataOnly": true,
+        "normalizedEqual": true
+      },
+      "06-c03-graph-version-style.json": {
+        "equal": true,
+        "metadataOnly": true,
+        "normalizedEqual": true
+      },
+      "07-store-hooks.json": {
+        "equal": true,
+        "metadataOnly": true,
+        "normalizedEqual": true
+      }
+    },
+    "jpath": "out/02-prism-tests.json"
+  },
+  "fileio": {
+    "suite": "fileio",
+    "rcA": 0,
+    "rcB": 0,
+    "A": {
+      "summary": "SUMMARY IO-01 pass=31 fail=0 contractVersion=1.0.0",
+      "pass": 31,
+      "fail": 0
+    },
+    "B": {
+      "summary": "SUMMARY IO-01 pass=31 fail=0 contractVersion=1.0.0",
+      "pass": 31,
+      "fail": 0
+    },
+    "ABOutcomeEqual": true,
+    "ABEqualWithoutRanAt": false,
+    "ABEqualSanitized": false,
+    "ABEqualNormalizedFilesystemMetadata": true,
+    "ABDetailDiffOnlyFilesystemMetadata": true,
+    "ABDetailDiffResultIds": [
+      "S01_read_snapshot_no_side_effects_and_idempotent",
+      "S02_single_write_atomic_backup_mode_inode_receipt_journal",
+      "S05_stale_stat_version_conflict_same_bytes_new_inode"
+    ],
+    "scenarioFilesEqual": false,
+    "scenarioFiles": [
+      "02-fileio-tests.json",
+      "03-single-write-restore.json",
+      "04-conflicts-and-guards.json",
+      "05-multitarget-compensation.json",
+      "06-t04-crash-stages.json",
+      "07-journal-and-receipts.json"
+    ],
+    "scenarioFilesEqualNormalized": true,
+    "scenarioDiffOnlyFilesystemMetadata": true,
+    "scenarioDetails": {
+      "03-single-write-restore.json": {
+        "equal": false,
+        "metadataOnly": true,
+        "normalizedEqual": true
+      },
+      "04-conflicts-and-guards.json": {
+        "equal": true,
+        "metadataOnly": true,
+        "normalizedEqual": true
+      },
+      "05-multitarget-compensation.json": {
+        "equal": false,
+        "metadataOnly": true,
+        "normalizedEqual": true
+      },
+      "06-t04-crash-stages.json": {
+        "equal": true,
+        "metadataOnly": true,
+        "normalizedEqual": true
+      },
+      "07-journal-and-receipts.json": {
+        "equal": false,
+        "metadataOnly": true,
+        "normalizedEqual": true
+      }
+    },
+    "jpath": "out/02-fileio-tests.json"
+  },
+  "gap": {
+    "suite": "gap",
+    "rcA": 0,
+    "rcB": 0,
+    "A": {
+      "summary": "SUMMARY GAP-01 pass=16 fail=0 contractVersion=1.0.0",
+      "pass": 16,
+      "fail": 0
+    },
+    "B": {
+      "summary": "SUMMARY GAP-01 pass=16 fail=0 contractVersion=1.0.0",
+      "pass": 16,
+      "fail": 0
+    },
+    "ABOutcomeEqual": true,
+    "ABEqualWithoutRanAt": true,
+    "ABEqualSanitized": true,
+    "ABEqualNormalizedFilesystemMetadata": true,
+    "ABDetailDiffOnlyFilesystemMetadata": true,
+    "ABDetailDiffResultIds": [],
+    "scenarioFilesEqual": true,
+    "scenarioFiles": [
+      "02-gap-tests.json",
+      "03-gap-matrix.json",
+      "04-summary-by-profile-platform.json",
+      "04-summary-by-profile-platform.md",
+      "05-gaps-and-p0-blockers.json",
+      "05-gaps-and-p0-blockers.md",
+      "06-p1p2-extension-cards.json",
+      "06-p1p2-extension-cards.md",
+      "07-external-unverified-and-platforms.json",
+      "07-external-unverified-and-platforms.md"
+    ],
+    "scenarioFilesEqualNormalized": true,
+    "scenarioDiffOnlyFilesystemMetadata": true,
+    "scenarioDetails": {
+      "03-gap-matrix.json": {
+        "equal": true,
+        "metadataOnly": true,
+        "normalizedEqual": true
+      },
+      "04-summary-by-profile-platform.json": {
+        "equal": true,
+        "metadataOnly": true,
+        "normalizedEqual": true
+      },
+      "04-summary-by-profile-platform.md": {
+        "equal": true,
+        "metadataOnly": true,
+        "normalizedEqual": true
+      },
+      "05-gaps-and-p0-blockers.json": {
+        "equal": true,
+        "metadataOnly": true,
+        "normalizedEqual": true
+      },
+      "05-gaps-and-p0-blockers.md": {
+        "equal": true,
+        "metadataOnly": true,
+        "normalizedEqual": true
+      },
+      "06-p1p2-extension-cards.json": {
+        "equal": true,
+        "metadataOnly": true,
+        "normalizedEqual": true
+      },
+      "06-p1p2-extension-cards.md": {
+        "equal": true,
+        "metadataOnly": true,
+        "normalizedEqual": true
+      },
+      "07-external-unverified-and-platforms.json": {
+        "equal": true,
+        "metadataOnly": true,
+        "normalizedEqual": true
+      },
+      "07-external-unverified-and-platforms.md": {
+        "equal": true,
+        "metadataOnly": true,
+        "normalizedEqual": true
+      }
+    },
+    "jpath": "out/02-gap-tests.json"
+  },
+  "suites": {
+    "contracts": {
+      "rc": 0,
+      "summary": "SUMMARY PACT-01 pass=97 fail=0 contractVersion=1.0.0",
+      "pass": 97,
+      "fail": 0,
+      "outDir": "out"
+    },
+    "links": {
+      "rc": 0,
+      "summary": "SUMMARY LINK-01 pass=25 fail=0 contractVersion=1.0.0",
+      "pass": 25,
+      "fail": 0,
+      "outDir": "out"
+    },
+    "shell": {
+      "rc": 0,
+      "summary": "SUMMARY SHELL-01 pass=46 fail=0 contractVersion=1.0.0",
+      "pass": 46,
+      "fail": 0,
+      "outDir": "out"
+    },
+    "store": {
+      "rc": 0,
+      "summary": "SUMMARY STORE-01 pass=27 fail=0 contractVersion=1.0.0",
+      "pass": 27,
+      "fail": 0,
+      "outDir": "out"
+    },
+    "grid": {
+      "rc": 0,
+      "summary": "SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0",
+      "pass": 56,
+      "fail": 0,
+      "outDir": "out"
+    },
+    "ext_a04": {
+      "rc": 0,
+      "summary": "SUMMARY EXT-A04 pass=20 fail=0 contractVersion=1.0.0",
+      "pass": 20,
+      "fail": 0,
+      "outDir": "out"
+    },
+    "document": {
+      "rc": 0,
+      "summary": "SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0",
+      "pass": 47,
+      "fail": 0,
+      "outDir": "out"
+    },
+    "slides": {
+      "rc": 0,
+      "summary": "SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0",
+      "pass": 57,
+      "fail": 0,
+      "outDir": "out"
+    },
+    "image": {
+      "rc": 0,
+      "summary": "SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0",
+      "pass": 30,
+      "fail": 0,
+      "outDir": "out"
+    },
+    "wps": {
+      "rc": 0,
+      "summary": "SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0",
+      "pass": 44,
+      "fail": 0,
+      "outDir": "out"
+    },
+    "references": {
+      "rc": 0,
+      "summary": "SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0",
+      "pass": 46,
+      "fail": 0,
+      "outDir": "out"
+    },
+    "plots": {
+      "rc": 0,
+      "summary": "SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0",
+      "pass": 22,
+      "fail": 0,
+      "outDir": "out"
+    },
+    "events": {
+      "rc": 0,
+      "summary": "SUMMARY MOD-H pass=22 fail=0 contractVersion=1.0.0",
+      "pass": 22,
+      "fail": 0,
+      "outDir": "out"
+    },
+    "statistics": {
+      "rc": 0,
+      "summary": "SUMMARY MOD-I pass=24 fail=0 contractVersion=1.0.0",
+      "pass": 24,
+      "fail": 0,
+      "outDir": "out"
+    },
+    "vector": {
+      "rc": 0,
+      "summary": "SUMMARY MOD-K pass=22 fail=0 contractVersion=1.0.0",
+      "pass": 22,
+      "fail": 0,
+      "outDir": "out"
+    },
+    "demo01": {
+      "rc": 0,
+      "summary": "SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0",
+      "pass": 35,
+      "fail": 0,
+      "outDir": "out"
+    },
+    "demo02": {
+      "rc": 0,
+      "summary": "SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0",
+      "pass": 43,
+      "fail": 0,
+      "outDir": "out"
+    },
+    "demo03": {
+      "rc": 0,
+      "summary": "SUMMARY DEMO-03 pass=16 fail=0 contractVersion=1.0.0",
+      "pass": 16,
+      "fail": 0,
+      "outDir": "out"
+    },
+    "migrate": {
+      "rc": 0,
+      "summary": "SUMMARY MIG-01 pass=17 fail=0 contractVersion=1.0.0",
+      "pass": 17,
+      "fail": 0,
+      "outDir": "out"
+    }
+  },
+  "m1": {
+    "rc": 0,
+    "summary": "RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0",
+    "pass": 215,
+    "fail": 0,
+    "steps": "6/6"
+  },
+  "arch": {
+    "rc": 0,
+    "lines": [
+      "files scanned: 253 (python=148, js/ts=1), imports checked: 641, resolved edges: 172",
+      "layer file counts: adapters=37, contracts=51, core=11, editors=64, hosts=10, shell=7, tests=59, workers=14",
+      "violations: 0 {}",
+      "RESULT: ARCH CHECK PASS"
+    ]
+  },
+  "checks": {
+    "check.py --sync": {
+      "rc": 0
+    },
+    "check.py": {
+      "rc": 0
+    },
+    "check.py --baseline": {
+      "rc": 0
+    },
+    "git status --short --branch": {
+      "rc": 0
+    },
+    "git diff --cached --stat": {
+      "rc": 0
+    },
+    "git rev-parse HEAD": {
+      "rc": 0
+    },
+    "git branch --show-current": {
+      "rc": 0
+    },
+    "pycache check (changed/repaired dirs; must be empty)": {
+      "rc": 0
+    },
+    "external process check (legacy app/Office/external desktop/GUI/ImageJHelper must be empty)": {
+      "rc": 0
+    },
+    "pre-existing macOS WPS Finder extension appex note (OS-managed, started before this task; not launched by tests)": {
+      "rc": 0
+    },
+    "task/evidence check": {
+      "rc": 0
+    }
+  },
+  "summary": {
+    "allSuitesExitZero": true,
+    "prismPassFail": [
+      50,
+      0
+    ],
+    "fileioPassFail": [
+      31,
+      0
+    ],
+    "gapPassFail": [
+      16,
+      0
+    ],
+    "m1": [
+      215,
+      0
+    ],
+    "archRc": 0,
+    "checkRcs": {
+      "check.py --sync": 0,
+      "check.py": 0,
+      "check.py --baseline": 0
+    }
+  }
+}

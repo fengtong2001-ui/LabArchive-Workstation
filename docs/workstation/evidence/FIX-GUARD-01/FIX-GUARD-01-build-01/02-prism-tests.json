@@ -1,0 +1,262 @@
+{
+  "task": "MOD-C",
+  "contractVersion": "1.0.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-17T14:53:11+0800",
+  "pass": 50,
+  "fail": 0,
+  "scope": "Q01 numeric baseline, C01 column table/exclusion, C02 equal-variance/Welch, C03 result/graph versioning/styles, STORE hooks",
+  "results": [
+    {
+      "id": "B01_contract_version",
+      "ok": true,
+      "detail": "1.0.0"
+    },
+    {
+      "id": "B02_frozen_contracts_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B03_protected_existing_files_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 577, \"diffs\": [], \"authorizedExtA04Scope\": [\"editors/grid/README.md\", \"editors/grid/editor.py\", \"editors/grid/workbook.py\"], \"authorizedExtA04Changed\": [\"editors/grid/README.md\", \"editors/grid/editor.py\", \"editors/grid/workbook.py\"], \"authorizedFixGuardScope\": [], \"authorizedFixGuardChanged\": []}"
+    },
+    {
+      "id": "B04_ref01_stats_evidence_unchanged",
+      "ok": true,
+      "detail": "{\"diffs\": []}"
+    },
+    {
+      "id": "B05_prism_editor_stdlib_only_no_worker_core_ui",
+      "ok": true,
+      "detail": "{\"badImports\": [], \"forbiddenHits\": []}"
+    },
+    {
+      "id": "B06_stats_worker_stdlib_only_no_editor_core_ui",
+      "ok": true,
+      "detail": "{\"badImports\": [], \"forbiddenHits\": []}"
+    },
+    {
+      "id": "B07_no_direct_filesystem_imports_in_prism_worker",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "B08_error_codes_exist_in_frozen_contract",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "Q01_01_r1_equal_variance_matches_plan_and_schema",
+      "ok": true,
+      "detail": "{\"t\": -3.6742346141747673, \"df\": 4, \"p\": 0.02131164112875673, \"schemaErrors\": []}"
+    },
+    {
+      "id": "Q01_02_r1_equal_variance_matches_ref01_baseline",
+      "ok": true,
+      "detail": "{\"t\": -3.6742346141747673, \"p\": 0.02131164112875673, \"refP\": 0.02131164112875673}"
+    },
+    {
+      "id": "Q01_03_r2_equal_variance_matches_plan_and_ref_baseline",
+      "ok": true,
+      "detail": "{\"t\": -1.224744871391589, \"df\": 4, \"p\": 0.2878641347266906, \"ci\": [-6.533915871055039, 2.533915871055039]}"
+    },
+    {
+      "id": "Q01_04_r1_welch_matches_ref_baseline",
+      "ok": true,
+      "detail": "{\"t\": -3.6742346141747673, \"df\": 4.0, \"p\": 0.02131164112875673}"
+    },
+    {
+      "id": "Q01_05_r2_welch_matches_ref_baseline",
+      "ok": true,
+      "detail": "{\"t\": -1.224744871391589, \"df\": 2.56, \"p\": 0.3213418550431948}"
+    },
+    {
+      "id": "Q01_06_welch_ci_structural_no_independent_reference",
+      "ok": true,
+      "detail": "{\"ci\": [-7.740656389274687, 3.7406563892746867], \"tCrit\": 3.515419735592765}"
+    },
+    {
+      "id": "W01_excluded_cell_matches_ref01_exclusion_baseline",
+      "ok": true,
+      "detail": "{\"n\": {\"B\": 2, \"C\": 3}, \"t\": -4.2, \"p\": 0.024632078176939243}"
+    },
+    {
+      "id": "W02_empty_cell_distinct_from_excluded_in_metadata_and_digest",
+      "ok": true,
+      "detail": "{\"exclusions\": [], \"empty\": [{\"column\": \"B\", \"row\": 4}], \"digestDiff\": true}"
+    },
+    {
+      "id": "W03_all_equal_zero_variance_rejected_explicitly",
+      "ok": true,
+      "detail": "{\"error\": \"zero_variance\"}"
+    },
+    {
+      "id": "W04_insufficient_samples_and_group_count_rejected",
+      "ok": true,
+      "detail": "{\"single\": \"insufficient_samples\", \"groups\": \"invalid_group_count\"}"
+    },
+    {
+      "id": "W05_non_numeric_and_non_finite_values_rejected_not_coerced_to_zero",
+      "ok": true,
+      "detail": "{\"text\": \"non_numeric_value\", \"nan\": \"non_finite_value\"}"
+    },
+    {
+      "id": "W06_unsupported_alternative_version_alpha_rejected",
+      "ok": true,
+      "detail": "{\"alt\": \"unsupported_operation\", \"ver\": \"unsupported_version\"}"
+    },
+    {
+      "id": "W07_one_group_constant_other_varied_computable",
+      "ok": true,
+      "detail": "{\"equalT\": -3.779644730092272, \"welchDf\": 2.0}"
+    },
+    {
+      "id": "W08_result_metadata_precision_outputs_complete",
+      "ok": true,
+      "detail": "{\"engine\": {\"name\": \"labarchive.workers.stats.ttest\", \"version\": \"1.0.0\"}, \"parameters\": {\"equal_variance\": true, \"alternative\": \"two-sided\", \"alpha\": 0.05, \"confidenceLevel\": 0.95}}"
+    },
+    {
+      "id": "C01_01_paste_two_columns_builds_column_table",
+      "ok": true,
+      "detail": "{\"columns\": [\"B\", \"C\"], \"rows\": [2, 3, 4, 5], \"B\": [1, 2, 3]}"
+    },
+    {
+      "id": "C01_02_excluded_cell_retains_value_and_flag",
+      "ok": true,
+      "detail": "{\"B4\": {\"value\": 3, \"excluded\": true}, \"B5State\": \"empty\"}"
+    },
+    {
+      "id": "C01_03_empty_cell_cannot_be_excluded",
+      "ok": true,
+      "detail": "{\"error\": \"invalid_command\"}"
+    },
+    {
+      "id": "C01_04_excluded_cell_dropped_and_reported_with_empty_cells",
+      "ok": true,
+      "detail": "{\"n\": {\"B\": 2, \"C\": 3}, \"t\": -4.2, \"p\": 0.024632078176939243, \"exclusions\": [{\"column\": \"B\", \"row\": 4, \"value\": 3}], \"empty\": [{\"column\": \"B\", \"row\": 5}, {\"column\": \"C\", \"row\": 5}]}"
+    },
+    {
+      "id": "C01_05_reopen_preserves_exclusion_flag_empty_state_and_result",
+      "ok": true,
+      "detail": "{\"B4\": \"excluded\", \"B5\": \"empty\"}"
+    },
+    {
+      "id": "C01_06_include_cell_restores_full_sample_and_original_statistics",
+      "ok": true,
+      "detail": "{\"p\": 0.02131164112875673, \"exclusions\": []}"
+    },
+    {
+      "id": "C01_07_clear_cell_becomes_empty_not_excluded_and_undo_restores",
+      "ok": true,
+      "detail": "{\"state\": \"value\", \"value\": 6, \"emptyCells\": [{\"column\": \"B\", \"row\": 5}, {\"column\": \"C\", \"row\": 4}, {\"column\": \"C\", \"row\": 5}]}"
+    },
+    {
+      "id": "C02_01_s1_equal_variance_initial_matches_plan",
+      "ok": true,
+      "detail": "{\"t\": -3.6742346141747673, \"p\": 0.02131164112875673, \"df\": 4}"
+    },
+    {
+      "id": "C02_02_result_metadata_method_input_exclusions_params_version_precision",
+      "ok": true,
+      "detail": "{\"method\": \"ttest_independent_two_sample\", \"engine\": {\"name\": \"labarchive.workers.stats.ttest\", \"version\": \"1.0.0\"}, \"paramsDigest\": \"sha256:e74345ce6280e0c7819cc6afba9f759b583115ecf893bfe1142154129cfd3731\"}"
+    },
+    {
+      "id": "C02_03_switch_to_welch_r1_keeps_input_digest_changes_params_and_result",
+      "ok": true,
+      "detail": "{\"df\": 4.0, \"p\": 0.02131164112875673}"
+    },
+    {
+      "id": "C02_04_edit_b4_3_to_6_recomputes_automatically_equal_variance",
+      "ok": true,
+      "detail": "{\"t\": -1.224744871391589, \"p\": 0.2878641347266906, \"version\": \"r3\"}"
+    },
+    {
+      "id": "C02_05_r2_welch_parameter_switch_matches_ref01_baseline",
+      "ok": true,
+      "detail": "{\"df\": 2.56, \"p\": 0.3213418550431948}"
+    },
+    {
+      "id": "C02_06_undo_restores_r1_data_and_result_with_same_version",
+      "ok": true,
+      "detail": "{\"B4\": 3, \"p\": 0.02131164112875673, \"version\": \"r4\"}"
+    },
+    {
+      "id": "C02_07_invalid_exclusion_clears_stale_result_with_explicit_error",
+      "ok": true,
+      "detail": "{\"state\": \"excluded\", \"error\": {\"group\": \"B\", \"usable\": 1, \"required\": 2, \"reason\": \"insufficient_samples\"}}"
+    },
+    {
+      "id": "C03_01_graph_series_points_and_default_styles",
+      "ok": true,
+      "detail": "{\"series\": [[\"B\", {\"pointShape\": \"circle\", \"color\": \"#195BBD\", \"pointSize\": 6.0, \"lineWidth\": 1.5}], [\"C\", {\"pointShape\": \"circle\", \"color\": \"#D9534F\", \"pointSize\": 6.0, \"lineWidth\": 1.5}]]}"
+    },
+    {
+      "id": "C03_02_series_style_change_keeps_data_version_and_updates_marker",
+      "ok": true,
+      "detail": "{\"style\": {\"pointShape\": \"square\", \"color\": \"#D9534F\", \"pointSize\": 8.0, \"lineWidth\": 2.0}, \"styleRevision\": 1}"
+    },
+    {
+      "id": "C03_03_data_edit_updates_result_and_graph_same_version_preserving_style",
+      "ok": true,
+      "detail": "{\"p\": 0.2878641347266906, \"style\": {\"pointShape\": \"square\", \"color\": \"#D9534F\", \"pointSize\": 8.0, \"lineWidth\": 2.0}, \"versions\": [\"r3\", \"r3\", \"r3\"]}"
+    },
+    {
+      "id": "C03_04_frozen_result_and_graph_snapshot_unchanged_by_edit",
+      "ok": true,
+      "detail": "{\"frozenP\": 0.02131164112875673, \"currentP\": 0.2878641347266906}"
+    },
+    {
+      "id": "C03_05_undo_restores_data_result_and_graph_same_version_style_kept",
+      "ok": true,
+      "detail": "{\"B4\": 3, \"p\": 0.02131164112875673, \"style\": {\"pointShape\": \"square\", \"color\": \"#D9534F\", \"pointSize\": 8.0, \"lineWidth\": 2.0}}"
+    },
+    {
+      "id": "C03_06_redo_updates_result_and_graph_again_preserving_style",
+      "ok": true,
+      "detail": "{\"p\": 0.2878641347266906, \"version\": \"r5\"}"
+    },
+    {
+      "id": "C03_07_plain_structured_outputs_for_document_and_graph_consumers",
+      "ok": true,
+      "detail": "{\"consumerValue\": 0.2878641347266906, \"consumerStyle\": \"square\"}"
+    },
+    {
+      "id": "C03_08_reopen_preserves_graph_style_parameters_and_same_version_result",
+      "ok": true,
+      "detail": "{\"reopenedP\": 0.2878641347266906, \"style\": {\"pointShape\": \"square\", \"color\": \"#D9534F\", \"pointSize\": 8.0, \"lineWidth\": 2.0}}"
+    },
+    {
+      "id": "C03_09_empty_undo_redo_error_envelopes",
+      "ok": true,
+      "detail": "{\"undo\": \"invalid_command\", \"redo\": \"invalid_command\"}"
+    },
+    {
+      "id": "ST01_open_prism_from_store_restores_exclusion_style_and_result",
+      "ok": true,
+      "detail": "{\"B4\": \"excluded\", \"p\": 0.024632078176939243}"
+    },
+    {
+      "id": "ST02_prism_draft_persisted_in_store_sandbox_only",
+      "ok": true,
+      "detail": "{\"draftRev\": 1}"
+    },
+    {
+      "id": "ST03_resume_prism_draft_after_restart_restores_included_value_and_result",
+      "ok": true,
+      "detail": "{\"B4\": \"value\", \"p\": 0.02131164112875673}"
+    },
+    {
+      "id": "ST04_prism_commit_and_original_write_closed",
+      "ok": true,
+      "detail": "{\"commit\": \"r2\", \"replay\": true}"
+    },
+    {
+      "id": "ST05_prism_committed_revision_reopens_with_same_values",
+      "ok": true,
+      "detail": "{\"p\": 0.02131164112875673}"
+    }
+  ]
+}

@@ -1,0 +1,2795 @@
+{
+  "task": "FIX-GUARD-01",
+  "capturedAt": "2026-12-17T14:53:10+08:00",
+  "authorizedGuardSyncRunnerPaths": [
+    "tools/demo01/run_demo01_tests.py",
+    "tools/demo02/run_demo02_tests.py",
+    "tools/demo03/run_demo03_tests.py",
+    "tools/document/run_document_tests.py",
+    "tools/events/run_events_tests.py",
+    "tools/ext_a04/run_ext_a04_tests.py",
+    "tools/fileio/run_fileio_tests.py",
+    "tools/gap/run_gap_tests.py",
+    "tools/image/run_image_tests.py",
+    "tools/migrate/run_migrate_tests.py",
+    "tools/plots/run_plots_tests.py",
+    "tools/prism/run_prism_tests.py",
+    "tools/references/run_references_tests.py",
+    "tools/slides/run_slides_tests.py",
+    "tools/statistics/run_statistics_tests.py",
+    "tools/vector/run_vector_tests.py",
+    "tools/wps/run_wps_tests.py"
+  ],
+  "runnerCount": 17,
+  "allRunnerOriginalHashesDifferFromNew": true,
+  "missingOriginalHashes": [],
+  "runners": [
+    {
+      "runner": "demo01",
+      "path": "tools/demo01/run_demo01_tests.py",
+      "prestatePath": "docs/workstation/evidence/DEMO-01/DEMO-01-build-01/00-pre-state.json",
+      "originalHash": "18cc5c7a219e555d96b9f128091e1424b3404f9e05d2b3cd7a5fe40034f9985b",
+      "newHash": "4f8196e332cf02e3144ce9a1b5f9fa3d69983841bb764446c818dde9b71cdd0d",
+      "originalSize": null,
+      "newSize": 106631,
+      "changed": true,
+      "fixGuardScope": [
+        "tools/document/run_document_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/prism/run_prism_tests.py"
+      ],
+      "declaredScopes": {
+        "fixGuard": [
+          "tools/document/run_document_tests.py",
+          "tools/fileio/run_fileio_tests.py",
+          "tools/prism/run_prism_tests.py"
+        ],
+        "extA04": [
+          "editors/grid/README.md",
+          "editors/grid/editor.py",
+          "editors/grid/workbook.py",
+          "tools/demo01/run_demo01_tests.py",
+          "tools/demo02/run_demo02_tests.py",
+          "tools/demo03/run_demo03_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/events/run_events_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/migrate/run_migrate_tests.py",
+          "tools/plots/run_plots_tests.py",
+          "tools/references/run_references_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/statistics/run_statistics_tests.py",
+          "tools/vector/run_vector_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "fixDocver": [
+          "editors/document/session.py",
+          "tests/document/run_tests.py",
+          "tests/document/README.md",
+          "tools/document/run_document_tests.py"
+        ]
+      },
+      "prestateProtectedCount": 1062,
+      "actualChangedVsPrestate": [
+        "editors/document/session.py",
+        "editors/grid/README.md",
+        "editors/grid/editor.py",
+        "editors/grid/workbook.py",
+        "tests/document/README.md",
+        "tools/document/run_document_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/prism/run_prism_tests.py"
+      ],
+      "scopeChecks": {
+        "fixGuard": {
+          "declaredCount": 3,
+          "inPrestate": [
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/prism/run_prism_tests.py"
+          ],
+          "changedInPrestate": [
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/prism/run_prism_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/prism/run_prism_tests.py"
+          ],
+          "requiredInPrestate": [
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/prism/run_prism_tests.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "extA04": {
+          "declaredCount": 16,
+          "inPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/document/run_document_tests.py"
+          ],
+          "changedInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/document/run_document_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "requiredInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "fixDocver": {
+          "declaredCount": 4,
+          "inPrestate": [
+            "editors/document/session.py",
+            "tests/document/README.md",
+            "tests/document/run_tests.py",
+            "tools/document/run_document_tests.py"
+          ],
+          "changedInPrestate": [
+            "editors/document/session.py",
+            "tests/document/README.md",
+            "tools/document/run_document_tests.py"
+          ],
+          "allInPrestateChanged": false,
+          "required": [
+            "editors/document/session.py"
+          ],
+          "requiredInPrestate": [
+            "editors/document/session.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        }
+      },
+      "unauthorizedDiffs": []
+    },
+    {
+      "runner": "demo02",
+      "path": "tools/demo02/run_demo02_tests.py",
+      "prestatePath": "docs/workstation/evidence/DEMO-02/DEMO-02-build-01/00-pre-state.json",
+      "originalHash": "e39437a5a3a1afb4659a56047c1d4e6d20dd9c08519d01de6327774b75e597dc",
+      "newHash": "71c150ff4611223da786fb1d5becea074bfbec687172ca9047afb156b583b176",
+      "originalSize": null,
+      "newSize": 91066,
+      "changed": true,
+      "fixGuardScope": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/prism/run_prism_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "declaredScopes": {
+        "fixGuard": [
+          "tools/demo01/run_demo01_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/fileio/run_fileio_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/prism/run_prism_tests.py",
+          "tools/references/run_references_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "extA04": [
+          "editors/grid/README.md",
+          "editors/grid/editor.py",
+          "editors/grid/workbook.py",
+          "tools/demo01/run_demo01_tests.py",
+          "tools/demo02/run_demo02_tests.py",
+          "tools/demo03/run_demo03_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/events/run_events_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/migrate/run_migrate_tests.py",
+          "tools/plots/run_plots_tests.py",
+          "tools/references/run_references_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/statistics/run_statistics_tests.py",
+          "tools/vector/run_vector_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "fixDocver": []
+      },
+      "prestateProtectedCount": 1231,
+      "actualChangedVsPrestate": [
+        "editors/grid/README.md",
+        "editors/grid/editor.py",
+        "editors/grid/workbook.py",
+        "tools/demo01/run_demo01_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/prism/run_prism_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "scopeChecks": {
+        "fixGuard": {
+          "declaredCount": 8,
+          "inPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "changedInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "requiredInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "extA04": {
+          "declaredCount": 16,
+          "inPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "changedInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "requiredInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "fixDocver": {
+          "declaredCount": 0,
+          "inPrestate": [],
+          "changedInPrestate": [],
+          "allInPrestateChanged": true,
+          "required": [],
+          "requiredInPrestate": [],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        }
+      },
+      "unauthorizedDiffs": []
+    },
+    {
+      "runner": "demo03",
+      "path": "tools/demo03/run_demo03_tests.py",
+      "prestatePath": "docs/workstation/evidence/DEMO-03/DEMO-03-build-01/00-pre-state.json",
+      "originalHash": "19734ead9dec27b3fa77f643963531c5af81c628de9925b8de16aa6ab38019a3",
+      "newHash": "6b3b9746b5e49cd1d6a9c05e6fea2119a619f0d697f5e5ffb6888c74f00242b4",
+      "originalSize": null,
+      "newSize": 93829,
+      "changed": true,
+      "fixGuardScope": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/demo02/run_demo02_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/events/run_events_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/plots/run_plots_tests.py",
+        "tools/prism/run_prism_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/statistics/run_statistics_tests.py",
+        "tools/vector/run_vector_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "declaredScopes": {
+        "fixGuard": [
+          "tools/demo01/run_demo01_tests.py",
+          "tools/demo02/run_demo02_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/events/run_events_tests.py",
+          "tools/fileio/run_fileio_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/plots/run_plots_tests.py",
+          "tools/prism/run_prism_tests.py",
+          "tools/references/run_references_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/statistics/run_statistics_tests.py",
+          "tools/vector/run_vector_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "extA04": [
+          "editors/grid/README.md",
+          "editors/grid/editor.py",
+          "editors/grid/workbook.py",
+          "tools/demo01/run_demo01_tests.py",
+          "tools/demo02/run_demo02_tests.py",
+          "tools/demo03/run_demo03_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/events/run_events_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/migrate/run_migrate_tests.py",
+          "tools/plots/run_plots_tests.py",
+          "tools/references/run_references_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/statistics/run_statistics_tests.py",
+          "tools/vector/run_vector_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "fixDocver": []
+      },
+      "prestateProtectedCount": 1364,
+      "actualChangedVsPrestate": [
+        "editors/grid/README.md",
+        "editors/grid/editor.py",
+        "editors/grid/workbook.py",
+        "tools/demo01/run_demo01_tests.py",
+        "tools/demo02/run_demo02_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/events/run_events_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/plots/run_plots_tests.py",
+        "tools/prism/run_prism_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/statistics/run_statistics_tests.py",
+        "tools/vector/run_vector_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "scopeChecks": {
+        "fixGuard": {
+          "declaredCount": 13,
+          "inPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/vector/run_vector_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "changedInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/vector/run_vector_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/vector/run_vector_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "requiredInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/vector/run_vector_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "extA04": {
+          "declaredCount": 16,
+          "inPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/vector/run_vector_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "changedInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/vector/run_vector_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "requiredInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "fixDocver": {
+          "declaredCount": 0,
+          "inPrestate": [],
+          "changedInPrestate": [],
+          "allInPrestateChanged": true,
+          "required": [],
+          "requiredInPrestate": [],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        }
+      },
+      "unauthorizedDiffs": []
+    },
+    {
+      "runner": "document",
+      "path": "tools/document/run_document_tests.py",
+      "prestatePath": "docs/workstation/evidence/MOD-F/MOD-F-build-01/00-pre-state.json",
+      "originalHash": "fa9029a82cdae8c7f5962ec40e9a1dcbc23af3417d9cc6a41f0b7ef0478f05d0",
+      "newHash": "ae54c76462e1f3e8a57bdef05f8054e417257ed2693fcc0d01a476978081c08b",
+      "originalSize": null,
+      "newSize": 63127,
+      "changed": true,
+      "fixGuardScope": [
+        "tools/prism/run_prism_tests.py"
+      ],
+      "declaredScopes": {
+        "fixGuard": [
+          "tools/prism/run_prism_tests.py"
+        ],
+        "extA04": [
+          "editors/grid/README.md",
+          "editors/grid/editor.py",
+          "editors/grid/workbook.py",
+          "tools/demo01/run_demo01_tests.py",
+          "tools/demo02/run_demo02_tests.py",
+          "tools/demo03/run_demo03_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/events/run_events_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/migrate/run_migrate_tests.py",
+          "tools/plots/run_plots_tests.py",
+          "tools/references/run_references_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/statistics/run_statistics_tests.py",
+          "tools/vector/run_vector_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "fixDocver": []
+      },
+      "prestateProtectedCount": 605,
+      "actualChangedVsPrestate": [
+        "editors/grid/README.md",
+        "editors/grid/editor.py",
+        "editors/grid/workbook.py",
+        "tools/prism/run_prism_tests.py"
+      ],
+      "scopeChecks": {
+        "fixGuard": {
+          "declaredCount": 1,
+          "inPrestate": [
+            "tools/prism/run_prism_tests.py"
+          ],
+          "changedInPrestate": [
+            "tools/prism/run_prism_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "tools/prism/run_prism_tests.py"
+          ],
+          "requiredInPrestate": [
+            "tools/prism/run_prism_tests.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "extA04": {
+          "declaredCount": 16,
+          "inPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "changedInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "requiredInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "fixDocver": {
+          "declaredCount": 0,
+          "inPrestate": [],
+          "changedInPrestate": [],
+          "allInPrestateChanged": true,
+          "required": [],
+          "requiredInPrestate": [],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        }
+      },
+      "unauthorizedDiffs": []
+    },
+    {
+      "runner": "events",
+      "path": "tools/events/run_events_tests.py",
+      "prestatePath": "docs/workstation/evidence/MOD-H/MOD-H-build-01/00-pre-state.json",
+      "originalHash": "6019a322ae7de8e8ae6083e2aeece807b97638c55f5cc60165a8f51dcd329210",
+      "newHash": "e5fa577ea3f5eeb852ae34d8bfcc6f0a594dca7faa6baff438299b2289f8a404",
+      "originalSize": null,
+      "newSize": 63148,
+      "changed": true,
+      "fixGuardScope": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/demo02/run_demo02_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/plots/run_plots_tests.py",
+        "tools/prism/run_prism_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "declaredScopes": {
+        "fixGuard": [
+          "tools/demo01/run_demo01_tests.py",
+          "tools/demo02/run_demo02_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/fileio/run_fileio_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/plots/run_plots_tests.py",
+          "tools/prism/run_prism_tests.py",
+          "tools/references/run_references_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "extA04": [
+          "editors/grid/README.md",
+          "editors/grid/editor.py",
+          "editors/grid/workbook.py",
+          "tools/demo01/run_demo01_tests.py",
+          "tools/demo02/run_demo02_tests.py",
+          "tools/demo03/run_demo03_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/events/run_events_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/migrate/run_migrate_tests.py",
+          "tools/plots/run_plots_tests.py",
+          "tools/references/run_references_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/statistics/run_statistics_tests.py",
+          "tools/vector/run_vector_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "fixDocver": []
+      },
+      "prestateProtectedCount": 1282,
+      "actualChangedVsPrestate": [
+        "editors/grid/README.md",
+        "editors/grid/editor.py",
+        "editors/grid/workbook.py",
+        "tools/demo01/run_demo01_tests.py",
+        "tools/demo02/run_demo02_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/plots/run_plots_tests.py",
+        "tools/prism/run_prism_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "scopeChecks": {
+        "fixGuard": {
+          "declaredCount": 10,
+          "inPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "changedInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "requiredInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "extA04": {
+          "declaredCount": 16,
+          "inPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "changedInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "requiredInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "fixDocver": {
+          "declaredCount": 0,
+          "inPrestate": [],
+          "changedInPrestate": [],
+          "allInPrestateChanged": true,
+          "required": [],
+          "requiredInPrestate": [],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        }
+      },
+      "unauthorizedDiffs": []
+    },
+    {
+      "runner": "ext_a04",
+      "path": "tools/ext_a04/run_ext_a04_tests.py",
+      "prestatePath": "docs/workstation/evidence/EXT-A04/EXT-A04-build-01/00-pre-state.json",
+      "originalHash": "9221c297424d5dc9487821dc053501436754a3c7d7384de8048edc0f6a5e433b",
+      "newHash": "d401e9bfb5caaea7c83180422f63856a55358f4c5ba9668c1bebcb6b8af221c2",
+      "originalSize": null,
+      "newSize": 78117,
+      "changed": true,
+      "fixGuardScope": [
+        "tools/fileio/run_fileio_tests.py",
+        "tools/gap/run_gap_tests.py",
+        "tools/prism/run_prism_tests.py"
+      ],
+      "declaredScopes": {
+        "fixGuard": [
+          "tools/fileio/run_fileio_tests.py",
+          "tools/gap/run_gap_tests.py",
+          "tools/prism/run_prism_tests.py"
+        ],
+        "extA04": [],
+        "fixDocver": []
+      },
+      "prestateProtectedCount": 1423,
+      "actualChangedVsPrestate": [
+        "tools/fileio/run_fileio_tests.py",
+        "tools/gap/run_gap_tests.py",
+        "tools/prism/run_prism_tests.py"
+      ],
+      "scopeChecks": {
+        "fixGuard": {
+          "declaredCount": 3,
+          "inPrestate": [
+            "tools/fileio/run_fileio_tests.py",
+            "tools/gap/run_gap_tests.py",
+            "tools/prism/run_prism_tests.py"
+          ],
+          "changedInPrestate": [
+            "tools/fileio/run_fileio_tests.py",
+            "tools/gap/run_gap_tests.py",
+            "tools/prism/run_prism_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "tools/fileio/run_fileio_tests.py",
+            "tools/gap/run_gap_tests.py",
+            "tools/prism/run_prism_tests.py"
+          ],
+          "requiredInPrestate": [
+            "tools/fileio/run_fileio_tests.py",
+            "tools/gap/run_gap_tests.py",
+            "tools/prism/run_prism_tests.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "extA04": {
+          "declaredCount": 0,
+          "inPrestate": [],
+          "changedInPrestate": [],
+          "allInPrestateChanged": true,
+          "required": [],
+          "requiredInPrestate": [],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "fixDocver": {
+          "declaredCount": 0,
+          "inPrestate": [],
+          "changedInPrestate": [],
+          "allInPrestateChanged": true,
+          "required": [],
+          "requiredInPrestate": [],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        }
+      },
+      "unauthorizedDiffs": []
+    },
+    {
+      "runner": "fileio",
+      "path": "tools/fileio/run_fileio_tests.py",
+      "prestatePath": "docs/workstation/evidence/IO-01/IO-01-build-01/00-pre-state.json",
+      "originalHash": "66f84dea1914d1a7e2d6763a08c06fe8b81b28e7f4c2e7e01bd53c5c39b021c5",
+      "newHash": "676b4776b6b6bd6cfb1715a941f30ad30a4377d9687ef3d50793dc1c1f64288e",
+      "originalSize": null,
+      "newSize": 47878,
+      "changed": true,
+      "fixGuardScope": [
+        "tools/document/run_document_tests.py",
+        "tools/prism/run_prism_tests.py"
+      ],
+      "declaredScopes": {
+        "fixGuard": [
+          "tools/document/run_document_tests.py",
+          "tools/prism/run_prism_tests.py"
+        ],
+        "extA04": [
+          "editors/grid/README.md",
+          "editors/grid/editor.py",
+          "editors/grid/workbook.py"
+        ],
+        "fixDocver": [
+          "editors/document/session.py",
+          "tools/document/run_document_tests.py",
+          "tests/document/README.md"
+        ]
+      },
+      "prestateProtectedCount": 700,
+      "actualChangedVsPrestate": [
+        "editors/document/session.py",
+        "editors/grid/README.md",
+        "editors/grid/editor.py",
+        "editors/grid/workbook.py",
+        "tests/document/README.md",
+        "tools/document/run_document_tests.py",
+        "tools/prism/run_prism_tests.py"
+      ],
+      "scopeChecks": {
+        "fixGuard": {
+          "declaredCount": 2,
+          "inPrestate": [
+            "tools/document/run_document_tests.py",
+            "tools/prism/run_prism_tests.py"
+          ],
+          "changedInPrestate": [
+            "tools/document/run_document_tests.py",
+            "tools/prism/run_prism_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "tools/document/run_document_tests.py",
+            "tools/prism/run_prism_tests.py"
+          ],
+          "requiredInPrestate": [
+            "tools/document/run_document_tests.py",
+            "tools/prism/run_prism_tests.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "extA04": {
+          "declaredCount": 3,
+          "inPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "changedInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "requiredInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "fixDocver": {
+          "declaredCount": 3,
+          "inPrestate": [
+            "editors/document/session.py",
+            "tests/document/README.md",
+            "tools/document/run_document_tests.py"
+          ],
+          "changedInPrestate": [
+            "editors/document/session.py",
+            "tests/document/README.md",
+            "tools/document/run_document_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "editors/document/session.py",
+            "tools/document/run_document_tests.py",
+            "tests/document/README.md"
+          ],
+          "requiredInPrestate": [
+            "editors/document/session.py",
+            "tests/document/README.md",
+            "tools/document/run_document_tests.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        }
+      },
+      "unauthorizedDiffs": []
+    },
+    {
+      "runner": "gap",
+      "path": "tools/gap/run_gap_tests.py",
+      "prestatePath": "docs/workstation/evidence/GAP-01/GAP-01-build-01/00-pre-state.json",
+      "originalHash": "b8c677c8c31b4d8dcf4467f7f0cd6650e928b7dbc40f5b61266806a5c420b0a3",
+      "newHash": "38c88422316e1911693b79ce183ad50294491ce01c7766ccc074d5d8c896de3c",
+      "originalSize": null,
+      "newSize": 42574,
+      "changed": true,
+      "fixGuardScope": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/demo02/run_demo02_tests.py",
+        "tools/demo03/run_demo03_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/events/run_events_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/migrate/run_migrate_tests.py",
+        "tools/plots/run_plots_tests.py",
+        "tools/prism/run_prism_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/statistics/run_statistics_tests.py",
+        "tools/vector/run_vector_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "declaredScopes": {
+        "fixGuard": [
+          "tools/demo01/run_demo01_tests.py",
+          "tools/demo02/run_demo02_tests.py",
+          "tools/demo03/run_demo03_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/events/run_events_tests.py",
+          "tools/fileio/run_fileio_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/migrate/run_migrate_tests.py",
+          "tools/plots/run_plots_tests.py",
+          "tools/prism/run_prism_tests.py",
+          "tools/references/run_references_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/statistics/run_statistics_tests.py",
+          "tools/vector/run_vector_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "extA04": [
+          "editors/grid/README.md",
+          "editors/grid/editor.py",
+          "editors/grid/workbook.py",
+          "tools/demo01/run_demo01_tests.py",
+          "tools/demo02/run_demo02_tests.py",
+          "tools/demo03/run_demo03_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/events/run_events_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/migrate/run_migrate_tests.py",
+          "tools/plots/run_plots_tests.py",
+          "tools/references/run_references_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/statistics/run_statistics_tests.py",
+          "tools/vector/run_vector_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "fixDocver": []
+      },
+      "prestateProtectedCount": 1412,
+      "actualChangedVsPrestate": [
+        "editors/grid/README.md",
+        "editors/grid/editor.py",
+        "editors/grid/workbook.py",
+        "tools/demo01/run_demo01_tests.py",
+        "tools/demo02/run_demo02_tests.py",
+        "tools/demo03/run_demo03_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/events/run_events_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/migrate/run_migrate_tests.py",
+        "tools/plots/run_plots_tests.py",
+        "tools/prism/run_prism_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/statistics/run_statistics_tests.py",
+        "tools/vector/run_vector_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "scopeChecks": {
+        "fixGuard": {
+          "declaredCount": 15,
+          "inPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/demo03/run_demo03_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/migrate/run_migrate_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/vector/run_vector_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "changedInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/demo03/run_demo03_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/migrate/run_migrate_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/vector/run_vector_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/demo03/run_demo03_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/migrate/run_migrate_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/vector/run_vector_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "requiredInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/demo03/run_demo03_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/migrate/run_migrate_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/vector/run_vector_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "extA04": {
+          "declaredCount": 16,
+          "inPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/demo03/run_demo03_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/migrate/run_migrate_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/vector/run_vector_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "changedInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/demo03/run_demo03_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/migrate/run_migrate_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/vector/run_vector_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/demo03/run_demo03_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/migrate/run_migrate_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/vector/run_vector_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "requiredInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/demo03/run_demo03_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/migrate/run_migrate_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/vector/run_vector_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "fixDocver": {
+          "declaredCount": 0,
+          "inPrestate": [],
+          "changedInPrestate": [],
+          "allInPrestateChanged": true,
+          "required": [],
+          "requiredInPrestate": [],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        }
+      },
+      "unauthorizedDiffs": []
+    },
+    {
+      "runner": "image",
+      "path": "tools/image/run_image_tests.py",
+      "prestatePath": "docs/workstation/evidence/MOD-D/MOD-D-build-01/00-pre-state.json",
+      "originalHash": "21ed9c262f264856e8c2a043e27eaffd81462eba777a078f083f51a28ba0c7cf",
+      "newHash": "2b192e39ed4a33af9802a64c0a2b8bbc61c904d7e1007ec35862dbf0f6603a34",
+      "originalSize": null,
+      "newSize": 55545,
+      "changed": true,
+      "fixGuardScope": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/prism/run_prism_tests.py"
+      ],
+      "declaredScopes": {
+        "fixGuard": [
+          "tools/demo01/run_demo01_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/fileio/run_fileio_tests.py",
+          "tools/prism/run_prism_tests.py"
+        ],
+        "extA04": [
+          "editors/grid/README.md",
+          "editors/grid/editor.py",
+          "editors/grid/workbook.py",
+          "tools/demo01/run_demo01_tests.py",
+          "tools/demo02/run_demo02_tests.py",
+          "tools/demo03/run_demo03_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/events/run_events_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/migrate/run_migrate_tests.py",
+          "tools/plots/run_plots_tests.py",
+          "tools/references/run_references_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/statistics/run_statistics_tests.py",
+          "tools/vector/run_vector_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "fixDocver": []
+      },
+      "prestateProtectedCount": 1100,
+      "actualChangedVsPrestate": [
+        "editors/grid/README.md",
+        "editors/grid/editor.py",
+        "editors/grid/workbook.py",
+        "tools/demo01/run_demo01_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/prism/run_prism_tests.py"
+      ],
+      "scopeChecks": {
+        "fixGuard": {
+          "declaredCount": 4,
+          "inPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/prism/run_prism_tests.py"
+          ],
+          "changedInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/prism/run_prism_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/prism/run_prism_tests.py"
+          ],
+          "requiredInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/prism/run_prism_tests.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "extA04": {
+          "declaredCount": 16,
+          "inPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py"
+          ],
+          "changedInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "requiredInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "fixDocver": {
+          "declaredCount": 0,
+          "inPrestate": [],
+          "changedInPrestate": [],
+          "allInPrestateChanged": true,
+          "required": [],
+          "requiredInPrestate": [],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        }
+      },
+      "unauthorizedDiffs": []
+    },
+    {
+      "runner": "migrate",
+      "path": "tools/migrate/run_migrate_tests.py",
+      "prestatePath": "docs/workstation/evidence/MIG-01/MIG-01-build-01/00-pre-state.json",
+      "originalHash": "d7a25a10aa026ae4ce92b60ddc96f095f5b419294298728bcd336ccc3bd91c45",
+      "newHash": "b5fa8f20a732051b4f7f6fc05a5bbfb5d830711959deed01533ab33c01fafed6",
+      "originalSize": null,
+      "newSize": 65525,
+      "changed": true,
+      "fixGuardScope": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/demo02/run_demo02_tests.py",
+        "tools/demo03/run_demo03_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/events/run_events_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/plots/run_plots_tests.py",
+        "tools/prism/run_prism_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/statistics/run_statistics_tests.py",
+        "tools/vector/run_vector_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "declaredScopes": {
+        "fixGuard": [
+          "tools/demo01/run_demo01_tests.py",
+          "tools/demo02/run_demo02_tests.py",
+          "tools/demo03/run_demo03_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/events/run_events_tests.py",
+          "tools/fileio/run_fileio_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/plots/run_plots_tests.py",
+          "tools/prism/run_prism_tests.py",
+          "tools/references/run_references_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/statistics/run_statistics_tests.py",
+          "tools/vector/run_vector_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "extA04": [
+          "editors/grid/README.md",
+          "editors/grid/editor.py",
+          "editors/grid/workbook.py",
+          "tools/demo01/run_demo01_tests.py",
+          "tools/demo02/run_demo02_tests.py",
+          "tools/demo03/run_demo03_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/events/run_events_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/migrate/run_migrate_tests.py",
+          "tools/plots/run_plots_tests.py",
+          "tools/references/run_references_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/statistics/run_statistics_tests.py",
+          "tools/vector/run_vector_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "fixDocver": []
+      },
+      "prestateProtectedCount": 1388,
+      "actualChangedVsPrestate": [
+        "editors/grid/README.md",
+        "editors/grid/editor.py",
+        "editors/grid/workbook.py",
+        "tools/demo01/run_demo01_tests.py",
+        "tools/demo02/run_demo02_tests.py",
+        "tools/demo03/run_demo03_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/events/run_events_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/plots/run_plots_tests.py",
+        "tools/prism/run_prism_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/statistics/run_statistics_tests.py",
+        "tools/vector/run_vector_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "scopeChecks": {
+        "fixGuard": {
+          "declaredCount": 14,
+          "inPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/demo03/run_demo03_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/vector/run_vector_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "changedInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/demo03/run_demo03_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/vector/run_vector_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/demo03/run_demo03_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/vector/run_vector_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "requiredInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/demo03/run_demo03_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/vector/run_vector_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "extA04": {
+          "declaredCount": 16,
+          "inPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/demo03/run_demo03_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/vector/run_vector_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "changedInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/demo03/run_demo03_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/vector/run_vector_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "requiredInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "fixDocver": {
+          "declaredCount": 0,
+          "inPrestate": [],
+          "changedInPrestate": [],
+          "allInPrestateChanged": true,
+          "required": [],
+          "requiredInPrestate": [],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        }
+      },
+      "unauthorizedDiffs": []
+    },
+    {
+      "runner": "plots",
+      "path": "tools/plots/run_plots_tests.py",
+      "prestatePath": "docs/workstation/evidence/MOD-E/MOD-E-build-01/00-pre-state.json",
+      "originalHash": "6159ca61363624f56c198f5e8fda880952909adf086667834483f4db8d1c2375",
+      "newHash": "da63254537a73627197fab4875e8e00858455136dba312aae9fc7245b1114501",
+      "originalSize": null,
+      "newSize": 64741,
+      "changed": true,
+      "fixGuardScope": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/demo02/run_demo02_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/prism/run_prism_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "declaredScopes": {
+        "fixGuard": [
+          "tools/demo01/run_demo01_tests.py",
+          "tools/demo02/run_demo02_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/fileio/run_fileio_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/prism/run_prism_tests.py",
+          "tools/references/run_references_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "extA04": [
+          "editors/grid/README.md",
+          "editors/grid/editor.py",
+          "editors/grid/workbook.py",
+          "tools/demo01/run_demo01_tests.py",
+          "tools/demo02/run_demo02_tests.py",
+          "tools/demo03/run_demo03_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/events/run_events_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/migrate/run_migrate_tests.py",
+          "tools/plots/run_plots_tests.py",
+          "tools/references/run_references_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/statistics/run_statistics_tests.py",
+          "tools/vector/run_vector_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "fixDocver": []
+      },
+      "prestateProtectedCount": 1255,
+      "actualChangedVsPrestate": [
+        "editors/grid/README.md",
+        "editors/grid/editor.py",
+        "editors/grid/workbook.py",
+        "tools/demo01/run_demo01_tests.py",
+        "tools/demo02/run_demo02_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/prism/run_prism_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "scopeChecks": {
+        "fixGuard": {
+          "declaredCount": 9,
+          "inPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "changedInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "requiredInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "extA04": {
+          "declaredCount": 16,
+          "inPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "changedInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "requiredInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "fixDocver": {
+          "declaredCount": 0,
+          "inPrestate": [],
+          "changedInPrestate": [],
+          "allInPrestateChanged": true,
+          "required": [],
+          "requiredInPrestate": [],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        }
+      },
+      "unauthorizedDiffs": []
+    },
+    {
+      "runner": "prism",
+      "path": "tools/prism/run_prism_tests.py",
+      "prestatePath": "docs/workstation/evidence/MOD-C/MOD-C-build-01/00-pre-state.json",
+      "originalHash": "4f79baf5964cf8ba4021a04f173567c624bf82568f70958ef9ea6554b5bc502f",
+      "newHash": "d850614c0ff7e996c0c41a191a46f1e8b7cfe2e0400e258a463071d15ef89cc6",
+      "originalSize": null,
+      "newSize": 49679,
+      "changed": true,
+      "fixGuardScope": [],
+      "declaredScopes": {
+        "fixGuard": [],
+        "extA04": [
+          "editors/grid/README.md",
+          "editors/grid/editor.py",
+          "editors/grid/workbook.py"
+        ],
+        "fixDocver": []
+      },
+      "prestateProtectedCount": 577,
+      "actualChangedVsPrestate": [
+        "editors/grid/README.md",
+        "editors/grid/editor.py",
+        "editors/grid/workbook.py"
+      ],
+      "scopeChecks": {
+        "fixGuard": {
+          "declaredCount": 0,
+          "inPrestate": [],
+          "changedInPrestate": [],
+          "allInPrestateChanged": true,
+          "required": [],
+          "requiredInPrestate": [],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "extA04": {
+          "declaredCount": 3,
+          "inPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "changedInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "requiredInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "fixDocver": {
+          "declaredCount": 0,
+          "inPrestate": [],
+          "changedInPrestate": [],
+          "allInPrestateChanged": true,
+          "required": [],
+          "requiredInPrestate": [],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        }
+      },
+      "unauthorizedDiffs": []
+    },
+    {
+      "runner": "references",
+      "path": "tools/references/run_references_tests.py",
+      "prestatePath": "docs/workstation/evidence/MOD-J/MOD-J-build-01/00-pre-state.json",
+      "originalHash": "5b43fdbaaa68a279719614a75577eb16484366ef2eb6282f1e7eb378b2f25282",
+      "newHash": "a8b77c43399f7f0d74017e18eabc1a0c1db8d419e427588b60401a636d8bb317",
+      "originalSize": null,
+      "newSize": 80285,
+      "changed": true,
+      "fixGuardScope": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/prism/run_prism_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "declaredScopes": {
+        "fixGuard": [
+          "tools/demo01/run_demo01_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/fileio/run_fileio_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/prism/run_prism_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "extA04": [
+          "editors/grid/README.md",
+          "editors/grid/editor.py",
+          "editors/grid/workbook.py",
+          "tools/demo01/run_demo01_tests.py",
+          "tools/demo02/run_demo02_tests.py",
+          "tools/demo03/run_demo03_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/events/run_events_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/migrate/run_migrate_tests.py",
+          "tools/plots/run_plots_tests.py",
+          "tools/references/run_references_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/statistics/run_statistics_tests.py",
+          "tools/vector/run_vector_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "fixDocver": []
+      },
+      "prestateProtectedCount": 1191,
+      "actualChangedVsPrestate": [
+        "editors/grid/README.md",
+        "editors/grid/editor.py",
+        "editors/grid/workbook.py",
+        "tools/demo01/run_demo01_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/prism/run_prism_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "scopeChecks": {
+        "fixGuard": {
+          "declaredCount": 7,
+          "inPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "changedInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "requiredInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "extA04": {
+          "declaredCount": 16,
+          "inPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "changedInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "requiredInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "fixDocver": {
+          "declaredCount": 0,
+          "inPrestate": [],
+          "changedInPrestate": [],
+          "allInPrestateChanged": true,
+          "required": [],
+          "requiredInPrestate": [],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        }
+      },
+      "unauthorizedDiffs": []
+    },
+    {
+      "runner": "slides",
+      "path": "tools/slides/run_slides_tests.py",
+      "prestatePath": "docs/workstation/evidence/MOD-G/MOD-G-build-01/00-pre-state.json",
+      "originalHash": "0445bf481f51ab2d51b0d3955c458d9691a9560806be1082de9c3f7bdc48c8c1",
+      "newHash": "0d21ab40c46495fcff2bc9c9820575192d411a670b8b0e8f6d4f45b3e451c1b7",
+      "originalSize": null,
+      "newSize": 96913,
+      "changed": true,
+      "fixGuardScope": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/prism/run_prism_tests.py"
+      ],
+      "declaredScopes": {
+        "fixGuard": [
+          "tools/demo01/run_demo01_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/fileio/run_fileio_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/prism/run_prism_tests.py"
+        ],
+        "extA04": [
+          "editors/grid/README.md",
+          "editors/grid/editor.py",
+          "editors/grid/workbook.py",
+          "tools/demo01/run_demo01_tests.py",
+          "tools/demo02/run_demo02_tests.py",
+          "tools/demo03/run_demo03_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/events/run_events_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/migrate/run_migrate_tests.py",
+          "tools/plots/run_plots_tests.py",
+          "tools/references/run_references_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/statistics/run_statistics_tests.py",
+          "tools/vector/run_vector_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "fixDocver": []
+      },
+      "prestateProtectedCount": 1142,
+      "actualChangedVsPrestate": [
+        "editors/grid/README.md",
+        "editors/grid/editor.py",
+        "editors/grid/workbook.py",
+        "tools/demo01/run_demo01_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/prism/run_prism_tests.py"
+      ],
+      "scopeChecks": {
+        "fixGuard": {
+          "declaredCount": 5,
+          "inPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/prism/run_prism_tests.py"
+          ],
+          "changedInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/prism/run_prism_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/prism/run_prism_tests.py"
+          ],
+          "requiredInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/prism/run_prism_tests.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "extA04": {
+          "declaredCount": 16,
+          "inPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/image/run_image_tests.py"
+          ],
+          "changedInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/image/run_image_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "requiredInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "fixDocver": {
+          "declaredCount": 0,
+          "inPrestate": [],
+          "changedInPrestate": [],
+          "allInPrestateChanged": true,
+          "required": [],
+          "requiredInPrestate": [],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        }
+      },
+      "unauthorizedDiffs": []
+    },
+    {
+      "runner": "statistics",
+      "path": "tools/statistics/run_statistics_tests.py",
+      "prestatePath": "docs/workstation/evidence/MOD-I/MOD-I-build-01/00-pre-state.json",
+      "originalHash": "3b55d57f2614c1d0a75c2cecd9bbcd0b6e4edf216be5eb262763a9cf4133a401",
+      "newHash": "f0ad82398562217d7e6b8c1cf17d2a1779d4f93471d136a691f2542fc47cb4a1",
+      "originalSize": null,
+      "newSize": 74704,
+      "changed": true,
+      "fixGuardScope": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/demo02/run_demo02_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/events/run_events_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/plots/run_plots_tests.py",
+        "tools/prism/run_prism_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "declaredScopes": {
+        "fixGuard": [
+          "tools/demo01/run_demo01_tests.py",
+          "tools/demo02/run_demo02_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/events/run_events_tests.py",
+          "tools/fileio/run_fileio_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/plots/run_plots_tests.py",
+          "tools/prism/run_prism_tests.py",
+          "tools/references/run_references_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "extA04": [
+          "editors/grid/README.md",
+          "editors/grid/editor.py",
+          "editors/grid/workbook.py",
+          "tools/demo01/run_demo01_tests.py",
+          "tools/demo02/run_demo02_tests.py",
+          "tools/demo03/run_demo03_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/events/run_events_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/migrate/run_migrate_tests.py",
+          "tools/plots/run_plots_tests.py",
+          "tools/references/run_references_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/statistics/run_statistics_tests.py",
+          "tools/vector/run_vector_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "fixDocver": []
+      },
+      "prestateProtectedCount": 1312,
+      "actualChangedVsPrestate": [
+        "editors/grid/README.md",
+        "editors/grid/editor.py",
+        "editors/grid/workbook.py",
+        "tools/demo01/run_demo01_tests.py",
+        "tools/demo02/run_demo02_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/events/run_events_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/plots/run_plots_tests.py",
+        "tools/prism/run_prism_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "scopeChecks": {
+        "fixGuard": {
+          "declaredCount": 11,
+          "inPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "changedInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "requiredInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "extA04": {
+          "declaredCount": 16,
+          "inPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "changedInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "requiredInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "fixDocver": {
+          "declaredCount": 0,
+          "inPrestate": [],
+          "changedInPrestate": [],
+          "allInPrestateChanged": true,
+          "required": [],
+          "requiredInPrestate": [],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        }
+      },
+      "unauthorizedDiffs": []
+    },
+    {
+      "runner": "vector",
+      "path": "tools/vector/run_vector_tests.py",
+      "prestatePath": "docs/workstation/evidence/MOD-K/MOD-K-build-01/00-pre-state.json",
+      "originalHash": "a7cdb64677d376c95d891fb2df98e5b483e158924a7fa941d00aa13209de68dc",
+      "newHash": "8c02a3253289bb8227a57b28da1b65f5e98ccbec643195529e2b068f691146d6",
+      "originalSize": null,
+      "newSize": 95201,
+      "changed": true,
+      "fixGuardScope": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/demo02/run_demo02_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/events/run_events_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/plots/run_plots_tests.py",
+        "tools/prism/run_prism_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/statistics/run_statistics_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "declaredScopes": {
+        "fixGuard": [
+          "tools/demo01/run_demo01_tests.py",
+          "tools/demo02/run_demo02_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/events/run_events_tests.py",
+          "tools/fileio/run_fileio_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/plots/run_plots_tests.py",
+          "tools/prism/run_prism_tests.py",
+          "tools/references/run_references_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/statistics/run_statistics_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "extA04": [
+          "editors/grid/README.md",
+          "editors/grid/editor.py",
+          "editors/grid/workbook.py",
+          "tools/demo01/run_demo01_tests.py",
+          "tools/demo02/run_demo02_tests.py",
+          "tools/demo03/run_demo03_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/events/run_events_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/migrate/run_migrate_tests.py",
+          "tools/plots/run_plots_tests.py",
+          "tools/references/run_references_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/statistics/run_statistics_tests.py",
+          "tools/vector/run_vector_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "fixDocver": []
+      },
+      "prestateProtectedCount": 1338,
+      "actualChangedVsPrestate": [
+        "editors/grid/README.md",
+        "editors/grid/editor.py",
+        "editors/grid/workbook.py",
+        "tools/demo01/run_demo01_tests.py",
+        "tools/demo02/run_demo02_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/events/run_events_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/plots/run_plots_tests.py",
+        "tools/prism/run_prism_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/statistics/run_statistics_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "scopeChecks": {
+        "fixGuard": {
+          "declaredCount": 12,
+          "inPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "changedInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "requiredInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "extA04": {
+          "declaredCount": 16,
+          "inPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "changedInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/demo02/run_demo02_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/events/run_events_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/plots/run_plots_tests.py",
+            "tools/references/run_references_tests.py",
+            "tools/slides/run_slides_tests.py",
+            "tools/statistics/run_statistics_tests.py",
+            "tools/wps/run_wps_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "requiredInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "fixDocver": {
+          "declaredCount": 0,
+          "inPrestate": [],
+          "changedInPrestate": [],
+          "allInPrestateChanged": true,
+          "required": [],
+          "requiredInPrestate": [],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        }
+      },
+      "unauthorizedDiffs": []
+    },
+    {
+      "runner": "wps",
+      "path": "tools/wps/run_wps_tests.py",
+      "prestatePath": "docs/workstation/evidence/MOD-B/MOD-B-build-01/00-pre-state.json",
+      "originalHash": "003aadb2dd3aa2a3a911e0333e160d57ec1097a63a1e71e3882019e1314d42ca",
+      "newHash": "20e7fb9544f01499d258e7d542eab5f781a2bb85b17528c73732bc86c8e93b21",
+      "originalSize": null,
+      "newSize": 74749,
+      "changed": true,
+      "fixGuardScope": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/prism/run_prism_tests.py",
+        "tools/slides/run_slides_tests.py"
+      ],
+      "declaredScopes": {
+        "fixGuard": [
+          "tools/demo01/run_demo01_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/fileio/run_fileio_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/prism/run_prism_tests.py",
+          "tools/slides/run_slides_tests.py"
+        ],
+        "extA04": [
+          "editors/grid/README.md",
+          "editors/grid/editor.py",
+          "editors/grid/workbook.py",
+          "tools/demo01/run_demo01_tests.py",
+          "tools/demo02/run_demo02_tests.py",
+          "tools/demo03/run_demo03_tests.py",
+          "tools/document/run_document_tests.py",
+          "tools/events/run_events_tests.py",
+          "tools/image/run_image_tests.py",
+          "tools/migrate/run_migrate_tests.py",
+          "tools/plots/run_plots_tests.py",
+          "tools/references/run_references_tests.py",
+          "tools/slides/run_slides_tests.py",
+          "tools/statistics/run_statistics_tests.py",
+          "tools/vector/run_vector_tests.py",
+          "tools/wps/run_wps_tests.py"
+        ],
+        "fixDocver": []
+      },
+      "prestateProtectedCount": 1168,
+      "actualChangedVsPrestate": [
+        "editors/grid/README.md",
+        "editors/grid/editor.py",
+        "editors/grid/workbook.py",
+        "tools/demo01/run_demo01_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/prism/run_prism_tests.py",
+        "tools/slides/run_slides_tests.py"
+      ],
+      "scopeChecks": {
+        "fixGuard": {
+          "declaredCount": 6,
+          "inPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/slides/run_slides_tests.py"
+          ],
+          "changedInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/slides/run_slides_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/slides/run_slides_tests.py"
+          ],
+          "requiredInPrestate": [
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/fileio/run_fileio_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/prism/run_prism_tests.py",
+            "tools/slides/run_slides_tests.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "extA04": {
+          "declaredCount": 16,
+          "inPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/slides/run_slides_tests.py"
+          ],
+          "changedInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py",
+            "tools/demo01/run_demo01_tests.py",
+            "tools/document/run_document_tests.py",
+            "tools/image/run_image_tests.py",
+            "tools/slides/run_slides_tests.py"
+          ],
+          "allInPrestateChanged": true,
+          "required": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "requiredInPrestate": [
+            "editors/grid/README.md",
+            "editors/grid/editor.py",
+            "editors/grid/workbook.py"
+          ],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        },
+        "fixDocver": {
+          "declaredCount": 0,
+          "inPrestate": [],
+          "changedInPrestate": [],
+          "allInPrestateChanged": true,
+          "required": [],
+          "requiredInPrestate": [],
+          "allRequiredChanged": true,
+          "requiredMissingFromChanged": []
+        }
+      },
+      "unauthorizedDiffs": []
+    }
+  ],
+  "summary": {
+    "allRunnersChanged": true,
+    "allFixGuardScopesApplied": true,
+    "allRequiredScopesAppliedInPrestate": true,
+    "allowedButNotRequiredPaths": {
+      "tools/demo01/run_demo01_tests.py": [
+        "tests/document/README.md",
+        "tests/document/run_tests.py",
+        "tools/document/run_document_tests.py"
+      ],
+      "tools/demo02/run_demo02_tests.py": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "tools/demo03/run_demo03_tests.py": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/demo02/run_demo02_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/events/run_events_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/plots/run_plots_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/statistics/run_statistics_tests.py",
+        "tools/vector/run_vector_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "tools/events/run_events_tests.py": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/demo02/run_demo02_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/plots/run_plots_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "tools/image/run_image_tests.py": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/document/run_document_tests.py"
+      ],
+      "tools/migrate/run_migrate_tests.py": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/demo02/run_demo02_tests.py",
+        "tools/demo03/run_demo03_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/events/run_events_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/plots/run_plots_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/statistics/run_statistics_tests.py",
+        "tools/vector/run_vector_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "tools/plots/run_plots_tests.py": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/demo02/run_demo02_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "tools/references/run_references_tests.py": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "tools/slides/run_slides_tests.py": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/image/run_image_tests.py"
+      ],
+      "tools/statistics/run_statistics_tests.py": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/demo02/run_demo02_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/events/run_events_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/plots/run_plots_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "tools/vector/run_vector_tests.py": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/demo02/run_demo02_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/events/run_events_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/plots/run_plots_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/statistics/run_statistics_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "tools/wps/run_wps_tests.py": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/slides/run_slides_tests.py"
+      ]
+    },
+    "allowedButNotRequiredActuallyUnchanged": {
+      "tools/demo01/run_demo01_tests.py:fixDocver": [
+        "tests/document/run_tests.py"
+      ]
+    },
+    "unauthorizedDiffsTotal": 0,
+    "prestateProtectedCount": 1441,
+    "prestateProtectedDiffs": [],
+    "referenceDiffs": [],
+    "contractsCompared": 56,
+    "contractsDiffs": [],
+    "extA04AuthorizedRegressionGuardOriginalChecks": {
+      "count": 13,
+      "allStillDifferAndCarryMarker": true
+    }
+  }
+}
