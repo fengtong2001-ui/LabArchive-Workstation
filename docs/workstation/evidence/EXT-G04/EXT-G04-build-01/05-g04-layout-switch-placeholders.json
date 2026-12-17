@@ -1,0 +1,305 @@
+{
+  "task": "EXT-G04",
+  "scenario": "G04 layout switch mapping/orphans/overrides",
+  "result": {
+    "L01": {
+      "switch": {
+        "slideId": "s1",
+        "fromLayoutId": "layout1",
+        "toLayoutId": "layout-two",
+        "masterId": "master1",
+        "mapped": [
+          {
+            "shapeId": "sh1",
+            "placeholderId": "ph1",
+            "placeholderType": "title",
+            "idx": 1,
+            "text": "标题甲"
+          },
+          {
+            "shapeId": "sh2",
+            "placeholderId": "ph2",
+            "placeholderType": "body",
+            "idx": 2,
+            "text": "正文甲"
+          }
+        ],
+        "created": [
+          {
+            "shapeId": "sh5",
+            "placeholderId": "ph5",
+            "placeholderType": "picture",
+            "idx": 3,
+            "text": ""
+          }
+        ],
+        "orphans": []
+      },
+      "slideAShapes": [
+        {
+          "shapeId": "sh1",
+          "placeholderId": "ph1",
+          "placeholderType": "title",
+          "idx": 1,
+          "frame": {
+            "x": 100000,
+            "y": 100000,
+            "width": 3000000,
+            "height": 500000
+          },
+          "text": "标题甲"
+        },
+        {
+          "shapeId": "sh2",
+          "placeholderId": "ph2",
+          "placeholderType": "body",
+          "idx": 2,
+          "frame": {
+            "x": 100000,
+            "y": 700000,
+            "width": 3000000,
+            "height": 1500000
+          },
+          "text": "正文甲"
+        },
+        {
+          "shapeId": "sh5",
+          "placeholderId": "ph5",
+          "placeholderType": "picture",
+          "idx": 3,
+          "frame": {
+            "x": 3300000,
+            "y": 700000,
+            "width": 2000000,
+            "height": 1500000
+          },
+          "text": ""
+        }
+      ],
+      "slideBUnchanged": true
+    },
+    "L02": {
+      "switchNoPic": {
+        "slideId": "s1",
+        "fromLayoutId": "layout-two",
+        "toLayoutId": "layout-no-pic",
+        "masterId": "master1",
+        "mapped": [
+          {
+            "shapeId": "sh1",
+            "placeholderId": "ph1",
+            "placeholderType": "title",
+            "idx": 1,
+            "text": "标题甲"
+          },
+          {
+            "shapeId": "sh2",
+            "placeholderId": "ph2",
+            "placeholderType": "body",
+            "idx": 2,
+            "text": "正文甲"
+          }
+        ],
+        "created": [],
+        "orphans": [
+          {
+            "shapeId": "sh5",
+            "placeholderId": "ph5",
+            "placeholderType": "picture",
+            "idx": 3
+          }
+        ]
+      },
+      "orphanShapeId": "sh5",
+      "orphanReason": "layout_placeholder_missing",
+      "orphanReset": "placeholder_not_in_layout",
+      "switchBack": {
+        "slideId": "s1",
+        "fromLayoutId": "layout-no-pic",
+        "toLayoutId": "layout-two",
+        "masterId": "master1",
+        "mapped": [
+          {
+            "shapeId": "sh1",
+            "placeholderId": "ph1",
+            "placeholderType": "title",
+            "idx": 1,
+            "text": "标题甲"
+          },
+          {
+            "shapeId": "sh2",
+            "placeholderId": "ph2",
+            "placeholderType": "body",
+            "idx": 2,
+            "text": "正文甲"
+          },
+          {
+            "shapeId": "sh5",
+            "placeholderId": "ph5",
+            "placeholderType": "picture",
+            "idx": 3,
+            "text": "图注占位"
+          }
+        ],
+        "created": [],
+        "orphans": []
+      }
+    },
+    "L03": {
+      "switchA": {
+        "slideId": "s1",
+        "fromLayoutId": "layout-two",
+        "toLayoutId": "layout-alt",
+        "masterId": "master1",
+        "mapped": [
+          {
+            "shapeId": "sh1",
+            "placeholderId": "ph1",
+            "placeholderType": "title",
+            "idx": 1,
+            "text": "标题甲"
+          },
+          {
+            "shapeId": "sh2",
+            "placeholderId": "ph2",
+            "placeholderType": "body",
+            "idx": 2,
+            "text": "正文甲"
+          },
+          {
+            "shapeId": "sh5",
+            "placeholderId": "ph5",
+            "placeholderType": "picture",
+            "idx": 3,
+            "text": "图注占位"
+          }
+        ],
+        "created": [],
+        "orphans": []
+      },
+      "switchB": {
+        "slideId": "s2",
+        "fromLayoutId": "layout1",
+        "toLayoutId": "layout-alt",
+        "masterId": "master1",
+        "mapped": [
+          {
+            "shapeId": "sh3",
+            "placeholderId": "ph3",
+            "placeholderType": "title",
+            "idx": 1,
+            "text": "标题乙"
+          },
+          {
+            "shapeId": "sh4",
+            "placeholderId": "ph4",
+            "placeholderType": "body",
+            "idx": 2,
+            "text": "正文乙"
+          }
+        ],
+        "created": [
+          {
+            "shapeId": "sh6",
+            "placeholderId": "ph6",
+            "placeholderType": "picture",
+            "idx": 3,
+            "text": ""
+          }
+        ],
+        "orphans": []
+      },
+      "effective": {
+        "frame": {
+          "x": 333333,
+          "y": 333333,
+          "width": 1800000,
+          "height": 450000
+        },
+        "style": {
+          "fontSize": 30.0,
+          "bold": true,
+          "italic": false,
+          "color": "#FF00AA",
+          "fontFamily": "Aptos Display"
+        },
+        "alignment": "right",
+        "fill": null,
+        "line": null
+      },
+      "localOverrides": {
+        "frame": {
+          "x": 333333,
+          "y": 333333
+        },
+        "style": {
+          "color": "#FF00AA",
+          "fontSize": 30.0
+        },
+        "alignment": "right"
+      },
+      "typeMismatch": {
+        "slideId": "s3",
+        "fromLayoutId": "layout1",
+        "toLayoutId": "layout-mismatch",
+        "masterId": "master1",
+        "mapped": [
+          {
+            "shapeId": "sh8",
+            "placeholderId": "ph8",
+            "placeholderType": "body",
+            "idx": 2,
+            "text": "丙页正文"
+          }
+        ],
+        "created": [
+          {
+            "shapeId": "sh9",
+            "placeholderId": "ph9",
+            "placeholderType": "picture",
+            "idx": 1,
+            "text": ""
+          }
+        ],
+        "orphans": [
+          {
+            "shapeId": "sh7",
+            "placeholderId": "ph7",
+            "placeholderType": "title",
+            "idx": 1
+          }
+        ]
+      },
+      "errorChecks": [
+        [
+          "L01_missing_slide",
+          true
+        ],
+        [
+          "L01_missing_layout",
+          true
+        ],
+        [
+          "L01_bad_layout",
+          true
+        ],
+        [
+          "L_ph_missing_slide",
+          true
+        ],
+        [
+          "L_ph_missing",
+          true
+        ],
+        [
+          "L_ph_text_missing",
+          true
+        ],
+        [
+          "L_ph_text_bad_type",
+          true
+        ]
+      ]
+    }
+  }
+}

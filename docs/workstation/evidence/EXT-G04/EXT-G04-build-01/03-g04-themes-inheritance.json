@@ -1,0 +1,357 @@
+{
+  "task": "EXT-G04",
+  "scenario": "G04 themes, inheritance and local override preservation",
+  "result": {
+    "T01": {
+      "builtinIds": [
+        "theme1",
+        "theme2"
+      ],
+      "registeredTheme": {
+        "themeId": "theme-qing",
+        "name": "主题·青岚 🎨",
+        "colors": {
+          "background1": "#F8FAFC",
+          "text1": "#0F172A",
+          "accent1": "#0EA5E9",
+          "accent2": "#F97316",
+          "accent3": "#22C55E"
+        },
+        "fonts": {
+          "heading": "霞鹜文楷",
+          "body": "霞鹜文楷 Lite"
+        }
+      },
+      "finalThemes": [
+        "theme-qing",
+        "theme1",
+        "theme2"
+      ],
+      "errorChecks": [
+        [
+          "T01_not_object",
+          true
+        ],
+        [
+          "T01_missing_fonts",
+          true
+        ],
+        [
+          "T01_extra_key",
+          true
+        ],
+        [
+          "T01_bad_id",
+          true
+        ],
+        [
+          "T01_empty_name",
+          true
+        ],
+        [
+          "T01_missing_colors",
+          true
+        ],
+        [
+          "T01_unknown_color",
+          true
+        ],
+        [
+          "T01_bad_color",
+          true
+        ],
+        [
+          "T01_fonts_not_object",
+          true
+        ],
+        [
+          "T01_fonts_extra",
+          true
+        ],
+        [
+          "T01_empty_font",
+          true
+        ],
+        [
+          "T01_duplicate_builtin",
+          true
+        ],
+        [
+          "T01_duplicate_custom",
+          true
+        ],
+        [
+          "T01_apply_conflict",
+          true
+        ],
+        [
+          "T01_apply_unknown",
+          true
+        ],
+        [
+          "T01_apply_missing_slide",
+          true
+        ],
+        [
+          "T01_get_bad_id",
+          true
+        ],
+        [
+          "T01_apply_bad_type",
+          true
+        ]
+      ],
+      "snapshotDesignSchema": "slides.design.v1"
+    },
+    "T02": {
+      "masterTheme": {
+        "themeId": "theme2",
+        "name": "高对比",
+        "colors": {
+          "background1": "#111827",
+          "text1": "#F9FAFB",
+          "accent1": "#38BDF8",
+          "accent2": "#FBBF24"
+        },
+        "fonts": {
+          "heading": "PingFang SC Semibold",
+          "body": "PingFang SC"
+        }
+      },
+      "layoutPlaceholderStyles": [
+        {
+          "fontSize": 32.0,
+          "bold": true,
+          "italic": false,
+          "color": "#F9FAFB",
+          "fontFamily": "PingFang SC Semibold"
+        },
+        {
+          "fontSize": 18.0,
+          "bold": false,
+          "italic": false,
+          "color": "#F9FAFB",
+          "fontFamily": "PingFang SC"
+        }
+      ],
+      "titleA": {
+        "inherited": {
+          "frame": {
+            "x": 457200,
+            "y": 365760,
+            "width": 11277600,
+            "height": 1143000
+          },
+          "style": {
+            "fontSize": 32.0,
+            "bold": true,
+            "italic": false,
+            "color": "#F9FAFB",
+            "fontFamily": "PingFang SC Semibold"
+          },
+          "alignment": "left",
+          "fill": null,
+          "line": null
+        },
+        "localOverrides": {},
+        "effective": {
+          "frame": {
+            "x": 457200,
+            "y": 365760,
+            "width": 11277600,
+            "height": 1143000
+          },
+          "style": {
+            "fontSize": 32.0,
+            "bold": true,
+            "italic": false,
+            "color": "#F9FAFB",
+            "fontFamily": "PingFang SC Semibold"
+          },
+          "alignment": "left",
+          "fill": null,
+          "line": null
+        }
+      },
+      "customShapeOverrides": {
+        "style": {
+          "fontSize": 20.0,
+          "color": "#FF0000"
+        }
+      },
+      "newShape": {
+        "frame": {
+          "x": 100000,
+          "y": 900000,
+          "width": 1000000,
+          "height": 300000
+        },
+        "style": {
+          "fontSize": 18.0,
+          "bold": false,
+          "italic": false,
+          "color": "#00FF00",
+          "fontFamily": "PingFang SC"
+        },
+        "alignment": "left",
+        "fill": null,
+        "line": null
+      },
+      "perSlideTitleB": {
+        "frame": {
+          "x": 457200,
+          "y": 365760,
+          "width": 11277600,
+          "height": 1143000
+        },
+        "style": {
+          "fontSize": 32.0,
+          "bold": true,
+          "italic": false,
+          "color": "#202733",
+          "fontFamily": "Aptos Display"
+        },
+        "alignment": "left",
+        "fill": null,
+        "line": null
+      },
+      "perSlideBodyB": {
+        "frame": {
+          "x": 457200,
+          "y": 1828800,
+          "width": 11277600,
+          "height": 4114800
+        },
+        "style": {
+          "fontSize": 18.0,
+          "bold": false,
+          "italic": false,
+          "color": "#202733",
+          "fontFamily": "Aptos"
+        },
+        "alignment": "left",
+        "fill": null,
+        "line": null
+      },
+      "perSlideResult": {
+        "themeId": "theme1",
+        "target": "s2",
+        "affectedSlideIds": [
+          "s2"
+        ],
+        "preservedLocalOverrideShapes": 0
+      }
+    },
+    "T03": {
+      "afterOverride": {
+        "inherited": {
+          "frame": {
+            "x": 457200,
+            "y": 365760,
+            "width": 11277600,
+            "height": 1143000
+          },
+          "style": {
+            "fontSize": 32.0,
+            "bold": true,
+            "italic": false,
+            "color": "#F9FAFB",
+            "fontFamily": "PingFang SC Semibold"
+          },
+          "alignment": "left",
+          "fill": null,
+          "line": null
+        },
+        "localOverrides": {
+          "frame": {
+            "x": 777,
+            "y": 888,
+            "width": 1200,
+            "height": 400
+          },
+          "style": {
+            "color": "#112233",
+            "fontFamily": "Local Font",
+            "fontSize": 36.0
+          },
+          "alignment": "center",
+          "fill": "#ABCDEF",
+          "line": "#123456"
+        },
+        "effective": {
+          "frame": {
+            "x": 777,
+            "y": 888,
+            "width": 1200,
+            "height": 400
+          },
+          "style": {
+            "fontSize": 36.0,
+            "bold": true,
+            "italic": false,
+            "color": "#112233",
+            "fontFamily": "Local Font"
+          },
+          "alignment": "center",
+          "fill": "#ABCDEF",
+          "line": "#123456"
+        }
+      },
+      "afterThemeSwitch": {
+        "frame": {
+          "x": 777,
+          "y": 888,
+          "width": 1200,
+          "height": 400
+        },
+        "style": {
+          "fontSize": 36.0,
+          "bold": true,
+          "italic": false,
+          "color": "#112233",
+          "fontFamily": "Local Font"
+        },
+        "alignment": "center",
+        "fill": "#ABCDEF",
+        "line": "#123456"
+      },
+      "afterFrameReset": {
+        "frame": {
+          "x": 457200,
+          "y": 365760,
+          "width": 11277600,
+          "height": 1143000
+        },
+        "style": {
+          "fontSize": 36.0,
+          "bold": true,
+          "italic": false,
+          "color": "#112233",
+          "fontFamily": "Local Font"
+        },
+        "alignment": "center",
+        "fill": "#ABCDEF",
+        "line": "#123456"
+      },
+      "afterAllReset": {
+        "frame": {
+          "x": 457200,
+          "y": 365760,
+          "width": 11277600,
+          "height": 1143000
+        },
+        "style": {
+          "fontSize": 32.0,
+          "bold": true,
+          "italic": false,
+          "color": "#202733",
+          "fontFamily": "Aptos Display"
+        },
+        "alignment": "left",
+        "fill": null,
+        "line": null
+      },
+      "resetAgainNoChange": true
+    }
+  }
+}

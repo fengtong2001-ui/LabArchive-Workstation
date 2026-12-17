@@ -1,0 +1,65 @@
+# EXT-G04 环境与文件清单（01-env-and-files）
+
+时间：2026-12-17T20:31:30+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无第三方库/无网络；无新依赖下载/安装；无 GUI/PowerPoint/WPS/LibreOffice/Office/打印机/外部桌面软件启动；未读写真实演示文稿/配置）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：仅新增 editors/slides/design.py、tests/ext_g04、tools/ext_g04；最小修改既有允许 2 文件 editors/slides/{README.md,session.py}；19 个受影响守卫 runner 仅追加透明 ext_g04_scope 段（authorizedRegressionGuardOriginalHashes 19 项，原散列见 00-pre-state.json）；其余 7 个守卫 runner（含 tools/slides）未改且在 prestate 保护散列中 0 差异；新增 EXT-G04 证据；交接 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；未改 __init__.py/envelope.py/imaging.py、adapters/slide_formats、其他编辑器/适配器/workers、contracts、fixtures、demo、catalog、旧证据/44 项任务。
+
+## changed/new source/test/guard files
+
+23398aac609aed0aca2de38ad12dcb45cd42cd4db9af4899fbf6c08e07f81827     18009  editors/slides/README.md
+2f31e4488f3caa651d0a3f72a7e22f09c1c99a65c83a3850e3ce85be00cb7981    139818  editors/slides/session.py
+b2c0a258665061dc56fa5c7695ff9e9a417ae12708d45aba4a0748480540ada5     93562  tools/demo02/run_demo02_tests.py
+d600df57334f63d7d7ee411362cda12695a3a2b54d0603b0a5802826fe9326e6     96339  tools/demo03/run_demo03_tests.py
+649a922ccee0556684ae602bdb533e1fb3f510e67151ac77783497aa496425bd     65658  tools/events/run_events_tests.py
+cdb230bfcd656cddf7b3623df0eb8eaed2b40156a161b9d93d2da0f77267a8d4     80366  tools/ext_a04/run_ext_a04_tests.py
+e06bab772a70d45e5c721116ba2cba96944aa084a6451f84ff5bad565d4fa213    102078  tools/ext_a05/run_ext_a05_tests.py
+14f823af8272d048873dc1a524ca651081ac820e931684a0304806f93300b01d     84344  tools/ext_a06/run_ext_a06_tests.py
+63f0c054f5e29ae4edac3f8f415b04d8e47bab1fa56dee18cd8851260ef19d42     70520  tools/ext_c04/run_ext_c04_tests.py
+9373891f8433ec5ef9414e9b737f4de205ab5a479af104564eb60a15baaf5dca    104297  tools/ext_c05/run_ext_c05_tests.py
+5b4f8652b86cfa63f7bb3f0abb100f4eaede2a88644cc580e8ecfddedee49196     94161  tools/ext_c06/run_ext_c06_tests.py
+6ac38f9ea5f548ee6686007be7848716adba8fc7e130066f76452a2d2931b071    115179  tools/ext_f04/run_ext_f04_tests.py
+663256922e1b1e4d6e8cc98a7bab9887be438152d93d882492af4c32d6403472     99752  tools/ext_f05/run_ext_f05_tests.py
+79b1308018ed84f7286b460811263f95595b96fdf71d96d766da4a663b0b34a5    122571  tools/ext_f06/run_ext_f06_tests.py
+ced8f0d297e143356b133a29a8a1a7e6045b0b7a26486d3b7b301dbf56e63caf     44816  tools/gap/run_gap_tests.py
+9dd1c2081a10b827501853747a36b76f389a1a46109eac630e00d512e4892918     68035  tools/migrate/run_migrate_tests.py
+dc0a4bc00e749054412abf9ee23de7bc148b8352048740dc9546610ba666950c     67237  tools/plots/run_plots_tests.py
+ccd61aa4fea86d6c0409c4c8e1bec7dd7f9f749820dadd51f7322b6958ad6f3e     82781  tools/references/run_references_tests.py
+33e5c1f20e002b46fbe33e61828a4383a7bab2f2616bacfe3c5a331ae5f99dd4     77214  tools/statistics/run_statistics_tests.py
+33527d5873803dae4680d678c5bd71780bbb9a49398e8f01e6e171dcdc57064d     97711  tools/vector/run_vector_tests.py
+1acb5874a1ff69a0f3b24754e8e2e1b32e1ce7c883f7657231a3a0448dc00b2b     77245  tools/wps/run_wps_tests.py
+53ac048610be88531baf270bc4341416d685f870872a8a53d184da3594f08a60     36119  editors/slides/design.py
+4d0d170ff345d3277f9f2e6b9e6a33a3c8342e417507dbb07a9c36362c350e05       927  tests/ext_g04/run_tests.py
+023ae8922c5400188e8f3439b23e069a9d3f173795f8274dcf82f569fa1c96e4      5382  tests/ext_g04/README.md
+de99968a3b7b6dbb1f4a76922f5a31eb709fd985765538b17a5863369e113b70    144074  tools/ext_g04/run_ext_g04_tests.py
+f753f230dd035f9923bdd47434f5501b187747742921956d55d1b00eeee89e48      1190  tools/ext_g04/README.md
+
+## authorized guard closure（逐 prestate）
+
+tools/demo02/run_demo02_tests.py  scopeCount=2  changed=True
+tools/demo03/run_demo03_tests.py  scopeCount=2  changed=True
+tools/events/run_events_tests.py  scopeCount=2  changed=True
+tools/ext_a04/run_ext_a04_tests.py  scopeCount=2  changed=True
+tools/ext_a05/run_ext_a05_tests.py  scopeCount=2  changed=True
+tools/ext_a06/run_ext_a06_tests.py  scopeCount=2  changed=True
+tools/ext_c04/run_ext_c04_tests.py  scopeCount=2  changed=True
+tools/ext_c05/run_ext_c05_tests.py  scopeCount=2  changed=True
+tools/ext_c06/run_ext_c06_tests.py  scopeCount=2  changed=True
+tools/ext_f04/run_ext_f04_tests.py  scopeCount=2  changed=True
+tools/ext_f05/run_ext_f05_tests.py  scopeCount=19  changed=True
+tools/ext_f06/run_ext_f06_tests.py  scopeCount=20  changed=True
+tools/gap/run_gap_tests.py  scopeCount=2  changed=True
+tools/migrate/run_migrate_tests.py  scopeCount=2  changed=True
+tools/plots/run_plots_tests.py  scopeCount=2  changed=True
+tools/references/run_references_tests.py  scopeCount=2  changed=True
+tools/statistics/run_statistics_tests.py  scopeCount=2  changed=True
+tools/vector/run_vector_tests.py  scopeCount=2  changed=True
+tools/wps/run_wps_tests.py  scopeCount=2  changed=True
+
+## 说明
+- 既有 editors/slides 2 文件原散列见 00-pre-state.json allowedScopeOriginalHashes；design.py 等新文件不进入 prestate 散列。
+- 00-pre-state.json 捕获于任何代码/守卫修改前：protectedTreeFileCount=1614（不含任务文档/新证据/2 允许 slides 文件/19 授权守卫；不排除其他 7 守卫）：其余受保护旧文件 0 差异。
+- 19 个授权守卫 runner 原散列/新散列分别见 00-pre-state.json 与 11-final-check.txt；每个 scope 为该守卫 prestate 保护散列 ∩（2 slides 文件 + 19 守卫）减去既有 scope，闭包无漏项。
+- 00/01–11/ADR-25/README/WORKLOG 共 16 项证据；11 统一列证据散列（自身除外）；00-pre-state.json 捕获后未改。
+- 无第三方库/下载/安装/网络/GUI/PowerPoint/WPS/LibreOffice/Office/打印机/外部桌面软件；临时测试输出只在全新临时目录。
+

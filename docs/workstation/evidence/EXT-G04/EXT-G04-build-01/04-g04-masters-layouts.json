@@ -1,0 +1,296 @@
+{
+  "task": "EXT-G04",
+  "scenario": "G04 multi masters/layouts/default compatibility/page size",
+  "result": {
+    "M01": {
+      "autoMasterId": "master2",
+      "labPlaceholders": [
+        {
+          "placeholderId": "m-lab-title",
+          "placeholderType": "title",
+          "idx": 1,
+          "x": 100000,
+          "y": 100000,
+          "width": 3000000,
+          "height": 500000,
+          "style": {
+            "fontSize": 32.0,
+            "bold": true,
+            "italic": false,
+            "color": "#202733",
+            "fontFamily": "Aptos"
+          },
+          "alignment": "center"
+        },
+        {
+          "placeholderId": "m-lab-pic",
+          "placeholderType": "picture",
+          "idx": 2,
+          "x": 100000,
+          "y": 700000,
+          "width": 3000000,
+          "height": 1500000,
+          "style": {
+            "fontSize": 18.0,
+            "bold": false,
+            "italic": false,
+            "color": "#202733",
+            "fontFamily": "Aptos"
+          }
+        }
+      ],
+      "clone": {
+        "masterId": "master-copy",
+        "placeholderIds": [
+          "ph-def-3",
+          "ph-def-4"
+        ]
+      },
+      "remainingMasters": [
+        "master1",
+        "master-lab",
+        "master3"
+      ],
+      "nextAuto": "master3",
+      "errorChecks": [
+        [
+          "M01_empty_name",
+          true
+        ],
+        [
+          "M01_bad_id",
+          true
+        ],
+        [
+          "M01_dup_default",
+          true
+        ],
+        [
+          "M01_bad_type",
+          true
+        ],
+        [
+          "M01_dup_idx",
+          true
+        ],
+        [
+          "M01_dup_ph_id",
+          true
+        ],
+        [
+          "M01_bad_frame",
+          true
+        ],
+        [
+          "M01_missing_frame",
+          true
+        ],
+        [
+          "M01_unknown_def_key",
+          true
+        ],
+        [
+          "M01_bad_alignment",
+          true
+        ],
+        [
+          "M01_bad_style",
+          true
+        ],
+        [
+          "M01_clone_missing",
+          true
+        ],
+        [
+          "M01_update_missing",
+          true
+        ],
+        [
+          "M01_delete_missing",
+          true
+        ],
+        [
+          "M01_delete_default",
+          true
+        ]
+      ]
+    },
+    "M02": {
+      "layoutLab": {
+        "layoutId": "layout-lab",
+        "masterId": "master2",
+        "name": "两栏版式",
+        "placeholders": [
+          {
+            "placeholderId": "lay-title",
+            "placeholderType": "title",
+            "idx": 1,
+            "x": 100000,
+            "y": 100000,
+            "width": 2000000,
+            "height": 800000,
+            "style": {
+              "fontSize": 32.0,
+              "bold": true,
+              "italic": false,
+              "color": "#202733",
+              "fontFamily": "Aptos"
+            }
+          },
+          {
+            "placeholderId": "lay-body",
+            "placeholderType": "body",
+            "idx": 2,
+            "x": 100000,
+            "y": 1000000,
+            "width": 2000000,
+            "height": 800000,
+            "style": {
+              "fontSize": 18.0,
+              "bold": false,
+              "italic": false,
+              "color": "#202733",
+              "fontFamily": "Aptos"
+            }
+          },
+          {
+            "placeholderId": "lay-pic",
+            "placeholderType": "picture",
+            "idx": 3,
+            "x": 3000000,
+            "y": 100000,
+            "width": 2000000,
+            "height": 800000,
+            "style": {
+              "fontSize": 18.0,
+              "bold": false,
+              "italic": false,
+              "color": "#202733",
+              "fontFamily": "Aptos"
+            }
+          }
+        ]
+      },
+      "autoLayoutId": "layout2",
+      "clonePlaceholderIds": [
+        "ph-def-5",
+        "ph-def-6",
+        "ph-def-7"
+      ],
+      "layoutsAfter": [
+        "layout1",
+        "layout-lab",
+        "layout3"
+      ],
+      "errorChecks": [
+        [
+          "M02_missing_master",
+          true
+        ],
+        [
+          "M02_empty_name",
+          true
+        ],
+        [
+          "M02_bad_id",
+          true
+        ],
+        [
+          "M02_dup_layout",
+          true
+        ],
+        [
+          "M02_bad_type",
+          true
+        ],
+        [
+          "M02_dup_idx",
+          true
+        ],
+        [
+          "M02_dup_ph_id",
+          true
+        ],
+        [
+          "M02_bad_frame",
+          true
+        ],
+        [
+          "M02_update_missing",
+          true
+        ],
+        [
+          "M02_update_missing_master",
+          true
+        ],
+        [
+          "M02_delete_missing",
+          true
+        ],
+        [
+          "M02_delete_default",
+          true
+        ],
+        [
+          "M02_get_missing",
+          true
+        ],
+        [
+          "M02_list_missing_master",
+          true
+        ],
+        [
+          "layout_in_use",
+          true
+        ],
+        [
+          "master_in_use",
+          true
+        ]
+      ]
+    },
+    "M03": {
+      "preSnapshotKeys": [
+        "idSeed",
+        "layouts",
+        "masters",
+        "presentationId",
+        "schema",
+        "selection",
+        "selectionSlideId",
+        "sessionId",
+        "slideHeight",
+        "slideWidth",
+        "slides",
+        "sourceHistory",
+        "sources",
+        "title",
+        "version"
+      ],
+      "sizeMid": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "g04-m03",
+        "slideWidth": 12192000,
+        "slideHeight": 6858000,
+        "width": 12192000,
+        "height": 6858000,
+        "aspectRatio": "16:9"
+      },
+      "sizeEnd": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "g04-m03",
+        "slideWidth": 9144000,
+        "slideHeight": 6858000,
+        "width": 9144000,
+        "height": 6858000,
+        "aspectRatio": "4:3"
+      },
+      "exportSize": [
+        9144000,
+        6858000
+      ]
+    }
+  }
+}

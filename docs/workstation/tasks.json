@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-17",
-  "current": "EXT-G04",
+  "current": "WIN-01",
   "handoff": "HANDOFF.md",
   "tasks": [
     {
@@ -1547,12 +1547,29 @@
       "role": "演示",
       "scope": "editors/slides、母版版式主题模型（从 GAP-01 子卡 GAP-EXT-powerpoint-G04-macos-arm64 立卡）",
       "accept": "G04 通过：更换主题、版式和占位符；局部覆盖样式和页面比例保留",
-      "resume": "在 editors/slides 增量实现主题切换、多母版/版式、占位符编辑与局部覆盖样式/页面比例保留及快照重开一致（保持 tests/slides 57/0 与既有回归；守卫透明同步）",
-      "state": "TODO",
-      "owner": "",
+      "resume": "已复核通过并关闭（DONE，2026-12-17 复核：肥鱼新 workdir/out-dir A/B 复跑 tests/ext_g04 两次 exit 0、26 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–10 场景 JSON 逐字节一致且与证据一致、无绝对路径；独立直接调用 SlidesSession 冒烟验证内置 theme1/theme2、标题形状局部颜色覆盖 #FF0000 在切换 theme2 后保留而正文继承 #F9FAFB、reset 后恢复主题色；创建母版 master2/版式 layout2 并切换版式后标题/正文文本保留不串页且页面尺寸不变、切到仅标题版式时正文保留为 orphan=true/layout_placeholder_missing 且切回自动重挂接；显式设 4:3 后切主题/版式保持 4:3；删除使用中的 master2/layout2 被拒 master_in_use/layout_in_use；按页 theme1 覆盖生效（effective themeId=theme1）；快照含 design 重开 design 一致且 slide 内容/尺寸仅 sessionId 差异；6 类非法母版名/未知主题/未知版式/坏尺寸/在用删除/未知 slide 返回 PACT ErrorResponse 且状态不变；tests/slides 57/0、tests/document 47/0、tests/demo01 35/0、tests/demo02 43/0、tests/demo03 16/0、tests/ext_f04 26/0、tests/ext_f05 27/0、tests/ext_f06 27/0、tests/grid 56/0、tests/ext_a04 20/0、tests/ext_a05 23/0、tests/ext_a06 23/0、tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c05 24/0、tests/ext_c06 23/0；全量既有套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、migrate 17/0、gap 16/0、fileio 31/0 全 exit 0；m1 6/6 215 断言；arch 0 违规；check.py/--baseline 均 0；prestate 1614 受保护旧文件 0 差异、allowedScope 2 个 slides 文件实际变更、19 个守卫 runner 仅新增 ext_g04_scope（闭包无漏项、预哈希对照非恒真、其余 0 差异，原/新散列与 10 一致，19 套件检查 ID/计数不变）、参考夹具 7/contracts 56/catalog SHA 0ece6bac… 0 变化，其他 44 项任务与立卡前一致；11 的 15 项证据自检散列核对通过；抽查 README/WORKLOG/ADR-25 与能力 6/2/1/2、external verified=false、PPTX 适配器降级登记，真实 PowerPoint/WPS 未验已如实登记；无残留进程/__pycache__）。交付：在 editors/slides 增量实现主题切换、多母版/版式、占位符编辑与局部覆盖样式/页面比例保留及快照重开一致（保持 tests/slides 57/0 与既有回归；守卫透明同步）",
+      "state": "DONE",
+      "owner": "叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G04-build-01，2026-12-17）",
       "blocker": "",
-      "evidence": [],
-      "reviewer": ""
+      "evidence": [
+        "evidence/EXT-G04/EXT-G04-build-01/00-pre-state.json",
+        "evidence/EXT-G04/EXT-G04-build-01/01-env-and-files.txt",
+        "evidence/EXT-G04/EXT-G04-build-01/02-ext-g04-tests.json",
+        "evidence/EXT-G04/EXT-G04-build-01/02-ext-g04-tests.txt",
+        "evidence/EXT-G04/EXT-G04-build-01/03-g04-themes-inheritance.json",
+        "evidence/EXT-G04/EXT-G04-build-01/04-g04-masters-layouts.json",
+        "evidence/EXT-G04/EXT-G04-build-01/05-g04-layout-switch-placeholders.json",
+        "evidence/EXT-G04/EXT-G04-build-01/06-g04-local-overrides-page-ratio.json",
+        "evidence/EXT-G04/EXT-G04-build-01/07-g04-snapshot-undo-compat.json",
+        "evidence/EXT-G04/EXT-G04-build-01/08-g04-unicode-boundary-errors.json",
+        "evidence/EXT-G04/EXT-G04-build-01/09-g04-capabilities-external.json",
+        "evidence/EXT-G04/EXT-G04-build-01/10-boundary-guard.json",
+        "evidence/EXT-G04/EXT-G04-build-01/11-final-check.txt",
+        "evidence/EXT-G04/EXT-G04-build-01/ADR-25-slides-theme-master-layout.md",
+        "evidence/EXT-G04/EXT-G04-build-01/README.md",
+        "evidence/EXT-G04/EXT-G04-build-01/WORKLOG.md"
+      ],
+      "reviewer": "肥鱼独立复跑 tests/ext_g04 A/B：新 workdir/out-dir 两次 exit 0，26 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–10 场景 JSON 字节一致且与证据一致、无绝对临时路径；独立调用 SlidesSession 冒烟：主题切换继承更新且局部覆盖保留/reset 恢复、新建母版版式与切换版式文本保留不串页、仅标题版式孤儿标记与切回重挂接、4:3 页面尺寸跨主题版式保留、按页主题覆盖、在用母版/版式删除拒绝、快照 design 重开一致、6 类非法操作 PACT ErrorResponse 且状态不变；tests/slides 57/0、tests/document 47/0、tests/demo01 35/0、tests/demo02 43/0、tests/demo03 16/0、tests/ext_f04 26/0、tests/ext_f05 27/0、tests/ext_f06 27/0、tests/grid 56/0、tests/ext_a04 20/0、tests/ext_a05 23/0、tests/ext_a06 23/0、tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c05 24/0、tests/ext_c06 23/0；全量既有套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、migrate 17/0、gap 16/0、fileio 31/0；m1 6/6 215 断言；tools/arch/check_deps.py 0 违规；check.py/--baseline 均 0；prestate 1614 受保护旧文件 0 差异、allowedScope 2 个 slides 文件实际变更、19 个守卫 runner 仅新增 ext_g04_scope（闭包无漏项、预哈希对照、原新散列一致、19 套件检查 ID/计数不变）、参考夹具 7/contracts 56/catalog 0 变化，其他 44 项任务与立卡前一致；11 的 15 项证据自检散列核对通过；能力 6/2/1/2、external verified=false、PPTX 适配器降级与真实 PowerPoint/WPS 未验已如实登记；无残留进程/__pycache__。"
     }
   ]
 }

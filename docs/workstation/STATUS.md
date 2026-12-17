@@ -2,23 +2,23 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-17。工程任务已验收 40/45。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-17。工程任务已验收 41/45。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
-## 当前 EXT / EXT-G04　PowerPoint 主题、母版、版式与占位符（G04 扩展）
+## 当前 M5 / WIN-01　Windows 宿主与实机
 
-状态 TODO　职责 演示　负责人 待领取
+状态 TODO　职责 平台　负责人 待领取
 
-下一步　在 editors/slides 增量实现主题切换、多母版/版式、占位符编辑与局部覆盖样式/页面比例保留及快照重开一致（保持 tests/slides 57/0 与既有回归；守卫透明同步）
+下一步　先核对系统能力表与文件锁行为
 
-范围　editors/slides、母版版式主题模型（从 GAP-01 子卡 GAP-EXT-powerpoint-G04-macos-arm64 立卡）
+范围　hosts/win 及跨平台兼容夹具
 
-通过条件　G04 通过：更换主题、版式和占位符；局部覆盖样式和页面比例保留
+通过条件　两平台独立跑 S1–S5；WinUI、安装、中文输入和路径均有实机证据
 
-其他可推进项　STAB-01、WIN-01
+其他可推进项　STAB-01
 
-直接后续项（仍需核对全部依赖）　无
+直接后续项（仍需核对全部依赖）　REL-01
 
 ## 全部任务
 
@@ -68,7 +68,7 @@
 | EXT | EXT-F04 | Word 分节、页眉页脚、页码与横向页面（F04 扩展） | MOD-F, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F04-build-01，2026-12-17） |
 | EXT | EXT-F05 | Word 批注回复、作者范围与修订接受拒绝（F05 扩展） | MOD-F, EXT-F04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F05-build-01，2026-12-17） |
 | EXT | EXT-F06 | Word 引文、图注、目录与交叉引用（F06 扩展） | MOD-F, MOD-J, EXT-F04, EXT-F05, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F06-build-01，2026-12-17） |
-| EXT | EXT-G04 | PowerPoint 主题、母版、版式与占位符（G04 扩展） | MOD-G, GAP-01 | TODO | 演示 |
+| EXT | EXT-G04 | PowerPoint 主题、母版、版式与占位符（G04 扩展） | MOD-G, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G04-build-01，2026-12-17） |
 
 ## 交付和复验条件
 
@@ -508,6 +508,8 @@ F06 通过：插引文、图注、目录及交叉引用；移动段落后编号�
 
 G04 通过：更换主题、版式和占位符；局部覆盖样式和页面比例保留
 
-接续动作　在 editors/slides 增量实现主题切换、多母版/版式、占位符编辑与局部覆盖样式/页面比例保留及快照重开一致（保持 tests/slides 57/0 与既有回归；守卫透明同步）
+接续动作　已复核通过并关闭（DONE，2026-12-17 复核：肥鱼新 workdir/out-dir A/B 复跑 tests/ext_g04 两次 exit 0、26 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–10 场景 JSON 逐字节一致且与证据一致、无绝对路径；独立直接调用 SlidesSession 冒烟验证内置 theme1/theme2、标题形状局部颜色覆盖 #FF0000 在切换 theme2 后保留而正文继承 #F9FAFB、reset 后恢复主题色；创建母版 master2/版式 layout2 并切换版式后标题/正文文本保留不串页且页面尺寸不变、切到仅标题版式时正文保留为 orphan=true/layout_placeholder_missing 且切回自动重挂接；显式设 4:3 后切主题/版式保持 4:3；删除使用中的 master2/layout2 被拒 master_in_use/layout_in_use；按页 theme1 覆盖生效（effective themeId=theme1）；快照含 design 重开 design 一致且 slide 内容/尺寸仅 sessionId 差异；6 类非法母版名/未知主题/未知版式/坏尺寸/在用删除/未知 slide 返回 PACT ErrorResponse 且状态不变；tests/slides 57/0、tests/document 47/0、tests/demo01 35/0、tests/demo02 43/0、tests/demo03 16/0、tests/ext_f04 26/0、tests/ext_f05 27/0、tests/ext_f06 27/0、tests/grid 56/0、tests/ext_a04 20/0、tests/ext_a05 23/0、tests/ext_a06 23/0、tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c05 24/0、tests/ext_c06 23/0；全量既有套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、migrate 17/0、gap 16/0、fileio 31/0 全 exit 0；m1 6/6 215 断言；arch 0 违规；check.py/--baseline 均 0；prestate 1614 受保护旧文件 0 差异、allowedScope 2 个 slides 文件实际变更、19 个守卫 runner 仅新增 ext_g04_scope（闭包无漏项、预哈希对照非恒真、其余 0 差异，原/新散列与 10 一致，19 套件检查 ID/计数不变）、参考夹具 7/contracts 56/catalog SHA 0ece6bac… 0 变化，其他 44 项任务与立卡前一致；11 的 15 项证据自检散列核对通过；抽查 README/WORKLOG/ADR-25 与能力 6/2/1/2、external verified=false、PPTX 适配器降级登记，真实 PowerPoint/WPS 未验已如实登记；无残留进程/__pycache__）。交付：在 editors/slides 增量实现主题切换、多母版/版式、占位符编辑与局部覆盖样式/页面比例保留及快照重开一致（保持 tests/slides 57/0 与既有回归；守卫透明同步）
 
 范围　editors/slides、母版版式主题模型（从 GAP-01 子卡 GAP-EXT-powerpoint-G04-macos-arm64 立卡）
+
+[evidence/EXT-G04/EXT-G04-build-01/00-pre-state.json](evidence/EXT-G04/EXT-G04-build-01/00-pre-state.json)　[evidence/EXT-G04/EXT-G04-build-01/01-env-and-files.txt](evidence/EXT-G04/EXT-G04-build-01/01-env-and-files.txt)　[evidence/EXT-G04/EXT-G04-build-01/02-ext-g04-tests.json](evidence/EXT-G04/EXT-G04-build-01/02-ext-g04-tests.json)　[evidence/EXT-G04/EXT-G04-build-01/02-ext-g04-tests.txt](evidence/EXT-G04/EXT-G04-build-01/02-ext-g04-tests.txt)　[evidence/EXT-G04/EXT-G04-build-01/03-g04-themes-inheritance.json](evidence/EXT-G04/EXT-G04-build-01/03-g04-themes-inheritance.json)　[evidence/EXT-G04/EXT-G04-build-01/04-g04-masters-layouts.json](evidence/EXT-G04/EXT-G04-build-01/04-g04-masters-layouts.json)　[evidence/EXT-G04/EXT-G04-build-01/05-g04-layout-switch-placeholders.json](evidence/EXT-G04/EXT-G04-build-01/05-g04-layout-switch-placeholders.json)　[evidence/EXT-G04/EXT-G04-build-01/06-g04-local-overrides-page-ratio.json](evidence/EXT-G04/EXT-G04-build-01/06-g04-local-overrides-page-ratio.json)　[evidence/EXT-G04/EXT-G04-build-01/07-g04-snapshot-undo-compat.json](evidence/EXT-G04/EXT-G04-build-01/07-g04-snapshot-undo-compat.json)　[evidence/EXT-G04/EXT-G04-build-01/08-g04-unicode-boundary-errors.json](evidence/EXT-G04/EXT-G04-build-01/08-g04-unicode-boundary-errors.json)　[evidence/EXT-G04/EXT-G04-build-01/09-g04-capabilities-external.json](evidence/EXT-G04/EXT-G04-build-01/09-g04-capabilities-external.json)　[evidence/EXT-G04/EXT-G04-build-01/10-boundary-guard.json](evidence/EXT-G04/EXT-G04-build-01/10-boundary-guard.json)　[evidence/EXT-G04/EXT-G04-build-01/11-final-check.txt](evidence/EXT-G04/EXT-G04-build-01/11-final-check.txt)　[evidence/EXT-G04/EXT-G04-build-01/ADR-25-slides-theme-master-layout.md](evidence/EXT-G04/EXT-G04-build-01/ADR-25-slides-theme-master-layout.md)　[evidence/EXT-G04/EXT-G04-build-01/README.md](evidence/EXT-G04/EXT-G04-build-01/README.md)　[evidence/EXT-G04/EXT-G04-build-01/WORKLOG.md](evidence/EXT-G04/EXT-G04-build-01/WORKLOG.md)

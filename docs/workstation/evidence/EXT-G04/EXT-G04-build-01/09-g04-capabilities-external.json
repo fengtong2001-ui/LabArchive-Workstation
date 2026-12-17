@@ -1,0 +1,155 @@
+{
+  "task": "EXT-G04",
+  "scenario": "G04 capabilities, external unverified report and degraded PPTX",
+  "result": {
+    "A01": {
+      "capabilityReport": {
+        "profile": {
+          "profileId": "powerpoint-theme-master-layout-g04-headless",
+          "label": "G04 PowerPoint 主题、母版、版式与占位符（内部无头扩展）",
+          "referenceKind": "internal-headless-profile",
+          "task": "EXT-G04",
+          "catalogId": "G04",
+          "gapCardId": "GAP-EXT-powerpoint-G04-macos-arm64",
+          "notRealDesktopAcceptance": true
+        },
+        "summary": {
+          "supported": 6,
+          "limited_degradation": 2,
+          "unsupported": 1,
+          "unverified_external": 2
+        },
+        "total": 11,
+        "capabilityIds": [
+          "g04_theme_register_apply_inheritance",
+          "g04_multi_master_layout_management",
+          "g04_layout_switch_placeholder_mapping",
+          "g04_local_overrides_effective_style_reset",
+          "g04_page_size_aspect_preserved",
+          "g04_snapshot_strict_undo_legacy_compat",
+          "g04_text_style_subset_simplified_theme",
+          "g04_pptx_adapter_minimal_parts_degraded",
+          "g04_real_powerpoint_wps_gui_and_native_parts",
+          "g04_real_powerpoint_wps_reopen_parity",
+          "g04_real_visual_gui_acceptance"
+        ],
+        "statuses": [
+          "supported",
+          "supported",
+          "supported",
+          "supported",
+          "supported",
+          "supported",
+          "limited_degradation",
+          "limited_degradation",
+          "unsupported",
+          "unverified_external",
+          "unverified_external"
+        ],
+        "unsupportedCodes": {
+          "g04_real_powerpoint_wps_gui_and_native_parts": "unsupported",
+          "g04_real_powerpoint_wps_reopen_parity": "unverified_external",
+          "g04_real_visual_gui_acceptance": "unverified_external"
+        },
+        "disclaimer": "G04 supports only internal headless theme/master/layout/placeholder inheritance, local overrides, page size preservation, optional design snapshot with strict validation and undo/redo; real PowerPoint/WPS GUI interaction, complete native theme/master/layout OOXML parts, real reopen/render parity and visual acceptance remain unsupported or unverified."
+      }
+    },
+    "A02": {
+      "externalReport": {
+        "verified": false,
+        "profileId": "powerpoint-theme-master-layout-g04-headless",
+        "policy": "headless boundary: no Microsoft PowerPoint/WPS/LibreOffice/GUI launch; no download/install; no real user presentation/config read or write",
+        "softwareStatement": "Microsoft PowerPoint, WPS Presentation and LibreOffice Impress desktop software were not downloaded, installed or launched by this card; real reopen/theme/master/layout/placeholder parity and PPTX roundtrip of new G04 design state were not compared",
+        "nativeFormats": [
+          ".pptx",
+          ".ppt",
+          ".dps",
+          ".odp"
+        ],
+        "features": {
+          "realPowerPointThemeRenderParity": false,
+          "realWpsThemeRenderParity": false,
+          "realPowerPointMasterLayoutEditingParity": false,
+          "realWpsMasterLayoutEditingParity": false,
+          "nativePptxThemeMasterLayoutPartsFullRoundtrip": false,
+          "fontEmbeddingAndComplexThemeEffects": false,
+          "guiThemeMasterLayoutPlaceholderInteraction": false,
+          "visualAcceptance": false
+        },
+        "requiredForVerification": "Owner-approved isolated machine with genuine PowerPoint/WPS desktop and synthetic fixtures; never download/install/launch from this card.",
+        "noLaunchStatement": "This card did not launch, install, download or connect to PowerPoint, WPS, LibreOffice, any GUI toolkit, printer driver or any real user presentation/data/config."
+      },
+      "exportKeys": [
+        "design",
+        "idSeed",
+        "layouts",
+        "masters",
+        "presentationId",
+        "schema",
+        "slideHeight",
+        "slideWidth",
+        "slides",
+        "sourceHistory",
+        "sources",
+        "title",
+        "version"
+      ],
+      "pptx": {
+        "sha256": "70e4fe8b886eac8c4193e6b45ba9ad0e9a211411fad8ababfccba2e369d20d0b",
+        "bytesLength": 10610,
+        "warnings": [],
+        "parts": [
+          "[Content_Types].xml",
+          "_rels/.rels",
+          "docProps/app.xml",
+          "docProps/core.xml",
+          "ppt/_rels/presentation.xml.rels",
+          "ppt/notesSlides/_rels/notesSlide1.xml.rels",
+          "ppt/notesSlides/notesSlide1.xml",
+          "ppt/presProps.xml",
+          "ppt/presentation.xml",
+          "ppt/slideLayouts/_rels/slideLayout1.xml.rels",
+          "ppt/slideLayouts/_rels/slideLayout2.xml.rels",
+          "ppt/slideLayouts/slideLayout1.xml",
+          "ppt/slideLayouts/slideLayout2.xml",
+          "ppt/slideMasters/_rels/slideMaster1.xml.rels",
+          "ppt/slideMasters/_rels/slideMaster2.xml.rels",
+          "ppt/slideMasters/slideMaster1.xml",
+          "ppt/slideMasters/slideMaster2.xml",
+          "ppt/slides/_rels/slide1.xml.rels",
+          "ppt/slides/slide1.xml",
+          "ppt/theme/theme1.xml",
+          "ppt/viewProps.xml"
+        ]
+      },
+      "reopen": {
+        "keys": [
+          "layouts",
+          "masters",
+          "presentationId",
+          "schema",
+          "slideHeight",
+          "slideWidth",
+          "slides",
+          "sourceHistory",
+          "sources",
+          "title",
+          "version"
+        ],
+        "hasDesign": false,
+        "masters": 2,
+        "layouts": 2,
+        "titleShape": {
+          "x": 200000,
+          "text": "标题🧪",
+          "style": {
+            "fontSize": 32.0,
+            "bold": true,
+            "italic": false,
+            "color": "#FF0000"
+          }
+        }
+      }
+    }
+  }
+}

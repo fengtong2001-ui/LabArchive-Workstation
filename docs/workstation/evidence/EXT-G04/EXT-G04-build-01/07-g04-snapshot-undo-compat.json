@@ -1,0 +1,211 @@
+{
+  "task": "EXT-G04",
+  "scenario": "G04 optional design snapshot/strict validation/reopen/undo",
+  "result": {
+    "S01": {
+      "legacyKeys": [
+        "idSeed",
+        "layouts",
+        "masters",
+        "presentationId",
+        "schema",
+        "selection",
+        "selectionSlideId",
+        "sessionId",
+        "slideHeight",
+        "slideWidth",
+        "slides",
+        "sourceHistory",
+        "sources",
+        "title",
+        "version"
+      ],
+      "legacyExportKeys": [
+        "idSeed",
+        "layouts",
+        "masters",
+        "presentationId",
+        "schema",
+        "slideHeight",
+        "slideWidth",
+        "slides",
+        "sourceHistory",
+        "sources",
+        "title",
+        "version"
+      ],
+      "designSchema": "slides.design.v1",
+      "afterUndoKeys": [
+        "idSeed",
+        "layouts",
+        "masters",
+        "presentationId",
+        "schema",
+        "selection",
+        "selectionSlideId",
+        "sessionId",
+        "slideHeight",
+        "slideWidth",
+        "slides",
+        "sourceHistory",
+        "sources",
+        "title",
+        "version"
+      ],
+      "afterRedoDesignTheme": "theme2"
+    },
+    "S02": {
+      "richKeys": [
+        "design",
+        "idSeed",
+        "layouts",
+        "masters",
+        "presentationId",
+        "schema",
+        "selection",
+        "selectionSlideId",
+        "sessionId",
+        "slideHeight",
+        "slideWidth",
+        "slides",
+        "sourceHistory",
+        "sources",
+        "title",
+        "version"
+      ],
+      "design": {
+        "schema": "slides.design.v1",
+        "themeId": "theme-cn",
+        "themes": [
+          "theme-cn"
+        ],
+        "slideThemes": {
+          "s2": "theme2"
+        },
+        "counters": {
+          "master": 3,
+          "layout": 1,
+          "placeholderDef": 4
+        }
+      },
+      "exportKeys": [
+        "design",
+        "idSeed",
+        "layouts",
+        "masters",
+        "presentationId",
+        "schema",
+        "slideHeight",
+        "slideWidth",
+        "slides",
+        "sourceHistory",
+        "sources",
+        "title",
+        "version"
+      ],
+      "reopenEqual": true,
+      "masters": [
+        "master1",
+        "master2",
+        "master3"
+      ],
+      "layouts": [
+        "layout1",
+        "layout-title",
+        "layout-pic"
+      ],
+      "localOverrides": {
+        "frame": {
+          "x": 111111,
+          "y": 222222,
+          "width": 2222222,
+          "height": 333333
+        },
+        "style": {
+          "color": "#445566",
+          "fontFamily": "宋体测试",
+          "fontSize": 28.0,
+          "bold": false,
+          "italic": true
+        },
+        "alignment": "center",
+        "fill": "#DDEEFF",
+        "line": "#112233"
+      },
+      "effective": {
+        "frame": {
+          "x": 111111,
+          "y": 222222,
+          "width": 2222222,
+          "height": 333333
+        },
+        "style": {
+          "fontSize": 28.0,
+          "bold": false,
+          "italic": true,
+          "color": "#445566",
+          "fontFamily": "宋体测试"
+        },
+        "alignment": "center",
+        "fill": "#DDEEFF",
+        "line": "#112233"
+      },
+      "orphanReason": "layout_placeholder_missing",
+      "chart": {
+        "shapeId": "sh7",
+        "frozen": true,
+        "frame": {
+          "x": 6000000,
+          "y": 6000000,
+          "width": 1500000,
+          "height": 1000000
+        }
+      },
+      "continuedSlideId": "s3",
+      "continuedReopenEqual": true
+    },
+    "S03": {
+      "caseCount": 63,
+      "rejected": 63,
+      "acceptedInvalid": [],
+      "inputUnchanged": true
+    },
+    "S04": {
+      "stepCount": 15,
+      "steps": [
+        "register_theme",
+        "create_master",
+        "create_layout",
+        "apply_theme",
+        "set_slide_layout",
+        "set_placeholder_text",
+        "set_local_override",
+        "reset_local_override",
+        "set_slide_size",
+        "update_layout",
+        "update_master",
+        "create_master_temp",
+        "delete_master_temp",
+        "create_layout_temp",
+        "delete_layout_temp"
+      ],
+      "undoAll": true,
+      "redoAll": true,
+      "finalReopenEqual": true,
+      "errorChecks": [
+        [
+          "S04_bad_size_atomic",
+          true
+        ],
+        [
+          "S04_empty_undo",
+          true
+        ],
+        [
+          "S04_empty_redo",
+          true
+        ]
+      ]
+    }
+  }
+}

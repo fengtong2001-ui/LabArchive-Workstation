@@ -1,0 +1,120 @@
+{
+  "task": "EXT-G04",
+  "scenario": "EXT-G04 prestate/allowed scope/authorized guard closure and static scan",
+  "result": {
+    "task": "EXT-G04",
+    "prestateProtectedCount": 1614,
+    "protectedDiffs": [],
+    "allowedScopeOriginalHashes": {
+      "editors/slides/README.md": "a2304ac93fef0456378bb4b430b4623640c603c2bc09c5cd5189daf7bb34ac43",
+      "editors/slides/session.py": "048b9663fc0a3bde69618ec063be691565ad9adb13e9d7944b69728983efb8b8"
+    },
+    "allowedScopeChanged": [
+      "editors/slides/README.md",
+      "editors/slides/session.py"
+    ],
+    "authorizedRegressionGuardOriginalHashes": {
+      "tools/demo02/run_demo02_tests.py": "b9b5d7474b9cbca234c931f7065abd79e706241a91699807bc2c8de08b431d31",
+      "tools/demo03/run_demo03_tests.py": "289573884ee837d15ae9b38a24dbf68d6c541ae1427d9de50bb83a499dbefcdb",
+      "tools/events/run_events_tests.py": "db7959599931df016d2fdb808dac800d97bb07e029774299ef3bfbd6d9c25eb2",
+      "tools/ext_a04/run_ext_a04_tests.py": "74a20cd3302a8ec4cb6608b879f4c983e12f0f2068afc32cfaaeecd0ccd90dec",
+      "tools/ext_a05/run_ext_a05_tests.py": "d924cfc8c95ce5355890b1836d3cbe33d59b285248e55c8144b99f952dde959c",
+      "tools/ext_a06/run_ext_a06_tests.py": "8a4c8c875683ef6a1b153361ef6607d7f1ac521d8f051a5c84fd971a8290d7cf",
+      "tools/ext_c04/run_ext_c04_tests.py": "6012835953388cf77b1ae576f147171770b85514248e4be6f5739e168b2a1d87",
+      "tools/ext_c05/run_ext_c05_tests.py": "e4334678eaec934a6f4e1a2b1270fe6348c6f817a9629a89567ee2203cc33fea",
+      "tools/ext_c06/run_ext_c06_tests.py": "dd6d2fbb35db133a86841b157986db0e3525d2d4010cc2936886408bcb840017",
+      "tools/ext_f04/run_ext_f04_tests.py": "1568d8357f7b11a90a842b4914010557642fc56b3bc10e49070aad867c813e9b",
+      "tools/ext_f05/run_ext_f05_tests.py": "8c4f301f09b693087881edcf18218b3567c85b099c70b5d85b799579d6afdd40",
+      "tools/ext_f06/run_ext_f06_tests.py": "14b528573650a95ad2ebe523e511892fa160cce510d1044f72a365f6e80fc774",
+      "tools/gap/run_gap_tests.py": "521bdccdab136418a5fb083c6115c8e6c0ed37b0f285fd6f7ae3639244bd715a",
+      "tools/migrate/run_migrate_tests.py": "c857c5e206ba10d901d206bb3ec169419238639fcd14ba2da96232d1372d6cff",
+      "tools/plots/run_plots_tests.py": "b174f780c72559d3b7c2ed5a254a1b46db615e7580d7f242c178837eccd10f24",
+      "tools/references/run_references_tests.py": "6d0466d3a4a001b2161f002f6b9e744b56bd7057e1825c2d6c8924d6f1518a00",
+      "tools/statistics/run_statistics_tests.py": "7748603df16f1aa4dba001d1d176836263ee16a97999b4216524dddc69cf4afd",
+      "tools/vector/run_vector_tests.py": "81bedb320ae4efd8c1c1a8ea21d1fa3d6cc15f70f7c17626b08df41d21e05d95",
+      "tools/wps/run_wps_tests.py": "aa4b3a10066a2a988241f22fde939ee64f131b3419a91e1a81101497dc5a5cd2"
+    },
+    "authorizedRegressionGuardChanged": [
+      "tools/demo02/run_demo02_tests.py",
+      "tools/demo03/run_demo03_tests.py",
+      "tools/events/run_events_tests.py",
+      "tools/ext_a04/run_ext_a04_tests.py",
+      "tools/ext_a05/run_ext_a05_tests.py",
+      "tools/ext_a06/run_ext_a06_tests.py",
+      "tools/ext_c04/run_ext_c04_tests.py",
+      "tools/ext_c05/run_ext_c05_tests.py",
+      "tools/ext_c06/run_ext_c06_tests.py",
+      "tools/ext_f04/run_ext_f04_tests.py",
+      "tools/ext_f05/run_ext_f05_tests.py",
+      "tools/ext_f06/run_ext_f06_tests.py",
+      "tools/gap/run_gap_tests.py",
+      "tools/migrate/run_migrate_tests.py",
+      "tools/plots/run_plots_tests.py",
+      "tools/references/run_references_tests.py",
+      "tools/statistics/run_statistics_tests.py",
+      "tools/vector/run_vector_tests.py",
+      "tools/wps/run_wps_tests.py"
+    ],
+    "authorizedRegressionGuards": [
+      "tools/demo02/run_demo02_tests.py",
+      "tools/demo03/run_demo03_tests.py",
+      "tools/events/run_events_tests.py",
+      "tools/ext_a04/run_ext_a04_tests.py",
+      "tools/ext_a05/run_ext_a05_tests.py",
+      "tools/ext_a06/run_ext_a06_tests.py",
+      "tools/ext_c04/run_ext_c04_tests.py",
+      "tools/ext_c05/run_ext_c05_tests.py",
+      "tools/ext_c06/run_ext_c06_tests.py",
+      "tools/ext_f04/run_ext_f04_tests.py",
+      "tools/ext_f05/run_ext_f05_tests.py",
+      "tools/ext_f06/run_ext_f06_tests.py",
+      "tools/gap/run_gap_tests.py",
+      "tools/migrate/run_migrate_tests.py",
+      "tools/plots/run_plots_tests.py",
+      "tools/references/run_references_tests.py",
+      "tools/statistics/run_statistics_tests.py",
+      "tools/vector/run_vector_tests.py",
+      "tools/wps/run_wps_tests.py"
+    ],
+    "guardClosureMismatch": [],
+    "referenceCompared": 7,
+    "referenceDiffs": [],
+    "contractsCompared": 56,
+    "contractsDiffs": [],
+    "catalogInfo": {
+      "path": "docs/workstation/catalog.tsv",
+      "rows": 104,
+      "sha256": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe"
+    },
+    "catalogShaNow": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe",
+    "gapCardId": "GAP-EXT-powerpoint-G04-macos-arm64",
+    "existenceBefore": {
+      "editors/slides/design.py": false,
+      "tests/ext_g04": false,
+      "tools/ext_g04": false,
+      "docs/workstation/evidence/EXT-G04": false,
+      "docs/workstation/evidence/EXT-G04/EXT-G04-build-01": false
+    },
+    "staticScan": {
+      "slideFiles": [
+        "__init__.py",
+        "design.py",
+        "envelope.py",
+        "imaging.py",
+        "session.py"
+      ],
+      "badImports": [],
+      "badTokens": [],
+      "fsCalls": [],
+      "wrapperImports": [
+        "__future__",
+        "os",
+        "subprocess",
+        "sys",
+        "pathlib"
+      ],
+      "wrapperOk": true,
+      "readmeOk": true
+    }
+  }
+}

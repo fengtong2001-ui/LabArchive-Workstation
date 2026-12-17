@@ -1,0 +1,255 @@
+{
+  "task": "EXT-G04",
+  "scenario": "G04 unicode boundaries and PACT error corpus audit",
+  "result": {
+    "U01": {
+      "theme": {
+        "themeId": "theme-shan",
+        "name": "主题·山海经 🌊",
+        "colors": {
+          "background1": "#FDF6E3",
+          "text1": "#073642",
+          "accent1": "#268BD2",
+          "accent2": "#B58900"
+        },
+        "fonts": {
+          "heading": "思源宋体 CN",
+          "body": "思源黑体 CN"
+        }
+      },
+      "texts": [
+        "新中文标题 🚀",
+        "图像占位 📊"
+      ],
+      "effective": {
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 4000000,
+          "height": 800000
+        },
+        "style": {
+          "fontSize": 32.0,
+          "bold": true,
+          "italic": false,
+          "color": "#ABCDEF",
+          "fontFamily": "霞鹜文楷"
+        },
+        "alignment": "center",
+        "fill": null,
+        "line": null
+      },
+      "reopenEqual": true,
+      "boundary": {
+        "themeIdLen": 64,
+        "themeNameLen": 100,
+        "fontLen": 120,
+        "masterNameLen": 100,
+        "layoutNameLen": 100,
+        "placeholderIdLen": 64,
+        "idx": 1000,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 100000000,
+          "height": 100000000
+        },
+        "fontSize": 400.0,
+        "sizes": [
+          {
+            "slideWidth": 100000,
+            "slideHeight": 100000,
+            "width": 100000,
+            "height": 100000,
+            "aspectRatio": "1:1"
+          },
+          {
+            "slideWidth": 100000000,
+            "slideHeight": 100000000,
+            "width": 100000000,
+            "height": 100000000,
+            "aspectRatio": "1:1"
+          }
+        ]
+      },
+      "errorChecks": [
+        [
+          "U01_theme_name_101",
+          true
+        ],
+        [
+          "U01_theme_font_121",
+          true
+        ],
+        [
+          "U01_theme_id_65",
+          true
+        ],
+        [
+          "U01_master_name_101",
+          true
+        ],
+        [
+          "U01_layout_name_101",
+          true
+        ],
+        [
+          "U01_placeholder_id_65",
+          true
+        ],
+        [
+          "U01_idx_zero",
+          true
+        ],
+        [
+          "U01_idx_1001",
+          true
+        ],
+        [
+          "U01_frame_too_large",
+          true
+        ],
+        [
+          "U01_frame_negative",
+          true
+        ],
+        [
+          "U01_frame_height_zero",
+          true
+        ],
+        [
+          "U01_style_size_400_1",
+          true
+        ],
+        [
+          "U01_style_font_121",
+          true
+        ],
+        [
+          "U01_size_too_small",
+          true
+        ],
+        [
+          "U01_size_too_large",
+          true
+        ],
+        [
+          "U01_override_font_121",
+          true
+        ],
+        [
+          "U01_override_size_400_1",
+          true
+        ]
+      ]
+    },
+    "U02": {
+      "recordedErrors": 119,
+      "reasonCount": 45,
+      "codes": [
+        "invalid_command",
+        "not_found",
+        "validation_failed"
+      ],
+      "reasons": [
+        "default_layout_protected",
+        "default_master_protected",
+        "duplicate_layout_id",
+        "duplicate_master_id",
+        "duplicate_placeholder_id",
+        "duplicate_placeholder_idx",
+        "duplicate_theme_id",
+        "empty_local_override",
+        "empty_redo_stack",
+        "empty_undo_stack",
+        "invalid_layout_id",
+        "invalid_layout_name",
+        "invalid_local_override_alignment",
+        "invalid_local_override_color",
+        "invalid_local_override_frame",
+        "invalid_local_override_style",
+        "invalid_master_id",
+        "invalid_master_name",
+        "invalid_placeholder_alignment",
+        "invalid_placeholder_def",
+        "invalid_placeholder_frame",
+        "invalid_placeholder_id",
+        "invalid_placeholder_idx",
+        "invalid_placeholder_style",
+        "invalid_placeholder_text",
+        "invalid_placeholder_type",
+        "invalid_reset_properties",
+        "invalid_slide_size",
+        "invalid_theme",
+        "invalid_theme_color",
+        "invalid_theme_colors",
+        "invalid_theme_font",
+        "invalid_theme_fonts",
+        "invalid_theme_id",
+        "invalid_theme_name",
+        "layout_in_use",
+        "layout_not_found",
+        "master_in_use",
+        "master_not_found",
+        "placeholder_not_found",
+        "placeholder_not_in_layout",
+        "shape_not_found",
+        "slide_not_found",
+        "theme_id_conflict",
+        "theme_not_found"
+      ],
+      "invalid": [],
+      "allCleanJson": true,
+      "auditErrors": [
+        [
+          "U02_get_theme_missing",
+          true
+        ],
+        [
+          "U02_apply_theme_missing",
+          true
+        ],
+        [
+          "U02_register_empty",
+          true
+        ],
+        [
+          "U02_master_empty_name",
+          true
+        ],
+        [
+          "U02_layout_missing_master",
+          true
+        ],
+        [
+          "U02_layout_switch_missing",
+          true
+        ],
+        [
+          "U02_size_invalid",
+          true
+        ],
+        [
+          "U02_get_layout_missing",
+          true
+        ],
+        [
+          "U02_style_missing_shape",
+          true
+        ],
+        [
+          "U02_reset_missing_shape",
+          true
+        ],
+        [
+          "U02_override_bad_style",
+          true
+        ],
+        [
+          "U02_placeholder_text_missing",
+          true
+        ]
+      ]
+    }
+  }
+}
