@@ -1,5 +1,11 @@
 # 交接日志
 
+## 2026-12-17　按主人指示从 GAP-01 扩展子卡立卡 EXT-A04（Excel 筛选与多列排序）
+
+**来源**　主人回答「从扩展子卡里选功能继续」。先从 GAP-01 的 macOS P1 高频缺口选 **GAP-EXT-excel-A04-macos-arm64**（Excel A04 筛选排序：隐藏部分行后按多列排序；通过条件：整行记录的身份与公式跟随，筛选可清除）立为正式扩展任务 **EXT-A04**，phase EXT、role 表格、depends MOD-A/GAP-01、scope「editors/grid、表格适配器（从 GAP-01 子卡 GAP-EXT-excel-A04-macos-arm64 立卡）」；其余 128 张扩展子卡保持证据记录、未改 WIN-01/REL-01/FULL-01/STAB-01 状态。
+
+**状态**　`tasks.json`：新增 EXT-A04（TODO，current 切到 EXT-A04）；34→35 tasks、DONE 30/35；`check.py --sync` 重建 STATUS.md；WIN-01 仍需 Windows 实机，REL-01/FULL-01 依赖 WIN-01，STAB-01 稳定性 backlog 待排期；待派 叮咚鸡。
+
 ## 2026-12-17　GAP-01 独立复核通过，置 DONE（工单 GAP-01-build-01）
 
 **复核**　肥鱼在全新 workdir/out-dir 串行独立复跑 `tests/gap/run_tests.py` 两次（A/B）均退出 0，`SUMMARY GAP-01 pass=16 fail=0 contractVersion=1.0.0`；03–07 九个 JSON/Markdown 输出去 `ranAt` 后 A/B 字节一致且与证据一致；独立重算矩阵 104 行×2 平台=208 记录、macOS arm64 通过 33（partial 20 / not_implemented 50 / unverified 1）、得分 161/338=47.6331%（未加权 33/104=31.7308%）、Windows x64 全部 unverified 0/338、P0 阻断 47（macOS 8 + Windows 39）、P1/P2 未达标 128 项与 128 张扩展子卡一一双射、全部引用证据路径存在、无绝对本地路径；`tests/m1/run_m1.py` 6/6、215 断言；既有回归 document 47/0、grid 56/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0 均退出 0；`tools/arch/check_deps.py` 0 违规；`check.py` / `--baseline` 均 0；抽查 README/WORKLOG/ADR-14/03–09 实测，有限降级/未验均未计通过、Windows 全按未验 0 分、128 子卡仅写证据未改 34 项任务；独立核对 prestate 1412 个受保护旧文件、参考夹具 7 文件（含 `fixtures/复制预览.pptx` 散列 404febf3…）0 变化，`catalog.tsv` SHA-256 `0ece6bac…` 与原件一致，`tools/gap` 仅标准库/只读、无 GUI/外部软件/真实用户数据访问，无残留进程。

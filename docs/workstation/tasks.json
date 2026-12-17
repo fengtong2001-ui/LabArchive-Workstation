@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-17",
-  "current": "WIN-01",
+  "current": "EXT-A04",
   "handoff": "HANDOFF.md",
   "tasks": [
     {
@@ -1180,6 +1180,24 @@
       "scope": "全部扩展任务、按平台对标报告",
       "accept": "完整目录已冻结，扩展卡与差异处理有结论，按第 03 节逐款达标",
       "resume": "随 GAP-01 生成的子卡补依赖，逐项独立复测",
+      "state": "TODO",
+      "owner": "",
+      "blocker": "",
+      "evidence": [],
+      "reviewer": ""
+    },
+    {
+      "id": "EXT-A04",
+      "phase": "EXT",
+      "title": "Excel 筛选与多列排序（A04 扩展）",
+      "depends": [
+        "MOD-A",
+        "GAP-01"
+      ],
+      "role": "表格",
+      "scope": "editors/grid、表格适配器（从 GAP-01 子卡 GAP-EXT-excel-A04-macos-arm64 立卡）",
+      "accept": "A04 通过：隐藏部分行后按多列排序，整行记录的身份与公式跟随，筛选可清除",
+      "resume": "实现隐藏部分行后的多列稳定排序与筛选清除，保持整行身份/公式引用/既有 A01–A03 与 Q05 回归",
       "state": "TODO",
       "owner": "",
       "blocker": "",
