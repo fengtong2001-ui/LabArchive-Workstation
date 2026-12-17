@@ -1,0 +1,813 @@
+{
+  "task": "EXT-C04",
+  "scenario": "C04 mapping reconstruction and paired-mapping rejection",
+  "result": {
+    "mappingReconstruct": {
+      "cellCount": 8,
+      "uniqueTriples": 8,
+      "groupMap": {
+        "group-0001": [
+          "sub-0001",
+          "sub-0002"
+        ],
+        "group-0002": [
+          "sub-0003",
+          "sub-0004"
+        ]
+      }
+    },
+    "groupedAligned": {
+      "pairingKind": "grouped_replicate_pairing",
+      "groupIds": [
+        "group-0001",
+        "group-0002"
+      ],
+      "groups": [
+        {
+          "groupId": "group-0001",
+          "name": "Control",
+          "subcolumnCount": 2
+        },
+        {
+          "groupId": "group-0002",
+          "name": "Treated",
+          "subcolumnCount": 2
+        }
+      ],
+      "subcolumnPairs": [
+        {
+          "pairIndex": 1,
+          "left": {
+            "groupId": "group-0001",
+            "subcolumnId": "sub-0001",
+            "name": "Rep 1",
+            "subcolumnIndex": 1,
+            "valueType": "number"
+          },
+          "right": {
+            "groupId": "group-0002",
+            "subcolumnId": "sub-0003",
+            "name": "Rep 1",
+            "subcolumnIndex": 1,
+            "valueType": "number"
+          }
+        },
+        {
+          "pairIndex": 2,
+          "left": {
+            "groupId": "group-0001",
+            "subcolumnId": "sub-0002",
+            "name": "Rep 2",
+            "subcolumnIndex": 2,
+            "valueType": "number"
+          },
+          "right": {
+            "groupId": "group-0002",
+            "subcolumnId": "sub-0004",
+            "name": "Rep 2",
+            "subcolumnIndex": 2,
+            "valueType": "number"
+          }
+        }
+      ],
+      "rows": [
+        1,
+        2
+      ],
+      "rowPairing": [
+        {
+          "row": 1,
+          "pairs": [
+            {
+              "pairIndex": 1,
+              "left": {
+                "subcolumnId": "sub-0001",
+                "state": "value",
+                "value": 1
+              },
+              "right": {
+                "subcolumnId": "sub-0003",
+                "state": "value",
+                "value": 11
+              }
+            },
+            {
+              "pairIndex": 2,
+              "left": {
+                "subcolumnId": "sub-0002",
+                "state": "value",
+                "value": 1.5
+              },
+              "right": {
+                "subcolumnId": "sub-0004",
+                "state": "value",
+                "value": 11.5
+              }
+            }
+          ]
+        },
+        {
+          "row": 2,
+          "pairs": [
+            {
+              "pairIndex": 1,
+              "left": {
+                "subcolumnId": "sub-0001",
+                "state": "value",
+                "value": 2
+              },
+              "right": {
+                "subcolumnId": "sub-0003",
+                "state": "value",
+                "value": 12
+              }
+            },
+            {
+              "pairIndex": 2,
+              "left": {
+                "subcolumnId": "sub-0002",
+                "state": "value",
+                "value": 2.5
+              },
+              "right": {
+                "subcolumnId": "sub-0004",
+                "state": "value",
+                "value": 12.5
+              }
+            }
+          ]
+        }
+      ],
+      "pairedStatisticsSupported": false
+    },
+    "groupedMismatch": {
+      "validate": {
+        "code": "validation_failed",
+        "message": "paired mapping is misaligned (1 issue)",
+        "scope": {
+          "summary": "paired mapping is misaligned (1 issue)",
+          "reason": "paired_alignment_mismatch"
+        },
+        "recoverable": false,
+        "actions": [
+          "none"
+        ],
+        "traceId": "prism-0001",
+        "reason": "paired_alignment_mismatch",
+        "details": {
+          "tableKind": "grouped",
+          "issues": [
+            {
+              "code": "paired_subcolumn_count_mismatch",
+              "message": "paired groups have different subcolumn counts",
+              "groupIds": [
+                "group-0001",
+                "group-0002"
+              ],
+              "leftCount": 2,
+              "rightCount": 1
+            }
+          ],
+          "pairingSpec": {},
+          "reason": "paired_alignment_mismatch"
+        }
+      },
+      "run": {
+        "code": "validation_failed",
+        "message": "paired mapping is misaligned (1 issue)",
+        "scope": {
+          "summary": "paired mapping is misaligned (1 issue)",
+          "reason": "paired_alignment_mismatch"
+        },
+        "recoverable": false,
+        "actions": [
+          "none"
+        ],
+        "traceId": "prism-0002",
+        "reason": "paired_alignment_mismatch",
+        "details": {
+          "tableKind": "grouped",
+          "issues": [
+            {
+              "code": "paired_subcolumn_count_mismatch",
+              "message": "paired groups have different subcolumn counts",
+              "groupIds": [
+                "group-0001",
+                "group-0002"
+              ],
+              "leftCount": 2,
+              "rightCount": 1
+            }
+          ],
+          "pairingSpec": {},
+          "reason": "paired_alignment_mismatch"
+        }
+      },
+      "issues": [
+        {
+          "code": "paired_subcolumn_count_mismatch",
+          "message": "paired groups have different subcolumn counts",
+          "groupIds": [
+            "group-0001",
+            "group-0002"
+          ],
+          "leftCount": 2,
+          "rightCount": 1
+        }
+      ],
+      "engineCalls": 0
+    },
+    "groupedIssues": {
+      "range": {
+        "code": "validation_failed",
+        "message": "paired mapping is misaligned (2 issues)",
+        "scope": {
+          "summary": "paired mapping is misaligned (2 issues)",
+          "reason": "paired_alignment_mismatch"
+        },
+        "recoverable": false,
+        "actions": [
+          "none"
+        ],
+        "traceId": "prism-0001",
+        "reason": "paired_alignment_mismatch",
+        "details": {
+          "tableKind": "grouped",
+          "issues": [
+            {
+              "code": "pairing_index_out_of_range",
+              "message": "subcolumn pairing index out of range",
+              "pairIndex": 2,
+              "leftIndex": 2,
+              "rightIndex": 3,
+              "leftCount": 2,
+              "rightCount": 2
+            },
+            {
+              "code": "paired_subcolumn_count_mismatch",
+              "message": "subcolumn pairing must cover every replicate subcolumn",
+              "leftCount": 2,
+              "rightCount": 2,
+              "pairCount": 1
+            }
+          ],
+          "pairingSpec": {
+            "groupIds": [
+              "group-0001",
+              "group-0002"
+            ],
+            "subcolumnPairs": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          },
+          "reason": "paired_alignment_mismatch"
+        }
+      },
+      "duplicate": {
+        "code": "validation_failed",
+        "message": "paired mapping is misaligned (1 issue)",
+        "scope": {
+          "summary": "paired mapping is misaligned (1 issue)",
+          "reason": "paired_alignment_mismatch"
+        },
+        "recoverable": false,
+        "actions": [
+          "none"
+        ],
+        "traceId": "prism-0002",
+        "reason": "paired_alignment_mismatch",
+        "details": {
+          "tableKind": "grouped",
+          "issues": [
+            {
+              "code": "duplicate_pairing_index",
+              "message": "paired indices must be unique on each side",
+              "leftIndices": [
+                1,
+                1
+              ],
+              "rightIndices": [
+                1,
+                2
+              ]
+            }
+          ],
+          "pairingSpec": {
+            "groupIds": [
+              "group-0001",
+              "group-0002"
+            ],
+            "subcolumnPairs": [
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          },
+          "reason": "paired_alignment_mismatch"
+        }
+      },
+      "type": {
+        "code": "validation_failed",
+        "message": "paired mapping is misaligned (1 issue)",
+        "scope": {
+          "summary": "paired mapping is misaligned (1 issue)",
+          "reason": "paired_alignment_mismatch"
+        },
+        "recoverable": false,
+        "actions": [
+          "none"
+        ],
+        "traceId": "prism-0001",
+        "reason": "paired_alignment_mismatch",
+        "details": {
+          "tableKind": "grouped",
+          "issues": [
+            {
+              "code": "pairing_subcolumn_type_incompatible",
+              "message": "paired subcolumns have incompatible value types",
+              "leftSubcolumnId": "sub-0001",
+              "rightSubcolumnId": "sub-0002",
+              "leftValueType": "number",
+              "rightValueType": "text"
+            }
+          ],
+          "pairingSpec": {},
+          "reason": "paired_alignment_mismatch"
+        }
+      },
+      "missing": {
+        "code": "validation_failed",
+        "message": "each group requires at least one replicate subcolumn",
+        "scope": {
+          "summary": "each group requires at least one replicate subcolumn",
+          "reason": "missing_replicate_subcolumn"
+        },
+        "recoverable": false,
+        "actions": [
+          "none"
+        ],
+        "traceId": "prism-0001",
+        "reason": "missing_replicate_subcolumn",
+        "details": {
+          "groupName": "G",
+          "reason": "missing_replicate_subcolumn"
+        }
+      }
+    },
+    "xyAligned": {
+      "pairingKind": "xy_rowwise_pairing",
+      "xColumnId": "x-0001",
+      "ySeriesIds": [
+        "y-0001",
+        "y-0002"
+      ],
+      "rows": [
+        1,
+        2
+      ],
+      "rowPairs": [
+        {
+          "row": 1,
+          "xColumnId": "x-0001",
+          "xValue": 1,
+          "ySeries": {
+            "y-0001": {
+              "state": "value",
+              "value": 10
+            },
+            "y-0002": {
+              "state": "value",
+              "value": 11
+            }
+          },
+          "pairs": [
+            {
+              "row": 1,
+              "xColumnId": "x-0001",
+              "xValue": 1,
+              "ySeriesId": "y-0001",
+              "yValue": 10
+            },
+            {
+              "row": 1,
+              "xColumnId": "x-0001",
+              "xValue": 1,
+              "ySeriesId": "y-0002",
+              "yValue": 11
+            }
+          ]
+        },
+        {
+          "row": 2,
+          "xColumnId": "x-0001",
+          "xValue": 2,
+          "ySeries": {
+            "y-0001": {
+              "state": "value",
+              "value": 20
+            },
+            "y-0002": {
+              "state": "value",
+              "value": 21
+            }
+          },
+          "pairs": [
+            {
+              "row": 2,
+              "xColumnId": "x-0001",
+              "xValue": 2,
+              "ySeriesId": "y-0001",
+              "yValue": 20
+            },
+            {
+              "row": 2,
+              "xColumnId": "x-0001",
+              "xValue": 2,
+              "ySeriesId": "y-0002",
+              "yValue": 21
+            }
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "row": 1,
+          "xColumnId": "x-0001",
+          "ySeriesId": "y-0001",
+          "xValue": 1,
+          "yValue": 10
+        },
+        {
+          "row": 1,
+          "xColumnId": "x-0001",
+          "ySeriesId": "y-0002",
+          "xValue": 1,
+          "yValue": 11
+        },
+        {
+          "row": 2,
+          "xColumnId": "x-0001",
+          "ySeriesId": "y-0001",
+          "xValue": 2,
+          "yValue": 20
+        },
+        {
+          "row": 2,
+          "xColumnId": "x-0001",
+          "ySeriesId": "y-0002",
+          "xValue": 2,
+          "yValue": 21
+        }
+      ],
+      "pairedStatisticsSupported": false
+    },
+    "xyMismatch": {
+      "issues": [
+        {
+          "code": "xy_row_count_mismatch",
+          "message": "X and Y row pair counts do not match",
+          "xColumnId": "x-0001",
+          "ySeriesId": "y-0001",
+          "xRowCount": 2,
+          "yRowCount": 1,
+          "missingXRows": [],
+          "missingYRows": [
+            2
+          ]
+        },
+        {
+          "code": "xy_row_count_mismatch",
+          "message": "X and Y row pair counts do not match",
+          "xColumnId": "x-0001",
+          "ySeriesId": "y-0002",
+          "xRowCount": 2,
+          "yRowCount": 3,
+          "missingXRows": [
+            3
+          ],
+          "missingYRows": []
+        },
+        {
+          "code": "xy_y_value_missing",
+          "message": "Y value is missing or not usable for pairing",
+          "row": 2,
+          "ySeriesId": "y-0001",
+          "state": "empty"
+        },
+        {
+          "code": "xy_row_pair_missing",
+          "message": "row has no usable X/Y pair",
+          "row": 2,
+          "ySeriesId": "y-0001",
+          "state": "empty"
+        },
+        {
+          "code": "xy_x_value_missing",
+          "message": "X value is missing or not usable for pairing",
+          "row": 3,
+          "xColumnId": "x-0001",
+          "state": "empty"
+        },
+        {
+          "code": "xy_row_pair_missing",
+          "message": "row has no usable X/Y pair",
+          "row": 3,
+          "xColumnId": "x-0001",
+          "state": "empty"
+        },
+        {
+          "code": "xy_y_value_missing",
+          "message": "Y value is missing or not usable for pairing",
+          "row": 3,
+          "ySeriesId": "y-0001",
+          "state": "empty"
+        },
+        {
+          "code": "xy_row_pair_missing",
+          "message": "row has no usable X/Y pair",
+          "row": 3,
+          "ySeriesId": "y-0001",
+          "state": "empty"
+        }
+      ],
+      "run": {
+        "code": "validation_failed",
+        "message": "paired mapping is misaligned (8 issues)",
+        "scope": {
+          "summary": "paired mapping is misaligned (8 issues)",
+          "reason": "paired_alignment_mismatch"
+        },
+        "recoverable": false,
+        "actions": [
+          "none"
+        ],
+        "traceId": "prism-0002",
+        "reason": "paired_alignment_mismatch",
+        "details": {
+          "tableKind": "xy",
+          "issues": [
+            {
+              "code": "xy_row_count_mismatch",
+              "message": "X and Y row pair counts do not match",
+              "xColumnId": "x-0001",
+              "ySeriesId": "y-0001",
+              "xRowCount": 2,
+              "yRowCount": 1,
+              "missingXRows": [],
+              "missingYRows": [
+                2
+              ]
+            },
+            {
+              "code": "xy_row_count_mismatch",
+              "message": "X and Y row pair counts do not match",
+              "xColumnId": "x-0001",
+              "ySeriesId": "y-0002",
+              "xRowCount": 2,
+              "yRowCount": 3,
+              "missingXRows": [
+                3
+              ],
+              "missingYRows": []
+            },
+            {
+              "code": "xy_y_value_missing",
+              "message": "Y value is missing or not usable for pairing",
+              "row": 2,
+              "ySeriesId": "y-0001",
+              "state": "empty"
+            },
+            {
+              "code": "xy_row_pair_missing",
+              "message": "row has no usable X/Y pair",
+              "row": 2,
+              "ySeriesId": "y-0001",
+              "state": "empty"
+            },
+            {
+              "code": "xy_x_value_missing",
+              "message": "X value is missing or not usable for pairing",
+              "row": 3,
+              "xColumnId": "x-0001",
+              "state": "empty"
+            },
+            {
+              "code": "xy_row_pair_missing",
+              "message": "row has no usable X/Y pair",
+              "row": 3,
+              "xColumnId": "x-0001",
+              "state": "empty"
+            },
+            {
+              "code": "xy_y_value_missing",
+              "message": "Y value is missing or not usable for pairing",
+              "row": 3,
+              "ySeriesId": "y-0001",
+              "state": "empty"
+            },
+            {
+              "code": "xy_row_pair_missing",
+              "message": "row has no usable X/Y pair",
+              "row": 3,
+              "ySeriesId": "y-0001",
+              "state": "empty"
+            }
+          ],
+          "pairingSpec": {},
+          "reason": "paired_alignment_mismatch"
+        }
+      },
+      "engineCalls": 0
+    },
+    "xyAlignedRun": {
+      "code": "unsupported_operation",
+      "message": "paired statistics are not implemented in headless C04; alignment was validated only",
+      "scope": {
+        "summary": "paired statistics are not implemented in headless C04; alignment was validated only",
+        "reason": "paired_statistics_unverified"
+      },
+      "recoverable": false,
+      "actions": [
+        "none"
+      ],
+      "traceId": "prism-0005",
+      "reason": "paired_statistics_unverified",
+      "details": {
+        "tableId": "table-s1",
+        "tableKind": "xy",
+        "pairing": {
+          "pairingKind": "xy_rowwise_pairing",
+          "xColumnId": "x-0001",
+          "ySeriesIds": [
+            "y-0001",
+            "y-0002"
+          ],
+          "rows": [
+            1,
+            2,
+            3
+          ],
+          "rowPairs": [
+            {
+              "row": 1,
+              "xColumnId": "x-0001",
+              "xValue": 1,
+              "ySeries": {
+                "y-0001": {
+                  "state": "value",
+                  "value": 10
+                },
+                "y-0002": {
+                  "state": "value",
+                  "value": 11
+                }
+              },
+              "pairs": [
+                {
+                  "row": 1,
+                  "xColumnId": "x-0001",
+                  "xValue": 1,
+                  "ySeriesId": "y-0001",
+                  "yValue": 10
+                },
+                {
+                  "row": 1,
+                  "xColumnId": "x-0001",
+                  "xValue": 1,
+                  "ySeriesId": "y-0002",
+                  "yValue": 11
+                }
+              ]
+            },
+            {
+              "row": 2,
+              "xColumnId": "x-0001",
+              "xValue": 2,
+              "ySeries": {
+                "y-0001": {
+                  "state": "value",
+                  "value": 20
+                },
+                "y-0002": {
+                  "state": "value",
+                  "value": 21
+                }
+              },
+              "pairs": [
+                {
+                  "row": 2,
+                  "xColumnId": "x-0001",
+                  "xValue": 2,
+                  "ySeriesId": "y-0001",
+                  "yValue": 20
+                },
+                {
+                  "row": 2,
+                  "xColumnId": "x-0001",
+                  "xValue": 2,
+                  "ySeriesId": "y-0002",
+                  "yValue": 21
+                }
+              ]
+            },
+            {
+              "row": 3,
+              "xColumnId": "x-0001",
+              "xValue": 3,
+              "ySeries": {
+                "y-0001": {
+                  "state": "value",
+                  "value": 30
+                },
+                "y-0002": {
+                  "state": "value",
+                  "value": 31
+                }
+              },
+              "pairs": [
+                {
+                  "row": 3,
+                  "xColumnId": "x-0001",
+                  "xValue": 3,
+                  "ySeriesId": "y-0001",
+                  "yValue": 30
+                },
+                {
+                  "row": 3,
+                  "xColumnId": "x-0001",
+                  "xValue": 3,
+                  "ySeriesId": "y-0002",
+                  "yValue": 31
+                }
+              ]
+            }
+          ],
+          "pairs": [
+            {
+              "row": 1,
+              "xColumnId": "x-0001",
+              "ySeriesId": "y-0001",
+              "xValue": 1,
+              "yValue": 10
+            },
+            {
+              "row": 1,
+              "xColumnId": "x-0001",
+              "ySeriesId": "y-0002",
+              "xValue": 1,
+              "yValue": 11
+            },
+            {
+              "row": 2,
+              "xColumnId": "x-0001",
+              "ySeriesId": "y-0001",
+              "xValue": 2,
+              "yValue": 20
+            },
+            {
+              "row": 2,
+              "xColumnId": "x-0001",
+              "ySeriesId": "y-0002",
+              "xValue": 2,
+              "yValue": 21
+            },
+            {
+              "row": 3,
+              "xColumnId": "x-0001",
+              "ySeriesId": "y-0001",
+              "xValue": 3,
+              "yValue": 30
+            },
+            {
+              "row": 3,
+              "xColumnId": "x-0001",
+              "ySeriesId": "y-0002",
+              "xValue": 3,
+              "yValue": 31
+            }
+          ],
+          "pairedStatisticsSupported": false
+        },
+        "reason": "paired_statistics_unverified"
+      }
+    },
+    "columnExistingResult": {
+      "pValue": 0.02131164112875673,
+      "engineCalls": 1,
+      "resultPreserved": true,
+      "snapshotUnchanged": true
+    }
+  }
+}

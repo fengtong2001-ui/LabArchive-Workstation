@@ -1,0 +1,137 @@
+{
+  "task": "EXT-C04",
+  "contractVersion": "1.0.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-17T15:33:36+0800",
+  "pass": 25,
+  "fail": 0,
+  "scope": "C04 headless grouped/XY/replicate subcolumns, explicit mappings, pairing misalignment rejection, snapshots/undo/errors, capabilities/external report",
+  "results": [
+    {
+      "id": "B01_contract_version",
+      "ok": true,
+      "detail": "1.0.0"
+    },
+    {
+      "id": "B02_frozen_contracts_56_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B03_prestate_protected_files_allowed_scope_guards_boundary",
+      "ok": true,
+      "detail": "{\"protectedCount\": 1454, \"protectedDiffs\": [], \"allowedScope\": [\"editors/prism/README.md\", \"editors/prism/__init__.py\", \"editors/prism/session.py\"], \"allowedScopeChanged\": [\"editors/prism/README.md\", \"editors/prism/__init__.py\", \"editors/prism/session.py\"], \"guardCount\": 16, \"guardChangedCount\": 16, \"referenceDiffs\": [], \"contractsDiff\": [], \"catalogSha\": \"0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe\"}"
+    },
+    {
+      "id": "B04_static_stdlib_only_no_forbidden_tokens_thin_wrapper",
+      "ok": true,
+      "detail": "{\"prismFiles\": [\"__init__.py\", \"envelope.py\", \"graph.py\", \"layouts.py\", \"session.py\", \"table.py\"], \"badImports\": [], \"badTokens\": [], \"fsImports\": [], \"wrapperImports\": [\"__future__\", \"os\", \"subprocess\", \"sys\", \"pathlib\"], \"wrapperOk\": true}"
+    },
+    {
+      "id": "G01_create_grouped_table_mapping_ids_names_orders",
+      "ok": true,
+      "detail": "{\"layout\": {\"tableId\": \"table-c04-g\", \"tableKind\": \"grouped\", \"name\": \"Grouped C04\", \"rows\": [], \"columns\": [{\"columnId\": \"sub-0001\", \"name\": \"Rep 1\", \"groupId\": \"group-0001\", \"groupName\": \"Control\", \"order\": 1, \"valueType\": \"number\"}, {\"columnId\": \"sub-0002\", \"name\": \"Rep 2\", \"groupId\": \"group-0001\", \"groupName\": \"Control\", \"order\": 2, \"valueType\": \"number\"}, {\"columnId\": \"sub-0003\", \"name\": \"Rep 1\", \"groupId\": \"group-0002\", \"groupName\": \"Treated\", \"order\": 3, \"valueType\": \"number\"}, {\"columnId\": \"sub-0004\", \"name\": \"Rep 2\", \"groupId\": \"group-0002\", \"groupName\": \"Treated\", \"order\": 4, \"valueType\": \"number\"}], \"groups\": [{\"groupId\": \"group-0001\", \"name\": \"Control\", \"order\": 1, \"subcolumns\": [{\"subcolumnId\": \"sub-0001\", \"name\": \"Rep 1\", \"order\": 1, \"valueType\": \"number\"}, {\"subcolumnId\": \"sub-0002\", \"name\": \"Rep 2\", \"order\": 2, \"valueType\": \"number\"}]}, {\"groupId\": \"group-0002\", \"name\": \"Treated\", \"order\": 2, \"subcolumns\": [{\"subcolumnId\": \"sub-0003\", \"name\": \"Rep 1\", \"order\": 1, \"valueType\": \"number\"}, {\"subcolumnId\": \"sub-0004\", \"name\": \"Rep 2\", \"order\": 2, \"valueType\": \"number\"}]}], \"groupToSubcolumns\": {\"group-0001\": [\"sub-0001\", \"sub-0002\"], \"group-0002\": [\"sub-0003\", \"sub-0004\"]}, \"subcolumnToGroup\": {\"sub-0001\": \"group-0001\", \"sub-0002\": \"group-0001\", \"sub-0003\": \"group-0002\", \"sub-0004\": \"group-0002\"}, \"subcolumns\": {\"sub-0001\": {\"groupId\": \"group-0001\", \"groupName\": \"Control\", \"subcolumnId\": \"sub-0001\", \"name\": \"Rep 1\", \"order\": 1, \"globalOrder\": 1, \"valueType\": \"number\"}, \"sub-0002\": {\"groupId\": \"group-0001\", \"groupName\": \"Control\", \"subcolumnId\": \"sub-0002\", \"name\": \"Rep 2\", \"order\": 2, \"globalOrder\": 2, \"valueType\": \"number\"}, \"sub-0003\": {\"groupId\": \"group-0002\", \"groupName\": \"Treated\", \"subcolumnId\": \"sub-0003\", \"name\": \"Rep 1\", \"order\": 1, \"globalOrder\": 3, \"valueType\": \"number\"}, \"sub-0004\": {\"groupId\": \"group-0002\", \"groupName\": \"Treated\", \"subcolumnId\": \"sub-0004\", \"name\": \"Rep 2\", \"order\": 2, \"globalOrder\": 4, \"valueType\": \"number\"}}, \"cells\": [], \"rowPairing\": []}, \"group_subcolumn_map\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"c04-grouped\", \"tableId\": \"table-c04-g\", \"tableKind\": \"grouped\", \"groups\": [{\"groupId\": \"group-0001\", \"name\": \"Control\", \"order\": 1, \"subcolumns\": [{\"subcolumnId\": \"sub-0001\", \"name\": \"Rep 1\", \"order\": 1, \"valueType\": \"number\"}, {\"subcolumnId\": \"sub-0002\", \"name\": \"Rep 2\", \"order\": 2, \"valueType\": \"number\"}]}, {\"groupId\": \"group-0002\", \"name\": \"Treated\", \"order\": 2, \"subcolumns\": [{\"subcolumnId\": \"sub..."
+    },
+    {
+      "id": "G02_grouped_cell_write_exclude_include_clear_states",
+      "ok": true,
+      "detail": "{\"stateExcluded\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"c04-grouped\", \"tableId\": \"table-c04-g\", \"tableKind\": \"grouped\", \"groupId\": \"group-0001\", \"subcolumnId\": \"sub-0001\", \"row\": 1, \"state\": \"excluded\", \"value\": 1.5}, \"stateValue\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"c04-grouped\", \"tableId\": \"table-c04-g\", \"tableKind\": \"grouped\", \"groupId\": \"group-0001\", \"subcolumnId\": \"sub-0001\", \"row\": 1, \"state\": \"value\", \"value\": 1.5}, \"stateEmpty\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"c04-grouped\", \"tableId\": \"table-c04-g\", \"tableKind\": \"grouped\", \"groupId\": \"group-0001\", \"subcolumnId\": \"sub-0002\", \"row\": 2, \"state\": \"empty\", \"value\": null}}"
+    },
+    {
+      "id": "G03_grouped_invalid_requests_error_envelopes_atomic",
+      "ok": true,
+      "detail": "{\"errors\": {\"unknownGroup\": [\"validation_failed\", \"unknown_group\"], \"unknownSub\": [\"validation_failed\", \"unknown_subcolumn\"], \"wrongGroup\": [\"validation_failed\", \"unknown_subcolumn\"], \"rowZero\": [\"validation_failed\", \"invalid_row\"], \"rowBool\": [\"validation_failed\", \"invalid_row\"], \"boolValue\": [\"validation_failed\", \"invalid_cell_value\"], \"badKind\": [\"validation_failed\", \"invalid_table_kind\"], \"badName\": [\"validation_failed\", \"invalid_table_name\"], \"excludeEmpty\": [\"validation_failed\", \"cell_empty\"], \"includeEmpty\": [\"validation_failed\", \"cell_empty\"]}, \"stateUnchanged\": true, \"historyUnchanged\": true}"
+    },
+    {
+      "id": "G04_grouped_invalid_layout_duplicate_names_missing_replicates",
+      "ok": true,
+      "detail": "{\"errors\": {\"emptyGroups\": [\"validation_failed\", \"empty_groups\"], \"groupsType\": [\"validation_failed\", \"invalid_layout\"], \"emptyName\": [\"validation_failed\", \"invalid_group_name\"], \"dupName\": [\"validation_failed\", \"duplicate_group_name\"], \"noSubs\": [\"validation_failed\", \"missing_replicate_subcolumn\"], \"dupSub\": [\"validation_failed\", \"duplicate_subcolumn_name\"], \"emptySub\": [\"validation_failed\", \"invalid_subcolumn_name\"], \"badType\": [\"validation_failed\", \"invalid_subcolumn_type\"]}, \"stateUnchanged\": true}"
+    },
+    {
+      "id": "X01_create_xy_table_mapping_and_cell_writes",
+      "ok": true,
+      "detail": "{\"layout\": {\"tableId\": \"table-c04-x\", \"tableKind\": \"xy\", \"name\": \"XY C04\", \"rows\": [], \"xColumn\": {\"columnId\": \"x-0001\", \"name\": \"Time\", \"valueType\": \"number\"}, \"ySeries\": [{\"seriesId\": \"y-0001\", \"columnId\": \"y-0001\", \"name\": \"Signal 1\", \"order\": 1, \"valueType\": \"number\"}, {\"seriesId\": \"y-0002\", \"columnId\": \"y-0002\", \"name\": \"Signal 2\", \"order\": 2, \"valueType\": \"number\"}], \"xToY\": {\"x-0001\": [\"y-0001\", \"y-0002\"]}, \"columns\": [{\"columnId\": \"x-0001\", \"name\": \"Time\", \"role\": \"x\", \"order\": 1}, {\"columnId\": \"y-0001\", \"name\": \"Signal 1\", \"role\": \"y\", \"order\": 2}, {\"columnId\": \"y-0002\", \"name\": \"Signal 2\", \"role\": \"y\", \"order\": 3}], \"cells\": [], \"rowPairing\": []}, \"xy_mapping\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"c04-xy\", \"tableId\": \"table-c04-x\", \"tableKind\": \"xy\", \"name\": \"XY C04\", \"rows\": [1, 2, 3], \"xColumn\": {\"columnId\": \"x-0001\", \"name\": \"Time\", \"valueType\": \"number\"}, \"ySeries\": [{\"seriesId\": \"y-0001\", \"columnId\": \"y-0001\", \"name\": \"Signal 1\", \"order\": 1, \"valueType\": \"number\"}, {\"seriesId\": \"y-0002\", \"columnId\": \"y-0002\", \"name\": \"Signal 2\", \"order\": 2, \"valueType\": \"number\"}], \"xToY\": {\"x-0001\": [\"y-0001\", \"y-0002\"]}, \"columns\": [{\"columnId\": \"x-0001\", \"name\": \"Time\", \"role\": \"x\", \"order\": 1}, {\"columnId\": \"y-0001\", \"name\": \"Signal 1\", \"role\": \"y\", \"order\": 2}, {\"columnId\": \"y-0002\", \"name\": \"Signal 2\", \"role\": \"y\", \"order\": 3}], \"cells\": [{\"row\": 1, \"columnId\": \"x-0001\", \"role\": \"x\", \"seriesId\": null, \"name\": \"Time\", \"state\": \"value\", \"value\": 1.0}, {\"row\": 1, \"columnId\": \"y-0001\", \"role\": \"y\", \"seriesId\": \"y-0001\", \"name\": \"Signal 1\", \"state\": \"value\", \"value\": 10}, {\"row\": 1, \"columnId\": \"y-0002\", \"role\": \"y\", \"seriesId\": \"y-0002\", \"name\": \"Signal 2\", \"state\": \"value\", \"value\": 11}, {\"row\": 2, \"columnId\": \"x-0001\", \"role\": \"x\", \"seriesId\": null, \"name\": \"Time\", \"state\": \"value\", \"value\": 2.0}, {\"row\": 2, \"columnId\": \"y-0001\", \"role\": \"y\", \"seriesId\": \"y-0001\", \"name\": \"Signal 1\", \"state\": \"value\", \"value\": 20}, {\"row\": 2, \"columnId\": \"y-0002\", \"role\": \"y\", \"seriesId\": \"y-0002\", \"name\": \"Signal 2\", \"state\": \"value\", \"value\": 21}, {\"row\": 3, \"columnId\": \"x-0001\", \"role\": \"x\", \"seriesId\": null, \"name\": \"Time\", \"state\": \"value\", \"value\": 3.0}, {\"row\": 3, \"columnId\": \"y-0001\", \"role\": \"y\", \"seriesId\": \"y-0001\", \"name\": \"Signal 1\", \"state\": \"value\", \"value\": 30}, {\"row\": 3, \"columnId\": \"y-0002\", \"role\": \"y\", \"seriesId\": \"y-0002\", \"name\": \"Signal 2\", \"state\": \"value\", \"value\": 31}], \"rowPairing\": [{\"row\": 1, \"xColumnId\": \"x-0001\", \"xState\"..."
+    },
+    {
+      "id": "X02_xy_empty_x_row_stored_unpaired_rejected_then_aligned",
+      "ok": true,
+      "detail": "{\"row4\": [{\"row\": 4, \"xColumnId\": \"x-0001\", \"xState\": \"empty\", \"xValue\": null, \"ySeries\": {\"y-0001\": {\"state\": \"value\", \"value\": 40}, \"y-0002\": {\"state\": \"empty\", \"value\": null}}, \"paired\": false}], \"badError\": {\"code\": \"validation_failed\", \"message\": \"paired mapping is misaligned (5 issues)\", \"scope\": {\"summary\": \"paired mapping is misaligned (5 issues)\", \"reason\": \"paired_alignment_mismatch\"}, \"recoverable\": false, \"actions\": [\"none\"], \"traceId\": \"prism-0001\", \"reason\": \"paired_alignment_mismatch\", \"details\": {\"tableKind\": \"xy\", \"issues\": [{\"code\": \"xy_row_count_mismatch\", \"message\": \"X and Y row pair counts do not match\", \"xColumnId\": \"x-0001\", \"ySeriesId\": \"y-0001\", \"xRowCount\": 3, \"yRowCount\": 4, \"missingXRows\": [4], \"missingYRows\": []}, {\"code\": \"xy_x_value_missing\", \"message\": \"X value is missing or not usable for pairing\", \"row\": 4, \"xColumnId\": \"x-0001\", \"state\": \"empty\"}, {\"code\": \"xy_row_pair_missing\", \"message\": \"row has no usable X/Y pair\", \"row\": 4, \"xColumnId\": \"x-0001\", \"state\": \"empty\"}, {\"code\": \"xy_y_value_missing\", \"message\": \"Y value is missing or not usable for pairing\", \"row\": 4, \"ySeriesId\": \"y-0002\", \"state\": \"empty\"}, {\"code\": \"xy_row_pair_missing\", \"message\": \"row has no usable X/Y pair\", \"row\": 4, \"ySeriesId\": \"y-0002\", \"state\": \"empty\"}], \"pairingSpec\": {}, \"reason\": \"paired_alignment_mismatch\"}}, \"atomic\": true, \"engineCalls\": 0}"
+    },
+    {
+      "id": "X03_xy_states_exclude_clear_include_and_error_boundaries",
+      "ok": true,
+      "detail": "{\"stateExcluded\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"c04-xy\", \"tableId\": \"table-c04-x\", \"tableKind\": \"xy\", \"columnId\": \"y-0001\", \"row\": 1, \"state\": \"excluded\", \"value\": 10}, \"stateEmpty\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"c04-xy\", \"tableId\": \"table-c04-x\", \"tableKind\": \"xy\", \"columnId\": \"y-0002\", \"row\": 1, \"state\": \"empty\", \"value\": null}, \"stateValue\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"c04-xy\", \"tableId\": \"table-c04-x\", \"tableKind\": \"xy\", \"columnId\": \"y-0002\", \"row\": 1, \"state\": \"value\", \"value\": 11}, \"layoutErrors\": {\"missingX\": \"invalid_x_column\", \"emptyY\": \"invalid_y_series\", \"dupName\": \"duplicate_series_name\", \"badType\": \"invalid_series_type\"}}"
+    },
+    {
+      "id": "R01_replicate_subcolumn_mapping_reconstructs_every_cell",
+      "ok": true,
+      "detail": "{\"cellCount\": 8, \"uniqueTriples\": 8, \"groups\": {\"group-0001\": [\"sub-0001\", \"sub-0002\"], \"group-0002\": [\"sub-0003\", \"sub-0004\"]}}"
+    },
+    {
+      "id": "R02_mapping_ids_stable_across_edits_undo_redo",
+      "ok": true,
+      "detail": "{\"ids\": [\"group-0001\", \"group-0002\"], \"subcolumns\": {\"group-0001\": [\"sub-0001\", \"sub-0002\"], \"group-0002\": [\"sub-0003\", \"sub-0004\"]}, \"stateExcluded\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"c04-map-undo\", \"tableId\": \"table-c04-g\", \"tableKind\": \"grouped\", \"groupId\": \"group-0001\", \"subcolumnId\": \"sub-0001\", \"row\": 1, \"state\": \"excluded\", \"value\": 11}, \"stateAfterUndo\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"c04-map-undo\", \"tableId\": \"table-c04-g\", \"tableKind\": \"grouped\", \"groupId\": \"group-0001\", \"subcolumnId\": \"sub-0001\", \"row\": 1, \"state\": \"value\", \"value\": 11}, \"stateAfterRedo\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"c04-map-undo\", \"tableId\": \"table-c04-g\", \"tableKind\": \"grouped\", \"groupId\": \"group-0001\", \"subcolumnId\": \"sub-0001\", \"row\": 1, \"state\": \"excluded\", \"value\": 11}}"
+    },
+    {
+      "id": "P01_grouped_aligned_pairing_mapping_no_engine_call",
+      "ok": true,
+      "detail": "{\"pairing\": {\"pairingKind\": \"grouped_replicate_pairing\", \"groupIds\": [\"group-0001\", \"group-0002\"], \"groups\": [{\"groupId\": \"group-0001\", \"name\": \"Control\", \"subcolumnCount\": 2}, {\"groupId\": \"group-0002\", \"name\": \"Treated\", \"subcolumnCount\": 2}], \"subcolumnPairs\": [{\"pairIndex\": 1, \"left\": {\"groupId\": \"group-0001\", \"subcolumnId\": \"sub-0001\", \"name\": \"Rep 1\", \"subcolumnIndex\": 1, \"valueType\": \"number\"}, \"right\": {\"groupId\": \"group-0002\", \"subcolumnId\": \"sub-0003\", \"name\": \"Rep 1\", \"subcolumnIndex\": 1, \"valueType\": \"number\"}}, {\"pairIndex\": 2, \"left\": {\"groupId\": \"group-0001\", \"subcolumnId\": \"sub-0002\", \"name\": \"Rep 2\", \"subcolumnIndex\": 2, \"valueType\": \"number\"}, \"right\": {\"groupId\": \"group-0002\", \"subcolumnId\": \"sub-0004\", \"name\": \"Rep 2\", \"subcolumnIndex\": 2, \"valueType\": \"number\"}}], \"rows\": [1, 2], \"rowPairing\": [{\"row\": 1, \"pairs\": [{\"pairIndex\": 1, \"left\": {\"subcolumnId\": \"sub-0001\", \"state\": \"value\", \"value\": 1}, \"right\": {\"subcolumnId\": \"sub-0003\", \"state\": \"value\", \"value\": 11}}, {\"pairIndex\": 2, \"left\": {\"subcolumnId\": \"sub-0002\", \"state\": \"value\", \"value\": 1.5}, \"right\": {\"subcolumnId\": \"sub-0004\", \"state\": \"value\", \"value\": 11.5}}]}, {\"row\": 2, \"pairs\": [{\"pairIndex\": 1, \"left\": {\"subcolumnId\": \"sub-0001\", \"state\": \"value\", \"value\": 2}, \"right\": {\"subcolumnId\": \"sub-0003\", \"state\": \"value\", \"value\": 12}}, {\"pairIndex\": 2, \"left\": {\"subcolumnId\": \"sub-0002\", \"state\": \"value\", \"value\": 2.5}, \"right\": {\"subcolumnId\": \"sub-0004\", \"state\": \"value\", \"value\": 12.5}}]}], \"pairedStatisticsSupported\": false}, \"reversedOk\": true, \"engineCalls\": 0}"
+    },
+    {
+      "id": "P02_grouped_pairing_count_mismatch_rejects_compute_no_engine_atomic",
+      "ok": true,
+      "detail": "{\"validateError\": {\"code\": \"validation_failed\", \"message\": \"paired mapping is misaligned (1 issue)\", \"scope\": {\"summary\": \"paired mapping is misaligned (1 issue)\", \"reason\": \"paired_alignment_mismatch\"}, \"recoverable\": false, \"actions\": [\"none\"], \"traceId\": \"prism-0001\", \"reason\": \"paired_alignment_mismatch\", \"details\": {\"tableKind\": \"grouped\", \"issues\": [{\"code\": \"paired_subcolumn_count_mismatch\", \"message\": \"paired groups have different subcolumn counts\", \"groupIds\": [\"group-0001\", \"group-0002\"], \"leftCount\": 2, \"rightCount\": 1}], \"pairingSpec\": {}, \"reason\": \"paired_alignment_mismatch\"}}, \"runError\": {\"code\": \"validation_failed\", \"message\": \"paired mapping is misaligned (1 issue)\", \"scope\": {\"summary\": \"paired mapping is misaligned (1 issue)\", \"reason\": \"paired_alignment_mismatch\"}, \"recoverable\": false, \"actions\": [\"none\"], \"traceId\": \"prism-0002\", \"reason\": \"paired_alignment_mismatch\", \"details\": {\"tableKind\": \"grouped\", \"issues\": [{\"code\": \"paired_subcolumn_count_mismatch\", \"message\": \"paired groups have different subcolumn counts\", \"groupIds\": [\"group-0001\", \"group-0002\"], \"leftCount\": 2, \"rightCount\": 1}], \"pairingSpec\": {}, \"reason\": \"paired_alignment_mismatch\"}}, \"engineCalls\": 0, \"stateUnchanged\": true}"
+    },
+    {
+      "id": "P03_grouped_pairing_index_duplicate_type_and_missing_replicate_rejected",
+      "ok": true,
+      "detail": "{\"range\": [{\"code\": \"pairing_index_out_of_range\", \"message\": \"subcolumn pairing index out of range\", \"pairIndex\": 2, \"leftIndex\": 2, \"rightIndex\": 3, \"leftCount\": 2, \"rightCount\": 2}, {\"code\": \"paired_subcolumn_count_mismatch\", \"message\": \"subcolumn pairing must cover every replicate subcolumn\", \"leftCount\": 2, \"rightCount\": 2, \"pairCount\": 1}], \"dup\": [{\"code\": \"duplicate_pairing_index\", \"message\": \"paired indices must be unique on each side\", \"leftIndices\": [1, 1], \"rightIndices\": [1, 2]}], \"type\": [{\"code\": \"pairing_subcolumn_type_incompatible\", \"message\": \"paired subcolumns have incompatible value types\", \"leftSubcolumnId\": \"sub-0001\", \"rightSubcolumnId\": \"sub-0002\", \"leftValueType\": \"number\", \"rightValueType\": \"text\"}], \"engineCalls\": [0, 0, 0]}"
+    },
+    {
+      "id": "P04_xy_pairing_missing_rows_indexes_and_aligned_gate_no_engine",
+      "ok": true,
+      "detail": "{\"alignedPairs\": 4, \"badIssues\": [{\"code\": \"xy_row_count_mismatch\", \"message\": \"X and Y row pair counts do not match\", \"xColumnId\": \"x-0001\", \"ySeriesId\": \"y-0001\", \"xRowCount\": 2, \"yRowCount\": 1, \"missingXRows\": [], \"missingYRows\": [2]}, {\"code\": \"xy_row_count_mismatch\", \"message\": \"X and Y row pair counts do not match\", \"xColumnId\": \"x-0001\", \"ySeriesId\": \"y-0002\", \"xRowCount\": 2, \"yRowCount\": 3, \"missingXRows\": [3], \"missingYRows\": []}, {\"code\": \"xy_y_value_missing\", \"message\": \"Y value is missing or not usable for pairing\", \"row\": 2, \"ySeriesId\": \"y-0001\", \"state\": \"empty\"}, {\"code\": \"xy_row_pair_missing\", \"message\": \"row has no usable X/Y pair\", \"row\": 2, \"ySeriesId\": \"y-0001\", \"state\": \"empty\"}, {\"code\": \"xy_x_value_missing\", \"message\": \"X value is missing or not usable for pairing\", \"row\": 3, \"xColumnId\": \"x-0001\", \"state\": \"empty\"}, {\"code\": \"xy_row_pair_missing\", \"message\": \"row has no usable X/Y pair\", \"row\": 3, \"xColumnId\": \"x-0001\", \"state\": \"empty\"}, {\"code\": \"xy_y_value_missing\", \"message\": \"Y value is missing or not usable for pairing\", \"row\": 3, \"ySeriesId\": \"y-0001\", \"state\": \"empty\"}, {\"code\": \"xy_row_pair_missing\", \"message\": \"row has no usable X/Y pair\", \"row\": 3, \"ySeriesId\": \"y-0001\", \"state\": \"empty\"}], \"alignedRunError\": {\"code\": \"unsupported_operation\", \"message\": \"paired statistics are not implemented in headless C04; alignment was validated only\", \"scope\": {\"summary\": \"paired statistics are not implemented in headless C04; alignment was validated only\", \"reason\": \"paired_statistics_unverified\"}, \"recoverable\": false, \"actions\": [\"none\"], \"traceId\": \"prism-0005\", \"reason\": \"paired_statistics_unverified\", \"details\": {\"tableId\": \"table-s1\", \"tableKind\": \"xy\", \"pairing\": {\"pairingKind\": \"xy_rowwise_pairing\", \"xColumnId\": \"x-0001\", \"ySeriesIds\": [\"y-0001\", \"y-0002\"], \"rows\": [1, 2, 3], \"rowPairs\": [{\"row\": 1, \"xColumnId\": \"x-0001\", \"xValue\": 1, \"ySeries\": {\"y-0001\": {\"state\": \"value\", \"value\": 10}, \"y-0002\": {\"state\": \"value\", \"value\": 11}}, \"pairs\": [{\"row\": 1, \"xColumnId\": \"x-0001\", \"xValue\": 1, \"ySeriesId\": \"y-0001\", \"yValue\": 10}, {\"row\": 1, \"xColumnId\": \"x-0001\", \"xValue\": 1, \"ySeriesId\": \"y-0002\", \"yValue\": 11}]}, {\"row\": 2, \"xColumnId\": \"x-0001\", \"xValue\": 2, \"ySeries\": {\"y-0001\": {\"state\": \"value\", \"value\": 20}, \"y-0002\": {\"state\": \"value\", \"value\": 21}}, \"pairs\": [{\"row\": 2, \"xColumnId\": \"x-0001\", \"xValue\": 2, \"ySeriesId\": \"y-0001\", \"yValue\": 20}, {\"row\": 2, \"xColumnId\": \"x-0001\", \"xValue\": 2, \"ySeriesId\": \"y-0002\", \"yValue\":..."
+    },
+    {
+      "id": "P05_column_existing_result_unchanged_when_pairing_request_rejected",
+      "ok": true,
+      "detail": "{\"pValue\": 0.02131164112875673, \"engineCalls\": 1, \"documentVersion\": \"r2\", \"resultPreserved\": true, \"snapshotUnchanged\": true}"
+    },
+    {
+      "id": "C01_grouped_snapshot_reopen_preserves_layout_states_and_history",
+      "ok": true,
+      "detail": "{\"tableSchema\": \"prism.grouped-table.v1\", \"reopenSnapshotEqual\": true, \"mappingStructEqual\": true, \"redoToGrouped\": true, \"historyOk\": true}"
+    },
+    {
+      "id": "C02_xy_snapshot_reopen_and_undo_redo_after_reopen",
+      "ok": true,
+      "detail": "{\"tableSchema\": \"prism.xy-table.v1\", \"reopenSnapshotEqual\": true, \"layoutStructEqual\": true, \"stateExcluded\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"c04-snap-xy\", \"tableId\": \"table-c04-x\", \"tableKind\": \"xy\", \"columnId\": \"y-0001\", \"row\": 1, \"state\": \"excluded\", \"value\": 1.5}}"
+    },
+    {
+      "id": "C03_column_legacy_snapshot_exact_shape_and_compat",
+      "ok": true,
+      "detail": "{\"tableKeys\": [\"cells\", \"columns\", \"name\", \"rows\", \"schema\", \"tableId\"], \"sessionKeys\": [\"analysisColumns\", \"analysisStarted\", \"documentVersion\", \"frozen\", \"graph\", \"parameters\", \"result\", \"resultError\", \"runCounter\", \"schema\", \"sessionId\", \"table\", \"versionCounter\"], \"reopenSnapshotEqual\": true, \"pValue\": 0.02131164112875673}"
+    },
+    {
+      "id": "U01_unicode_chinese_names_single_and_multi_group_boundaries",
+      "ok": true,
+      "detail": "{\"singleGroup\": [{\"groupId\": \"group-0001\", \"name\": \"对照组\", \"order\": 1, \"subcolumns\": [{\"subcolumnId\": \"sub-0001\", \"name\": \"重复 1\", \"order\": 1, \"valueType\": \"number\"}, {\"subcolumnId\": \"sub-0002\", \"name\": \"重复 2\", \"order\": 2, \"valueType\": \"number\"}]}], \"multiGroups\": [{\"groupId\": \"group-0001\", \"name\": \"对照组\", \"order\": 1, \"subcolumns\": [{\"subcolumnId\": \"sub-0001\", \"name\": \"重复 1\", \"order\": 1, \"valueType\": \"number\"}, {\"subcolumnId\": \"sub-0002\", \"name\": \"重复 2\", \"order\": 2, \"valueType\": \"number\"}]}, {\"groupId\": \"group-0002\", \"name\": \"实验组\", \"order\": 2, \"subcolumns\": [{\"subcolumnId\": \"sub-0003\", \"name\": \"重复 1\", \"order\": 1, \"valueType\": \"number\"}, {\"subcolumnId\": \"sub-0004\", \"name\": \"重复 2\", \"order\": 2, \"valueType\": \"number\"}]}], \"pairOk\": true, \"singleGroupError\": {\"code\": \"validation_failed\", \"message\": \"paired mapping is misaligned (1 issue)\", \"scope\": {\"summary\": \"paired mapping is misaligned (1 issue)\", \"reason\": \"paired_alignment_mismatch\"}, \"recoverable\": false, \"actions\": [\"none\"], \"traceId\": \"prism-0001\", \"reason\": \"paired_alignment_mismatch\", \"details\": {\"tableKind\": \"grouped\", \"issues\": [{\"code\": \"paired_group_count_invalid\", \"message\": \"at least two groups are required for pairing\", \"groupCount\": 1}], \"pairingSpec\": {}, \"reason\": \"paired_alignment_mismatch\"}}}"
+    },
+    {
+      "id": "U02_row_boundaries_text_values_invalid_types_atomic",
+      "ok": true,
+      "detail": "{\"textState\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"c04-boundary\", \"tableId\": \"table-s1\", \"tableKind\": \"grouped\", \"groupId\": \"group-0001\", \"subcolumnId\": \"sub-0002\", \"row\": 1, \"state\": \"value\", \"value\": \"中文文本\"}, \"rows\": [1, 25], \"errors\": {\"neg\": \"invalid_row\", \"floatRow\": \"invalid_row\", \"noneType\": \"invalid_cell_value\", \"boolVal\": \"invalid_cell_value\", \"textOnNumber\": \"invalid_cell_value\", \"listVal\": \"invalid_cell_value\", \"spacesId\": \"invalid_table_id\", \"badSub\": \"unknown_subcolumn\"}, \"undoDepth\": 4, \"atomic\": true}"
+    },
+    {
+      "id": "A01_c04_capabilities_profile_and_external_unverified_report",
+      "ok": true,
+      "detail": "{\"profile\": {\"profileId\": \"prism-c04-headless\", \"label\": \"Prism 风格分组/XY/重复值子列（内部无头参考扩展）\", \"task\": \"EXT-C04\", \"catalogId\": \"C04\", \"gapCardId\": \"GAP-EXT-prism-C04-macos-arm64\", \"referenceKind\": \"internal-headless-subset\", \"desktopSoftware\": \"real Prism desktop not installed/downloaded/launched; not real Prism acceptance\", \"nativeFormats\": [\".pzfx\", \".pzf\"]}, \"summary\": {\"supported\": 3, \"limited_degradation\": 0, \"unsupported\": 2, \"unverified_external\": 2}, \"statuses\": {\"C04_grouped_table_replicate_subcolumns\": \"supported\", \"C04_xy_table_row_pairing\": \"supported\", \"C04_paired_mapping_validation_rejects_misalignment\": \"supported\", \"prism_grouped_xy_subcolumns_desktop_parity\": \"unverified_external\", \"prism_paired_statistics_numeric\": \"unverified_external\", \"prism_native_pzfx_exchange\": \"unsupported\", \"prism_gui_drag_ime_clipboard_export\": \"unsupported\"}, \"externalVerified\": false, \"externalFeatures\": {\"desktopReopen\": false, \"nativePzfxRoundTrip\": false, \"groupedUiDragDrop\": false, \"subcolumnUiImeInput\": false, \"guiClipboardAndExport\": false, \"pairedTTestNumeric\": false, \"pairedAlgorithmComparison\": false}}"
+    },
+    {
+      "id": "B05_all_recorded_errors_pact_1_0_0_error_response_schema_valid",
+      "ok": true,
+      "detail": "{\"errorCount\": 91, \"invalid\": [], \"reasons\": [\"cell_empty\", \"duplicate_group_name\", \"duplicate_series_name\", \"duplicate_subcolumn_name\", \"empty_groups\", \"invalid_cell_value\", \"invalid_group_name\", \"invalid_layout\", \"invalid_row\", \"invalid_series_type\", \"invalid_subcolumn_name\", \"invalid_subcolumn_type\", \"invalid_table_id\", \"invalid_table_kind\", \"invalid_table_name\", \"invalid_x_column\", \"invalid_y_series\", \"missing_replicate_subcolumn\", \"paired_alignment_mismatch\", \"paired_table_kind_unsupported\", \"unknown_group\", \"unknown_series\", \"unknown_subcolumn\", \"unknown_xy_column\"]}"
+    }
+  ]
+}

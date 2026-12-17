@@ -1,0 +1,500 @@
+{
+  "task": "EXT-C04",
+  "scenario": "C04 Unicode/row/value boundaries and static checks",
+  "result": {
+    "singleGroup": {
+      "tableId": "table-u1",
+      "tableKind": "grouped",
+      "name": "分组数据",
+      "rows": [],
+      "columns": [
+        {
+          "columnId": "sub-0001",
+          "name": "重复 1",
+          "groupId": "group-0001",
+          "groupName": "对照组",
+          "order": 1,
+          "valueType": "number"
+        },
+        {
+          "columnId": "sub-0002",
+          "name": "重复 2",
+          "groupId": "group-0001",
+          "groupName": "对照组",
+          "order": 2,
+          "valueType": "number"
+        }
+      ],
+      "groups": [
+        {
+          "groupId": "group-0001",
+          "name": "对照组",
+          "order": 1,
+          "subcolumns": [
+            {
+              "subcolumnId": "sub-0001",
+              "name": "重复 1",
+              "order": 1,
+              "valueType": "number"
+            },
+            {
+              "subcolumnId": "sub-0002",
+              "name": "重复 2",
+              "order": 2,
+              "valueType": "number"
+            }
+          ]
+        }
+      ],
+      "groupToSubcolumns": {
+        "group-0001": [
+          "sub-0001",
+          "sub-0002"
+        ]
+      },
+      "subcolumnToGroup": {
+        "sub-0001": "group-0001",
+        "sub-0002": "group-0001"
+      },
+      "subcolumns": {
+        "sub-0001": {
+          "groupId": "group-0001",
+          "groupName": "对照组",
+          "subcolumnId": "sub-0001",
+          "name": "重复 1",
+          "order": 1,
+          "globalOrder": 1,
+          "valueType": "number"
+        },
+        "sub-0002": {
+          "groupId": "group-0001",
+          "groupName": "对照组",
+          "subcolumnId": "sub-0002",
+          "name": "重复 2",
+          "order": 2,
+          "globalOrder": 2,
+          "valueType": "number"
+        }
+      },
+      "cells": [],
+      "rowPairing": []
+    },
+    "multiGroup": {
+      "tableId": "table-u2",
+      "tableKind": "grouped",
+      "name": "分组数据 2",
+      "rows": [],
+      "columns": [
+        {
+          "columnId": "sub-0001",
+          "name": "重复 1",
+          "groupId": "group-0001",
+          "groupName": "对照组",
+          "order": 1,
+          "valueType": "number"
+        },
+        {
+          "columnId": "sub-0002",
+          "name": "重复 2",
+          "groupId": "group-0001",
+          "groupName": "对照组",
+          "order": 2,
+          "valueType": "number"
+        },
+        {
+          "columnId": "sub-0003",
+          "name": "重复 1",
+          "groupId": "group-0002",
+          "groupName": "实验组",
+          "order": 3,
+          "valueType": "number"
+        },
+        {
+          "columnId": "sub-0004",
+          "name": "重复 2",
+          "groupId": "group-0002",
+          "groupName": "实验组",
+          "order": 4,
+          "valueType": "number"
+        }
+      ],
+      "groups": [
+        {
+          "groupId": "group-0001",
+          "name": "对照组",
+          "order": 1,
+          "subcolumns": [
+            {
+              "subcolumnId": "sub-0001",
+              "name": "重复 1",
+              "order": 1,
+              "valueType": "number"
+            },
+            {
+              "subcolumnId": "sub-0002",
+              "name": "重复 2",
+              "order": 2,
+              "valueType": "number"
+            }
+          ]
+        },
+        {
+          "groupId": "group-0002",
+          "name": "实验组",
+          "order": 2,
+          "subcolumns": [
+            {
+              "subcolumnId": "sub-0003",
+              "name": "重复 1",
+              "order": 1,
+              "valueType": "number"
+            },
+            {
+              "subcolumnId": "sub-0004",
+              "name": "重复 2",
+              "order": 2,
+              "valueType": "number"
+            }
+          ]
+        }
+      ],
+      "groupToSubcolumns": {
+        "group-0001": [
+          "sub-0001",
+          "sub-0002"
+        ],
+        "group-0002": [
+          "sub-0003",
+          "sub-0004"
+        ]
+      },
+      "subcolumnToGroup": {
+        "sub-0001": "group-0001",
+        "sub-0002": "group-0001",
+        "sub-0003": "group-0002",
+        "sub-0004": "group-0002"
+      },
+      "subcolumns": {
+        "sub-0001": {
+          "groupId": "group-0001",
+          "groupName": "对照组",
+          "subcolumnId": "sub-0001",
+          "name": "重复 1",
+          "order": 1,
+          "globalOrder": 1,
+          "valueType": "number"
+        },
+        "sub-0002": {
+          "groupId": "group-0001",
+          "groupName": "对照组",
+          "subcolumnId": "sub-0002",
+          "name": "重复 2",
+          "order": 2,
+          "globalOrder": 2,
+          "valueType": "number"
+        },
+        "sub-0003": {
+          "groupId": "group-0002",
+          "groupName": "实验组",
+          "subcolumnId": "sub-0003",
+          "name": "重复 1",
+          "order": 1,
+          "globalOrder": 3,
+          "valueType": "number"
+        },
+        "sub-0004": {
+          "groupId": "group-0002",
+          "groupName": "实验组",
+          "subcolumnId": "sub-0004",
+          "name": "重复 2",
+          "order": 2,
+          "globalOrder": 4,
+          "valueType": "number"
+        }
+      },
+      "cells": [],
+      "rowPairing": []
+    },
+    "textState": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "sessionId": "c04-boundary",
+      "tableId": "table-s1",
+      "tableKind": "grouped",
+      "groupId": "group-0001",
+      "subcolumnId": "sub-0002",
+      "row": 1,
+      "state": "value",
+      "value": "中文文本"
+    },
+    "rowsAfterClear": [
+      1,
+      25
+    ],
+    "typeMismatchIssues": [
+      {
+        "code": "duplicate_pairing_index",
+        "message": "paired indices must be unique on each side",
+        "leftIndices": [
+          1,
+          2
+        ],
+        "rightIndices": [
+          2,
+          2
+        ]
+      },
+      {
+        "code": "pairing_subcolumn_type_incompatible",
+        "message": "paired subcolumns have incompatible value types",
+        "leftSubcolumnId": "sub-0001",
+        "rightSubcolumnId": "sub-0004",
+        "leftValueType": "number",
+        "rightValueType": "text"
+      }
+    ],
+    "boundaryStatic": {
+      "task": "EXT-C04",
+      "prestateProtectedCount": 1454,
+      "protectedDiffs": [],
+      "allowedScopeOriginalHashes": {
+        "editors/prism/__init__.py": "b4ec42dd16a97ae71b672d55a4f1b16d46d3404b9777b469d9ec4f609bad4eb9",
+        "editors/prism/README.md": "83dfb4a549da7eb271d43eded3c67d34bf6e11cb223839d043b710bd856d3543",
+        "editors/prism/session.py": "9e0ea01c41ca84acbc6a8ca95f33a7f92f690085d9b9f0934f9efebd24b77e62"
+      },
+      "allowedScopeChanged": [
+        "editors/prism/README.md",
+        "editors/prism/__init__.py",
+        "editors/prism/session.py"
+      ],
+      "authorizedRegressionGuardOriginalHashes": {
+        "tools/demo01/run_demo01_tests.py": "53c0a20aecca8ac74da749018a2d432de72c7736b495418dfa0b10b21fe00ff0",
+        "tools/demo02/run_demo02_tests.py": "504a9681f8296f2df56bdb893e79911e451a8f6e936cffd9df232eb03587f4a8",
+        "tools/demo03/run_demo03_tests.py": "76af49447d78f263b73fcf318d0c32d057112bf5899f52b974086678d4255a79",
+        "tools/document/run_document_tests.py": "a256f33ee1fe3a796d3714ed76da13c50e6f33bf0fa4c94e33a39d6ff1f3cb16",
+        "tools/events/run_events_tests.py": "0e8408f13a94d9c4d5c1fa0685b553414d75706a88d6670217ee10abb98c66fa",
+        "tools/ext_a04/run_ext_a04_tests.py": "d401e9bfb5caaea7c83180422f63856a55358f4c5ba9668c1bebcb6b8af221c2",
+        "tools/fileio/run_fileio_tests.py": "676b4776b6b6bd6cfb1715a941f30ad30a4377d9687ef3d50793dc1c1f64288e",
+        "tools/gap/run_gap_tests.py": "38c88422316e1911693b79ce183ad50294491ce01c7766ccc074d5d8c896de3c",
+        "tools/image/run_image_tests.py": "c388bedfee926ff3161aa488758b9d40a3698a81e97238553b9d9a87a7896d26",
+        "tools/migrate/run_migrate_tests.py": "333e475df0050d0cf060b93a8d277b4effcf0c8adaebb31e0adbe86d017e038b",
+        "tools/plots/run_plots_tests.py": "be80f4792c303530aab5da31d6552974ce0b431e1ed5effd8da8ade17324b6bc",
+        "tools/references/run_references_tests.py": "18a56080d67e377a57de85d7902d17c4813903eeedf7cc7ff817f14e1abb5afa",
+        "tools/slides/run_slides_tests.py": "0e75a315c7413f7900dc316aa47f65fcd940d00f6ebea49af1d1f87ad7849e74",
+        "tools/statistics/run_statistics_tests.py": "e548dbe76e8b45efd319b001d50c10c6c44d4f1ee4279e932c4c80ae5db52104",
+        "tools/vector/run_vector_tests.py": "6a888f018bb9c880d06ad0582fa1fc25b05330d847d9aa3da51d761d96b2151a",
+        "tools/wps/run_wps_tests.py": "700d36292a316e1bb0a2dfd724d1542597e8665b569b3c028ac612cf7988cba2"
+      },
+      "authorizedRegressionGuardChanged": [
+        "tools/demo01/run_demo01_tests.py",
+        "tools/demo02/run_demo02_tests.py",
+        "tools/demo03/run_demo03_tests.py",
+        "tools/document/run_document_tests.py",
+        "tools/events/run_events_tests.py",
+        "tools/ext_a04/run_ext_a04_tests.py",
+        "tools/fileio/run_fileio_tests.py",
+        "tools/gap/run_gap_tests.py",
+        "tools/image/run_image_tests.py",
+        "tools/migrate/run_migrate_tests.py",
+        "tools/plots/run_plots_tests.py",
+        "tools/references/run_references_tests.py",
+        "tools/slides/run_slides_tests.py",
+        "tools/statistics/run_statistics_tests.py",
+        "tools/vector/run_vector_tests.py",
+        "tools/wps/run_wps_tests.py"
+      ],
+      "guardScopeIntersection": {
+        "tools/demo01/run_demo01_tests.py": [
+          "editors/prism/envelope.py",
+          "editors/prism/graph.py",
+          "editors/prism/table.py",
+          "workers/stats/README.md",
+          "workers/stats/__init__.py",
+          "workers/stats/engine.py",
+          "workers/stats/envelope.py",
+          "workers/stats/ttest.py"
+        ],
+        "tools/demo02/run_demo02_tests.py": [
+          "editors/prism/envelope.py",
+          "editors/prism/graph.py",
+          "editors/prism/table.py",
+          "workers/stats/README.md",
+          "workers/stats/__init__.py",
+          "workers/stats/engine.py",
+          "workers/stats/envelope.py",
+          "workers/stats/ttest.py"
+        ],
+        "tools/demo03/run_demo03_tests.py": [
+          "editors/prism/envelope.py",
+          "editors/prism/graph.py",
+          "editors/prism/table.py",
+          "workers/stats/README.md",
+          "workers/stats/__init__.py",
+          "workers/stats/engine.py",
+          "workers/stats/envelope.py",
+          "workers/stats/ttest.py"
+        ],
+        "tools/document/run_document_tests.py": [
+          "editors/prism/envelope.py",
+          "editors/prism/graph.py",
+          "editors/prism/table.py",
+          "workers/stats/README.md",
+          "workers/stats/__init__.py",
+          "workers/stats/engine.py",
+          "workers/stats/envelope.py",
+          "workers/stats/ttest.py"
+        ],
+        "tools/events/run_events_tests.py": [
+          "editors/prism/envelope.py",
+          "editors/prism/graph.py",
+          "editors/prism/table.py",
+          "workers/stats/README.md",
+          "workers/stats/__init__.py",
+          "workers/stats/engine.py",
+          "workers/stats/envelope.py",
+          "workers/stats/ttest.py"
+        ],
+        "tools/ext_a04/run_ext_a04_tests.py": [
+          "editors/prism/envelope.py",
+          "editors/prism/graph.py",
+          "editors/prism/table.py",
+          "workers/stats/README.md",
+          "workers/stats/__init__.py",
+          "workers/stats/engine.py",
+          "workers/stats/envelope.py",
+          "workers/stats/ttest.py"
+        ],
+        "tools/fileio/run_fileio_tests.py": [
+          "editors/prism/envelope.py",
+          "editors/prism/graph.py",
+          "editors/prism/table.py",
+          "workers/stats/README.md",
+          "workers/stats/__init__.py",
+          "workers/stats/engine.py",
+          "workers/stats/envelope.py",
+          "workers/stats/ttest.py"
+        ],
+        "tools/gap/run_gap_tests.py": [
+          "editors/prism/envelope.py",
+          "editors/prism/graph.py",
+          "editors/prism/table.py",
+          "workers/stats/README.md",
+          "workers/stats/__init__.py",
+          "workers/stats/engine.py",
+          "workers/stats/envelope.py",
+          "workers/stats/ttest.py"
+        ],
+        "tools/image/run_image_tests.py": [
+          "editors/prism/envelope.py",
+          "editors/prism/graph.py",
+          "editors/prism/table.py",
+          "workers/stats/README.md",
+          "workers/stats/__init__.py",
+          "workers/stats/engine.py",
+          "workers/stats/envelope.py",
+          "workers/stats/ttest.py"
+        ],
+        "tools/migrate/run_migrate_tests.py": [
+          "editors/prism/envelope.py",
+          "editors/prism/graph.py",
+          "editors/prism/table.py",
+          "workers/stats/README.md",
+          "workers/stats/__init__.py",
+          "workers/stats/engine.py",
+          "workers/stats/envelope.py",
+          "workers/stats/ttest.py"
+        ],
+        "tools/plots/run_plots_tests.py": [
+          "editors/prism/envelope.py",
+          "editors/prism/graph.py",
+          "editors/prism/table.py",
+          "workers/stats/README.md",
+          "workers/stats/__init__.py",
+          "workers/stats/engine.py",
+          "workers/stats/envelope.py",
+          "workers/stats/ttest.py"
+        ],
+        "tools/references/run_references_tests.py": [
+          "editors/prism/envelope.py",
+          "editors/prism/graph.py",
+          "editors/prism/table.py",
+          "workers/stats/README.md",
+          "workers/stats/__init__.py",
+          "workers/stats/engine.py",
+          "workers/stats/envelope.py",
+          "workers/stats/ttest.py"
+        ],
+        "tools/slides/run_slides_tests.py": [
+          "editors/prism/envelope.py",
+          "editors/prism/graph.py",
+          "editors/prism/table.py",
+          "workers/stats/README.md",
+          "workers/stats/__init__.py",
+          "workers/stats/engine.py",
+          "workers/stats/envelope.py",
+          "workers/stats/ttest.py"
+        ],
+        "tools/statistics/run_statistics_tests.py": [
+          "editors/prism/envelope.py",
+          "editors/prism/graph.py",
+          "editors/prism/table.py",
+          "workers/stats/README.md",
+          "workers/stats/__init__.py",
+          "workers/stats/engine.py",
+          "workers/stats/envelope.py",
+          "workers/stats/ttest.py"
+        ],
+        "tools/vector/run_vector_tests.py": [
+          "editors/prism/envelope.py",
+          "editors/prism/graph.py",
+          "editors/prism/table.py",
+          "workers/stats/README.md",
+          "workers/stats/__init__.py",
+          "workers/stats/engine.py",
+          "workers/stats/envelope.py",
+          "workers/stats/ttest.py"
+        ],
+        "tools/wps/run_wps_tests.py": [
+          "editors/prism/envelope.py",
+          "editors/prism/graph.py",
+          "editors/prism/table.py",
+          "workers/stats/README.md",
+          "workers/stats/__init__.py",
+          "workers/stats/engine.py",
+          "workers/stats/envelope.py",
+          "workers/stats/ttest.py"
+        ]
+      },
+      "referenceCompared": 7,
+      "referenceDiffs": [],
+      "contractsCompared": 56,
+      "contractsDiffs": [],
+      "catalogInfo": {
+        "path": "docs/workstation/catalog.tsv",
+        "sha256": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe",
+        "rows": 104
+      },
+      "catalogShaNow": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe",
+      "gapCardId": "GAP-EXT-prism-C04-macos-arm64",
+      "staticPrismFiles": [
+        "__init__.py",
+        "envelope.py",
+        "graph.py",
+        "layouts.py",
+        "session.py",
+        "table.py"
+      ],
+      "staticBadImports": [],
+      "staticBadTokens": [],
+      "staticFsImports": [],
+      "wrapperImports": [
+        "__future__",
+        "os",
+        "subprocess",
+        "sys",
+        "pathlib"
+      ],
+      "wrapperOk": true
+    }
+  }
+}

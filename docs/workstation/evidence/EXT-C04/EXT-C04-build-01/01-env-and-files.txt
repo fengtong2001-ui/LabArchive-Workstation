@@ -1,0 +1,38 @@
+# EXT-C04 环境与文件清单（01-env-and-files）
+
+时间：2026-12-17T15:33:36+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无网络；无新依赖下载/安装；无 GUI/Office/Prism/外部桌面软件启动；未读写真实用户数据/工程/配置）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：仅新增/修改 editors/prism（layouts.py 新增；__init__.py/README.md/session.py 既有 3 文件）、tests/ext_c04、tools/ext_c04、16 个既有守卫 runner 的 ext_c04_scope 豁免段；新增 EXT-C04 证据；交接 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；未改 business/contracts/tests 既有/夹具/旧证据/catalog/tools-grid/其他 36 任务。
+
+## changed/new source/test files
+63942455f708e426e09a3721a563f1310937129cca4caab459966f9dc7aaae11     11237  editors/prism/README.md
+3549cd7e843ee56f9a7138773f78b86a1110ec865385ecf377476e8b83d5bc3c      1047  editors/prism/__init__.py
+0547845f993a600ef2a7daeb69f1f7ffa63ee7812f1600cc2bdd6536485fc988     41103  editors/prism/session.py
+948dcb7dd6a55f6edac6c818782bc87ad05b5c20940f0d6ddc9f355f81435cb6     51855  editors/prism/layouts.py
+6e361c274ff888e5298dca7f50b06a2f2120439644cbb4d7df3cfdf5bca26c89    107511  tools/demo01/run_demo01_tests.py
+7fb176a0f47378a7e6ee55f7d08be28bfc620a74e57bcfc9679266feb1ecf6b8     91946  tools/demo02/run_demo02_tests.py
+c5f6c250b2ace9831bc7461af7d7b296d789dfedb94ff996fae1c78eb42a730b     94723  tools/demo03/run_demo03_tests.py
+fed0031b4a90056427d336c4b87c31282ae2bc5e4be989813009f6bfc49d5953     64007  tools/document/run_document_tests.py
+46f06fbb60bab8e44e495bc392a0b7eab3d75941a09aa7c811fd597cbeae4207     64042  tools/events/run_events_tests.py
+c99cd38f0ecb5a7a7696b360f554c8171c8305b9f8344e9b549f17e8093ea5db     78750  tools/ext_a04/run_ext_a04_tests.py
+1a0e73f9ba42315728d8412483f585107b4883c9e504050d96f526b2be3d61e4     48501  tools/fileio/run_fileio_tests.py
+8abc15e5315cf74ce194cd3abf4bbc4060636ed289c4923a8caa509b5cbc170b     43200  tools/gap/run_gap_tests.py
+70fa2f302cacc21b560d03f4a4ebc271c8068a5fac293af2370b54aafd6ea415     56425  tools/image/run_image_tests.py
+b0ae1f5b582182436f320e360e9d44023b86d6a834146395c2dfba66b598d4d5     66419  tools/migrate/run_migrate_tests.py
+9acdbcefa7e63ecc44a91afee7e63361cd81f437d45a9b521046fd6d0d4d5b28     65621  tools/plots/run_plots_tests.py
+e44d4ab23bb65388e61c26d7a741a199a1ac116cba20de4490d8d07275a6209d     81165  tools/references/run_references_tests.py
+928d9f818685cc5c0055f3809844d1e673f4c71020d01dec3249eecf1659a210     97793  tools/slides/run_slides_tests.py
+c8cbf60a3f108fc1c275ab6be6b11be37f840ff27ceafd1a5ab9d47c4ba68ddb     75598  tools/statistics/run_statistics_tests.py
+31a521fc27eebe0c247ef13c8c747208828756ee46cdee6b874d946b720d3bbe     96095  tools/vector/run_vector_tests.py
+9f82f0bd1c59d702a89a07a89171f428bbb214a548f35c113bb080d292736a98     75629  tools/wps/run_wps_tests.py
+f356232f59ee4dab0fec87f6376c5730c1006a5107f6b732041afd4a4491a005       580  tests/ext_c04/run_tests.py
+10b40494766191269a3740ccf668f9178a884e7911e4f0683e5828dd3b35ca28      2364  tests/ext_c04/README.md
+b5aa8244e34aec9b5c724a33b034f4f287df9aabb8e8d7205466599829fa4068     68082  tools/ext_c04/run_ext_c04_tests.py
+4a3fc4651dc267cbc88f8fcd1e5639c78f10929eebe652b15f7141391ba07b94      3809  tools/ext_c04/README.md
+
+## 说明
+- 既有 editors/prism 3 文件原散列见 00-pre-state.json allowedScopeOriginalHashes 与 09-boundary-guard-sync.json；新文件 layouts.py 不进入 prestate 散列；16 个守卫 runner 原散列见 00-pre-state.json authorizedRegressionGuardOriginalHashes 与 09；各 runner ext_c04_scope = 各自 prestate∩3 允许既有文件（均为 3）。
+- 00/01–10/ADR-17/README/WORKLOG 共 15 项证据；10 统一列证据散列（自身除外）；00-pre-state.json 未改。
+- 无新增依赖/下载/安装/网络/GUI/外部桌面软件；临时测试输出只在全新临时目录。
+

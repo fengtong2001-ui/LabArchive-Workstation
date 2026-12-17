@@ -1,0 +1,468 @@
+{
+  "task": "EXT-C04",
+  "scenario": "C04 grouped table creation, subcolumn states and errors",
+  "result": {
+    "create": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "sessionId": "c04-grouped",
+      "documentVersion": "r2",
+      "tableId": "table-c04-g",
+      "tableKind": "grouped",
+      "name": "Grouped C04",
+      "layout": {
+        "tableId": "table-c04-g",
+        "tableKind": "grouped",
+        "name": "Grouped C04",
+        "rows": [],
+        "columns": [
+          {
+            "columnId": "sub-0001",
+            "name": "Rep 1",
+            "groupId": "group-0001",
+            "groupName": "Control",
+            "order": 1,
+            "valueType": "number"
+          },
+          {
+            "columnId": "sub-0002",
+            "name": "Rep 2",
+            "groupId": "group-0001",
+            "groupName": "Control",
+            "order": 2,
+            "valueType": "number"
+          },
+          {
+            "columnId": "sub-0003",
+            "name": "Rep 1",
+            "groupId": "group-0002",
+            "groupName": "Treated",
+            "order": 3,
+            "valueType": "number"
+          },
+          {
+            "columnId": "sub-0004",
+            "name": "Rep 2",
+            "groupId": "group-0002",
+            "groupName": "Treated",
+            "order": 4,
+            "valueType": "number"
+          }
+        ],
+        "groups": [
+          {
+            "groupId": "group-0001",
+            "name": "Control",
+            "order": 1,
+            "subcolumns": [
+              {
+                "subcolumnId": "sub-0001",
+                "name": "Rep 1",
+                "order": 1,
+                "valueType": "number"
+              },
+              {
+                "subcolumnId": "sub-0002",
+                "name": "Rep 2",
+                "order": 2,
+                "valueType": "number"
+              }
+            ]
+          },
+          {
+            "groupId": "group-0002",
+            "name": "Treated",
+            "order": 2,
+            "subcolumns": [
+              {
+                "subcolumnId": "sub-0003",
+                "name": "Rep 1",
+                "order": 1,
+                "valueType": "number"
+              },
+              {
+                "subcolumnId": "sub-0004",
+                "name": "Rep 2",
+                "order": 2,
+                "valueType": "number"
+              }
+            ]
+          }
+        ],
+        "groupToSubcolumns": {
+          "group-0001": [
+            "sub-0001",
+            "sub-0002"
+          ],
+          "group-0002": [
+            "sub-0003",
+            "sub-0004"
+          ]
+        },
+        "subcolumnToGroup": {
+          "sub-0001": "group-0001",
+          "sub-0002": "group-0001",
+          "sub-0003": "group-0002",
+          "sub-0004": "group-0002"
+        },
+        "subcolumns": {
+          "sub-0001": {
+            "groupId": "group-0001",
+            "groupName": "Control",
+            "subcolumnId": "sub-0001",
+            "name": "Rep 1",
+            "order": 1,
+            "globalOrder": 1,
+            "valueType": "number"
+          },
+          "sub-0002": {
+            "groupId": "group-0001",
+            "groupName": "Control",
+            "subcolumnId": "sub-0002",
+            "name": "Rep 2",
+            "order": 2,
+            "globalOrder": 2,
+            "valueType": "number"
+          },
+          "sub-0003": {
+            "groupId": "group-0002",
+            "groupName": "Treated",
+            "subcolumnId": "sub-0003",
+            "name": "Rep 1",
+            "order": 1,
+            "globalOrder": 3,
+            "valueType": "number"
+          },
+          "sub-0004": {
+            "groupId": "group-0002",
+            "groupName": "Treated",
+            "subcolumnId": "sub-0004",
+            "name": "Rep 2",
+            "order": 2,
+            "globalOrder": 4,
+            "valueType": "number"
+          }
+        },
+        "cells": [],
+        "rowPairing": []
+      },
+      "description": "create grouped table",
+      "changed": {
+        "kind": "grouped",
+        "tableId": "table-c04-g"
+      },
+      "analysisStarted": false,
+      "inputDigest": "sha256:bb02981c57cf5b8e475b47886cfcda93641f6f6c50ac47d88cf3ba085e9602e4",
+      "undoDepth": 1
+    },
+    "groupMap": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "sessionId": "c04-grouped",
+      "tableId": "table-c04-g",
+      "tableKind": "grouped",
+      "groups": [
+        {
+          "groupId": "group-0001",
+          "name": "Control",
+          "order": 1,
+          "subcolumns": [
+            {
+              "subcolumnId": "sub-0001",
+              "name": "Rep 1",
+              "order": 1,
+              "valueType": "number"
+            },
+            {
+              "subcolumnId": "sub-0002",
+              "name": "Rep 2",
+              "order": 2,
+              "valueType": "number"
+            }
+          ]
+        },
+        {
+          "groupId": "group-0002",
+          "name": "Treated",
+          "order": 2,
+          "subcolumns": [
+            {
+              "subcolumnId": "sub-0003",
+              "name": "Rep 1",
+              "order": 1,
+              "valueType": "number"
+            },
+            {
+              "subcolumnId": "sub-0004",
+              "name": "Rep 2",
+              "order": 2,
+              "valueType": "number"
+            }
+          ]
+        }
+      ],
+      "groupToSubcolumns": {
+        "group-0001": [
+          "sub-0001",
+          "sub-0002"
+        ],
+        "group-0002": [
+          "sub-0003",
+          "sub-0004"
+        ]
+      },
+      "subcolumnToGroup": {
+        "sub-0001": "group-0001",
+        "sub-0002": "group-0001",
+        "sub-0003": "group-0002",
+        "sub-0004": "group-0002"
+      },
+      "subcolumns": {
+        "sub-0001": {
+          "groupId": "group-0001",
+          "groupName": "Control",
+          "subcolumnId": "sub-0001",
+          "name": "Rep 1",
+          "order": 1,
+          "globalOrder": 1,
+          "valueType": "number"
+        },
+        "sub-0002": {
+          "groupId": "group-0001",
+          "groupName": "Control",
+          "subcolumnId": "sub-0002",
+          "name": "Rep 2",
+          "order": 2,
+          "globalOrder": 2,
+          "valueType": "number"
+        },
+        "sub-0003": {
+          "groupId": "group-0002",
+          "groupName": "Treated",
+          "subcolumnId": "sub-0003",
+          "name": "Rep 1",
+          "order": 1,
+          "globalOrder": 3,
+          "valueType": "number"
+        },
+        "sub-0004": {
+          "groupId": "group-0002",
+          "groupName": "Treated",
+          "subcolumnId": "sub-0004",
+          "name": "Rep 2",
+          "order": 2,
+          "globalOrder": 4,
+          "valueType": "number"
+        }
+      },
+      "rows": [],
+      "columns": [
+        {
+          "columnId": "sub-0001",
+          "name": "Rep 1",
+          "groupId": "group-0001",
+          "groupName": "Control",
+          "order": 1,
+          "valueType": "number"
+        },
+        {
+          "columnId": "sub-0002",
+          "name": "Rep 2",
+          "groupId": "group-0001",
+          "groupName": "Control",
+          "order": 2,
+          "valueType": "number"
+        },
+        {
+          "columnId": "sub-0003",
+          "name": "Rep 1",
+          "groupId": "group-0002",
+          "groupName": "Treated",
+          "order": 3,
+          "valueType": "number"
+        },
+        {
+          "columnId": "sub-0004",
+          "name": "Rep 2",
+          "groupId": "group-0002",
+          "groupName": "Treated",
+          "order": 4,
+          "valueType": "number"
+        }
+      ],
+      "layout": {
+        "tableId": "table-c04-g",
+        "tableKind": "grouped",
+        "name": "Grouped C04",
+        "rows": [],
+        "columns": [
+          {
+            "columnId": "sub-0001",
+            "name": "Rep 1",
+            "groupId": "group-0001",
+            "groupName": "Control",
+            "order": 1,
+            "valueType": "number"
+          },
+          {
+            "columnId": "sub-0002",
+            "name": "Rep 2",
+            "groupId": "group-0001",
+            "groupName": "Control",
+            "order": 2,
+            "valueType": "number"
+          },
+          {
+            "columnId": "sub-0003",
+            "name": "Rep 1",
+            "groupId": "group-0002",
+            "groupName": "Treated",
+            "order": 3,
+            "valueType": "number"
+          },
+          {
+            "columnId": "sub-0004",
+            "name": "Rep 2",
+            "groupId": "group-0002",
+            "groupName": "Treated",
+            "order": 4,
+            "valueType": "number"
+          }
+        ],
+        "groups": [
+          {
+            "groupId": "group-0001",
+            "name": "Control",
+            "order": 1,
+            "subcolumns": [
+              {
+                "subcolumnId": "sub-0001",
+                "name": "Rep 1",
+                "order": 1,
+                "valueType": "number"
+              },
+              {
+                "subcolumnId": "sub-0002",
+                "name": "Rep 2",
+                "order": 2,
+                "valueType": "number"
+              }
+            ]
+          },
+          {
+            "groupId": "group-0002",
+            "name": "Treated",
+            "order": 2,
+            "subcolumns": [
+              {
+                "subcolumnId": "sub-0003",
+                "name": "Rep 1",
+                "order": 1,
+                "valueType": "number"
+              },
+              {
+                "subcolumnId": "sub-0004",
+                "name": "Rep 2",
+                "order": 2,
+                "valueType": "number"
+              }
+            ]
+          }
+        ],
+        "groupToSubcolumns": {
+          "group-0001": [
+            "sub-0001",
+            "sub-0002"
+          ],
+          "group-0002": [
+            "sub-0003",
+            "sub-0004"
+          ]
+        },
+        "subcolumnToGroup": {
+          "sub-0001": "group-0001",
+          "sub-0002": "group-0001",
+          "sub-0003": "group-0002",
+          "sub-0004": "group-0002"
+        },
+        "subcolumns": {
+          "sub-0001": {
+            "groupId": "group-0001",
+            "groupName": "Control",
+            "subcolumnId": "sub-0001",
+            "name": "Rep 1",
+            "order": 1,
+            "globalOrder": 1,
+            "valueType": "number"
+          },
+          "sub-0002": {
+            "groupId": "group-0001",
+            "groupName": "Control",
+            "subcolumnId": "sub-0002",
+            "name": "Rep 2",
+            "order": 2,
+            "globalOrder": 2,
+            "valueType": "number"
+          },
+          "sub-0003": {
+            "groupId": "group-0002",
+            "groupName": "Treated",
+            "subcolumnId": "sub-0003",
+            "name": "Rep 1",
+            "order": 1,
+            "globalOrder": 3,
+            "valueType": "number"
+          },
+          "sub-0004": {
+            "groupId": "group-0002",
+            "groupName": "Treated",
+            "subcolumnId": "sub-0004",
+            "name": "Rep 2",
+            "order": 2,
+            "globalOrder": 4,
+            "valueType": "number"
+          }
+        },
+        "cells": [],
+        "rowPairing": []
+      }
+    },
+    "stateExcluded": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "sessionId": "c04-grouped",
+      "tableId": "table-c04-g",
+      "tableKind": "grouped",
+      "groupId": "group-0001",
+      "subcolumnId": "sub-0001",
+      "row": 1,
+      "state": "excluded",
+      "value": 1.5
+    },
+    "stateValue": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "sessionId": "c04-grouped",
+      "tableId": "table-c04-g",
+      "tableKind": "grouped",
+      "groupId": "group-0001",
+      "subcolumnId": "sub-0001",
+      "row": 1,
+      "state": "value",
+      "value": 1.5
+    },
+    "stateEmpty": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "sessionId": "c04-grouped",
+      "tableId": "table-c04-g",
+      "tableKind": "grouped",
+      "groupId": "group-0001",
+      "subcolumnId": "sub-0002",
+      "row": 2,
+      "state": "empty",
+      "value": null
+    },
+    "engineCalls": 0
+  }
+}

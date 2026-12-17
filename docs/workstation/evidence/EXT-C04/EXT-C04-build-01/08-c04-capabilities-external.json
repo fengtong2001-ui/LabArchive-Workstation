@@ -1,0 +1,120 @@
+{
+  "task": "EXT-C04",
+  "scenario": "C04 capability profile and unverified external report",
+  "result": {
+    "profile": {
+      "profileId": "prism-c04-headless",
+      "label": "Prism 风格分组/XY/重复值子列（内部无头参考扩展）",
+      "task": "EXT-C04",
+      "catalogId": "C04",
+      "gapCardId": "GAP-EXT-prism-C04-macos-arm64",
+      "referenceKind": "internal-headless-subset",
+      "desktopSoftware": "real Prism desktop not installed/downloaded/launched; not real Prism acceptance",
+      "nativeFormats": [
+        ".pzfx",
+        ".pzf"
+      ]
+    },
+    "capabilityReport": {
+      "profile": {
+        "profileId": "prism-c04-headless",
+        "label": "Prism 风格分组/XY/重复值子列（内部无头参考扩展）",
+        "task": "EXT-C04",
+        "catalogId": "C04",
+        "gapCardId": "GAP-EXT-prism-C04-macos-arm64",
+        "referenceKind": "internal-headless-subset",
+        "desktopSoftware": "real Prism desktop not installed/downloaded/launched; not real Prism acceptance",
+        "nativeFormats": [
+          ".pzfx",
+          ".pzf"
+        ]
+      },
+      "capabilities": [
+        {
+          "id": "C04_grouped_table_replicate_subcolumns",
+          "title": "Grouped 表与重复值子列（内部无头）",
+          "status": "supported",
+          "publicApi": "PrismSession.create_table(kind='grouped')/table_layout()/group_subcolumn_map()/set_subcolumn_value()/exclude_subcolumn_cell()/include_subcolumn_cell()/clear_subcolumn_cell()",
+          "note": "Multiple groups with >=1 replicate subcolumn each; deterministic group-/sub- IDs/order/names; value/excluded/empty states; layout mapping reconstructs every group/subcolumn/row cell; internal headless scope only, not real Prism desktop parity."
+        },
+        {
+          "id": "C04_xy_table_row_pairing",
+          "title": "XY 表、X→Y 映射与行配对查询（内部无头）",
+          "status": "supported",
+          "publicApi": "PrismSession.create_table(kind='xy')/table_layout()/set_x_value()/set_y_value()/xy_cell_state()/exclude_xy_cell()/clear_xy_cell()",
+          "note": "Explicit X column and >=1 Y series with deterministic IDs/order/names; xToY mapping and rowPairing expose X/Y values/states; writing Y on a row with empty X is stored but marked unpaired and rejected by pairing validation."
+        },
+        {
+          "id": "C04_paired_mapping_validation_rejects_misalignment",
+          "title": "配对映射校验与错位拒绝计算（内部无头）",
+          "status": "supported",
+          "publicApi": "PrismSession.validate_paired_mapping()/run_analysis(pairing=...)",
+          "note": "Validates grouped paired subcolumn count/coverage/index uniqueness/type compatibility and XY X/Y row presence/count/coverage; misalignment returns PACT validation_failed/paired_alignment_mismatch before any stats engine call, with result/version/snapshot/undo unchanged; aligned mapping returned without inventing paired numeric statistics."
+        },
+        {
+          "id": "prism_grouped_xy_subcolumns_desktop_parity",
+          "title": "真实 Prism 分组/XY/子列表桌面行为对拍",
+          "status": "unverified_external",
+          "publicApi": null,
+          "note": "Real Prism desktop creation of grouped/XY tables, replicate subcolumn columns, drag/drop layout and native pair semantics were not launched/installed/read/compared; requires owner-approved isolated environment."
+        },
+        {
+          "id": "prism_paired_statistics_numeric",
+          "title": "配对统计算法与真实 Prism 数值对拍",
+          "status": "unverified_external",
+          "publicApi": null,
+          "note": "No paired t-test/paired algorithm numeric computation or Prism baseline comparison is implemented or claimed; C04 only validates alignment and refuses to silently compute misaligned pairs."
+        },
+        {
+          "id": "prism_native_pzfx_exchange",
+          "title": "原生 .pzfx/.pzf 读写与导出",
+          "status": "unsupported",
+          "publicApi": null,
+          "note": "No native Prism project parsing/writing or export implementation; snapshots are internal JSON only."
+        },
+        {
+          "id": "prism_gui_drag_ime_clipboard_export",
+          "title": "真实 Prism GUI 拖拽/输入法/剪贴板/导出",
+          "status": "unsupported",
+          "publicApi": null,
+          "note": "No GUI, drag-and-drop, input method, clipboard, Office/WPS interop or graphical export; headless API only."
+        }
+      ],
+      "summary": {
+        "supported": 3,
+        "limited_degradation": 0,
+        "unsupported": 2,
+        "unverified_external": 2
+      },
+      "total": 7,
+      "unsupportedCodes": {
+        "prism_native_pzfx_exchange": "unsupported",
+        "prism_gui_drag_ime_clipboard_export": "unsupported",
+        "prism_grouped_xy_subcolumns_desktop_parity": "unverified_external",
+        "prism_paired_statistics_numeric": "unverified_external"
+      },
+      "disclaimer": "C04 supports only internal headless grouped/XY/replicate-subcolumn layouts, mapping queries and pairing-misalignment rejection; real Prism desktop parity, pzfx/GUI/clipboard/export and paired statistical algorithms are unverified or unsupported."
+    },
+    "unverifiedExternalReport": {
+      "verified": false,
+      "profileId": "prism-c04-headless",
+      "policy": "headless boundary: no Prism desktop/GUI launch; no download/install; no real user Prism project/data/config read or write; no native .pzfx exchange",
+      "softwareStatement": "Prism desktop software not installed/downloaded/launched by this card; real Prism grouped/XY/subcolumn layouts and paired statistics were not compared",
+      "nativeFormats": [
+        ".pzfx",
+        ".pzf"
+      ],
+      "features": {
+        "desktopReopen": false,
+        "nativePzfxRoundTrip": false,
+        "groupedUiDragDrop": false,
+        "subcolumnUiImeInput": false,
+        "guiClipboardAndExport": false,
+        "pairedTTestNumeric": false,
+        "pairedAlgorithmComparison": false
+      },
+      "requiredForVerification": "Owner-approved isolated machine with genuine Prism desktop and synthetic fixtures; never download/install/launch from this card.",
+      "noLaunchStatement": "This card did not launch, install, download or connect to Prism desktop, any GUI toolkit or any user project/data file."
+    }
+  }
+}

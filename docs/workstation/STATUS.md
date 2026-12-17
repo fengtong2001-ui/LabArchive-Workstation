@@ -2,23 +2,23 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-17。工程任务已验收 32/37。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-17。工程任务已验收 33/37。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
-## 当前 EXT / EXT-C04　Prism 分组数据与子列（C04 扩展）
+## 当前 M5 / WIN-01　Windows 宿主与实机
 
-状态 TODO　职责 统计　负责人 待领取
+状态 TODO　职责 平台　负责人 待领取
 
-下一步　在 editors/prism 增量实现 Grouped/XY/重复值子列与组-子列映射、配对错位拒绝计算（含快照/撤销/错误信封/兼容守卫透明同步），保持 Column 表与 C01–C03/Q01 既有回归与 tests/prism 50/0
+下一步　先核对系统能力表与文件锁行为
 
-范围　editors/prism、统计计算包（从 GAP-01 子卡 GAP-EXT-prism-C04-macos-arm64 立卡）
+范围　hosts/win 及跨平台兼容夹具
 
-通过条件　C04 通过：建立 Grouped、XY、重复值子列，组与子列映射明确，配对错位时拒绝计算
+通过条件　两平台独立跑 S1–S5；WinUI、安装、中文输入和路径均有实机证据
 
-其他可推进项　STAB-01、WIN-01
+其他可推进项　STAB-01
 
-直接后续项（仍需核对全部依赖）　无
+直接后续项（仍需核对全部依赖）　REL-01
 
 ## 全部任务
 
@@ -60,7 +60,7 @@
 | 持续 | FULL-01 | 逐款完成还原验收 | REL-01 | TODO | 产品与质量 |
 | EXT | EXT-A04 | Excel 筛选与多列排序（A04 扩展） | MOD-A, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-A04-build-01，2026-12-17） |
 | EXT | FIX-GUARD-01 | 旧测试守卫同步（Prism、IO、GAP） | EXT-A04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 FIX-GUARD-01-build-01，2026-12-17） |
-| EXT | EXT-C04 | Prism 分组数据与子列（C04 扩展） | MOD-C, GAP-01 | TODO | 统计 |
+| EXT | EXT-C04 | Prism 分组数据与子列（C04 扩展） | MOD-C, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-C04-build-01，2026-12-17） |
 
 ## 交付和复验条件
 
@@ -420,6 +420,8 @@ A04 通过：隐藏部分行后按多列排序，整行记录的身份与公式�
 
 C04 通过：建立 Grouped、XY、重复值子列，组与子列映射明确，配对错位时拒绝计算
 
-接续动作　在 editors/prism 增量实现 Grouped/XY/重复值子列与组-子列映射、配对错位拒绝计算（含快照/撤销/错误信封/兼容守卫透明同步），保持 Column 表与 C01–C03/Q01 既有回归与 tests/prism 50/0
+接续动作　已复核通过并关闭（DONE，2026-12-17 复核：肥鱼新 workdir/out-dir A/B 复跑 tests/ext_c04 两次 exit 0、25 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–08 场景 JSON 逐字节一致且与证据一致、无绝对路径；独立直接调用 PrismSession 冒烟验证 Grouped 子列数不一致拒绝 paired_alignment_mismatch 且引擎 0 调用、对齐 validate paired=true/配对分析返回 unsupported_operation paired_statistics_unverified 引擎 0 调用、XY 空 X/排除 Y 拒绝、补齐/恢复后对齐、数值列声明类型拒绝文本、重复组名 casefold 拒绝、撤销后回到未对齐、重开 layout 一致且可校验、旧 Column 表兼容；tests/prism 50/0 且 tests/prism/tools/prism 未改、tests/grid 56/0；全量既有套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、ext_a04 20/0、document 47/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0；m1 6/6 215 断言；arch 0 违规；check.py/--baseline 均 0；prestate 1454 受保护旧文件、参考夹具 7、contracts 56、catalog SHA 0ece6bac… 0 变化，其他 36 项任务与立卡前一致；透明核对 16 个守卫 runner 仅新增 ext_c04_scope（= prestate∩3 个 allowedScope 文件、均实际变更）且 prestate 预哈希校验正确、检查 ID/计数不变，09/10 证据散列自检通过；抽查 README/WORKLOG/ADR-17 与能力 3/0/2/2、真实 Prism/GUI/原生 pzfx/配对统计未验登记属实；无残留进程/__pycache__）。交付：在 editors/prism 增量实现 C04 内部无头分组/XY/重复值子列与配对错位拒绝，未改 table.py/graph.py/envelope.py、workers/stats、既有 tests/prism/tools/prism、契约/夹具/旧证据/其他 36 任务。新增 editors/prism/layouts.py（GroupedTable/XYTable、LayoutError、table_from_snapshot、validate_grouped_pairing/validate_xy_pairing、C04 能力 profile/外部未验报告）；最小修改 session.py/__init__.py/README.md：create_table(kind=column|grouped|xy)、table_layout()/group_subcolumn_map()/xy_mapping() 返回纯 JSON 稳定映射（Grouped group-0001/sub-0001、每组>=1 子列、groupToSubcolumns/subcolumnToGroup/cells/rowPairing；XY x-0001/y-0001、xToY、逐行 rowPairing）；Grouped set_subcolumn_value/exclude/include/clear/state/value；XY set_x_value/set_y_value/set_xy_value/exclude/include/clear/state/value，空 X 行写 Y 可存储查询但 paired=false 且校验拒绝，补齐 X 后对齐；value/excluded/empty 三态、声明 number/text 类型强制、稳定 validation_failed reasons/原子性、撤销/重做/快照重开与旧 Column snapshot 13/6 键旧形状兼容；validate_paired_mapping(pairing=None) 错位统一 validation_failed/paired_alignment_mismatch + details.issues（组子列数不一致、缺子列、索引越界/重复、类型不兼容；XY 行缺失/空/排除/行数不一致/索引越界重复等），不调用 stats 引擎、不改结果/版本/快照/撤销栈；对齐返回 paired=true 映射与完整 mapping；run_analysis(pairing=...) 错位拒绝、对齐返回 unsupported_operation/paired_statistics_unverified（不伪造配对统计），非 Column 普通 t 检验返回 unsupported_table_kind_for_ttest；Column 既有结果显示配对请求被拒时不变（P05）；能力 7 项：supported 3（内部无头 Grouped 子列/XY 行配对/配对校验拒绝）、unsupported 2（原生 pzfx/导出、GUI/拖拽/输入法/剪贴板）、unverified_external 2（真实 Prism 桌面对拍、配对统计数值对拍），外部报告 verified=false。守卫同步：修改前 00-pre-state.json 捕获 1454 受保护旧文件（0 差异）、3 个允许既有 editors/prism 文件原散列（__init__/README/session 实测变更）与 16 个守卫 runner 原散列（全部实测变更）；16 runner 仅新增 ext_c04_scope（各自 prestate∩3 文件=3 文件）与 ext_c04_changed 预哈希对照循环/条件/详情，保留既有 fix_docver/ext_a04/fix_guard scope 逻辑与全部断言 ID/计数；tools/prism 未改。测试新增 tests/ext_c04/run_tests.py（仅标准库薄入口）+ tools/ext_c04/run_ext_c04_tests.py 25 断言（B01–B05、G01–G04、X01–X03、R01–R02、P01–P05、C01–C03、U01–U02、A01）：实测 25/0 exit 0，A/B 去 ranAt 一致、03–08 场景逐字节一致；tests/prism 50/0、grid 56/0、contracts 97/0、links 25/0、shell 46/0、store 27/0、ext_a04 20/0、document 47/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0 均 exit 0；m1 6/6、215 断言；arch 0 违规；check.py --sync/无参/--baseline 均 0（OK 37 tasks, 104 cases, current EXT-C04；BASELINE MATCH 122）；prestate 1454/参考夹具 7/contracts 56/catalog SHA/旧证据 0 变化；无依赖/下载/安装/网络/GUI/外部桌面软件；git index 空、未提交/推送；无 __pycache__/残留进程。证据 15 项在 docs/workstation/evidence/EXT-C04/EXT-C04-build-01/：00-pre-state.json、01-env-and-files.txt、02-ext-c04-tests.json/.txt、03-c04-grouped.json、04-c04-xy-replicates.json、05-c04-mapping-pairing-reject.json、06-c04-snapshot-undo-errors.json、07-c04-unicode-boundary-static.json、08-c04-capabilities-external.json、09-boundary-guard-sync.json、10-final-check.txt、ADR-17-prism-grouped-subcolumns.md、README.md、WORKLOG.md。限制：真实 Prism 桌面/GUI/原生 pzfx/配对统计数值未验不冒充；C04 仅内部无头布局/映射/配对拒绝。独立复核请按 README 在全新 workdir/out-dir 串行复跑 tests/ext_c04（25/0、A/B 与证据一致）、全部既有套件/m1/arch/check 三模式；抽查 02–10/ADR-17/README/WORKLOG，确认配对错位无引擎调用/无部分结果、13+3 守卫 runner 检查 ID/计数未改且 ext_c04_scope 实际变更、prestate 1454/夹具 7/contracts 56/catalog 0 变化、无残留进程；通过后置 DONE，失败退回 ACTIVE。回退：按 00-pre-state.json allowedScopeOriginalHashes 还原 editors/prism/{__init__.py,README.md,session.py}，按 authorizedRegressionGuardOriginalHashes 还原 16 守卫 runner 原稿（移除 ext_c04_scope/ext_c04_changed/新详情与条件），删除 editors/prism/layouts.py、tests/ext_c04/、tools/ext_c04/、docs/workstation/evidence/EXT-C04/，恢复 tasks.json EXT-C04 为 state=TODO/owner=""/evidence=[]/blocker=""/reviewer=""/原 resume，删除 HANDOFF 顶部 EXT-C04 条目并运行 check.py --sync；旧证据/业务/契约/夹具未改。
 
 范围　editors/prism、统计计算包（从 GAP-01 子卡 GAP-EXT-prism-C04-macos-arm64 立卡）
+
+[evidence/EXT-C04/EXT-C04-build-01/00-pre-state.json](evidence/EXT-C04/EXT-C04-build-01/00-pre-state.json)　[evidence/EXT-C04/EXT-C04-build-01/01-env-and-files.txt](evidence/EXT-C04/EXT-C04-build-01/01-env-and-files.txt)　[evidence/EXT-C04/EXT-C04-build-01/02-ext-c04-tests.json](evidence/EXT-C04/EXT-C04-build-01/02-ext-c04-tests.json)　[evidence/EXT-C04/EXT-C04-build-01/02-ext-c04-tests.txt](evidence/EXT-C04/EXT-C04-build-01/02-ext-c04-tests.txt)　[evidence/EXT-C04/EXT-C04-build-01/03-c04-grouped.json](evidence/EXT-C04/EXT-C04-build-01/03-c04-grouped.json)　[evidence/EXT-C04/EXT-C04-build-01/04-c04-xy-replicates.json](evidence/EXT-C04/EXT-C04-build-01/04-c04-xy-replicates.json)　[evidence/EXT-C04/EXT-C04-build-01/05-c04-mapping-pairing-reject.json](evidence/EXT-C04/EXT-C04-build-01/05-c04-mapping-pairing-reject.json)　[evidence/EXT-C04/EXT-C04-build-01/06-c04-snapshot-undo-errors.json](evidence/EXT-C04/EXT-C04-build-01/06-c04-snapshot-undo-errors.json)　[evidence/EXT-C04/EXT-C04-build-01/07-c04-unicode-boundary-static.json](evidence/EXT-C04/EXT-C04-build-01/07-c04-unicode-boundary-static.json)　[evidence/EXT-C04/EXT-C04-build-01/08-c04-capabilities-external.json](evidence/EXT-C04/EXT-C04-build-01/08-c04-capabilities-external.json)　[evidence/EXT-C04/EXT-C04-build-01/09-boundary-guard-sync.json](evidence/EXT-C04/EXT-C04-build-01/09-boundary-guard-sync.json)　[evidence/EXT-C04/EXT-C04-build-01/10-final-check.txt](evidence/EXT-C04/EXT-C04-build-01/10-final-check.txt)　[evidence/EXT-C04/EXT-C04-build-01/ADR-17-prism-grouped-subcolumns.md](evidence/EXT-C04/EXT-C04-build-01/ADR-17-prism-grouped-subcolumns.md)　[evidence/EXT-C04/EXT-C04-build-01/README.md](evidence/EXT-C04/EXT-C04-build-01/README.md)　[evidence/EXT-C04/EXT-C04-build-01/WORKLOG.md](evidence/EXT-C04/EXT-C04-build-01/WORKLOG.md)

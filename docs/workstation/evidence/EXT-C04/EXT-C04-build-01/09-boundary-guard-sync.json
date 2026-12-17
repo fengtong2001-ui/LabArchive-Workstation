@@ -1,0 +1,533 @@
+{
+  "task": "EXT-C04",
+  "capturedAt": "2026-12-17T15:33:36+08:00",
+  "prestateFile": "docs/workstation/evidence/EXT-C04/EXT-C04-build-01/00-pre-state.json",
+  "prestateProtectedCount": 1454,
+  "prestateProtectedDiffs": [],
+  "allowedScopeOriginalHashes": {
+    "editors/prism/__init__.py": "b4ec42dd16a97ae71b672d55a4f1b16d46d3404b9777b469d9ec4f609bad4eb9",
+    "editors/prism/README.md": "83dfb4a549da7eb271d43eded3c67d34bf6e11cb223839d043b710bd856d3543",
+    "editors/prism/session.py": "9e0ea01c41ca84acbc6a8ca95f33a7f92f690085d9b9f0934f9efebd24b77e62"
+  },
+  "allowedScopeNewHashes": {
+    "editors/prism/README.md": "63942455f708e426e09a3721a563f1310937129cca4caab459966f9dc7aaae11",
+    "editors/prism/__init__.py": "3549cd7e843ee56f9a7138773f78b86a1110ec865385ecf377476e8b83d5bc3c",
+    "editors/prism/session.py": "0547845f993a600ef2a7daeb69f1f7ffa63ee7812f1600cc2bdd6536485fc988"
+  },
+  "allowedScopeChanged": [
+    "editors/prism/README.md",
+    "editors/prism/__init__.py",
+    "editors/prism/session.py"
+  ],
+  "authorizedRegressionGuardOriginalHashes": {
+    "tools/demo01/run_demo01_tests.py": "53c0a20aecca8ac74da749018a2d432de72c7736b495418dfa0b10b21fe00ff0",
+    "tools/demo02/run_demo02_tests.py": "504a9681f8296f2df56bdb893e79911e451a8f6e936cffd9df232eb03587f4a8",
+    "tools/demo03/run_demo03_tests.py": "76af49447d78f263b73fcf318d0c32d057112bf5899f52b974086678d4255a79",
+    "tools/document/run_document_tests.py": "a256f33ee1fe3a796d3714ed76da13c50e6f33bf0fa4c94e33a39d6ff1f3cb16",
+    "tools/events/run_events_tests.py": "0e8408f13a94d9c4d5c1fa0685b553414d75706a88d6670217ee10abb98c66fa",
+    "tools/ext_a04/run_ext_a04_tests.py": "d401e9bfb5caaea7c83180422f63856a55358f4c5ba9668c1bebcb6b8af221c2",
+    "tools/fileio/run_fileio_tests.py": "676b4776b6b6bd6cfb1715a941f30ad30a4377d9687ef3d50793dc1c1f64288e",
+    "tools/gap/run_gap_tests.py": "38c88422316e1911693b79ce183ad50294491ce01c7766ccc074d5d8c896de3c",
+    "tools/image/run_image_tests.py": "c388bedfee926ff3161aa488758b9d40a3698a81e97238553b9d9a87a7896d26",
+    "tools/migrate/run_migrate_tests.py": "333e475df0050d0cf060b93a8d277b4effcf0c8adaebb31e0adbe86d017e038b",
+    "tools/plots/run_plots_tests.py": "be80f4792c303530aab5da31d6552974ce0b431e1ed5effd8da8ade17324b6bc",
+    "tools/references/run_references_tests.py": "18a56080d67e377a57de85d7902d17c4813903eeedf7cc7ff817f14e1abb5afa",
+    "tools/slides/run_slides_tests.py": "0e75a315c7413f7900dc316aa47f65fcd940d00f6ebea49af1d1f87ad7849e74",
+    "tools/statistics/run_statistics_tests.py": "e548dbe76e8b45efd319b001d50c10c6c44d4f1ee4279e932c4c80ae5db52104",
+    "tools/vector/run_vector_tests.py": "6a888f018bb9c880d06ad0582fa1fc25b05330d847d9aa3da51d761d96b2151a",
+    "tools/wps/run_wps_tests.py": "700d36292a316e1bb0a2dfd724d1542597e8665b569b3c028ac612cf7988cba2"
+  },
+  "authorizedRegressionGuardNewHashes": {
+    "tools/demo01/run_demo01_tests.py": "6e361c274ff888e5298dca7f50b06a2f2120439644cbb4d7df3cfdf5bca26c89",
+    "tools/demo02/run_demo02_tests.py": "7fb176a0f47378a7e6ee55f7d08be28bfc620a74e57bcfc9679266feb1ecf6b8",
+    "tools/demo03/run_demo03_tests.py": "c5f6c250b2ace9831bc7461af7d7b296d789dfedb94ff996fae1c78eb42a730b",
+    "tools/document/run_document_tests.py": "fed0031b4a90056427d336c4b87c31282ae2bc5e4be989813009f6bfc49d5953",
+    "tools/events/run_events_tests.py": "46f06fbb60bab8e44e495bc392a0b7eab3d75941a09aa7c811fd597cbeae4207",
+    "tools/ext_a04/run_ext_a04_tests.py": "c99cd38f0ecb5a7a7696b360f554c8171c8305b9f8344e9b549f17e8093ea5db",
+    "tools/fileio/run_fileio_tests.py": "1a0e73f9ba42315728d8412483f585107b4883c9e504050d96f526b2be3d61e4",
+    "tools/gap/run_gap_tests.py": "8abc15e5315cf74ce194cd3abf4bbc4060636ed289c4923a8caa509b5cbc170b",
+    "tools/image/run_image_tests.py": "70fa2f302cacc21b560d03f4a4ebc271c8068a5fac293af2370b54aafd6ea415",
+    "tools/migrate/run_migrate_tests.py": "b0ae1f5b582182436f320e360e9d44023b86d6a834146395c2dfba66b598d4d5",
+    "tools/plots/run_plots_tests.py": "9acdbcefa7e63ecc44a91afee7e63361cd81f437d45a9b521046fd6d0d4d5b28",
+    "tools/references/run_references_tests.py": "e44d4ab23bb65388e61c26d7a741a199a1ac116cba20de4490d8d07275a6209d",
+    "tools/slides/run_slides_tests.py": "928d9f818685cc5c0055f3809844d1e673f4c71020d01dec3249eecf1659a210",
+    "tools/statistics/run_statistics_tests.py": "c8cbf60a3f108fc1c275ab6be6b11be37f840ff27ceafd1a5ab9d47c4ba68ddb",
+    "tools/vector/run_vector_tests.py": "31a521fc27eebe0c247ef13c8c747208828756ee46cdee6b874d946b720d3bbe",
+    "tools/wps/run_wps_tests.py": "9f82f0bd1c59d702a89a07a89171f428bbb214a548f35c113bb080d292736a98"
+  },
+  "authorizedRegressionGuardChanged": [
+    "tools/demo01/run_demo01_tests.py",
+    "tools/demo02/run_demo02_tests.py",
+    "tools/demo03/run_demo03_tests.py",
+    "tools/document/run_document_tests.py",
+    "tools/events/run_events_tests.py",
+    "tools/ext_a04/run_ext_a04_tests.py",
+    "tools/fileio/run_fileio_tests.py",
+    "tools/gap/run_gap_tests.py",
+    "tools/image/run_image_tests.py",
+    "tools/migrate/run_migrate_tests.py",
+    "tools/plots/run_plots_tests.py",
+    "tools/references/run_references_tests.py",
+    "tools/slides/run_slides_tests.py",
+    "tools/statistics/run_statistics_tests.py",
+    "tools/vector/run_vector_tests.py",
+    "tools/wps/run_wps_tests.py"
+  ],
+  "guardSync": {
+    "tools/demo01/run_demo01_tests.py": {
+      "runner": "demo01",
+      "prestatePath": "docs/workstation/evidence/DEMO-01/DEMO-01-build-01/00-pre-state.json",
+      "extC04Scope": [
+        "editors/prism/README.md",
+        "editors/prism/__init__.py",
+        "editors/prism/session.py"
+      ],
+      "originalHash": "53c0a20aecca8ac74da749018a2d432de72c7736b495418dfa0b10b21fe00ff0",
+      "newHash": "6e361c274ff888e5298dca7f50b06a2f2120439644cbb4d7df3cfdf5bca26c89",
+      "changed": true,
+      "staticChecks": {
+        "hasExtC04ScopeSet": true,
+        "hasAuthorizedScopeDetail": true,
+        "hasPrestateHashLookup": true,
+        "hasHashNotEqualComparison": true,
+        "hasTruthyOnlyCondition": false,
+        "hasScopeCondition": true,
+        "preservesAuthorizedExtA04ScopeMarker": true
+      },
+      "correct": true
+    },
+    "tools/demo02/run_demo02_tests.py": {
+      "runner": "demo02",
+      "prestatePath": "docs/workstation/evidence/DEMO-02/DEMO-02-build-01/00-pre-state.json",
+      "extC04Scope": [
+        "editors/prism/README.md",
+        "editors/prism/__init__.py",
+        "editors/prism/session.py"
+      ],
+      "originalHash": "504a9681f8296f2df56bdb893e79911e451a8f6e936cffd9df232eb03587f4a8",
+      "newHash": "7fb176a0f47378a7e6ee55f7d08be28bfc620a74e57bcfc9679266feb1ecf6b8",
+      "changed": true,
+      "staticChecks": {
+        "hasExtC04ScopeSet": true,
+        "hasAuthorizedScopeDetail": true,
+        "hasPrestateHashLookup": true,
+        "hasHashNotEqualComparison": true,
+        "hasTruthyOnlyCondition": false,
+        "hasScopeCondition": true,
+        "preservesAuthorizedExtA04ScopeMarker": true
+      },
+      "correct": true
+    },
+    "tools/demo03/run_demo03_tests.py": {
+      "runner": "demo03",
+      "prestatePath": "docs/workstation/evidence/DEMO-03/DEMO-03-build-01/00-pre-state.json",
+      "extC04Scope": [
+        "editors/prism/README.md",
+        "editors/prism/__init__.py",
+        "editors/prism/session.py"
+      ],
+      "originalHash": "76af49447d78f263b73fcf318d0c32d057112bf5899f52b974086678d4255a79",
+      "newHash": "c5f6c250b2ace9831bc7461af7d7b296d789dfedb94ff996fae1c78eb42a730b",
+      "changed": true,
+      "staticChecks": {
+        "hasExtC04ScopeSet": true,
+        "hasAuthorizedScopeDetail": true,
+        "hasPrestateHashLookup": true,
+        "hasHashNotEqualComparison": true,
+        "hasTruthyOnlyCondition": false,
+        "hasScopeCondition": true,
+        "preservesAuthorizedExtA04ScopeMarker": true
+      },
+      "correct": true
+    },
+    "tools/document/run_document_tests.py": {
+      "runner": "document",
+      "prestatePath": "docs/workstation/evidence/MOD-F/MOD-F-build-01/00-pre-state.json",
+      "extC04Scope": [
+        "editors/prism/README.md",
+        "editors/prism/__init__.py",
+        "editors/prism/session.py"
+      ],
+      "originalHash": "a256f33ee1fe3a796d3714ed76da13c50e6f33bf0fa4c94e33a39d6ff1f3cb16",
+      "newHash": "fed0031b4a90056427d336c4b87c31282ae2bc5e4be989813009f6bfc49d5953",
+      "changed": true,
+      "staticChecks": {
+        "hasExtC04ScopeSet": true,
+        "hasAuthorizedScopeDetail": true,
+        "hasPrestateHashLookup": true,
+        "hasHashNotEqualComparison": true,
+        "hasTruthyOnlyCondition": false,
+        "hasScopeCondition": true,
+        "preservesAuthorizedExtA04ScopeMarker": true
+      },
+      "correct": true
+    },
+    "tools/events/run_events_tests.py": {
+      "runner": "events",
+      "prestatePath": "docs/workstation/evidence/MOD-H/MOD-H-build-01/00-pre-state.json",
+      "extC04Scope": [
+        "editors/prism/README.md",
+        "editors/prism/__init__.py",
+        "editors/prism/session.py"
+      ],
+      "originalHash": "0e8408f13a94d9c4d5c1fa0685b553414d75706a88d6670217ee10abb98c66fa",
+      "newHash": "46f06fbb60bab8e44e495bc392a0b7eab3d75941a09aa7c811fd597cbeae4207",
+      "changed": true,
+      "staticChecks": {
+        "hasExtC04ScopeSet": true,
+        "hasAuthorizedScopeDetail": true,
+        "hasPrestateHashLookup": true,
+        "hasHashNotEqualComparison": true,
+        "hasTruthyOnlyCondition": false,
+        "hasScopeCondition": true,
+        "preservesAuthorizedExtA04ScopeMarker": true
+      },
+      "correct": true
+    },
+    "tools/ext_a04/run_ext_a04_tests.py": {
+      "runner": "ext_a04",
+      "prestatePath": "docs/workstation/evidence/EXT-A04/EXT-A04-build-01/00-pre-state.json",
+      "extC04Scope": [
+        "editors/prism/README.md",
+        "editors/prism/__init__.py",
+        "editors/prism/session.py"
+      ],
+      "originalHash": "d401e9bfb5caaea7c83180422f63856a55358f4c5ba9668c1bebcb6b8af221c2",
+      "newHash": "c99cd38f0ecb5a7a7696b360f554c8171c8305b9f8344e9b549f17e8093ea5db",
+      "changed": true,
+      "staticChecks": {
+        "hasExtC04ScopeSet": true,
+        "hasAuthorizedScopeDetail": true,
+        "hasPrestateHashLookup": true,
+        "hasHashNotEqualComparison": true,
+        "hasTruthyOnlyCondition": false,
+        "hasScopeCondition": true,
+        "preservesAuthorizedExtA04ScopeMarker": true
+      },
+      "correct": true
+    },
+    "tools/fileio/run_fileio_tests.py": {
+      "runner": "fileio",
+      "prestatePath": "docs/workstation/evidence/IO-01/IO-01-build-01/00-pre-state.json",
+      "extC04Scope": [
+        "editors/prism/README.md",
+        "editors/prism/__init__.py",
+        "editors/prism/session.py"
+      ],
+      "originalHash": "676b4776b6b6bd6cfb1715a941f30ad30a4377d9687ef3d50793dc1c1f64288e",
+      "newHash": "1a0e73f9ba42315728d8412483f585107b4883c9e504050d96f526b2be3d61e4",
+      "changed": true,
+      "staticChecks": {
+        "hasExtC04ScopeSet": true,
+        "hasAuthorizedScopeDetail": true,
+        "hasPrestateHashLookup": true,
+        "hasHashNotEqualComparison": true,
+        "hasTruthyOnlyCondition": false,
+        "hasScopeCondition": true,
+        "preservesAuthorizedExtA04ScopeMarker": true
+      },
+      "correct": true
+    },
+    "tools/gap/run_gap_tests.py": {
+      "runner": "gap",
+      "prestatePath": "docs/workstation/evidence/GAP-01/GAP-01-build-01/00-pre-state.json",
+      "extC04Scope": [
+        "editors/prism/README.md",
+        "editors/prism/__init__.py",
+        "editors/prism/session.py"
+      ],
+      "originalHash": "38c88422316e1911693b79ce183ad50294491ce01c7766ccc074d5d8c896de3c",
+      "newHash": "8abc15e5315cf74ce194cd3abf4bbc4060636ed289c4923a8caa509b5cbc170b",
+      "changed": true,
+      "staticChecks": {
+        "hasExtC04ScopeSet": true,
+        "hasAuthorizedScopeDetail": true,
+        "hasPrestateHashLookup": true,
+        "hasHashNotEqualComparison": true,
+        "hasTruthyOnlyCondition": false,
+        "hasScopeCondition": true,
+        "preservesAuthorizedExtA04ScopeMarker": true
+      },
+      "correct": true
+    },
+    "tools/image/run_image_tests.py": {
+      "runner": "image",
+      "prestatePath": "docs/workstation/evidence/MOD-D/MOD-D-build-01/00-pre-state.json",
+      "extC04Scope": [
+        "editors/prism/README.md",
+        "editors/prism/__init__.py",
+        "editors/prism/session.py"
+      ],
+      "originalHash": "c388bedfee926ff3161aa488758b9d40a3698a81e97238553b9d9a87a7896d26",
+      "newHash": "70fa2f302cacc21b560d03f4a4ebc271c8068a5fac293af2370b54aafd6ea415",
+      "changed": true,
+      "staticChecks": {
+        "hasExtC04ScopeSet": true,
+        "hasAuthorizedScopeDetail": true,
+        "hasPrestateHashLookup": true,
+        "hasHashNotEqualComparison": true,
+        "hasTruthyOnlyCondition": false,
+        "hasScopeCondition": true,
+        "preservesAuthorizedExtA04ScopeMarker": true
+      },
+      "correct": true
+    },
+    "tools/migrate/run_migrate_tests.py": {
+      "runner": "migrate",
+      "prestatePath": "docs/workstation/evidence/MIG-01/MIG-01-build-01/00-pre-state.json",
+      "extC04Scope": [
+        "editors/prism/README.md",
+        "editors/prism/__init__.py",
+        "editors/prism/session.py"
+      ],
+      "originalHash": "333e475df0050d0cf060b93a8d277b4effcf0c8adaebb31e0adbe86d017e038b",
+      "newHash": "b0ae1f5b582182436f320e360e9d44023b86d6a834146395c2dfba66b598d4d5",
+      "changed": true,
+      "staticChecks": {
+        "hasExtC04ScopeSet": true,
+        "hasAuthorizedScopeDetail": true,
+        "hasPrestateHashLookup": true,
+        "hasHashNotEqualComparison": true,
+        "hasTruthyOnlyCondition": false,
+        "hasScopeCondition": true,
+        "preservesAuthorizedExtA04ScopeMarker": true
+      },
+      "correct": true
+    },
+    "tools/plots/run_plots_tests.py": {
+      "runner": "plots",
+      "prestatePath": "docs/workstation/evidence/MOD-E/MOD-E-build-01/00-pre-state.json",
+      "extC04Scope": [
+        "editors/prism/README.md",
+        "editors/prism/__init__.py",
+        "editors/prism/session.py"
+      ],
+      "originalHash": "be80f4792c303530aab5da31d6552974ce0b431e1ed5effd8da8ade17324b6bc",
+      "newHash": "9acdbcefa7e63ecc44a91afee7e63361cd81f437d45a9b521046fd6d0d4d5b28",
+      "changed": true,
+      "staticChecks": {
+        "hasExtC04ScopeSet": true,
+        "hasAuthorizedScopeDetail": true,
+        "hasPrestateHashLookup": true,
+        "hasHashNotEqualComparison": true,
+        "hasTruthyOnlyCondition": false,
+        "hasScopeCondition": true,
+        "preservesAuthorizedExtA04ScopeMarker": true
+      },
+      "correct": true
+    },
+    "tools/references/run_references_tests.py": {
+      "runner": "references",
+      "prestatePath": "docs/workstation/evidence/MOD-J/MOD-J-build-01/00-pre-state.json",
+      "extC04Scope": [
+        "editors/prism/README.md",
+        "editors/prism/__init__.py",
+        "editors/prism/session.py"
+      ],
+      "originalHash": "18a56080d67e377a57de85d7902d17c4813903eeedf7cc7ff817f14e1abb5afa",
+      "newHash": "e44d4ab23bb65388e61c26d7a741a199a1ac116cba20de4490d8d07275a6209d",
+      "changed": true,
+      "staticChecks": {
+        "hasExtC04ScopeSet": true,
+        "hasAuthorizedScopeDetail": true,
+        "hasPrestateHashLookup": true,
+        "hasHashNotEqualComparison": true,
+        "hasTruthyOnlyCondition": false,
+        "hasScopeCondition": true,
+        "preservesAuthorizedExtA04ScopeMarker": true
+      },
+      "correct": true
+    },
+    "tools/slides/run_slides_tests.py": {
+      "runner": "slides",
+      "prestatePath": "docs/workstation/evidence/MOD-G/MOD-G-build-01/00-pre-state.json",
+      "extC04Scope": [
+        "editors/prism/README.md",
+        "editors/prism/__init__.py",
+        "editors/prism/session.py"
+      ],
+      "originalHash": "0e75a315c7413f7900dc316aa47f65fcd940d00f6ebea49af1d1f87ad7849e74",
+      "newHash": "928d9f818685cc5c0055f3809844d1e673f4c71020d01dec3249eecf1659a210",
+      "changed": true,
+      "staticChecks": {
+        "hasExtC04ScopeSet": true,
+        "hasAuthorizedScopeDetail": true,
+        "hasPrestateHashLookup": true,
+        "hasHashNotEqualComparison": true,
+        "hasTruthyOnlyCondition": false,
+        "hasScopeCondition": true,
+        "preservesAuthorizedExtA04ScopeMarker": true
+      },
+      "correct": true
+    },
+    "tools/statistics/run_statistics_tests.py": {
+      "runner": "statistics",
+      "prestatePath": "docs/workstation/evidence/MOD-I/MOD-I-build-01/00-pre-state.json",
+      "extC04Scope": [
+        "editors/prism/README.md",
+        "editors/prism/__init__.py",
+        "editors/prism/session.py"
+      ],
+      "originalHash": "e548dbe76e8b45efd319b001d50c10c6c44d4f1ee4279e932c4c80ae5db52104",
+      "newHash": "c8cbf60a3f108fc1c275ab6be6b11be37f840ff27ceafd1a5ab9d47c4ba68ddb",
+      "changed": true,
+      "staticChecks": {
+        "hasExtC04ScopeSet": true,
+        "hasAuthorizedScopeDetail": true,
+        "hasPrestateHashLookup": true,
+        "hasHashNotEqualComparison": true,
+        "hasTruthyOnlyCondition": false,
+        "hasScopeCondition": true,
+        "preservesAuthorizedExtA04ScopeMarker": true
+      },
+      "correct": true
+    },
+    "tools/vector/run_vector_tests.py": {
+      "runner": "vector",
+      "prestatePath": "docs/workstation/evidence/MOD-K/MOD-K-build-01/00-pre-state.json",
+      "extC04Scope": [
+        "editors/prism/README.md",
+        "editors/prism/__init__.py",
+        "editors/prism/session.py"
+      ],
+      "originalHash": "6a888f018bb9c880d06ad0582fa1fc25b05330d847d9aa3da51d761d96b2151a",
+      "newHash": "31a521fc27eebe0c247ef13c8c747208828756ee46cdee6b874d946b720d3bbe",
+      "changed": true,
+      "staticChecks": {
+        "hasExtC04ScopeSet": true,
+        "hasAuthorizedScopeDetail": true,
+        "hasPrestateHashLookup": true,
+        "hasHashNotEqualComparison": true,
+        "hasTruthyOnlyCondition": false,
+        "hasScopeCondition": true,
+        "preservesAuthorizedExtA04ScopeMarker": true
+      },
+      "correct": true
+    },
+    "tools/wps/run_wps_tests.py": {
+      "runner": "wps",
+      "prestatePath": "docs/workstation/evidence/MOD-B/MOD-B-build-01/00-pre-state.json",
+      "extC04Scope": [
+        "editors/prism/README.md",
+        "editors/prism/__init__.py",
+        "editors/prism/session.py"
+      ],
+      "originalHash": "700d36292a316e1bb0a2dfd724d1542597e8665b569b3c028ac612cf7988cba2",
+      "newHash": "9f82f0bd1c59d702a89a07a89171f428bbb214a548f35c113bb080d292736a98",
+      "changed": true,
+      "staticChecks": {
+        "hasExtC04ScopeSet": true,
+        "hasAuthorizedScopeDetail": true,
+        "hasPrestateHashLookup": true,
+        "hasHashNotEqualComparison": true,
+        "hasTruthyOnlyCondition": false,
+        "hasScopeCondition": true,
+        "preservesAuthorizedExtA04ScopeMarker": true
+      },
+      "correct": true
+    }
+  },
+  "referenceCompared": 7,
+  "referenceDiffs": [],
+  "contractsCompared": 56,
+  "contractsDiffs": [],
+  "catalogInfo": {
+    "path": "docs/workstation/catalog.tsv",
+    "sha256": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe",
+    "rows": 104
+  },
+  "catalogShaNow": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe",
+  "catalogRowsNow": 104,
+  "catalogUnchanged": true,
+  "gapCard": {
+    "cardId": "GAP-EXT-prism-C04-macos-arm64",
+    "catalogId": "C04",
+    "profile": "Prism",
+    "targetProduct": "Prism",
+    "targetPlatform": "macos-arm64",
+    "module": "C",
+    "priority": "P1",
+    "weight": 3,
+    "deliveryTask": "MOD-C",
+    "capability": "分组数据",
+    "operation": "建立 Grouped、XY、重复值子列",
+    "passCondition": "组与子列映射明确，配对错位时拒绝计算",
+    "currentStatus": "not_implemented",
+    "currentEvidence": [
+      "docs/workstation/evidence/MOD-C/MOD-C-build-01/README.md",
+      "editors/prism/README.md"
+    ],
+    "gapReason": "Grouped、XY、重复值子列未实现；无分组/子列映射/配对错位拒绝模型。",
+    "limitations": [
+      "仅 Column 表；未实现分组/子列/配对。"
+    ],
+    "dependencies": [
+      "MOD-C"
+    ],
+    "recommendedAcceptance": [
+      "通过条件：组与子列映射明确，配对错位时拒绝计算",
+      "覆盖操作：建立 Grouped、XY、重复值子列",
+      "实现该操作及通过条件，覆盖正常路径、边界与显式错误信封，并保留既有回归。"
+    ],
+    "unverifiedItems": [
+      "真实 Prism 分组表与子列对拍未验。"
+    ]
+  },
+  "prestateTasksState": {
+    "EXT-C04": {
+      "id": "EXT-C04",
+      "phase": "EXT",
+      "title": "Prism 分组数据与子列（C04 扩展）",
+      "depends": [
+        "MOD-C",
+        "GAP-01"
+      ],
+      "role": "统计",
+      "scope": "editors/prism、统计计算包（从 GAP-01 子卡 GAP-EXT-prism-C04-macos-arm64 立卡）",
+      "accept": "C04 通过：建立 Grouped、XY、重复值子列，组与子列映射明确，配对错位时拒绝计算",
+      "resume": "在 editors/prism 增量实现 Grouped/XY/重复值子列与组-子列映射、配对错位拒绝计算（含快照/撤销/错误信封/兼容守卫透明同步），保持 Column 表与 C01–C03/Q01 既有回归与 tests/prism 50/0",
+      "state": "TODO",
+      "owner": "",
+      "blocker": "",
+      "evidence": [],
+      "reviewer": ""
+    },
+    "current": "EXT-C04",
+    "count": 37,
+    "done": 32,
+    "todo": 5,
+    "review": 0
+  },
+  "newFiles": {
+    "editors/prism/layouts.py": "948dcb7dd6a55f6edac6c818782bc87ad05b5c20940f0d6ddc9f355f81435cb6",
+    "tests/ext_c04/run_tests.py": "f356232f59ee4dab0fec87f6376c5730c1006a5107f6b732041afd4a4491a005",
+    "tests/ext_c04/README.md": "10b40494766191269a3740ccf668f9178a884e7911e4f0683e5828dd3b35ca28",
+    "tools/ext_c04/run_ext_c04_tests.py": "b5aa8244e34aec9b5c724a33b034f4f287df9aabb8e8d7205466599829fa4068",
+    "tools/ext_c04/README.md": "4a3fc4651dc267cbc88f8fcd1e5639c78f10929eebe652b15f7141391ba07b94"
+  },
+  "newFilesComplete": true,
+  "staticScan": {
+    "prismFiles": [
+      "__init__.py",
+      "envelope.py",
+      "graph.py",
+      "layouts.py",
+      "session.py",
+      "table.py"
+    ],
+    "badImports": [],
+    "badTokens": [],
+    "fsImports": [],
+    "wrapperImports": [
+      "__future__",
+      "os",
+      "pathlib",
+      "subprocess",
+      "sys"
+    ],
+    "wrapperThinOk": true,
+    "prismStdlibAndNoForbiddenTokens": true
+  },
+  "all16GuardStaticCorrect": true,
+  "prestateBoundaryOk": true
+}

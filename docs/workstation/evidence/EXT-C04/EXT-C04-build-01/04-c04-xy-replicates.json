@@ -1,0 +1,598 @@
+{
+  "task": "EXT-C04",
+  "scenario": "C04 XY table, empty-X semantics, mapping and states",
+  "result": {
+    "create": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "sessionId": "c04-xy",
+      "documentVersion": "r2",
+      "tableId": "table-c04-x",
+      "tableKind": "xy",
+      "name": "XY C04",
+      "layout": {
+        "tableId": "table-c04-x",
+        "tableKind": "xy",
+        "name": "XY C04",
+        "rows": [],
+        "xColumn": {
+          "columnId": "x-0001",
+          "name": "Time",
+          "valueType": "number"
+        },
+        "ySeries": [
+          {
+            "seriesId": "y-0001",
+            "columnId": "y-0001",
+            "name": "Signal 1",
+            "order": 1,
+            "valueType": "number"
+          },
+          {
+            "seriesId": "y-0002",
+            "columnId": "y-0002",
+            "name": "Signal 2",
+            "order": 2,
+            "valueType": "number"
+          }
+        ],
+        "xToY": {
+          "x-0001": [
+            "y-0001",
+            "y-0002"
+          ]
+        },
+        "columns": [
+          {
+            "columnId": "x-0001",
+            "name": "Time",
+            "role": "x",
+            "order": 1
+          },
+          {
+            "columnId": "y-0001",
+            "name": "Signal 1",
+            "role": "y",
+            "order": 2
+          },
+          {
+            "columnId": "y-0002",
+            "name": "Signal 2",
+            "role": "y",
+            "order": 3
+          }
+        ],
+        "cells": [],
+        "rowPairing": []
+      },
+      "description": "create xy table",
+      "changed": {
+        "kind": "xy",
+        "tableId": "table-c04-x"
+      },
+      "analysisStarted": false,
+      "inputDigest": "sha256:b2a7cc655036b05c0d1b0e3326f7857ffbd06a01079821266764f1865a2b22c9",
+      "undoDepth": 1
+    },
+    "xyMapping": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "sessionId": "c04-xy",
+      "tableId": "table-c04-x",
+      "tableKind": "xy",
+      "name": "XY C04",
+      "rows": [
+        1,
+        2,
+        3
+      ],
+      "xColumn": {
+        "columnId": "x-0001",
+        "name": "Time",
+        "valueType": "number"
+      },
+      "ySeries": [
+        {
+          "seriesId": "y-0001",
+          "columnId": "y-0001",
+          "name": "Signal 1",
+          "order": 1,
+          "valueType": "number"
+        },
+        {
+          "seriesId": "y-0002",
+          "columnId": "y-0002",
+          "name": "Signal 2",
+          "order": 2,
+          "valueType": "number"
+        }
+      ],
+      "xToY": {
+        "x-0001": [
+          "y-0001",
+          "y-0002"
+        ]
+      },
+      "columns": [
+        {
+          "columnId": "x-0001",
+          "name": "Time",
+          "role": "x",
+          "order": 1
+        },
+        {
+          "columnId": "y-0001",
+          "name": "Signal 1",
+          "role": "y",
+          "order": 2
+        },
+        {
+          "columnId": "y-0002",
+          "name": "Signal 2",
+          "role": "y",
+          "order": 3
+        }
+      ],
+      "cells": [
+        {
+          "row": 1,
+          "columnId": "x-0001",
+          "role": "x",
+          "seriesId": null,
+          "name": "Time",
+          "state": "value",
+          "value": 1.0
+        },
+        {
+          "row": 1,
+          "columnId": "y-0001",
+          "role": "y",
+          "seriesId": "y-0001",
+          "name": "Signal 1",
+          "state": "value",
+          "value": 10
+        },
+        {
+          "row": 1,
+          "columnId": "y-0002",
+          "role": "y",
+          "seriesId": "y-0002",
+          "name": "Signal 2",
+          "state": "value",
+          "value": 11
+        },
+        {
+          "row": 2,
+          "columnId": "x-0001",
+          "role": "x",
+          "seriesId": null,
+          "name": "Time",
+          "state": "value",
+          "value": 2.0
+        },
+        {
+          "row": 2,
+          "columnId": "y-0001",
+          "role": "y",
+          "seriesId": "y-0001",
+          "name": "Signal 1",
+          "state": "value",
+          "value": 20
+        },
+        {
+          "row": 2,
+          "columnId": "y-0002",
+          "role": "y",
+          "seriesId": "y-0002",
+          "name": "Signal 2",
+          "state": "value",
+          "value": 21
+        },
+        {
+          "row": 3,
+          "columnId": "x-0001",
+          "role": "x",
+          "seriesId": null,
+          "name": "Time",
+          "state": "value",
+          "value": 3.0
+        },
+        {
+          "row": 3,
+          "columnId": "y-0001",
+          "role": "y",
+          "seriesId": "y-0001",
+          "name": "Signal 1",
+          "state": "value",
+          "value": 30
+        },
+        {
+          "row": 3,
+          "columnId": "y-0002",
+          "role": "y",
+          "seriesId": "y-0002",
+          "name": "Signal 2",
+          "state": "value",
+          "value": 31
+        }
+      ],
+      "rowPairing": [
+        {
+          "row": 1,
+          "xColumnId": "x-0001",
+          "xState": "value",
+          "xValue": 1.0,
+          "ySeries": {
+            "y-0001": {
+              "state": "value",
+              "value": 10
+            },
+            "y-0002": {
+              "state": "value",
+              "value": 11
+            }
+          },
+          "paired": true
+        },
+        {
+          "row": 2,
+          "xColumnId": "x-0001",
+          "xState": "value",
+          "xValue": 2.0,
+          "ySeries": {
+            "y-0001": {
+              "state": "value",
+              "value": 20
+            },
+            "y-0002": {
+              "state": "value",
+              "value": 21
+            }
+          },
+          "paired": true
+        },
+        {
+          "row": 3,
+          "xColumnId": "x-0001",
+          "xState": "value",
+          "xValue": 3.0,
+          "ySeries": {
+            "y-0001": {
+              "state": "value",
+              "value": 30
+            },
+            "y-0002": {
+              "state": "value",
+              "value": 31
+            }
+          },
+          "paired": true
+        }
+      ],
+      "layout": {
+        "tableId": "table-c04-x",
+        "tableKind": "xy",
+        "name": "XY C04",
+        "rows": [
+          1,
+          2,
+          3
+        ],
+        "xColumn": {
+          "columnId": "x-0001",
+          "name": "Time",
+          "valueType": "number"
+        },
+        "ySeries": [
+          {
+            "seriesId": "y-0001",
+            "columnId": "y-0001",
+            "name": "Signal 1",
+            "order": 1,
+            "valueType": "number"
+          },
+          {
+            "seriesId": "y-0002",
+            "columnId": "y-0002",
+            "name": "Signal 2",
+            "order": 2,
+            "valueType": "number"
+          }
+        ],
+        "xToY": {
+          "x-0001": [
+            "y-0001",
+            "y-0002"
+          ]
+        },
+        "columns": [
+          {
+            "columnId": "x-0001",
+            "name": "Time",
+            "role": "x",
+            "order": 1
+          },
+          {
+            "columnId": "y-0001",
+            "name": "Signal 1",
+            "role": "y",
+            "order": 2
+          },
+          {
+            "columnId": "y-0002",
+            "name": "Signal 2",
+            "role": "y",
+            "order": 3
+          }
+        ],
+        "cells": [
+          {
+            "row": 1,
+            "columnId": "x-0001",
+            "role": "x",
+            "seriesId": null,
+            "name": "Time",
+            "state": "value",
+            "value": 1.0
+          },
+          {
+            "row": 1,
+            "columnId": "y-0001",
+            "role": "y",
+            "seriesId": "y-0001",
+            "name": "Signal 1",
+            "state": "value",
+            "value": 10
+          },
+          {
+            "row": 1,
+            "columnId": "y-0002",
+            "role": "y",
+            "seriesId": "y-0002",
+            "name": "Signal 2",
+            "state": "value",
+            "value": 11
+          },
+          {
+            "row": 2,
+            "columnId": "x-0001",
+            "role": "x",
+            "seriesId": null,
+            "name": "Time",
+            "state": "value",
+            "value": 2.0
+          },
+          {
+            "row": 2,
+            "columnId": "y-0001",
+            "role": "y",
+            "seriesId": "y-0001",
+            "name": "Signal 1",
+            "state": "value",
+            "value": 20
+          },
+          {
+            "row": 2,
+            "columnId": "y-0002",
+            "role": "y",
+            "seriesId": "y-0002",
+            "name": "Signal 2",
+            "state": "value",
+            "value": 21
+          },
+          {
+            "row": 3,
+            "columnId": "x-0001",
+            "role": "x",
+            "seriesId": null,
+            "name": "Time",
+            "state": "value",
+            "value": 3.0
+          },
+          {
+            "row": 3,
+            "columnId": "y-0001",
+            "role": "y",
+            "seriesId": "y-0001",
+            "name": "Signal 1",
+            "state": "value",
+            "value": 30
+          },
+          {
+            "row": 3,
+            "columnId": "y-0002",
+            "role": "y",
+            "seriesId": "y-0002",
+            "name": "Signal 2",
+            "state": "value",
+            "value": 31
+          }
+        ],
+        "rowPairing": [
+          {
+            "row": 1,
+            "xColumnId": "x-0001",
+            "xState": "value",
+            "xValue": 1.0,
+            "ySeries": {
+              "y-0001": {
+                "state": "value",
+                "value": 10
+              },
+              "y-0002": {
+                "state": "value",
+                "value": 11
+              }
+            },
+            "paired": true
+          },
+          {
+            "row": 2,
+            "xColumnId": "x-0001",
+            "xState": "value",
+            "xValue": 2.0,
+            "ySeries": {
+              "y-0001": {
+                "state": "value",
+                "value": 20
+              },
+              "y-0002": {
+                "state": "value",
+                "value": 21
+              }
+            },
+            "paired": true
+          },
+          {
+            "row": 3,
+            "xColumnId": "x-0001",
+            "xState": "value",
+            "xValue": 3.0,
+            "ySeries": {
+              "y-0001": {
+                "state": "value",
+                "value": 30
+              },
+              "y-0002": {
+                "state": "value",
+                "value": 31
+              }
+            },
+            "paired": true
+          }
+        ]
+      }
+    },
+    "rowPairingAfterEmptyX": [
+      {
+        "row": 4,
+        "xColumnId": "x-0001",
+        "xState": "empty",
+        "xValue": null,
+        "ySeries": {
+          "y-0001": {
+            "state": "value",
+            "value": 40
+          },
+          "y-0002": {
+            "state": "empty",
+            "value": null
+          }
+        },
+        "paired": false
+      }
+    ],
+    "rowPairingAligned": [
+      {
+        "row": 1,
+        "xColumnId": "x-0001",
+        "xState": "value",
+        "xValue": 1.0,
+        "ySeries": {
+          "y-0001": {
+            "state": "value",
+            "value": 10
+          },
+          "y-0002": {
+            "state": "value",
+            "value": 11
+          }
+        },
+        "paired": true
+      },
+      {
+        "row": 2,
+        "xColumnId": "x-0001",
+        "xState": "value",
+        "xValue": 2.0,
+        "ySeries": {
+          "y-0001": {
+            "state": "value",
+            "value": 20
+          },
+          "y-0002": {
+            "state": "value",
+            "value": 21
+          }
+        },
+        "paired": true
+      },
+      {
+        "row": 3,
+        "xColumnId": "x-0001",
+        "xState": "value",
+        "xValue": 3.0,
+        "ySeries": {
+          "y-0001": {
+            "state": "value",
+            "value": 30
+          },
+          "y-0002": {
+            "state": "value",
+            "value": 31
+          }
+        },
+        "paired": true
+      },
+      {
+        "row": 4,
+        "xColumnId": "x-0001",
+        "xState": "value",
+        "xValue": 4.0,
+        "ySeries": {
+          "y-0001": {
+            "state": "value",
+            "value": 40
+          },
+          "y-0002": {
+            "state": "value",
+            "value": 41
+          }
+        },
+        "paired": true
+      }
+    ],
+    "stateExcluded": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "sessionId": "c04-xy",
+      "tableId": "table-c04-x",
+      "tableKind": "xy",
+      "columnId": "y-0001",
+      "row": 1,
+      "state": "excluded",
+      "value": 10
+    },
+    "stateEmpty": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "sessionId": "c04-xy",
+      "tableId": "table-c04-x",
+      "tableKind": "xy",
+      "columnId": "y-0002",
+      "row": 1,
+      "state": "empty",
+      "value": null
+    },
+    "stateValue": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "sessionId": "c04-xy",
+      "tableId": "table-c04-x",
+      "tableKind": "xy",
+      "columnId": "y-0002",
+      "row": 1,
+      "state": "value",
+      "value": 11
+    },
+    "engineCalls": 0,
+    "errors": {
+      "unknownSeries": "unknown_series",
+      "unknownColumn": "unknown_xy_column",
+      "rowZero": "invalid_row",
+      "invalidType": "invalid_cell_value",
+      "excludeEmpty": "cell_empty",
+      "includeEmpty": "cell_empty"
+    }
+  }
+}

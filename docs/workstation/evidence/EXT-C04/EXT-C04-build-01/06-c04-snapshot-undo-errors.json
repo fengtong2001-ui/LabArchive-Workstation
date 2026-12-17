@@ -1,0 +1,86 @@
+{
+  "task": "EXT-C04",
+  "scenario": "C04 snapshots/reopen/undo/redo, legacy column compat and error schema",
+  "result": {
+    "groupedSnapshot": {
+      "tableSchema": "prism.grouped-table.v1",
+      "sessionSchema": "prism.session.v1",
+      "reopenEqual": true,
+      "layoutEqual": false
+    },
+    "xySnapshot": {
+      "tableSchema": "prism.xy-table.v1",
+      "reopenEqual": true,
+      "stateExcluded": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "c04-snap-xy",
+        "tableId": "table-c04-x",
+        "tableKind": "xy",
+        "columnId": "y-0001",
+        "row": 1,
+        "state": "excluded",
+        "value": 1.5
+      }
+    },
+    "columnLegacy": {
+      "tableSchema": "prism.column-table.v1",
+      "tableKeys": [
+        "cells",
+        "columns",
+        "name",
+        "rows",
+        "schema",
+        "tableId"
+      ],
+      "sessionKeys": [
+        "analysisColumns",
+        "analysisStarted",
+        "documentVersion",
+        "frozen",
+        "graph",
+        "parameters",
+        "result",
+        "resultError",
+        "runCounter",
+        "schema",
+        "sessionId",
+        "table",
+        "versionCounter"
+      ],
+      "reopenEqual": true,
+      "pValue": 0.02131164112875673
+    },
+    "errorSchema": {
+      "count": 91,
+      "invalid": [],
+      "reasons": [
+        "cell_empty",
+        "duplicate_group_name",
+        "duplicate_series_name",
+        "duplicate_subcolumn_name",
+        "empty_groups",
+        "invalid_cell_value",
+        "invalid_group_name",
+        "invalid_layout",
+        "invalid_row",
+        "invalid_series_type",
+        "invalid_subcolumn_name",
+        "invalid_subcolumn_type",
+        "invalid_table_id",
+        "invalid_table_kind",
+        "invalid_table_name",
+        "invalid_x_column",
+        "invalid_y_series",
+        "missing_replicate_subcolumn",
+        "paired_alignment_mismatch",
+        "paired_table_kind_unsupported",
+        "unknown_group",
+        "unknown_series",
+        "unknown_subcolumn",
+        "unknown_xy_column"
+      ],
+      "schemaValid": true
+    }
+  }
+}
