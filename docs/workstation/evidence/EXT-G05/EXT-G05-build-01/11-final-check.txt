@@ -1,0 +1,183 @@
+# EXT-G05-build-01 最终检查（11-final-check）
+
+日期：2026-12-17T20:56:13+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G05-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6
+
+## 1. tests/ext_g05 A/B（全新 workdir/out-dir）
+A rc=0 SUMMARY EXT-G05 pass=22 fail=0 contractVersion=1.0.0
+B rc=0 SUMMARY EXT-G05 pass=22 fail=0 contractVersion=1.0.0
+02 JSON A/B equal after removing ranAt = True
+03–10 scenario JSON A/B byte-equal = True; details={'03-g05-start-navigation.json': True, '04-g05-audience-view-no-notes.json': True, '05-g05-presenter-view-notes-next.json': True, '06-g05-exit-origin-restore.json': True, '07-g05-transient-snapshot-compat-errors.json': True, '08-g05-unicode-boundary-errors.json': True, '09-g05-capabilities-external.json': True, '10-boundary-guard.json': True}
+evidence scenario files identical to A after sanitization = True; pathHits=[]
+
+## 2. existing suites（fresh workdir/out-dir）
+tests/slides rc=0 SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0
+tests/ext_g04 rc=0 SUMMARY EXT-G04 pass=26 fail=0 contractVersion=1.0.0
+tests/document rc=0 SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0
+tests/demo01 rc=0 SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0
+tests/ext_f04 rc=0 SUMMARY EXT-F04 pass=26 fail=0 contractVersion=1.0.0
+tests/ext_f05 rc=0 SUMMARY EXT-F05 pass=27 fail=0 contractVersion=1.0.0
+tests/ext_f06 rc=0 SUMMARY EXT-F06 pass=27 fail=0 contractVersion=1.0.0
+tests/grid rc=0 SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0
+tests/ext_a04 rc=0 SUMMARY EXT-A04 pass=20 fail=0 contractVersion=1.0.0
+tests/ext_a05 rc=0 SUMMARY EXT-A05 pass=23 fail=0 contractVersion=1.0.0
+tests/ext_a06 rc=0 SUMMARY EXT-A06 pass=23 fail=0 contractVersion=1.0.0
+tests/prism rc=0 SUMMARY MOD-C pass=50 fail=0 contractVersion=1.0.0
+tests/ext_c04 rc=0 SUMMARY EXT-C04 pass=25 fail=0 contractVersion=1.0.0
+tests/ext_c05 rc=0 SUMMARY EXT-C05 pass=24 fail=0 contractVersion=1.0.0
+tests/ext_c06 rc=0 SUMMARY EXT-C06 pass=23 fail=0 contractVersion=1.0.0
+tests/contracts rc=0 SUMMARY PACT-01 pass=97 fail=0 contractVersion=1.0.0
+tests/links rc=0 SUMMARY LINK-01 pass=25 fail=0 contractVersion=1.0.0
+tests/shell rc=0 SUMMARY SHELL-01 pass=46 fail=0 contractVersion=1.0.0
+tests/store rc=0 SUMMARY STORE-01 pass=27 fail=0 contractVersion=1.0.0
+tests/image rc=0 SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0
+tests/wps rc=0 SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0
+tests/references rc=0 SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0
+tests/plots rc=0 SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0
+tests/events rc=0 SUMMARY MOD-H pass=22 fail=0 contractVersion=1.0.0
+tests/statistics rc=0 SUMMARY MOD-I pass=24 fail=0 contractVersion=1.0.0
+tests/vector rc=0 SUMMARY MOD-K pass=22 fail=0 contractVersion=1.0.0
+tests/demo02 rc=0 SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0
+tests/demo03 rc=0 SUMMARY DEMO-03 pass=16 fail=0 contractVersion=1.0.0
+tests/migrate rc=0 SUMMARY MIG-01 pass=17 fail=0 contractVersion=1.0.0
+tests/gap rc=0 SUMMARY GAP-01 pass=16 fail=0 contractVersion=1.0.0
+tests/fileio rc=0 SUMMARY IO-01 pass=31 fail=0 contractVersion=1.0.0
+
+## 3. QA-01 M1
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0 RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 52ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 76ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1131ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 65ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 4166ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 4. ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 283 (python=168, js/ts=1), imports checked: 749, resolved edges: 197
+layer file counts: adapters=37, contracts=51, core=11, editors=74, hosts=10, shell=7, tests=79, workers=14
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## 5. check.py / git / task card / process / pycache
+### check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 46 tasks, 104 cases, current EXT-G05
+
+### check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 46 tasks, 104 cases, current EXT-G05
+
+### check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 46 tasks, 104 cases, current EXT-G05
+BASELINE MATCH 122 listed files (additions not checked)
+
+### git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? demo/
+?? docs/
+?? editors/
+?? experiments/
+?? h01/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+?? workers/
+
+### git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+### git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+### git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+### pycache check (changed dirs; must be empty)
+$ find editors/slides tools/ext_g05 tests/ext_g05 docs/workstation/evidence/EXT-G05 -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+### external process check (PowerPoint/WPS/Office/GUI/desktop/projector/printer must be empty)
+$ ps -axo comm= | grep -Ei 'ImageJHelper|LabArchive|OpenLab|/Contents/MacOS/wpsoffice$|/soffice$|powerpnt|Microsoft PowerPoint|Microsoft Word|LibreOffice|Pages.app|Preview.app|SPSSStatistics|spssengine|FlowJo|Adobe Illustrator|EndNote|Zotero|OriginPro|Prism|printer|cupsd|Keynote|Impress' | grep -v grep || true
+rc=0
+/usr/sbin/cupsd
+
+### pre-existing macOS WPS Finder extension appex note (OS-managed; not launched by tests)
+$ ps -axo pid=,lstart=,comm= | grep -Ei 'WPSFinderMenu|recentfiles' | grep -v grep || true
+rc=0
+742 Wed Dec 16 16:45:50 2026     /Applications/wpsoffice.app/Contents/PlugIns/WPSFinderMenu.appex/Contents/MacOS/WPSFinderMenu
+  774 Wed Dec 16 16:45:51 2026     /Applications/wpsoffice.app/Contents/PlugIns/recentfiles.appex/Contents/MacOS/recentfiles
+
+### task card / board
+{"state": "REVIEW", "owner": "叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G05-build-01，2026-12-17）", "evidenceCount": 16, "allEvidenceExist": true, "reviewer": "", "blocker": "", "current": "EXT-G05", "total": 46, "done": 41, "review": 1, "todo": 4}
+
+## 6. contracts / prestate / guard boundary / static scan
+prestate protected=1654 diffs=[]
+allowed scope orig/new changed=['editors/slides/README.md', 'editors/slides/session.py']
+authorized guard originals={}; existing guard runners=27 unchanged=True; 19 G04 guard markers ok=True
+reference compared=7 diffs=[]
+contracts compared=56 diffs=[]
+catalog sha now=0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe rows=104 unchanged=True
+new files complete=True; slide py files=['__init__.py', 'design.py', 'envelope.py', 'imaging.py', 'session.py', 'show.py']; static badImports=[] badTokens=[] fsCalls=[] wrapperOk=True readmeOk=True
+boundaryOk=True
+
+## 7. 01-env-and-files.txt hash mismatches
+[]
+
+## 8. repository leftover / pycache scan（exclude .git/.build/构建）
+leftover .labarchive_txn/.labarchive_backups: none
+pycache/.pyc: none
+
+## 9. evidence files (16 total; self-hash omitted for 11-final-check.txt)
+89e83e6bfa1866a29e6a96d65563aa4fbb3a19ee4f10a4a6ec8c02d6d017e8f1  00-pre-state.json  232389 bytes
+b9c26b943cd70eee58f2df49504e4ae2188e8480aa1ac469b1b9bce95546c9c8  01-env-and-files.txt  2706 bytes
+86d87cb68a2ad6892b5ea7f7957d912b6b5b35df3aec0be87339955a3d33b945  02-ext-g05-tests.json  22610 bytes
+8ddd950e725f7c981b0528f4074358ff552938702ae63130f5492d0a601ed81d  02-ext-g05-tests.txt  8841 bytes
+983a0ebeae76edbf9faea43fa21b6b8d7c2f582d7360e8fefd3ab4f594b34a0b  03-g05-start-navigation.json  7015 bytes
+5fc10d9bb20279fed6882ffcb130255370833730e908dea1d32494d6187b855d  04-g05-audience-view-no-notes.json  4076 bytes
+152de66a4edaf219862ff12e81f13eb6db92a96c77fadcafada08b33a668c44a  05-g05-presenter-view-notes-next.json  2707 bytes
+2ebe9a23595de5b68f54b49da80ace7337b863e900c47e58ae402c79196275d0  06-g05-exit-origin-restore.json  2060 bytes
+24d459c5f6f6d540bad788a7c2f72de26dcec3c006697241f1f4871d2b1b7266  07-g05-transient-snapshot-compat-errors.json  2589 bytes
+b08c3b89d09af9245e174ef061b57b2ab59501d723722e5e3e03ad93fff651cf  08-g05-unicode-boundary-errors.json  2549 bytes
+54caf9b5e767d858543e05c0f7c37eb01ae7cf665b4c20e96b75e7d309766257  09-g05-capabilities-external.json  5638 bytes
+45395e2cad88746ef2406864736666d6e3888215f4ab9c6820eadc0122550295  10-boundary-guard.json  1750 bytes
+(this file)  11-final-check.txt
+f64554ae255e4c6c35e8f870cb2c90053a5b8813c9664af9b326f226c6f57f40  ADR-26-slides-show-presenter-view.md  14149 bytes
+de859450940ce517ac030997d5eded63f228de5ebe7a8f8ed0761477257b26fc  README.md  17722 bytes
+b4a03561cb884d3e0fa118aaae156aff43b72ea89078f41d3fcb07e7db1d6cd2  WORKLOG.md  14872 bytes
+
+## scope / boundary confirmation
+- EXT-G05 delivered REVIEW (not DONE): headless deterministic slideshow start from selected/explicit/first slide, navigation next/prev/goto/first/last with boundary noChange and error atomicity, note-free audience view built from whitelisted public shapes (no notes/next slide/timer keys even in presenter mode), presenter view with current notesText/notesId and nextSlide preview (null at last) only in presenter mode, deterministic tick timer, exit restoring origin/selection/repeat show IDs, transient state absent from snapshot/export/reopen and edit read-only guard show_active, G04 compatibility, PACT errors, capabilities 6/2/1/2 and external verified=false; adapters/slide_formats unchanged (notesSlide retains notes, slide XML has no notes, reopened session inactive).
+- tests/ext_g05 A rc=0 (SUMMARY EXT-G05 pass=22 fail=0 contractVersion=1.0.0), B rc=0 (SUMMARY EXT-G05 pass=22 fail=0 contractVersion=1.0.0); 02 JSON equal minus ranAt=True; 03–10 scenario JSON byte-equal=True and identical to A/evidence=True; pathHits=[].
+- existing suites all exit0 and expected pass counts=True; suites=slides=57/0; ext_g04=26/0; document=47/0; demo01=35/0; ext_f04=26/0; ext_f05=27/0; ext_f06=27/0; grid=56/0; ext_a04=20/0; ext_a05=23/0; ext_a06=23/0; prism=50/0; ext_c04=25/0; ext_c05=24/0; ext_c06=23/0; contracts=97/0; links=25/0; shell=46/0; store=27/0; image=30/0; wps=44/0; references=46/0; plots=22/0; events=22/0; statistics=24/0; vector=22/0; demo02=43/0; demo03=16/0; migrate=17/0; gap=16/0; fileio=31/0.
+- M1 rc=0 (RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0); ARCH rc=0 (files scanned: 283 (python=168, js/ts=1), imports checked: 749, resolved edges: 197 / layer file counts: adapters=37, contracts=51, core=11, editors=74, hosts=10, shell=7, tests=79, workers=14 / violations: 0 {} / RESULT: ARCH CHECK PASS); check.py modes={'check.py --sync': 0, 'check.py': 0, 'check.py --baseline': 0}.
+- Boundary: prestate protected old files=1654 diffs=[]; allowed scope 2 changed=['editors/slides/README.md', 'editors/slides/session.py']; authorized guard originals={}; existing guard runners=27 unchanged=True; 19 G04 guard markers ok=True; references 7 diffs=[]; contracts 56 diffs=[]; catalog unchanged=True; static slideFiles=['__init__.py', 'design.py', 'envelope.py', 'imaging.py', 'session.py', 'show.py'] badImports=[] badTokens=[] fsCalls=[] wrapperThin=True readmeOk=True; boundaryOk=True.
+- Task board: EXT-G05=REVIEW owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G05-build-01，2026-12-17） evidence=16 allExist=True current=EXT-G05 total=46 (DONE 41, REVIEW 1, TODO 4); git index empty; pycache=none; leftover=none; 01 hash mismatches=[].
+- Unverified/limits: real Microsoft PowerPoint/WPS/LibreOffice slideshow launch, presenter console, dual-screen/projector output, real note isolation and exit restore parity, complete native PPTX slideshow settings/notes-master parts write-back, animations/annotations tools and GUI/visual acceptance remain unverified or unsupported; no external GUI/desktop/projector/printer/network/download/install executed; pre-existing macOS WPS Finder extension appex OS-managed since Dec 16, not launched by tests; adapters/slide_formats unchanged, show state is transient and never serialized, notes stay in notesSlide XML and audience view never includes them.
+- Evidence 16 files listed above; hashes in section 9 validate 00–10, ADR-26, README, WORKLOG; 11-final-check self-hash omitted by design.

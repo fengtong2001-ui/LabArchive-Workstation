@@ -1,0 +1,29 @@
+# EXT-G05 环境与文件清单（01-env-and-files）
+
+时间：2026-12-17T20:56:13+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无第三方库/无网络；无新依赖下载/安装；无 GUI/PowerPoint/WPS/LibreOffice/Office/双屏/投影/打印机/外部桌面软件启动；未读写真实演示文稿/配置）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：仅新增 editors/slides/show.py、tests/ext_g05、tools/ext_g05；最小修改既有允许 2 文件 editors/slides/{README.md,session.py}；未修改任何守卫 runner（27 个既有 tools 守卫含 19 个 G04 守卫与 ext_g04 全部保持原散列在 prestate 保护内，authorizedRegressionGuardOriginalHashes={}）；新增 EXT-G05 证据；交接 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；未改 design.py/__init__.py/envelope.py/imaging.py、adapters/slide_formats、其他编辑器/适配器/workers、contracts、fixtures、demo、catalog、旧证据/45 项任务。
+
+## changed/new source/test files
+
+57fef1e39b23813569091e33a6571af7567b9927fefcfa7797ff18d0c277f87d     26297  editors/slides/README.md
+832baaee161ab41455edf36b6a264470cc882ccd4905f48da81702ba4c2beeaf    156505  editors/slides/session.py
+e27fbc54a3a91e5b6fa109078c65a1150abb4053199195f7fb0dabf22f9c06fe     11767  editors/slides/show.py
+1e9f4769fd09206c1679ff79a1dca2b04b894d1e36cfe73c97437e80ecec3d74       925  tests/ext_g05/run_tests.py
+67d8ee14456e573304d3f3913d14352592255874499502a495154f6f2c5d3f7c      5956  tests/ext_g05/README.md
+457313eea1f745617c2a5396b4ec103d972655f25b0b24e7ec955ff56c95fa3b     94134  tools/ext_g05/run_ext_g05_tests.py
+ec83dda285a94dc86164e7de4209775e8971daebf4fd96f021e52a5ad3800cfb      1318  tools/ext_g05/README.md
+
+## guard compatibility
+
+existing tools guard runners (excluding new ext_g05): 27, all unchanged in prestate protected hashes = True
+G04 guard runners with ext_g04_scope markers preserved: 19/19
+authorizedRegressionGuardOriginalHashes: {} (no guard edits needed)
+
+## 说明
+- 既有 editors/slides 2 文件原散列见 00-pre-state.json allowedScopeOriginalHashes；show.py 等新文件不进入 prestate 散列。
+- 00-pre-state.json 捕获于任何代码修改前：protectedTreeFileCount=1654（不含任务文档/新证据/2 允许 slides 文件；不排除任何既有守卫）：其余受保护旧文件 0 差异。
+- 00/01–11/ADR-26/README/WORKLOG 共 16 项证据；11 统一列证据散列（自身除外）；00-pre-state.json 捕获后未改。
+- 无第三方库/下载/安装/网络/GUI/PowerPoint/WPS/LibreOffice/Office/双屏/投影/打印机/外部桌面软件；临时测试输出只在全新临时目录。
+

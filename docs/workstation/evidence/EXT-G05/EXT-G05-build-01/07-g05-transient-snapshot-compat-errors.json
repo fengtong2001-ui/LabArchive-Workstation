@@ -1,0 +1,119 @@
+{
+  "task": "EXT-G05",
+  "scenario": "G05 transient snapshots and G04 compatibility during show",
+  "result": {
+    "R01": {
+      "snapshotUnchanged": true,
+      "snapshotKeys": [
+        "idSeed",
+        "layouts",
+        "masters",
+        "presentationId",
+        "schema",
+        "selection",
+        "selectionSlideId",
+        "sessionId",
+        "slideHeight",
+        "slideWidth",
+        "slides",
+        "sourceHistory",
+        "sources",
+        "title",
+        "version"
+      ],
+      "exportKeys": [
+        "idSeed",
+        "layouts",
+        "masters",
+        "presentationId",
+        "schema",
+        "slideHeight",
+        "slideWidth",
+        "slides",
+        "sourceHistory",
+        "sources",
+        "title",
+        "version"
+      ],
+      "reopenState": {
+        "active": false,
+        "mode": null,
+        "view": null,
+        "showId": null,
+        "totalSlides": 2
+      },
+      "reopenRestart": {
+        "ok": true,
+        "showId": "show1",
+        "originSlideId": "s1",
+        "mode": "audience"
+      }
+    },
+    "R02": {
+      "audienceSlide0": {
+        "slideId": "s1",
+        "layoutId": "layout-show",
+        "masterId": "master2",
+        "themeId": "theme2",
+        "slideWidth": 9144000,
+        "slideHeight": 6858000
+      },
+      "titleShape": {
+        "x": 222222,
+        "style": {
+          "fontSize": 32.0,
+          "bold": true,
+          "italic": false,
+          "color": "#00AAFF",
+          "fontFamily": "宋体放映"
+        },
+        "text": "第一页·改 🧪"
+      },
+      "presenterNext": {
+        "slideId": "s2",
+        "index": 1,
+        "slideNumber": 2,
+        "title": "主题页二"
+      },
+      "orphan": {
+        "shapeId": "sh4",
+        "orphan": true,
+        "orphanReason": "layout_placeholder_missing",
+        "placeholderType": "body"
+      },
+      "snapshotUnchanged": true,
+      "designPresent": true
+    },
+    "R03": {
+      "exportKeys": [
+        "idSeed",
+        "layouts",
+        "masters",
+        "presentationId",
+        "schema",
+        "slideHeight",
+        "slideWidth",
+        "slides",
+        "sourceHistory",
+        "sources",
+        "title",
+        "version"
+      ],
+      "exportUnchanged": true,
+      "snapshotUnchanged": true,
+      "reopenState": {
+        "active": false,
+        "mode": null,
+        "view": null,
+        "showId": null,
+        "totalSlides": 2
+      },
+      "reopenRestart": {
+        "ok": true,
+        "showId": "show1",
+        "originSlideId": "s1",
+        "mode": "audience"
+      }
+    }
+  }
+}

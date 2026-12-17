@@ -1,0 +1,103 @@
+{
+  "task": "EXT-G05",
+  "scenario": "G05 exit restore origin/selection, repeat shows and read-only edit guards",
+  "result": {
+    "E01": {
+      "firstExit": {
+        "ok": true,
+        "active": false,
+        "mode": null,
+        "view": null,
+        "showId": null,
+        "exited": true,
+        "exitedShowId": "show1",
+        "originSlideId": "s2",
+        "originIndex": 1,
+        "restoredSlideId": "s2",
+        "restoredIndex": 1,
+        "currentSlideId": "s2",
+        "currentIndex": 1,
+        "slideNumber": 2,
+        "selection": [
+          "sh3"
+        ],
+        "selectionSlideId": "s2"
+      },
+      "afterExitState": {
+        "active": false,
+        "mode": null,
+        "view": null,
+        "showId": null,
+        "currentSlideId": "s2",
+        "restoredSlideId": "s2"
+      },
+      "showSequence": [
+        "show1",
+        "show2",
+        "show3"
+      ],
+      "errorChecks": [
+        [
+          "exit_inactive",
+          true
+        ]
+      ]
+    },
+    "E02": {
+      "errorChecks": [
+        [
+          "E02_set_notes_blocked",
+          true
+        ],
+        [
+          "E02_move_slide_blocked",
+          true
+        ],
+        [
+          "E02_move_shape_blocked",
+          true
+        ],
+        [
+          "E02_select_blocked",
+          true
+        ],
+        [
+          "E02_clear_selection_blocked",
+          true
+        ],
+        [
+          "E02_undo_blocked",
+          true
+        ],
+        [
+          "E02_redo_blocked",
+          true
+        ],
+        [
+          "E02_publish_blocked",
+          true
+        ],
+        [
+          "E02_refresh_blocked",
+          true
+        ],
+        [
+          "E02_theme_blocked",
+          true
+        ]
+      ],
+      "exit": {
+        "ok": true,
+        "active": false,
+        "restoredSlideId": "s2",
+        "restoredIndex": 1,
+        "currentSlideId": "s2",
+        "currentIndex": 1,
+        "selection": [],
+        "selectionSlideId": null
+      },
+      "editAfterExit": true,
+      "undoAfterExit": true
+    }
+  }
+}

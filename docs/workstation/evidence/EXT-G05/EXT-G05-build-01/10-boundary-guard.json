@@ -1,0 +1,59 @@
+{
+  "task": "EXT-G05",
+  "scenario": "EXT-G05 prestate/allowed scope/no-guard-edits boundary and static scan",
+  "result": {
+    "task": "EXT-G05",
+    "prestateProtectedCount": 1654,
+    "protectedDiffs": [],
+    "allowedScopeOriginalHashes": {
+      "editors/slides/README.md": "23398aac609aed0aca2de38ad12dcb45cd42cd4db9af4899fbf6c08e07f81827",
+      "editors/slides/session.py": "2f31e4488f3caa651d0a3f72a7e22f09c1c99a65c83a3850e3ce85be00cb7981"
+    },
+    "allowedScopeChanged": [
+      "editors/slides/README.md",
+      "editors/slides/session.py"
+    ],
+    "authorizedRegressionGuardOriginalHashes": {},
+    "guardRunnerCount": 27,
+    "referenceCompared": 7,
+    "referenceDiffs": [],
+    "contractsCompared": 56,
+    "contractsDiffs": [],
+    "catalogInfo": {
+      "path": "docs/workstation/catalog.tsv",
+      "rows": 104,
+      "sha256": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe"
+    },
+    "catalogShaNow": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe",
+    "gapCardId": "GAP-EXT-powerpoint-G05-macos-arm64",
+    "existenceBefore": {
+      "editors/slides/show.py": false,
+      "tests/ext_g05": false,
+      "tools/ext_g05": false,
+      "docs/workstation/evidence/EXT-G05": false,
+      "docs/workstation/evidence/EXT-G05/EXT-G05-build-01": false
+    },
+    "staticScan": {
+      "slideFiles": [
+        "__init__.py",
+        "design.py",
+        "envelope.py",
+        "imaging.py",
+        "session.py",
+        "show.py"
+      ],
+      "badImports": [],
+      "badTokens": [],
+      "fsCalls": [],
+      "wrapperImports": [
+        "__future__",
+        "os",
+        "subprocess",
+        "sys",
+        "pathlib"
+      ],
+      "wrapperOk": true,
+      "readmeOk": true
+    }
+  }
+}

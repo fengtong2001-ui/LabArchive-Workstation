@@ -1,0 +1,122 @@
+{
+  "task": "EXT-G05",
+  "contractVersion": "1.0.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-17T20:56:13+0800",
+  "pass": 22,
+  "fail": 0,
+  "scope": "G05 headless PowerPoint slideshow start/navigation, note-isolated audience view, presenter view with current notes/next slide/view switching, deterministic tick, exit restore origin/selection, transient snapshot/legacy/G04 compat and read-only guard, PACT errors, capabilities/external report and degraded PPTX",
+  "results": [
+    {
+      "id": "B01_contract_version",
+      "ok": true,
+      "detail": "1.0.0"
+    },
+    {
+      "id": "B02_frozen_contracts_56_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B03_ext_g05_prestate_allowed_scope_no_guard_edits_boundary",
+      "ok": true,
+      "detail": "{\"protectedCount\": 1654, \"protectedDiffs\": [], \"allowedScope\": [\"editors/slides/README.md\", \"editors/slides/session.py\"], \"allowedScopeChanged\": [\"editors/slides/README.md\", \"editors/slides/session.py\"], \"authorizedRegressionGuards\": {}, \"guardRunnerCount\": 27, \"guardRunnersKeepG04ScopeMarkers\": true, \"referenceCompared\": 7, \"referenceDiffs\": [], \"contractsCompared\": 56, \"contractsDiff\": [], \"catalogRows\": 104, \"catalogSha\": \"0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe\", \"gapCardId\": \"GAP-EXT-powerpoint-G05-macos-arm64\", \"preTasks\": {\"DONE\": 41, \"REVIEW\": 0, \"TODO\": 4, \"ACTIVE\": 1}, \"existenceBefore\": {\"editors/slides/show.py\": false, \"tests/ext_g05\": false, \"tools/ext_g05\": false, \"docs/workstation/evidence/EXT-G05\": false, \"docs/workstation/evidence/EXT-G05/EXT-G05-build-01\": false}}"
+    },
+    {
+      "id": "B04_static_stdlib_only_no_forbidden_tokens_thin_wrapper_and_readmes",
+      "ok": true,
+      "detail": "{\"slideFiles\": [\"__init__.py\", \"design.py\", \"envelope.py\", \"imaging.py\", \"session.py\", \"show.py\"], \"badImports\": [], \"badTokens\": [], \"fsCalls\": [], \"wrapperImports\": [\"__future__\", \"os\", \"subprocess\", \"sys\", \"pathlib\"], \"wrapperOk\": true, \"readmeOk\": true}"
+    },
+    {
+      "id": "S01_start_show_explicit_slide_state_and_no_edit_side_effects",
+      "ok": true,
+      "detail": "{\"start\": {\"ok\": true, \"active\": true, \"showId\": \"show1\", \"mode\": \"audience\", \"view\": \"audience\", \"originSlideId\": \"s2\", \"originIndex\": 1, \"startSlideId\": \"s2\", \"startIndex\": 1, \"currentSlideId\": \"s2\", \"currentIndex\": 1, \"slideNumber\": 2, \"totalSlides\": 3, \"slideOrder\": [\"s1\", \"s2\", \"s3\"], \"elapsedSeconds\": 0}, \"state\": {\"active\": true, \"showId\": \"show1\", \"mode\": \"audience\", \"originSlideId\": \"s2\", \"currentSlideId\": \"s2\", \"slideNumber\": 2, \"totalSlides\": 3}, \"snapshotUnchanged\": true, \"snapshotKeys\": [\"idSeed\", \"layouts\", \"masters\", \"presentationId\", \"schema\", \"selection\", \"selectionSlideId\", \"sessionId\", \"slideHeight\", \"slideWidth\", \"slides\", \"sourceHistory\", \"sources\", \"title\", \"version\"]}"
+    },
+    {
+      "id": "S02_start_show_from_current_selection_or_default_first_and_restore",
+      "ok": true,
+      "detail": "{\"fromSelection\": {\"start\": {\"showId\": \"show1\", \"originSlideId\": \"s2\", \"originIndex\": 1, \"startSlideId\": \"s2\"}, \"exit\": {\"active\": false, \"restoredSlideId\": \"s2\", \"restoredIndex\": 1, \"mode\": null, \"view\": null, \"showId\": null, \"selection\": [\"sh3\"], \"selectionSlideId\": \"s2\"}, \"afterState\": {\"active\": false, \"currentSlideId\": \"s2\", \"currentIndex\": 1, \"restoredSlideId\": \"s2\"}}, \"defaultFirst\": {\"origin\": \"s1\", \"index\": 0, \"restored\": \"s1\"}, \"explicitWithSelection\": {\"origin\": \"s3\", \"restored\": \"s3\", \"selectionSlideId\": \"s1\"}}"
+    },
+    {
+      "id": "S03_start_show_errors_inactive_guards_and_repeat_show_ids",
+      "ok": true,
+      "detail": "{\"errorChecks\": [[\"start_empty\", true], [\"inactive_nav\", true], [\"inactive_view\", true], [\"inactive_aud\", true], [\"inactive_pres\", true], [\"inactive_exit\", true], [\"inactive_tick\", true], [\"S03_start_missing\", true], [\"S03_start_bad_type\", true], [\"S03_start_empty_arg\", true], [\"already_active\", true]], \"showIds\": [\"show1\", \"show2\", \"show3\"], \"origins\": [\"s2\", \"s3\", \"s1\"], \"emptyState\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"g05-s03-empty\", \"active\": false, \"mode\": null, \"view\": null, \"showId\": null, \"originSlideId\": null, \"originIndex\": null, \"startSlideId\": null, \"startIndex\": null, \"currentSlideId\": null, \"currentIndex\": null, \"slideNumber\": null, \"totalSlides\": 0, \"slideOrder\": [], \"elapsedSeconds\": 0, \"restoredSlideId\": null, \"restoredIndex\": null}}"
+    },
+    {
+      "id": "N01_navigation_next_prev_first_last_goto_boundaries_keep_state",
+      "ok": true,
+      "detail": "{\"sequence\": [[\"next1\", {\"ok\": true, \"showId\": \"show1\", \"currentSlideId\": \"s3\", \"currentIndex\": 2, \"slideNumber\": 3, \"totalSlides\": 4, \"mode\": \"audience\", \"noChange\": null}], [\"next2\", {\"ok\": true, \"currentSlideId\": \"s4\", \"currentIndex\": 3, \"slideNumber\": 4, \"noChange\": null}], [\"nextBoundary\", {\"ok\": true, \"currentSlideId\": \"s4\", \"currentIndex\": 3, \"slideNumber\": 4, \"noChange\": true}], [\"prev1\", {\"ok\": true, \"currentSlideId\": \"s3\", \"currentIndex\": 2, \"slideNumber\": 3, \"noChange\": null}], [\"prev2\", {\"ok\": true, \"currentSlideId\": \"s2\", \"currentIndex\": 1, \"slideNumber\": 2, \"noChange\": null}], [\"prevBoundary\", {\"ok\": true, \"currentSlideId\": \"s1\", \"currentIndex\": 0, \"slideNumber\": 1, \"noChange\": null}], [\"last\", {\"ok\": true, \"currentSlideId\": \"s4\", \"currentIndex\": 3, \"slideNumber\": 4, \"noChange\": null}], [\"lastAgain\", {\"ok\": true, \"currentSlideId\": \"s4\", \"currentIndex\": 3, \"noChange\": true}], [\"first\", {\"ok\": true, \"currentSlideId\": \"s1\", \"currentIndex\": 0, \"slideNumber\": 1, \"noChange\": null}], [\"firstAgain\", {\"ok\": true, \"currentSlideId\": \"s1\", \"currentIndex\": 0, \"noChange\": true}], [\"gotoId\", {\"ok\": true, \"currentSlideId\": \"s3\", \"currentIndex\": 2, \"slideNumber\": 3, \"noChange\": null}], [\"prevAlias\", {\"ok\": true, \"currentSlideId\": \"s2\", \"currentIndex\": 1, \"noChange\": null}], [\"nextAlias\", {\"ok\": true, \"currentSlideId\": \"s3\", \"currentIndex\": 2, \"noChange\": null}], [\"firstAlias\", {\"ok\": true, \"currentSlideId\": \"s1\", \"currentIndex\": 0, \"noChange\": null}], [\"lastAlias\", {\"ok\": true, \"currentSlideId\": \"s4\", \"currentIndex\": 3, \"noChange\": null}], [\"presenterNextBoundary\", {\"ok\": true, \"currentSlideId\": \"s4\", \"currentIndex\": 3, \"mode\": \"presenter\", \"view\": \"presenter\", \"noChange\": true}], [\"gotoIndex\", {\"ok\": true, \"currentSlideId\": \"s2\", \"currentIndex\": 1, \"slideNumber\": 2, \"mode\": \"presenter\", \"noChange\": null}], [\"gotoSame\", {\"ok\": true, \"currentSlideId\": \"s2\", \"currentIndex\": 1, \"noChange\": true}]], \"snapshotUnchanged\": true, \"showId\": \"show1\"}"
+    },
+    {
+      "id": "N02_goto_errors_atomic_and_show_uses_new_order_after_move",
+      "ok": true,
+      "detail": "{\"errorChecks\": [[\"N02_goto_none\", true], [\"N02_goto_both\", true], [\"N02_goto_bad_id_type\", true], [\"N02_goto_missing\", true], [\"N02_goto_neg\", true], [\"N02_goto_oob\", true], [\"N02_goto_bool\", true], [\"N02_goto_str_index\", true]], \"newOrder\": [\"s3\", \"s1\", \"s2\"], \"start2b\": {\"showId\": \"show2\", \"originSlideId\": \"s1\", \"originIndex\": 1, \"slideOrder\": [\"s3\", \"s1\", \"s2\"]}, \"next\": {\"currentSlideId\": \"s2\", \"currentIndex\": 2}, \"prev\": {\"currentSlideId\": \"s1\", \"currentIndex\": 1}}"
+    },
+    {
+      "id": "A01_audience_view_current_visible_content_effective_g04_no_notes",
+      "ok": true,
+      "detail": "{\"audience\": {\"ok\": true, \"active\": true, \"mode\": \"audience\", \"view\": \"audience\", \"showId\": \"show1\", \"slideId\": \"s1\", \"index\": 0, \"slideNumber\": 1, \"totalSlides\": 3, \"layoutId\": \"layout1\", \"masterId\": \"master1\", \"slideWidth\": 9144000, \"slideHeight\": 6858000, \"themeId\": \"theme2\"}, \"titleShape\": {\"shapeId\": \"sh1\", \"x\": 123456, \"style\": {\"fontSize\": 28.0, \"bold\": true, \"italic\": false, \"color\": \"#FF0000\", \"fontFamily\": \"PingFang SC Semibold\"}}, \"forbiddenKeyHits\": [], \"noteMarkerHits\": []}"
+    },
+    {
+      "id": "A02_audience_view_all_pages_empty_long_unicode_notes_never_leak",
+      "ok": true,
+      "detail": "{\"pages\": [{\"index\": 0, \"slideNumber\": 1, \"slideId\": \"s1\", \"shapeTexts\": [\"第1页标题\", \"第1页正文\"], \"keys\": [\"active\", \"contractVersion\", \"index\", \"layoutId\", \"masterId\", \"mode\", \"ok\", \"sessionId\", \"shapes\", \"showId\", \"slideHeight\", \"slideId\", \"slideNumber\", \"slideWidth\", \"themeId\", \"totalSlides\", \"view\"], \"noNotesKeys\": true, \"noMarkers\": true}, {\"index\": 1, \"slideNumber\": 2, \"slideId\": \"s2\", \"shapeTexts\": [\"第2页标题\", \"第2页正文\"], \"keys\": [\"active\", \"contractVersion\", \"index\", \"layoutId\", \"masterId\", \"mode\", \"ok\", \"sessionId\", \"shapes\", \"showId\", \"slideHeight\", \"slideId\", \"slideNumber\", \"slideWidth\", \"themeId\", \"totalSlides\", \"view\"], \"noNotesKeys\": true, \"noMarkers\": true}, {\"index\": 2, \"slideNumber\": 3, \"slideId\": \"s3\", \"shapeTexts\": [\"第3页标题\", \"第3页正文\"], \"keys\": [\"active\", \"contractVersion\", \"index\", \"layoutId\", \"masterId\", \"mode\", \"ok\", \"sessionId\", \"shapes\", \"showId\", \"slideHeight\", \"slideId\", \"slideNumber\", \"slideWidth\", \"themeId\", \"totalSlides\", \"view\"], \"noNotesKeys\": true, \"noMarkers\": true}, {\"index\": 3, \"slideNumber\": 4, \"slideId\": \"s4\", \"shapeTexts\": [\"第4页标题\", \"第4页正文\"], \"keys\": [\"active\", \"contractVersion\", \"index\", \"layoutId\", \"masterId\", \"mode\", \"ok\", \"sessionId\", \"shapes\", \"showId\", \"slideHeight\", \"slideId\", \"slideNumber\", \"slideWidth\", \"themeId\", \"totalSlides\", \"view\"], \"noNotesKeys\": true, \"noMarkers\": true}], \"presenterModeAudienceSafe\": true, \"presenterModeAudienceKeys\": [\"active\", \"contractVersion\", \"index\", \"layoutId\", \"masterId\", \"mode\", \"ok\", \"sessionId\", \"shapes\", \"showId\", \"slideHeight\", \"slideId\", \"slideNumber\", \"slideWidth\", \"themeId\", \"totalSlides\", \"view\"], \"markerHits\": []}"
+    },
+    {
+      "id": "P01_presenter_view_mode_switch_current_notes_next_slide_last_null",
+      "ok": true,
+      "detail": "{\"errorChecks\": [[\"presenter_in_audience\", true], [\"presenter_after_audience\", true]], \"audienceState\": {\"mode\": \"audience\", \"view\": \"audience\", \"showId\": \"show1\"}, \"presenterState\": {\"mode\": \"presenter\", \"view\": \"presenter\", \"showId\": \"show1\"}, \"presenterPage0\": {\"mode\": \"presenter\", \"view\": \"presenter\", \"showId\": \"show1\", \"slideId\": \"s1\", \"index\": 0, \"slideNumber\": 1, \"totalSlides\": 3, \"notesText\": \"讲者备注·甲🧪\", \"notesId\": \"n1\", \"nextSlide\": {\"slideId\": \"s2\", \"index\": 1, \"slideNumber\": 2, \"title\": \"第2页标题\"}, \"elapsedSeconds\": 0}, \"presenterPage1\": {\"slideId\": \"s2\", \"index\": 1, \"notesText\": \"讲者备注·乙🔐\", \"nextSlide\": {\"slideId\": \"s3\", \"index\": 2, \"slideNumber\": 3, \"title\": \"第3页标题\"}}, \"presenterPageLast\": {\"slideId\": \"s3\", \"index\": 2, \"notesText\": \"讲者备注·丙🗝️\", \"nextSlide\": null}, \"audienceInPresenterSafe\": true, \"snapshotUnchanged\": true}"
+    },
+    {
+      "id": "P02_presenter_tick_deterministic_navigation_and_invalid_errors_atomic",
+      "ok": true,
+      "detail": "{\"errorChecks\": [[\"presenter_default\", true], [\"P02_tick_negative\", true], [\"P02_tick_bool\", true], [\"P02_tick_str\", true], [\"P02_tick_float\", true], [\"P02_tick_too_large\", true], [\"P02_bad_view_str\", true], [\"P02_bad_view_type\", true], [\"tick_inactive\", true]], \"initialPresenter\": {\"elapsedSeconds\": 0, \"notesText\": \"备注一\", \"slideId\": \"s1\", \"nextSlide\": {\"slideId\": \"s2\", \"index\": 1, \"slideNumber\": 2, \"title\": \"第2页标题\"}}, \"afterTicks\": {\"elapsedSeconds\": 6, \"notesText\": \"备注一\", \"slideId\": \"s1\", \"nextSlide\": {\"slideId\": \"s2\", \"index\": 1, \"slideNumber\": 2, \"title\": \"第2页标题\"}}, \"nextSlideView\": {\"elapsedSeconds\": 6, \"notesText\": \"备注二\", \"slideId\": \"s2\", \"nextSlide\": null}, \"audienceHasTimer\": false, \"snapshotUnchanged\": true}"
+    },
+    {
+      "id": "E01_exit_show_restores_origin_selection_and_repeat_show_sequence",
+      "ok": true,
+      "detail": "{\"firstExit\": {\"ok\": true, \"active\": false, \"mode\": null, \"view\": null, \"showId\": null, \"exited\": true, \"exitedShowId\": \"show1\", \"originSlideId\": \"s2\", \"originIndex\": 1, \"restoredSlideId\": \"s2\", \"restoredIndex\": 1, \"currentSlideId\": \"s2\", \"currentIndex\": 1, \"slideNumber\": 2, \"selection\": [\"sh3\"], \"selectionSlideId\": \"s2\"}, \"afterExitState\": {\"active\": false, \"mode\": null, \"view\": null, \"showId\": null, \"currentSlideId\": \"s2\", \"restoredSlideId\": \"s2\"}, \"showSequence\": [\"show1\", \"show2\", \"show3\"], \"errorChecks\": [[\"exit_inactive\", true]], \"snapshotUnchanged\": true}"
+    },
+    {
+      "id": "E02_show_readonly_edit_guards_atomic_and_edit_restored_after_exit",
+      "ok": true,
+      "detail": "{\"errorChecks\": [[\"E02_set_notes_blocked\", true], [\"E02_move_slide_blocked\", true], [\"E02_move_shape_blocked\", true], [\"E02_select_blocked\", true], [\"E02_clear_selection_blocked\", true], [\"E02_undo_blocked\", true], [\"E02_redo_blocked\", true], [\"E02_publish_blocked\", true], [\"E02_refresh_blocked\", true], [\"E02_theme_blocked\", true]], \"midShowState\": {\"active\": true, \"showId\": \"show1\", \"originSlideId\": \"s2\", \"currentSlideId\": \"s2\", \"mode\": \"audience\"}, \"exit\": {\"ok\": true, \"active\": false, \"restoredSlideId\": \"s2\", \"restoredIndex\": 1, \"currentSlideId\": \"s2\", \"currentIndex\": 1, \"selection\": [], \"selectionSlideId\": null}, \"afterExitEditWorks\": true, \"undoAfterExitWorks\": true, \"undoneNotes\": \"乙备注\", \"snapshotUnchangedDuringShow\": true}"
+    },
+    {
+      "id": "R01_show_state_transient_snapshot_export_legacy_reopen_inactive",
+      "ok": true,
+      "detail": "{\"snapshotUnchanged\": true, \"snapshotKeys\": [\"idSeed\", \"layouts\", \"masters\", \"presentationId\", \"schema\", \"selection\", \"selectionSlideId\", \"sessionId\", \"slideHeight\", \"slideWidth\", \"slides\", \"sourceHistory\", \"sources\", \"title\", \"version\"], \"exportKeys\": [\"idSeed\", \"layouts\", \"masters\", \"presentationId\", \"schema\", \"slideHeight\", \"slideWidth\", \"slides\", \"sourceHistory\", \"sources\", \"title\", \"version\"], \"reopenState\": {\"active\": false, \"mode\": null, \"view\": null, \"showId\": null, \"totalSlides\": 2}, \"reopenRestart\": {\"ok\": true, \"showId\": \"show1\", \"originSlideId\": \"s1\", \"mode\": \"audience\"}}"
+    },
+    {
+      "id": "R02_show_reads_effective_g04_theme_layout_override_orphan_size_unchanged",
+      "ok": true,
+      "detail": "{\"audienceSlide0\": {\"slideId\": \"s1\", \"layoutId\": \"layout-show\", \"masterId\": \"master2\", \"themeId\": \"theme2\", \"slideWidth\": 9144000, \"slideHeight\": 6858000}, \"titleShape\": {\"x\": 222222, \"style\": {\"fontSize\": 32.0, \"bold\": true, \"italic\": false, \"color\": \"#00AAFF\", \"fontFamily\": \"宋体放映\"}, \"text\": \"第一页·改 🧪\"}, \"presenterNext\": {\"slideId\": \"s2\", \"index\": 1, \"slideNumber\": 2, \"title\": \"主题页二\"}, \"orphan\": {\"shapeId\": \"sh4\", \"orphan\": true, \"orphanReason\": \"layout_placeholder_missing\", \"placeholderType\": \"body\"}, \"snapshotUnchanged\": true, \"reopenInactive\": true, \"designPresent\": true}"
+    },
+    {
+      "id": "R03_export_snapshot_during_show_matches_baseline_and_reopens_inactive",
+      "ok": true,
+      "detail": "{\"exportKeys\": [\"idSeed\", \"layouts\", \"masters\", \"presentationId\", \"schema\", \"slideHeight\", \"slideWidth\", \"slides\", \"sourceHistory\", \"sources\", \"title\", \"version\"], \"exportUnchanged\": true, \"snapshotUnchanged\": true, \"reopenState\": {\"active\": false, \"mode\": null, \"view\": null, \"showId\": null, \"totalSlides\": 2}, \"reopenRestart\": {\"ok\": true, \"showId\": \"show1\", \"originSlideId\": \"s1\", \"mode\": \"audience\"}}"
+    },
+    {
+      "id": "U01_unicode_long_empty_notes_isolation_determinism_and_single_slide",
+      "ok": true,
+      "detail": "{\"pages\": [{\"index\": 0, \"slideId\": \"s1\", \"slideNumber\": 1, \"visibleTexts\": [\"演示·第一页 🌊\", \"正文·试验一\"], \"safe\": true}, {\"index\": 1, \"slideId\": \"s2\", \"slideNumber\": 2, \"visibleTexts\": [\"第二页·标题🎯\", \"正文·试验二\"], \"safe\": true}, {\"index\": 2, \"slideId\": \"s3\", \"slideNumber\": 3, \"visibleTexts\": [\"第三页·总结📊\", \"正文·试验三\"], \"safe\": true}], \"longNoteLen\": 357, \"presenterEmptyNotes\": \"\", \"presenterLastNext\": null, \"deterministic\": true, \"singleSlide\": {\"nextNoChange\": true, \"prevNoChange\": true, \"restoredIndex\": 0}}"
+    },
+    {
+      "id": "U02_errors_pact_schema_atomic_and_corpus",
+      "ok": true,
+      "detail": "{\"recordedErrors\": 53, \"reasonCount\": 12, \"codes\": [\"invalid_request\", \"not_found\", \"validation_failed\"], \"invalid\": [], \"allCleanJson\": true, \"auditErrors\": [[\"U02_inactive_exit\", true], [\"U02_inactive_audience\", true], [\"U02_inactive_presenter\", true], [\"U02_inactive_tick\", true], [\"U02_invalid_view_inactive\", true], [\"U02_presenter_audience\", true], [\"U02_bad_view\", true], [\"U02_bad_tick\", true], [\"U02_goto_oob\", true], [\"U02_goto_missing\", true], [\"U02_edit_blocked\", true], [\"U02_start_active\", true]]}"
+    },
+    {
+      "id": "K01_g05_capability_report_profile_counts_statuses_and_limits",
+      "ok": true,
+      "detail": "{\"profile\": {\"profileId\": \"powerpoint-show-presenter-g05-headless\", \"label\": \"G05 PowerPoint 放映、演讲者视图与备注隔离（内部无头扩展）\", \"referenceKind\": \"internal-headless-profile\", \"task\": \"EXT-G05\", \"catalogId\": \"G05\", \"gapCardId\": \"GAP-EXT-powerpoint-G05-macos-arm64\", \"notRealDesktopAcceptance\": true}, \"summary\": {\"supported\": 6, \"limited_degradation\": 2, \"unsupported\": 1, \"unverified_external\": 2}, \"total\": 11, \"capabilityIds\": [\"g05_start_show_from_selected_or_explicit_slide\", \"g05_show_navigation_boundaries\", \"g05_audience_view_strict_notes_isolation\", \"g05_presenter_view_notes_next_slide_mode\", \"g05_exit_restore_origin_repeat_shows\", \"g05_transient_snapshot_undo_legacy_g04_compat\", \"g05_logical_single_window_views_no_real_dual_screen\", \"g05_deterministic_tick_timer_not_wall_clock\", \"g05_real_powerpoint_wps_show_console_dual_screen_native_parts\", \"g05_real_powerpoint_wps_show_notes_isolation_parity\", \"g05_real_gui_dual_screen_visual_acceptance\"], \"statuses\": [\"supported\", \"supported\", \"supported\", \"supported\", \"supported\", \"supported\", \"limited_degradation\", \"limited_degradation\", \"unsupported\", \"unverified_external\", \"unverified_external\"], \"unsupportedCodes\": {\"g05_real_powerpoint_wps_show_console_dual_screen_native_parts\": \"unsupported\", \"g05_real_powerpoint_wps_show_notes_isolation_parity\": \"unverified_external\", \"g05_real_gui_dual_screen_visual_acceptance\": \"unverified_external\"}, \"mutationIsolated\": true}"
+    },
+    {
+      "id": "K02_external_unverified_report_and_legacy_pptx_no_show_leak",
+      "ok": true,
+      "detail": "{\"external\": {\"verified\": false, \"profileId\": \"powerpoint-show-presenter-g05-headless\", \"policy\": \"headless boundary: no Microsoft PowerPoint/WPS/LibreOffice/GUI/dual-screen launch; no download/install; no real user presentation/config read or write\", \"softwareStatement\": \"Microsoft PowerPoint, WPS Presentation and LibreOffice Impress desktop software were not downloaded, installed or launched by this card; real slideshow start/navigation, presenter console, audience no-notes isolation, dual-screen output and exit restore parity were not compared\", \"nativeFormats\": [\".pptx\", \".ppsx\", \".ppt\", \".dps\", \".odp\"], \"features\": {\"realPowerPointSlideshowStartNavigationParity\": false, \"realWpsSlideshowStartNavigationParity\": false, \"realPowerPointPresenterConsoleParity\": false, \"realWpsPresenterConsoleParity\": false, \"realAudienceDisplayNoteIsolationParity\": false, \"dualScreenProjectorOutput\": false, \"nativePptxSlideshowSettingsPartsWriteBack\": false, \"visualAcceptance\": false}, \"requiredForVerification\": \"Owner-approved isolated machine with genuine PowerPoint/WPS desktop and synthetic fixtures; never download/install/launch from this card.\", \"noLaunchStatement\": \"This card did not launch, install, download or connect to PowerPoint, WPS, LibreOffice, any GUI toolkit, projector driver, display controller, printer driver or any real user presentation/data/config.\"}, \"snapshotUnchanged\": true, \"pptx\": {\"ok\": true, \"sha256\": \"2a38b6ee6f1093f34cacba0da34fe8fd6564816c441dc24e55480ffec3cf3696\", \"parts\": [\"[Content_Types].xml\", \"_rels/.rels\", \"docProps/app.xml\", \"docProps/core.xml\", \"ppt/_rels/presentation.xml.rels\", \"ppt/notesSlides/_rels/notesSlide1.xml.rels\", \"ppt/notesSlides/_rels/notesSlide2.xml.rels\", \"ppt/notesSlides/notesSlide1.xml\", \"ppt/notesSlides/notesSlide2.xml\", \"ppt/presProps.xml\", \"ppt/presentation.xml\", \"ppt/slideLayouts/_rels/slideLayout1.xml.rels\", \"ppt/slideLayouts/slideLayout1.xml\", \"ppt/slideMasters/_rels/slideMaster1.xml.rels\", \"ppt/slideMasters/slideMaster1.xml\", \"ppt/slides/_rels/slide1.xml.rels\", \"ppt/slides/_rels/slide2.xml.rels\", \"ppt/slides/slide1.xml\", \"ppt/slides/slide2.xml\", \"ppt/theme/theme1.xml\", \"ppt/viewProps.xml\"], \"warnings\": [], \"slideXmlHasNote\": false, \"notesXmlHasNote\": true}, \"reopen\": {\"ok\": true, \"keys\": [\"layouts\", \"masters\", \"presentationId\", \"schema\", \"slideHeight\", \"slideWidth\", \"slides\", \"sourceHistory\", \"sources\", \"title\", \"version\"], \"inactive\": true, \"audienceNoteHits\": [], \"audienceMarkerHits\": []}}"
+    }
+  ]
+}

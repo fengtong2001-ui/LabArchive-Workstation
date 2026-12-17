@@ -1,0 +1,181 @@
+{
+  "task": "EXT-G05",
+  "scenario": "G05 audience view visible content and strict notes isolation",
+  "result": {
+    "A01": {
+      "audience": {
+        "ok": true,
+        "active": true,
+        "mode": "audience",
+        "view": "audience",
+        "showId": "show1",
+        "slideId": "s1",
+        "index": 0,
+        "slideNumber": 1,
+        "totalSlides": 3,
+        "layoutId": "layout1",
+        "masterId": "master1",
+        "slideWidth": 9144000,
+        "slideHeight": 6858000,
+        "themeId": "theme2"
+      },
+      "titleShape": {
+        "x": 123456,
+        "style": {
+          "fontSize": 28.0,
+          "bold": true,
+          "italic": false,
+          "color": "#FF0000",
+          "fontFamily": "PingFang SC Semibold"
+        }
+      },
+      "forbiddenKeyHits": [],
+      "noteMarkerHits": []
+    },
+    "A02": {
+      "pages": [
+        {
+          "index": 0,
+          "slideNumber": 1,
+          "slideId": "s1",
+          "shapeTexts": [
+            "第1页标题",
+            "第1页正文"
+          ],
+          "keys": [
+            "active",
+            "contractVersion",
+            "index",
+            "layoutId",
+            "masterId",
+            "mode",
+            "ok",
+            "sessionId",
+            "shapes",
+            "showId",
+            "slideHeight",
+            "slideId",
+            "slideNumber",
+            "slideWidth",
+            "themeId",
+            "totalSlides",
+            "view"
+          ],
+          "noNotesKeys": true,
+          "noMarkers": true
+        },
+        {
+          "index": 1,
+          "slideNumber": 2,
+          "slideId": "s2",
+          "shapeTexts": [
+            "第2页标题",
+            "第2页正文"
+          ],
+          "keys": [
+            "active",
+            "contractVersion",
+            "index",
+            "layoutId",
+            "masterId",
+            "mode",
+            "ok",
+            "sessionId",
+            "shapes",
+            "showId",
+            "slideHeight",
+            "slideId",
+            "slideNumber",
+            "slideWidth",
+            "themeId",
+            "totalSlides",
+            "view"
+          ],
+          "noNotesKeys": true,
+          "noMarkers": true
+        },
+        {
+          "index": 2,
+          "slideNumber": 3,
+          "slideId": "s3",
+          "shapeTexts": [
+            "第3页标题",
+            "第3页正文"
+          ],
+          "keys": [
+            "active",
+            "contractVersion",
+            "index",
+            "layoutId",
+            "masterId",
+            "mode",
+            "ok",
+            "sessionId",
+            "shapes",
+            "showId",
+            "slideHeight",
+            "slideId",
+            "slideNumber",
+            "slideWidth",
+            "themeId",
+            "totalSlides",
+            "view"
+          ],
+          "noNotesKeys": true,
+          "noMarkers": true
+        },
+        {
+          "index": 3,
+          "slideNumber": 4,
+          "slideId": "s4",
+          "shapeTexts": [
+            "第4页标题",
+            "第4页正文"
+          ],
+          "keys": [
+            "active",
+            "contractVersion",
+            "index",
+            "layoutId",
+            "masterId",
+            "mode",
+            "ok",
+            "sessionId",
+            "shapes",
+            "showId",
+            "slideHeight",
+            "slideId",
+            "slideNumber",
+            "slideWidth",
+            "themeId",
+            "totalSlides",
+            "view"
+          ],
+          "noNotesKeys": true,
+          "noMarkers": true
+        }
+      ],
+      "presenterModeAudienceKeys": [
+        "active",
+        "contractVersion",
+        "index",
+        "layoutId",
+        "masterId",
+        "mode",
+        "ok",
+        "sessionId",
+        "shapes",
+        "showId",
+        "slideHeight",
+        "slideId",
+        "slideNumber",
+        "slideWidth",
+        "themeId",
+        "totalSlides",
+        "view"
+      ],
+      "presenterModeAudienceSafe": true,
+      "markerHits": []
+    }
+  }
+}

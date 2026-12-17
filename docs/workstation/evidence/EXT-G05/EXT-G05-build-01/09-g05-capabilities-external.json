@@ -1,0 +1,134 @@
+{
+  "task": "EXT-G05",
+  "scenario": "G05 capability report, external unverified report and PPTX notes/no-show degradation",
+  "result": {
+    "K01": {
+      "capabilityReport": {
+        "profile": {
+          "profileId": "powerpoint-show-presenter-g05-headless",
+          "label": "G05 PowerPoint 放映、演讲者视图与备注隔离（内部无头扩展）",
+          "referenceKind": "internal-headless-profile",
+          "task": "EXT-G05",
+          "catalogId": "G05",
+          "gapCardId": "GAP-EXT-powerpoint-G05-macos-arm64",
+          "notRealDesktopAcceptance": true
+        },
+        "summary": {
+          "supported": 6,
+          "limited_degradation": 2,
+          "unsupported": 1,
+          "unverified_external": 2
+        },
+        "total": 11,
+        "capabilityIds": [
+          "g05_start_show_from_selected_or_explicit_slide",
+          "g05_show_navigation_boundaries",
+          "g05_audience_view_strict_notes_isolation",
+          "g05_presenter_view_notes_next_slide_mode",
+          "g05_exit_restore_origin_repeat_shows",
+          "g05_transient_snapshot_undo_legacy_g04_compat",
+          "g05_logical_single_window_views_no_real_dual_screen",
+          "g05_deterministic_tick_timer_not_wall_clock",
+          "g05_real_powerpoint_wps_show_console_dual_screen_native_parts",
+          "g05_real_powerpoint_wps_show_notes_isolation_parity",
+          "g05_real_gui_dual_screen_visual_acceptance"
+        ],
+        "statuses": [
+          "supported",
+          "supported",
+          "supported",
+          "supported",
+          "supported",
+          "supported",
+          "limited_degradation",
+          "limited_degradation",
+          "unsupported",
+          "unverified_external",
+          "unverified_external"
+        ],
+        "unsupportedCodes": {
+          "g05_real_powerpoint_wps_show_console_dual_screen_native_parts": "unsupported",
+          "g05_real_powerpoint_wps_show_notes_isolation_parity": "unverified_external",
+          "g05_real_gui_dual_screen_visual_acceptance": "unverified_external"
+        },
+        "disclaimer": "G05 supports only internal headless logical slideshow start/navigation, note-free audience view, presenter view with current notes/next preview, deterministic view/tick/exit behavior and transient non-serialized show state; real PowerPoint/WPS slideshow/GUI/dual-screen/rendering/notes-master parity remains unsupported or unverified."
+      }
+    },
+    "K02": {
+      "externalReport": {
+        "verified": false,
+        "profileId": "powerpoint-show-presenter-g05-headless",
+        "policy": "headless boundary: no Microsoft PowerPoint/WPS/LibreOffice/GUI/dual-screen launch; no download/install; no real user presentation/config read or write",
+        "softwareStatement": "Microsoft PowerPoint, WPS Presentation and LibreOffice Impress desktop software were not downloaded, installed or launched by this card; real slideshow start/navigation, presenter console, audience no-notes isolation, dual-screen output and exit restore parity were not compared",
+        "nativeFormats": [
+          ".pptx",
+          ".ppsx",
+          ".ppt",
+          ".dps",
+          ".odp"
+        ],
+        "features": {
+          "realPowerPointSlideshowStartNavigationParity": false,
+          "realWpsSlideshowStartNavigationParity": false,
+          "realPowerPointPresenterConsoleParity": false,
+          "realWpsPresenterConsoleParity": false,
+          "realAudienceDisplayNoteIsolationParity": false,
+          "dualScreenProjectorOutput": false,
+          "nativePptxSlideshowSettingsPartsWriteBack": false,
+          "visualAcceptance": false
+        },
+        "requiredForVerification": "Owner-approved isolated machine with genuine PowerPoint/WPS desktop and synthetic fixtures; never download/install/launch from this card.",
+        "noLaunchStatement": "This card did not launch, install, download or connect to PowerPoint, WPS, LibreOffice, any GUI toolkit, projector driver, display controller, printer driver or any real user presentation/data/config."
+      },
+      "snapshotUnchanged": true,
+      "pptx": {
+        "sha256": "2a38b6ee6f1093f34cacba0da34fe8fd6564816c441dc24e55480ffec3cf3696",
+        "bytesLength": 10389,
+        "warnings": [],
+        "parts": [
+          "[Content_Types].xml",
+          "_rels/.rels",
+          "docProps/app.xml",
+          "docProps/core.xml",
+          "ppt/_rels/presentation.xml.rels",
+          "ppt/notesSlides/_rels/notesSlide1.xml.rels",
+          "ppt/notesSlides/_rels/notesSlide2.xml.rels",
+          "ppt/notesSlides/notesSlide1.xml",
+          "ppt/notesSlides/notesSlide2.xml",
+          "ppt/presProps.xml",
+          "ppt/presentation.xml",
+          "ppt/slideLayouts/_rels/slideLayout1.xml.rels",
+          "ppt/slideLayouts/slideLayout1.xml",
+          "ppt/slideMasters/_rels/slideMaster1.xml.rels",
+          "ppt/slideMasters/slideMaster1.xml",
+          "ppt/slides/_rels/slide1.xml.rels",
+          "ppt/slides/_rels/slide2.xml.rels",
+          "ppt/slides/slide1.xml",
+          "ppt/slides/slide2.xml",
+          "ppt/theme/theme1.xml",
+          "ppt/viewProps.xml"
+        ],
+        "slideXmlHasNote": false,
+        "notesXmlHasNote": true
+      },
+      "reopen": {
+        "keys": [
+          "layouts",
+          "masters",
+          "presentationId",
+          "schema",
+          "slideHeight",
+          "slideWidth",
+          "slides",
+          "sourceHistory",
+          "sources",
+          "title",
+          "version"
+        ],
+        "inactive": true,
+        "audienceNoteHits": [],
+        "audienceMarkerHits": []
+      }
+    }
+  }
+}

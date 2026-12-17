@@ -1,0 +1,352 @@
+{
+  "task": "EXT-G05",
+  "scenario": "G05 start from selected/explicit page, show IDs, navigation and boundaries",
+  "result": {
+    "S01": {
+      "start": {
+        "ok": true,
+        "active": true,
+        "showId": "show1",
+        "mode": "audience",
+        "view": "audience",
+        "originSlideId": "s2",
+        "originIndex": 1,
+        "startSlideId": "s2",
+        "startIndex": 1,
+        "currentSlideId": "s2",
+        "currentIndex": 1,
+        "slideNumber": 2,
+        "totalSlides": 3,
+        "slideOrder": [
+          "s1",
+          "s2",
+          "s3"
+        ],
+        "elapsedSeconds": 0
+      },
+      "snapshotUnchanged": true
+    },
+    "S02": {
+      "fromSelection": {
+        "start": {
+          "showId": "show1",
+          "originSlideId": "s2",
+          "originIndex": 1
+        },
+        "exit": {
+          "active": false,
+          "restoredSlideId": "s2",
+          "restoredIndex": 1,
+          "mode": null,
+          "view": null,
+          "showId": null,
+          "selection": [
+            "sh3"
+          ],
+          "selectionSlideId": "s2"
+        }
+      },
+      "defaultFirst": {
+        "showId": "show1",
+        "originSlideId": "s1",
+        "originIndex": 0
+      },
+      "explicitWithSelection": {
+        "origin": "s3",
+        "restored": "s3"
+      }
+    },
+    "S03": {
+      "errorChecks": [
+        [
+          "start_empty",
+          true
+        ],
+        [
+          "inactive_nav",
+          true
+        ],
+        [
+          "inactive_view",
+          true
+        ],
+        [
+          "inactive_aud",
+          true
+        ],
+        [
+          "inactive_pres",
+          true
+        ],
+        [
+          "inactive_exit",
+          true
+        ],
+        [
+          "inactive_tick",
+          true
+        ],
+        [
+          "S03_start_missing",
+          true
+        ],
+        [
+          "S03_start_bad_type",
+          true
+        ],
+        [
+          "S03_start_empty_arg",
+          true
+        ],
+        [
+          "already_active",
+          true
+        ]
+      ],
+      "showIds": [
+        "show1",
+        "show2",
+        "show3"
+      ],
+      "origins": [
+        "s2",
+        "s3",
+        "s1"
+      ]
+    },
+    "N01": {
+      "sequence": [
+        [
+          "next1",
+          {
+            "ok": true,
+            "showId": "show1",
+            "currentSlideId": "s3",
+            "currentIndex": 2,
+            "slideNumber": 3,
+            "totalSlides": 4,
+            "mode": "audience",
+            "noChange": null
+          }
+        ],
+        [
+          "next2",
+          {
+            "ok": true,
+            "currentSlideId": "s4",
+            "currentIndex": 3,
+            "slideNumber": 4,
+            "noChange": null
+          }
+        ],
+        [
+          "nextBoundary",
+          {
+            "ok": true,
+            "currentSlideId": "s4",
+            "currentIndex": 3,
+            "slideNumber": 4,
+            "noChange": true
+          }
+        ],
+        [
+          "prev1",
+          {
+            "ok": true,
+            "currentSlideId": "s3",
+            "currentIndex": 2,
+            "slideNumber": 3,
+            "noChange": null
+          }
+        ],
+        [
+          "prev2",
+          {
+            "ok": true,
+            "currentSlideId": "s2",
+            "currentIndex": 1,
+            "slideNumber": 2,
+            "noChange": null
+          }
+        ],
+        [
+          "prevBoundary",
+          {
+            "ok": true,
+            "currentSlideId": "s1",
+            "currentIndex": 0,
+            "slideNumber": 1,
+            "noChange": null
+          }
+        ],
+        [
+          "last",
+          {
+            "ok": true,
+            "currentSlideId": "s4",
+            "currentIndex": 3,
+            "slideNumber": 4,
+            "noChange": null
+          }
+        ],
+        [
+          "lastAgain",
+          {
+            "ok": true,
+            "currentSlideId": "s4",
+            "currentIndex": 3,
+            "noChange": true
+          }
+        ],
+        [
+          "first",
+          {
+            "ok": true,
+            "currentSlideId": "s1",
+            "currentIndex": 0,
+            "slideNumber": 1,
+            "noChange": null
+          }
+        ],
+        [
+          "firstAgain",
+          {
+            "ok": true,
+            "currentSlideId": "s1",
+            "currentIndex": 0,
+            "noChange": true
+          }
+        ],
+        [
+          "gotoId",
+          {
+            "ok": true,
+            "currentSlideId": "s3",
+            "currentIndex": 2,
+            "slideNumber": 3,
+            "noChange": null
+          }
+        ],
+        [
+          "prevAlias",
+          {
+            "ok": true,
+            "currentSlideId": "s2",
+            "currentIndex": 1,
+            "noChange": null
+          }
+        ],
+        [
+          "nextAlias",
+          {
+            "ok": true,
+            "currentSlideId": "s3",
+            "currentIndex": 2,
+            "noChange": null
+          }
+        ],
+        [
+          "firstAlias",
+          {
+            "ok": true,
+            "currentSlideId": "s1",
+            "currentIndex": 0,
+            "noChange": null
+          }
+        ],
+        [
+          "lastAlias",
+          {
+            "ok": true,
+            "currentSlideId": "s4",
+            "currentIndex": 3,
+            "noChange": null
+          }
+        ],
+        [
+          "presenterNextBoundary",
+          {
+            "ok": true,
+            "currentSlideId": "s4",
+            "currentIndex": 3,
+            "mode": "presenter",
+            "view": "presenter",
+            "noChange": true
+          }
+        ],
+        [
+          "gotoIndex",
+          {
+            "ok": true,
+            "currentSlideId": "s2",
+            "currentIndex": 1,
+            "slideNumber": 2,
+            "mode": "presenter",
+            "noChange": null
+          }
+        ],
+        [
+          "gotoSame",
+          {
+            "ok": true,
+            "currentSlideId": "s2",
+            "currentIndex": 1,
+            "noChange": true
+          }
+        ]
+      ],
+      "snapshotUnchanged": true
+    },
+    "N02": {
+      "errorChecks": [
+        [
+          "N02_goto_none",
+          true
+        ],
+        [
+          "N02_goto_both",
+          true
+        ],
+        [
+          "N02_goto_bad_id_type",
+          true
+        ],
+        [
+          "N02_goto_missing",
+          true
+        ],
+        [
+          "N02_goto_neg",
+          true
+        ],
+        [
+          "N02_goto_oob",
+          true
+        ],
+        [
+          "N02_goto_bool",
+          true
+        ],
+        [
+          "N02_goto_str_index",
+          true
+        ]
+      ],
+      "newOrder": [
+        "s3",
+        "s1",
+        "s2"
+      ],
+      "start2b": {
+        "showId": "show2",
+        "originSlideId": "s1",
+        "originIndex": 1,
+        "slideOrder": [
+          "s3",
+          "s1",
+          "s2"
+        ]
+      }
+    }
+  }
+}

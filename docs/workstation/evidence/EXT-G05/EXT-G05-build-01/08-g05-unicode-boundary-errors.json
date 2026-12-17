@@ -1,0 +1,124 @@
+{
+  "task": "EXT-G05",
+  "scenario": "G05 unicode/long/empty notes, determinism and PACT error corpus audit",
+  "result": {
+    "U01": {
+      "pages": [
+        {
+          "index": 0,
+          "slideId": "s1",
+          "slideNumber": 1,
+          "visibleTexts": [
+            "演示·第一页 🌊",
+            "正文·试验一"
+          ],
+          "safe": true
+        },
+        {
+          "index": 1,
+          "slideId": "s2",
+          "slideNumber": 2,
+          "visibleTexts": [
+            "第二页·标题🎯",
+            "正文·试验二"
+          ],
+          "safe": true
+        },
+        {
+          "index": 2,
+          "slideId": "s3",
+          "slideNumber": 3,
+          "visibleTexts": [
+            "第三页·总结📊",
+            "正文·试验三"
+          ],
+          "safe": true
+        }
+      ],
+      "longNoteLen": 357,
+      "presenterEmptyNotes": "",
+      "presenterLastNext": null,
+      "deterministic": true,
+      "singleSlide": {
+        "nextNoChange": true,
+        "prevNoChange": true,
+        "restoredIndex": 0
+      }
+    },
+    "U02": {
+      "recordedErrors": 53,
+      "reasonCount": 12,
+      "codes": [
+        "invalid_request",
+        "not_found",
+        "validation_failed"
+      ],
+      "reasons": [
+        "invalid_show_index",
+        "invalid_show_start",
+        "invalid_show_target",
+        "invalid_show_tick",
+        "invalid_show_view",
+        "show_active",
+        "show_already_active",
+        "show_index_out_of_range",
+        "show_no_slides",
+        "show_not_active",
+        "show_not_presenter_view",
+        "slide_not_found"
+      ],
+      "invalid": [],
+      "allCleanJson": true,
+      "auditErrors": [
+        [
+          "U02_inactive_exit",
+          true
+        ],
+        [
+          "U02_inactive_audience",
+          true
+        ],
+        [
+          "U02_inactive_presenter",
+          true
+        ],
+        [
+          "U02_inactive_tick",
+          true
+        ],
+        [
+          "U02_invalid_view_inactive",
+          true
+        ],
+        [
+          "U02_presenter_audience",
+          true
+        ],
+        [
+          "U02_bad_view",
+          true
+        ],
+        [
+          "U02_bad_tick",
+          true
+        ],
+        [
+          "U02_goto_oob",
+          true
+        ],
+        [
+          "U02_goto_missing",
+          true
+        ],
+        [
+          "U02_edit_blocked",
+          true
+        ],
+        [
+          "U02_start_active",
+          true
+        ]
+      ]
+    }
+  }
+}

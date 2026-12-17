@@ -2,23 +2,23 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-17。工程任务已验收 41/46。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-17。工程任务已验收 42/46。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
-## 当前 EXT / EXT-G05　PowerPoint 放映、演讲者视图与备注隔离（G05 扩展）
+## 当前 M5 / WIN-01　Windows 宿主与实机
 
-状态 TODO　职责 演示　负责人 待领取
+状态 TODO　职责 平台　负责人 待领取
 
-下一步　在 editors/slides 增量实现从当前页放映、导航、观众/演讲者双视图（观众视图不含备注）、退出回到原页与不改编辑态/快照兼容（保持 tests/slides 57/0、ext_g04 26/0 与既有回归）
+下一步　先核对系统能力表与文件锁行为
 
-范围　editors/slides、放映与演讲者视图模型（从 GAP-01 子卡 GAP-EXT-powerpoint-G05-macos-arm64 立卡）
+范围　hosts/win 及跨平台兼容夹具
 
-通过条件　G05 通过：从当前页放映，切至演讲者视图；观众视图不含备注，退出回到原页
+通过条件　两平台独立跑 S1–S5；WinUI、安装、中文输入和路径均有实机证据
 
-其他可推进项　STAB-01、WIN-01
+其他可推进项　STAB-01
 
-直接后续项（仍需核对全部依赖）　无
+直接后续项（仍需核对全部依赖）　REL-01
 
 ## 全部任务
 
@@ -69,7 +69,7 @@
 | EXT | EXT-F05 | Word 批注回复、作者范围与修订接受拒绝（F05 扩展） | MOD-F, EXT-F04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F05-build-01，2026-12-17） |
 | EXT | EXT-F06 | Word 引文、图注、目录与交叉引用（F06 扩展） | MOD-F, MOD-J, EXT-F04, EXT-F05, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F06-build-01，2026-12-17） |
 | EXT | EXT-G04 | PowerPoint 主题、母版、版式与占位符（G04 扩展） | MOD-G, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G04-build-01，2026-12-17） |
-| EXT | EXT-G05 | PowerPoint 放映、演讲者视图与备注隔离（G05 扩展） | MOD-G, EXT-G04, GAP-01 | TODO | 演示 |
+| EXT | EXT-G05 | PowerPoint 放映、演讲者视图与备注隔离（G05 扩展） | MOD-G, EXT-G04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G05-build-01，2026-12-17） |
 
 ## 交付和复验条件
 
@@ -519,6 +519,8 @@ G04 通过：更换主题、版式和占位符；局部覆盖样式和页面比�
 
 G05 通过：从当前页放映，切至演讲者视图；观众视图不含备注，退出回到原页
 
-接续动作　在 editors/slides 增量实现从当前页放映、导航、观众/演讲者双视图（观众视图不含备注）、退出回到原页与不改编辑态/快照兼容（保持 tests/slides 57/0、ext_g04 26/0 与既有回归）
+接续动作　已复核通过并关闭（DONE，2026-12-17 复核：肥鱼新 workdir/out-dir A/B 复跑 tests/ext_g05 两次 exit 0、22 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–10 场景 JSON 逐字节一致且与证据一致、无绝对路径；独立直接调用 SlidesSession 冒烟验证显式起始页/当前选中页 start_show 记录 origin/current/order/mode audience/active、观众视图递归无 notes/notesId/notesText/speakerNotes/nextSlide/elapsedSeconds/timer 键且中文/长备注标记全不出现、presenter 模式下观众视图仍安全；next/prev 首页末页 noChange、goto slideId/index 正确；enter_presenter_view 后当前备注/notesId/nextSlide/末页 null/tick 0→6 正确，audience 模式 get_presenter_view 拒绝 show_not_presenter_view、切回 audience 同；退出恢复 origin/原选择、active=false、放映中与退出后快照与基线一致、编辑恢复；未活动 5 类错误与活动期间重复 start/编辑/goto 双参/越界/负 tick/未知 slide 均 PACT ErrorResponse 且快照/放映态原子不变；放映快照无 show 键、重开 inactive；tests/slides 57/0、tests/ext_g04 26/0、tests/document 47/0、tests/demo01 35/0、tests/demo02 43/0、tests/demo03 16/0、tests/ext_f04 26/0、tests/ext_f05 27/0、tests/ext_f06 27/0、tests/grid 56/0、tests/ext_a04 20/0、tests/ext_a05 23/0、tests/ext_a06 23/0、tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c05 24/0、tests/ext_c06 23/0；全量既有套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、migrate 17/0、gap 16/0、fileio 31/0 全 exit 0；m1 6/6 215 断言；arch 0 违规；check.py/--baseline 均 0；prestate 1654 受保护旧文件 0 差异（27 既有守卫 runner 全部未改）、allowedScope 2 个 slides 文件实际变更、参考夹具 7/contracts 56/catalog SHA 0ece6bac… 0 变化，其他 45 项任务与立卡前一致；11 的 15 项证据自检散列核对通过；抽查 README/WORKLOG/ADR-26 与能力 6/2/1/2、external verified=false、PPTX notes 兼容但放映部件未写盘登记，真实 PowerPoint/WPS 放映/双屏未验已如实登记；无残留进程/__pycache__）。交付：在 editors/slides 增量实现从当前页放映、导航、观众/演讲者双视图（观众视图不含备注）、退出回到原页与不改编辑态/快照兼容（保持 tests/slides 57/0、ext_g04 26/0 与既有回归）
 
 范围　editors/slides、放映与演讲者视图模型（从 GAP-01 子卡 GAP-EXT-powerpoint-G05-macos-arm64 立卡）
+
+[evidence/EXT-G05/EXT-G05-build-01/00-pre-state.json](evidence/EXT-G05/EXT-G05-build-01/00-pre-state.json)　[evidence/EXT-G05/EXT-G05-build-01/01-env-and-files.txt](evidence/EXT-G05/EXT-G05-build-01/01-env-and-files.txt)　[evidence/EXT-G05/EXT-G05-build-01/02-ext-g05-tests.json](evidence/EXT-G05/EXT-G05-build-01/02-ext-g05-tests.json)　[evidence/EXT-G05/EXT-G05-build-01/02-ext-g05-tests.txt](evidence/EXT-G05/EXT-G05-build-01/02-ext-g05-tests.txt)　[evidence/EXT-G05/EXT-G05-build-01/03-g05-start-navigation.json](evidence/EXT-G05/EXT-G05-build-01/03-g05-start-navigation.json)　[evidence/EXT-G05/EXT-G05-build-01/04-g05-audience-view-no-notes.json](evidence/EXT-G05/EXT-G05-build-01/04-g05-audience-view-no-notes.json)　[evidence/EXT-G05/EXT-G05-build-01/05-g05-presenter-view-notes-next.json](evidence/EXT-G05/EXT-G05-build-01/05-g05-presenter-view-notes-next.json)　[evidence/EXT-G05/EXT-G05-build-01/06-g05-exit-origin-restore.json](evidence/EXT-G05/EXT-G05-build-01/06-g05-exit-origin-restore.json)　[evidence/EXT-G05/EXT-G05-build-01/07-g05-transient-snapshot-compat-errors.json](evidence/EXT-G05/EXT-G05-build-01/07-g05-transient-snapshot-compat-errors.json)　[evidence/EXT-G05/EXT-G05-build-01/08-g05-unicode-boundary-errors.json](evidence/EXT-G05/EXT-G05-build-01/08-g05-unicode-boundary-errors.json)　[evidence/EXT-G05/EXT-G05-build-01/09-g05-capabilities-external.json](evidence/EXT-G05/EXT-G05-build-01/09-g05-capabilities-external.json)　[evidence/EXT-G05/EXT-G05-build-01/10-boundary-guard.json](evidence/EXT-G05/EXT-G05-build-01/10-boundary-guard.json)　[evidence/EXT-G05/EXT-G05-build-01/11-final-check.txt](evidence/EXT-G05/EXT-G05-build-01/11-final-check.txt)　[evidence/EXT-G05/EXT-G05-build-01/ADR-26-slides-show-presenter-view.md](evidence/EXT-G05/EXT-G05-build-01/ADR-26-slides-show-presenter-view.md)　[evidence/EXT-G05/EXT-G05-build-01/README.md](evidence/EXT-G05/EXT-G05-build-01/README.md)　[evidence/EXT-G05/EXT-G05-build-01/WORKLOG.md](evidence/EXT-G05/EXT-G05-build-01/WORKLOG.md)
