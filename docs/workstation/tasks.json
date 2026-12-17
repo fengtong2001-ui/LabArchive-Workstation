@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-17",
-  "current": "WIN-01",
+  "current": "EXT-G04",
   "handoff": "HANDOFF.md",
   "tasks": [
     {
@@ -1535,6 +1535,24 @@
         "evidence/EXT-F06/EXT-F06-build-01/WORKLOG.md"
       ],
       "reviewer": "肥鱼独立复跑 tests/ext_f06 A/B：新 workdir/out-dir 两次 exit 0，27 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–10 场景 JSON 字节一致且与证据一致、无绝对临时路径；独立调用 DocumentSession 冒烟：numeric 引文编号/参考文献表、移动段落后引文编号与文献表顺序同步交换、两表移动后题注/书签/交叉引用「表 1/表 2」同步互换、TOC 条目随标题移动重排、author-year 引文与文献表排序、快照 documentRefs 重开一致且 export_snapshot/旧文档无 documentRefs、5 类非法操作 PACT ErrorResponse 且快照不变；tests/document 47/0、tests/demo01 35/0、tests/ext_f04 26/0、tests/ext_f05 27/0、tests/grid 56/0、tests/ext_a04 20/0、tests/ext_a05 23/0、tests/ext_a06 23/0、tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c05 24/0、tests/ext_c06 23/0；既有全量套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0；m1 6/6 215 断言；tools/arch/check_deps.py 0 违规；check.py/--baseline 均 0；prestate 1612 受保护旧文件 0 差异（25 守卫 runner 未改）、allowedScope 2 个文档文件实际变更、参考夹具 7/contracts 56/catalog SHA 256 0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe 0 变化，其他 43 项任务与立卡前一致；11 的 15 项证据自检散列核对通过；能力 5/1/1/2、external verified=false、DOCX 扁平文本降级已如实登记；无残留进程/__pycache__。"
+    },
+    {
+      "id": "EXT-G04",
+      "phase": "EXT",
+      "title": "PowerPoint 主题、母版、版式与占位符（G04 扩展）",
+      "depends": [
+        "MOD-G",
+        "GAP-01"
+      ],
+      "role": "演示",
+      "scope": "editors/slides、母版版式主题模型（从 GAP-01 子卡 GAP-EXT-powerpoint-G04-macos-arm64 立卡）",
+      "accept": "G04 通过：更换主题、版式和占位符；局部覆盖样式和页面比例保留",
+      "resume": "在 editors/slides 增量实现主题切换、多母版/版式、占位符编辑与局部覆盖样式/页面比例保留及快照重开一致（保持 tests/slides 57/0 与既有回归；守卫透明同步）",
+      "state": "TODO",
+      "owner": "",
+      "blocker": "",
+      "evidence": [],
+      "reviewer": ""
     }
   ]
 }

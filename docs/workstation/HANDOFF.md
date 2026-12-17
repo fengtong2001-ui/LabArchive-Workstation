@@ -1,5 +1,11 @@
 # 交接日志
 
+## 2026-12-17　按主人指示从 GAP-01 扩展子卡立卡 EXT-G04（PowerPoint 主题、母版、版式与占位符）
+
+**来源**　主人指示「从扩展子卡里选功能继续」。Excel/Prism/Word 三产品 P1 扩展全部完成后，从 GAP-01 的 macOS P1 缺口选 **GAP-EXT-powerpoint-G04-macos-arm64**（PowerPoint G04 母版与版式：更换主题、版式和占位符；通过条件：局部覆盖样式和页面比例保留）立为正式扩展任务 **EXT-G04**，phase EXT、role 演示、depends MOD-G/GAP-01、scope「editors/slides、母版版式主题模型（从 GAP-01 子卡 GAP-EXT-powerpoint-G04-macos-arm64 立卡）」；其余扩展子卡保持证据记录，未改 WIN-01/REL-01/FULL-01/STAB-01 状态。
+
+**状态**　`tasks.json`：新增 EXT-G04（TODO，current 切到 EXT-G04）；44→45 tasks、DONE 40/45；`check.py --sync` 重建 STATUS.md；待派叮咚鸡。注：修改既有 `editors/slides/{session.py,README.md}` 会触发 19 个既有守卫 runner 的 `ext_g04_scope` 透明同步（含守卫自身闭包）；`adapters/slide_formats` 保持不改，真实 PowerPoint 主题/母版/版式写盘与重开如实登记未验。
+
 ## 2026-12-17　EXT-F06 独立复核通过，置 DONE（工单 EXT-F06-build-01）
 
 **复核**　肥鱼在全新 workdir/out-dir 串行复跑 `tests/ext_f06/run_tests.py` A/B 两次均 exit 0，`SUMMARY EXT-F06 pass=27 fail=0 contractVersion=1.0.0`；02 去 `ranAt` 与证据一致、03–10 场景 JSON A/B 逐字节一致且与证据一致、无绝对临时路径；独立直接调用 `DocumentSession` 冒烟：2 条引文 numeric 首现编号 `[1]`/`[1,2]` 与参考文献表顺序正确；移动含 wang+smith 引文段落前后，引文显示变为 `[1,2]`/`[2]` 且文献表编号/顺序同步交换；两表交叉引用「表 1」「表 2 第二表」后移动第二表到首位，两表题注/书签与交叉引用同步更新为「表 2」「表 1 第二表」；TOC 两级标题条目随标题段落移动重排；author-year 引文/文献表按姓/作者数/年份规则格式化排序；快照含 `documentRefs` 重开完全一致、`export_snapshot` 不含 `documentRefs`、旧文档快照无 `documentRefs`；5 类非法条目/未知 key/块/目标/TOC 级别返回 PACT `ErrorResponse` 且快照不变。`tests/document` 47/0、`tests/demo01` 35/0、`tests/ext_f04` 26/0、`tests/ext_f05` 27/0、`tests/grid` 56/0、`tests/ext_a04` 20/0、`tests/ext_a05` 23/0、`tests/ext_a06` 23/0、`tests/prism` 50/0、`tests/ext_c04` 25/0、`tests/ext_c05` 24/0、`tests/ext_c06` 23/0；既有全量套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0 全 exit 0；`tests/m1` 6/6、215 断言；`tools/arch/check_deps.py` 0 违规；`check.py`/`--baseline` 均 0。独立核对 prestate 1612 受保护旧文件 0 差异（25 守卫 runner 未改）、allowedScope 2 个文档文件实际变更、参考夹具 7、contracts 56、`catalog.tsv` SHA-256 `0ece6bac…` 0 变化，其他 43 项任务与立卡前一致；11 的 15 项证据自检散列核对通过；抽查 README/WORKLOG/ADR-24 与能力 5/1/1/2、external `verified=false`、DOCX 扁平文本降级登记，真实 Word/WPS 域更新未验已如实登记；无 `__pycache__`/残留进程。
