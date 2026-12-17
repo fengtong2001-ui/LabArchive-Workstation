@@ -1,0 +1,67 @@
+{
+  "task": "EXT-A05",
+  "scenario": "EXT-A05 prestate/guard/static boundary",
+  "result": {
+    "task": "EXT-A05",
+    "prestateProtectedCount": 1549,
+    "protectedDiffs": [],
+    "allowedScopeOriginalHashes": {
+      "editors/grid/README.md": "b8fb14d9d28135917ac7a1ef7b1ee5f7ba85f203bd7846df2f87f4bdc265f8eb",
+      "editors/grid/editor.py": "452bcfe1b3359867f93ea0c8560c44f0835aa5fa00e2cfa8e42a07e550a47e6a",
+      "editors/grid/workbook.py": "e855234f402bac00641f6da85515bc32e0b0606845e638e1b7c9f4c206e4ab26"
+    },
+    "allowedScopeChanged": [
+      "editors/grid/README.md",
+      "editors/grid/editor.py",
+      "editors/grid/workbook.py"
+    ],
+    "legacyGuardRunnersInProtected": true,
+    "legacyGuardRunnersUnchanged": true,
+    "authorizedRegressionGuardOriginalHashes": {
+      "tools/ext_c05/run_ext_c05_tests.py": "72fdbd5f02c31c8e365493d1cd761350d6edcf2fddaf883f4b8a8e769eb97987"
+    },
+    "authorizedRegressionGuardNewHashes": {
+      "tools/ext_c05/run_ext_c05_tests.py": "ba447815a9de349da0103106d1750a5ce1faefbe507393e5b608dbda550c62dc"
+    },
+    "authorizedRegressionGuardChanged": [
+      "tools/ext_c05/run_ext_c05_tests.py"
+    ],
+    "authorizedRegressionGuardMarkersOk": true,
+    "referenceCompared": 7,
+    "referenceDiffs": [],
+    "contractsCompared": 56,
+    "contractsDiffs": [],
+    "catalogInfo": {
+      "path": "docs/workstation/catalog.tsv",
+      "sha256": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe",
+      "rows": 104
+    },
+    "catalogShaNow": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe",
+    "gapCardId": "GAP-EXT-excel-A05-macos-arm64",
+    "staticScan": {
+      "gridFiles": [
+        "__init__.py",
+        "address.py",
+        "editor.py",
+        "envelope.py",
+        "formula.py",
+        "hub.py",
+        "pivot.py",
+        "style.py",
+        "views.py",
+        "workbook.py"
+      ],
+      "badImports": [],
+      "badTokens": [],
+      "fsImports": [],
+      "wrapperImports": [
+        "__future__",
+        "os",
+        "subprocess",
+        "sys",
+        "pathlib"
+      ],
+      "wrapperOk": true
+    }
+  }
+}

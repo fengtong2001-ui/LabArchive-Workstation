@@ -1,0 +1,982 @@
+{
+  "task": "EXT-A05",
+  "scenario": "A05 print area/page setup/breaks/pagination plan and limits",
+  "result": {
+    "areaSetup": {
+      "defaultArea": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "grid-session:a05-p01",
+        "sheet": "Sheet1",
+        "printArea": null,
+        "effectivePrintArea": null,
+        "printAreaSource": "empty",
+        "bounds": null
+      },
+      "explicitArea": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "grid-session:a05-p01",
+        "sheet": "Sheet1",
+        "printArea": "A1:D20",
+        "effectivePrintArea": "A1:D20",
+        "printAreaSource": "explicit",
+        "bounds": {
+          "range": "A1:D20",
+          "startRow": 1,
+          "startColumn": 1,
+          "endRow": 20,
+          "endColumn": 4,
+          "rowCount": 20,
+          "colCount": 4,
+          "cellCount": 80
+        }
+      },
+      "emptyPlan": {
+        "pageCount": 0,
+        "empty": true
+      },
+      "defaultSetup": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "grid-session:a05-p01",
+        "sheet": "Sheet1",
+        "rowsPerPage": 20,
+        "colsPerPage": 8,
+        "orientation": "portrait",
+        "pageSetup": {
+          "rowsPerPage": 20,
+          "colsPerPage": 8,
+          "orientation": "portrait"
+        },
+        "isDefault": true
+      },
+      "landscapeSetup": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "grid-session:a05-p01",
+        "sheet": "Sheet1",
+        "rowsPerPage": 10,
+        "colsPerPage": 4,
+        "orientation": "landscape",
+        "pageSetup": {
+          "rowsPerPage": 10,
+          "colsPerPage": 4,
+          "orientation": "landscape"
+        },
+        "isDefault": false
+      },
+      "partialSetup": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "grid-session:a05-p01",
+        "sheet": "Sheet1",
+        "rowsPerPage": 5,
+        "colsPerPage": 4,
+        "orientation": "landscape",
+        "pageSetup": {
+          "rowsPerPage": 5,
+          "colsPerPage": 4,
+          "orientation": "landscape"
+        },
+        "isDefault": false
+      },
+      "breaks": [
+        {
+          "ok": true,
+          "contractVersion": "1.0.0",
+          "sessionId": "grid-session:a05-p01",
+          "sheet": "Sheet1",
+          "rowBreaks": [
+            5
+          ],
+          "colBreaks": [
+            3
+          ],
+          "pageBreaks": {
+            "rowBreaks": [
+              5
+            ],
+            "colBreaks": [
+              3
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "contractVersion": "1.0.0",
+          "sessionId": "grid-session:a05-p01",
+          "sheet": "Sheet1",
+          "rowBreaks": [
+            2,
+            7
+          ],
+          "colBreaks": [
+            3
+          ],
+          "pageBreaks": {
+            "rowBreaks": [
+              2,
+              7
+            ],
+            "colBreaks": [
+              3
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "contractVersion": "1.0.0",
+          "sessionId": "grid-session:a05-p01",
+          "sheet": "Sheet1",
+          "rowBreaks": [
+            2,
+            7
+          ],
+          "colBreaks": [],
+          "pageBreaks": {
+            "rowBreaks": [
+              2,
+              7
+            ],
+            "colBreaks": []
+          }
+        },
+        {
+          "ok": true,
+          "contractVersion": "1.0.0",
+          "sessionId": "grid-session:a05-p01",
+          "sheet": "Sheet1",
+          "rowBreaks": [],
+          "colBreaks": [],
+          "pageBreaks": {
+            "rowBreaks": [],
+            "colBreaks": []
+          }
+        }
+      ]
+    },
+    "plans": {
+      "pages": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "grid-session:a05-p02-pages",
+        "schema": "grid.print-plan.v1",
+        "sheet": "Sheet1",
+        "printArea": "A1:D10",
+        "printAreaSource": "explicit",
+        "effectivePrintArea": "A1:D10",
+        "pageSetup": {
+          "rowsPerPage": 5,
+          "colsPerPage": 2,
+          "orientation": "portrait"
+        },
+        "pageBreaks": {
+          "rowBreaks": [],
+          "colBreaks": []
+        },
+        "rowBands": [
+          {
+            "startRow": 1,
+            "endRow": 5
+          },
+          {
+            "startRow": 6,
+            "endRow": 10
+          }
+        ],
+        "colBands": [
+          {
+            "startColumn": 1,
+            "endColumn": 2
+          },
+          {
+            "startColumn": 3,
+            "endColumn": 4
+          }
+        ],
+        "pageCount": 4,
+        "pages": [
+          {
+            "pageIndex": 1,
+            "rowBandIndex": 1,
+            "colBandIndex": 1,
+            "range": "A1:B5",
+            "startRow": 1,
+            "endRow": 5,
+            "startColumn": 1,
+            "endColumn": 2,
+            "startCell": "A1",
+            "endCell": "B5",
+            "rowCount": 5,
+            "colCount": 2,
+            "orientation": "portrait",
+            "usedRange": "A1",
+            "usedCellCount": 1
+          },
+          {
+            "pageIndex": 2,
+            "rowBandIndex": 1,
+            "colBandIndex": 2,
+            "range": "C1:D5",
+            "startRow": 1,
+            "endRow": 5,
+            "startColumn": 3,
+            "endColumn": 4,
+            "startCell": "C1",
+            "endCell": "D5",
+            "rowCount": 5,
+            "colCount": 2,
+            "orientation": "portrait",
+            "usedRange": "C2",
+            "usedCellCount": 1
+          },
+          {
+            "pageIndex": 3,
+            "rowBandIndex": 2,
+            "colBandIndex": 1,
+            "range": "A6:B10",
+            "startRow": 6,
+            "endRow": 10,
+            "startColumn": 1,
+            "endColumn": 2,
+            "startCell": "A6",
+            "endCell": "B10",
+            "rowCount": 5,
+            "colCount": 2,
+            "orientation": "portrait",
+            "usedRange": "B6",
+            "usedCellCount": 1
+          },
+          {
+            "pageIndex": 4,
+            "rowBandIndex": 2,
+            "colBandIndex": 2,
+            "range": "C6:D10",
+            "startRow": 6,
+            "endRow": 10,
+            "startColumn": 3,
+            "endColumn": 4,
+            "startCell": "C6",
+            "endCell": "D10",
+            "rowCount": 5,
+            "colCount": 2,
+            "orientation": "portrait",
+            "usedRange": "D10",
+            "usedCellCount": 1
+          }
+        ],
+        "empty": false,
+        "sourceDigest": "sha256:07b7f8efa1906c428ea4b9bdb9daed88c03ab07aba5cfd3d0e5e3edccc71a744",
+        "planDigest": "sha256:a5378fca4ec53910b18f6ca71bdb59d550572cbb48e19c0e097425fd89e82400"
+      },
+      "small": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "grid-session:a05-p02-small",
+        "schema": "grid.print-plan.v1",
+        "sheet": "Sheet1",
+        "printArea": "A1:C3",
+        "printAreaSource": "explicit",
+        "effectivePrintArea": "A1:C3",
+        "pageSetup": {
+          "rowsPerPage": 20,
+          "colsPerPage": 8,
+          "orientation": "portrait"
+        },
+        "pageBreaks": {
+          "rowBreaks": [],
+          "colBreaks": []
+        },
+        "rowBands": [
+          {
+            "startRow": 1,
+            "endRow": 3
+          }
+        ],
+        "colBands": [
+          {
+            "startColumn": 1,
+            "endColumn": 3
+          }
+        ],
+        "pageCount": 1,
+        "pages": [
+          {
+            "pageIndex": 1,
+            "rowBandIndex": 1,
+            "colBandIndex": 1,
+            "range": "A1:C3",
+            "startRow": 1,
+            "endRow": 3,
+            "startColumn": 1,
+            "endColumn": 3,
+            "startCell": "A1",
+            "endCell": "C3",
+            "rowCount": 3,
+            "colCount": 3,
+            "orientation": "portrait",
+            "usedRange": "A2",
+            "usedCellCount": 1
+          }
+        ],
+        "empty": false,
+        "sourceDigest": "sha256:8fa098a8fe0ba2eed069a5a67acfb490debcc226269017cbe56f6ab44e3ebc1f",
+        "planDigest": "sha256:55a79a25a27f1c97468229b12966c9e05b2f41c674b4003f807086133cabb201"
+      },
+      "nonDiv": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "grid-session:a05-p02-nondiv",
+        "schema": "grid.print-plan.v1",
+        "sheet": "Sheet1",
+        "printArea": "A1:E7",
+        "printAreaSource": "explicit",
+        "effectivePrintArea": "A1:E7",
+        "pageSetup": {
+          "rowsPerPage": 3,
+          "colsPerPage": 2,
+          "orientation": "portrait"
+        },
+        "pageBreaks": {
+          "rowBreaks": [],
+          "colBreaks": []
+        },
+        "rowBands": [
+          {
+            "startRow": 1,
+            "endRow": 3
+          },
+          {
+            "startRow": 4,
+            "endRow": 6
+          },
+          {
+            "startRow": 7,
+            "endRow": 7
+          }
+        ],
+        "colBands": [
+          {
+            "startColumn": 1,
+            "endColumn": 2
+          },
+          {
+            "startColumn": 3,
+            "endColumn": 4
+          },
+          {
+            "startColumn": 5,
+            "endColumn": 5
+          }
+        ],
+        "pageCount": 9,
+        "pages": [
+          {
+            "pageIndex": 1,
+            "rowBandIndex": 1,
+            "colBandIndex": 1,
+            "range": "A1:B3",
+            "startRow": 1,
+            "endRow": 3,
+            "startColumn": 1,
+            "endColumn": 2,
+            "startCell": "A1",
+            "endCell": "B3",
+            "rowCount": 3,
+            "colCount": 2,
+            "orientation": "portrait",
+            "usedRange": null,
+            "usedCellCount": 0
+          },
+          {
+            "pageIndex": 2,
+            "rowBandIndex": 1,
+            "colBandIndex": 2,
+            "range": "C1:D3",
+            "startRow": 1,
+            "endRow": 3,
+            "startColumn": 3,
+            "endColumn": 4,
+            "startCell": "C1",
+            "endCell": "D3",
+            "rowCount": 3,
+            "colCount": 2,
+            "orientation": "portrait",
+            "usedRange": null,
+            "usedCellCount": 0
+          },
+          {
+            "pageIndex": 3,
+            "rowBandIndex": 1,
+            "colBandIndex": 3,
+            "range": "E1:E3",
+            "startRow": 1,
+            "endRow": 3,
+            "startColumn": 5,
+            "endColumn": 5,
+            "startCell": "E1",
+            "endCell": "E3",
+            "rowCount": 3,
+            "colCount": 1,
+            "orientation": "portrait",
+            "usedRange": null,
+            "usedCellCount": 0
+          },
+          {
+            "pageIndex": 4,
+            "rowBandIndex": 2,
+            "colBandIndex": 1,
+            "range": "A4:B6",
+            "startRow": 4,
+            "endRow": 6,
+            "startColumn": 1,
+            "endColumn": 2,
+            "startCell": "A4",
+            "endCell": "B6",
+            "rowCount": 3,
+            "colCount": 2,
+            "orientation": "portrait",
+            "usedRange": null,
+            "usedCellCount": 0
+          },
+          {
+            "pageIndex": 5,
+            "rowBandIndex": 2,
+            "colBandIndex": 2,
+            "range": "C4:D6",
+            "startRow": 4,
+            "endRow": 6,
+            "startColumn": 3,
+            "endColumn": 4,
+            "startCell": "C4",
+            "endCell": "D6",
+            "rowCount": 3,
+            "colCount": 2,
+            "orientation": "portrait",
+            "usedRange": null,
+            "usedCellCount": 0
+          },
+          {
+            "pageIndex": 6,
+            "rowBandIndex": 2,
+            "colBandIndex": 3,
+            "range": "E4:E6",
+            "startRow": 4,
+            "endRow": 6,
+            "startColumn": 5,
+            "endColumn": 5,
+            "startCell": "E4",
+            "endCell": "E6",
+            "rowCount": 3,
+            "colCount": 1,
+            "orientation": "portrait",
+            "usedRange": null,
+            "usedCellCount": 0
+          },
+          {
+            "pageIndex": 7,
+            "rowBandIndex": 3,
+            "colBandIndex": 1,
+            "range": "A7:B7",
+            "startRow": 7,
+            "endRow": 7,
+            "startColumn": 1,
+            "endColumn": 2,
+            "startCell": "A7",
+            "endCell": "B7",
+            "rowCount": 1,
+            "colCount": 2,
+            "orientation": "portrait",
+            "usedRange": null,
+            "usedCellCount": 0
+          },
+          {
+            "pageIndex": 8,
+            "rowBandIndex": 3,
+            "colBandIndex": 2,
+            "range": "C7:D7",
+            "startRow": 7,
+            "endRow": 7,
+            "startColumn": 3,
+            "endColumn": 4,
+            "startCell": "C7",
+            "endCell": "D7",
+            "rowCount": 1,
+            "colCount": 2,
+            "orientation": "portrait",
+            "usedRange": null,
+            "usedCellCount": 0
+          },
+          {
+            "pageIndex": 9,
+            "rowBandIndex": 3,
+            "colBandIndex": 3,
+            "range": "E7",
+            "startRow": 7,
+            "endRow": 7,
+            "startColumn": 5,
+            "endColumn": 5,
+            "startCell": "E7",
+            "endCell": "E7",
+            "rowCount": 1,
+            "colCount": 1,
+            "orientation": "portrait",
+            "usedRange": null,
+            "usedCellCount": 0
+          }
+        ],
+        "empty": false,
+        "sourceDigest": "sha256:45a34f60e1e468de7876592eb3ed9a577b4e4bbdb1a6ca08fe58c21aedd8a1d2",
+        "planDigest": "sha256:c32f71ab6a1d717745d1fd9c18e9d7720f8881c6d48255b672c6ef56ad2db44c"
+      },
+      "breaks": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "grid-session:a05-p02-breaks",
+        "schema": "grid.print-plan.v1",
+        "sheet": "Sheet1",
+        "printArea": "A1:J10",
+        "printAreaSource": "explicit",
+        "effectivePrintArea": "A1:J10",
+        "pageSetup": {
+          "rowsPerPage": 4,
+          "colsPerPage": 3,
+          "orientation": "portrait"
+        },
+        "pageBreaks": {
+          "rowBreaks": [
+            5
+          ],
+          "colBreaks": [
+            3,
+            9
+          ]
+        },
+        "rowBands": [
+          {
+            "startRow": 1,
+            "endRow": 4
+          },
+          {
+            "startRow": 5,
+            "endRow": 8
+          },
+          {
+            "startRow": 9,
+            "endRow": 10
+          }
+        ],
+        "colBands": [
+          {
+            "startColumn": 1,
+            "endColumn": 2
+          },
+          {
+            "startColumn": 3,
+            "endColumn": 5
+          },
+          {
+            "startColumn": 6,
+            "endColumn": 8
+          },
+          {
+            "startColumn": 9,
+            "endColumn": 10
+          }
+        ],
+        "pageCount": 12,
+        "pages": [
+          {
+            "pageIndex": 1,
+            "rowBandIndex": 1,
+            "colBandIndex": 1,
+            "range": "A1:B4",
+            "startRow": 1,
+            "endRow": 4,
+            "startColumn": 1,
+            "endColumn": 2,
+            "startCell": "A1",
+            "endCell": "B4",
+            "rowCount": 4,
+            "colCount": 2,
+            "orientation": "portrait",
+            "usedRange": "A1",
+            "usedCellCount": 1
+          },
+          {
+            "pageIndex": 2,
+            "rowBandIndex": 1,
+            "colBandIndex": 2,
+            "range": "C1:E4",
+            "startRow": 1,
+            "endRow": 4,
+            "startColumn": 3,
+            "endColumn": 5,
+            "startCell": "C1",
+            "endCell": "E4",
+            "rowCount": 4,
+            "colCount": 3,
+            "orientation": "portrait",
+            "usedRange": null,
+            "usedCellCount": 0
+          },
+          {
+            "pageIndex": 3,
+            "rowBandIndex": 1,
+            "colBandIndex": 3,
+            "range": "F1:H4",
+            "startRow": 1,
+            "endRow": 4,
+            "startColumn": 6,
+            "endColumn": 8,
+            "startCell": "F1",
+            "endCell": "H4",
+            "rowCount": 4,
+            "colCount": 3,
+            "orientation": "portrait",
+            "usedRange": null,
+            "usedCellCount": 0
+          },
+          {
+            "pageIndex": 4,
+            "rowBandIndex": 1,
+            "colBandIndex": 4,
+            "range": "I1:J4",
+            "startRow": 1,
+            "endRow": 4,
+            "startColumn": 9,
+            "endColumn": 10,
+            "startCell": "I1",
+            "endCell": "J4",
+            "rowCount": 4,
+            "colCount": 2,
+            "orientation": "portrait",
+            "usedRange": null,
+            "usedCellCount": 0
+          },
+          {
+            "pageIndex": 5,
+            "rowBandIndex": 2,
+            "colBandIndex": 1,
+            "range": "A5:B8",
+            "startRow": 5,
+            "endRow": 8,
+            "startColumn": 1,
+            "endColumn": 2,
+            "startCell": "A5",
+            "endCell": "B8",
+            "rowCount": 4,
+            "colCount": 2,
+            "orientation": "portrait",
+            "usedRange": null,
+            "usedCellCount": 0
+          },
+          {
+            "pageIndex": 6,
+            "rowBandIndex": 2,
+            "colBandIndex": 2,
+            "range": "C5:E8",
+            "startRow": 5,
+            "endRow": 8,
+            "startColumn": 3,
+            "endColumn": 5,
+            "startCell": "C5",
+            "endCell": "E8",
+            "rowCount": 4,
+            "colCount": 3,
+            "orientation": "portrait",
+            "usedRange": null,
+            "usedCellCount": 0
+          },
+          {
+            "pageIndex": 7,
+            "rowBandIndex": 2,
+            "colBandIndex": 3,
+            "range": "F5:H8",
+            "startRow": 5,
+            "endRow": 8,
+            "startColumn": 6,
+            "endColumn": 8,
+            "startCell": "F5",
+            "endCell": "H8",
+            "rowCount": 4,
+            "colCount": 3,
+            "orientation": "portrait",
+            "usedRange": null,
+            "usedCellCount": 0
+          },
+          {
+            "pageIndex": 8,
+            "rowBandIndex": 2,
+            "colBandIndex": 4,
+            "range": "I5:J8",
+            "startRow": 5,
+            "endRow": 8,
+            "startColumn": 9,
+            "endColumn": 10,
+            "startCell": "I5",
+            "endCell": "J8",
+            "rowCount": 4,
+            "colCount": 2,
+            "orientation": "portrait",
+            "usedRange": null,
+            "usedCellCount": 0
+          },
+          {
+            "pageIndex": 9,
+            "rowBandIndex": 3,
+            "colBandIndex": 1,
+            "range": "A9:B10",
+            "startRow": 9,
+            "endRow": 10,
+            "startColumn": 1,
+            "endColumn": 2,
+            "startCell": "A9",
+            "endCell": "B10",
+            "rowCount": 2,
+            "colCount": 2,
+            "orientation": "portrait",
+            "usedRange": null,
+            "usedCellCount": 0
+          },
+          {
+            "pageIndex": 10,
+            "rowBandIndex": 3,
+            "colBandIndex": 2,
+            "range": "C9:E10",
+            "startRow": 9,
+            "endRow": 10,
+            "startColumn": 3,
+            "endColumn": 5,
+            "startCell": "C9",
+            "endCell": "E10",
+            "rowCount": 2,
+            "colCount": 3,
+            "orientation": "portrait",
+            "usedRange": null,
+            "usedCellCount": 0
+          },
+          {
+            "pageIndex": 11,
+            "rowBandIndex": 3,
+            "colBandIndex": 3,
+            "range": "F9:H10",
+            "startRow": 9,
+            "endRow": 10,
+            "startColumn": 6,
+            "endColumn": 8,
+            "startCell": "F9",
+            "endCell": "H10",
+            "rowCount": 2,
+            "colCount": 3,
+            "orientation": "portrait",
+            "usedRange": null,
+            "usedCellCount": 0
+          },
+          {
+            "pageIndex": 12,
+            "rowBandIndex": 3,
+            "colBandIndex": 4,
+            "range": "I9:J10",
+            "startRow": 9,
+            "endRow": 10,
+            "startColumn": 9,
+            "endColumn": 10,
+            "startCell": "I9",
+            "endCell": "J10",
+            "rowCount": 2,
+            "colCount": 2,
+            "orientation": "portrait",
+            "usedRange": null,
+            "usedCellCount": 0
+          }
+        ],
+        "empty": false,
+        "sourceDigest": "sha256:492af54e1a1aeb6a65c783106f5d13237042508ae87a72cb0419a09d6c361bca",
+        "planDigest": "sha256:c09c5e0ddb3dce63e729f1de6c8575aecd9464f67e21cd743b2ddc2f4b6a3cc5"
+      },
+      "auto": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "grid-session:a05-p02-auto",
+        "schema": "grid.print-plan.v1",
+        "sheet": "Sheet1",
+        "printArea": null,
+        "printAreaSource": "auto_used_range",
+        "effectivePrintArea": "A1:D20",
+        "pageSetup": {
+          "rowsPerPage": 5,
+          "colsPerPage": 8,
+          "orientation": "portrait"
+        },
+        "pageBreaks": {
+          "rowBreaks": [],
+          "colBreaks": []
+        },
+        "rowBands": [
+          {
+            "startRow": 1,
+            "endRow": 5
+          },
+          {
+            "startRow": 6,
+            "endRow": 10
+          },
+          {
+            "startRow": 11,
+            "endRow": 15
+          },
+          {
+            "startRow": 16,
+            "endRow": 20
+          }
+        ],
+        "colBands": [
+          {
+            "startColumn": 1,
+            "endColumn": 4
+          }
+        ],
+        "pageCount": 4,
+        "pages": [
+          {
+            "pageIndex": 1,
+            "rowBandIndex": 1,
+            "colBandIndex": 1,
+            "range": "A1:D5",
+            "startRow": 1,
+            "endRow": 5,
+            "startColumn": 1,
+            "endColumn": 4,
+            "startCell": "A1",
+            "endCell": "D5",
+            "rowCount": 5,
+            "colCount": 4,
+            "orientation": "portrait",
+            "usedRange": "A1",
+            "usedCellCount": 1
+          },
+          {
+            "pageIndex": 2,
+            "rowBandIndex": 2,
+            "colBandIndex": 1,
+            "range": "A6:D10",
+            "startRow": 6,
+            "endRow": 10,
+            "startColumn": 1,
+            "endColumn": 4,
+            "startCell": "A6",
+            "endCell": "D10",
+            "rowCount": 5,
+            "colCount": 4,
+            "orientation": "portrait",
+            "usedRange": null,
+            "usedCellCount": 0
+          },
+          {
+            "pageIndex": 3,
+            "rowBandIndex": 3,
+            "colBandIndex": 1,
+            "range": "A11:D15",
+            "startRow": 11,
+            "endRow": 15,
+            "startColumn": 1,
+            "endColumn": 4,
+            "startCell": "A11",
+            "endCell": "D15",
+            "rowCount": 5,
+            "colCount": 4,
+            "orientation": "portrait",
+            "usedRange": null,
+            "usedCellCount": 0
+          },
+          {
+            "pageIndex": 4,
+            "rowBandIndex": 4,
+            "colBandIndex": 1,
+            "range": "A16:D20",
+            "startRow": 16,
+            "endRow": 20,
+            "startColumn": 1,
+            "endColumn": 4,
+            "startCell": "A16",
+            "endCell": "D20",
+            "rowCount": 5,
+            "colCount": 4,
+            "orientation": "portrait",
+            "usedRange": "D20",
+            "usedCellCount": 1
+          }
+        ],
+        "empty": false,
+        "sourceDigest": "sha256:d5527beaaa19925e56800cff582fb835813faf7826205454c56d7b5667fae52b",
+        "planDigest": "sha256:c9fdb1c4c3a4bd6bb9db39caeb9ba1cf6813705ed7b4455dfd632a4e30d48431"
+      },
+      "limitExact1000Summary": {
+        "pageCount": 1000,
+        "lastRange": "AX20"
+      }
+    },
+    "sourceDigests": {
+      "initial": "sha256:52a5ef276bf0bfadab3d12d6cb4f9b00e6f5a348fb9797ccbd077414a4c5e3e9",
+      "afterValue": "sha256:0bbd459178166f231413e242033daf48a94891c3511136fd12d93cddc5602d08",
+      "afterBorder": "sha256:4764ad9c2cda0df0d79664a92ebf7e9ffece58544efafb8c3f689f5c9192fc0b",
+      "afterFormat": "sha256:477886f776cffb46e51bb70476283ff62e4a7483d9a52012fb2232c8393ac139",
+      "planDigest": "sha256:bcaf0553132665d8dcdb59e84aa9bd9134b53b1e3fe53baa603c4f48fc604b19"
+    },
+    "errors": {
+      "P01": {
+        "areaMalformed": true,
+        "areaReversed": true,
+        "areaOob": true,
+        "areaLarge": true,
+        "areaNoSheet": true,
+        "rowsZero": true,
+        "rowsBig": true,
+        "rowsFloat": true,
+        "rowsBool": true,
+        "colsZero": true,
+        "colsBig": true,
+        "orientation": true,
+        "unknownField": true,
+        "breakNoArea": true,
+        "breakDup": true,
+        "breakStart": true,
+        "breakEnd": true,
+        "breakColEnd": true,
+        "breakBool": true,
+        "breakFloat": true,
+        "breakType": true,
+        "areaBreakConflict": true
+      },
+      "P03PageLimit": {
+        "ok": false,
+        "errorCode": "validation_failed",
+        "errorReason": "print_page_limit_exceeded"
+      },
+      "P04": [
+        {
+          "ok": false,
+          "errorCode": "validation_failed",
+          "errorReason": "page_break_out_of_range"
+        },
+        {
+          "ok": false,
+          "errorCode": "validation_failed",
+          "errorReason": "page_break_out_of_range"
+        },
+        {
+          "ok": false,
+          "errorCode": "validation_failed",
+          "errorReason": "duplicate_page_break"
+        },
+        {
+          "ok": false,
+          "errorCode": "validation_failed",
+          "errorReason": "page_break_out_of_range"
+        }
+      ]
+    }
+  }
+}

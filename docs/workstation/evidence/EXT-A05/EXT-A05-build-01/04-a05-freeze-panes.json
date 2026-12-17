@@ -1,0 +1,98 @@
+{
+  "task": "EXT-A05",
+  "scenario": "A05 freeze panes combinations, bounds, read-only and undo",
+  "result": {
+    "r1c2": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "sessionId": "grid-session:a05-z01",
+      "sheet": "Sheet1",
+      "freezeRowCount": 1,
+      "freezeColCount": 2,
+      "frozenRows": [
+        1
+      ],
+      "frozenCols": [
+        "A",
+        "B"
+      ],
+      "frozen": true,
+      "scrollableStartCell": "C2",
+      "scrollableStartRow": 2,
+      "scrollableStartColumn": 3
+    },
+    "r0c2": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "sessionId": "grid-session:a05-z01",
+      "sheet": "Sheet1",
+      "freezeRowCount": 0,
+      "freezeColCount": 2,
+      "frozenRows": [],
+      "frozenCols": [
+        "A",
+        "B"
+      ],
+      "frozen": true,
+      "scrollableStartCell": "C1",
+      "scrollableStartRow": 1,
+      "scrollableStartColumn": 3
+    },
+    "r2c0": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "sessionId": "grid-session:a05-z01",
+      "sheet": "Sheet1",
+      "freezeRowCount": 2,
+      "freezeColCount": 0,
+      "frozenRows": [
+        1,
+        2
+      ],
+      "frozenCols": [],
+      "frozen": true,
+      "scrollableStartCell": "A3",
+      "scrollableStartRow": 3,
+      "scrollableStartColumn": 1
+    },
+    "r1c1": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "sessionId": "grid-session:a05-z01",
+      "sheet": "Sheet1",
+      "freezeRowCount": 1,
+      "freezeColCount": 1,
+      "frozenRows": [
+        1
+      ],
+      "frozenCols": [
+        "A"
+      ],
+      "frozen": true,
+      "scrollableStartCell": "B2",
+      "scrollableStartRow": 2,
+      "scrollableStartColumn": 2
+    },
+    "cap": {
+      "freezeRowCount": 10000,
+      "freezeColCount": 500,
+      "scrollableStartCell": "SG10001"
+    },
+    "errors": {
+      "negRow": true,
+      "boolRow": true,
+      "floatRow": true,
+      "strCol": true,
+      "negCol": true,
+      "rowCap": true,
+      "colCap": true,
+      "noSheet": true
+    },
+    "readOnly": {
+      "cellsUnchanged": true,
+      "pivotStaleAfterViewOps": false,
+      "chartStaleAfterViewOps": false,
+      "undoRestores": true
+    }
+  }
+}

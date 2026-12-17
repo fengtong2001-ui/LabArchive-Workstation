@@ -1,0 +1,147 @@
+{
+  "task": "EXT-A05",
+  "scenario": "A05 capability profile/report and external unverified report",
+  "result": {
+    "profile": {
+      "profileId": "excel-style-print-a05-headless",
+      "label": "A05 Excel 样式、冻结窗格与分页打印（内部无头扩展）",
+      "referenceKind": "internal-headless-profile",
+      "task": "EXT-A05",
+      "catalogId": "A05",
+      "gapCardId": "GAP-EXT-excel-A05-macos-arm64",
+      "notRealDesktopAcceptance": true
+    },
+    "capabilityReport": {
+      "profile": {
+        "profileId": "excel-style-print-a05-headless",
+        "label": "A05 Excel 样式、冻结窗格与分页打印（内部无头扩展）",
+        "referenceKind": "internal-headless-profile",
+        "task": "EXT-A05",
+        "catalogId": "A05",
+        "gapCardId": "GAP-EXT-excel-A05-macos-arm64",
+        "notRealDesktopAcceptance": true
+      },
+      "capabilities": [
+        {
+          "id": "a05_borders_ranges",
+          "title": "单元格/区域边框、独立边与查询清除",
+          "status": "supported",
+          "publicApi": [
+            "GridSession.set_border",
+            "GridSession.clear_border",
+            "GridSession.get_style",
+            "GridSession.get_range_style",
+            "GridSession.style_snapshot"
+          ],
+          "note": "top/bottom/left/right independent styles (none/thin/medium/thick/dashed/dotted/double), optional #RRGGBB color, range single/rect/multi-letter, all/outline/side selection, clear to none, effective query and pure JSON snapshots."
+        },
+        {
+          "id": "a05_number_formats",
+          "title": "有限数值格式子集与确定性显示",
+          "status": "supported",
+          "publicApi": [
+            "GridSession.set_number_format",
+            "GridSession.clear_number_format",
+            "GridSession.get_style",
+            "GridSession.get_formatted_text"
+          ],
+          "note": "Fixed subset General/0/0.0/0.00/#,##0/#,##0.0/#,##0.00/0%/0.0%/0.00%/0.00E+00 with documented half-away exact rational rounding, grouping, percent and scientific formatting; text 0007/bool/date/error/empty rules; formula caches read live."
+        },
+        {
+          "id": "a05_freeze_and_print_pagination",
+          "title": "冻结窗格、打印区域、页面设置、分页符与确定性分页计划",
+          "status": "supported",
+          "publicApi": [
+            "GridSession.freeze_panes",
+            "GridSession.clear_freeze_panes",
+            "GridSession.get_freeze_panes",
+            "GridSession.set_print_area",
+            "GridSession.clear_print_area",
+            "GridSession.set_page_setup",
+            "GridSession.set_page_breaks",
+            "GridSession.compute_print_pages"
+          ],
+          "note": "Freeze row/col counts with explicit caps and scrollableStartCell; print area single rectangle; page setup rows/cols/orientation; explicit breaks force page cuts inside print area; deterministic reading-order page list with used ranges; no real print device."
+        },
+        {
+          "id": "a05_snapshot_undo_atomic_errors",
+          "title": "快照重开、撤销/重做与错误原子",
+          "status": "supported",
+          "publicApi": [
+            "GridSession.snapshot",
+            "GridSession.undo",
+            "GridSession.redo",
+            "GridSession.set_border",
+            "GridSession.freeze_panes",
+            "GridSession.set_print_area"
+          ],
+          "note": "Optional top-level styles/printView keys only when used, legacy snapshot exact shape preserved, reopen preserves borders/formats/freeze/printArea/pageSetup/breaks/plan, all mutations transactionally undo/redo-able with valid PACT ApplyResult/UndoResult/ErrorResponse."
+        },
+        {
+          "id": "a05_format_view_scope_limitations",
+          "title": "有限样式/打印模型范围限制",
+          "status": "limited_degradation",
+          "publicApi": null,
+          "note": "Only finite number-format subset, no fonts/fills/alignment/wrap/merges/themes/conditional formatting/borders on merged cells/rich text/formulas for formats; print plan is a deterministic logical pagination model with no font metrics, margins, headers/footers, scaling or real printer layout; styles are address-bound and not moved by sort/paste/fill."
+        },
+        {
+          "id": "a05_native_excel_style_print_gui_export",
+          "title": "原生 Excel/WPS 样式与打印写盘/GUI/图表打印",
+          "status": "unsupported",
+          "publicApi": null,
+          "note": "No native xlsx styles/freeze panes/print areas/page setup/page break write-back, no real Excel/WPS style reopen, no conditional formatting/charts/merged cells, no print preview/print dialog/real printer/system print API/GUI."
+        },
+        {
+          "id": "a05_real_excel_wps_reopen_print_parity",
+          "title": "真实 Excel/WPS 重开样式、视图与打印区域对拍",
+          "status": "unverified_external",
+          "publicApi": null,
+          "note": "Not compared against genuine Excel/WPS reopen of styles, freeze panes, print areas, page setup or page breaks; no external spreadsheet software installed, launched or used to read/write real workbooks."
+        },
+        {
+          "id": "a05_real_gui_input_system_print_visual_parity",
+          "title": "真实 GUI/输入法/系统打印与目视验收对拍",
+          "status": "unverified_external",
+          "publicApi": null,
+          "note": "No GUI rendering, IME, printer driver, paper size/margins scale or visual print preview acceptance was verified; no real user workbooks/config touched."
+        }
+      ],
+      "summary": {
+        "supported": 4,
+        "limited_degradation": 1,
+        "unsupported": 1,
+        "unverified_external": 2
+      },
+      "total": 8,
+      "unsupportedCodes": {
+        "a05_native_excel_style_print_gui_export": "unsupported",
+        "a05_real_excel_wps_reopen_print_parity": "unverified_external",
+        "a05_real_gui_input_system_print_visual_parity": "unverified_external"
+      },
+      "disclaimer": "A05 supports only internal headless borders, finite number formats, freeze panes, print area/page setup/page breaks logical pagination and snapshot/undo consistency; native xlsx styles/freeze/print write-back, real Excel/WPS reopen parity, real printer/GUI/input/visual acceptance remain unverified or unsupported."
+    },
+    "unverifiedExternalReport": {
+      "verified": false,
+      "profileId": "excel-style-print-a05-headless",
+      "policy": "headless boundary: no Excel/WPS/GUI/print device launch; no download/install; no real user workbook/config read or write",
+      "softwareStatement": "Microsoft Excel and WPS spreadsheet desktop software were not downloaded, installed or launched by this card; real Excel/WPS style/freeze/print-area reopen parity, native xlsx style/page-setup write-back, printer rendering and visual print acceptance were not compared",
+      "nativeFormats": [
+        ".xlsx",
+        ".xls",
+        ".ods"
+      ],
+      "features": {
+        "excelWpsStyleReopenParity": false,
+        "excelWpsFreezePaneParity": false,
+        "excelWpsPrintAreaPageSetupParity": false,
+        "nativeXlsxStyleWriteBack": false,
+        "nativeXlsxFreezePrintWriteBack": false,
+        "realPrinterOutputParity": false,
+        "guiPrintPreviewInteraction": false,
+        "inputMethodVisualExportParity": false
+      },
+      "requiredForVerification": "Owner-approved isolated machine with genuine Excel/WPS desktop and synthetic fixtures; never download/install/launch from this card.",
+      "noLaunchStatement": "This card did not launch, install, download or connect to Excel, WPS, any GUI toolkit, printer driver or any real user workbook/data/config."
+    }
+  }
+}

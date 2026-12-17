@@ -1,0 +1,232 @@
+{
+  "task": "EXT-A05",
+  "scenario": "A05 legacy/optional snapshots, reopen, undo/redo and error audit",
+  "result": {
+    "legacyKeys": [
+      "displayName",
+      "schema",
+      "sheets"
+    ],
+    "styleOnlyKeys": [
+      "displayName",
+      "schema",
+      "sheets",
+      "styles"
+    ],
+    "printOnlyKeys": [
+      "displayName",
+      "printView",
+      "schema",
+      "sheets"
+    ],
+    "completeKeys": [
+      "displayName",
+      "printView",
+      "schema",
+      "sheets",
+      "styles"
+    ],
+    "reopenEqual": true,
+    "reopenStyles": {
+      "A1": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "grid-session:a05-r01-reopen",
+        "sheet": "Sheet1",
+        "cell": "A1",
+        "address": "A1",
+        "border": {
+          "top": {
+            "style": "dashed",
+            "color": "#000000"
+          },
+          "bottom": {
+            "style": "thick",
+            "color": "#FF0000"
+          },
+          "left": {
+            "style": "dashed",
+            "color": "#000000"
+          },
+          "right": {
+            "style": "thick",
+            "color": "#FF0000"
+          }
+        },
+        "hasExplicitBorder": true,
+        "numberFormat": "#,##0.00",
+        "hasExplicitNumberFormat": true,
+        "value": 1234.567,
+        "valueType": "number",
+        "formattedText": "1,234.57"
+      },
+      "B1": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "grid-session:a05-r01-reopen",
+        "sheet": "Sheet1",
+        "cell": "B1",
+        "address": "B1",
+        "border": {
+          "top": {
+            "style": "dashed",
+            "color": "#000000"
+          },
+          "bottom": {
+            "style": "thick",
+            "color": "#FF0000"
+          },
+          "left": {
+            "style": "thick",
+            "color": "#FF0000"
+          },
+          "right": {
+            "style": "dashed",
+            "color": "#000000"
+          }
+        },
+        "hasExplicitBorder": true,
+        "numberFormat": "0.00E+00",
+        "hasExplicitNumberFormat": true,
+        "value": 1524155.677489,
+        "valueType": "number",
+        "formattedText": "1.52E+06"
+      },
+      "B2Border": {
+        "top": {
+          "style": "thick",
+          "color": "#FF0000"
+        },
+        "bottom": {
+          "style": "dashed",
+          "color": "#000000"
+        },
+        "left": {
+          "style": "thick",
+          "color": "#FF0000"
+        },
+        "right": {
+          "style": "dashed",
+          "color": "#000000"
+        }
+      }
+    },
+    "reopenPlanDigest": "sha256:b60dd41ace0adcbb5c1f4dfc4b30f3b9cac57bf323f60565b0c123b67e0231c5",
+    "reopenPlanEqual": false,
+    "liveUpdateAfterReopen": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "sessionId": "grid-session:a05-r01-reopen",
+      "sheet": "Sheet1",
+      "cell": "B1",
+      "address": "B1",
+      "border": {
+        "top": {
+          "style": "dashed",
+          "color": "#000000"
+        },
+        "bottom": {
+          "style": "thick",
+          "color": "#FF0000"
+        },
+        "left": {
+          "style": "thick",
+          "color": "#FF0000"
+        },
+        "right": {
+          "style": "dashed",
+          "color": "#000000"
+        }
+      },
+      "hasExplicitBorder": true,
+      "numberFormat": "0.00E+00",
+      "hasExplicitNumberFormat": true,
+      "value": 4002000.25,
+      "valueType": "number",
+      "formattedText": "4.00E+06"
+    },
+    "invalidSnapshots": [
+      [
+        "stylesType",
+        "ValueError"
+      ],
+      [
+        "borderStyle",
+        "ValueError"
+      ],
+      [
+        "formatCode",
+        "ValueError"
+      ],
+      [
+        "printViewType",
+        "ValueError"
+      ],
+      [
+        "pageSetup",
+        "ValueError"
+      ],
+      [
+        "freezeRow",
+        "ValueError"
+      ],
+      [
+        "extraKey",
+        "ValueError"
+      ]
+    ],
+    "undoRedo": {
+      "undoSchemasValid": true,
+      "redoSchemasValid": true,
+      "undoSnapshotsMatch": true,
+      "redoSnapshotsMatch": true,
+      "finalPlanPages": 6
+    },
+    "clearRestoresLegacy": true,
+    "errorAudit": {
+      "errorCount": 63,
+      "codes": [
+        "invalid_command",
+        "not_found",
+        "validation_failed"
+      ],
+      "reasons": [
+        "duplicate_border_edge",
+        "duplicate_page_break",
+        "empty_redo_stack",
+        "empty_undo_stack",
+        "freeze_cols_out_of_range",
+        "freeze_rows_out_of_range",
+        "invalid_border_color",
+        "invalid_border_edges",
+        "invalid_border_style",
+        "invalid_cell",
+        "invalid_cols_per_page",
+        "invalid_freeze_col_count",
+        "invalid_freeze_row_count",
+        "invalid_number_format",
+        "invalid_orientation",
+        "invalid_page_break",
+        "invalid_page_breaks",
+        "invalid_page_setup",
+        "invalid_range",
+        "invalid_rows_per_page",
+        "page_break_out_of_range",
+        "print_page_limit_exceeded",
+        "range_out_of_bounds",
+        "range_too_large",
+        "reversed_range",
+        "sheet_not_found"
+      ],
+      "atomicChecks": 63,
+      "failedAtomic": [],
+      "allCleanJson": true,
+      "missingRequired": []
+    },
+    "errorSchema": {
+      "count": 63,
+      "invalid": [],
+      "reasonCount": 26
+    }
+  }
+}

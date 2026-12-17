@@ -1,0 +1,127 @@
+{
+  "task": "EXT-A05",
+  "contractVersion": "1.0.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-17T17:38:04+0800",
+  "pass": 23,
+  "fail": 0,
+  "scope": "A05 headless borders/number formats/freeze panes/print area/page setup/page breaks/pagination, snapshot undo and PACT errors/capabilities",
+  "results": [
+    {
+      "id": "B01_contract_version",
+      "ok": true,
+      "detail": "1.0.0"
+    },
+    {
+      "id": "B02_frozen_contracts_56_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B03_ext_a05_prestate_allowed_scope_authorized_guard_boundary",
+      "ok": true,
+      "detail": "{\"protectedCount\": 1549, \"protectedDiffs\": [], \"allowedScope\": [\"editors/grid/README.md\", \"editors/grid/editor.py\", \"editors/grid/workbook.py\"], \"allowedScopeChanged\": [\"editors/grid/README.md\", \"editors/grid/editor.py\", \"editors/grid/workbook.py\"], \"guardRunnersInProtected\": true, \"guardRunnersUnchanged\": true, \"otherGuardsProtectedUnchanged\": true, \"authorizedGuardOriginalHashes\": {\"tools/ext_c05/run_ext_c05_tests.py\": \"72fdbd5f02c31c8e365493d1cd761350d6edcf2fddaf883f4b8a8e769eb97987\"}, \"authorizedGuardNewHashes\": {\"tools/ext_c05/run_ext_c05_tests.py\": \"ba447815a9de349da0103106d1750a5ce1faefbe507393e5b608dbda550c62dc\"}, \"authorizedGuardChanged\": [\"tools/ext_c05/run_ext_c05_tests.py\"], \"authorizedGuardMarkersOk\": true, \"referenceDiffs\": [], \"contractsDiff\": [], \"catalogSha\": \"0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe\"}"
+    },
+    {
+      "id": "B04_static_stdlib_only_no_forbidden_tokens_and_thin_wrapper",
+      "ok": true,
+      "detail": "{\"gridFiles\": [\"__init__.py\", \"address.py\", \"editor.py\", \"envelope.py\", \"formula.py\", \"hub.py\", \"pivot.py\", \"style.py\", \"views.py\", \"workbook.py\"], \"badImports\": [], \"badTokens\": [], \"fsImports\": [], \"wrapperImports\": [\"__future__\", \"os\", \"subprocess\", \"sys\", \"pathlib\"], \"wrapperOk\": true, \"readmeOk\": true}"
+    },
+    {
+      "id": "S01_borders_range_edges_outline_queries_clear_and_apply_schema",
+      "ok": true,
+      "detail": "{\"r1\": {\"range\": \"A1:B2\", \"style\": \"thin\", \"color\": \"#FF0000\", \"cellCount\": 4}, \"styleA1Initial\": {\"top\": {\"style\": \"thin\", \"color\": \"#FF0000\"}, \"bottom\": {\"style\": \"thin\", \"color\": \"#FF0000\"}, \"left\": {\"style\": \"thin\", \"color\": \"#FF0000\"}, \"right\": {\"style\": \"thin\", \"color\": \"#FF0000\"}}, \"styleA1AfterSide\": {\"top\": {\"style\": \"thick\", \"color\": \"#000000\"}, \"bottom\": {\"style\": \"thin\", \"color\": \"#FF0000\"}, \"left\": {\"style\": \"thick\", \"color\": \"#000000\"}, \"right\": {\"style\": \"thin\", \"color\": \"#FF0000\"}}, \"outlineCount\": 9, \"outlineB2\": {\"top\": {\"style\": \"thin\", \"color\": \"#000000\"}, \"bottom\": {\"style\": \"thin\", \"color\": \"#000000\"}, \"left\": {\"style\": \"thin\", \"color\": \"#000000\"}, \"right\": {\"style\": \"thin\", \"color\": \"#000000\"}}, \"clearedSnapshotHasStylesKey\": false, \"idempotentNoChange\": null}"
+    },
+    {
+      "id": "S02_border_validation_errors_atomic_adjacent_independence",
+      "ok": true,
+      "detail": "{\"errorScopes\": {\"style\": true, \"colorName\": true, \"colorShort\": true, \"colorHex\": true, \"edgeName\": true, \"edgeEmpty\": true, \"edgeDup\": true, \"rangeEmpty\": true, \"rangeMalformed\": true, \"rangeReversed\": true, \"rangeTriple\": true, \"rangeOob\": true, \"rangeLarge\": true, \"sheetMissing\": true, \"cellInvalid\": true, \"rangeStyleReversed\": true}, \"snapshotUnchanged\": true, \"adjacentA1\": {\"top\": {\"style\": \"none\", \"color\": null}, \"bottom\": {\"style\": \"none\", \"color\": null}, \"left\": {\"style\": \"none\", \"color\": null}, \"right\": {\"style\": \"none\", \"color\": null}}, \"adjacentB1\": {\"top\": {\"style\": \"dashed\", \"color\": \"#445566\"}, \"bottom\": {\"style\": \"none\", \"color\": null}, \"left\": {\"style\": \"none\", \"color\": null}, \"right\": {\"style\": \"none\", \"color\": null}}}"
+    },
+    {
+      "id": "F01_number_format_matrix_half_away_grouping_percent_scientific_types",
+      "ok": true,
+      "detail": "{\"cases\": 47, \"mismatches\": [], \"samples\": [{\"code\": \"0\", \"value\": \"2.5\", \"type\": \"number\", \"formatted\": \"3\"}, {\"code\": \"0\", \"value\": \"3.5\", \"type\": \"number\", \"formatted\": \"4\"}, {\"code\": \"0.00\", \"value\": \"2.675\", \"type\": \"number\", \"formatted\": \"2.67\"}, {\"code\": \"#,##0.00\", \"value\": \"1234.567\", \"type\": \"number\", \"formatted\": \"1,234.57\"}, {\"code\": \"0.0%\", \"value\": \"0.125\", \"type\": \"number\", \"formatted\": \"12.5%\"}, {\"code\": \"0.00E+00\", \"value\": \"999.999\", \"type\": \"number\", \"formatted\": \"1.00E+03\"}, {\"code\": \"0.00\", \"value\": \"0007\", \"type\": \"text\", \"formatted\": \"0007\"}, {\"code\": \"0.00\", \"value\": \"True\", \"type\": \"boolean\", \"formatted\": \"TRUE\"}, {\"code\": \"0.00\", \"value\": \"#DIV/0!\", \"type\": \"error\", \"formatted\": \"#DIV/0!\"}, {\"code\": \"0.00\", \"value\": \"None\", \"type\": \"null\", \"formatted\": \"\"}]}"
+    },
+    {
+      "id": "F02_number_format_range_clear_general_idempotence_errors",
+      "ok": true,
+      "detail": "{\"A1\": {\"format\": \"#,##0.00\", \"formattedText\": \"1,234.57\"}, \"B1Text0007\": \"0007\", \"date\": \"2024-01-02\", \"C1EmptyThenValue\": [\"\", \"13%\"], \"noChange\": true, \"errors\": {\"badCode\": true, \"lowerGeneral\": true, \"revRange\": true, \"badRange\": true, \"oobRange\": true, \"noSheet\": true}, \"legacyShapeRestored\": true, \"stylesKeyAfterClear\": false, \"idempotenceRevisionUnchanged\": true, \"AA1\": \"5.0\"}"
+    },
+    {
+      "id": "F03_formula_cache_live_display_text_error_bool_unicode_rules",
+      "ok": true,
+      "detail": "{\"B1Before\": \"6.00\", \"B1After\": \"7.67\", \"B1Value\": 7.665000000000001, \"formulaRecord\": {\"valueType\": \"formulaText\", \"value\": \"=A1*A2\", \"cachedValue\": 7.665000000000001, \"cachedType\": \"number\"}, \"B1Scientific\": \"7.67E+00\", \"stringFormula\": {\"text\": \"0007\", \"valueType\": \"text\"}, \"errorFormula\": {\"text\": \"#VALUE!\", \"valueType\": \"error\"}, \"boolText\": \"TRUE\", \"unicodeText\": \"中文 0007\", \"errors\": [true, true]}"
+    },
+    {
+      "id": "Z01_freeze_panes_combinations_bounds_get_clear_schema",
+      "ok": true,
+      "detail": "{\"default\": {\"scrollableStartCell\": \"A1\", \"frozen\": false}, \"r1c2\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"grid-session:a05-z01\", \"sheet\": \"Sheet1\", \"freezeRowCount\": 1, \"freezeColCount\": 2, \"frozenRows\": [1], \"frozenCols\": [\"A\", \"B\"], \"frozen\": true, \"scrollableStartCell\": \"C2\", \"scrollableStartRow\": 2, \"scrollableStartColumn\": 3}, \"r0c2\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"grid-session:a05-z01\", \"sheet\": \"Sheet1\", \"freezeRowCount\": 0, \"freezeColCount\": 2, \"frozenRows\": [], \"frozenCols\": [\"A\", \"B\"], \"frozen\": true, \"scrollableStartCell\": \"C1\", \"scrollableStartRow\": 1, \"scrollableStartColumn\": 3}, \"r2c0\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"grid-session:a05-z01\", \"sheet\": \"Sheet1\", \"freezeRowCount\": 2, \"freezeColCount\": 0, \"frozenRows\": [1, 2], \"frozenCols\": [], \"frozen\": true, \"scrollableStartCell\": \"A3\", \"scrollableStartRow\": 3, \"scrollableStartColumn\": 1}, \"r1c1\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"grid-session:a05-z01\", \"sheet\": \"Sheet1\", \"freezeRowCount\": 1, \"freezeColCount\": 1, \"frozenRows\": [1], \"frozenCols\": [\"A\"], \"frozen\": true, \"scrollableStartCell\": \"B2\", \"scrollableStartRow\": 2, \"scrollableStartColumn\": 2}, \"cap\": {\"freezeRowCount\": 10000, \"freezeColCount\": 500, \"scrollableStartCell\": \"SG10001\"}, \"errors\": {\"negRow\": true, \"boolRow\": true, \"floatRow\": true, \"strCol\": true, \"negCol\": true, \"rowCap\": true, \"colCap\": true, \"noSheet\": true}, \"noChange\": true, \"printViewKeyAfterClear\": false, \"legacyRestored\": true}"
+    },
+    {
+      "id": "Z02_freeze_style_print_view_readonly_pivot_fresh_undo_redo",
+      "ok": true,
+      "detail": "{\"cellsUnchanged\": true, \"pivotStaleAfterViewOps\": false, \"chartStaleAfterViewOps\": false, \"undo1PrintView\": {\"schema\": \"grid.print-view.v1\", \"freezePanes\": {\"Sheet1\": {\"rowCount\": 1, \"colCount\": 0}}, \"pageSetup\": {}, \"printArea\": {\"Sheet1\": \"A1:D2\"}, \"pageBreaks\": {}}, \"undo2PrintView\": {\"schema\": \"grid.print-view.v1\", \"freezePanes\": {\"Sheet1\": {\"rowCount\": 1, \"colCount\": 0}}, \"pageSetup\": {}, \"printArea\": {}, \"pageBreaks\": {}}, \"undo1Valid\": true, \"redoValid\": true}"
+    },
+    {
+      "id": "P01_print_area_page_setup_breaks_validation_idempotence_errors",
+      "ok": true,
+      "detail": "{\"printArea\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"grid-session:a05-p01\", \"sheet\": \"Sheet1\", \"printArea\": \"A1:D20\", \"effectivePrintArea\": \"A1:D20\", \"printAreaSource\": \"explicit\", \"bounds\": {\"range\": \"A1:D20\", \"startRow\": 1, \"startColumn\": 1, \"endRow\": 20, \"endColumn\": 4, \"rowCount\": 20, \"colCount\": 4, \"cellCount\": 80}}, \"pageSetupDefault\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"grid-session:a05-p01\", \"sheet\": \"Sheet1\", \"rowsPerPage\": 20, \"colsPerPage\": 8, \"orientation\": \"portrait\", \"pageSetup\": {\"rowsPerPage\": 20, \"colsPerPage\": 8, \"orientation\": \"portrait\"}, \"isDefault\": true}, \"pageSetupLandscape\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"grid-session:a05-p01\", \"sheet\": \"Sheet1\", \"rowsPerPage\": 10, \"colsPerPage\": 4, \"orientation\": \"landscape\", \"pageSetup\": {\"rowsPerPage\": 10, \"colsPerPage\": 4, \"orientation\": \"landscape\"}, \"isDefault\": false}, \"pageSetupPartial\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"grid-session:a05-p01\", \"sheet\": \"Sheet1\", \"rowsPerPage\": 5, \"colsPerPage\": 4, \"orientation\": \"landscape\", \"pageSetup\": {\"rowsPerPage\": 5, \"colsPerPage\": 4, \"orientation\": \"landscape\"}, \"isDefault\": false}, \"resetDefault\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"grid-session:a05-p01\", \"sheet\": \"Sheet1\", \"rowsPerPage\": 20, \"colsPerPage\": 8, \"orientation\": \"portrait\", \"pageSetup\": {\"rowsPerPage\": 20, \"colsPerPage\": 8, \"orientation\": \"portrait\"}, \"isDefault\": true}, \"breaks\": [{\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"grid-session:a05-p01\", \"sheet\": \"Sheet1\", \"rowBreaks\": [5], \"colBreaks\": [3], \"pageBreaks\": {\"rowBreaks\": [5], \"colBreaks\": [3]}}, {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"grid-session:a05-p01\", \"sheet\": \"Sheet1\", \"rowBreaks\": [2, 7], \"colBreaks\": [3], \"pageBreaks\": {\"rowBreaks\": [2, 7], \"colBreaks\": [3]}}, {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"grid-session:a05-p01\", \"sheet\": \"Sheet1\", \"rowBreaks\": [2, 7], \"colBreaks\": [], \"pageBreaks\": {\"rowBreaks\": [2, 7], \"colBreaks\": []}}, {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"grid-session:a05-p01\", \"sheet\": \"Sheet1\", \"rowBreaks\": [], \"colBreaks\": [], \"pageBreaks\": {\"rowBreaks\": [], \"colBreaks\": []}}], \"clearedPrintArea\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"grid-session:a05-p01\", \"sheet\": \"Sheet1\", \"printArea\": null, \"effectivePrintArea\": null, \"printAreaSource\": \"empty\", \"bounds\": null}, \"errors\": {\"areaMalformed\": true, \"areaReversed\": true, \"areaOob\": true, \"areaLarge\": true, \"areaNoSheet\": true, \"rowsZero\": true, \"rowsBig\": true, \"rowsFloat\": true, \"rowsBool\": true, \"colsZero\": true, \"colsBig\": true, \"orientation\": true, \"unknownField\": true, \"breakNoArea\": true, \"breakDup\": true, \"breakStart\": true, \"breakEnd\": true, \"breakColEnd\": true, \"breakBool\": true, \"breakFloat\": true, \"breakType\": true, \"areaBreakConflict\": true}, \"stateAfterConflictUnchanged\": true}"
+    },
+    {
+      "id": "P02_print_plan_empty_explicit_small_nondiv_breaks_priority_auto",
+      "ok": true,
+      "detail": "{\"empty\": {\"pageCount\": 0, \"empty\": true}, \"pages\": {\"pageCount\": 4, \"ranges\": [\"A1:B5\", \"C1:D5\", \"A6:B10\", \"C6:D10\"], \"usedRanges\": [\"A1\", \"C2\", \"B6\", \"D10\"], \"rowBands\": [{\"startRow\": 1, \"endRow\": 5}, {\"startRow\": 6, \"endRow\": 10}], \"colBands\": [{\"startColumn\": 1, \"endColumn\": 2}, {\"startColumn\": 3, \"endColumn\": 4}]}, \"small\": {\"ranges\": [\"A1:C3\"], \"usedRanges\": [\"A2\"]}, \"nondiv\": [\"A1:B3\", \"C1:D3\", \"E1:E3\", \"A4:B6\", \"C4:D6\", \"E4:E6\", \"A7:B7\", \"C7:D7\", \"E7\"], \"breakPriority\": {\"pageCount\": 12, \"ranges\": [\"A1:B4\", \"C1:E4\", \"F1:H4\", \"I1:J4\", \"A5:B8\", \"C5:E8\", \"F5:H8\", \"I5:J8\", \"A9:B10\", \"C9:E10\", \"F9:H10\", \"I9:J10\"]}, \"auto\": {\"effectivePrintArea\": \"A1:D20\", \"pageCount\": 4, \"usedRanges\": [\"A1\", null, null, \"D20\"]}}"
+    },
+    {
+      "id": "P03_print_plan_readonly_source_digest_sensitivity_and_page_limit",
+      "ok": true,
+      "detail": "{\"pageCount\": 4, \"digests\": [\"sha256:bcaf0553132665d8dcdb59e84aa9bd9134b53b1e3fe53baa603c4f48fc604b19\", \"sha256:a80e8c22811ecdae2e726477b19d7bbd64a7e2548cb37efea830ffe08a13c753\", \"sha256:7dc7b10eb421f40945aedddd682b7274fd68c5f3aed673f0da02d7b6093f7025\", \"sha256:073ee16936223f906a30926dc39aa7a7e062fa2da9270731d6ed6cdc1606e995\"], \"sourceDigests\": [\"sha256:52a5ef276bf0bfadab3d12d6cb4f9b00e6f5a348fb9797ccbd077414a4c5e3e9\", \"sha256:0bbd459178166f231413e242033daf48a94891c3511136fd12d93cddc5602d08\", \"sha256:4764ad9c2cda0df0d79664a92ebf7e9ffece58544efafb8c3f689f5c9192fc0b\", \"sha256:477886f776cffb46e51bb70476283ff62e4a7483d9a52012fb2232c8393ac139\"], \"readOnlyPreserved\": true, \"pageLimitError\": {\"ok\": false, \"errorCode\": \"validation_failed\", \"errorReason\": \"print_page_limit_exceeded\"}, \"exact1000Pages\": {\"pageCount\": 1000, \"lastRange\": \"AX20\"}}"
+    },
+    {
+      "id": "P04_page_break_area_conflicts_clear_atomic",
+      "ok": true,
+      "detail": "{\"errors\": [{\"ok\": false, \"errorCode\": \"validation_failed\", \"errorReason\": \"page_break_out_of_range\"}, {\"ok\": false, \"errorCode\": \"validation_failed\", \"errorReason\": \"page_break_out_of_range\"}, {\"ok\": false, \"errorCode\": \"validation_failed\", \"errorReason\": \"duplicate_page_break\"}, {\"ok\": false, \"errorCode\": \"validation_failed\", \"errorReason\": \"page_break_out_of_range\"}], \"partialBreakUpdate\": {\"rowBreaks\": [5], \"colBreaks\": [3]}, \"validClearBreak\": true, \"cleared\": {\"printArea\": null, \"rowBreaks\": []}}"
+    },
+    {
+      "id": "R01_snapshot_legacy_shape_styles_printview_reopen_validation",
+      "ok": true,
+      "detail": "{\"legacyKeys\": [\"displayName\", \"schema\", \"sheets\"], \"styleOnlyKeys\": [\"displayName\", \"schema\", \"sheets\", \"styles\"], \"printOnlyKeys\": [\"displayName\", \"printView\", \"schema\", \"sheets\"], \"completeKeys\": [\"displayName\", \"printView\", \"schema\", \"sheets\", \"styles\"], \"reopenEqual\": true, \"reopenStyles\": {\"A1\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"grid-session:a05-r01-reopen\", \"sheet\": \"Sheet1\", \"cell\": \"A1\", \"address\": \"A1\", \"border\": {\"top\": {\"style\": \"dashed\", \"color\": \"#000000\"}, \"bottom\": {\"style\": \"thick\", \"color\": \"#FF0000\"}, \"left\": {\"style\": \"dashed\", \"color\": \"#000000\"}, \"right\": {\"style\": \"thick\", \"color\": \"#FF0000\"}}, \"hasExplicitBorder\": true, \"numberFormat\": \"#,##0.00\", \"hasExplicitNumberFormat\": true, \"value\": 1234.567, \"valueType\": \"number\", \"formattedText\": \"1,234.57\"}, \"B1\": {\"ok\": true, \"contractVersion\": \"1.0.0\", \"sessionId\": \"grid-session:a05-r01-reopen\", \"sheet\": \"Sheet1\", \"cell\": \"B1\", \"address\": \"B1\", \"border\": {\"top\": {\"style\": \"dashed\", \"color\": \"#000000\"}, \"bottom\": {\"style\": \"thick\", \"color\": \"#FF0000\"}, \"left\": {\"style\": \"thick\", \"color\": \"#FF0000\"}, \"right\": {\"style\": \"dashed\", \"color\": \"#000000\"}}, \"hasExplicitBorder\": true, \"numberFormat\": \"0.00E+00\", \"hasExplicitNumberFormat\": true, \"value\": 1524155.677489, \"valueType\": \"number\", \"formattedText\": \"1.52E+06\"}, \"B2Border\": {\"top\": {\"style\": \"thick\", \"color\": \"#FF0000\"}, \"bottom\": {\"style\": \"dashed\", \"color\": \"#000000\"}, \"left\": {\"style\": \"thick\", \"color\": \"#FF0000\"}, \"right\": {\"style\": \"dashed\", \"color\": \"#000000\"}}}, \"reopenPlanEqual\": true, \"liveUpdateAfterReopen\": \"4.00E+06\", \"invalidSnapshots\": [[\"stylesType\", \"ValueError\"], [\"borderStyle\", \"ValueError\"], [\"formatCode\", \"ValueError\"], [\"printViewType\", \"ValueError\"], [\"pageSetup\", \"ValueError\"], [\"freezeRow\", \"ValueError\"], [\"extraKey\", \"ValueError\"]], \"clearRestoresLegacy\": true}"
+    },
+    {
+      "id": "R02_undo_redo_chain_restores_borders_formats_freeze_print_snapshots",
+      "ok": true,
+      "detail": "{\"applySchemasValid\": true, \"undoSchemasValid\": true, \"redoSchemasValid\": true, \"undoSnapshotsMatch\": true, \"redoSnapshotsMatch\": true, \"finalRestored\": true, \"extraUndoReason\": \"empty_undo_stack\", \"extraRedoReason\": \"empty_redo_stack\", \"finalFormatted\": {\"A1\": \"5.00\", \"B1\": \"0007\", \"C1\": \"10.00\"}, \"finalPlanPages\": 6}"
+    },
+    {
+      "id": "U01_existing_filter_sort_formula_pivot_chart_style_address_compat",
+      "ok": true,
+      "detail": "{\"filteredHiddenRows\": [3, 4, 5, 6], \"sortValuesDesc\": [10, 7, 5, 2], \"undoValues\": [10, 2, 5, 7], \"formulaE6\": {\"before\": 24, \"afterSort\": 24, \"text\": \"24\"}, \"pivotStaleAfterStyle\": false, \"pivotStaleAfterFilter\": false, \"pivotStaleAfterSort\": true, \"pivotStaleAfterUndo\": false, \"styleAddressBoundC1\": \"10.00\", \"printPagesAfterSort\": 6}"
+    },
+    {
+      "id": "U02_unicode_sheet_large_10k_range_multi_letter_max_cell_boundaries",
+      "ok": true,
+      "detail": "{\"unicode\": {\"sheet\": \"数据表\", \"A1\": \"1,234.50\", \"B1\": \"中文 0007\", \"A2\": \"-0.13\", \"borderA1\": {\"top\": {\"style\": \"double\", \"color\": \"#00AAFF\"}, \"bottom\": {\"style\": \"double\", \"color\": \"#00AAFF\"}, \"left\": {\"style\": \"double\", \"color\": \"#00AAFF\"}, \"right\": {\"style\": \"double\", \"color\": \"#00AAFF\"}}, \"freeze\": \"B2\", \"plan\": {\"pageCount\": 4, \"printArea\": \"A1:B2\", \"digest\": \"sha256:54370518cb2a7313551d659cfa0851dd585b5f561609bcf72a1761fa4366d5b0\"}, \"reopenEqual\": true, \"reopenPlanEqual\": true}, \"largeRange\": {\"cellCount\": 10000, \"storedBorderCells\": 10000, \"A1Explicit\": true, \"CV100Explicit\": true}, \"maxCell\": {\"top\": {\"style\": \"none\", \"color\": null}, \"bottom\": {\"style\": \"none\", \"color\": null}, \"left\": {\"style\": \"medium\", \"color\": \"#010203\"}, \"right\": {\"style\": \"none\", \"color\": null}}, \"multiLetter\": {\"AA1\": \"0.00\", \"AB2\": \"0.00\"}, \"errors\": [{\"ok\": false, \"errorCode\": \"validation_failed\", \"errorReason\": \"range_too_large\"}, {\"ok\": false, \"errorCode\": \"validation_failed\", \"errorReason\": \"reversed_range\"}]}"
+    },
+    {
+      "id": "A01_a05_capability_profile_summary_api_and_scope",
+      "ok": true,
+      "detail": "{\"profile\": {\"profileId\": \"excel-style-print-a05-headless\", \"label\": \"A05 Excel 样式、冻结窗格与分页打印（内部无头扩展）\", \"referenceKind\": \"internal-headless-profile\", \"task\": \"EXT-A05\", \"catalogId\": \"A05\", \"gapCardId\": \"GAP-EXT-excel-A05-macos-arm64\", \"notRealDesktopAcceptance\": true}, \"summary\": {\"supported\": 4, \"limited_degradation\": 1, \"unsupported\": 1, \"unverified_external\": 2}, \"statuses\": {\"a05_borders_ranges\": \"supported\", \"a05_number_formats\": \"supported\", \"a05_freeze_and_print_pagination\": \"supported\", \"a05_snapshot_undo_atomic_errors\": \"supported\", \"a05_format_view_scope_limitations\": \"limited_degradation\", \"a05_native_excel_style_print_gui_export\": \"unsupported\", \"a05_real_excel_wps_reopen_print_parity\": \"unverified_external\", \"a05_real_gui_input_system_print_visual_parity\": \"unverified_external\"}, \"total\": 8}"
+    },
+    {
+      "id": "A02_a05_external_unverified_report_false_features_no_launch",
+      "ok": true,
+      "detail": "{\"verified\": false, \"features\": {\"excelWpsStyleReopenParity\": false, \"excelWpsFreezePaneParity\": false, \"excelWpsPrintAreaPageSetupParity\": false, \"nativeXlsxStyleWriteBack\": false, \"nativeXlsxFreezePrintWriteBack\": false, \"realPrinterOutputParity\": false, \"guiPrintPreviewInteraction\": false, \"inputMethodVisualExportParity\": false}, \"softwareStatement\": \"Microsoft Excel and WPS spreadsheet desktop software were not downloaded, installed or launched by this card; real Excel/WPS style/freeze/print-area reopen parity, native xlsx style/page-setup write-back, printer rendering and visual print acceptance were not compared\", \"noLaunchStatement\": \"This card did not launch, install, download or connect to Excel, WPS, any GUI toolkit, printer driver or any real user workbook/data/config.\"}"
+    },
+    {
+      "id": "E01_errors_shape_reasons_codes_atomic_state_json_clean",
+      "ok": true,
+      "detail": "{\"errorCount\": 63, \"codes\": [\"invalid_command\", \"not_found\", \"validation_failed\"], \"reasons\": [\"duplicate_border_edge\", \"duplicate_page_break\", \"empty_redo_stack\", \"empty_undo_stack\", \"freeze_cols_out_of_range\", \"freeze_rows_out_of_range\", \"invalid_border_color\", \"invalid_border_edges\", \"invalid_border_style\", \"invalid_cell\", \"invalid_cols_per_page\", \"invalid_freeze_col_count\", \"invalid_freeze_row_count\", \"invalid_number_format\", \"invalid_orientation\", \"invalid_page_break\", \"invalid_page_breaks\", \"invalid_page_setup\", \"invalid_range\", \"invalid_rows_per_page\", \"page_break_out_of_range\", \"print_page_limit_exceeded\", \"range_out_of_bounds\", \"range_too_large\", \"reversed_range\", \"sheet_not_found\"], \"missingRequired\": [], \"atomicChecks\": 63, \"failedAtomic\": [], \"allCleanJson\": true}"
+    },
+    {
+      "id": "B05_all_recorded_errors_pact_1_0_0_error_response_schema_valid",
+      "ok": true,
+      "detail": "{\"errorCount\": 63, \"invalid\": [], \"reasonCount\": 26}"
+    }
+  ]
+}

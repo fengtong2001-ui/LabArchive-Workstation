@@ -1,0 +1,24 @@
+# EXT-A05 环境与文件清单（01-env-and-files）
+
+时间：2026-12-17T17:38:02+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无第三方库/无网络；无新依赖下载/安装；无 GUI/Excel/WPS/Office/真实打印设备/外部桌面软件启动；未读写真实用户工作簿/配置）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：仅新增 editors/grid/style.py、tests/ext_a05、tools/ext_a05；最小修改既有允许 3 文件 editors/grid/{README.md,editor.py,workbook.py}；透明同步 1 个历史守卫 runner tools/ext_c05/run_ext_c05_tests.py 的 B03 守卫豁免段 ext_a05_scope（不改 C05 行为断言/ID/计数 24，原散列见 00 authorizedRegressionGuardOriginalHashes）；新增 EXT-A05 证据；交接 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；未改 editors/grid 其他既有文件、adapters/grid_formats、workers、16 既有主守卫、C04/C06/A06 守卫逻辑、其余既有 tests/tools、契约/夹具/旧证据/catalog/其余 40 任务。
+
+## changed/new source/test files (incl. 1 scope-synced historical guard runner)
+af7dcea81cffa044eea91a6a093b190a00178d9b688adb550811e6ba37404d82     26106  editors/grid/README.md
+27f3a3e00c89a61f65e046ebcce7369ae5a6ab567c87dd29cbd27a6b73c5d995     91058  editors/grid/editor.py
+15bb979d03fdac0ebd36a0d79be4fbb2be824162e4f80bafdd499e74bc1f22a5     23682  editors/grid/workbook.py
+ba447815a9de349da0103106d1750a5ce1faefbe507393e5b608dbda550c62dc    101799  tools/ext_c05/run_ext_c05_tests.py
+867c8eeda22211f39a4c250229f82b2bd1c4f4c97c31d6da91442daaf47832db     40517  editors/grid/style.py
+4ac45d3edd9be8ab133321ba47d2c6b22fd4f2cb7b222977b4f27503f8f7f107       580  tests/ext_a05/run_tests.py
+d1307da1a5a00ba093787d12545215da5a2aedb34832890678e116dfabbe93d8       777  tests/ext_a05/README.md
+bf2212cec565b9c75f1f5dee8f8723f22ba75ffb459a296f42e90409ee72b8f7     99474  tools/ext_a05/run_ext_a05_tests.py
+043565150ae72abeb6af7eaef66ef0b87fa60c78bd67e8c1fc2de88de62f6acc      1010  tools/ext_a05/README.md
+
+## 说明
+- 既有 editors/grid 3 文件原散列见 00-pre-state.json allowedScopeOriginalHashes；style.py 等新文件不进入 prestate 散列；16 个既有主守卫 runner 未改且在 prestate protectedTreeHashes 中 0 差异。
+- tools/ext_c05/run_ext_c05_tests.py 原 pre-edit 散列见 00-pre-state.json authorizedRegressionGuardOriginalHashes（捕获 00 时已排除该 runner，protectedTreeFileCount=1549）；上方为当前新散列，仅 B03 守卫豁免段新增 ext_a05_scope，未改 C05 断言 ID/计数 24；C05 旧 prestate/旧证据未改。
+- 00/01–10/ADR-21/README/WORKLOG 共 15 项证据；10 统一列证据散列（自身除外）；00-pre-state.json 捕获后未改。
+- 无第三方库/下载/安装/网络/GUI/Excel/WPS/Office/真实打印设备/外部桌面软件；临时测试输出只在全新临时目录。
+

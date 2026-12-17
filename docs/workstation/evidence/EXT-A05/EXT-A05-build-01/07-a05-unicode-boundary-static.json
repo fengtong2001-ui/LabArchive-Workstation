@@ -1,0 +1,258 @@
+{
+  "task": "EXT-A05",
+  "scenario": "A05 compatibility, Unicode sheet, large range, max cell and static boundary",
+  "result": {
+    "compatibility": {
+      "sortValuesDesc": [
+        10,
+        7,
+        5,
+        2
+      ],
+      "undoValues": [
+        10,
+        2,
+        5,
+        7
+      ],
+      "pivotStale": {
+        "afterStyle": false,
+        "afterFilter": false,
+        "afterSort": true,
+        "afterUndo": false
+      },
+      "styleAddressBoundC1": "10.00",
+      "formulaE6": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "grid-session:a05-u01",
+        "sheet": "Sheet1",
+        "cell": "E6",
+        "address": "E6",
+        "border": {
+          "top": {
+            "style": "none",
+            "color": null
+          },
+          "bottom": {
+            "style": "none",
+            "color": null
+          },
+          "left": {
+            "style": "none",
+            "color": null
+          },
+          "right": {
+            "style": "none",
+            "color": null
+          }
+        },
+        "hasExplicitBorder": false,
+        "numberFormat": "General",
+        "hasExplicitNumberFormat": false,
+        "value": 24,
+        "valueType": "number",
+        "formattedText": "24"
+      },
+      "printPages": 6
+    },
+    "unicode": {
+      "sheet": "数据表",
+      "A1Style": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "grid-session:a05-u02",
+        "sheet": "数据表",
+        "cell": "A1",
+        "address": "A1",
+        "border": {
+          "top": {
+            "style": "double",
+            "color": "#00AAFF"
+          },
+          "bottom": {
+            "style": "double",
+            "color": "#00AAFF"
+          },
+          "left": {
+            "style": "double",
+            "color": "#00AAFF"
+          },
+          "right": {
+            "style": "double",
+            "color": "#00AAFF"
+          }
+        },
+        "hasExplicitBorder": true,
+        "numberFormat": "#,##0.00",
+        "hasExplicitNumberFormat": true,
+        "value": 1234.5,
+        "valueType": "number",
+        "formattedText": "1,234.50"
+      },
+      "B1Style": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "grid-session:a05-u02",
+        "sheet": "数据表",
+        "cell": "B1",
+        "address": "B1",
+        "border": {
+          "top": {
+            "style": "double",
+            "color": "#00AAFF"
+          },
+          "bottom": {
+            "style": "double",
+            "color": "#00AAFF"
+          },
+          "left": {
+            "style": "double",
+            "color": "#00AAFF"
+          },
+          "right": {
+            "style": "double",
+            "color": "#00AAFF"
+          }
+        },
+        "hasExplicitBorder": true,
+        "numberFormat": "#,##0.00",
+        "hasExplicitNumberFormat": true,
+        "value": "中文 0007",
+        "valueType": "text",
+        "formattedText": "中文 0007"
+      },
+      "A2Style": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "grid-session:a05-u02",
+        "sheet": "数据表",
+        "cell": "A2",
+        "address": "A2",
+        "border": {
+          "top": {
+            "style": "double",
+            "color": "#00AAFF"
+          },
+          "bottom": {
+            "style": "double",
+            "color": "#00AAFF"
+          },
+          "left": {
+            "style": "double",
+            "color": "#00AAFF"
+          },
+          "right": {
+            "style": "double",
+            "color": "#00AAFF"
+          }
+        },
+        "hasExplicitBorder": true,
+        "numberFormat": "#,##0.00",
+        "hasExplicitNumberFormat": true,
+        "value": -0.125,
+        "valueType": "number",
+        "formattedText": "-0.13"
+      },
+      "freeze": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "grid-session:a05-u02",
+        "sheet": "数据表",
+        "freezeRowCount": 1,
+        "freezeColCount": 1,
+        "frozenRows": [
+          1
+        ],
+        "frozenCols": [
+          "A"
+        ],
+        "frozen": true,
+        "scrollableStartCell": "B2",
+        "scrollableStartRow": 2,
+        "scrollableStartColumn": 2
+      },
+      "planSummary": {
+        "pageCount": 4,
+        "printArea": "A1:B2",
+        "planDigest": "sha256:54370518cb2a7313551d659cfa0851dd585b5f561609bcf72a1761fa4366d5b0",
+        "sourceDigest": "sha256:0a1d1f3ce1dc2ca2de6e2d2f26b0b66a2f14e215fb827115076e93d46c623f81"
+      },
+      "reopenEqual": true,
+      "reopenPlanEqual": true
+    },
+    "largeRange": {
+      "cellCount": 10000,
+      "storedBorderCells": 10000
+    },
+    "maxCell": {
+      "ok": true,
+      "contractVersion": "1.0.0",
+      "sessionId": "grid-session:a05-u02-large",
+      "sheet": "Sheet1",
+      "cell": "XFD1048576",
+      "address": "XFD1048576",
+      "border": {
+        "top": {
+          "style": "none",
+          "color": null
+        },
+        "bottom": {
+          "style": "none",
+          "color": null
+        },
+        "left": {
+          "style": "medium",
+          "color": "#010203"
+        },
+        "right": {
+          "style": "none",
+          "color": null
+        }
+      },
+      "hasExplicitBorder": true,
+      "numberFormat": "General",
+      "hasExplicitNumberFormat": false,
+      "value": null,
+      "valueType": "null",
+      "formattedText": ""
+    },
+    "errors": [
+      {
+        "ok": false,
+        "errorCode": "validation_failed",
+        "errorReason": "range_too_large"
+      },
+      {
+        "ok": false,
+        "errorCode": "validation_failed",
+        "errorReason": "reversed_range"
+      }
+    ],
+    "boundaryStatic": {
+      "gridFiles": [
+        "__init__.py",
+        "address.py",
+        "editor.py",
+        "envelope.py",
+        "formula.py",
+        "hub.py",
+        "pivot.py",
+        "style.py",
+        "views.py",
+        "workbook.py"
+      ],
+      "badImports": [],
+      "badTokens": [],
+      "fsImports": [],
+      "wrapperImports": [
+        "__future__",
+        "os",
+        "subprocess",
+        "sys",
+        "pathlib"
+      ],
+      "wrapperOk": true
+    }
+  }
+}
