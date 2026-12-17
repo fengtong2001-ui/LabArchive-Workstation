@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-17",
-  "current": "WIN-01",
+  "current": "EXT-C06",
   "handoff": "HANDOFF.md",
   "tasks": [
     {
@@ -1286,6 +1286,25 @@
         "evidence/EXT-C04/EXT-C04-build-01/WORKLOG.md"
       ],
       "reviewer": "肥鱼独立复跑 tests/ext_c04 A/B：新 workdir/out-dir 两次 exit 0，25 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–08 场景 JSON 字节一致且与证据一致、无绝对临时路径；独立直接调用 PrismSession 冒烟验证 Grouped 子列数不一致拒绝 paired_alignment_mismatch 且引擎 0 调用、对齐 validate paired=true 与配对分析 unsupported_operation/paired_statistics_unverified 引擎 0 调用、XY 空 X 与排除 Y 拒绝且补齐/恢复后对齐、数值列声明类型拒绝文本、重复组名 casefold 拒绝、撤销后回到未对齐、重开后 layout 一致且可校验、旧 Column 表兼容；tests/prism 50/0 且 tests/prism/tools/prism 未改、tests/grid 56/0；既有全量套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、ext_a04 20/0、document 47/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0；m1 6/6 215 断言；tools/arch/check_deps.py 0 违规；check.py/--baseline 均 0；prestate 1454 受保护旧文件、参考夹具 7 文件、contracts 56 文件 0 变化，catalog.tsv SHA-256 0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe 未变，其他 36 项任务定义与立卡前一致；透明核对 16 个守卫 runner 仅新增 ext_c04_scope（= 各 prestate∩3 个 allowedScope 文件、均实际变更）与 prestate 预哈希对照、保留既有 scope/断言 ID/计数，09 的 16 项 scope/newHash 与 10 的 14 项证据自检散列核对通过；抽查 README/WORKLOG/ADR-17 与能力差异 3 supported/0 limited/2 unsupported/2 unverified_external，真实 Prism 桌面、原生 pzfx、配对统计数值未验已如实登记，无 GUI/外部软件/真实用户数据访问；无残留进程/__pycache__"
+    },
+    {
+      "id": "EXT-C06",
+      "phase": "EXT",
+      "title": "Prism 多图布局与 SVG 导出（C06 扩展）",
+      "depends": [
+        "MOD-C",
+        "EXT-C04",
+        "GAP-01"
+      ],
+      "role": "统计",
+      "scope": "editors/prism、SVG 布局导出（从 GAP-01 子卡 GAP-EXT-prism-C06-macos-arm64 立卡）",
+      "accept": "C06 通过：组合多图、误差线、显著性标记，输出 SVG；坐标与误差定义一致，放大后矢量清晰",
+      "resume": "在 editors/prism 增量实现多图组合布局、误差线、显著性标记与确定性纯矢量 SVG 导出（保持 Column/Grouped/XY 与 C01–C04/Q01 回归与 tests/prism 50/0、tests/ext_c04 25/0）",
+      "state": "TODO",
+      "owner": "",
+      "blocker": "",
+      "evidence": [],
+      "reviewer": ""
     }
   ]
 }

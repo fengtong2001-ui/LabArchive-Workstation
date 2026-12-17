@@ -1,5 +1,11 @@
 # 交接日志
 
+## 2026-12-17　按主人指示从 GAP-01 扩展子卡立卡 EXT-C06（Prism 多图布局与 SVG 导出）
+
+**来源**　主人指示「从扩展子卡里选功能继续」。EXT-C04 关闭后从 GAP-01 的 macOS P1 缺口选 **GAP-EXT-prism-C06-macos-arm64**（Prism C06 布局导出：组合多图、误差线、显著性标记，输出 SVG；通过条件：坐标与误差定义一致，放大后矢量清晰）立为正式扩展任务 **EXT-C06**，phase EXT、role 统计、depends MOD-C/EXT-C04/GAP-01、scope「editors/prism、SVG 布局导出（从 GAP-01 子卡 GAP-EXT-prism-C06-macos-arm64 立卡）」；其余 128 张扩展子卡保持证据记录，未改 WIN-01/REL-01/FULL-01/STAB-01 状态。
+
+**状态**　`tasks.json`：新增 EXT-C06（TODO，current 切到 EXT-C06）；37→38 tasks、DONE 33/38；`check.py --sync` 重建 STATUS.md；待派叮咚鸡。注：EXT-C06 若仅改 `editors/prism/{__init__.py,README.md,session.py}` + 新文件，现有 16 个守卫的 `ext_c04_scope` 已覆盖、无需再改守卫；若改 `graph.py` 等其他既有文件须按先例加 `ext_c06_scope`。
+
 ## 2026-12-17　EXT-C04 独立复核通过，置 DONE（工单 EXT-C04-build-01）
 
 **复核**　肥鱼在全新 workdir/out-dir 串行复跑 `tests/ext_c04/run_tests.py` A/B 两次均 exit 0，`SUMMARY EXT-C04 pass=25 fail=0 contractVersion=1.0.0`；02 去 `ranAt` 与证据一致、03–08 场景 JSON A/B 逐字节一致且与证据一致、无绝对临时路径；独立直接调用 `PrismSession` 冒烟：Grouped 两组子列数不一致 `validate_paired_mapping()` 返回 `validation_failed/paired_alignment_mismatch`（issue `paired_subcolumn_count_mismatch`）且统计引擎 0 调用；对齐后返回 paired=true、配对 `run_analysis(pairing=...)` 返回 `unsupported_operation/paired_statistics_unverified` 且引擎 0 调用不伪造配对统计；XY 空 X 与排除 Y 拒绝、补齐 X/恢复 Y 后对齐；数值列声明类型拒绝文本；重复组名 casefold 拒绝；撤销后回到未对齐状态；重开后 layout 一致且可校验；旧 Column 表兼容（`validate_paired_mapping` 拒绝 paired_table_kind_unsupported）。`tests/prism` 50/0 且 `tests/prism`/`tools/prism` 未改、`tests/grid` 56/0；既有全量套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、grid 56/0、ext_a04 20/0、document 47/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0 全 exit 0；`tests/m1` 6/6、215 断言；`tools/arch/check_deps.py` 0 违规；`check.py`/`--baseline` 均 0。独立核对 prestate 1454 受保护旧文件 0 差异、参考夹具 7、contracts 56、`catalog.tsv` SHA-256 `0ece6bac…` 0 变化，其他 36 项任务与立卡前一致；透明核对 16 个守卫 runner 仅新增 `ext_c04_scope`（= 各 prestate∩3 个 allowedScope 文件、均实际变更，预哈希对照写法正确）并保留既有守卫逻辑/检查 ID/计数，09 的 16 项新散列与 scope、10 的 14 项证据自检散列核对通过；抽查 README/WORKLOG/ADR-17 与能力差异 3 supported/0 limited/2 unsupported/2 unverified_external，真实 Prism 桌面/GUI/原生 pzfx/配对统计数值未验已如实登记，无外部软件/GUI/真实用户数据访问；无 `__pycache__`/残留进程。
