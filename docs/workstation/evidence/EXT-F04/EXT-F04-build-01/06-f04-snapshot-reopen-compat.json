@@ -1,0 +1,258 @@
+{
+  "task": "EXT-F04",
+  "scenario": "F04 optional sections key, reopen parity, strict validation and legacy export mapping",
+  "result": {
+    "R01": {
+      "legacyKeys": [
+        "blocks",
+        "bookmarks",
+        "comments",
+        "documentId",
+        "fields",
+        "header",
+        "pageCapacity",
+        "pageUnits",
+        "schema",
+        "sections",
+        "sessionId",
+        "sources",
+        "styles",
+        "title",
+        "version"
+      ],
+      "explicitKeys": [
+        "blocks",
+        "bookmarks",
+        "comments",
+        "documentId",
+        "fields",
+        "header",
+        "pageCapacity",
+        "pageUnits",
+        "schema",
+        "sections",
+        "sessionId",
+        "sources",
+        "styles",
+        "title",
+        "version"
+      ],
+      "explicitSectionIds": [
+        "section-0001"
+      ],
+      "undoRemovedSections": true,
+      "legacyReopenEqual": false
+    },
+    "R02": {
+      "sectionIds": [
+        "section-0001",
+        "section-0002",
+        "section-0003"
+      ],
+      "orientations": [
+        "portrait",
+        "landscape",
+        "portrait"
+      ],
+      "numbering": [
+        {
+          "mode": "restart",
+          "start": 1,
+          "format": "decimal"
+        },
+        {
+          "mode": "restart",
+          "start": 5,
+          "format": "decimal"
+        },
+        {
+          "mode": "continue",
+          "start": null,
+          "format": "decimal"
+        }
+      ],
+      "names": [
+        "",
+        "横向数据节",
+        "尾节"
+      ],
+      "pageCount": 6,
+      "pageNumbers": [
+        1,
+        2,
+        5,
+        6,
+        7,
+        8
+      ],
+      "pageOrientation": [
+        "portrait",
+        "portrait",
+        "landscape",
+        "landscape",
+        "landscape",
+        "portrait"
+      ],
+      "headerTexts": [
+        "",
+        "",
+        "横节页眉 5/6 节内 1/3",
+        "横节页眉 6/6 节内 2/3",
+        "横节页眉 7/6 节内 3/3",
+        "尾节页眉 8 1"
+      ],
+      "footerTexts": [
+        "",
+        "",
+        "横节页脚 5",
+        "横节页脚 6",
+        "横节页脚 7",
+        "尾节页脚"
+      ],
+      "planDigest": "sha256:cedface1275296d0fff08937e31352ad7c0fd187a2b43ebe9700c05ccd8034a5",
+      "snapshotEqual": true,
+      "pagesEqual": true,
+      "blockSpansEqual": true,
+      "tableSplitsEqual": true
+    },
+    "R03": {
+      "validReopen": true,
+      "badSnapshots": [
+        {
+          "tag": "wrong_schema",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "extra_container_field",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "empty_sections",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "extra_record_field",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "missing_record_field",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "duplicate_section_id",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "invalid_section_id",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "invalid_orientation",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "negative_margin",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "missing_margin_key",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "unknown_margin_key",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "bad_placeholder",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "long_header",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "non_string_header",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "bad_number_format",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "bad_number_mode",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "continue_with_start",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "restart_zero",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "section_count_too_small",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "section_count_too_large",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "break_at_start",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "no_sections_with_break",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "blocks_not_list",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "block_missing_id",
+          "rejected": true,
+          "inputUnchanged": true
+        },
+        {
+          "tag": "duplicate_block_id",
+          "rejected": true,
+          "inputUnchanged": true
+        }
+      ],
+      "exportBlockTypes": [
+        "paragraph",
+        "page_break",
+        "paragraph"
+      ],
+      "exportHeader": {
+        "text": "",
+        "style": "Header"
+      }
+    }
+  }
+}

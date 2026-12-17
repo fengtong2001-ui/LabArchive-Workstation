@@ -1,0 +1,83 @@
+{
+  "task": "EXT-F04",
+  "scenario": "F04 unicode/boundaries, error corpus audit and existing fields/bookmarks/comments",
+  "result": {
+    "U01": {
+      "sectionNames": [
+        "封面·章节 §1",
+        "节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节节"
+      ],
+      "sectionMargins": [
+        {
+          "top": 0.0,
+          "bottom": 1000.0,
+          "left": 0.0,
+          "right": 1000.0
+        },
+        {
+          "top": 1.5,
+          "bottom": 2.5,
+          "left": 3.5,
+          "right": 4.5
+        }
+      ],
+      "headerTexts": [
+        "页眉 1 — 实验档案 №① テスト العربية",
+        "页眉 2 — 实验档案 №① テスト العربية",
+        "横向附表 📊 页 999999/3"
+      ],
+      "footerTexts": [
+        "页脚 1/2 ✓",
+        "页脚 2/2 ✓",
+        "横节 1/1"
+      ],
+      "planDigest": "sha256:00d2813429d5d13efdadf92fb8c1271c37b9333deb743c1f5a716c03bebe3522",
+      "cloneDigestEqual": true,
+      "maxHeaderLength": 256
+    },
+    "U02": {
+      "recordedErrors": 53,
+      "reasons": [
+        "block_not_found",
+        "copy_complex_block",
+        "header_footer_too_long",
+        "invalid_header_footer",
+        "invalid_header_footer_placeholder",
+        "invalid_margins",
+        "invalid_orientation",
+        "invalid_page_number_format",
+        "invalid_page_numbering",
+        "invalid_section_break_position",
+        "invalid_section_name",
+        "section_break_at_start",
+        "section_name_too_long",
+        "section_not_found",
+        "style_not_found",
+        "unknown_section_field"
+      ],
+      "codes": [
+        "invalid_request",
+        "not_found",
+        "unsupported_operation",
+        "validation_failed"
+      ],
+      "allCleanJson": true,
+      "atomic": true
+    },
+    "U03": {
+      "dynamicInitial": "P = 0.02131164113",
+      "frozenInitial": "P = 0.02131164113（冻结副本，来源 r1）",
+      "dynamicStale": "P = [待刷新：绑定 r1，源 r2]",
+      "frozenAfterPublish": "P = 0.02131164113（冻结副本，来源 r1）",
+      "dynamicRefreshed": "P = 0.50000000000",
+      "frozenRefreshed": "P = 0.02131164113（冻结副本，来源 r1）",
+      "bookmarks": [
+        "intro_bm",
+        "tbl_u03"
+      ],
+      "commentCount": 1,
+      "tableCaption": "表 1 编号表",
+      "planDigest": "sha256:9d0a0c88ec7c9e34cd22c146d3758b0e31676c6eca48b0b59606b0ddb460ad06"
+    }
+  }
+}

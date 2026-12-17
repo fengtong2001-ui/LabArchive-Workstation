@@ -1,0 +1,283 @@
+{
+  "task": "EXT-F04",
+  "scenario": "F04 mixed portrait/landscape page plan, table splits and legacy layout parity",
+  "result": {
+    "L01": {
+      "pageCount": 4,
+      "pageMetrics": {
+        "portrait": {
+          "unitsPerLine": 24,
+          "lineCapacity": 8
+        },
+        "landscape": {
+          "unitsPerLine": 48,
+          "lineCapacity": 4
+        }
+      },
+      "sections": [
+        {
+          "sectionId": "section-0001",
+          "orientation": "portrait",
+          "blockIds": [
+            "p1",
+            "p2"
+          ],
+          "pageNumbers": [
+            1,
+            2
+          ],
+          "unitsPerLine": 24,
+          "lineCapacity": 8
+        },
+        {
+          "sectionId": "section-0002",
+          "orientation": "landscape",
+          "blockIds": [
+            "p3",
+            "p4"
+          ],
+          "pageNumbers": [
+            3,
+            4
+          ],
+          "unitsPerLine": 48,
+          "lineCapacity": 4
+        }
+      ],
+      "pages": [
+        {
+          "pageIndex": 1,
+          "orientation": "portrait",
+          "pageNumber": 1,
+          "blockIds": [
+            "p1"
+          ],
+          "layout": {
+            "unitsPerLine": 24,
+            "lineCapacity": 8
+          },
+          "itemLines": [
+            5
+          ]
+        },
+        {
+          "pageIndex": 2,
+          "orientation": "portrait",
+          "pageNumber": 2,
+          "blockIds": [
+            "p2"
+          ],
+          "layout": {
+            "unitsPerLine": 24,
+            "lineCapacity": 8
+          },
+          "itemLines": [
+            5
+          ]
+        },
+        {
+          "pageIndex": 3,
+          "orientation": "landscape",
+          "pageNumber": 3,
+          "blockIds": [
+            "p3"
+          ],
+          "layout": {
+            "unitsPerLine": 48,
+            "lineCapacity": 4
+          },
+          "itemLines": [
+            3
+          ]
+        },
+        {
+          "pageIndex": 4,
+          "orientation": "landscape",
+          "pageNumber": 4,
+          "blockIds": [
+            "p4"
+          ],
+          "layout": {
+            "unitsPerLine": 48,
+            "lineCapacity": 4
+          },
+          "itemLines": [
+            3
+          ]
+        }
+      ]
+    },
+    "L02": {
+      "pageCount": 4,
+      "splits": [
+        {
+          "tableId": "t1",
+          "sectionId": "section-0001",
+          "startPage": 1,
+          "endPage": 2,
+          "localStartPage": 1,
+          "localEndPage": 2,
+          "pageRows": [
+            {
+              "page": 1,
+              "localPage": 1,
+              "rows": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ]
+            },
+            {
+              "page": 2,
+              "localPage": 2,
+              "rows": [
+                7,
+                8,
+                9
+              ]
+            }
+          ]
+        },
+        {
+          "tableId": "t2",
+          "sectionId": "section-0002",
+          "startPage": 3,
+          "endPage": 4,
+          "localStartPage": 1,
+          "localEndPage": 2,
+          "pageRows": [
+            {
+              "page": 3,
+              "localPage": 1,
+              "rows": [
+                0,
+                1,
+                2
+              ]
+            },
+            {
+              "page": 4,
+              "localPage": 2,
+              "rows": [
+                3,
+                4,
+                5
+              ]
+            }
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "pageIndex": 1,
+          "orientation": "portrait",
+          "pageNumber": 1,
+          "blockIds": [
+            "t1"
+          ],
+          "itemKinds": [
+            "table_caption",
+            "table_row",
+            "table_row",
+            "table_row",
+            "table_row",
+            "table_row",
+            "table_row",
+            "table_row"
+          ]
+        },
+        {
+          "pageIndex": 2,
+          "orientation": "portrait",
+          "pageNumber": 2,
+          "blockIds": [
+            "t1"
+          ],
+          "itemKinds": [
+            "table_header_repeat",
+            "table_row",
+            "table_row",
+            "table_row"
+          ]
+        },
+        {
+          "pageIndex": 3,
+          "orientation": "landscape",
+          "pageNumber": 3,
+          "blockIds": [
+            "t2"
+          ],
+          "itemKinds": [
+            "table_caption",
+            "table_row",
+            "table_row",
+            "table_row"
+          ]
+        },
+        {
+          "pageIndex": 4,
+          "orientation": "landscape",
+          "pageNumber": 4,
+          "blockIds": [
+            "t2"
+          ],
+          "itemKinds": [
+            "table_header_repeat",
+            "table_row",
+            "table_row",
+            "table_row"
+          ]
+        }
+      ]
+    },
+    "L03": {
+      "legacy": [
+        {
+          "name": "empty",
+          "pageCount": 1,
+          "layoutPageCount": 1,
+          "planPageCount": 1
+        },
+        {
+          "name": "plain",
+          "pageCount": 3,
+          "layoutPageCount": 3,
+          "planPageCount": 3
+        },
+        {
+          "name": "long",
+          "pageCount": 9,
+          "layoutPageCount": 9,
+          "planPageCount": 9
+        }
+      ],
+      "digests": {
+        "initial": "sha256:e54e23ec2b8db093483f6841cf4b743c13abc9a27ff4a16e3a6973f4dc718dd0",
+        "afterInsert": "sha256:aff694b6aef5d180b9545cf076a63b3e53ae07dd5527bf0f8fb4545ff2a741fa",
+        "afterHeader": "sha256:7082e9485465ead95c61f08bad124d017b0374dbe0f102cbccdb007df57bff0c",
+        "afterLandscape": "sha256:f7b9eb3004c743252f6f94c9f417fb90bb268bfc0c6af9256d59213980ea1f5f",
+        "afterNumbering": "sha256:a7ce99f2685be266ebd8e9bc9281c46b5e067029e1f91e468e43da6b6583be69"
+      },
+      "pageCounts": {
+        "initial": 3,
+        "afterInsert": 4
+      },
+      "flags": {
+        "legacy": true,
+        "readDeterministic": true,
+        "edit": true,
+        "undo": true,
+        "redo": true,
+        "header": true,
+        "undoHeader": true,
+        "landscape": true,
+        "numbering": true,
+        "noop": true
+      }
+    }
+  }
+}

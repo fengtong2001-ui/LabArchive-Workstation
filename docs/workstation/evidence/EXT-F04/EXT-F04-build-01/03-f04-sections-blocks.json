@@ -1,0 +1,260 @@
+{
+  "task": "EXT-F04",
+  "scenario": "F04 ordered sections, break positions, merge/undo, settings and atomic errors",
+  "result": {
+    "S01": {
+      "initialSectionId": "section-0001",
+      "initialBlockIds": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "breakBlockIds": [
+        "sb1",
+        "sb2",
+        "sb3"
+      ],
+      "finalSectionIds": [
+        "section-0001",
+        "section-0002",
+        "section-0003",
+        "section-0004"
+      ],
+      "finalSectionBlockIds": [
+        [
+          "p1"
+        ],
+        [
+          "p2"
+        ],
+        [
+          "p3"
+        ],
+        []
+      ],
+      "finalPageCount": 4
+    },
+    "S02": {
+      "consecutiveSectionIds": [
+        "section-0001",
+        "section-0003",
+        "section-0002"
+      ],
+      "consecutiveBlockIds": [
+        [
+          "p1"
+        ],
+        [],
+        [
+          "p2",
+          "p3"
+        ]
+      ],
+      "planPageBlockIds": [
+        [
+          "p1"
+        ],
+        [],
+        [
+          "p2",
+          "p3"
+        ]
+      ],
+      "deleteMerge": {
+        "deleted": "sb1",
+        "removedSectionId": "section-0003"
+      },
+      "secondDeleteMerge": {
+        "deleted": "sb2",
+        "removedSectionId": "section-0002"
+      },
+      "undoRestored": true,
+      "redoRestored": true,
+      "startBreakGuard": {
+        "error": "section_break_at_start",
+        "stateUnchanged": true
+      },
+      "copyBreakGuard": {
+        "error": "copy_complex_block",
+        "stateUnchanged": true
+      }
+    },
+    "S03": {
+      "section": {
+        "sectionId": "section-0002",
+        "orientation": "landscape",
+        "margins": {
+          "top": 36.0,
+          "bottom": 36.0,
+          "left": 54.5,
+          "right": 54.5
+        },
+        "headerText": "附页页眉 {page}",
+        "footerText": "附页页脚",
+        "pageNumbering": {
+          "mode": "restart",
+          "start": 4,
+          "format": "decimal"
+        },
+        "name": "横向附表"
+      },
+      "changedFields": [
+        "footerText",
+        "headerText",
+        "margins",
+        "name",
+        "orientation",
+        "pageNumbering"
+      ],
+      "partialMargins": {
+        "top": 72.0,
+        "bottom": 36.0,
+        "left": 54.5,
+        "right": 54.5
+      },
+      "titleAlias": "封面节",
+      "headerFooter": {
+        "headerText": "封面页眉",
+        "footerText": ""
+      },
+      "restart": {
+        "mode": "restart",
+        "start": 7,
+        "format": "decimal"
+      },
+      "continue": {
+        "mode": "continue",
+        "start": null,
+        "format": "decimal"
+      },
+      "noChange": true,
+      "sectionLayoutPages": 1
+    },
+    "S04": {
+      "errors": [
+        {
+          "tag": "S04_orientation_invalid",
+          "code": "validation_failed",
+          "reason": "invalid_orientation"
+        },
+        {
+          "tag": "S04_margins_negative",
+          "code": "validation_failed",
+          "reason": "invalid_margins"
+        },
+        {
+          "tag": "S04_margins_unknown_field",
+          "code": "validation_failed",
+          "reason": "invalid_margins"
+        },
+        {
+          "tag": "S04_margins_bool",
+          "code": "validation_failed",
+          "reason": "invalid_margins"
+        },
+        {
+          "tag": "S04_margins_nan",
+          "code": "validation_failed",
+          "reason": "invalid_margins"
+        },
+        {
+          "tag": "S04_margins_inf",
+          "code": "validation_failed",
+          "reason": "invalid_margins"
+        },
+        {
+          "tag": "S04_header_non_string",
+          "code": "validation_failed",
+          "reason": "invalid_header_footer"
+        },
+        {
+          "tag": "S04_header_too_long",
+          "code": "validation_failed",
+          "reason": "header_footer_too_long"
+        },
+        {
+          "tag": "S04_footer_bad_placeholder",
+          "code": "validation_failed",
+          "reason": "invalid_header_footer_placeholder"
+        },
+        {
+          "tag": "S04_numbering_format",
+          "code": "validation_failed",
+          "reason": "invalid_page_number_format"
+        },
+        {
+          "tag": "S04_numbering_mode",
+          "code": "validation_failed",
+          "reason": "invalid_page_numbering"
+        },
+        {
+          "tag": "S04_numbering_continue_start",
+          "code": "validation_failed",
+          "reason": "invalid_page_numbering"
+        },
+        {
+          "tag": "S04_numbering_start_zero",
+          "code": "validation_failed",
+          "reason": "invalid_page_numbering"
+        },
+        {
+          "tag": "S04_numbering_both",
+          "code": "validation_failed",
+          "reason": "invalid_page_numbering"
+        },
+        {
+          "tag": "S04_numbering_continue_false",
+          "code": "validation_failed",
+          "reason": "invalid_page_numbering"
+        },
+        {
+          "tag": "S04_name_too_long",
+          "code": "validation_failed",
+          "reason": "section_name_too_long"
+        },
+        {
+          "tag": "S04_name_title_conflict",
+          "code": "validation_failed",
+          "reason": "invalid_section_name"
+        },
+        {
+          "tag": "S04_unknown_field",
+          "code": "validation_failed",
+          "reason": "unknown_section_field"
+        },
+        {
+          "tag": "S04_unknown_section",
+          "code": "not_found",
+          "reason": "section_not_found"
+        },
+        {
+          "tag": "S04_unknown_get_section",
+          "code": "not_found",
+          "reason": "section_not_found"
+        },
+        {
+          "tag": "S04_unknown_section_layout",
+          "code": "not_found",
+          "reason": "section_not_found"
+        },
+        {
+          "tag": "S04_break_both_positions",
+          "code": "validation_failed",
+          "reason": "invalid_section_break_position"
+        },
+        {
+          "tag": "S04_break_unknown_block",
+          "code": "not_found",
+          "reason": "block_not_found"
+        },
+        {
+          "tag": "S04_break_before_first",
+          "code": "validation_failed",
+          "reason": "section_break_at_start"
+        }
+      ],
+      "allAtomic": true,
+      "emptyDocError": "section_break_at_start"
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-17",
-  "current": "EXT-F04",
+  "current": "WIN-01",
   "handoff": "HANDOFF.md",
   "tasks": [
     {
@@ -1439,12 +1439,28 @@
       "role": "文档",
       "scope": "editors/document、文档布局模型（从 GAP-01 子卡 GAP-EXT-word-F04-macos-arm64 立卡）",
       "accept": "F04 通过：分节、页眉页脚、页码及横向页面；重开后页序与节设置一致",
-      "resume": "在 editors/document 增量实现分节、分节页眉/页脚、页码与横向页面及节感知分页顺序模型与快照重开一致（保持 tests/document 47/0、demo01 35/0 与既有回归；守卫透明同步）",
-      "state": "TODO",
-      "owner": "",
+      "resume": "已复核通过并关闭（DONE，2026-12-17 复核：肥鱼新 workdir/out-dir A/B 复跑 tests/ext_f04 两次 exit 0、26 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–09 场景 JSON 逐字节一致且与证据一致、无绝对路径；独立直接调用 DocumentSession 冒烟验证 8 段文档 capacity=4 在第 4 段后分节、section-0002 设 landscape+页眉「页眉 {page}/{pages} 节{sectionPage}/{sectionPages}」+页脚+restart 1 得 3 页（页1 section1 portrait 页码1，页2/3 section2 landscape 页码1/2、header 渲染 1/3 节1/2 与 2/3 节2/2）、改 continue 后显示页码 1/2/3 且 header 同步、快照含 sections 重开 planDigest/pages/sections 完全一致、旧无节快照无 sections 键、删除节符合并回 1 节、旧 set_header 兼容 doc.header、5 类非法 block/orientation/占位符/section/margins 返回 PACT ErrorResponse 且快照不变；tests/document 47/0、tests/demo01 35/0、tests/grid 56/0、tests/ext_a04 20/0、tests/ext_a05 23/0、tests/ext_a06 23/0、tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c05 24/0、tests/ext_c06 23/0；全量既有套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0 全 exit 0；m1 6/6 215 断言；arch 0 违规；check.py/--baseline 均 0；prestate 1551 受保护旧文件 0 差异、allowedScope 2 个文档文件实际变更、20 个守卫 runner 仅 B03 新增 ext_f04_scope（含守卫闭包、预哈希对照、其余 0 差异，原/新散列与 09 一致，检查 ID/计数逐套件不变）、参考夹具 7/contracts 56/catalog SHA 0ece6bac… 0 变化，其他 41 项任务与立卡前一致；10 的 14 项证据自检散列核对通过；抽查 README/WORKLOG/ADR-22 与能力 5/1/1/2、external verified=false、旧 DOCX 单一 header1/降级映射，真实 Word/WPS 未验已如实登记；无残留进程/__pycache__）。交付：在 editors/document 增量实现分节、分节页眉/页脚、页码与横向页面及节感知分页顺序模型与快照重开一致（保持 tests/document 47/0、demo01 35/0 与既有回归；守卫透明同步）",
+      "state": "DONE",
+      "owner": "叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F04-build-01，2026-12-17）",
       "blocker": "",
-      "evidence": [],
-      "reviewer": ""
+      "evidence": [
+        "evidence/EXT-F04/EXT-F04-build-01/00-pre-state.json",
+        "evidence/EXT-F04/EXT-F04-build-01/01-env-and-files.txt",
+        "evidence/EXT-F04/EXT-F04-build-01/02-ext-f04-tests.json",
+        "evidence/EXT-F04/EXT-F04-build-01/02-ext-f04-tests.txt",
+        "evidence/EXT-F04/EXT-F04-build-01/03-f04-sections-blocks.json",
+        "evidence/EXT-F04/EXT-F04-build-01/04-f04-headers-footers-page-numbers.json",
+        "evidence/EXT-F04/EXT-F04-build-01/05-f04-landscape-section-pagination.json",
+        "evidence/EXT-F04/EXT-F04-build-01/06-f04-snapshot-reopen-compat.json",
+        "evidence/EXT-F04/EXT-F04-build-01/07-f04-unicode-boundary-errors.json",
+        "evidence/EXT-F04/EXT-F04-build-01/08-f04-capabilities-external.json",
+        "evidence/EXT-F04/EXT-F04-build-01/09-boundary-guard.json",
+        "evidence/EXT-F04/EXT-F04-build-01/10-final-check.txt",
+        "evidence/EXT-F04/EXT-F04-build-01/ADR-22-document-sections-page-setup.md",
+        "evidence/EXT-F04/EXT-F04-build-01/README.md",
+        "evidence/EXT-F04/EXT-F04-build-01/WORKLOG.md"
+      ],
+      "reviewer": "肥鱼独立复跑 tests/ext_f04 A/B：新 workdir/out-dir 两次 exit 0，26 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–09 场景 JSON 字节一致且与证据一致、无绝对临时路径；独立调用 DocumentSession 冒烟：分节/landscape/页眉页脚 4 占位符/restart 与 continue 页码/逐页渲染/planDigest 正确，快照含 sections 重开 pages/sections/digest 一致、旧无节快照无 sections 键、删除节符合并、旧 set_header 兼容、5 类非法操作 PACT ErrorResponse 且快照不变；tests/document 47/0、tests/demo01 35/0、tests/grid 56/0、tests/ext_a04 20/0、tests/ext_a05 23/0、tests/ext_a06 23/0、tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c05 24/0、tests/ext_c06 23/0；既有全量套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0；m1 6/6 215 断言；tools/arch/check_deps.py 0 违规；check.py/--baseline 均 0；prestate 1551 受保护旧文件 0 差异、allowedScope 2 个文档文件实际变更、20 个守卫 runner 仅新增 ext_f04_scope 且预哈希对照/原新散列一致、20 套件检查 ID 与计数全部不变；参考夹具 7/contracts 56/catalog SHA 256 0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe 0 变化，其他 41 项任务与立卡前一致；10 的 14 项证据自检散列核对通过；能力 5/1/1/2、external verified=false、旧 DOCX 单一 header1 降级与真实 Word/WPS 未验已如实登记；无残留进程/__pycache__。"
     }
   ]
 }

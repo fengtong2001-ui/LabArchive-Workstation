@@ -1,0 +1,42 @@
+# EXT-F04 环境与文件清单（01-env-and-files）
+
+时间：2026-12-17T18:46:47+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无第三方库/无网络；无新依赖下载/安装；无 GUI/Word/WPS/LibreOffice/Office/打印机/外部桌面软件启动；未读写真实用户文档/配置）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：仅新增 editors/document/sections.py、tests/ext_f04、tools/ext_f04；最小修改既有允许 2 文件 editors/document/{README.md,session.py}；20 个既有守卫 runner 的 B03 守卫豁免段透明同步 ext_f04_scope（不改既有断言 ID/计数/逻辑，原散列见 00 authorizedRegressionGuardOriginalHashes）；新增 EXT-F04 证据；交接 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；未改 editors/document 其他既有文件（layout.py/envelope.py/imaging.py/__init__.py）、adapters/doc_formats、其他编辑器/适配器/workers、contracts、fixtures、旧证据/catalog/其余 41 任务。
+
+## changed/new source/test/guard files
+997bad5b3b7789dacd37c54cbe5819ef773b64c1f8f554b200a3050b730b4b27     10070  editors/document/README.md
+bb2aa309c0d7a67c7020a4842cca56d9d558cc94fa31352f69769f5d25817817     73774  editors/document/session.py
+c7d8b38dcb419285d642aff4616f70dae7c25969c58e6091fd3807e07d2c586b    108061  tools/demo01/run_demo01_tests.py
+b9b5d7474b9cbca234c931f7065abd79e706241a91699807bc2c8de08b431d31     92547  tools/demo02/run_demo02_tests.py
+289573884ee837d15ae9b38a24dbf68d6c541ae1427d9de50bb83a499dbefcdb     95324  tools/demo03/run_demo03_tests.py
+db7959599931df016d2fdb808dac800d97bb07e029774299ef3bfbd6d9c25eb2     64643  tools/events/run_events_tests.py
+74a20cd3302a8ec4cb6608b879f4c983e12f0f2068afc32cfaaeecd0ccd90dec     79351  tools/ext_a04/run_ext_a04_tests.py
+d924cfc8c95ce5355890b1836d3cbe33d59b285248e55c8144b99f952dde959c    101063  tools/ext_a05/run_ext_a05_tests.py
+8a4c8c875683ef6a1b153361ef6607d7f1ac521d8f051a5c84fd971a8290d7cf     83329  tools/ext_a06/run_ext_a06_tests.py
+6012835953388cf77b1ae576f147171770b85514248e4be6f5739e168b2a1d87     69505  tools/ext_c04/run_ext_c04_tests.py
+e4334678eaec934a6f4e1a2b1270fe6348c6f817a9629a89567ee2203cc33fea    103282  tools/ext_c05/run_ext_c05_tests.py
+dd6d2fbb35db133a86841b157986db0e3525d2d4010cc2936886408bcb840017     93146  tools/ext_c06/run_ext_c06_tests.py
+5fc8bff5b2ac88d5000175c986add3aa8c099b4c3933edab4d000611e8508d14     49047  tools/fileio/run_fileio_tests.py
+521bdccdab136418a5fb083c6115c8e6c0ed37b0f285fd6f7ae3639244bd715a     43801  tools/gap/run_gap_tests.py
+5e0dcd5bccb713031618f192c6a95dd23a1d8afe8d5298d37a95ab7d9992afb5     57026  tools/image/run_image_tests.py
+c857c5e206ba10d901d206bb3ec169419238639fcd14ba2da96232d1372d6cff     67020  tools/migrate/run_migrate_tests.py
+b174f780c72559d3b7c2ed5a254a1b46db615e7580d7f242c178837eccd10f24     66222  tools/plots/run_plots_tests.py
+6d0466d3a4a001b2161f002f6b9e744b56bd7057e1825c2d6c8924d6f1518a00     81766  tools/references/run_references_tests.py
+9e6799d561a43f2459678ba980ebf685808ae32f0b672936d784dcafb7f066fb     98394  tools/slides/run_slides_tests.py
+7748603df16f1aa4dba001d1d176836263ee16a97999b4216524dddc69cf4afd     76199  tools/statistics/run_statistics_tests.py
+81bedb320ae4efd8c1c1a8ea21d1fa3d6cc15f70f7c17626b08df41d21e05d95     96696  tools/vector/run_vector_tests.py
+aa4b3a10066a2a988241f22fde939ee64f131b3419a91e1a81101497dc5a5cd2     76230  tools/wps/run_wps_tests.py
+f11ab8e199476c89dfba9e6aad1671870f8faed31ea32c7f3b45d805cb83baa7     31347  editors/document/sections.py
+397cdcfbde2a699698366965028f7554e640b97d7d1f957dfc7a2e9c955e7ad8       580  tests/ext_f04/run_tests.py
+9d080fa0a41684d97db771ed438017cd671b0a434dc56e319ca6c1d81baf6b32       784  tests/ext_f04/README.md
+1568d8357f7b11a90a842b4914010557642fc56b3bc10e49070aad867c813e9b    114164  tools/ext_f04/run_ext_f04_tests.py
+4688a29a3e92823c369b38e3f3df3c967e37c4cfed2db4539b3f08f48cafe06d       576  tools/ext_f04/README.md
+
+## 说明
+- 既有 editors/document 2 文件原散列见 00-pre-state.json allowedScopeOriginalHashes；sections.py 等新文件不进入 prestate 散列。
+- 20 个既有守卫 runner 原散列见 00-pre-state.json authorizedRegressionGuardOriginalHashes（捕获 00 时已从 protectedTree 排除，protectedTreeFileCount=1551）；上方为当前新散列，仅 B03 守卫豁免段新增 ext_f04_scope（各 runner 精确交集），未改既有断言 ID/计数/逻辑；旧 prestate/旧证据未改。
+- 00/01–10/ADR-22/README/WORKLOG 共 15 项证据；10 统一列证据散列（自身除外）；00-pre-state.json 捕获后未改。
+- 无第三方库/下载/安装/网络/GUI/Word/WPS/LibreOffice/Office/打印机/外部桌面软件；临时测试输出只在全新临时目录。
+

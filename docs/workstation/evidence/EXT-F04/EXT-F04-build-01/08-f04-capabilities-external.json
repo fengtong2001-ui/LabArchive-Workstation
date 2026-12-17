@@ -1,0 +1,101 @@
+{
+  "task": "EXT-F04",
+  "scenario": "F04 capability report, external unverified report and legacy DOCX behavior",
+  "result": {
+    "capabilityReport": {
+      "profile": {
+        "profileId": "word-sections-page-setup-f04-headless",
+        "label": "F04 Word 分节、页眉页脚、页码与横向页面（内部无头扩展）",
+        "referenceKind": "internal-headless-profile",
+        "task": "EXT-F04",
+        "catalogId": "F04",
+        "gapCardId": "GAP-EXT-word-F04-macos-arm64",
+        "notRealDesktopAcceptance": true
+      },
+      "summary": {
+        "supported": 5,
+        "limited_degradation": 1,
+        "unsupported": 1,
+        "unverified_external": 2
+      },
+      "total": 9,
+      "capabilityIds": [
+        "f04_sections_and_section_breaks",
+        "f04_section_headers_footers_placeholders",
+        "f04_page_numbering",
+        "f04_landscape_section_pagination",
+        "f04_snapshot_reopen_and_legacy_shape",
+        "f04_layout_metric_scope_limitations",
+        "f04_native_word_sections_headers_footers_gui",
+        "f04_real_word_wps_reopen_parity",
+        "f04_real_gui_ruler_print_visual_parity"
+      ],
+      "statuses": [
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "limited_degradation",
+        "unsupported",
+        "unverified_external",
+        "unverified_external"
+      ],
+      "unsupportedCodes": {
+        "f04_native_word_sections_headers_footers_gui": "unsupported",
+        "f04_real_word_wps_reopen_parity": "unverified_external",
+        "f04_real_gui_ruler_print_visual_parity": "unverified_external"
+      },
+      "disclaimer": "F04 supports only internal headless ordered sections, section header/footer templates and placeholders, restart/continue decimal page numbering, landscape logical pagination and optional snapshot persistence; real Word/WPS reopen/layout/DOCX section write-back, GUI/ruler/print preview and visual acceptance remain unverified or unsupported."
+    },
+    "externalReport": {
+      "verified": false,
+      "profileId": "word-sections-page-setup-f04-headless",
+      "policy": "headless boundary: no Microsoft Word/WPS/LibreOffice/GUI/printer launch; no download/install; no real user document/config read or write",
+      "softwareStatement": "Microsoft Word, WPS Writer and LibreOffice writer desktop software were not downloaded, installed or launched by this card; real Word/WPS section/page-order reopen parity, DOCX section/header/footer/page-number parts, layout metrics and printer/visual output were not compared",
+      "nativeFormats": [
+        ".docx",
+        ".doc",
+        ".rtf",
+        ".odt"
+      ],
+      "features": {
+        "wordWpsSectionPageOrderParity": false,
+        "wordWpsOrientationPageSetupParity": false,
+        "wordWpsHeaderFooterPlaceholderParity": false,
+        "wordWpsPageNumberingRestartContinueParity": false,
+        "nativeDocxSectionsHeadersFootersFootersWriteBack": false,
+        "realWordLayoutAndPrinterOutputParity": false,
+        "guiRulerPageSetupInteraction": false,
+        "inputMethodVisualAcceptance": false
+      },
+      "requiredForVerification": "Owner-approved isolated machine with genuine Word/WPS desktop and synthetic fixtures; never download/install/launch from this card.",
+      "noLaunchStatement": "This card did not launch, install, download or connect to Word, WPS, LibreOffice, any GUI toolkit, printer driver or any real user document/data/config."
+    },
+    "legacyDocx": {
+      "exportBlockTypes": [
+        "paragraph",
+        "page_break",
+        "paragraph"
+      ],
+      "exportHeader": {
+        "text": "旧式页眉",
+        "style": "Header"
+      },
+      "parts": [
+        "[Content_Types].xml",
+        "_rels/.rels",
+        "word/_rels/document.xml.rels",
+        "word/document.xml",
+        "word/header1.xml",
+        "word/styles.xml"
+      ],
+      "warnings": [],
+      "documentXmlSectPrCount": 1,
+      "documentXmlHasOrient": false,
+      "documentXmlHasPageBreak": true,
+      "headerXmlHasLegacyHeader": true,
+      "headerXmlHasSec2Header": false
+    }
+  }
+}

@@ -1,0 +1,177 @@
+# EXT-F04-build-01 最终检查（10-final-check）
+
+日期：2026-12-17T18:46:47+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F04-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6
+
+## 1. tests/ext_f04 A/B（全新 workdir/out-dir）
+A rc=0 SUMMARY EXT-F04 pass=26 fail=0 contractVersion=1.0.0
+B rc=0 SUMMARY EXT-F04 pass=26 fail=0 contractVersion=1.0.0
+02 JSON A/B equal after removing ranAt = True
+03–09 scenario JSON A/B byte-equal = True; details={'03-f04-sections-blocks.json': True, '04-f04-headers-footers-page-numbers.json': True, '05-f04-landscape-section-pagination.json': True, '06-f04-snapshot-reopen-compat.json': True, '07-f04-unicode-boundary-errors.json': True, '08-f04-capabilities-external.json': True, '09-boundary-guard.json': True}
+evidence scenario files identical to A after sanitization = True; pathHits=[]
+
+## 2. existing suites（fresh workdir/out-dir）
+tests/document rc=0 SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0
+tests/demo01 rc=0 SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0
+tests/grid rc=0 SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0
+tests/ext_a04 rc=0 SUMMARY EXT-A04 pass=20 fail=0 contractVersion=1.0.0
+tests/ext_a05 rc=0 SUMMARY EXT-A05 pass=23 fail=0 contractVersion=1.0.0
+tests/ext_a06 rc=0 SUMMARY EXT-A06 pass=23 fail=0 contractVersion=1.0.0
+tests/prism rc=0 SUMMARY MOD-C pass=50 fail=0 contractVersion=1.0.0
+tests/ext_c04 rc=0 SUMMARY EXT-C04 pass=25 fail=0 contractVersion=1.0.0
+tests/ext_c05 rc=0 SUMMARY EXT-C05 pass=24 fail=0 contractVersion=1.0.0
+tests/ext_c06 rc=0 SUMMARY EXT-C06 pass=23 fail=0 contractVersion=1.0.0
+tests/contracts rc=0 SUMMARY PACT-01 pass=97 fail=0 contractVersion=1.0.0
+tests/links rc=0 SUMMARY LINK-01 pass=25 fail=0 contractVersion=1.0.0
+tests/shell rc=0 SUMMARY SHELL-01 pass=46 fail=0 contractVersion=1.0.0
+tests/store rc=0 SUMMARY STORE-01 pass=27 fail=0 contractVersion=1.0.0
+tests/slides rc=0 SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0
+tests/image rc=0 SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0
+tests/wps rc=0 SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0
+tests/references rc=0 SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0
+tests/plots rc=0 SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0
+tests/events rc=0 SUMMARY MOD-H pass=22 fail=0 contractVersion=1.0.0
+tests/statistics rc=0 SUMMARY MOD-I pass=24 fail=0 contractVersion=1.0.0
+tests/vector rc=0 SUMMARY MOD-K pass=22 fail=0 contractVersion=1.0.0
+tests/demo02 rc=0 SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0
+tests/demo03 rc=0 SUMMARY DEMO-03 pass=16 fail=0 contractVersion=1.0.0
+tests/migrate rc=0 SUMMARY MIG-01 pass=17 fail=0 contractVersion=1.0.0
+tests/gap rc=0 SUMMARY GAP-01 pass=16 fail=0 contractVersion=1.0.0
+tests/fileio rc=0 SUMMARY IO-01 pass=31 fail=0 contractVersion=1.0.0
+
+## 3. QA-01 M1
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0 RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 52ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 78ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1100ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 67ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3956ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 4. ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 271 (python=160, js/ts=1), imports checked: 714, resolved edges: 193
+layer file counts: adapters=37, contracts=51, core=11, editors=70, hosts=10, shell=7, tests=71, workers=14
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## 5. check.py / git / task card / process / pycache
+### check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 42 tasks, 104 cases, current EXT-F04
+
+### check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 42 tasks, 104 cases, current EXT-F04
+
+### check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 42 tasks, 104 cases, current EXT-F04
+BASELINE MATCH 122 listed files (additions not checked)
+
+### git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? demo/
+?? docs/
+?? editors/
+?? experiments/
+?? h01/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+?? workers/
+
+### git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+### git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+### git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+### pycache check (changed dirs; must be empty)
+$ find editors/document tools/ext_f04 tests/ext_f04 docs/workstation/evidence/EXT-F04 -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+### external process check (Word/WPS/Office/desktop/GUI must be empty)
+$ pgrep -f '[I]mageJHelper' || true; ps -axo comm= | grep -Ei 'LabArchive|OpenLab|ImageJHelper|/Contents/MacOS/wpsoffice$|/soffice$|winword|Microsoft Word|LibreOffice|Pages.app|Preview.app|SPSSStatistics|spssengine|FlowJo|Adobe Illustrator|EndNote|Zotero|OriginPro|Prism|printer|cupsd' | grep -v grep || true
+rc=0
+/usr/sbin/cupsd
+
+### pre-existing macOS WPS Finder extension appex note (OS-managed; not launched by tests)
+$ ps -axo pid=,lstart=,comm= | grep -Ei 'WPSFinderMenu|recentfiles' | grep -v grep || true
+rc=0
+742 Wed Dec 16 16:45:50 2026     /Applications/wpsoffice.app/Contents/PlugIns/WPSFinderMenu.appex/Contents/MacOS/WPSFinderMenu
+  774 Wed Dec 16 16:45:51 2026     /Applications/wpsoffice.app/Contents/PlugIns/recentfiles.appex/Contents/MacOS/recentfiles
+
+### task card / board
+{"state": "REVIEW", "owner": "叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F04-build-01，2026-12-17）", "evidenceCount": 15, "allEvidenceExist": true, "reviewer": "", "blocker": "", "current": "EXT-F04", "total": 42, "done": 37, "review": 1, "todo": 4}
+
+## 6. contracts / prestate / guard boundary / static scan
+prestate protected=1551 diffs=[]
+allowed scope orig/new changed=['editors/document/README.md', 'editors/document/session.py']
+authorized guard runners 20 originals in prestate=['tools/demo01/run_demo01_tests.py', 'tools/demo02/run_demo02_tests.py', 'tools/demo03/run_demo03_tests.py', 'tools/events/run_events_tests.py', 'tools/ext_a04/run_ext_a04_tests.py', 'tools/ext_a05/run_ext_a05_tests.py', 'tools/ext_a06/run_ext_a06_tests.py', 'tools/ext_c04/run_ext_c04_tests.py', 'tools/ext_c05/run_ext_c05_tests.py', 'tools/ext_c06/run_ext_c06_tests.py', 'tools/fileio/run_fileio_tests.py', 'tools/gap/run_gap_tests.py', 'tools/image/run_image_tests.py', 'tools/migrate/run_migrate_tests.py', 'tools/plots/run_plots_tests.py', 'tools/references/run_references_tests.py', 'tools/slides/run_slides_tests.py', 'tools/statistics/run_statistics_tests.py', 'tools/vector/run_vector_tests.py', 'tools/wps/run_wps_tests.py'] changed=['tools/demo01/run_demo01_tests.py', 'tools/demo02/run_demo02_tests.py', 'tools/demo03/run_demo03_tests.py', 'tools/events/run_events_tests.py', 'tools/ext_a04/run_ext_a04_tests.py', 'tools/ext_a05/run_ext_a05_tests.py', 'tools/ext_a06/run_ext_a06_tests.py', 'tools/ext_c04/run_ext_c04_tests.py', 'tools/ext_c05/run_ext_c05_tests.py', 'tools/ext_c06/run_ext_c06_tests.py', 'tools/fileio/run_fileio_tests.py', 'tools/gap/run_gap_tests.py', 'tools/image/run_image_tests.py', 'tools/migrate/run_migrate_tests.py', 'tools/plots/run_plots_tests.py', 'tools/references/run_references_tests.py', 'tools/slides/run_slides_tests.py', 'tools/statistics/run_statistics_tests.py', 'tools/vector/run_vector_tests.py', 'tools/wps/run_wps_tests.py'] markersOk=True authGuardOk=True newHashes={'tools/demo01/run_demo01_tests.py': 'c7d8b38dcb419285d642aff4616f70dae7c25969c58e6091fd3807e07d2c586b', 'tools/demo02/run_demo02_tests.py': 'b9b5d7474b9cbca234c931f7065abd79e706241a91699807bc2c8de08b431d31', 'tools/demo03/run_demo03_tests.py': '289573884ee837d15ae9b38a24dbf68d6c541ae1427d9de50bb83a499dbefcdb', 'tools/events/run_events_tests.py': 'db7959599931df016d2fdb808dac800d97bb07e029774299ef3bfbd6d9c25eb2', 'tools/ext_a04/run_ext_a04_tests.py': '74a20cd3302a8ec4cb6608b879f4c983e12f0f2068afc32cfaaeecd0ccd90dec', 'tools/ext_a05/run_ext_a05_tests.py': 'd924cfc8c95ce5355890b1836d3cbe33d59b285248e55c8144b99f952dde959c', 'tools/ext_a06/run_ext_a06_tests.py': '8a4c8c875683ef6a1b153361ef6607d7f1ac521d8f051a5c84fd971a8290d7cf', 'tools/ext_c04/run_ext_c04_tests.py': '6012835953388cf77b1ae576f147171770b85514248e4be6f5739e168b2a1d87', 'tools/ext_c05/run_ext_c05_tests.py': 'e4334678eaec934a6f4e1a2b1270fe6348c6f817a9629a89567ee2203cc33fea', 'tools/ext_c06/run_ext_c06_tests.py': 'dd6d2fbb35db133a86841b157986db0e3525d2d4010cc2936886408bcb840017', 'tools/fileio/run_fileio_tests.py': '5fc8bff5b2ac88d5000175c986add3aa8c099b4c3933edab4d000611e8508d14', 'tools/gap/run_gap_tests.py': '521bdccdab136418a5fb083c6115c8e6c0ed37b0f285fd6f7ae3639244bd715a', 'tools/image/run_image_tests.py': '5e0dcd5bccb713031618f192c6a95dd23a1d8afe8d5298d37a95ab7d9992afb5', 'tools/migrate/run_migrate_tests.py': 'c857c5e206ba10d901d206bb3ec169419238639fcd14ba2da96232d1372d6cff', 'tools/plots/run_plots_tests.py': 'b174f780c72559d3b7c2ed5a254a1b46db615e7580d7f242c178837eccd10f24', 'tools/references/run_references_tests.py': '6d0466d3a4a001b2161f002f6b9e744b56bd7057e1825c2d6c8924d6f1518a00', 'tools/slides/run_slides_tests.py': '9e6799d561a43f2459678ba980ebf685808ae32f0b672936d784dcafb7f066fb', 'tools/statistics/run_statistics_tests.py': '7748603df16f1aa4dba001d1d176836263ee16a97999b4216524dddc69cf4afd', 'tools/vector/run_vector_tests.py': '81bedb320ae4efd8c1c1a8ea21d1fa3d6cc15f70f7c17626b08df41d21e05d95', 'tools/wps/run_wps_tests.py': 'aa4b3a10066a2a988241f22fde939ee64f131b3419a91e1a81101497dc5a5cd2'}
+reference compared=7 diffs=[]
+contracts compared=56 diffs=[]
+catalog sha now=0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe rows=104 unchanged=True
+new files complete=True; document py files=['__init__.py', 'envelope.py', 'imaging.py', 'layout.py', 'sections.py', 'session.py']; static badImports=[] badTokens=[] wrapperOk=True readmeOk=True
+boundaryOk=True
+
+## 7. 01-env-and-files.txt hash mismatches
+[]
+
+## 8. repository leftover / pycache scan（exclude .git / 构建）
+leftover .labarchive_txn/.labarchive_backups: none
+pycache dirs: none
+
+## 9. evidence files (15 total; self-hash omitted for 10-final-check.txt)
+72d55f22c784f93ada83b12871ae2eb3d3aeab9790a826425c0e178c9cf953d3  00-pre-state.json  222586 bytes
+c10d5c9e0771462aaa3817fd634f97060cb7025079f7e0b429b19d6c23d44023  01-env-and-files.txt  4796 bytes
+0db7174073b8e72ffbce42645ab5c16956eb00fdac8d16ad0dbcc191de52044b  02-ext-f04-tests.json  29945 bytes
+e7c08e58a0859f7082f9c9b9915c563f2bd98912fca4df56bd6a16877626f7ed  02-ext-f04-tests.txt  10936 bytes
+8d0a1152ffddf7f91993a0620e346748937346e59eaad0e86a3918c1aff8dd00  03-f04-sections-blocks.json  6297 bytes
+50eea3ba72e1cb96efbb76a35fff8827fdde1f240db8ae0e2eacdad2f260d676  04-f04-headers-footers-page-numbers.json  5034 bytes
+d306c8290ecdedba856eda623b169593b07e856817be29d4e6ba549b5750ce4e  05-f04-landscape-section-pagination.json  6302 bytes
+af8c8d95a084ef62b2bb20436e4a4ce4babfeaef3b9a5e56b7de1e8ad3799c08  06-f04-snapshot-reopen-compat.json  5689 bytes
+610c50c59772c73a006676649ae80f95cb95ead7988c2402f07119f57003a621  07-f04-unicode-boundary-errors.json  2634 bytes
+df4c0b0e40a7c3348c2c6cd4a5e9627930385985619632ad8f8946772a953dfe  08-f04-capabilities-external.json  4144 bytes
+a950e42eb9e3d80e69d3041b19e33ca36a5e2040c60f42e1c62309b0ec12dacc  09-boundary-guard.json  7155 bytes
+(this file)  10-final-check.txt
+afec7a5ea69f1042914b48a16aa02758ebffee676137ebd81796a8884f003f89  ADR-22-document-sections-page-setup.md  16524 bytes
+b454b5c78c556de97d7b2306a15831ffa21e3e52b36a79db97e7dc74cd248a81  README.md  19655 bytes
+3a2941bba62b510696406d7f6c9f73566ac302c9587da935b6ae727eb277baa2  WORKLOG.md  18601 bytes
+
+## scope / boundary confirmation
+- EXT-F04 delivered REVIEW (not DONE): headless ordered sections/section breaks, per-section headers/footers with placeholders/escaping, restart/continue decimal page numbering, landscape section-aware pagination, optional sections snapshot with legacy 14-key shape compatibility, strict snapshot validation, PACT ErrorResponse atomic errors, capability/external-unverified report; layout.py/DOCX adapter unchanged (DOCX ignores F04 and exports single legacy header1); 20 existing guard runners transparently synced with ext_f04_scope only (original pre-edit hashes in 00-pre-state.json authorizedRegressionGuardOriginalHashes, new hashes recorded here/09/01).
+- tests/ext_f04 A rc=0 (SUMMARY EXT-F04 pass=26 fail=0 contractVersion=1.0.0), B rc=0 (SUMMARY EXT-F04 pass=26 fail=0 contractVersion=1.0.0); 02 JSON equal minus ranAt=True; 03–09 scenario JSON byte-equal=True and identical to A/evidence=True; existing suites all exit 0=True; suites=document=47/0; demo01=35/0; grid=56/0; ext_a04=20/0; ext_a05=23/0; ext_a06=23/0; prism=50/0; ext_c04=25/0; ext_c05=24/0; ext_c06=23/0; contracts=97/0; links=25/0; shell=46/0; store=27/0; slides=57/0; image=30/0; wps=44/0; references=46/0; plots=22/0; events=22/0; statistics=24/0; vector=22/0; demo02=43/0; demo03=16/0; migrate=17/0; gap=16/0; fileio=31/0.
+- M1 rc=0 (RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0); ARCH rc=0 (files scanned: 271 (python=160, js/ts=1), imports checked: 714, resolved edges: 193 / layer file counts: adapters=37, contracts=51, core=11, editors=70, hosts=10, shell=7, tests=71, workers=14 / violations: 0 {} / RESULT: ARCH CHECK PASS); check.py modes={'check.py --sync': 0, 'check.py': 0, 'check.py --baseline': 0}.
+- Boundary: prestate protected other old files=1551 diffs=[]; allowed scope 2 changed=['editors/document/README.md', 'editors/document/session.py']; authorized guard runners 20 originals=['tools/demo01/run_demo01_tests.py', 'tools/demo02/run_demo02_tests.py', 'tools/demo03/run_demo03_tests.py', 'tools/events/run_events_tests.py', 'tools/ext_a04/run_ext_a04_tests.py', 'tools/ext_a05/run_ext_a05_tests.py', 'tools/ext_a06/run_ext_a06_tests.py', 'tools/ext_c04/run_ext_c04_tests.py', 'tools/ext_c05/run_ext_c05_tests.py', 'tools/ext_c06/run_ext_c06_tests.py', 'tools/fileio/run_fileio_tests.py', 'tools/gap/run_gap_tests.py', 'tools/image/run_image_tests.py', 'tools/migrate/run_migrate_tests.py', 'tools/plots/run_plots_tests.py', 'tools/references/run_references_tests.py', 'tools/slides/run_slides_tests.py', 'tools/statistics/run_statistics_tests.py', 'tools/vector/run_vector_tests.py', 'tools/wps/run_wps_tests.py'] changed=['tools/demo01/run_demo01_tests.py', 'tools/demo02/run_demo02_tests.py', 'tools/demo03/run_demo03_tests.py', 'tools/events/run_events_tests.py', 'tools/ext_a04/run_ext_a04_tests.py', 'tools/ext_a05/run_ext_a05_tests.py', 'tools/ext_a06/run_ext_a06_tests.py', 'tools/ext_c04/run_ext_c04_tests.py', 'tools/ext_c05/run_ext_c05_tests.py', 'tools/ext_c06/run_ext_c06_tests.py', 'tools/fileio/run_fileio_tests.py', 'tools/gap/run_gap_tests.py', 'tools/image/run_image_tests.py', 'tools/migrate/run_migrate_tests.py', 'tools/plots/run_plots_tests.py', 'tools/references/run_references_tests.py', 'tools/slides/run_slides_tests.py', 'tools/statistics/run_statistics_tests.py', 'tools/vector/run_vector_tests.py', 'tools/wps/run_wps_tests.py'] markersOk=True authGuardOk=True; references 7 diffs=[]; contracts 56 diffs=[]; catalog unchanged=True; static scan documentFiles=['__init__.py', 'envelope.py', 'imaging.py', 'layout.py', 'sections.py', 'session.py'] badImports=[] badTokens=[] wrapperThin=True readmeOk=True; boundaryOk=True.
+- Task board: EXT-F04=REVIEW owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-F04-build-01，2026-12-17） evidence=15 allExist=True current=EXT-F04 total=42 (DONE 37, REVIEW 1, TODO 4); git index empty; pycache=none; leftover=none; 01 hash mismatches=[].
+- Unverified/limits: real Word/WPS/LibreOffice desktop reopen section/page-order parity, native DOCX section/footer/page-number field write-back, real fonts/page geometry/reflow, printer output/print preview/GUI/ruler/IME/visual acceptance remain unverified or unsupported; no external GUI/desktop/printer/network/download/install executed; pre-existing macOS WPS Finder extension appex OS-managed since Dec 16, not launched by tests; adapters/doc_formats unchanged and ignores F04 sections/landscape/page numbering/footers, exports single legacy header1 and maps section breaks to plain page breaks.
+- Evidence 15 files listed above; hashes in section 9 validate 00–09, ADR-22, README, WORKLOG; 10-final-check self-hash omitted by design.
