@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实验档案科研工作站 · 正式 UI 基线入口（融合版 V2.5）</title>
+<style>
+  :root {
+    --bg: #F5F6F8; --card: #FFFFFF; --soft: #EFF2F6; --ink: #111827; --ink-2: #4B5563; --ink-3: #6B7280;
+    --bd: #E2E6EE; --accent: #176953; --accent-soft: #E6F3EE; --accent-bd: #9CD6B8;
+    --blue: #2563EB; --blue-soft: #EFF6FF; --blue-bd: #BFDBFE;
+    --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  [hidden] { display: none !important; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: var(--font); font-size: 13px; background: var(--bg); color: var(--ink); }
+  button { font: inherit; color: inherit; }
+
+  .shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+  .bar {
+    height: 48px; padding: 0 16px; background: var(--card); border-bottom: 1px solid var(--bd);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
+  }
+  .bar-l, .bar-r { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .title { font-weight: 700; font-size: 13.5px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-bd);
+    white-space: nowrap;
+  }
+
+  .tabs {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: var(--soft); padding: 3px; border-radius: 9px; border: 1px solid var(--bd);
+    overflow-x: auto; max-width: 100%;
+  }
+  .tab {
+    border: none; background: transparent; padding: 5px 11px; border-radius: 6px;
+    font-size: 12px; font-weight: 500; color: var(--ink-2); cursor: pointer; white-space: nowrap;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab.is-active { background: var(--card); color: var(--ink); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .tab.is-official { color: var(--accent); }
+  .tab-sep { width: 1px; height: 16px; background: var(--bd); margin: 0 2px; flex-shrink: 0; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px;
+    border-radius: 7px; border: 1px solid var(--bd); background: var(--card);
+    color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap;
+  }
+  .btn:hover { background: var(--soft); }
+  .btn-blue { background: var(--blue-soft); color: var(--blue); border-color: var(--blue-bd); }
+  .btn-active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-bd); }
+
+  .stage { flex: 1; min-height: 0; position: relative; }
+  iframe { width: 100%; height: 100%; border: none; display: block; background: var(--card); }
+
+  /* Docs Drawer */
+  .drawer-bg {
+    position: fixed; inset: 48px 0 0 0; background: rgba(17,24,39,.28); z-index: 40;
+    display: flex; justify-content: flex-end;
+  }
+  .drawer {
+    width: min(440px, 94vw); height: 100%; background: var(--card);
+    border-left: 1px solid var(--bd); box-shadow: -12px 0 36px rgba(17,24,39,.14);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .drawer-hd {
+    padding: 14px 18px; border-bottom: 1px solid var(--bd);
+    display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 14px;
+  }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+  .sec-h { font-size: 11.5px; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+  .doc-link {
+    display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+    border: 1px solid var(--bd); border-radius: 9px; text-decoration: none; color: inherit;
+    background: var(--card); transition: border-color .13s, background .13s;
+  }
+  .doc-link:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .doc-link strong { font-size: 13px; color: var(--ink); }
+  .doc-link span { font-size: 11.5px; color: var(--ink-2); }
+  .summary-box {
+    padding: 12px 14px; border-radius: 10px; background: var(--soft); border: 1px solid var(--bd);
+    font-size: 12px; line-height: 1.65; color: var(--ink-2);
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="bar">
+    <div class="bar-l">
+      <span class="title">实验档案工作站 UI 入口 <span class="badge">正式基线 V2.5</span></span>
+    </div>
+
+    <nav class="tabs" aria-label="正式基线与参考版本切换">
+      <button class="tab is-official is-active" data-src="./v2-adaptive/app.html">★ 正式基线 · 融合版 V2.5</button>
+      <span class="tab-sep" aria-hidden="true"></span>
+      <button class="tab" data-src="./optimization-v2/preview-a/index.html">参考 A · 极简聚焦</button>
+      <button class="tab" data-src="./optimization-v2/preview-b/index.html">参考 B · 精密工作台</button>
+      <button class="tab" data-src="./optimization-v2/preview-c/index.html">参考 C · 流水线向导</button>
+      <span class="tab-sep" aria-hidden="true"></span>
+      <button class="tab" data-src="./prototype/index.html">历史基线 · V1</button>
+    </nav>
+
+    <div class="bar-r">
+      <button class="btn" id="btn-docs">方案与诊断文档</button>
+      <a class="btn btn-blue" id="open-solo" href="./v2-adaptive/app.html" target="_blank">单独打开 ↗</a>
+    </div>
+  </header>
+
+  <main class="stage">
+    <iframe id="viewer" src="./v2-adaptive/app.html" title="实验档案科研工作站 UI 预览"></iframe>
+  </main>
+</div>
+
+<div class="drawer-bg" id="docs-bg" hidden>
+  <aside class="drawer" role="dialog" aria-label="方案与诊断文档索引">
+    <div class="drawer-hd">
+      <span>正式基线文档与历史诊断</span>
+      <button class="btn" id="btn-docs-x">关闭 ×</button>
+    </div>
+    <div class="drawer-body">
+      <div class="summary-box">
+        <strong>当前唯一正式方向（2026-12-17 主人选定）：融合版 V2.5（场景自适应）</strong><br>
+        · ① WB 图像定量 → 自动进入 <strong>风格 B（精密暗室）</strong><br>
+        · ② 数据与统计 → 自动进入 <strong>风格 C+B（实验室引导）</strong><br>
+        · ③ 论文对照写作 → 自动进入 <strong>风格 A（学术纸墨）</strong><br>
+        · ④ 文献与归档 → 自动进入 <strong>风格 A+C（三步安全向导）</strong><br>
+        顶部保留一键可关的「轻引导」开关；下方 Markdown / JSON 文档均可直接点击查阅。
+      </div>
+
+      <div>
+        <div class="sec-h">V2.5 正式基线文档（开发以此为准）</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <a class="doc-link" href="./v2-adaptive/UI-PROPOSAL-V2.5.md" target="_blank">
+            <strong>UI-PROPOSAL-V2.5.md · 正式 UI 方案</strong>
+            <span>人话总览、完整信息架构、四阶段交互、轻引导两态、跨场景联动与旧问题根治</span>
+          </a>
+          <a class="doc-link" href="./v2-adaptive/DESIGN-SPEC-V2.5.md" target="_blank">
+            <strong>DESIGN-SPEC-V2.5.md · 工程设计规范</strong>
+            <span>三境色彩与 WCAG 对比度、排版/断点/Z层级、组件状态矩阵、快捷键/IME/保存协议及 V1 差异</span>
+          </a>
+          <a class="doc-link" href="./v2-adaptive/design-tokens.json" target="_blank">
+            <strong>design-tokens.json · 机器可读设计 Token</strong>
+            <span>paper / data / wb 三境全量色值、尺度与布局常量，与 app.html 1:1 对齐</span>
+          </a>
+          <a class="doc-link" href="./v2-adaptive/README.md" target="_blank">
+            <strong>v2-adaptive/README.md · 交付索引与验证证据</strong>
+            <span>实测项目、退出码结果与未验项透明披露</span>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-h">诊断与历史参考</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <a class="doc-link" href="./optimization-v2/DIAGNOSIS.md" target="_blank">
+            <strong>optimization-v2/DIAGNOSIS.md · 旧版 V1 体验诊断报告</strong>
+            <span>逐条定位 V1 为何繁琐、拥挤与逻辑混乱</span>
+          </a>
+          <a class="doc-link" href="./README.md" target="_blank">
+            <strong>ui/README.md · 目录总说明（含新旧版本边界）</strong>
+            <span>明确唯一正式入口与历史归档目录的关系</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const tabs = document.querySelectorAll('.tab');
+  const viewer = document.getElementById('viewer');
+  const openSolo = document.getElementById('open-solo');
+  const docsBg = document.getElementById('docs-bg');
+  const btnDocs = document.getElementById('btn-docs');
+
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(x => x.classList.remove('is-active'));
+    t.classList.add('is-active');
+    viewer.src = t.dataset.src;
+    openSolo.href = t.dataset.src;
+  }));
+
+  function toggleDocs(open) {
+    docsBg.hidden = !open;
+    btnDocs.classList.toggle('btn-active', open);
+  }
+  btnDocs.addEventListener('click', () => toggleDocs(docsBg.hidden));
+  document.getElementById('btn-docs-x').addEventListener('click', () => toggleDocs(false));
+  docsBg.addEventListener('click', e => { if (e.target === docsBg) toggleDocs(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !docsBg.hidden) toggleDocs(false); });
+})();
+</script>
+</body>
+</html>

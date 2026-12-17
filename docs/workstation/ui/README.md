@@ -1,6 +1,30 @@
-# 实验档案科研工作站 · 全新 UI 方案与工程设计规范（V1）
+# 实验档案科研工作站 · UI 正式基线与目录索引
 
-- **状态**：V1 已完成（可评审、可实施）
+> **唯一正式 UI 方向（2026-12-17 主人最终选定，item 22）**：**融合版 V2.5（场景自适应 · LabArchive Studio）**
+>
+> - **唯一正式预览入口（双击即可离线打开）**：[index.html](index.html)（默认加载 [v2-adaptive/app.html](v2-adaptive/app.html)，可一键切换 A/B/C 参考稿、V1 历史基线及查阅全部方案/规范/诊断文档）
+> - **正式设计基线目录**：[v2-adaptive/](v2-adaptive/README.md)
+>   - [正式 UI 方案（UI-PROPOSAL-V2.5.md）](v2-adaptive/UI-PROPOSAL-V2.5.md)
+>   - [工程设计规范（DESIGN-SPEC-V2.5.md）](v2-adaptive/DESIGN-SPEC-V2.5.md)
+>   - [机器可读设计 Token（design-tokens.json）](v2-adaptive/design-tokens.json)
+>   - [正式交互原型（app.html）](v2-adaptive/app.html)
+>   - [交付索引与验证证据（v2-adaptive/README.md）](v2-adaptive/README.md)
+
+## 各目录定位（避免再在多个文件夹之间猜哪个算数）
+
+| 路径 | 定位 | 说明 |
+|---|---|---|
+| `docs/workstation/ui/index.html` | **唯一正式总入口** | 主人与开发只记这一个地址；默认展示 V2.5 融合版，内置 A/B/C 参考、V1 历史对比与文档抽屉 |
+| `docs/workstation/ui/v2-adaptive/` | **唯一正式 UI 基线（V2.5）** | 后续前端与宿主开发唯一设计/Token/交互依据 |
+| `docs/workstation/ui/optimization-v2/` | 探索参考与 V1 诊断 | 保留 V1 体验诊断报告 `DIAGNOSIS.md` 与 A/B/C 三套独立风格探索稿 |
+| `docs/workstation/ui-redesign-v2/` | V2.5 早期预览目录（兼容保留） | 保留原始预览稿，入口已标明跳转至唯一正式入口 `../ui/index.html` |
+| `docs/workstation/ui/UI-PROPOSAL.md`、`DESIGN-SPEC.md`、`design-tokens.json`、`prototype/` | **历史基线（V1 归档）** | 仅作历史对照与审计保留，**不再作为新开发依据** |
+
+---
+
+# 历史归档：旧版 UI 方案与工程设计规范（V1 · 双轨档案台）
+
+- **状态**：历史基线（已被 2026-12-17 主人选定的 **V2.5 场景自适应融合版** 取代，以下内容仅作归档保留）
 - **日期**：2026-12-16
 - **设计代号**：双轨档案台（Archival Bench）
 - **交付位置**：`docs/workstation/ui/`（2026-12-16 由肥鱼复核并入库推送至 GitHub）
