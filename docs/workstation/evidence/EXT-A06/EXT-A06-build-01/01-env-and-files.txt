@@ -1,0 +1,25 @@
+# EXT-A06 环境与文件清单（01-env-and-files）
+
+时间：2026-12-17T16:35:46+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无网络；无新依赖下载/安装；无 GUI/Excel/WPS/Office/外部桌面软件启动；未读写真实用户工作簿/数据/配置）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：仅新增 editors/grid/pivot.py、tests/ext_a06、tools/ext_a06；最小修改既有允许 3 文件 editors/grid/{README.md,editor.py,workbook.py}；透明同步 2 个历史守卫 runner tools/ext_c04/run_ext_c04_tests.py、tools/ext_c06/run_ext_c06_tests.py 的 B03 守卫豁免段 ext_a06_scope（不改行为断言/ID/计数，原散列见 00 authorizedRegressionGuardOriginalHashes）；新增 EXT-A06 证据；交接 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；未改 editors/grid 其他既有文件、adapters/grid_formats、16 个既有守卫 runner、既有 tests/grid/tools/grid/tests/ext_a04/tools/ext_a04 断言与 ext_c04/ext_c06 行为断言、契约/夹具/旧证据/catalog/其余 38 任务。
+
+## changed/new source/test files (incl. 2 scope-synced historical guard runners)
+b8fb14d9d28135917ac7a1ef7b1ee5f7ba85f203bd7846df2f87f4bdc265f8eb     16420  editors/grid/README.md
+452bcfe1b3359867f93ea0c8560c44f0835aa5fa00e2cfa8e42a07e550a47e6a     69183  editors/grid/editor.py
+e855234f402bac00641f6da85515bc32e0b0606845e638e1b7c9f4c206e4ab26     21582  editors/grid/workbook.py
+b56df91ba3d8b62b9e684fbc847c7a54c5169dcaca95dc4f1e2b2db8cf6ac9f7     68768  tools/ext_c04/run_ext_c04_tests.py
+e1ba15d2313502b542953c426b640f3dfee1ece1f4b9152cd272b8d9fbb09be6     91770  tools/ext_c06/run_ext_c06_tests.py
+23763bae3f620a12d3f846044ce64eb053dd4a5c164817057580745092538bdf     31756  editors/grid/pivot.py
+15e1d189d04200b39aac0ae903ba6785d88a2cdf8af6c19747bb97df170d3ed8       580  tests/ext_a06/run_tests.py
+2070714937f86d68160f41ce260581703733151916bb6e2b8061dec878014c62       638  tests/ext_a06/README.md
+1a8db3d87e9ae8189834a1df3d46eab777dc8fecb7f1788a7256543b462d1a2c     81158  tools/ext_a06/run_ext_a06_tests.py
+1b651f768604af6b8ec0c1485326fe819f8620a9851faeb421d66a50f2538bd4       924  tools/ext_a06/README.md
+
+## 说明
+- 既有 editors/grid 3 文件原散列见 00-pre-state.json allowedScopeOriginalHashes；pivot.py 等新文件不进入 prestate 散列；16 个既有守卫 runner 未改且在 prestate protectedTreeHashes 中 0 差异。
+- tools/ext_c04/run_ext_c04_tests.py、tools/ext_c06/run_ext_c06_tests.py 原 pre-edit 散列见 00-pre-state.json authorizedRegressionGuardOriginalHashes（prestateCorrection 说明从初始 1510 捕获移出，其余 protected 1508）；上方为当前新散列，仅 B03 守卫豁免段新增 ext_a06_scope，未改行为断言/ID/计数。
+- 00/01–10/ADR-19/README/WORKLOG 共 15 项证据；10 统一列证据散列（自身除外）；00-pre-state.json 未改。
+- 无新增依赖/下载/安装/网络/GUI/Excel/WPS/外部桌面软件；临时测试输出只在全新临时目录。
+

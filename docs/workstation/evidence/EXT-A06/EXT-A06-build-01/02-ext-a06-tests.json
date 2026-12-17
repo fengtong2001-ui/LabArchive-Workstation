@@ -1,0 +1,127 @@
+{
+  "task": "EXT-A06",
+  "contractVersion": "1.0.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-17T16:35:46+0800",
+  "pass": 23,
+  "fail": 0,
+  "scope": "A06 headless pivot summaries (grouped sum/count/grand totals, typed labels), linked chart series references, append samples -> stale -> explicit refresh, snapshots/undo/atomic errors, capabilities/external report",
+  "results": [
+    {
+      "id": "B01_contract_version",
+      "ok": true,
+      "detail": "1.0.0"
+    },
+    {
+      "id": "B02_frozen_contracts_56_unchanged",
+      "ok": true,
+      "detail": "{\"compared\": 56, \"diffs\": []}"
+    },
+    {
+      "id": "B03_ext_a06_prestate_allowed_scope_guard_unchanged_boundary",
+      "ok": true,
+      "detail": "{\"protectedCount\": 1508, \"protectedDiffs\": [], \"allowedScope\": [\"editors/grid/README.md\", \"editors/grid/editor.py\", \"editors/grid/workbook.py\"], \"allowedScopeChanged\": [\"editors/grid/README.md\", \"editors/grid/editor.py\", \"editors/grid/workbook.py\"], \"guardInProtected\": true, \"guardUnchanged\": true, \"authorizedGuardRunners\": [\"tools/ext_c04/run_ext_c04_tests.py\", \"tools/ext_c06/run_ext_c06_tests.py\"], \"authorizedGuardRunnersChanged\": [\"tools/ext_c04/run_ext_c04_tests.py\", \"tools/ext_c06/run_ext_c06_tests.py\"], \"referenceDiffs\": [], \"contractsDiff\": [], \"catalogSha\": \"0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe\", \"guardRunnersEdited\": 2}"
+    },
+    {
+      "id": "B04_static_stdlib_only_no_forbidden_tokens_and_thin_wrapper",
+      "ok": true,
+      "detail": "{\"gridFiles\": [\"__init__.py\", \"address.py\", \"editor.py\", \"envelope.py\", \"formula.py\", \"hub.py\", \"pivot.py\", \"views.py\", \"workbook.py\"], \"badImports\": [], \"badTokens\": [], \"fsImports\": [], \"wrapperImports\": [\"__future__\", \"os\", \"subprocess\", \"sys\", \"pathlib\"], \"wrapperOk\": true}"
+    },
+    {
+      "id": "P01_multi_key_grouped_sum_count_labels_totals_consistent",
+      "ok": true,
+      "detail": "{\"pivotId\": \"pivot-0001\", \"groups\": [{\"label\": \"Apple | East\", \"rowCount\": 3, \"values\": [{\"valueId\": \"val-0001\", \"value\": 10, \"numericCount\": 1, \"ignoredCount\": 2}, {\"valueId\": \"val-0002\", \"value\": 3, \"numericCount\": 3, \"ignoredCount\": null}, {\"valueId\": \"val-0003\", \"value\": 20, \"numericCount\": 1, \"ignoredCount\": 2}]}, {\"label\": \"Apple | West\", \"rowCount\": 1, \"values\": [{\"valueId\": \"val-0001\", \"value\": -2, \"numericCount\": 1, \"ignoredCount\": 0}, {\"valueId\": \"val-0002\", \"value\": 1, \"numericCount\": 1, \"ignoredCount\": null}, {\"valueId\": \"val-0003\", \"value\": 0, \"numericCount\": 0, \"ignoredCount\": 1}]}, {\"label\": \"Banana | East\", \"rowCount\": 1, \"values\": [{\"valueId\": \"val-0001\", \"value\": 5, \"numericCount\": 1, \"ignoredCount\": 0}, {\"valueId\": \"val-0002\", \"value\": 1, \"numericCount\": 1, \"ignoredCount\": null}, {\"valueId\": \"val-0003\", \"value\": 0, \"numericCount\": 0, \"ignoredCount\": 1}]}], \"totals\": {\"rowCount\": 5, \"values\": [{\"valueId\": \"val-0001\", \"label\": \"C Sum\", \"column\": \"C\", \"aggregate\": \"sum\", \"value\": 13, \"numericCount\": 3, \"ignoredCount\": 2}, {\"valueId\": \"val-0002\", \"label\": \"Rows\", \"column\": \"C\", \"aggregate\": \"count\", \"value\": 5, \"rowCount\": 5}, {\"valueId\": \"val-0003\", \"label\": \"D Sum\", \"column\": \"D\", \"aggregate\": \"sum\", \"value\": 20, \"numericCount\": 1, \"ignoredCount\": 4}]}}"
+    },
+    {
+      "id": "P02_AA_columns_mixed_typed_keys_empty_key_negative_numbers",
+      "ok": true,
+      "detail": "{\"typedLabels\": [\"-1\", \"2\", \"2024-01-02\", \"10\", \"TRUE\", \"(empty)\"], \"typedTypes\": [\"number\", \"number\", \"date\", \"text\", \"boolean\", \"null\"], \"typedSums\": [1, 4, 1, 1, 1, 1], \"aaGroups\": [{\"label\": \"alpha\", \"value\": 4}, {\"label\": \"beta\", \"value\": 6}]}"
+    },
+    {
+      "id": "P03_formula_cache_sum_non_numeric_ignored_empty_source_rejected",
+      "ok": true,
+      "detail": "{\"formulaCells\": [\"number\", \"text\"], \"group\": {\"groupIndex\": 1, \"label\": \"F\", \"groupLabels\": [\"F\"], \"keys\": [{\"column\": \"A\", \"value\": \"F\", \"valueType\": \"text\", \"label\": \"F\"}], \"rowCount\": 3, \"values\": [{\"valueId\": \"val-0001\", \"label\": \"B Sum\", \"column\": \"B\", \"aggregate\": \"sum\", \"value\": 5, \"numericCount\": 1, \"ignoredCount\": 2}, {\"valueId\": \"val-0002\", \"label\": \"Rows\", \"column\": \"B\", \"aggregate\": \"count\", \"value\": 3, \"rowCount\": 3, \"numericCount\": 3}]}, \"errors\": {\"empty\": \"empty_pivot_source\", \"unrelated\": \"empty_pivot_source\"}}"
+    },
+    {
+      "id": "P04_pivot_spec_validation_duplicate_names_sheet_errors_atomic",
+      "ok": true,
+      "detail": "{\"errors\": {\"emptyName\": [\"validation_failed\", \"invalid_pivot_name\"], \"emptyGroup\": [\"validation_failed\", \"empty_group_by\"], \"badGroupCol\": [\"validation_failed\", \"invalid_pivot_column\"], \"dupGroupCol\": [\"validation_failed\", \"duplicate_group_column\"], \"emptyValues\": [\"validation_failed\", \"empty_values\"], \"badAgg\": [\"validation_failed\", \"invalid_aggregate\"], \"badValueCol\": [\"validation_failed\", \"invalid_pivot_column\"], \"missingCol\": [\"validation_failed\", \"invalid_pivot_column\"], \"emptyLabel\": [\"validation_failed\", \"invalid_value_label\"], \"dupLabel\": [\"validation_failed\", \"duplicate_value_label\"], \"dupSpec\": [\"validation_failed\", \"duplicate_value_spec\"], \"badSheet\": [\"not_found\", \"sheet_not_found\"]}, \"dupNameError\": {\"code\": \"validation_failed\", \"reason\": \"duplicate_pivot_name\"}, \"stateUnchanged\": true}"
+    },
+    {
+      "id": "P05_pivot_idempotent_same_spec_coexist_custom_ids_list_queries",
+      "ok": true,
+      "detail": "{\"ids\": [\"pivot-0001\", \"pivot-0002\", \"my-pivot\"], \"idempotentNoChange\": true, \"undoRevisionUnchanged\": true, \"errors\": {\"dupCustom\": \"duplicate_pivot_id\", \"unknown\": \"unknown_pivot\"}}"
+    },
+    {
+      "id": "C01_chart_series_refs_categories_values_totals_match_pivot",
+      "ok": true,
+      "detail": "{\"chartId\": \"chart-0001\", \"categories\": [\"Apple | East\", \"Apple | West\", \"Banana | East\"], \"series\": [{\"seriesId\": \"sum-series\", \"label\": \"C Sum\", \"valueId\": \"val-0001\", \"valueColumn\": \"C\", \"aggregate\": \"sum\", \"values\": [10, -2, 5], \"total\": 13}, {\"seriesId\": \"series-0002\", \"label\": \"Row Count\", \"valueId\": \"val-0002\", \"valueColumn\": \"C\", \"aggregate\": \"count\", \"values\": [3, 1, 1], \"total\": 5}, {\"seriesId\": \"series-0003\", \"label\": \"D Sum\", \"valueId\": \"val-0003\", \"valueColumn\": \"D\", \"aggregate\": \"sum\", \"values\": [20, 0, 0], \"total\": 20}], \"totals\": {\"rowCount\": 5, \"series\": [{\"seriesId\": \"sum-series\", \"valueId\": \"val-0001\", \"total\": 13}, {\"seriesId\": \"series-0002\", \"valueId\": \"val-0002\", \"total\": 5}, {\"seriesId\": \"series-0003\", \"valueId\": \"val-0003\", \"total\": 20}], \"values\": [{\"valueId\": \"val-0001\", \"label\": \"C Sum\", \"value\": 13}, {\"valueId\": \"val-0002\", \"label\": \"Row Count\", \"value\": 5}, {\"valueId\": \"val-0003\", \"label\": \"D Sum\", \"value\": 20}]}}"
+    },
+    {
+      "id": "C02_chart_validation_duplicate_name_id_idempotence_atomic",
+      "ok": true,
+      "detail": "{\"errors\": {\"emptyName\": [\"validation_failed\", \"invalid_chart_name\"], \"unknownPivot\": [\"not_found\", \"unknown_pivot\"], \"badType\": [\"validation_failed\", \"invalid_chart_type\"], \"emptySeries\": [\"validation_failed\", \"empty_series\"], \"badSeries\": [\"validation_failed\", \"invalid_series\"], \"missingRef\": [\"validation_failed\", \"invalid_chart_series\"], \"unknownValueId\": [\"validation_failed\", \"unknown_pivot_value\"], \"unknownCol\": [\"validation_failed\", \"unknown_pivot_value\"], \"badAgg\": [\"validation_failed\", \"invalid_aggregate\"], \"badLabel\": [\"validation_failed\", \"invalid_series_label\"], \"dupSeriesId\": [\"validation_failed\", \"duplicate_series_id\"], \"mismatchValueId\": [\"validation_failed\", \"invalid_chart_series\"], \"badChartId\": [\"validation_failed\", \"invalid_chart_id\"]}, \"dupName\": \"duplicate_chart_name\", \"dupId\": \"duplicate_chart_id\", \"idempotentNoChange\": true, \"stateUnchanged\": true}"
+    },
+    {
+      "id": "C03_default_all_series_multi_chart_queries_refresh_chart",
+      "ok": true,
+      "detail": "{\"defaultSeries\": [{\"seriesId\": \"series-0001\", \"label\": \"C Sum\", \"valueId\": \"val-0001\", \"values\": [10, -2, 5], \"total\": 13}, {\"seriesId\": \"series-0002\", \"label\": \"Rows\", \"valueId\": \"val-0002\", \"values\": [3, 1, 1], \"total\": 5}, {\"seriesId\": \"series-0003\", \"label\": \"D Sum\", \"valueId\": \"val-0003\", \"values\": [20, 0, 0], \"total\": 20}], \"secondChart\": {\"chartId\": \"chart-0002\", \"categories\": [\"Apple | East\", \"Apple | West\", \"Banana | East\"], \"series\": [{\"seriesId\": \"series-0001\", \"label\": \"Rows\", \"valueId\": \"val-0002\", \"valueColumn\": \"C\", \"aggregate\": \"count\", \"source\": {\"pivotId\": \"pivot-0001\", \"pivotName\": \"Sales\", \"valueId\": \"val-0002\", \"valueColumn\": \"C\", \"aggregate\": \"count\"}, \"categories\": [\"Apple | East\", \"Apple | West\", \"Banana | East\"], \"values\": [3, 1, 1], \"total\": 5, \"pointCount\": 3}]}, \"staleBeforeRefresh\": {\"stale\": true, \"categories\": [\"Apple | East\", \"Apple | West\", \"Banana | East\"]}, \"afterRefreshChart\": {\"stale\": false, \"categories\": [\"Apple | East\", \"Apple | West\", \"Banana | East\", \"Cherry | East\"], \"series\": [{\"seriesId\": \"series-0001\", \"label\": \"Rows\", \"valueId\": \"val-0002\", \"valueColumn\": \"C\", \"aggregate\": \"count\", \"source\": {\"pivotId\": \"pivot-0001\", \"pivotName\": \"Sales\", \"valueId\": \"val-0002\", \"valueColumn\": \"C\", \"aggregate\": \"count\"}, \"categories\": [\"Apple | East\", \"Apple | West\", \"Banana | East\", \"Cherry | East\"], \"values\": [3, 1, 1, 1], \"total\": 6, \"pointCount\": 4}]}}"
+    },
+    {
+      "id": "R01_append_samples_stale_then_explicit_refresh_updates_pivot_and_chart",
+      "ok": true,
+      "detail": "{\"appendedRows\": [6, 7], \"stalePivot\": {\"stale\": true, \"refreshStatus\": \"stale\", \"oldLabels\": [\"Apple | East\", \"Apple | West\", \"Banana | East\"]}, \"staleChart\": {\"stale\": true, \"categories\": [\"Apple | East\", \"Apple | West\", \"Banana | East\"], \"values\": [[10, -2, 5], [3, 1, 1], [20, 0, 0]]}, \"refreshedPivot\": {\"labels\": [\"Apple | East\", \"Apple | West\", \"Banana | East\", \"Cherry | East\"], \"values\": [13, -2, 5, 7], \"rows\": [4, 1, 1, 1], \"totals\": {\"rowCount\": 7, \"values\": [{\"valueId\": \"val-0001\", \"label\": \"C Sum\", \"column\": \"C\", \"aggregate\": \"sum\", \"value\": 23, \"numericCount\": 5, \"ignoredCount\": 2}, {\"valueId\": \"val-0002\", \"label\": \"Rows\", \"column\": \"C\", \"aggregate\": \"count\", \"value\": 7, \"rowCount\": 7}, {\"valueId\": \"val-0003\", \"label\": \"D Sum\", \"column\": \"D\", \"aggregate\": \"sum\", \"value\": 20, \"numericCount\": 1, \"ignoredCount\": 6}]}, \"refreshCount\": 1}, \"refreshedChart\": {\"categories\": [\"Apple | East\", \"Apple | West\", \"Banana | East\", \"Cherry | East\"], \"series\": [{\"seriesId\": \"sum-series\", \"valueId\": \"val-0001\", \"values\": [13, -2, 5, 7], \"total\": 23, \"source\": {\"pivotId\": \"pivot-0001\", \"pivotName\": \"Sales\", \"valueId\": \"val-0001\", \"valueColumn\": \"C\", \"aggregate\": \"sum\"}}, {\"seriesId\": \"series-0002\", \"valueId\": \"val-0002\", \"values\": [4, 1, 1, 1], \"total\": 7, \"source\": {\"pivotId\": \"pivot-0001\", \"pivotName\": \"Sales\", \"valueId\": \"val-0002\", \"valueColumn\": \"C\", \"aggregate\": \"count\"}}, {\"seriesId\": \"series-0003\", \"valueId\": \"val-0003\", \"values\": [20, 0, 0, 0], \"total\": 20, \"source\": {\"pivotId\": \"pivot-0001\", \"pivotName\": \"Sales\", \"valueId\": \"val-0003\", \"valueColumn\": \"D\", \"aggregate\": \"sum\"}}], \"stale\": false}, \"noopRefresh\": {\"noChange\": true, \"refreshCount\": 1}}"
+    },
+    {
+      "id": "R02_raw_source_edit_stale_refresh_and_invalid_append_refresh_atomic",
+      "ok": true,
+      "detail": "{\"bananaSumAfter\": 10, \"totalsAfter\": [18, 5, 20], \"chartAfter\": {\"categories\": [\"Apple | East\", \"Apple | West\", \"Banana | East\"], \"values\": [[10, -2, 10], [3, 1, 1], [20, 0, 0]], \"totals\": {\"rowCount\": 5, \"series\": [{\"seriesId\": \"sum-series\", \"valueId\": \"val-0001\", \"total\": 18}, {\"seriesId\": \"series-0002\", \"valueId\": \"val-0002\", \"total\": 5}, {\"seriesId\": \"series-0003\", \"valueId\": \"val-0003\", \"total\": 20}], \"values\": [{\"valueId\": \"val-0001\", \"label\": \"C Sum\", \"value\": 18}, {\"valueId\": \"val-0002\", \"label\": \"Row Count\", \"value\": 5}, {\"valueId\": \"val-0003\", \"label\": \"D Sum\", \"value\": 20}]}}, \"errors\": {\"unknownAppend\": [\"not_found\", \"unknown_pivot\"], \"emptyRows\": [\"validation_failed\", \"invalid_samples\"], \"notList\": [\"validation_failed\", \"invalid_samples\"], \"emptyRow\": [\"validation_failed\", \"invalid_sample_row\"], \"badCol\": [\"validation_failed\", \"invalid_pivot_column\"], \"badValue\": [\"invalid_request\", \"invalid_request\"], \"emptyCells\": [\"validation_failed\", \"invalid_sample_row\"], \"unknownRefresh\": [\"not_found\", \"unknown_pivot\"]}, \"stateUnchanged\": true}"
+    },
+    {
+      "id": "R03_repeated_append_refresh_deterministic_multi_chart_sync",
+      "ok": true,
+      "detail": "{\"labels\": [\"Apple | East\", \"Apple | West\", \"Apricot | East\", \"Banana | East\", \"Cherry | East\"], \"seriesValues\": [[13, -2, 2, 5, 7], [4, 1, 1, 1, 1], [20, 0, 0, 0, 0]], \"rowCounts\": [4, 1, 1, 1, 1], \"totals\": {\"rowCount\": 8, \"values\": [{\"valueId\": \"val-0001\", \"label\": \"C Sum\", \"column\": \"C\", \"aggregate\": \"sum\", \"value\": 25, \"numericCount\": 6, \"ignoredCount\": 2}, {\"valueId\": \"val-0002\", \"label\": \"Rows\", \"column\": \"C\", \"aggregate\": \"count\", \"value\": 8, \"rowCount\": 8}, {\"valueId\": \"val-0003\", \"label\": \"D Sum\", \"column\": \"D\", \"aggregate\": \"sum\", \"value\": 20, \"numericCount\": 1, \"ignoredCount\": 7}]}, \"charts\": [{\"chartId\": \"chart-0001\", \"stale\": false, \"categories\": [\"Apple | East\", \"Apple | West\", \"Apricot | East\", \"Banana | East\", \"Cherry | East\"]}, {\"chartId\": \"chart-0002\", \"stale\": false, \"categories\": [\"Apple | East\", \"Apple | West\", \"Apricot | East\", \"Banana | East\", \"Cherry | East\"]}], \"refreshCount\": 2}"
+    },
+    {
+      "id": "S01_snapshot_legacy_shape_optional_pivots_charts_reopen_stale_refresh",
+      "ok": true,
+      "detail": "{\"legacyKeys\": [\"displayName\", \"schema\", \"sheets\"], \"pivotOnlyKeys\": [\"displayName\", \"pivots\", \"schema\", \"sheets\"], \"bothKeys\": [\"charts\", \"displayName\", \"pivots\", \"schema\", \"sheets\"], \"reopenPivotEqual\": true, \"reopenChartEqual\": true, \"reopenStale\": {\"pivot\": true, \"chart\": true}, \"refreshAfterReopen\": {\"labels\": [\"Apple | East\", \"Apple | West\", \"Banana | East\", \"Cherry | East\"], \"categories\": [\"Apple | East\", \"Apple | West\", \"Banana | East\", \"Cherry | East\"], \"values\": [10, -2, 5, 7]}}"
+    },
+    {
+      "id": "S02_undo_redo_pivot_chart_append_refresh_exact_snapshots",
+      "ok": true,
+      "detail": "{\"undoOk\": [true, true, true, true, false], \"redoOk\": [true, true, true, true, false], \"snapshotMatch\": [true, true, true, true, true, true, true, true], \"live\": {\"labels\": [\"Apple | East\", \"Apple | West\", \"Banana | East\", \"Cherry | East\"], \"categories\": [\"Apple | East\", \"Apple | West\", \"Banana | East\", \"Cherry | East\"], \"values\": [10, -2, 5, 7]}}"
+    },
+    {
+      "id": "S03_apply_undo_results_and_error_envelopes_pact_schema_atomic",
+      "ok": true,
+      "detail": "{\"validatedOps\": [{\"label\": \"create_pivot\", \"shape\": \"ApplyResult\"}, {\"label\": \"create_chart\", \"shape\": \"ApplyResult\"}, {\"label\": \"append_samples\", \"shape\": \"ApplyResult\"}, {\"label\": \"refresh_pivot\", \"shape\": \"ApplyResult\"}, {\"label\": \"append_samples2\", \"shape\": \"ApplyResult\"}, {\"label\": \"refresh_chart\", \"shape\": \"ApplyResult\"}, {\"label\": \"refresh_noop\", \"shape\": \"ApplyResult\"}, {\"label\": \"undo\", \"shape\": \"UndoResult\"}, {\"label\": \"redo\", \"shape\": \"ApplyResult\"}], \"invalidOps\": [], \"invalidErrors\": [], \"errorReasons\": [\"empty_group_by\", \"unknown_pivot\", \"invalid_sample_row\", \"unknown_pivot\"], \"stateUnchanged\": true}"
+    },
+    {
+      "id": "U01_unicode_0007_text_number_date_boolean_null_collision_labels",
+      "ok": true,
+      "detail": "{\"labels\": [\"1 #1\", \"7\", \"2024-01-02\", \"0007\", \"1 #2\", \"苹果\", \"香蕉\", \"TRUE\", \"(empty)\"], \"valueTypes\": [\"number\", \"number\", \"date\", \"text\", \"text\", \"text\", \"text\", \"boolean\", \"null\"], \"sums\": [2, 2, 2, 4, 2, 2, 2, 2, 2], \"counts\": [1, 1, 1, 2, 1, 1, 1, 1, 1], \"totals\": {\"rowCount\": 10, \"values\": [{\"valueId\": \"val-0001\", \"label\": \"合计\", \"column\": \"B\", \"aggregate\": \"sum\", \"value\": 20, \"numericCount\": 10, \"ignoredCount\": 0}, {\"valueId\": \"val-0002\", \"label\": \"行数\", \"column\": \"B\", \"aggregate\": \"count\", \"value\": 10, \"rowCount\": 10}]}}"
+    },
+    {
+      "id": "U02_boundaries_long_names_custom_id_nonfinite_ignored_float_totals",
+      "ok": true,
+      "detail": "{\"groups\": [{\"label\": \"G\", \"rowCount\": 2, \"values\": [{\"valueId\": \"val-0001\", \"label\": \"总和\", \"column\": \"B\", \"aggregate\": \"sum\", \"value\": 4.0, \"numericCount\": 2, \"ignoredCount\": 0}, {\"valueId\": \"val-0002\", \"label\": \"行数\", \"column\": \"B\", \"aggregate\": \"count\", \"value\": 2, \"rowCount\": 2, \"numericCount\": 2}]}, {\"label\": \"H\", \"rowCount\": 3, \"values\": [{\"valueId\": \"val-0001\", \"label\": \"总和\", \"column\": \"B\", \"aggregate\": \"sum\", \"value\": -0.25, \"numericCount\": 1, \"ignoredCount\": 2}, {\"valueId\": \"val-0002\", \"label\": \"行数\", \"column\": \"B\", \"aggregate\": \"count\", \"value\": 3, \"rowCount\": 3, \"numericCount\": 3}]}], \"totals\": {\"rowCount\": 5, \"values\": [{\"valueId\": \"val-0001\", \"label\": \"总和\", \"column\": \"B\", \"aggregate\": \"sum\", \"value\": 3.75, \"numericCount\": 3, \"ignoredCount\": 2}, {\"valueId\": \"val-0002\", \"label\": \"行数\", \"column\": \"B\", \"aggregate\": \"count\", \"value\": 5, \"rowCount\": 5}]}, \"errors\": {\"longName\": \"invalid_pivot_name\", \"longGroup\": \"invalid_pivot_column\"}}"
+    },
+    {
+      "id": "A01_a06_capability_profile_and_scope_limitations",
+      "ok": true,
+      "detail": "{\"profile\": {\"profileId\": \"excel-pivot-chart-v1\", \"label\": \"A06 透视表与关联图表（内部无头扩展）\", \"referenceKind\": \"internal-headless-profile\", \"task\": \"EXT-A06\", \"catalogId\": \"A06\", \"gapCardId\": \"GAP-EXT-excel-A06-macos-arm64\", \"notRealDesktopAcceptance\": true}, \"summary\": {\"supported\": 4, \"limited_degradation\": 1, \"unsupported\": 1, \"unverified_external\": 2}, \"statuses\": {\"a06_pivot_group_summary\": \"supported\", \"a06_chart_pivot_series_references\": \"supported\", \"a06_append_samples_stale_explicit_refresh\": \"supported\", \"a06_snapshot_undo_atomic_errors\": \"supported\", \"a06_pivot_scope_limitations\": \"limited_degradation\", \"a06_native_excel_pivot_chart_objects\": \"unsupported\", \"a06_real_excel_wps_pivot_chart_parity\": \"unverified_external\", \"a06_real_chart_rendering_gui_interaction\": \"unverified_external\"}}"
+    },
+    {
+      "id": "A02_a06_external_unverified_report_no_desktop_launch",
+      "ok": true,
+      "detail": "{\"verified\": false, \"features\": {\"realWorkbookPivotTable\": false, \"realWorkbookChartRefresh\": false, \"autoRecalcOnAppend\": false, \"nativeExcelPivotObject\": false, \"nativeExcelChartObject\": false, \"guiPivotInteraction\": false, \"chartRenderingExport\": false, \"excelWpsDesktopParity\": false}, \"softwareStatement\": \"Microsoft Excel and WPS Office desktop software were not launched; real pivot tables, chart refresh, native objects and GUI rendering were not compared\", \"noLaunchStatement\": \"This card did not launch, install, download or connect to Excel, WPS, any GUI toolkit or any real user workbook/config.\"}"
+    },
+    {
+      "id": "B05_all_recorded_errors_pact_1_0_0_error_response_schema_valid",
+      "ok": true,
+      "detail": "{\"errorCount\": 94, \"invalid\": [], \"reasons\": [\"duplicate_chart_id\", \"duplicate_chart_name\", \"duplicate_group_column\", \"duplicate_pivot_id\", \"duplicate_pivot_name\", \"duplicate_series_id\", \"duplicate_value_label\", \"duplicate_value_spec\", \"empty_group_by\", \"empty_pivot_source\", \"empty_series\", \"empty_values\", \"invalid_aggregate\", \"invalid_chart_id\", \"invalid_chart_name\", \"invalid_chart_series\", \"invalid_chart_type\", \"invalid_pivot_column\", \"invalid_pivot_name\", \"invalid_request\", \"invalid_sample_row\", \"invalid_samples\", \"invalid_series\", \"invalid_series_label\", \"invalid_value_label\", \"sheet_not_found\", \"unknown_chart\", \"unknown_pivot\", \"unknown_pivot_value\"]}"
+    }
+  ]
+}

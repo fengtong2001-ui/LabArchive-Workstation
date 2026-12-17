@@ -1,0 +1,318 @@
+{
+  "task": "EXT-A06",
+  "scenario": "A06 append samples stale marking, explicit refresh, idempotence and determinism",
+  "result": {
+    "r01": {
+      "stalePivot": {
+        "stale": true,
+        "groups": [
+          "Apple | East",
+          "Apple | West",
+          "Banana | East"
+        ]
+      },
+      "staleChart": {
+        "stale": true,
+        "categories": [
+          "Apple | East",
+          "Apple | West",
+          "Banana | East"
+        ],
+        "values": [
+          [
+            10,
+            -2,
+            5
+          ],
+          [
+            3,
+            1,
+            1
+          ],
+          [
+            20,
+            0,
+            0
+          ]
+        ]
+      },
+      "refreshed": {
+        "pivot": {
+          "pivotId": "pivot-0001",
+          "groupLabels": [
+            "Apple | East",
+            "Apple | West",
+            "Apricot | East",
+            "Banana | East",
+            "Cherry | East"
+          ],
+          "totals": {
+            "rowCount": 7,
+            "values": [
+              {
+                "valueId": "val-0001",
+                "label": "C Sum",
+                "column": "C",
+                "aggregate": "sum",
+                "value": 23,
+                "numericCount": 5,
+                "ignoredCount": 2
+              },
+              {
+                "valueId": "val-0002",
+                "label": "Rows",
+                "column": "C",
+                "aggregate": "count",
+                "value": 7,
+                "rowCount": 7
+              },
+              {
+                "valueId": "val-0003",
+                "label": "D Sum",
+                "column": "D",
+                "aggregate": "sum",
+                "value": 20,
+                "numericCount": 1,
+                "ignoredCount": 6
+              }
+            ]
+          },
+          "stale": false,
+          "refreshCount": 1,
+          "sourceDigest": "sha256:a078ec88df982af868d0bbd7945a8163a89cf24ce3767356eb5e79c72004687e",
+          "lastRefresh": {
+            "previousSourceDigest": "sha256:3c90facffde7e03ee8bb35c1305806712611e34ca05e70cf653faf53cbdac98b",
+            "newSourceDigest": "sha256:a078ec88df982af868d0bbd7945a8163a89cf24ce3767356eb5e79c72004687e",
+            "previousSummaryDigest": "sha256:cbedadaf12d761e5a6641e523f1dfd3089c9b260c8aec65efae6e33daf1cce7f",
+            "newSummaryDigest": "sha256:d2ce546f20ed53243dfaec5f2363d9e6e7662ccd9cf4a2ca22fc9389bd29d5e0",
+            "refreshCount": 1,
+            "dataChanged": true
+          }
+        },
+        "chart": {
+          "chartId": "chart-0001",
+          "stale": false,
+          "categories": [
+            "Apple | East",
+            "Apple | West",
+            "Banana | East",
+            "Cherry | East"
+          ],
+          "series": [
+            {
+              "seriesId": "sum-series",
+              "label": "C Sum",
+              "valueId": "val-0001",
+              "values": [
+                13,
+                -2,
+                5,
+                7
+              ],
+              "total": 23,
+              "source": {
+                "pivotId": "pivot-0001",
+                "pivotName": "Sales",
+                "valueId": "val-0001",
+                "valueColumn": "C",
+                "aggregate": "sum"
+              }
+            },
+            {
+              "seriesId": "series-0002",
+              "label": "Row Count",
+              "valueId": "val-0002",
+              "values": [
+                4,
+                1,
+                1,
+                1
+              ],
+              "total": 7,
+              "source": {
+                "pivotId": "pivot-0001",
+                "pivotName": "Sales",
+                "valueId": "val-0002",
+                "valueColumn": "C",
+                "aggregate": "count"
+              }
+            },
+            {
+              "seriesId": "series-0003",
+              "label": "D Sum",
+              "valueId": "val-0003",
+              "values": [
+                20,
+                0,
+                0,
+                0
+              ],
+              "total": 20,
+              "source": {
+                "pivotId": "pivot-0001",
+                "pivotName": "Sales",
+                "valueId": "val-0003",
+                "valueColumn": "D",
+                "aggregate": "sum"
+              }
+            }
+          ],
+          "totals": {
+            "rowCount": 7,
+            "series": [
+              {
+                "seriesId": "sum-series",
+                "valueId": "val-0001",
+                "total": 23
+              },
+              {
+                "seriesId": "series-0002",
+                "valueId": "val-0002",
+                "total": 7
+              },
+              {
+                "seriesId": "series-0003",
+                "valueId": "val-0003",
+                "total": 20
+              }
+            ],
+            "values": [
+              {
+                "valueId": "val-0001",
+                "label": "C Sum",
+                "value": 23
+              },
+              {
+                "valueId": "val-0002",
+                "label": "Row Count",
+                "value": 7
+              },
+              {
+                "valueId": "val-0003",
+                "label": "D Sum",
+                "value": 20
+              }
+            ]
+          },
+          "pivotSummaryDigest": "sha256:d2ce546f20ed53243dfaec5f2363d9e6e7662ccd9cf4a2ca22fc9389bd29d5e0"
+        }
+      },
+      "idempotentRefreshNoChange": true
+    },
+    "r02": {
+      "bananaSumAfter": 10,
+      "totalsAfter": [
+        18,
+        5,
+        20
+      ],
+      "errors": {
+        "unknownAppend": {
+          "code": "not_found",
+          "reason": "unknown_pivot"
+        },
+        "emptyRows": {
+          "code": "validation_failed",
+          "reason": "invalid_samples"
+        },
+        "notList": {
+          "code": "validation_failed",
+          "reason": "invalid_samples"
+        },
+        "emptyRow": {
+          "code": "validation_failed",
+          "reason": "invalid_sample_row"
+        },
+        "badCol": {
+          "code": "validation_failed",
+          "reason": "invalid_pivot_column"
+        },
+        "badValue": {
+          "code": "invalid_request",
+          "reason": "invalid_request"
+        },
+        "emptyCells": {
+          "code": "validation_failed",
+          "reason": "invalid_sample_row"
+        },
+        "unknownRefresh": {
+          "code": "not_found",
+          "reason": "unknown_pivot"
+        }
+      },
+      "stateUnchanged": true
+    },
+    "r03": {
+      "labels": [
+        "Apple | East",
+        "Apple | West",
+        "Apricot | East",
+        "Banana | East",
+        "Cherry | East"
+      ],
+      "seriesValues": [
+        [
+          13,
+          -2,
+          2,
+          5,
+          7
+        ],
+        [
+          4,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          20,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "rowCounts": [
+        4,
+        1,
+        1,
+        1,
+        1
+      ],
+      "totals": {
+        "rowCount": 8,
+        "values": [
+          {
+            "valueId": "val-0001",
+            "label": "C Sum",
+            "column": "C",
+            "aggregate": "sum",
+            "value": 25,
+            "numericCount": 6,
+            "ignoredCount": 2
+          },
+          {
+            "valueId": "val-0002",
+            "label": "Rows",
+            "column": "C",
+            "aggregate": "count",
+            "value": 8,
+            "rowCount": 8
+          },
+          {
+            "valueId": "val-0003",
+            "label": "D Sum",
+            "column": "D",
+            "aggregate": "sum",
+            "value": 20,
+            "numericCount": 1,
+            "ignoredCount": 7
+          }
+        ]
+      },
+      "refreshCount": 2,
+      "identicalIndependentRun": true
+    }
+  }
+}

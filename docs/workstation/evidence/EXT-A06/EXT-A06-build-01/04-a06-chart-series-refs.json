@@ -1,0 +1,342 @@
+{
+  "task": "EXT-A06",
+  "scenario": "A06 chart series references/categories/values/totals consistency and validation",
+  "result": {
+    "c01": {
+      "chartId": "chart-0001",
+      "name": "Sales Chart",
+      "chartType": "bar",
+      "pivotId": "pivot-0001",
+      "pivotName": "Sales",
+      "categories": [
+        "Apple | East",
+        "Apple | West",
+        "Banana | East"
+      ],
+      "categoryGroupLabels": [
+        [
+          "Apple",
+          "East"
+        ],
+        [
+          "Apple",
+          "West"
+        ],
+        [
+          "Banana",
+          "East"
+        ]
+      ],
+      "series": [
+        {
+          "seriesId": "sum-series",
+          "label": "C Sum",
+          "valueId": "val-0001",
+          "valueColumn": "C",
+          "aggregate": "sum",
+          "source": {
+            "pivotId": "pivot-0001",
+            "pivotName": "Sales",
+            "valueId": "val-0001",
+            "valueColumn": "C",
+            "aggregate": "sum"
+          },
+          "categories": [
+            "Apple | East",
+            "Apple | West",
+            "Banana | East"
+          ],
+          "values": [
+            10,
+            -2,
+            5
+          ],
+          "total": 13,
+          "pointCount": 3
+        },
+        {
+          "seriesId": "series-0002",
+          "label": "Row Count",
+          "valueId": "val-0002",
+          "valueColumn": "C",
+          "aggregate": "count",
+          "source": {
+            "pivotId": "pivot-0001",
+            "pivotName": "Sales",
+            "valueId": "val-0002",
+            "valueColumn": "C",
+            "aggregate": "count"
+          },
+          "categories": [
+            "Apple | East",
+            "Apple | West",
+            "Banana | East"
+          ],
+          "values": [
+            3,
+            1,
+            1
+          ],
+          "total": 5,
+          "pointCount": 3
+        },
+        {
+          "seriesId": "series-0003",
+          "label": "D Sum",
+          "valueId": "val-0003",
+          "valueColumn": "D",
+          "aggregate": "sum",
+          "source": {
+            "pivotId": "pivot-0001",
+            "pivotName": "Sales",
+            "valueId": "val-0003",
+            "valueColumn": "D",
+            "aggregate": "sum"
+          },
+          "categories": [
+            "Apple | East",
+            "Apple | West",
+            "Banana | East"
+          ],
+          "values": [
+            20,
+            0,
+            0
+          ],
+          "total": 20,
+          "pointCount": 3
+        }
+      ],
+      "totals": {
+        "rowCount": 5,
+        "series": [
+          {
+            "seriesId": "sum-series",
+            "valueId": "val-0001",
+            "total": 13
+          },
+          {
+            "seriesId": "series-0002",
+            "valueId": "val-0002",
+            "total": 5
+          },
+          {
+            "seriesId": "series-0003",
+            "valueId": "val-0003",
+            "total": 20
+          }
+        ],
+        "values": [
+          {
+            "valueId": "val-0001",
+            "label": "C Sum",
+            "value": 13
+          },
+          {
+            "valueId": "val-0002",
+            "label": "Row Count",
+            "value": 5
+          },
+          {
+            "valueId": "val-0003",
+            "label": "D Sum",
+            "value": 20
+          }
+        ]
+      },
+      "pivotSummaryDigest": "sha256:cbedadaf12d761e5a6641e523f1dfd3089c9b260c8aec65efae6e33daf1cce7f",
+      "sourceDigest": "sha256:3c90facffde7e03ee8bb35c1305806712611e34ca05e70cf653faf53cbdac98b",
+      "chartDigest": "sha256:6b4f587dff3ae3dec211e589979f9ef9902eb5ca8257ae8d529abbe8aba4da90",
+      "stale": false,
+      "refreshStatus": "fresh"
+    },
+    "c02": {
+      "errors": {
+        "emptyName": [
+          "validation_failed",
+          "invalid_chart_name"
+        ],
+        "unknownPivot": [
+          "not_found",
+          "unknown_pivot"
+        ],
+        "badType": [
+          "validation_failed",
+          "invalid_chart_type"
+        ],
+        "emptySeries": [
+          "validation_failed",
+          "empty_series"
+        ],
+        "badSeries": [
+          "validation_failed",
+          "invalid_series"
+        ],
+        "missingRef": [
+          "validation_failed",
+          "invalid_chart_series"
+        ],
+        "unknownValueId": [
+          "validation_failed",
+          "unknown_pivot_value"
+        ],
+        "unknownCol": [
+          "validation_failed",
+          "unknown_pivot_value"
+        ],
+        "badAgg": [
+          "validation_failed",
+          "invalid_aggregate"
+        ],
+        "badLabel": [
+          "validation_failed",
+          "invalid_series_label"
+        ],
+        "dupSeriesId": [
+          "validation_failed",
+          "duplicate_series_id"
+        ],
+        "mismatchValueId": [
+          "validation_failed",
+          "invalid_chart_series"
+        ],
+        "badChartId": [
+          "validation_failed",
+          "invalid_chart_id"
+        ]
+      },
+      "dupName": "duplicate_chart_name",
+      "dupId": "duplicate_chart_id",
+      "idempotentNoChange": true,
+      "stateUnchanged": true
+    },
+    "c03": {
+      "defaultSeries": [
+        {
+          "seriesId": "series-0001",
+          "label": "C Sum",
+          "valueId": "val-0001",
+          "values": [
+            10,
+            -2,
+            5
+          ],
+          "total": 13
+        },
+        {
+          "seriesId": "series-0002",
+          "label": "Rows",
+          "valueId": "val-0002",
+          "values": [
+            3,
+            1,
+            1
+          ],
+          "total": 5
+        },
+        {
+          "seriesId": "series-0003",
+          "label": "D Sum",
+          "valueId": "val-0003",
+          "values": [
+            20,
+            0,
+            0
+          ],
+          "total": 20
+        }
+      ],
+      "secondChart": {
+        "chartId": "chart-0002",
+        "categories": [
+          "Apple | East",
+          "Apple | West",
+          "Banana | East"
+        ],
+        "series": [
+          {
+            "seriesId": "series-0001",
+            "label": "Rows",
+            "valueId": "val-0002",
+            "valueColumn": "C",
+            "aggregate": "count",
+            "source": {
+              "pivotId": "pivot-0001",
+              "pivotName": "Sales",
+              "valueId": "val-0002",
+              "valueColumn": "C",
+              "aggregate": "count"
+            },
+            "categories": [
+              "Apple | East",
+              "Apple | West",
+              "Banana | East"
+            ],
+            "values": [
+              3,
+              1,
+              1
+            ],
+            "total": 5,
+            "pointCount": 3
+          }
+        ]
+      },
+      "listedChartIds": [
+        "chart-0001",
+        "chart-0002"
+      ],
+      "staleBeforeRefresh": {
+        "stale": true,
+        "categories": [
+          "Apple | East",
+          "Apple | West",
+          "Banana | East"
+        ]
+      },
+      "afterRefreshChart": {
+        "stale": false,
+        "categories": [
+          "Apple | East",
+          "Apple | West",
+          "Banana | East",
+          "Cherry | East"
+        ],
+        "series": [
+          {
+            "seriesId": "series-0001",
+            "label": "Rows",
+            "valueId": "val-0002",
+            "valueColumn": "C",
+            "aggregate": "count",
+            "source": {
+              "pivotId": "pivot-0001",
+              "pivotName": "Sales",
+              "valueId": "val-0002",
+              "valueColumn": "C",
+              "aggregate": "count"
+            },
+            "categories": [
+              "Apple | East",
+              "Apple | West",
+              "Banana | East",
+              "Cherry | East"
+            ],
+            "values": [
+              3,
+              1,
+              1,
+              1
+            ],
+            "total": 6,
+            "pointCount": 4
+          }
+        ]
+      },
+      "errors": {
+        "unknown": "unknown_chart",
+        "unknownRefresh": "unknown_chart"
+      }
+    }
+  }
+}

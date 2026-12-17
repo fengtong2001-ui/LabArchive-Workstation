@@ -1,0 +1,175 @@
+# EXT-A06-build-01 最终检查（10-final-check）
+
+日期：2026-12-17T16:35:46+08:00
+负责人：叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-A06-build-01）
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6
+
+## 1. tests/ext_a06 A/B（全新 workdir/out-dir）
+A rc=0 SUMMARY EXT-A06 pass=23 fail=0 contractVersion=1.0.0
+B rc=0 SUMMARY EXT-A06 pass=23 fail=0 contractVersion=1.0.0
+02 JSON A/B equal after removing ranAt = True
+03–09 scenario JSON A/B byte-equal = True; details={'03-a06-pivot-group-totals.json': True, '04-a06-chart-series-refs.json': True, '05-a06-append-refresh-stale.json': True, '06-a06-snapshot-undo-errors.json': True, '07-a06-unicode-boundary-static.json': True, '08-a06-capabilities-external.json': True, '09-boundary-guard.json': True}
+evidence scenario files identical to A after sanitization = True; pathHits=[]
+
+## 2. existing suites（fresh workdir/out-dir）
+tests/grid rc=0 SUMMARY MOD-A pass=56 fail=0 contractVersion=1.0.0
+tests/ext_a04 rc=0 SUMMARY EXT-A04 pass=20 fail=0 contractVersion=1.0.0
+tests/prism rc=0 SUMMARY MOD-C pass=50 fail=0 contractVersion=1.0.0
+tests/ext_c04 rc=0 SUMMARY EXT-C04 pass=25 fail=0 contractVersion=1.0.0
+tests/ext_c06 rc=0 SUMMARY EXT-C06 pass=23 fail=0 contractVersion=1.0.0
+tests/contracts rc=0 SUMMARY PACT-01 pass=97 fail=0 contractVersion=1.0.0
+tests/links rc=0 SUMMARY LINK-01 pass=25 fail=0 contractVersion=1.0.0
+tests/shell rc=0 SUMMARY SHELL-01 pass=46 fail=0 contractVersion=1.0.0
+tests/store rc=0 SUMMARY STORE-01 pass=27 fail=0 contractVersion=1.0.0
+tests/document rc=0 SUMMARY MOD-F pass=47 fail=0 contractVersion=1.0.0
+tests/slides rc=0 SUMMARY MOD-G pass=57 fail=0 contractVersion=1.0.0
+tests/image rc=0 SUMMARY MOD-D pass=30 fail=0 contractVersion=1.0.0
+tests/wps rc=0 SUMMARY MOD-B pass=44 fail=0 contractVersion=1.0.0
+tests/references rc=0 SUMMARY MOD-J pass=46 fail=0 contractVersion=1.0.0
+tests/plots rc=0 SUMMARY MOD-E pass=22 fail=0 contractVersion=1.0.0
+tests/events rc=0 SUMMARY MOD-H pass=22 fail=0 contractVersion=1.0.0
+tests/statistics rc=0 SUMMARY MOD-I pass=24 fail=0 contractVersion=1.0.0
+tests/vector rc=0 SUMMARY MOD-K pass=22 fail=0 contractVersion=1.0.0
+tests/demo01 rc=0 SUMMARY DEMO-01 pass=35 fail=0 contractVersion=1.0.0
+tests/demo02 rc=0 SUMMARY DEMO-02 pass=43 fail=0 contractVersion=1.0.0
+tests/demo03 rc=0 SUMMARY DEMO-03 pass=16 fail=0 contractVersion=1.0.0
+tests/migrate rc=0 SUMMARY MIG-01 pass=17 fail=0 contractVersion=1.0.0
+tests/gap rc=0 SUMMARY GAP-01 pass=16 fail=0 contractVersion=1.0.0
+tests/fileio rc=0 SUMMARY IO-01 pass=31 fail=0 contractVersion=1.0.0
+
+## 3. QA-01 M1
+command: python3 tests/m1/run_m1.py --workdir <fresh>/work --out-dir <fresh>/out
+rc=0 RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+  [PASS] contracts (contracts) exit=0 pass=97 fail=0 50ms log=_logs/contracts.log
+  [PASS] shell (shell) exit=0 pass=46 fail=0 73ms log=_logs/shell.log
+  [PASS] store (store) exit=0 pass=27 fail=0 1083ms log=_logs/store.log
+  [PASS] links (links) exit=0 pass=25 fail=0 64ms log=_logs/links.log
+  [PASS] arch (arch) exit=0 pass=20 fail=0 3875ms log=_logs/arch.log
+ENVIRONMENT ISSUES (reported separately from test failures): none
+TEST FAILURES: none
+RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0
+
+## 4. ARCH-01 dependency direction check
+command: python3 tools/arch/check_deps.py
+rc=0
+files scanned: 262 (python=154, js/ts=1), imports checked: 679, resolved edges: 183
+layer file counts: adapters=37, contracts=51, core=11, editors=67, hosts=10, shell=7, tests=65, workers=14
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+
+## 5. check.py / git / task card / process / pycache
+### check.py --sync
+$ python3 docs/workstation/check.py --sync
+rc=0
+OK 39 tasks, 104 cases, current EXT-A06
+
+### check.py
+$ python3 docs/workstation/check.py
+rc=0
+OK 39 tasks, 104 cases, current EXT-A06
+
+### check.py --baseline
+$ python3 docs/workstation/check.py --baseline
+rc=0
+OK 39 tasks, 104 cases, current EXT-A06
+BASELINE MATCH 122 listed files (additions not checked)
+
+### git status --short --branch
+$ git status --short --branch
+rc=0
+## main...origin/main [behind 2]
+ M mac/ArchiveApp.swift
+ M mac/SpecialistFormats.swift
+?? AGENTS.md
+?? adapters/
+?? contracts/
+?? core/
+?? demo/
+?? docs/
+?? editors/
+?? experiments/
+?? h01/
+?? hosts/
+?? mac/DeskPrototype/
+?? shell/
+?? tests/
+?? tools/
+?? workers/
+
+### git diff --cached --stat
+$ git diff --cached --stat
+rc=0
+(no output)
+
+### git rev-parse HEAD
+$ git rev-parse HEAD
+rc=0
+c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0
+
+### git branch --show-current
+$ git branch --show-current
+rc=0
+main
+
+### pycache check (changed dirs; must be empty)
+$ find editors/grid tools/ext_a06 tests/ext_a06 docs/workstation/evidence/EXT-A06 -name "__pycache__" -o -name "*.pyc"
+rc=0
+(no output)
+
+### external process check (legacy Office/desktop/GUI/ImageJHelper must be empty)
+$ pgrep -f '[I]mageJHelper' || true; ps -axo comm= | grep -Ei 'LabArchive|OpenLab|ImageJHelper|/Contents/MacOS/wpsoffice$|/soffice$|powerpnt|Microsoft PowerPoint|SPSSStatistics|spssengine|FlowJo|Adobe Illustrator|EndNote|Zotero|OriginPro|Origin|ImageJ|Fiji|Prism|winword|Excel' | grep -v grep || true
+rc=0
+(no output)
+
+### pre-existing macOS WPS Finder extension appex note (OS-managed; not launched by tests)
+$ ps -axo pid=,lstart=,comm= | grep -Ei 'WPSFinderMenu|recentfiles' | grep -v grep || true
+rc=0
+742 Wed Dec 16 16:45:50 2026     /Applications/wpsoffice.app/Contents/PlugIns/WPSFinderMenu.appex/Contents/MacOS/WPSFinderMenu
+  774 Wed Dec 16 16:45:51 2026     /Applications/wpsoffice.app/Contents/PlugIns/recentfiles.appex/Contents/MacOS/recentfiles
+
+### task card / board
+{"state": "REVIEW", "owner": "叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-A06-build-01，2026-12-17）", "evidenceCount": 15, "allEvidenceExist": true, "reviewer": "", "blocker": "", "current": "EXT-A06", "total": 39, "done": 34, "review": 1, "todo": 4}
+
+## 6. contracts / prestate / guard boundary / static scan
+prestate protected=1508 diffs=[] (initial capture 1510 incl. 2 guard runners; moved before guard edit with prestateCorrection)
+allowed scope orig/new changed=['editors/grid/README.md', 'editors/grid/editor.py', 'editors/grid/workbook.py']
+16 legacy guard runners present in protected & unchanged=True
+authorized guard sync (originals in prestate, current changed): orig={'tools/ext_c04/run_ext_c04_tests.py': 'b5aa8244e34aec9b5c724a33b034f4f287df9aabb8e8d7205466599829fa4068', 'tools/ext_c06/run_ext_c06_tests.py': 'eccff3fbff2bb6fd73dbc67bd8c05104b0c119b1074c2fe26fb2f220ef8c06b5'} changed=['tools/ext_c04/run_ext_c04_tests.py', 'tools/ext_c06/run_ext_c06_tests.py'] newHashes={'tools/ext_c04/run_ext_c04_tests.py': 'b56df91ba3d8b62b9e684fbc847c7a54c5169dcaca95dc4f1e2b2db8cf6ac9f7', 'tools/ext_c06/run_ext_c06_tests.py': 'e1ba15d2313502b542953c426b640f3dfee1ece1f4b9152cd272b8d9fbb09be6'} markersOk=True authGuardOk=True
+reference compared=7 diffs=[]
+contracts compared=56 diffs=[]
+catalog sha now=0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe rows=104 unchanged=True
+new files complete=True; static badImports=[] badTokens=[] fsImports=[] wrapperOk=True
+boundaryOk=True
+
+## 7. 01-env-and-files.txt hash mismatches
+[]
+
+## 8. repository leftover / pycache scan（exclude .git / 构建）
+leftover .labarchive_txn/.labarchive_backups: none
+pycache dirs: none
+
+## 9. evidence files (15 total; self-hash omitted for 10-final-check.txt)
+003d5f2f028620c322ce8d0c140bd145e899dd4c5c79a4e33afb6b552180afd7  00-pre-state.json  212662 bytes
+e8fbd10d8ad026921f640073b9244847ad4427cf266f83c7e6a26a5c74677b72  01-env-and-files.txt  3051 bytes
+5355f431c450cfb1b80e002b2fe4fd6595d8b3e00d34da3117283c8e1332bd21  02-ext-a06-tests.json  21391 bytes
+2ce6486a4268463e029754b92a968901f81154e7362c24068899128c04fce377  02-ext-a06-tests.txt  8838 bytes
+2e8082fb12e518f876651b9da0739e4cfcb76a09341c6299a693ae262cfd5662  03-a06-pivot-group-totals.json  15983 bytes
+c339014e639786215e1365c423d2f7e912af382c8ed6031c70e8ac88d703148d  04-a06-chart-series-refs.json  8090 bytes
+80feaa53f677236215f528751a659bf64d12ba6713571b4bbc43873c13859e05  05-a06-append-refresh-stale.json  7920 bytes
+435d680dc9a707a927edf7b1a2d760a970f73ee80d4df0d17cedaa0f5ac79d9b  06-a06-snapshot-undo-errors.json  3064 bytes
+d13ef4973a1b104f19e51a3575d286e4f415ef216818247cad3d3aefec04d9c7  07-a06-unicode-boundary-static.json  5633 bytes
+42374decb3d99d0ad7b4603927a9027f789d5a9f845d5828b4e5f24f24f3b6e9  08-a06-capabilities-external.json  7096 bytes
+a2dfc0cc74e20ae5bd956a62b812d36c21f66dad91abeec26a961215a2577130  09-boundary-guard.json  2342 bytes
+(this file)  10-final-check.txt
+7bddf6b36f7c2c677551123d698dcf39f8eedc69a7ccb290fddcfc80909f47b9  ADR-19-grid-pivot-chart.md  19273 bytes
+7bbbdbee2e629fa72abac164a29cffc52dab7214e7577d39aca590dcfc70e175  README.md  15586 bytes
+5b32f8bfe59741f2c55ea2d9c4ee3bf8cbd0f61949c889f2fa5da106c76ea483  WORKLOG.md  16242 bytes
+
+## scope / boundary confirmation
+- EXT-A06 delivered REVIEW (not DONE): grouped pivot summaries (multi-key, typed labels/order, sum/count/grand totals), linked chart series references consistent with pivot, append samples -> stale preservation -> explicit refresh updates pivot/charts, optional snapshot keys with legacy shape compatibility, undo/redo and PACT envelopes; 16 legacy guard runners unchanged (ext_a04_scope covers 3 existing grid files); 2 historical guard runners (tools/ext_c04, tools/ext_c06) transparently synced with ext_a06_scope only (no behavior assertion/ID/count changes), originals retained in prestate authorizedRegressionGuardOriginalHashes and new hashes recorded here/09/01.
+- tests/ext_a06 A rc=0 (SUMMARY EXT-A06 pass=23 fail=0 contractVersion=1.0.0), B rc=0 (SUMMARY EXT-A06 pass=23 fail=0 contractVersion=1.0.0); 02 JSON equal minus ranAt=True; 03–09 scenario JSON byte-equal=True and identical to A/evidence=True; existing suites all exit 0=True; suites=grid=56/0; ext_a04=20/0; prism=50/0; ext_c04=25/0; ext_c06=23/0; contracts=97/0; links=25/0; shell=46/0; store=27/0; document=47/0; slides=57/0; image=30/0; wps=44/0; references=46/0; plots=22/0; events=22/0; statistics=24/0; vector=22/0; demo01=35/0; demo02=43/0; demo03=16/0; migrate=17/0; gap=16/0; fileio=31/0.
+- M1 rc=0 (RESULT: M1 PASS (6/6 steps PASS, failures=0, envUnavailable=0; assertions passed=215 failed=0) exit=0); ARCH rc=0 (files scanned: 262 (python=154, js/ts=1), imports checked: 679, resolved edges: 183 / layer file counts: adapters=37, contracts=51, core=11, editors=67, hosts=10, shell=7, tests=65, workers=14 / violations: 0 {} / RESULT: ARCH CHECK PASS); check.py modes={'check.py --sync': 0, 'check.py': 0, 'check.py --baseline': 0}.
+- Boundary: prestate protected other old files=1508 diffs=[]; allowed scope 3 changed=['editors/grid/README.md', 'editors/grid/editor.py', 'editors/grid/workbook.py']; 16 legacy guard runners unchanged=True; authorized guard sync originals={'tools/ext_c04/run_ext_c04_tests.py': 'b5aa8244e34aec9b5c724a33b034f4f287df9aabb8e8d7205466599829fa4068', 'tools/ext_c06/run_ext_c06_tests.py': 'eccff3fbff2bb6fd73dbc67bd8c05104b0c119b1074c2fe26fb2f220ef8c06b5'} changed=['tools/ext_c04/run_ext_c04_tests.py', 'tools/ext_c06/run_ext_c06_tests.py'] newHashes={'tools/ext_c04/run_ext_c04_tests.py': 'b56df91ba3d8b62b9e684fbc847c7a54c5169dcaca95dc4f1e2b2db8cf6ac9f7', 'tools/ext_c06/run_ext_c06_tests.py': 'e1ba15d2313502b542953c426b640f3dfee1ece1f4b9152cd272b8d9fbb09be6'} authGuardOk=True; references 7 diffs=[]; contracts 56 diffs=[]; catalog unchanged=True; static scan badImports=[] badTokens=[] fsImports=[] wrapperThin=True; boundaryOk=True.
+- Task board: EXT-A06=REVIEW owner=叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-A06-build-01，2026-12-17） evidence=15 allExist=True current=EXT-A06 total=39 (DONE 34, REVIEW 1, TODO 4); git index empty; pycache=none; leftover=none; 01 hash mismatches=[].
+- Unverified/limits: real Excel/WPS desktop pivot tables/PivotChart creation, append refresh parity, auto recalculation, native PivotTable/PivotChart/Slicer objects, GUI/interaction/rendering/export/print and visual acceptance remain unverified/unsupported; no external GUI/desktop/network/download/install executed; pre-existing macOS WPS Finder extension appex OS-managed since Dec 16, not launched by tests.
+- Evidence 15 files listed above; hashes in section 9 validate 00–09, ADR-19, README, WORKLOG; 10-final-check self-hash omitted by design.

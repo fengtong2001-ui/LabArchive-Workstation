@@ -1,0 +1,148 @@
+{
+  "task": "EXT-A06",
+  "scenario": "A06 optional snapshot keys, reopen, undo/redo and PACT errors",
+  "result": {
+    "s01": {
+      "legacyKeys": [
+        "displayName",
+        "schema",
+        "sheets"
+      ],
+      "pivotOnlyKeys": [
+        "displayName",
+        "pivots",
+        "schema",
+        "sheets"
+      ],
+      "bothKeys": [
+        "charts",
+        "displayName",
+        "pivots",
+        "schema",
+        "sheets"
+      ],
+      "reopenPivotEqual": true,
+      "reopenChartEqual": false,
+      "reopenStaleFlags": [
+        true,
+        true
+      ],
+      "refreshAfterReopen": {
+        "labels": [
+          "Apple | East",
+          "Apple | West",
+          "Banana | East",
+          "Cherry | East"
+        ],
+        "categories": [
+          "Apple | East",
+          "Apple | West",
+          "Banana | East",
+          "Cherry | East"
+        ],
+        "values": [
+          10,
+          -2,
+          5,
+          7
+        ],
+        "stale": false
+      }
+    },
+    "s02": {
+      "undoOk": [
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "redoOk": [
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "snapshotsRestored": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "liveLabels": [
+        "Apple | East",
+        "Apple | West",
+        "Banana | East",
+        "Cherry | East"
+      ],
+      "liveCategories": [
+        "Apple | East",
+        "Apple | West",
+        "Banana | East",
+        "Cherry | East"
+      ]
+    },
+    "s03": {
+      "validatedOps": [
+        "create_pivot",
+        "create_chart",
+        "append_samples",
+        "refresh_pivot",
+        "append_samples2",
+        "refresh_chart",
+        "refresh_noop",
+        "undo",
+        "redo"
+      ],
+      "schemaInvalid": [],
+      "errorSchemaInvalid": [],
+      "errorReasons": [
+        "empty_group_by",
+        "unknown_pivot",
+        "invalid_sample_row",
+        "unknown_pivot"
+      ],
+      "stateUnchanged": true
+    },
+    "errorSchema": {
+      "count": 94,
+      "invalid": [],
+      "reasons": [
+        "duplicate_chart_id",
+        "duplicate_chart_name",
+        "duplicate_group_column",
+        "duplicate_pivot_id",
+        "duplicate_pivot_name",
+        "duplicate_series_id",
+        "duplicate_value_label",
+        "duplicate_value_spec",
+        "empty_group_by",
+        "empty_pivot_source",
+        "empty_series",
+        "empty_values",
+        "invalid_aggregate",
+        "invalid_chart_id",
+        "invalid_chart_name",
+        "invalid_chart_series",
+        "invalid_chart_type",
+        "invalid_pivot_column",
+        "invalid_pivot_name",
+        "invalid_request",
+        "invalid_sample_row",
+        "invalid_samples",
+        "invalid_series",
+        "invalid_series_label",
+        "invalid_value_label",
+        "sheet_not_found",
+        "unknown_chart",
+        "unknown_pivot",
+        "unknown_pivot_value"
+      ]
+    }
+  }
+}

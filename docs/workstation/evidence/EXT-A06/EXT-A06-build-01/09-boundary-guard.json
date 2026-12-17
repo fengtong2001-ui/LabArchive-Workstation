@@ -1,0 +1,69 @@
+{
+  "task": "EXT-A06",
+  "scenario": "EXT-A06 prestate/guard/static boundary",
+  "result": {
+    "task": "EXT-A06",
+    "prestateProtectedCount": 1508,
+    "protectedDiffs": [],
+    "allowedScopeOriginalHashes": {
+      "editors/grid/README.md": "fc4270920f05830962ad59697656fb0c8f2cb04eb51bd641a07ba54799644e54",
+      "editors/grid/editor.py": "ab859298e4b668962823f7220167d14c0a796bf4fe6c6c28fa1c2c751c51e2af",
+      "editors/grid/workbook.py": "06095fb5c80637e7b2e7c08237038709add40a17a386c4498452da5cbfd9c1b4"
+    },
+    "allowedScopeChanged": [
+      "editors/grid/README.md",
+      "editors/grid/editor.py",
+      "editors/grid/workbook.py"
+    ],
+    "guardRunnersInProtected": true,
+    "guardRunnersUnchanged": true,
+    "guardRunnersEdited": 2,
+    "authorizedRegressionGuardOriginalHashes": {
+      "tools/ext_c04/run_ext_c04_tests.py": "b5aa8244e34aec9b5c724a33b034f4f287df9aabb8e8d7205466599829fa4068",
+      "tools/ext_c06/run_ext_c06_tests.py": "eccff3fbff2bb6fd73dbc67bd8c05104b0c119b1074c2fe26fb2f220ef8c06b5"
+    },
+    "authorizedRegressionGuardNewHashes": {
+      "tools/ext_c04/run_ext_c04_tests.py": "b56df91ba3d8b62b9e684fbc847c7a54c5169dcaca95dc4f1e2b2db8cf6ac9f7",
+      "tools/ext_c06/run_ext_c06_tests.py": "e1ba15d2313502b542953c426b640f3dfee1ece1f4b9152cd272b8d9fbb09be6"
+    },
+    "authorizedRegressionGuardChanged": [
+      "tools/ext_c04/run_ext_c04_tests.py",
+      "tools/ext_c06/run_ext_c06_tests.py"
+    ],
+    "referenceCompared": 7,
+    "referenceDiffs": [],
+    "contractsCompared": 56,
+    "contractsDiffs": [],
+    "catalogInfo": {
+      "path": "docs/workstation/catalog.tsv",
+      "sha256": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe",
+      "rows": 104
+    },
+    "catalogShaNow": "0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe",
+    "gapCardId": "GAP-EXT-excel-A06-macos-arm64",
+    "staticScan": {
+      "gridFiles": [
+        "__init__.py",
+        "address.py",
+        "editor.py",
+        "envelope.py",
+        "formula.py",
+        "hub.py",
+        "pivot.py",
+        "views.py",
+        "workbook.py"
+      ],
+      "badImports": [],
+      "badTokens": [],
+      "fsImports": [],
+      "wrapperImports": [
+        "__future__",
+        "os",
+        "subprocess",
+        "sys",
+        "pathlib"
+      ],
+      "wrapperOk": true
+    }
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "task": "EXT-A06",
+  "scenario": "A06 capability profile and external unverified report",
+  "result": {
+    "profile": {
+      "profileId": "excel-pivot-chart-v1",
+      "label": "A06 透视表与关联图表（内部无头扩展）",
+      "referenceKind": "internal-headless-profile",
+      "task": "EXT-A06",
+      "catalogId": "A06",
+      "gapCardId": "GAP-EXT-excel-A06-macos-arm64",
+      "notRealDesktopAcceptance": true
+    },
+    "capabilityReport": {
+      "profile": {
+        "profileId": "excel-pivot-chart-v1",
+        "label": "A06 透视表与关联图表（内部无头扩展）",
+        "referenceKind": "internal-headless-profile",
+        "task": "EXT-A06",
+        "catalogId": "A06",
+        "gapCardId": "GAP-EXT-excel-A06-macos-arm64",
+        "notRealDesktopAcceptance": true
+      },
+      "capabilities": [
+        {
+          "id": "a06_pivot_group_summary",
+          "status": "supported",
+          "label": "单/多分组键按组 sum/count 汇总、类型保持分组标签、确定性排序与总计",
+          "publicApi": "GridSession.create_pivot/get_pivot/list_pivots",
+          "note": "group_by 1+ 列（含 AA），values sum/count 多列；分组键规范化排序（number<date<text<boolean<error<empty）；sum 只计有限数值，空/文本/布尔/日期/误差忽略并记录 ignoredCount；count 计每组贡献行；grand total 由分组值确定性累计且相等。"
+        },
+        {
+          "id": "a06_chart_pivot_series_references",
+          "status": "supported",
+          "label": "关联图表系列引用 pivot 分组标签与聚合列、总计一致",
+          "publicApi": "GridSession.create_chart/get_chart/list_charts",
+          "note": "chart 只读引用 pivotId/valueId/列/聚合；seriesId 稳定、series.source 指向 pivot；categories/categoryGroupLabels/values/total 与 pivot groups/totals 逐项一致，含摘要 digest。"
+        },
+        {
+          "id": "a06_append_samples_stale_explicit_refresh",
+          "status": "supported",
+          "label": "追加样本后标记 stale（图表保留旧值）、显式 refresh 同步更新 pivot 与关联图",
+          "publicApi": "GridSession.append_pivot_samples/refresh_pivot/refresh_chart",
+          "note": "任意源单元格编辑或 append_pivot_samples 使现有 pivot/chart stale=true/refreshStatus=stale 并保留旧摘要；显式 refresh_pivot 重算分组/总计/计数/标签并同步全部引用图表的 categories/values/totals/sourceDigest；重复 refresh 幂等 noChange；刷新记录新旧摘要/refreshCount。"
+        },
+        {
+          "id": "a06_snapshot_undo_atomic_errors",
+          "status": "supported",
+          "label": "pivot/chart 进快照可选键、撤销/重做、错误信封与失败原子回滚",
+          "publicApi": "GridSession.snapshot/undo/redo; Workbook.to_snapshot/from_snapshot",
+          "note": "无 pivot/chart 时保持 grid.workbook.v1 原形状；有则追加可选 pivots/charts 键，重开后 stale/摘要/系列/引用保留并可继续 refresh；操作经既有事务入撤销栈；非法参数/未知 pivot/非法列/坏 sheet/空系列/重复名称/重复 ID 返回 PACT ErrorResponse 且无部分修改。"
+        },
+        {
+          "id": "a06_pivot_scope_limitations",
+          "status": "limited_degradation",
+          "label": "内部无头限定：仅行记录分组、单级分组、sum/count 聚合、显式刷新",
+          "publicApi": "GridSession.create_pivot/create_chart/refresh_pivot",
+          "note": "不检测表头/命名表/合并单元格，不对多区域/数据模型/分层列/计算字段/筛选后仅可见行做透视；不实现自动重算刷新；来源为 workbook 当前物理行有效值（公式取缓存）；刷新/伪图表为内部语义，不等同 Excel 透视缓存。"
+        },
+        {
+          "id": "a06_native_excel_pivot_chart_objects",
+          "status": "unsupported",
+          "label": "Excel 原生透视表/透视图表对象、Slicer/时间线、外部图表渲染/导出",
+          "publicApi": "—",
+          "note": "未实现原生 Excel pivot table/chart 对象、格式化/主题、图片/SVG/PDF 图表渲染导出、切片器/数据透视图交互。"
+        },
+        {
+          "id": "a06_real_excel_wps_pivot_chart_parity",
+          "status": "unverified_external",
+          "label": "真实 Excel/WPS 透视表与图表追加/刷新对拍、真实工作簿与自动刷新",
+          "publicApi": "—",
+          "note": "未启动任何外部桌面软件/GUI，未读写真实工作簿/配置；真实 Excel/WPS 桌面透视分组/图表刷新/自动重算/导出未对拍。"
+        },
+        {
+          "id": "a06_real_chart_rendering_gui_interaction",
+          "status": "unverified_external",
+          "label": "真实图表渲染/无障碍/交互与手动测试验收",
+          "publicApi": "—",
+          "note": "本卡只输出纯 JSON 系列引用/类别/数值与摘要，无 GUI 渲染、交互、选择、动画、打印或目视验收。"
+        }
+      ],
+      "summary": {
+        "supported": 4,
+        "limited_degradation": 1,
+        "unsupported": 1,
+        "unverified_external": 2
+      },
+      "total": 8,
+      "unsupportedCodes": {
+        "a06_pivot_scope_limitations": "limited_degradation",
+        "a06_native_excel_pivot_chart_objects": "unsupported",
+        "a06_real_excel_wps_pivot_chart_parity": "unverified_external",
+        "a06_real_chart_rendering_gui_interaction": "unverified_external"
+      },
+      "disclaimer": "A06 supports only internal headless pivot summaries (sum/count) and chart series references with explicit refresh after append; real Excel/WPS pivot tables/charts, native objects, GUI interaction, rendering/export and automatic refresh remain limited, unverified or unsupported."
+    },
+    "unverifiedExternalReport": {
+      "verified": false,
+      "profileId": "excel-pivot-chart-v1",
+      "policy": "headless boundary: no Excel/WPS/GUI launch; no external desktop software executed; no real user workbook/config read or written; only synthetic in-memory workbooks",
+      "softwareStatement": "Microsoft Excel and WPS Office desktop software were not launched; real pivot tables, chart refresh, native objects and GUI rendering were not compared",
+      "requiredForVerification": "owner-approved isolated desktop window/VM with synthetic sandbox workbook copies",
+      "nativeFeatures": [
+        "Excel PivotTable",
+        "PivotChart",
+        "Slicer",
+        "chart export/render"
+      ],
+      "features": {
+        "realWorkbookPivotTable": false,
+        "realWorkbookChartRefresh": false,
+        "autoRecalcOnAppend": false,
+        "nativeExcelPivotObject": false,
+        "nativeExcelChartObject": false,
+        "guiPivotInteraction": false,
+        "chartRenderingExport": false,
+        "excelWpsDesktopParity": false
+      },
+      "noLaunchStatement": "This card did not launch, install, download or connect to Excel, WPS, any GUI toolkit or any real user workbook/config."
+    }
+  }
+}

@@ -1,0 +1,666 @@
+{
+  "task": "EXT-A06",
+  "scenario": "A06 grouped pivot summaries, typed group labels and grand totals",
+  "result": {
+    "mainPivot": {
+      "schema": "grid.pivot.v1",
+      "pivotId": "pivot-0001",
+      "name": "Sales",
+      "sheet": "Sheet1",
+      "groupBy": [
+        "A",
+        "B"
+      ],
+      "valueSpecs": [
+        {
+          "valueId": "val-0001",
+          "column": "C",
+          "aggregate": "sum",
+          "label": "C Sum"
+        },
+        {
+          "valueId": "val-0002",
+          "column": "C",
+          "aggregate": "count",
+          "label": "Rows"
+        },
+        {
+          "valueId": "val-0003",
+          "column": "D",
+          "aggregate": "sum",
+          "label": "D Sum"
+        }
+      ],
+      "groups": [
+        {
+          "groupIndex": 1,
+          "label": "Apple | East",
+          "groupLabels": [
+            "Apple",
+            "East"
+          ],
+          "keys": [
+            {
+              "column": "A",
+              "value": "Apple",
+              "valueType": "text",
+              "label": "Apple"
+            },
+            {
+              "column": "B",
+              "value": "East",
+              "valueType": "text",
+              "label": "East"
+            }
+          ],
+          "rowCount": 3,
+          "values": [
+            {
+              "valueId": "val-0001",
+              "label": "C Sum",
+              "column": "C",
+              "aggregate": "sum",
+              "value": 10,
+              "numericCount": 1,
+              "ignoredCount": 2
+            },
+            {
+              "valueId": "val-0002",
+              "label": "Rows",
+              "column": "C",
+              "aggregate": "count",
+              "value": 3,
+              "rowCount": 3,
+              "numericCount": 3
+            },
+            {
+              "valueId": "val-0003",
+              "label": "D Sum",
+              "column": "D",
+              "aggregate": "sum",
+              "value": 20,
+              "numericCount": 1,
+              "ignoredCount": 2
+            }
+          ]
+        },
+        {
+          "groupIndex": 2,
+          "label": "Apple | West",
+          "groupLabels": [
+            "Apple",
+            "West"
+          ],
+          "keys": [
+            {
+              "column": "A",
+              "value": "Apple",
+              "valueType": "text",
+              "label": "Apple"
+            },
+            {
+              "column": "B",
+              "value": "West",
+              "valueType": "text",
+              "label": "West"
+            }
+          ],
+          "rowCount": 1,
+          "values": [
+            {
+              "valueId": "val-0001",
+              "label": "C Sum",
+              "column": "C",
+              "aggregate": "sum",
+              "value": -2,
+              "numericCount": 1,
+              "ignoredCount": 0
+            },
+            {
+              "valueId": "val-0002",
+              "label": "Rows",
+              "column": "C",
+              "aggregate": "count",
+              "value": 1,
+              "rowCount": 1,
+              "numericCount": 1
+            },
+            {
+              "valueId": "val-0003",
+              "label": "D Sum",
+              "column": "D",
+              "aggregate": "sum",
+              "value": 0,
+              "numericCount": 0,
+              "ignoredCount": 1
+            }
+          ]
+        },
+        {
+          "groupIndex": 3,
+          "label": "Banana | East",
+          "groupLabels": [
+            "Banana",
+            "East"
+          ],
+          "keys": [
+            {
+              "column": "A",
+              "value": "Banana",
+              "valueType": "text",
+              "label": "Banana"
+            },
+            {
+              "column": "B",
+              "value": "East",
+              "valueType": "text",
+              "label": "East"
+            }
+          ],
+          "rowCount": 1,
+          "values": [
+            {
+              "valueId": "val-0001",
+              "label": "C Sum",
+              "column": "C",
+              "aggregate": "sum",
+              "value": 5,
+              "numericCount": 1,
+              "ignoredCount": 0
+            },
+            {
+              "valueId": "val-0002",
+              "label": "Rows",
+              "column": "C",
+              "aggregate": "count",
+              "value": 1,
+              "rowCount": 1,
+              "numericCount": 1
+            },
+            {
+              "valueId": "val-0003",
+              "label": "D Sum",
+              "column": "D",
+              "aggregate": "sum",
+              "value": 0,
+              "numericCount": 0,
+              "ignoredCount": 1
+            }
+          ]
+        }
+      ],
+      "groupLabels": [
+        "Apple | East",
+        "Apple | West",
+        "Banana | East"
+      ],
+      "totals": {
+        "rowCount": 5,
+        "values": [
+          {
+            "valueId": "val-0001",
+            "label": "C Sum",
+            "column": "C",
+            "aggregate": "sum",
+            "value": 13,
+            "numericCount": 3,
+            "ignoredCount": 2
+          },
+          {
+            "valueId": "val-0002",
+            "label": "Rows",
+            "column": "C",
+            "aggregate": "count",
+            "value": 5,
+            "rowCount": 5
+          },
+          {
+            "valueId": "val-0003",
+            "label": "D Sum",
+            "column": "D",
+            "aggregate": "sum",
+            "value": 20,
+            "numericCount": 1,
+            "ignoredCount": 4
+          }
+        ]
+      },
+      "summary": {
+        "groupCount": 3,
+        "rowCount": 5,
+        "valueCount": 3
+      },
+      "sourceDigest": "sha256:3c90facffde7e03ee8bb35c1305806712611e34ca05e70cf653faf53cbdac98b",
+      "summaryDigest": "sha256:cbedadaf12d761e5a6641e523f1dfd3089c9b260c8aec65efae6e33daf1cce7f",
+      "stale": false,
+      "refreshStatus": "fresh",
+      "staleReason": null,
+      "refreshCount": 0,
+      "lastRefresh": null
+    },
+    "typedPivot": {
+      "labels": [
+        "-1",
+        "2",
+        "2024-01-02",
+        "10",
+        "TRUE",
+        "(empty)"
+      ],
+      "types": [
+        "number",
+        "number",
+        "date",
+        "text",
+        "boolean",
+        "null"
+      ],
+      "values": [
+        {
+          "label": "-1",
+          "values": [
+            {
+              "valueId": "val-0001",
+              "label": "B Sum",
+              "column": "B",
+              "aggregate": "sum",
+              "value": 1,
+              "numericCount": 1,
+              "ignoredCount": 0
+            },
+            {
+              "valueId": "val-0002",
+              "label": "B Count",
+              "column": "B",
+              "aggregate": "count",
+              "value": 1,
+              "rowCount": 1,
+              "numericCount": 1
+            }
+          ]
+        },
+        {
+          "label": "2",
+          "values": [
+            {
+              "valueId": "val-0001",
+              "label": "B Sum",
+              "column": "B",
+              "aggregate": "sum",
+              "value": 4,
+              "numericCount": 2,
+              "ignoredCount": 0
+            },
+            {
+              "valueId": "val-0002",
+              "label": "B Count",
+              "column": "B",
+              "aggregate": "count",
+              "value": 2,
+              "rowCount": 2,
+              "numericCount": 2
+            }
+          ]
+        },
+        {
+          "label": "2024-01-02",
+          "values": [
+            {
+              "valueId": "val-0001",
+              "label": "B Sum",
+              "column": "B",
+              "aggregate": "sum",
+              "value": 1,
+              "numericCount": 1,
+              "ignoredCount": 0
+            },
+            {
+              "valueId": "val-0002",
+              "label": "B Count",
+              "column": "B",
+              "aggregate": "count",
+              "value": 1,
+              "rowCount": 1,
+              "numericCount": 1
+            }
+          ]
+        },
+        {
+          "label": "10",
+          "values": [
+            {
+              "valueId": "val-0001",
+              "label": "B Sum",
+              "column": "B",
+              "aggregate": "sum",
+              "value": 1,
+              "numericCount": 1,
+              "ignoredCount": 0
+            },
+            {
+              "valueId": "val-0002",
+              "label": "B Count",
+              "column": "B",
+              "aggregate": "count",
+              "value": 1,
+              "rowCount": 1,
+              "numericCount": 1
+            }
+          ]
+        },
+        {
+          "label": "TRUE",
+          "values": [
+            {
+              "valueId": "val-0001",
+              "label": "B Sum",
+              "column": "B",
+              "aggregate": "sum",
+              "value": 1,
+              "numericCount": 1,
+              "ignoredCount": 0
+            },
+            {
+              "valueId": "val-0002",
+              "label": "B Count",
+              "column": "B",
+              "aggregate": "count",
+              "value": 1,
+              "rowCount": 1,
+              "numericCount": 1
+            }
+          ]
+        },
+        {
+          "label": "(empty)",
+          "values": [
+            {
+              "valueId": "val-0001",
+              "label": "B Sum",
+              "column": "B",
+              "aggregate": "sum",
+              "value": 1,
+              "numericCount": 1,
+              "ignoredCount": 0
+            },
+            {
+              "valueId": "val-0002",
+              "label": "B Count",
+              "column": "B",
+              "aggregate": "count",
+              "value": 1,
+              "rowCount": 1,
+              "numericCount": 1
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "rowCount": 7,
+        "values": [
+          {
+            "valueId": "val-0001",
+            "label": "B Sum",
+            "column": "B",
+            "aggregate": "sum",
+            "value": 9,
+            "numericCount": 7,
+            "ignoredCount": 0
+          },
+          {
+            "valueId": "val-0002",
+            "label": "B Count",
+            "column": "B",
+            "aggregate": "count",
+            "value": 7,
+            "rowCount": 7
+          }
+        ]
+      }
+    },
+    "aaPivot": {
+      "groups": [
+        {
+          "groupIndex": 1,
+          "label": "alpha",
+          "groupLabels": [
+            "alpha"
+          ],
+          "keys": [
+            {
+              "column": "AA",
+              "value": "alpha",
+              "valueType": "text",
+              "label": "alpha"
+            }
+          ],
+          "rowCount": 1,
+          "values": [
+            {
+              "valueId": "val-0001",
+              "label": "Sum of AB",
+              "column": "AB",
+              "aggregate": "sum",
+              "value": 4,
+              "numericCount": 1,
+              "ignoredCount": 0
+            }
+          ]
+        },
+        {
+          "groupIndex": 2,
+          "label": "beta",
+          "groupLabels": [
+            "beta"
+          ],
+          "keys": [
+            {
+              "column": "AA",
+              "value": "beta",
+              "valueType": "text",
+              "label": "beta"
+            }
+          ],
+          "rowCount": 1,
+          "values": [
+            {
+              "valueId": "val-0001",
+              "label": "Sum of AB",
+              "column": "AB",
+              "aggregate": "sum",
+              "value": 6,
+              "numericCount": 1,
+              "ignoredCount": 0
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "rowCount": 2,
+        "values": [
+          {
+            "valueId": "val-0001",
+            "label": "Sum of AB",
+            "column": "AB",
+            "aggregate": "sum",
+            "value": 10,
+            "numericCount": 2,
+            "ignoredCount": 0
+          }
+        ]
+      }
+    },
+    "formulaPivot": {
+      "groups": [
+        {
+          "groupIndex": 1,
+          "label": "F",
+          "groupLabels": [
+            "F"
+          ],
+          "keys": [
+            {
+              "column": "A",
+              "value": "F",
+              "valueType": "text",
+              "label": "F"
+            }
+          ],
+          "rowCount": 3,
+          "values": [
+            {
+              "valueId": "val-0001",
+              "label": "B Sum",
+              "column": "B",
+              "aggregate": "sum",
+              "value": 5,
+              "numericCount": 1,
+              "ignoredCount": 2
+            },
+            {
+              "valueId": "val-0002",
+              "label": "Rows",
+              "column": "B",
+              "aggregate": "count",
+              "value": 3,
+              "rowCount": 3,
+              "numericCount": 3
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "rowCount": 3,
+        "values": [
+          {
+            "valueId": "val-0001",
+            "label": "B Sum",
+            "column": "B",
+            "aggregate": "sum",
+            "value": 5,
+            "numericCount": 1,
+            "ignoredCount": 2
+          },
+          {
+            "valueId": "val-0002",
+            "label": "Rows",
+            "column": "B",
+            "aggregate": "count",
+            "value": 3,
+            "rowCount": 3
+          }
+        ]
+      }
+    },
+    "validationErrors": {
+      "emptyName": {
+        "code": "validation_failed",
+        "reason": "invalid_pivot_name"
+      },
+      "emptyGroup": {
+        "code": "validation_failed",
+        "reason": "empty_group_by"
+      },
+      "badGroupCol": {
+        "code": "validation_failed",
+        "reason": "invalid_pivot_column"
+      },
+      "dupGroupCol": {
+        "code": "validation_failed",
+        "reason": "duplicate_group_column"
+      },
+      "emptyValues": {
+        "code": "validation_failed",
+        "reason": "empty_values"
+      },
+      "badAgg": {
+        "code": "validation_failed",
+        "reason": "invalid_aggregate"
+      },
+      "badValueCol": {
+        "code": "validation_failed",
+        "reason": "invalid_pivot_column"
+      },
+      "missingCol": {
+        "code": "validation_failed",
+        "reason": "invalid_pivot_column"
+      },
+      "emptyLabel": {
+        "code": "validation_failed",
+        "reason": "invalid_value_label"
+      },
+      "dupLabel": {
+        "code": "validation_failed",
+        "reason": "duplicate_value_label"
+      },
+      "dupSpec": {
+        "code": "validation_failed",
+        "reason": "duplicate_value_spec"
+      },
+      "badSheet": {
+        "code": "not_found",
+        "reason": "sheet_not_found"
+      }
+    },
+    "listPivots": [
+      {
+        "pivotId": "pivot-0001",
+        "name": "Sales",
+        "groupBy": [
+          "A",
+          "B"
+        ],
+        "valueSpecs": [
+          {
+            "valueId": "val-0001",
+            "column": "C",
+            "aggregate": "sum",
+            "label": "C Sum"
+          },
+          {
+            "valueId": "val-0002",
+            "column": "C",
+            "aggregate": "count",
+            "label": "Rows"
+          },
+          {
+            "valueId": "val-0003",
+            "column": "D",
+            "aggregate": "sum",
+            "label": "D Sum"
+          }
+        ]
+      },
+      {
+        "pivotId": "pivot-0002",
+        "name": "By Group",
+        "groupBy": [
+          "A"
+        ],
+        "valueSpecs": [
+          {
+            "valueId": "val-0001",
+            "column": "C",
+            "aggregate": "sum",
+            "label": "Sum of C"
+          }
+        ]
+      },
+      {
+        "pivotId": "my-pivot",
+        "name": "Custom",
+        "groupBy": [
+          "B"
+        ],
+        "valueSpecs": [
+          {
+            "valueId": "val-0001",
+            "column": "C",
+            "aggregate": "count",
+            "label": "Count of C"
+          }
+        ]
+      }
+    ]
+  }
+}

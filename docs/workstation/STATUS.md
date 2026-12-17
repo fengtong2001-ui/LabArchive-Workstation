@@ -2,23 +2,23 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-17。工程任务已验收 34/39。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-17。工程任务已验收 35/39。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
-## 当前 EXT / EXT-A06　Excel 透视表与关联图表（A06 扩展）
+## 当前 M5 / WIN-01　Windows 宿主与实机
 
-状态 TODO　职责 表格　负责人 待领取
+状态 TODO　职责 平台　负责人 待领取
 
-下一步　在 editors/grid 增量实现按组汇总透视表、关联图表系列引用、追加样本后显式刷新与快照兼容（保持 A01–A04/Q05 既有断言与 tests/grid 56/0、tests/ext_c04 20/0）
+下一步　先核对系统能力表与文件锁行为
 
-范围　editors/grid、表格适配器（从 GAP-01 子卡 GAP-EXT-excel-A06-macos-arm64 立卡）
+范围　hosts/win 及跨平台兼容夹具
 
-通过条件　A06 通过：按组汇总，追加样本并刷新关联图；总数、分组标签和系列引用一致
+通过条件　两平台独立跑 S1–S5；WinUI、安装、中文输入和路径均有实机证据
 
-其他可推进项　STAB-01、WIN-01
+其他可推进项　STAB-01
 
-直接后续项（仍需核对全部依赖）　无
+直接后续项（仍需核对全部依赖）　REL-01
 
 ## 全部任务
 
@@ -62,7 +62,7 @@
 | EXT | FIX-GUARD-01 | 旧测试守卫同步（Prism、IO、GAP） | EXT-A04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 FIX-GUARD-01-build-01，2026-12-17） |
 | EXT | EXT-C04 | Prism 分组数据与子列（C04 扩展） | MOD-C, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-C04-build-01，2026-12-17） |
 | EXT | EXT-C06 | Prism 多图布局与 SVG 导出（C06 扩展） | MOD-C, EXT-C04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-C06-build-01，2026-12-17） |
-| EXT | EXT-A06 | Excel 透视表与关联图表（A06 扩展） | MOD-A, EXT-A04, GAP-01 | TODO | 表格 |
+| EXT | EXT-A06 | Excel 透视表与关联图表（A06 扩展） | MOD-A, EXT-A04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-A06-build-01，2026-12-17） |
 
 ## 交付和复验条件
 
@@ -442,6 +442,8 @@ C06 通过：组合多图、误差线、显著性标记，输出 SVG；坐标与
 
 A06 通过：按组汇总，追加样本并刷新关联图；总数、分组标签和系列引用一致
 
-接续动作　在 editors/grid 增量实现按组汇总透视表、关联图表系列引用、追加样本后显式刷新与快照兼容（保持 A01–A04/Q05 既有断言与 tests/grid 56/0、tests/ext_c04 20/0）
+接续动作　已复核通过并关闭（DONE，2026-12-17 复核：肥鱼新 workdir/out-dir A/B 复跑 tests/ext_a06 两次 exit 0、23 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–09 场景 JSON 逐字节一致且与证据一致、无绝对路径；独立直接调用 GridSession 冒烟验证 create_pivot（多组按类型确定排序、文本 "0007" sum 忽略且计行、数值 7 计入 sum；分组 sum 20+7+0+100=127、count 3+3+1+1=8 与 totals 一致）、create_chart 默认系列 categories/values/totals 逐项等于 pivot、append_pivot_samples 3 行后 stale=True 且旧值保留、refresh_pivot 后 groups/categories/series 同步为 Apple/Banana/Cherry/Date 与 totals 127/8 一致、重复 refresh noChange、刷新后快照重开 pivot/chart 相等、undo 返回 stale=True/redo 恢复 fresh、非法列/未知 pivot/空样本行 PACT ErrorResponse 且快照/revision 不变、无 pivot 旧快照无 pivots/charts 键；tests/grid 56/0、tests/ext_a04 20/0、tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c06 23/0 且既有 tests/tools 断言未改；全量既有套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、document 47/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0 全 exit 0；m1 6/6 215 断言；arch 0 违规；check.py/--baseline 均 0；prestate 1508 受保护旧文件 0 差异（含 16 主守卫 runner 未改）、allowedScope 3 个 grid 文件实际变更、ext_c04/ext_c06 两守卫仅新增 ext_a06_scope（prestate∩实际改动：grid 3 与 +ext_c04 runner，预哈希对照正确且检查 ID/计数 25/23 不变）、参考夹具 7/contracts 56/catalog SHA 0ece6bac… 0 变化，其他 38 项任务与立卡前一致；10 的 14 项证据自检散列核对通过；抽查 README/WORKLOG/ADR-19 与能力 4/1/1/2、verified=false、真实 Excel/WPS 未验登记属实；无残留进程/__pycache__）。交付：在 editors/grid 增量实现 A06 内部无头按组汇总透视表、关联图表系列引用与追加样本显式刷新。新增 editors/grid/pivot.py（PivotError、normalize_pivot_spec/compute_pivot_data/make_pivot_record、normalize_chart_spec/make_chart_record/rebase_chart_record、mark_pivots_stale、validate_pivot_record/validate_chart_record、a06_profile_info/a06_capability_report/a06_unverified_external_report）；最小修改 workbook.py（可选 pivots/charts 快照键，无 pivot/chart 旧形状保持）、editor.py（create_pivot/get_pivot/list_pivots、create_chart/get_chart/list_charts、append_pivot_samples、refresh_pivot、refresh_chart、_a06_no_change、_commit_workbook 源数据变更 stale 标记）、README.md。语义：pivot 支持 1+ 分组键（含 AA）与 sum/count 多值列/稳定 valueId/label；贡献行=引用列任一非空；类型保持组键（文本 0007、数字、日期、布尔、错误、空 (empty)），类型化排序 number<date<text<boolean<error<null，标签按下标 " | " 连接并在碰撞时确定性 #1/#2 去重；sum 仅有限数值计入并记录 numeric/ignoredCount（空/文本/布尔/日期/错误/NaN/Inf 忽略）；count=每组贡献行，grand sum=分组和、grand count=rowCount；sourceDigest/summaryDigest 确定性。chart 只读引用 pivotId/valueId/列/聚合或 series valueColumn/aggregate，seriesId/label stable，categories/values/total/totals/source 与 pivot 逐项一致；同名同 spec 幂等 noChange，重复名/非法类型/未知或歧义引用/空系列/重复 seriesId 等返回 PACT validation_failed/not_found 稳定 reason 原子。任意源数据编辑或 append_pivot_samples 使已有 pivot/chart stale=true/refreshStatus=stale（保留旧分组/类别/值/总计/摘要），显式 refresh_pivot/refresh_chart 重算并同步全部引用 chart（series 引用/ID/顺序保持）、清 stale、refreshCount 递增并记录 lastRefresh 新旧 source/summary/chart digest；fresh 且未变 refresh 幂等 noChange；重复追加/刷新确定性。pivot/chart 经既有事务入撤销栈可 undo/redo 精确恢复（含 stale/fresh/旧值）；快照仅在非空时追加可选 pivots/charts，重开精确还原并可继续刷新；ApplyResult（含 noChange/redo）、UndoResult、ErrorResponse 全部 PACT 1.0.0 Schema 合法，失败不改快照/版本/历史。能力 8 项：supported 4（按组汇总/图表系列引用/追加 stale 显式刷新/快照撤销原子）、limited_degradation 1（仅行记录单级分组 sum/count、无表头/命名表/多区域/计算字段/自动刷新等）、unsupported 1（原生 Excel PivotTable/PivotChart/Slicer/渲染导出）、unverified_external 2（真实 Excel/WPS 透视图表刷新对拍、真实图表渲染/交互/目视验收）；外部报告 verified=false 全 features false。守卫：16 个既有守卫 runner（demo01…wps）未改且相对历史 prestate 0 差异（ext_a04_scope 已覆盖验证 3 个允许 grid 文件）；因 tools/ext_c04 与 tools/ext_c06 各自 B03 历史 prestate 仍保护 grid3（C06 还保护 ext_c04 runner），按先例仅在两者 B03 守卫豁免段透明新增 ext_a06_scope 并要求授权文件实际变更、不改行为断言/ID/计数；00-pre-state.json 初始捕获全部旧文件后、在编辑任何守卫前将 2 守卫原散列移入 authorizedRegressionGuardOriginalHashes 并记 prestateCorrection，protectedTreeFileCount=1508 其余受保护旧文件（含 16 既有守卫）0 差异、3 允许文件实测全变更、2 历史守卫原/新散列与实际变更记录在 09/10/01、参考夹具 7/contracts 56/catalog SHA 0 变化、39 任务/DONE 34/TODO 5/current=EXT-A06。测试新增 tests/ext_a06/run_tests.py（仅标准库薄入口）+ tools/ext_a06/run_ext_a06_tests.py 23 断言（B01–B05、P01–P05、C01–C03、R01–R03、S01–S03、U01–U02、A01–A02）：实测 23/0 exit 0，A/B 去 ranAt 一致、03–09 场景逐字节一致；首次全量回归曾因历史守卫交叉保护报 ext_c04 24/1、ext_c06 22/1，透明同步后 25/0、23/0；tests/grid 56/0、tests/ext_a04 20/0、tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c06 23/0、contracts 97/0、links 25/0、shell 46/0、store 27/0、document 47/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0 均 exit 0；m1 6/6、215 断言；arch 0 违规；check.py --sync/无参/--baseline 均 0（OK 39 tasks, 104 cases, current EXT-A06；BASELINE MATCH 122）；无依赖/下载/安装/网络/GUI/Excel/WPS/外部桌面软件；git index 空、未提交/推送；无 __pycache__/残留进程。证据 15 项在 docs/workstation/evidence/EXT-A06/EXT-A06-build-01/：00-pre-state.json、01-env-and-files.txt、02-ext-a06-tests.json/.txt、03-a06-pivot-group-totals.json、04-a06-chart-series-refs.json、05-a06-append-refresh-stale.json、06-a06-snapshot-undo-errors.json、07-a06-unicode-boundary-static.json、08-a06-capabilities-external.json、09-boundary-guard.json、10-final-check.txt、ADR-19-grid-pivot-chart.md、README.md、WORKLOG.md。限制：仅内部无头行记录单级分组 sum/count、显式刷新、纯 JSON chart 引用，无原生 Excel 透视/图表对象/Render/GUI/自动重算；真实 Excel/WPS 等外部对拍未验不冒充。独立复核请按 README 全新 workdir/out-dir 串行复跑 tests/ext_a06（23/0、A/B 与证据一致）、tests/grid（56/0）、tests/ext_a04（20/0）及全部既有套件/m1/arch/check 三模式；抽查 02–10/ADR-19/README/WORKLOG，确认分组标签/类型/排序、sum 分组和=总计、count 分组和=有效行、chart 类别/数值/系列引用/总计一致、stale 旧值保留→refresh 新旧摘要、快照可选键/旧形状/撤销错误原子、16 既有守卫零修改、2 历史守卫仅 ext_a06_scope 透明同步且原/新散列已记录、prestate 1508 其余受保护旧文件/夹具 7/contracts 56/catalog 0 变化与无残留进程；通过后置 DONE，失败退回 ACTIVE。回退：删除 editors/grid/pivot.py、tests/ext_a06/、tools/ext_a06/、docs/workstation/evidence/EXT-A06/，按 00-pre-state.json allowedScopeOriginalHashes 还原 editors/grid/{README.md,editor.py,workbook.py}，按 authorizedRegressionGuardOriginalHashes 还原 tools/ext_c04/run_ext_c04_tests.py 与 tools/ext_c06/run_ext_c06_tests.py，恢复 tasks.json EXT-A06 为 state=TODO/owner=""/evidence=[]/blocker=""/reviewer=""/原 resume，删除 HANDOFF 顶部 EXT-A06 条目并运行 check.py --sync；16 既有守卫/旧证据/业务/契约/夹具未改，2 同步守卫按原散列还原。
 
 范围　editors/grid、表格适配器（从 GAP-01 子卡 GAP-EXT-excel-A06-macos-arm64 立卡）
+
+[evidence/EXT-A06/EXT-A06-build-01/00-pre-state.json](evidence/EXT-A06/EXT-A06-build-01/00-pre-state.json)　[evidence/EXT-A06/EXT-A06-build-01/01-env-and-files.txt](evidence/EXT-A06/EXT-A06-build-01/01-env-and-files.txt)　[evidence/EXT-A06/EXT-A06-build-01/02-ext-a06-tests.json](evidence/EXT-A06/EXT-A06-build-01/02-ext-a06-tests.json)　[evidence/EXT-A06/EXT-A06-build-01/02-ext-a06-tests.txt](evidence/EXT-A06/EXT-A06-build-01/02-ext-a06-tests.txt)　[evidence/EXT-A06/EXT-A06-build-01/03-a06-pivot-group-totals.json](evidence/EXT-A06/EXT-A06-build-01/03-a06-pivot-group-totals.json)　[evidence/EXT-A06/EXT-A06-build-01/04-a06-chart-series-refs.json](evidence/EXT-A06/EXT-A06-build-01/04-a06-chart-series-refs.json)　[evidence/EXT-A06/EXT-A06-build-01/05-a06-append-refresh-stale.json](evidence/EXT-A06/EXT-A06-build-01/05-a06-append-refresh-stale.json)　[evidence/EXT-A06/EXT-A06-build-01/06-a06-snapshot-undo-errors.json](evidence/EXT-A06/EXT-A06-build-01/06-a06-snapshot-undo-errors.json)　[evidence/EXT-A06/EXT-A06-build-01/07-a06-unicode-boundary-static.json](evidence/EXT-A06/EXT-A06-build-01/07-a06-unicode-boundary-static.json)　[evidence/EXT-A06/EXT-A06-build-01/08-a06-capabilities-external.json](evidence/EXT-A06/EXT-A06-build-01/08-a06-capabilities-external.json)　[evidence/EXT-A06/EXT-A06-build-01/09-boundary-guard.json](evidence/EXT-A06/EXT-A06-build-01/09-boundary-guard.json)　[evidence/EXT-A06/EXT-A06-build-01/10-final-check.txt](evidence/EXT-A06/EXT-A06-build-01/10-final-check.txt)　[evidence/EXT-A06/EXT-A06-build-01/ADR-19-grid-pivot-chart.md](evidence/EXT-A06/EXT-A06-build-01/ADR-19-grid-pivot-chart.md)　[evidence/EXT-A06/EXT-A06-build-01/README.md](evidence/EXT-A06/EXT-A06-build-01/README.md)　[evidence/EXT-A06/EXT-A06-build-01/WORKLOG.md](evidence/EXT-A06/EXT-A06-build-01/WORKLOG.md)
