@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-17",
-  "current": "WIN-01",
+  "current": "FIX-GUARD-01",
   "handoff": "HANDOFF.md",
   "tasks": [
     {
@@ -1218,6 +1218,24 @@
         "evidence/EXT-A04/EXT-A04-build-01/WORKLOG.md"
       ],
       "reviewer": "肥鱼独立复跑 tests/ext_a04 A/B：新 workdir/out-dir 两次 exit 0，20 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–07 五文件字节一致且与证据一致、无绝对临时路径；独立直接调用 GridSession 冒烟：filter 隐藏行 2/4 而底层行/值/公式/身份不变，[C desc,A asc] 可见槽位 1/3/5 排序与 rowMapping 一致（并列按 A asc、隐藏槽位不动），整行 0007/数值/公式文本与缓存随 rowId 整行移动并平移重算，clear_filter 全部 5 行可见无重复，空 sort_keys/非法列返回 ErrorResponse 且 revision 不变；tests/grid 56/0 且 tests/grid/tools/grid/adapters/grid_formats 在 prestate 内 0 变化；tests/m1 6/6、215 断言；既有回归 document 47/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0；tools/arch/check_deps.py 0 违规；check.py/--baseline 均 0；prestate 1423 受保护旧文件、参考夹具 7 文件、contracts 56 文件 0 变化，catalog.tsv SHA-256 0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe 未变，其他 34 项任务定义与立卡前一致；透明核对 13 个回归 runner 的 B03 跨任务保护检查仅按 FIX-DOCVER-01 先例新增 EXT-A04 授权范围豁免（13 文件原散列记入 prestate authorizedRegressionGuardOriginalHashes、现有内容一致含同 16 文件白名单，其余受保护文件 0 差异；行为断言/期望/计数未改）；抽查 README/WORKLOG/ADR-15/03–09，真实 Excel/WPS 桌面筛选排序与 GUI/快捷键/筛选下拉/打印未验已如实登记，无 GUI/外部软件/真实用户数据访问；无残留进程/__pycache__"
+    },
+    {
+      "id": "FIX-GUARD-01",
+      "phase": "EXT",
+      "title": "旧测试守卫同步（Prism、IO、GAP）",
+      "depends": [
+        "EXT-A04",
+        "GAP-01"
+      ],
+      "role": "质量",
+      "scope": "tools/prism、tools/fileio、tools/gap 及既有 17 个跨任务 prestate 守卫 runner（仅守卫豁免段与 GAP-01 G11 只读断言；不改业务代码与行为断言）",
+      "accept": "全量测试套件回归：tests/prism 50/0、tests/fileio 31/0、tests/gap 16/0 及既有 15 套件/m1/arch/check 全绿；仅过期跨任务守卫与 G11 冻结计数断言按先例透明同步，原散列记录、其余受保护文件 0 变化、行为断言与计数不变",
+      "resume": "按 FIX-DOCVER-01/EXT-A04 先例最小透明同步 tools/prism、tools/fileio、tools/gap 与下游 14 个守卫 runner（记录 17 文件原散列/豁免范围）、调整 GAP-01 G11 只读断言，恢复全量套件全绿并补证据",
+      "state": "TODO",
+      "owner": "",
+      "blocker": "",
+      "evidence": [],
+      "reviewer": ""
     }
   ]
 }

@@ -2,23 +2,23 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-17。工程任务已验收 31/35。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-17。工程任务已验收 31/36。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
-## 当前 M5 / WIN-01　Windows 宿主与实机
+## 当前 EXT / FIX-GUARD-01　旧测试守卫同步（Prism、IO、GAP）
 
-状态 TODO　职责 平台　负责人 待领取
+状态 TODO　职责 质量　负责人 待领取
 
-下一步　先核对系统能力表与文件锁行为
+下一步　按 FIX-DOCVER-01/EXT-A04 先例最小透明同步 tools/prism、tools/fileio、tools/gap 与下游 14 个守卫 runner（记录 17 文件原散列/豁免范围）、调整 GAP-01 G11 只读断言，恢复全量套件全绿并补证据
 
-范围　hosts/win 及跨平台兼容夹具
+范围　tools/prism、tools/fileio、tools/gap 及既有 17 个跨任务 prestate 守卫 runner（仅守卫豁免段与 GAP-01 G11 只读断言；不改业务代码与行为断言）
 
-通过条件　两平台独立跑 S1–S5；WinUI、安装、中文输入和路径均有实机证据
+通过条件　全量测试套件回归：tests/prism 50/0、tests/fileio 31/0、tests/gap 16/0 及既有 15 套件/m1/arch/check 全绿；仅过期跨任务守卫与 G11 冻结计数断言按先例透明同步，原散列记录、其余受保护文件 0 变化、行为断言与计数不变
 
-其他可推进项　STAB-01
+其他可推进项　STAB-01、WIN-01
 
-直接后续项（仍需核对全部依赖）　REL-01
+直接后续项（仍需核对全部依赖）　无
 
 ## 全部任务
 
@@ -59,6 +59,7 @@
 | M6 | REL-01 | 限定范围发布演练 | MIG-01, WIN-01, GAP-01 | TODO | 发布 |
 | 持续 | FULL-01 | 逐款完成还原验收 | REL-01 | TODO | 产品与质量 |
 | EXT | EXT-A04 | Excel 筛选与多列排序（A04 扩展） | MOD-A, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-A04-build-01，2026-12-17） |
+| EXT | FIX-GUARD-01 | 旧测试守卫同步（Prism、IO、GAP） | EXT-A04, GAP-01 | TODO | 质量 |
 
 ## 交付和复验条件
 
@@ -403,3 +404,11 @@ A04 通过：隐藏部分行后按多列排序，整行记录的身份与公式�
 范围　editors/grid、表格适配器（从 GAP-01 子卡 GAP-EXT-excel-A04-macos-arm64 立卡）
 
 [evidence/EXT-A04/EXT-A04-build-01/00-pre-state.json](evidence/EXT-A04/EXT-A04-build-01/00-pre-state.json)　[evidence/EXT-A04/EXT-A04-build-01/01-env-and-files.txt](evidence/EXT-A04/EXT-A04-build-01/01-env-and-files.txt)　[evidence/EXT-A04/EXT-A04-build-01/02-ext-a04-tests.json](evidence/EXT-A04/EXT-A04-build-01/02-ext-a04-tests.json)　[evidence/EXT-A04/EXT-A04-build-01/02-ext-a04-tests.txt](evidence/EXT-A04/EXT-A04-build-01/02-ext-a04-tests.txt)　[evidence/EXT-A04/EXT-A04-build-01/03-a04-filter.json](evidence/EXT-A04/EXT-A04-build-01/03-a04-filter.json)　[evidence/EXT-A04/EXT-A04-build-01/04-a04-multisort-identity-formula.json](evidence/EXT-A04/EXT-A04-build-01/04-a04-multisort-identity-formula.json)　[evidence/EXT-A04/EXT-A04-build-01/05-a04-filter-sort-clear-snapshot-errors.json](evidence/EXT-A04/EXT-A04-build-01/05-a04-filter-sort-clear-snapshot-errors.json)　[evidence/EXT-A04/EXT-A04-build-01/06-a04-unicode-boundary-static.json](evidence/EXT-A04/EXT-A04-build-01/06-a04-unicode-boundary-static.json)　[evidence/EXT-A04/EXT-A04-build-01/07-a04-capabilities-external.json](evidence/EXT-A04/EXT-A04-build-01/07-a04-capabilities-external.json)　[evidence/EXT-A04/EXT-A04-build-01/08-boundary-static.json](evidence/EXT-A04/EXT-A04-build-01/08-boundary-static.json)　[evidence/EXT-A04/EXT-A04-build-01/09-final-check.txt](evidence/EXT-A04/EXT-A04-build-01/09-final-check.txt)　[evidence/EXT-A04/EXT-A04-build-01/ADR-15-grid-filter-sort.md](evidence/EXT-A04/EXT-A04-build-01/ADR-15-grid-filter-sort.md)　[evidence/EXT-A04/EXT-A04-build-01/README.md](evidence/EXT-A04/EXT-A04-build-01/README.md)　[evidence/EXT-A04/EXT-A04-build-01/WORKLOG.md](evidence/EXT-A04/EXT-A04-build-01/WORKLOG.md)
+
+### FIX-GUARD-01　旧测试守卫同步（Prism、IO、GAP）
+
+全量测试套件回归：tests/prism 50/0、tests/fileio 31/0、tests/gap 16/0 及既有 15 套件/m1/arch/check 全绿；仅过期跨任务守卫与 G11 冻结计数断言按先例透明同步，原散列记录、其余受保护文件 0 变化、行为断言与计数不变
+
+接续动作　按 FIX-DOCVER-01/EXT-A04 先例最小透明同步 tools/prism、tools/fileio、tools/gap 与下游 14 个守卫 runner（记录 17 文件原散列/豁免范围）、调整 GAP-01 G11 只读断言，恢复全量套件全绿并补证据
+
+范围　tools/prism、tools/fileio、tools/gap 及既有 17 个跨任务 prestate 守卫 runner（仅守卫豁免段与 GAP-01 G11 只读断言；不改业务代码与行为断言）
