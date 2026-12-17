@@ -1,5 +1,11 @@
 # 交接日志
 
+## 2026-12-17　按主人指示从 GAP-01 扩展子卡立卡 EXT-C05（Prism 方差分析与多重比较）
+
+**来源**　主人指示「从扩展子卡里选功能继续」。EXT-A06 关闭后从 GAP-01 的 macOS P1 缺口选 **GAP-EXT-prism-C05-macos-arm64**（Prism C05 方差分析：对固定样本进行单、双因素与多重比较；通过条件：核对自由度、比较族、校正方法和调整后 P 值）立为正式扩展任务 **EXT-C05**，phase EXT、role 统计、depends MOD-C/EXT-C04/GAP-01、scope「editors/prism、统计计算包（从 GAP-01 子卡 GAP-EXT-prism-C05-macos-arm64 立卡）」；其余扩展子卡保持证据记录，未改 WIN-01/REL-01/FULL-01/STAB-01 状态。
+
+**状态**　`tasks.json`：新增 EXT-C05（TODO，current 切到 EXT-C05）；39→40 tasks、DONE 35/40；`check.py --sync` 重建 STATUS.md；待派叮咚鸡。注：EXT-C05 若仅改已被 `ext_c04_scope` 覆盖的 `editors/prism/{__init__.py,README.md,session.py}` + 新文件（如 `anova.py`），无需改守卫 runner；若改 `layouts.py`/`graph.py`/`workers/stats` 等未授权既有文件须透明加 `ext_c05_scope`。
+
 ## 2026-12-17　EXT-A06 独立复核通过，置 DONE（工单 EXT-A06-build-01）
 
 **复核**　肥鱼在全新 workdir/out-dir 串行复跑 `tests/ext_a06/run_tests.py` A/B 两次均 exit 0，`SUMMARY EXT-A06 pass=23 fail=0 contractVersion=1.0.0`；02 去 `ranAt` 与证据一致、03–09 场景 JSON A/B 逐字节一致且与证据一致、无绝对临时路径；独立直接调用 `GridSession` 冒烟：`create_pivot` 类型化分组排序、文本 `"0007"` 不计入 sum 但计行、数值 7 计入 sum；追加后分组 sum 20+7+0+100=127、count 3+3+1+1=8 与 totals 一致；`create_chart` 默认系列 categories/values/totals 与 pivot 逐项相等；`append_pivot_samples` 3 行后 `stale=True` 且旧值保留、`refresh_pivot` 后 groups/categories/series 同步更新为 Apple/Banana/Cherry/Date 与 totals 127/8 一致、重复 refresh `noChange=True`；刷新后快照重开 pivot/chart 相等；undo 回到 stale、redo 恢复 fresh；非法列/未知 pivot/空样本行返回 PACT `ErrorResponse` 且快照/状态不变；无 pivot 旧快照无 `pivots`/`charts` 键。`tests/grid` 56/0、`tests/ext_a04` 20/0、`tests/prism` 50/0、`tests/ext_c04` 25/0、`tests/ext_c06` 23/0 且断言未改（ext_c04/ext_c06 检查 ID 与计数 25/23 逐一比对一致）；全量既有套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、document 47/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0 全 exit 0；`tests/m1` 6/6、215 断言；`tools/arch/check_deps.py` 0 违规；`check.py`/`--baseline` 均 0。独立核对 prestate 1508 受保护旧文件 0 差异（含 16 主守卫 runner 未改）、allowedScope 3 个 grid 文件实际变更、ext_c04/ext_c06 两守卫仅新增 `ext_a06_scope`（grid 3；C06 另含 ext_c04 runner，均实际变更、其余 0 差异、写法为预哈希对照而非恒真），参考夹具 7、contracts 56、`catalog.tsv` SHA-256 `0ece6bac…` 0 变化，其他 38 项任务与立卡前一致；10 的 14 项证据自检散列核对通过；抽查 README/WORKLOG/ADR-19 与能力 4/1/1/2、`verified=false`，真实 Excel/WPS/PivotTable/渲染未验已如实登记，无 GUI/外部软件/真实工作簿访问，无 `__pycache__`/残留进程。

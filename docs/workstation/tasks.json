@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-17",
-  "current": "WIN-01",
+  "current": "EXT-C05",
   "handoff": "HANDOFF.md",
   "tasks": [
     {
@@ -1356,6 +1356,25 @@
         "evidence/EXT-A06/EXT-A06-build-01/WORKLOG.md"
       ],
       "reviewer": "肥鱼独立复跑 tests/ext_a06 A/B：新 workdir/out-dir 两次 exit 0，23 PASS / 0 FAIL，02 去 ranAt 与证据一致、03–09 场景 JSON 逐字节一致且与证据一致、无绝对临时路径；独立直接调用 GridSession 冒烟：pivot 类型排序/文本 0007 与数值区分/sum 与 count 分组和=总计；chart categories/values/totals 与 pivot 逐项一致；append 3 行 stale 且旧值保留，refresh 后更新为 Apple/Banana/Cherry/Date 与 totals 127/8 一致、重复 refresh noChange；快照重开 pivot/chart 相等；undo/redo 恢复 stale/fresh；非法列/未知 pivot/空样本 PACT ErrorResponse 且状态不变；无 pivot 旧快照无 pivots/charts 键；既有 tests/grid 56/0、tests/ext_a04 20/0、tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c06 23/0 且断言未改（ext_c04/ext_c06 检查 ID 与计数 25/23 逐一比对不变）；全量既有套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、document 47/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0、gap 16/0、fileio 31/0；m1 6/6、215 断言；tools/arch/check_deps.py 0 违规；check.py/--baseline 均 0；prestate 1508 受保护旧文件、参考夹具 7、contracts 56、catalog.tsv SHA-256 0ece6bac364cbaa1ed3ee106a9a810125a55022dfc4ba1029d6c9259456e88fe 0 变化，其他 38 项任务与立卡前一致；allowedScope 3 个 grid 文件实际变更；ext_c04/ext_c06 两守卫仅新增 ext_a06_scope（grid 3；C06 另含 ext_c04 runner，均实际变更、其余 prestate 0 差异），16 主守卫 runner 未改；10 的 14 项证据自检散列核对通过；能力 4/1/1/2、verified=false，真实 Excel/WPS/PivotTable/渲染未验如实登记；无残留进程/__pycache__。"
+    },
+    {
+      "id": "EXT-C05",
+      "phase": "EXT",
+      "title": "Prism 方差分析与多重比较（C05 扩展）",
+      "depends": [
+        "MOD-C",
+        "EXT-C04",
+        "GAP-01"
+      ],
+      "role": "统计",
+      "scope": "editors/prism、统计计算包（从 GAP-01 子卡 GAP-EXT-prism-C05-macos-arm64 立卡）",
+      "accept": "C05 通过：对固定样本进行单、双因素与多重比较；自由度、比较族、校正方法和调整后 P 值可核对",
+      "resume": "在 editors/prism 增量实现单因素/双因素方差分析与多重比较（明确比较族、校正方法、调整后 P 值、效应量与错误信封），保持 tests/prism 50/0、tests/ext_c04 25/0、tests/ext_c06 23/0 与既有回归",
+      "state": "TODO",
+      "owner": "",
+      "blocker": "",
+      "evidence": [],
+      "reviewer": ""
     }
   ]
 }
