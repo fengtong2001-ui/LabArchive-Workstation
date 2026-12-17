@@ -1,0 +1,112 @@
+{
+  "task": "EXT-A04",
+  "contractVersion": "1.0.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "ranAt": "2026-12-17T14:26:58+0800",
+  "pass": 20,
+  "fail": 0,
+  "scope": "A04 filter hide/query/clear; multi-column stable sort of visible rows; whole-row identity + formula/external reference semantics; snapshot/store reopen; undo/redo; errors; unicode/boundary/adapter compatibility; internal headless scope only, real Excel/WPS unverified",
+  "results": [
+    {
+      "id": "B01_contracts_56_prestate_1423_protected_and_reference_fixtures_unchanged",
+      "ok": true,
+      "detail": "{\"contractsCompared\": 56, \"contractsDiffs\": [], \"protectedFiles\": 1423, \"protectedChanged\": [], \"referenceCompared\": 7, \"referenceDiffs\": [], \"preTaskState\": \"TODO\", \"preCurrent\": \"EXT-A04\", \"preCount\": 35, \"preDone\": 30}"
+    },
+    {
+      "id": "B02_grid_editor_imports_stdlib_only_thin_wrapper_and_readmes",
+      "ok": true,
+      "detail": "{\"gridFiles\": [\"__init__.py\", \"address.py\", \"editor.py\", \"envelope.py\", \"formula.py\", \"hub.py\", \"views.py\", \"workbook.py\"], \"badImports\": [], \"badTokens\": [], \"fsImports\": [], \"adapterBad\": [], \"adapterFs\": [], \"wrapperImports\": [\"__future__\", \"os\", \"subprocess\", \"sys\", \"pathlib\"], \"wrapperBad\": []}"
+    },
+    {
+      "id": "B03_invalid_filter_sort_and_query_errors_pact_schema_atomic_no_partial_state",
+      "ok": true,
+      "detail": "{\"results\": [{\"name\": \"filter-bad-column\", \"code\": \"validation_failed\", \"reason\": \"invalid_filter_column\", \"schemaValid\": true}, {\"name\": \"filter-empty-column\", \"code\": \"validation_failed\", \"reason\": \"invalid_filter_column\", \"schemaValid\": true}, {\"name\": \"filter-bad-ref-col\", \"code\": \"validation_failed\", \"reason\": \"invalid_filter_column\", \"schemaValid\": true}, {\"name\": \"filter-bad-op\", \"code\": \"validation_failed\", \"reason\": \"invalid_filter_operator\", \"schemaValid\": true}, {\"name\": \"filter-bad-op-type\", \"code\": \"validation_failed\", \"reason\": \"invalid_filter_operator\", \"schemaValid\": true}, {\"name\": \"filter-eq-none\", \"code\": \"validation_failed\", \"reason\": \"invalid_filter_value\", \"schemaValid\": true}, {\"name\": \"filter-gt-text\", \"code\": \"validation_failed\", \"reason\": \"invalid_filter_value\", \"schemaValid\": true}, {\"name\": \"filter-gt-bool\", \"code\": \"validation_failed\", \"reason\": \"invalid_filter_value\", \"schemaValid\": true}, {\"name\": \"filter-contains-int\", \"code\": \"validation_failed\", \"reason\": \"invalid_filter_value\", \"schemaValid\": true}, {\"name\": \"filter-in-empty\", \"code\": \"validation_failed\", \"reason\": \"invalid_filter_value\", \"schemaValid\": true}, {\"name\": \"filter-in-nested\", \"code\": \"validation_failed\", \"reason\": \"invalid_filter_value\", \"schemaValid\": true}, {\"name\": \"filter-isempty-with-value\", \"code\": \"validation_failed\", \"reason\": \"invalid_filter_value\", \"schemaValid\": true}, {\"name\": \"filter-nan\", \"code\": \"validation_failed\", \"reason\": \"invalid_filter_value\", \"schemaValid\": true}, {\"name\": \"filter-bad-sheet-invalid-column\", \"code\": \"validation_failed\", \"reason\": \"invalid_filter_column\", \"schemaValid\": true}, {\"name\": \"sort-empty\", \"code\": \"validation_failed\", \"reason\": \"empty_sort_keys\", \"schemaValid\": true}, {\"name\": \"sort-not-list\", \"code\": \"validation_failed\", \"reason\": \"invalid_sort_keys\", \"schemaValid\": true}, {\"name\": \"sort-item-not-dict\", \"code\": \"validation_failed\", \"reason\": \"invalid_sort_keys\", \"schemaValid\": true}, {\"name\": \"sort-missing-column\", \"code\"..."
+    },
+    {
+      "id": "B04_legacy_grid_snapshot_backward_compatible_exact_shape_and_optional_ext_state",
+      "ok": true,
+      "detail": "{\"legacySnapshotUnchanged\": true, \"workbookRoundtrip\": true, \"legacyRowIds\": [\"row-0001\", \"row-0002\"], \"extKeysAddedAfterOperation\": [\"rowIdentities\", \"viewState\"], \"sourceLegacyFixtureUnchanged\": true}"
+    },
+    {
+      "id": "F01_apply_filter_hides_rows_without_deleting_values_formulas_or_identities",
+      "ok": true,
+      "detail": "{\"hiddenRows\": [2, 4, 6], \"visibleRows\": [1, 3, 5], \"hiddenRowIds\": [\"row-0002\", \"row-0004\", \"row-0006\"], \"visibleRowIds\": [\"row-0001\", \"row-0003\", \"row-0005\"], \"filter\": {\"column\": \"B\", \"operator\": \"eq\", \"value\": \"甲\", \"match\": \"all\", \"hiddenRowIds\": [\"row-0002\", \"row-0004\", \"row-0006\"]}, \"revision\": [41, 42], \"underlyingCellsUnchanged\": true, \"schemaErrors\": []}"
+    },
+    {
+      "id": "F02_filter_operators_type_semantics_text_0007_dates_bool_empty_formula",
+      "ok": true,
+      "detail": "{\"cases\": [{\"case\": \"eq-text-0007\", \"column\": \"A\", \"operator\": \"eq\", \"value\": \"0007\", \"visibleRows\": [1], \"hiddenRows\": [2, 3, 4, 5, 6], \"ok\": true}, {\"case\": \"eq-number-7-text-not-coerced\", \"column\": \"A\", \"operator\": \"eq\", \"value\": 7, \"visibleRows\": [], \"hiddenRows\": [1, 2, 3, 4, 5, 6], \"ok\": true}, {\"case\": \"lt-C-20\", \"column\": \"C\", \"operator\": \"lt\", \"value\": 20, \"visibleRows\": [1, 5], \"hiddenRows\": [2, 3, 4, 6], \"ok\": true}, {\"case\": \"le-C-20\", \"column\": \"C\", \"operator\": \"le\", \"value\": 20, \"visibleRows\": [1, 2, 4, 5], \"hiddenRows\": [3, 6], \"ok\": true}, {\"case\": \"gt-C-20\", \"column\": \"C\", \"operator\": \"gt\", \"value\": 20, \"visibleRows\": [3, 6], \"hiddenRows\": [1, 2, 4, 5], \"ok\": true}, {\"case\": \"ge-C-20\", \"column\": \"C\", \"operator\": \"ge\", \"value\": 20, \"visibleRows\": [2, 3, 4, 6], \"hiddenRows\": [1, 5], \"ok\": true}, {\"case\": \"contains-G-a\", \"column\": \"G\", \"operator\": \"contains\", \"value\": \"a\", \"visibleRows\": [1, 3, 4, 6], \"hiddenRows\": [2, 5], \"ok\": true}, {\"case\": \"contains-D-month\", \"column\": \"D\", \"operator\": \"contains\", \"value\": \"2026-12\", \"visibleRows\": [1, 2, 3, 4, 5], \"hiddenRows\": [6], \"ok\": true}, {\"case\": \"in-B\", \"column\": \"B\", \"operator\": \"in\", \"value\": [\"甲\", \"丙\"], \"visibleRows\": [1, 3, 5, 6], \"hiddenRows\": [2, 4], \"ok\": true}, {\"case\": \"not_in-B\", \"column\": \"B\", \"operator\": \"not_in\", \"value\": [\"甲\"], \"visibleRows\": [2, 4, 6], \"hiddenRows\": [1, 3, 5], \"ok\": true}, {\"case\": \"is_empty-G\", \"column\": \"G\", \"operator\": \"is_empty\", \"value\": null, \"visibleRows\": [2, 5], \"hiddenRows\": [1, 3, 4, 6], \"ok\": true}, {\"case\": \"not_empty-G\", \"column\": \"G\", \"operator\": \"not_empty\", \"value\": null, \"visibleRows\": [1, 3, 4, 6], \"hiddenRows\": [2, 5], \"ok\": true}, {\"case\": \"eq-bool-TRUE\", \"column\": \"E\", \"operator\": \"eq\", \"value\": true, \"visibleRows\": [1, 3, 4, 6], \"hiddenRows\": [2, 5], \"ok\": true}, {\"case\": \"ne-number-10\", \"column\": \"C\", \"operator\": \"ne\", \"value\": 10, \"visibleRows\": [2, 3, 4, 6], \"hiddenRows\": [1, 5], \"ok\": true}, {\"case\": \"ge-formula-F-60\", \"column\": \"F\", \"operator\": ..."
+    },
+    {
+      "id": "F03_clear_filter_restores_all_rows_formulas_and_original_order_without_loss",
+      "ok": true,
+      "detail": "{\"hiddenAfterFilter\": [1, 5], \"visibleAfterClear\": [1, 2, 3, 4, 5, 6], \"cleared\": true, \"repeatCleared\": false, \"repeatNoChange\": true, \"cellsEqualInitial\": true, \"identitiesEqualInitial\": true, \"schemaErrors\": []}"
+    },
+    {
+      "id": "F04_invalid_filter_after_active_filter_preserves_prior_state_and_active_filter",
+      "ok": true,
+      "detail": "{\"badReason\": \"invalid_filter_value\", \"stateUnchanged\": true, \"activeFilterKept\": true}"
+    },
+    {
+      "id": "S01_multicolumn_sort_visible_rows_after_filter_two_keys_asc_desc_and_mapping",
+      "ok": true,
+      "detail": "{\"visible\": [[1, \"row-0003\", 30, \"r3\"], [3, \"row-0006\", 30, \"r6\"], [5, \"row-0005\", 20, \"0007\"], [6, \"row-0001\", 20, \"r1\"]], \"hidden\": [[2, \"row-0002\"], [4, \"row-0004\"]], \"rowMapping\": [{\"rowId\": \"row-0001\", \"fromRow\": 1, \"toRow\": 6, \"visible\": true}, {\"rowId\": \"row-0002\", \"fromRow\": 2, \"toRow\": 2, \"visible\": false}, {\"rowId\": \"row-0003\", \"fromRow\": 3, \"toRow\": 1, \"visible\": true}, {\"rowId\": \"row-0004\", \"fromRow\": 4, \"toRow\": 4, \"visible\": false}, {\"rowId\": \"row-0005\", \"fromRow\": 5, \"toRow\": 5, \"visible\": true}, {\"rowId\": \"row-0006\", \"fromRow\": 6, \"toRow\": 3, \"visible\": true}], \"visibleRowMapping\": [{\"rowId\": \"row-0001\", \"fromRow\": 1, \"toRow\": 6, \"visible\": true}, {\"rowId\": \"row-0003\", \"fromRow\": 3, \"toRow\": 1, \"visible\": true}, {\"rowId\": \"row-0005\", \"fromRow\": 5, \"toRow\": 5, \"visible\": true}, {\"rowId\": \"row-0006\", \"fromRow\": 6, \"toRow\": 3, \"visible\": true}], \"beforeRowIds\": [\"row-0001\", \"row-0002\", \"row-0003\", \"row-0004\", \"row-0005\", \"row-0006\"], \"afterRowIds\": [\"row-0003\", \"row-0002\", \"row-0006\", \"row-0004\", \"row-0005\", \"row-0001\"], \"hiddenCellsUnchanged\": true, \"schemaErrors\": []}"
+    },
+    {
+      "id": "S02_whole_row_records_follow_identity_including_text_0007_date_bool_formula",
+      "ok": true,
+      "detail": "{\"mismatches\": [], \"ids\": [\"row-0001\", \"row-0002\", \"row-0003\", \"row-0004\", \"row-0005\", \"row-0006\"], \"row1\": {\"rowId\": \"row-0003\", \"A\": {\"value\": \"r3\", \"valueType\": \"text\"}, \"E\": {\"value\": \"2026-12-01\", \"valueType\": \"date\"}, \"H\": {\"valueType\": \"formulaText\", \"value\": \"=C1*2\", \"cachedValue\": 60, \"cachedType\": \"number\"}}, \"row6\": {\"rowId\": \"row-0001\", \"A\": {\"value\": \"r1\", \"valueType\": \"text\"}, \"H\": {\"valueType\": \"formulaText\", \"value\": \"=C6*2\", \"cachedValue\": 40, \"cachedType\": \"number\"}}}"
+    },
+    {
+      "id": "S03_stable_multipass_tiebreak_blanks_last_asc_desc_and_repeat_no_data_loss",
+      "ok": true,
+      "detail": "{\"ascC\": [\"row-0001\", \"row-0002\", \"row-0004\", \"row-0003\", \"row-0005\"], \"thenBasc\": [\"row-0001\", \"row-0002\", \"row-0003\", \"row-0005\", \"row-0004\"], \"descC\": [\"row-0003\", \"row-0001\", \"row-0002\", \"row-0004\", \"row-0005\"], \"repeatSame\": true, \"repeatMappingIdentity\": true, \"expected\": {\"ascC\": [\"row-0001\", \"row-0002\", \"row-0004\", \"row-0003\", \"row-0005\"], \"thenBasc\": [\"row-0001\", \"row-0002\", \"row-0003\", \"row-0005\", \"row-0004\"], \"descC\": [\"row-0003\", \"row-0001\", \"row-0002\", \"row-0004\", \"row-0005\"]}}"
+    },
+    {
+      "id": "S04_formula_translation_absolute_mixed_recalc_hidden_and_invalid_rollback",
+      "ok": true,
+      "detail": "{\"visibleRows\": [2, 3, 4, 5], \"hiddenRows\": [1], \"formulas\": {\"H1\": {\"formula\": \"=C2+C4\", \"cached\": 30, \"rowId\": \"row-0001\", \"visible\": false}, \"D2\": {\"formula\": \"=C2*$B$1\", \"cached\": 40, \"rowId\": \"row-0003\", \"visible\": true}, \"F2\": {\"formula\": \"=C2+C3\", \"cached\": 50, \"rowId\": \"row-0003\", \"visible\": true}, \"D3\": {\"formula\": \"=C3*$B$1\", \"cached\": 60, \"rowId\": \"row-0004\", \"visible\": true}, \"D4\": {\"formula\": \"=C4*$B$1\", \"cached\": 20, \"rowId\": \"row-0002\", \"visible\": true}, \"E4\": {\"formula\": \"=$C$2+$B$1\", \"cached\": 22, \"rowId\": \"row-0002\", \"visible\": true}, \"G4\": {\"formula\": \"=C4+C5\", \"cached\": 50, \"rowId\": \"row-0002\", \"visible\": true}, \"D5\": {\"formula\": \"=C5*$B$1\", \"cached\": 80, \"rowId\": \"row-0005\", \"visible\": true}}, \"formulaMismatches\": [], \"rollback\": {\"ok\": false, \"code\": \"invalid_ref\", \"reason\": \"invalid_ref\", \"stateUnchanged\": true, \"schemaValid\": true}}"
+    },
+    {
+      "id": "S05_external_references_absolute_relative_preserved_reconciled_and_auto_updated_once",
+      "ok": true,
+      "detail": "{\"initial\": [{\"valueType\": \"formulaText\", \"value\": \"=SUM([ext-src.xlsx]Sheet1!$B$1:$B$6)\", \"cachedValue\": 210, \"cachedType\": \"number\"}, {\"valueType\": \"formulaText\", \"value\": \"=[ext-src.xlsx]Sheet1!B3\", \"cachedValue\": 30, \"cachedType\": \"number\"}], \"afterSort\": {\"D2\": {\"valueType\": \"formulaText\", \"value\": \"=[ext-src.xlsx]Sheet1!B2\", \"cachedValue\": 20, \"cachedType\": \"number\"}, \"D4\": {\"valueType\": \"formulaText\", \"value\": \"=SUM([ext-src.xlsx]Sheet1!$B$1:$B$6)\", \"cachedValue\": 210, \"cachedType\": \"number\"}, \"visibleRows\": [2, 3, 4, 5]}, \"afterSourceChange\": {\"D2\": {\"valueType\": \"formulaText\", \"value\": \"=[ext-src.xlsx]Sheet1!B2\", \"cachedValue\": 99, \"cachedType\": \"number\"}, \"D4\": {\"valueType\": \"formulaText\", \"value\": \"=SUM([ext-src.xlsx]Sheet1!$B$1:$B$6)\", \"cachedValue\": 289, \"cachedType\": \"number\"}, \"updatesAfterSort\": 0, \"updatesAfterChange\": 2, \"refresh1\": [{\"ok\": true, \"skipped\": true, \"reason\": \"up_to_date\", \"node\": \"asset:ext:dst:Sheet1!D2\"}, {\"ok\": true, \"skipped\": true, \"reason\": \"up_to_date\", \"node\": \"asset:ext:dst:Sheet1!D4\"}], \"updatesAfterRefresh\": 2}, \"schemaErrors\": []}"
+    },
+    {
+      "id": "C01_filter_sort_clear_policy_keeps_sorted_visible_slots_hidden_slots_no_loss",
+      "ok": true,
+      "detail": "{\"afterClear\": [{\"row\": 1, \"rowId\": \"row-0003\", \"A\": \"r3\"}, {\"row\": 2, \"rowId\": \"row-0002\", \"A\": \"r2\"}, {\"row\": 3, \"rowId\": \"row-0006\", \"A\": \"r6\"}, {\"row\": 4, \"rowId\": \"row-0004\", \"A\": \"r4\"}, {\"row\": 5, \"rowId\": \"row-0005\", \"A\": \"0007\"}, {\"row\": 6, \"rowId\": \"row-0001\", \"A\": \"r1\"}], \"expected\": [[1, \"row-0003\", \"r3\"], [2, \"row-0002\", \"r2\"], [3, \"row-0006\", \"r6\"], [4, \"row-0004\", \"r4\"], [5, \"row-0005\", \"0007\"], [6, \"row-0001\", \"r1\"]], \"visibleRows\": [1, 2, 3, 4, 5, 6], \"hiddenRows\": [], \"filterState\": null, \"sortState\": {\"keys\": [{\"column\": \"C\", \"direction\": \"desc\"}, {\"column\": \"A\", \"direction\": \"asc\"}]}, \"lastSortPreserved\": true, \"formulaValues\": {\"H1\": 60, \"H2\": 40, \"H3\": 60, \"H4\": 20, \"H5\": 40, \"H6\": 40}, \"schemaErrors\": []}"
+    },
+    {
+      "id": "C02_filter_sort_snapshot_store_draft_reopen_preserves_layout_state_and_mapping",
+      "ok": true,
+      "detail": "{\"reopenEqual\": true, \"recordsQueriesEqual\": true, \"rowIdentitySnapshot\": {\"counter\": 6, \"rows\": {\"1\": \"row-0003\", \"2\": \"row-0002\", \"3\": \"row-0006\", \"4\": \"row-0004\", \"5\": \"row-0005\", \"6\": \"row-0001\"}}, \"filterSnapshot\": {\"column\": \"F\", \"operator\": \"eq\", \"value\": \"keep\", \"match\": \"all\", \"hiddenRowIds\": [\"row-0002\", \"row-0004\"]}, \"lastSortPreserved\": true, \"storeDraftResumeEqual\": true, \"originalWriteEnabled\": false}"
+    },
+    {
+      "id": "C03_undo_redo_filter_sort_clear_exact_snapshot_restoration_and_pact_schemas",
+      "ok": true,
+      "detail": "{\"undoResultSchema\": [true, true, true], \"snapUndoClearEqSort\": true, \"snapUndoSortEqFilter\": true, \"snapUndoFilterEqInitial\": true, \"snapRedoFilterEqFilter\": true, \"snapRedoSortEqSort\": true, \"snapRedoClearEqClear\": true, \"revisions\": [52, 53, 54, 55]}"
+    },
+    {
+      "id": "C04_edit_visible_row_after_filter_sort_recalculates_preserves_view_state_and_undo",
+      "ok": true,
+      "detail": "{\"selectedRange\": \"C1\", \"editedC1\": {\"value\": 50, \"cachedH1\": 100}, \"row1IdentityAfterEdit\": \"row-0003\", \"filterKept\": true, \"undoRestoredC1\": {\"valueType\": \"number\", \"value\": 30}, \"undoRestoredH1\": {\"valueType\": \"formulaText\", \"value\": \"=C1*2\", \"cachedValue\": 60, \"cachedType\": \"number\"}, \"viewStateKeptAfterUndo\": true, \"schemas\": [true, true]}"
+    },
+    {
+      "id": "C05_a04_capability_diff_4_1_1_1_external_unverified_no_launch",
+      "ok": true,
+      "detail": "{\"profile\": {\"profileId\": \"excel-filter-sort-v1\", \"label\": \"A04 筛选与多列排序（内部无头扩展）\", \"referenceKind\": \"internal-headless-profile\", \"task\": \"EXT-A04\", \"catalogId\": \"A04\", \"gapCardId\": \"GAP-EXT-excel-A04-macos-arm64\", \"notRealDesktopAcceptance\": true}, \"summary\": {\"supported\": 4, \"limited_degradation\": 1, \"unsupported\": 1, \"unverified_external\": 1}, \"statuses\": {\"a04_filter_hide_query_clear\": \"supported\", \"a04_multicolumn_stable_sort_visible\": \"supported\", \"a04_whole_row_identity_formula_external\": \"supported\", \"a04_snapshot_undo_atomic_errors\": \"supported\", \"a04_single_condition_stateless_filter_and_used_range_sort\": \"limited_degradation\", \"a04_native_excel_autofilter_table_objects_and_extended_sorts\": \"unsupported\", \"a04_real_excel_wps_desktop_comparison_gui\": \"unverified_external\"}, \"disclaimer\": \"A04 仅内部无头范围；real Excel/WPS comparison/GUI/shortcuts/filter dropdown/print 未验（unverified_external），未启动任何外部桌面软件。\", \"unverifiedExternal\": {\"verified\": false, \"policy\": \"headless boundary: no Excel/WPS/GUI launch; no external desktop software executed; no real user workbook/config read or written; only synthetic in-memory workbooks\", \"softwareStatement\": \"Microsoft Excel and WPS Office desktop software were not launched; real filter/sort behaviour, shortcuts, dropdowns and print were not compared\", \"requiredForVerification\": \"owner-approved isolated desktop window/VM with synthetic sandbox workbook copies\", \"profiles\": [\"Excel\", \"WPS\"]}}"
+    },
+    {
+      "id": "U01_unicode_casefold_0007_date_empty_multi_letter_column_mixed_type_sort",
+      "ok": true,
+      "detail": "{\"sortA\": [\"row-0004\", \"row-0003\", \"row-0002\", \"row-0005\", \"row-0001\"], \"expectedA\": [\"row-0004\", \"row-0003\", \"row-0002\", \"row-0005\", \"row-0001\"], \"chineseContainsVisible\": [6], \"text0007Preserved\": {\"valueType\": \"text\", \"value\": \"0007\"}, \"dateSort\": [\"row-0002\", \"row-0003\", \"row-0001\"], \"columnAAFilter\": {\"visibleRows\": [2, 3], \"hiddenRows\": [1]}, \"mixedTypeOrder\": [\"row-0002\", \"row-0003\", \"row-0001\", \"row-0004\", \"row-0005\", \"row-0006\"], \"expectedMixed\": [\"row-0002\", \"row-0003\", \"row-0001\", \"row-0004\", \"row-0005\", \"row-0006\"], \"mixedTypes\": [[1, \"number\", 5], [2, \"date\", \"2026-12-01\"], [3, \"text\", \"text\"], [4, \"boolean\", true], [5, \"error\", \"#DIV/0!\"], [6, null, null]], \"mixedEffectiveA\": {\"1\": {\"value\": 5, \"valueType\": \"number\"}, \"2\": {\"value\": \"2026-12-01\", \"valueType\": \"date\"}, \"3\": {\"value\": \"text\", \"valueType\": \"text\"}, \"4\": {\"value\": true, \"valueType\": \"boolean\"}, \"5\": {\"value\": \"#DIV/0!\", \"valueType\": \"error\"}, \"6\": {}}, \"schemaErrors\": []}"
+    },
+    {
+      "id": "A01_adapter_compat_sorted_snapshot_with_ext_keys_exports_reopens_physical_rows",
+      "ok": true,
+      "detail": "{\"serializeOk\": true, \"reopenOk\": true, \"sortedPhysicalA\": [{\"valueType\": \"text\", \"value\": \"r3\"}, {\"valueType\": \"text\", \"value\": \"r2\"}, {\"valueType\": \"text\", \"value\": \"r6\"}, {\"valueType\": \"text\", \"value\": \"r4\"}, {\"valueType\": \"text\", \"value\": \"0007\"}, {\"valueType\": \"text\", \"value\": \"r1\"}], \"C1\": {\"valueType\": \"number\", \"value\": 30}, \"H1\": {\"valueType\": \"formulaText\", \"value\": \"=C1*2\", \"cachedValue\": 60, \"cachedType\": \"number\"}, \"extraSnapshotKeys\": [\"rowIdentities\", \"viewState\"], \"serBytes\": 1909}"
+    }
+  ]
+}

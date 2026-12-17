@@ -1,0 +1,28 @@
+# EXT-A04 环境与文件清单（01-env-and-files）
+
+时间：2026-12-17T14:26:58+08:00
+平台：macOS-27.2.1-arm64-arm-64bit；机器：arm64；Python：3.9.6（仅标准库；无网络；无新依赖下载/安装；无 numpy/pandas/scipy/PIL/cairo/tkinter/PyQt/PySide；未启动 GUI/Excel/WPS/Office/LibreOffice 或外部桌面软件窗口/进程；未读写真实用户工作簿/配置）
+工具：python3=/usr/bin/python3；git=/usr/bin/git；sh=/bin/sh
+范围：editors/grid/（views.py 新增；editor.py、workbook.py、README.md 修改）、tests/ext_a04/、tools/ext_a04/；交接资料 docs/workstation/tasks.json/HANDOFF.md/STATUS.md；证据目录 docs/workstation/evidence/EXT-A04/EXT-A04-build-01/。
+说明：EXT-A04 为纯标准库无头筛选/多列排序扩展，仅内部无头范围；不改 tests/grid/tools/grid 既有断言、contracts/core/shell/hosts、其他 editors/adapters/workers、demo/、adapters/grid_formats、catalog.tsv、旧证据/正式应用/夹具；合成工作簿/STORE 沙盒/夹具只在 --workdir 全新临时目录生成；A/B 输出只在 --out-dir 生成；未提交/推送。
+
+## files in tools/ext_a04
+d31be90cf10cda91a771a82abc7dd9ef4119c39b48747a3d8fd984f5fe1ad3cc      1119  tools/ext_a04/README.md
+9221c297424d5dc9487821dc053501436754a3c7d7384de8048edc0f6a5e433b     77401  tools/ext_a04/run_ext_a04_tests.py
+
+## files in tests/ext_a04
+4d7dab2857bfaa667cdd67dde70d9698b54559af0f4a973d19f2ded7f455360c      6087  tests/ext_a04/README.md
+92a1b93d02aa9a6700a3f4e4e09927d76e717b302bb1a51b23e5294c1b3cdb5a       581  tests/ext_a04/run_tests.py
+
+## changed/new files in editors/grid
+f9ffc84be1235732929db04644379448bfe138c26d6915705b8c3b75db2f2b5f     14849  editors/grid/views.py
+06095fb5c80637e7b2e7c08237038709add40a17a386c4498452da5cbfd9c1b4     20689  editors/grid/workbook.py
+ab859298e4b668962823f7220167d14c0a796bf4fe6c6c28fa1c2c751c51e2af     52826  editors/grid/editor.py
+fc4270920f05830962ad59697656fb0c8f2cb04eb51bd641a07ba54799644e54      9536  editors/grid/README.md
+
+## 说明
+- 新增/修改代码均为纯 Python 3.9 标准库；editors/grid 仅标准库与同目录相对导入（无 core/shell/hosts/adapters 导入、无 os/pathlib/tempfile/shutil 文件系统导入、无 GUI/网络/第三方/外部进程 token）；tests/ext_a04/run_tests.py 仅标准库无第一方导入；adapters/grid_formats 未改。
+- A04 语义摘要：apply_filter 支持 eq/ne/lt/le/gt/ge/contains/in/not_in/is_empty/not_empty，隐藏部分行记入 rowIds 不删行/值/公式/身份，空值固定语义，文本 0007 不转数字；clear_filter 清除筛选保留已排序可见槽位与原隐藏行原槽位，全部行可见不丢行/不重复，sort/lastSort 保留。sort_rows 支持多列 asc/desc，只排可见行、可见行占原槽位、隐藏行槽位内容不变；多趟稳定排序等键保留排序前物理顺序、空值最后、类型顺序 number<date<text<boolean<error；整行（0007/日期/数值/布尔/公式文本缓存）随稳定 row-000N 身份移动，返回 beforeRowIds/afterRowIds/rowMapping/visibleRowMapping 并持久化 lastSort；相对公式行引用按 toRow-fromRow 平移并全表重算，$ 锁定/绝对引用不变，非法平移 invalid_ref 原子回滚；外部引用经 GridLinkHub 协调（绝对范围 210 不变、相对平移重连、源改 B2=99 自动更新 99/289 一次、refresh up_to_date）。快照仅在扩展操作后追加可选 rowIdentities/viewState，旧无扩展 grid.workbook.v1 形状保持；filter/sort/clear 支持 undo/redo 逐快照恢复与 STORE 草稿重开；xlsx 适配器兼容排序后快照并恢复物理排序整行。
+- 能力差异/未验：a04_capability_report() 7 项 supported=4（筛选隐藏查询清除、可见行多列稳定排序、整行身份/公式/外部引用、快照撤销原子错误）、limited_degradation=1（每表单条件筛选、编辑后需显式重算筛选、排序覆盖已用行无表头/命名表检测）、unsupported=1（Excel 原生表对象/自动筛选按钮/颜色/自定义列表/自然排序/多区域）、unverified_external=1（真实 Excel/WPS 桌面对拍、GUI/快捷键/筛选下拉/打印/录屏未验）；外部报告 verified=false，不启动 Excel/WPS/GUI、不读写真实工作簿/配置。
+- 01 不列自身/证据散列；09 统一列证据散列；00-pre-state.json、ADR-15、README/WORKLOG、02–08 见本目录。
+

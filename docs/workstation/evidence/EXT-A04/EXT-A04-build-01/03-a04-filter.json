@@ -1,0 +1,345 @@
+{
+  "task": "EXT-A04",
+  "scenario": "A04 filter: hide rows by column/condition/value without deleting rows/values/formulas/identities; operators/type semantics; clear restores all rows; errors atomic",
+  "result": {
+    "F01": {
+      "hiddenRows": [
+        2,
+        4,
+        6
+      ],
+      "visibleRows": [
+        1,
+        3,
+        5
+      ],
+      "hiddenRowIds": [
+        "row-0002",
+        "row-0004",
+        "row-0006"
+      ],
+      "visibleRowIds": [
+        "row-0001",
+        "row-0003",
+        "row-0005"
+      ],
+      "filter": {
+        "column": "B",
+        "operator": "eq",
+        "value": "甲",
+        "match": "all",
+        "hiddenRowIds": [
+          "row-0002",
+          "row-0004",
+          "row-0006"
+        ]
+      },
+      "rowCount": 6,
+      "underlyingCellsUnchanged": true,
+      "rowIdentitiesUnchanged": true,
+      "snapshotExtKeys": [
+        "rowIdentities",
+        "viewState"
+      ]
+    },
+    "F02": {
+      "operatorCases": [
+        {
+          "case": "eq-text-0007",
+          "column": "A",
+          "operator": "eq",
+          "value": "0007",
+          "visibleRows": [
+            1
+          ],
+          "hiddenRows": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "ok": true
+        },
+        {
+          "case": "eq-number-7-text-not-coerced",
+          "column": "A",
+          "operator": "eq",
+          "value": 7,
+          "visibleRows": [],
+          "hiddenRows": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "ok": true
+        },
+        {
+          "case": "lt-C-20",
+          "column": "C",
+          "operator": "lt",
+          "value": 20,
+          "visibleRows": [
+            1,
+            5
+          ],
+          "hiddenRows": [
+            2,
+            3,
+            4,
+            6
+          ],
+          "ok": true
+        },
+        {
+          "case": "le-C-20",
+          "column": "C",
+          "operator": "le",
+          "value": 20,
+          "visibleRows": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "hiddenRows": [
+            3,
+            6
+          ],
+          "ok": true
+        },
+        {
+          "case": "gt-C-20",
+          "column": "C",
+          "operator": "gt",
+          "value": 20,
+          "visibleRows": [
+            3,
+            6
+          ],
+          "hiddenRows": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "ok": true
+        },
+        {
+          "case": "ge-C-20",
+          "column": "C",
+          "operator": "ge",
+          "value": 20,
+          "visibleRows": [
+            2,
+            3,
+            4,
+            6
+          ],
+          "hiddenRows": [
+            1,
+            5
+          ],
+          "ok": true
+        },
+        {
+          "case": "contains-G-a",
+          "column": "G",
+          "operator": "contains",
+          "value": "a",
+          "visibleRows": [
+            1,
+            3,
+            4,
+            6
+          ],
+          "hiddenRows": [
+            2,
+            5
+          ],
+          "ok": true
+        },
+        {
+          "case": "contains-D-month",
+          "column": "D",
+          "operator": "contains",
+          "value": "2026-12",
+          "visibleRows": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "hiddenRows": [
+            6
+          ],
+          "ok": true
+        },
+        {
+          "case": "in-B",
+          "column": "B",
+          "operator": "in",
+          "value": [
+            "甲",
+            "丙"
+          ],
+          "visibleRows": [
+            1,
+            3,
+            5,
+            6
+          ],
+          "hiddenRows": [
+            2,
+            4
+          ],
+          "ok": true
+        },
+        {
+          "case": "not_in-B",
+          "column": "B",
+          "operator": "not_in",
+          "value": [
+            "甲"
+          ],
+          "visibleRows": [
+            2,
+            4,
+            6
+          ],
+          "hiddenRows": [
+            1,
+            3,
+            5
+          ],
+          "ok": true
+        },
+        {
+          "case": "is_empty-G",
+          "column": "G",
+          "operator": "is_empty",
+          "value": null,
+          "visibleRows": [
+            2,
+            5
+          ],
+          "hiddenRows": [
+            1,
+            3,
+            4,
+            6
+          ],
+          "ok": true
+        },
+        {
+          "case": "not_empty-G",
+          "column": "G",
+          "operator": "not_empty",
+          "value": null,
+          "visibleRows": [
+            1,
+            3,
+            4,
+            6
+          ],
+          "hiddenRows": [
+            2,
+            5
+          ],
+          "ok": true
+        },
+        {
+          "case": "eq-bool-TRUE",
+          "column": "E",
+          "operator": "eq",
+          "value": true,
+          "visibleRows": [
+            1,
+            3,
+            4,
+            6
+          ],
+          "hiddenRows": [
+            2,
+            5
+          ],
+          "ok": true
+        },
+        {
+          "case": "ne-number-10",
+          "column": "C",
+          "operator": "ne",
+          "value": 10,
+          "visibleRows": [
+            2,
+            3,
+            4,
+            6
+          ],
+          "hiddenRows": [
+            1,
+            5
+          ],
+          "ok": true
+        },
+        {
+          "case": "ge-formula-F-60",
+          "column": "F",
+          "operator": "ge",
+          "value": 60,
+          "visibleRows": [
+            3,
+            6
+          ],
+          "hiddenRows": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "ok": true
+        },
+        {
+          "case": "contains-chinese-B",
+          "column": "B",
+          "operator": "contains",
+          "value": "丙",
+          "visibleRows": [
+            6
+          ],
+          "hiddenRows": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "ok": true
+        }
+      ]
+    },
+    "F03": {
+      "hiddenAfterFilter": [
+        1,
+        5
+      ],
+      "visibleAfterClear": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "cleared": true,
+      "repeatNoChange": true,
+      "repeatCleared": false,
+      "cellsEqualInitial": true,
+      "identitiesEqualInitial": true
+    }
+  }
+}

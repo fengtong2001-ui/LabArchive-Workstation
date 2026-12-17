@@ -1,0 +1,613 @@
+{
+  "task": "EXT-A04",
+  "scenario": "A04 multi-column stable sort of visible rows after filter; whole-row identity mapping; text 0007/date/bool/formula follow; formula translation/recalc; external references preserved/reconciled",
+  "result": {
+    "S01": {
+      "hiddenAfterFilter": [
+        2,
+        4
+      ],
+      "visibleOrder": [
+        {
+          "row": 1,
+          "rowId": "row-0003",
+          "C": 30,
+          "A": "r3"
+        },
+        {
+          "row": 3,
+          "rowId": "row-0006",
+          "C": 30,
+          "A": "r6"
+        },
+        {
+          "row": 5,
+          "rowId": "row-0005",
+          "C": 20,
+          "A": "0007"
+        },
+        {
+          "row": 6,
+          "rowId": "row-0001",
+          "C": 20,
+          "A": "r1"
+        }
+      ],
+      "hiddenOrder": [
+        {
+          "row": 2,
+          "rowId": "row-0002"
+        },
+        {
+          "row": 4,
+          "rowId": "row-0004"
+        }
+      ],
+      "rowMapping": [
+        {
+          "rowId": "row-0001",
+          "fromRow": 1,
+          "toRow": 6,
+          "visible": true
+        },
+        {
+          "rowId": "row-0002",
+          "fromRow": 2,
+          "toRow": 2,
+          "visible": false
+        },
+        {
+          "rowId": "row-0003",
+          "fromRow": 3,
+          "toRow": 1,
+          "visible": true
+        },
+        {
+          "rowId": "row-0004",
+          "fromRow": 4,
+          "toRow": 4,
+          "visible": false
+        },
+        {
+          "rowId": "row-0005",
+          "fromRow": 5,
+          "toRow": 5,
+          "visible": true
+        },
+        {
+          "rowId": "row-0006",
+          "fromRow": 6,
+          "toRow": 3,
+          "visible": true
+        }
+      ],
+      "visibleRowMapping": [
+        {
+          "rowId": "row-0001",
+          "fromRow": 1,
+          "toRow": 6,
+          "visible": true
+        },
+        {
+          "rowId": "row-0003",
+          "fromRow": 3,
+          "toRow": 1,
+          "visible": true
+        },
+        {
+          "rowId": "row-0005",
+          "fromRow": 5,
+          "toRow": 5,
+          "visible": true
+        },
+        {
+          "rowId": "row-0006",
+          "fromRow": 6,
+          "toRow": 3,
+          "visible": true
+        }
+      ],
+      "beforeRowIds": [
+        "row-0001",
+        "row-0002",
+        "row-0003",
+        "row-0004",
+        "row-0005",
+        "row-0006"
+      ],
+      "afterRowIds": [
+        "row-0003",
+        "row-0002",
+        "row-0006",
+        "row-0004",
+        "row-0005",
+        "row-0001"
+      ],
+      "hiddenCellsUnchanged": true,
+      "stableTieBreak": "preserve-prior-row-order",
+      "formulaSemantics": "relative row references in moved formulas translated by (toRow-fromRow); $-locked/absolute references unchanged; all formulas recalculated; external links reconciled"
+    },
+    "S02": {
+      "ids": [
+        "row-0001",
+        "row-0002",
+        "row-0003",
+        "row-0004",
+        "row-0005",
+        "row-0006"
+      ],
+      "mismatches": [],
+      "rows": [
+        {
+          "row": 1,
+          "rowId": "row-0003",
+          "cells": {
+            "A1": {
+              "valueType": "text",
+              "value": "r3",
+              "cachedValue": null
+            },
+            "B1": {
+              "valueType": "text",
+              "value": "甲",
+              "cachedValue": null
+            },
+            "C1": {
+              "valueType": "number",
+              "value": 30,
+              "cachedValue": null
+            },
+            "D1": {
+              "valueType": "text",
+              "value": "note-a",
+              "cachedValue": null
+            },
+            "E1": {
+              "valueType": "date",
+              "value": "2026-12-01",
+              "cachedValue": null
+            },
+            "F1": {
+              "valueType": "text",
+              "value": "keep",
+              "cachedValue": null
+            },
+            "G1": {
+              "valueType": "boolean",
+              "value": false,
+              "cachedValue": null
+            },
+            "H1": {
+              "valueType": "formulaText",
+              "value": "=C1*2",
+              "cachedValue": 60
+            }
+          }
+        },
+        {
+          "row": 2,
+          "rowId": "row-0002",
+          "cells": {
+            "A2": {
+              "valueType": "text",
+              "value": "r2",
+              "cachedValue": null
+            },
+            "B2": {
+              "valueType": "text",
+              "value": "乙",
+              "cachedValue": null
+            },
+            "C2": {
+              "valueType": "number",
+              "value": 20,
+              "cachedValue": null
+            },
+            "D2": {
+              "valueType": "text",
+              "value": "note-x",
+              "cachedValue": null
+            },
+            "E2": {
+              "valueType": "date",
+              "value": "2026-12-06",
+              "cachedValue": null
+            },
+            "F2": {
+              "valueType": "text",
+              "value": "drop",
+              "cachedValue": null
+            },
+            "G2": {
+              "valueType": "boolean",
+              "value": false,
+              "cachedValue": null
+            },
+            "H2": {
+              "valueType": "formulaText",
+              "value": "=C2*2",
+              "cachedValue": 40
+            }
+          }
+        },
+        {
+          "row": 3,
+          "rowId": "row-0006",
+          "cells": {
+            "A3": {
+              "valueType": "text",
+              "value": "r6",
+              "cachedValue": null
+            },
+            "B3": {
+              "valueType": "text",
+              "value": "丙",
+              "cachedValue": null
+            },
+            "C3": {
+              "valueType": "number",
+              "value": 30,
+              "cachedValue": null
+            },
+            "D3": {
+              "valueType": "text",
+              "value": "note-0",
+              "cachedValue": null
+            },
+            "E3": {
+              "valueType": "date",
+              "value": "2026-12-04",
+              "cachedValue": null
+            },
+            "F3": {
+              "valueType": "text",
+              "value": "keep",
+              "cachedValue": null
+            },
+            "G3": {
+              "valueType": "boolean",
+              "value": false,
+              "cachedValue": null
+            },
+            "H3": {
+              "valueType": "formulaText",
+              "value": "=C3*2",
+              "cachedValue": 60
+            }
+          }
+        },
+        {
+          "row": 4,
+          "rowId": "row-0004",
+          "cells": {
+            "A4": {
+              "valueType": "text",
+              "value": "r4",
+              "cachedValue": null
+            },
+            "B4": {
+              "valueType": "text",
+              "value": "乙",
+              "cachedValue": null
+            },
+            "C4": {
+              "valueType": "number",
+              "value": 10,
+              "cachedValue": null
+            },
+            "D4": {
+              "valueType": "text",
+              "value": "note-y",
+              "cachedValue": null
+            },
+            "E4": {
+              "valueType": "date",
+              "value": "2026-12-05",
+              "cachedValue": null
+            },
+            "F4": {
+              "valueType": "text",
+              "value": "drop",
+              "cachedValue": null
+            },
+            "G4": {
+              "valueType": "boolean",
+              "value": true,
+              "cachedValue": null
+            },
+            "H4": {
+              "valueType": "formulaText",
+              "value": "=C4*2",
+              "cachedValue": 20
+            }
+          }
+        },
+        {
+          "row": 5,
+          "rowId": "row-0005",
+          "cells": {
+            "A5": {
+              "valueType": "text",
+              "value": "0007",
+              "cachedValue": null
+            },
+            "B5": {
+              "valueType": "text",
+              "value": "甲",
+              "cachedValue": null
+            },
+            "C5": {
+              "valueType": "number",
+              "value": 20,
+              "cachedValue": null
+            },
+            "D5": {
+              "valueType": "text",
+              "value": "note-c",
+              "cachedValue": null
+            },
+            "E5": {
+              "valueType": "date",
+              "value": "2026-12-03",
+              "cachedValue": null
+            },
+            "F5": {
+              "valueType": "text",
+              "value": "keep",
+              "cachedValue": null
+            },
+            "G5": {
+              "valueType": "boolean",
+              "value": true,
+              "cachedValue": null
+            },
+            "H5": {
+              "valueType": "formulaText",
+              "value": "=C5*2",
+              "cachedValue": 40
+            }
+          }
+        },
+        {
+          "row": 6,
+          "rowId": "row-0001",
+          "cells": {
+            "A6": {
+              "valueType": "text",
+              "value": "r1",
+              "cachedValue": null
+            },
+            "B6": {
+              "valueType": "text",
+              "value": "甲",
+              "cachedValue": null
+            },
+            "C6": {
+              "valueType": "number",
+              "value": 20,
+              "cachedValue": null
+            },
+            "D6": {
+              "valueType": "text",
+              "value": "note-b",
+              "cachedValue": null
+            },
+            "E6": {
+              "valueType": "date",
+              "value": "2026-12-02",
+              "cachedValue": null
+            },
+            "F6": {
+              "valueType": "text",
+              "value": "keep",
+              "cachedValue": null
+            },
+            "G6": {
+              "valueType": "boolean",
+              "value": true,
+              "cachedValue": null
+            },
+            "H6": {
+              "valueType": "formulaText",
+              "value": "=C6*2",
+              "cachedValue": 40
+            }
+          }
+        }
+      ]
+    },
+    "S03": {
+      "ascC": [
+        "row-0001",
+        "row-0002",
+        "row-0004",
+        "row-0003",
+        "row-0005"
+      ],
+      "thenBasc": [
+        "row-0001",
+        "row-0002",
+        "row-0003",
+        "row-0005",
+        "row-0004"
+      ],
+      "descC": [
+        "row-0003",
+        "row-0001",
+        "row-0002",
+        "row-0004",
+        "row-0005"
+      ],
+      "repeatAfter": [
+        "row-0003",
+        "row-0001",
+        "row-0002",
+        "row-0004",
+        "row-0005"
+      ],
+      "repeatMappingIdentity": true,
+      "repeatNoDataLoss": true
+    },
+    "S04": {
+      "visibleRows": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "hiddenRows": [
+        1
+      ],
+      "formulas": {
+        "H1": {
+          "formula": "=C2+C4",
+          "cached": 30,
+          "rowId": "row-0001",
+          "visible": false
+        },
+        "D2": {
+          "formula": "=C2*$B$1",
+          "cached": 40,
+          "rowId": "row-0003",
+          "visible": true
+        },
+        "F2": {
+          "formula": "=C2+C3",
+          "cached": 50,
+          "rowId": "row-0003",
+          "visible": true
+        },
+        "D3": {
+          "formula": "=C3*$B$1",
+          "cached": 60,
+          "rowId": "row-0004",
+          "visible": true
+        },
+        "D4": {
+          "formula": "=C4*$B$1",
+          "cached": 20,
+          "rowId": "row-0002",
+          "visible": true
+        },
+        "E4": {
+          "formula": "=$C$2+$B$1",
+          "cached": 22,
+          "rowId": "row-0002",
+          "visible": true
+        },
+        "G4": {
+          "formula": "=C4+C5",
+          "cached": 50,
+          "rowId": "row-0002",
+          "visible": true
+        },
+        "D5": {
+          "formula": "=C5*$B$1",
+          "cached": 80,
+          "rowId": "row-0005",
+          "visible": true
+        }
+      },
+      "formulaMismatches": [],
+      "rollback": {
+        "ok": false,
+        "code": "invalid_ref",
+        "reason": "invalid_ref",
+        "stateUnchanged": true
+      }
+    },
+    "S05": {
+      "initial": {
+        "D2": {
+          "valueType": "formulaText",
+          "value": "=SUM([ext-src.xlsx]Sheet1!$B$1:$B$6)",
+          "cachedValue": 210,
+          "cachedType": "number"
+        },
+        "D3": {
+          "valueType": "formulaText",
+          "value": "=[ext-src.xlsx]Sheet1!B3",
+          "cachedValue": 30,
+          "cachedType": "number"
+        }
+      },
+      "afterSort": {
+        "D2": {
+          "valueType": "formulaText",
+          "value": "=[ext-src.xlsx]Sheet1!B2",
+          "cachedValue": 20,
+          "cachedType": "number"
+        },
+        "D4": {
+          "valueType": "formulaText",
+          "value": "=SUM([ext-src.xlsx]Sheet1!$B$1:$B$6)",
+          "cachedValue": 210,
+          "cachedType": "number"
+        },
+        "visibleRows": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "rowMapping": [
+          {
+            "rowId": "row-0002",
+            "fromRow": 2,
+            "toRow": 4,
+            "visible": true
+          },
+          {
+            "rowId": "row-0003",
+            "fromRow": 3,
+            "toRow": 2,
+            "visible": true
+          },
+          {
+            "rowId": "row-0004",
+            "fromRow": 4,
+            "toRow": 3,
+            "visible": true
+          },
+          {
+            "rowId": "row-0005",
+            "fromRow": 5,
+            "toRow": 5,
+            "visible": true
+          }
+        ]
+      },
+      "afterSourceChange": {
+        "D2": {
+          "valueType": "formulaText",
+          "value": "=[ext-src.xlsx]Sheet1!B2",
+          "cachedValue": 99,
+          "cachedType": "number"
+        },
+        "D4": {
+          "valueType": "formulaText",
+          "value": "=SUM([ext-src.xlsx]Sheet1!$B$1:$B$6)",
+          "cachedValue": 289,
+          "cachedType": "number"
+        },
+        "updatesAfterSort": 0,
+        "updatesAfterChange": 2,
+        "refresh1": [
+          {
+            "ok": true,
+            "skipped": true,
+            "reason": "up_to_date",
+            "node": "asset:ext:dst:Sheet1!D2"
+          },
+          {
+            "ok": true,
+            "skipped": true,
+            "reason": "up_to_date",
+            "node": "asset:ext:dst:Sheet1!D4"
+          }
+        ],
+        "updatesAfterRefresh": 2
+      }
+    }
+  }
+}

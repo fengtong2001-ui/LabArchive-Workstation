@@ -2,23 +2,23 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-17。工程任务已验收 30/35。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-17。工程任务已验收 31/35。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
-## 当前 EXT / EXT-A04　Excel 筛选与多列排序（A04 扩展）
+## 当前 M5 / WIN-01　Windows 宿主与实机
 
-状态 TODO　职责 表格　负责人 待领取
+状态 TODO　职责 平台　负责人 待领取
 
-下一步　实现隐藏部分行后的多列稳定排序与筛选清除，保持整行身份/公式引用/既有 A01–A03 与 Q05 回归
+下一步　先核对系统能力表与文件锁行为
 
-范围　editors/grid、表格适配器（从 GAP-01 子卡 GAP-EXT-excel-A04-macos-arm64 立卡）
+范围　hosts/win 及跨平台兼容夹具
 
-通过条件　A04 通过：隐藏部分行后按多列排序，整行记录的身份与公式跟随，筛选可清除
+通过条件　两平台独立跑 S1–S5；WinUI、安装、中文输入和路径均有实机证据
 
-其他可推进项　STAB-01、WIN-01
+其他可推进项　STAB-01
 
-直接后续项（仍需核对全部依赖）　无
+直接后续项（仍需核对全部依赖）　REL-01
 
 ## 全部任务
 
@@ -58,7 +58,7 @@
 | M5 | GAP-01 | 登记全模块剩余差距 | DEMO-03 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 GAP-01-build-01，2026-12-17） |
 | M6 | REL-01 | 限定范围发布演练 | MIG-01, WIN-01, GAP-01 | TODO | 发布 |
 | 持续 | FULL-01 | 逐款完成还原验收 | REL-01 | TODO | 产品与质量 |
-| EXT | EXT-A04 | Excel 筛选与多列排序（A04 扩展） | MOD-A, GAP-01 | TODO | 表格 |
+| EXT | EXT-A04 | Excel 筛选与多列排序（A04 扩展） | MOD-A, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-A04-build-01，2026-12-17） |
 
 ## 交付和复验条件
 
@@ -398,6 +398,8 @@ K01–K03 通过，更新图不改变版面
 
 A04 通过：隐藏部分行后按多列排序，整行记录的身份与公式跟随，筛选可清除
 
-接续动作　实现隐藏部分行后的多列稳定排序与筛选清除，保持整行身份/公式引用/既有 A01–A03 与 Q05 回归
+接续动作　已复核通过并关闭（DONE，2026-12-17 复核：肥鱼新 workdir/out-dir A/B 复跑 tests/ext_a04/run_tests.py 两次 exit 0、20 PASS / 0 FAIL，02 去 ranAt 一致、03–07 五文件逐字节一致且与证据一致、无绝对路径；独立直接调用 GridSession 冒烟验证筛选隐藏/多列排序/整行公式平移重算/清除恢复/错误原子与 revision 不变均属实；tests/grid 56/0 且 tests/grid/tools/grid/adapters/grid_formats 0 变化，tests/m1 6/6、215 断言；既有回归 document/slides/image/wps/references/plots/events/statistics/vector/demo01/demo02/demo03/migrate 全 exit 0；tools/arch/check_deps.py 0 违规；check.py/--baseline 均 0；prestate 1423 受保护旧文件、参考夹具 7 文件、contracts 56 文件 0 变化，catalog hash 0ece6bac… 未变，其余 34 项任务与立卡前一致；透明核对 13 个回归 runner 仅 B03 跨任务保护检查按先例新增 EXT-A04 授权豁免、断言/计数未改；抽查 README/WORKLOG/ADR-15/03–09 与 capability 差异 4/1/1/1，真实 Excel/WPS 桌面与 GUI 未验已如实登记；无残留进程/__pycache__）。交付：在既有 editors/grid/ 增量实现无头 Excel A04 筛选与多列排序扩展（不改 tests/grid/tools/grid 既有断言、adapters/grid_formats、contracts、其他模块、demo、catalog.tsv、任务表其他 34 项）：新增 editors/grid/views.py（列/筛选操作符/值/排序键严格校验与类型语义、确定性稳定 SortCellKey、a04_capability_report() 7 项 supported=4/limited_degradation=1/unsupported=1/unverified_external=1 与 A04_UNVERIFIED_EXTERNAL 未启动 Excel/WPS/GUI 声明）；workbook.py 新增可选 rowIdentities/viewState（仅扩展操作后追加顶层键；旧无扩展 grid.workbook.v1 快照保持原顶层形状可读、默认按行号推导 row-NNNN，ensure_row_identities/row_id_for/sheet_max_row）；editor.py 新增 API：apply_filter(column,operator,value=None,sheet=None,command_id=None)（列字母含 AA 或单元引用解析列；操作符 eq/ne/lt/le/gt/ge/contains/in/not_in/is_empty/not_empty；空值固定语义；文本 0007 不转数字；隐藏行 rowIds 存入 viewState.filter 不删行/值/公式/身份；ApplyResult PACT Schema 合法）、clear_filter（清除筛选保留已排序可见行槽位与原隐藏行原槽位，全部行可见不丢不重，sort/lastSort 保留，重复清除 noChange/cleared False）、get_filter/visible_row_ids/hidden_row_ids/row_identity_map/row_records、sort_rows(sort_keys,...)（非空 keys 列表 [{column,direction asc|desc}]，至少 2 列验证；只对可见行从次到主多趟稳定排序，可见行占原可见槽位，隐藏槽位内容不变；等键保留排序前物理行序稳定 tie-break；空值 asc/desc 均最后；类型顺序 number<date<text<boolean<error<empty；整行 0007/日期/数值/布尔/公式文本缓存随稳定 row-000N 身份移动；返回 beforeRowIds/afterRowIds/rowMapping/visibleRowMapping 并写入 viewState.lastSort；移动行相对行引用按 toRow-fromRow 用 translate_formula 平移，$-锁定/绝对引用文本不变，全表 recalculate，隐藏/未移动公式按物理位置重算；外部引用经 GridLinkHub reconcile 重新协调/刷新；平移越界 A1→A0 返回 invalid_ref ErrorResponse 且快照/revision/undo 不变）；筛选/排序/清除均经既有 _commit_workbook 事务（ApplyResult/UndoResult PACT Schema 合法；仅视图状态事务 inverse 用安全锚点单元格补丁，实际撤销恢复由撤销栈完整快照；undo/redo 逐次精确恢复/重放 filter→sort→clear）；快照/ProjectStore persist_draft/resume_from_store 保留 rowIdentities/viewState/filter/lastSort 且 originalWriteEnabled=false；排序快照经既有 xlsx 适配器导出/重开恢复物理排序整行。实测：filter 隐藏 2/4/6 可见 1/3/5 且底层值/公式/身份不变、16 操作符用例全过、清除恢复 6 行与初始一致；[C desc,A asc] 排序后可见槽位 1/3/5/6 为 row-0003(30,r3)、row-0006(30,r6)、row-0005(20,"0007")、row-0001(20,r1)，隐藏 row-0002/row-0004 不变，rowMapping 精确（1→6/2→2/3→1/4→4/5→5/6→3）；多趟稳定/空值最后/重复排序无丢失；公式 D2=40/D3=60/D4=20/D5=80、E4 绝对文本不变缓存22、F2=50、G4=50、隐藏 H1=30，越界 invalid_ref 原子回滚；外部绝对范围 210 不变、相对 B3→B2 缓存20 重连、源 B2 20→99 自动更新相对99/绝对289 各一次且 refresh up_to_date；清除策略物理行身份 [row-0003,row-0002,row-0006,row-0004,row-0005,row-0001] 与 H 缓存 60/40/60/20/40/40；快照/STORE 重开 exact、undo/redo 三次精确、排序后编辑 C1 30→50/H1 60→100 并 undo 恢复；Unicode/casefold/混合类型/多字母列 AA 通过；能力 4/1/1/1 与外部未验通过。测试：tests/ext_a04/run_tests.py 仅标准库薄入口+README；tools/ext_a04/run_ext_a04_tests.py 20 断言（B01–B04、F01–F04、S01–S05、C01–C05、U01、A01）+README；tests/ext_a04 20/0 exit 0（A/B 去 ranAt 一致、03–07 五文件字节一致无绝对路径）；tests/grid 56/0 exit 0（既有断言未改）；tests/m1 6/6、215 断言；既有回归 document 47/0、slides 57/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、demo01 35/0、demo02 43/0、demo03 16/0、migrate 17/0 全 exit 0；tools/arch/check_deps.py 0 违规；check.py --sync/无参/--baseline 均 0（OK 35 tasks, 104 cases, current EXT-A04；BASELINE MATCH 122）；冻结 contracts 56 文件 0 差异；prestate 1423 受保护旧文件 0 变化（另 3 个 editors/grid 授权原稿与 13 个回归 B03 保护检查 runner 原稿单列记录）、参考夹具 7 文件 0 变化、catalog 0 变化；git index 空、未提交/推送；无 __pycache__/残留状态；脱敏扫描干净；无残留旧版应用/Office/外部桌面/ImageJHelper 主进程（既有 macOS WPS Finder 扩展 appex 自 Dec 16 系统管理，非测试启动）。证据 14 项在 docs/workstation/evidence/EXT-A04/EXT-A04-build-01/：00-pre-state.json、01-env-and-files.txt、02-ext-a04-tests.json/.txt、03-a04-filter.json、04-a04-multisort-identity-formula.json、05-a04-filter-sort-clear-snapshot-errors.json、06-a04-unicode-boundary-static.json、07-a04-capabilities-external.json、08-boundary-static.json、09-final-check.txt、ADR-15-grid-filter-sort.md、README.md、WORKLOG.md。未验/限制：真实 Microsoft Excel/WPS 桌面筛选排序对拍、GUI/快捷键/筛选下拉/打印/录屏、多条件自动重筛选/命名表/表头检测/颜色/自定义列表/自然排序未验/未实现（已登记 limited_degradation/unsupported/unverified_external）；A04 仅内部无头范围，未启动任何外部桌面软件/GUI、未读写真实工作簿/配置；筛选隐藏集合在 apply 时求值不随编辑自动重筛；排序公式语义为 ADR-15 定义的复制式相对行平移+全表重算+未移动公式物理地址语义。独立复核请在新临时目录串行运行 python3 tests/ext_a04/run_tests.py --workdir <fresh>/work --out-dir <fresh>/out（预期 20/0 exit 0，A/B 去 ranAt 一致、03–07 五文件一致）、tests/grid/run_tests.py（56/0）、tests/m1/run_m1.py（6/6、215 断言）、既有回归 document/slides/image/wps/references/plots/events/statistics/vector/demo01/demo02/demo03/migrate、tools/arch/check_deps.py（0 违规）与 check.py 三模式；抽查 03–09、ADR-15、README/WORKLOG；确认 prestate 1423/参考夹具 7/contracts 56 0 变化与无残留进程；通过后置 DONE，失败退回 ACTIVE。回退：删除新增 editors/grid/views.py、tests/ext_a04/、tools/ext_a04/、docs/workstation/evidence/EXT-A04/；按 00-pre-state.json allowedScopeOriginalHashes 还原 editors/grid/{editor.py,workbook.py,README.md} 原稿；恢复 tasks.json EXT-A04 为 state=TODO、owner=""、evidence=[]、blocker=""、reviewer=""、原 resume（「实现隐藏部分行后的多列稳定排序与筛选清除，保持整行身份/公式引用/既有 A01–A03 与 Q05 回归」），删除 HANDOFF 顶部 EXT-A04 条目并运行 check.py --sync；既有模块/旧证据/正式应用/夹具未改，回退不影响既有验收。
 
 范围　editors/grid、表格适配器（从 GAP-01 子卡 GAP-EXT-excel-A04-macos-arm64 立卡）
+
+[evidence/EXT-A04/EXT-A04-build-01/00-pre-state.json](evidence/EXT-A04/EXT-A04-build-01/00-pre-state.json)　[evidence/EXT-A04/EXT-A04-build-01/01-env-and-files.txt](evidence/EXT-A04/EXT-A04-build-01/01-env-and-files.txt)　[evidence/EXT-A04/EXT-A04-build-01/02-ext-a04-tests.json](evidence/EXT-A04/EXT-A04-build-01/02-ext-a04-tests.json)　[evidence/EXT-A04/EXT-A04-build-01/02-ext-a04-tests.txt](evidence/EXT-A04/EXT-A04-build-01/02-ext-a04-tests.txt)　[evidence/EXT-A04/EXT-A04-build-01/03-a04-filter.json](evidence/EXT-A04/EXT-A04-build-01/03-a04-filter.json)　[evidence/EXT-A04/EXT-A04-build-01/04-a04-multisort-identity-formula.json](evidence/EXT-A04/EXT-A04-build-01/04-a04-multisort-identity-formula.json)　[evidence/EXT-A04/EXT-A04-build-01/05-a04-filter-sort-clear-snapshot-errors.json](evidence/EXT-A04/EXT-A04-build-01/05-a04-filter-sort-clear-snapshot-errors.json)　[evidence/EXT-A04/EXT-A04-build-01/06-a04-unicode-boundary-static.json](evidence/EXT-A04/EXT-A04-build-01/06-a04-unicode-boundary-static.json)　[evidence/EXT-A04/EXT-A04-build-01/07-a04-capabilities-external.json](evidence/EXT-A04/EXT-A04-build-01/07-a04-capabilities-external.json)　[evidence/EXT-A04/EXT-A04-build-01/08-boundary-static.json](evidence/EXT-A04/EXT-A04-build-01/08-boundary-static.json)　[evidence/EXT-A04/EXT-A04-build-01/09-final-check.txt](evidence/EXT-A04/EXT-A04-build-01/09-final-check.txt)　[evidence/EXT-A04/EXT-A04-build-01/ADR-15-grid-filter-sort.md](evidence/EXT-A04/EXT-A04-build-01/ADR-15-grid-filter-sort.md)　[evidence/EXT-A04/EXT-A04-build-01/README.md](evidence/EXT-A04/EXT-A04-build-01/README.md)　[evidence/EXT-A04/EXT-A04-build-01/WORKLOG.md](evidence/EXT-A04/EXT-A04-build-01/WORKLOG.md)

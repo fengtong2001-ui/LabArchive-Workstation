@@ -1,0 +1,179 @@
+{
+  "task": "EXT-A04",
+  "scenario": "A04 Unicode/casefold/0007/date/empty/multi-letter-column/mixed-type edge cases; legacy snapshot compatibility; xlsx adapter compatibility with sorted snapshot; static boundary checks",
+  "result": {
+    "edge": {
+      "U01": {
+        "unicodeSortAsc": [
+          "row-0004",
+          "row-0003",
+          "row-0002",
+          "row-0005",
+          "row-0001"
+        ],
+        "expectedAsc": [
+          "row-0004",
+          "row-0003",
+          "row-0002",
+          "row-0005",
+          "row-0001"
+        ],
+        "text0007Preserved": {
+          "valueType": "text",
+          "value": "0007"
+        },
+        "chineseContainsVisible": [
+          6
+        ],
+        "text0007ContainsVisible": [
+          1
+        ],
+        "numericGtVisible": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "emptyFilterVisible": [
+          2,
+          5
+        ],
+        "dateSort": [
+          "row-0002",
+          "row-0003",
+          "row-0001"
+        ],
+        "multiLetterColumnFilter": {
+          "visibleRows": [
+            2,
+            3
+          ],
+          "hiddenRows": [
+            1
+          ],
+          "sort": true
+        },
+        "mixedTypeOrder": [
+          "row-0002",
+          "row-0003",
+          "row-0001",
+          "row-0004",
+          "row-0005",
+          "row-0006"
+        ],
+        "expectedMixed": [
+          "row-0002",
+          "row-0003",
+          "row-0001",
+          "row-0004",
+          "row-0005",
+          "row-0006"
+        ],
+        "mixedTypes": [
+          [
+            1,
+            "number",
+            5
+          ],
+          [
+            2,
+            "date",
+            "2026-12-01"
+          ],
+          [
+            3,
+            "text",
+            "text"
+          ],
+          [
+            4,
+            "boolean",
+            true
+          ],
+          [
+            5,
+            "error",
+            "#DIV/0!"
+          ],
+          [
+            6,
+            null,
+            null
+          ]
+        ]
+      },
+      "A01": {
+        "serializeOk": true,
+        "reopenOk": true,
+        "sortedPhysicalA": [
+          {
+            "valueType": "text",
+            "value": "r3"
+          },
+          {
+            "valueType": "text",
+            "value": "r2"
+          },
+          {
+            "valueType": "text",
+            "value": "r6"
+          },
+          {
+            "valueType": "text",
+            "value": "r4"
+          },
+          {
+            "valueType": "text",
+            "value": "0007"
+          },
+          {
+            "valueType": "text",
+            "value": "r1"
+          }
+        ],
+        "C1": {
+          "valueType": "number",
+          "value": 30
+        },
+        "H1": {
+          "valueType": "formulaText",
+          "value": "=C1*2",
+          "cachedValue": 60,
+          "cachedType": "number"
+        },
+        "E1": {
+          "valueType": "date",
+          "value": "2026-12-01"
+        },
+        "G1": {
+          "valueType": "boolean",
+          "value": false
+        },
+        "extraSnapshotKeys": [
+          "rowIdentities",
+          "viewState"
+        ],
+        "serializedBytes": 1909,
+        "serializedSha256": "f324bc22f33fd6af28b69b0613feaa3e0bc40b49708fd9feab9552dd6d438dca"
+      }
+    },
+    "static": {
+      "gridFiles": [
+        "__init__.py",
+        "address.py",
+        "editor.py",
+        "envelope.py",
+        "formula.py",
+        "hub.py",
+        "views.py",
+        "workbook.py"
+      ],
+      "extraSnapshotKeys": [
+        "rowIdentities",
+        "viewState"
+      ]
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "task": "EXT-A04",
+  "scenario": "A04 capability diff (supported 4 / limited_degradation 1 / unsupported 1 / unverified_external 1) and external unverified report (no Excel/WPS/GUI launch)",
+  "result": {
+    "profile": {
+      "profileId": "excel-filter-sort-v1",
+      "label": "A04 筛选与多列排序（内部无头扩展）",
+      "referenceKind": "internal-headless-profile",
+      "task": "EXT-A04",
+      "catalogId": "A04",
+      "gapCardId": "GAP-EXT-excel-A04-macos-arm64",
+      "notRealDesktopAcceptance": true
+    },
+    "capabilities": [
+      {
+        "id": "a04_filter_hide_query_clear",
+        "status": "supported",
+        "label": "按列/条件/值隐藏部分行、查询可见与隐藏行、清除筛选恢复全部行",
+        "publicApi": "GridSession.apply_filter/clear_filter/get_filter/visible_row_ids/hidden_row_ids",
+        "note": "底层行/值/公式/行身份不删除不修改；清除筛选后全部行可见。"
+      },
+      {
+        "id": "a04_multicolumn_stable_sort_visible",
+        "status": "supported",
+        "label": "隐藏部分行后对可见行按至少两个排序列 asc/desc 稳定排序",
+        "publicApi": "GridSession.sort_rows",
+        "note": "可见行占据原可见行槽位排序，隐藏行槽位与内容保持；等键保留排序前物理行顺序（稳定 tie-break）；空值总在最后。"
+      },
+      {
+        "id": "a04_whole_row_identity_formula_external",
+        "status": "supported",
+        "label": "整行记录（类型/文本编号/日期/公式及缓存）与稳定 row-000N 身份跟随，公式重算/引用语义与外部引用保持",
+        "publicApi": "GridSession.row_records/row_identity_map; sort_rows.rowMapping",
+        "note": "相对行引用按(toRow-fromRow)平移，$-锁定/绝对引用不变，排序后全表重算；GridLinkHub 协调外部链接并刷新缓存。"
+      },
+      {
+        "id": "a04_snapshot_undo_atomic_errors",
+        "status": "supported",
+        "label": "筛选/排序状态与行身份进快照重开、撤销/重做、PACT 信封与失败原子回滚",
+        "publicApi": "GridSession.snapshot/undo/redo; Workbook.to_snapshot/from_snapshot",
+        "note": "旧无扩展快照保持原顶层形状可读；非法筛选/非法列/坏类型/非法方向/空排序列返回 PACT ErrorResponse 且无部分修改。"
+      },
+      {
+        "id": "a04_single_condition_stateless_filter_and_used_range_sort",
+        "status": "limited_degradation",
+        "label": "每表仅单条件筛选（无多条件/自动重筛选/列筛选下拉），排序覆盖已用行范围而无表头/命名表检测",
+        "publicApi": "GridSession.apply_filter/sort_rows",
+        "note": "隐藏集合在 apply_filter 时按条件求值并随快照保存，编辑后需重新 apply_filter 才更新；适合内部无头夹具，不等同真实 Excel 自动筛选。"
+      },
+      {
+        "id": "a04_native_excel_autofilter_table_objects_and_extended_sorts",
+        "status": "unsupported",
+        "label": "Excel 原生表对象/自动筛选按钮/按颜色或自定义列表/自然排序/多区域筛选与排序",
+        "publicApi": "—",
+        "note": "未实现，不冒称原生 Excel 行为。"
+      },
+      {
+        "id": "a04_real_excel_wps_desktop_comparison_gui",
+        "status": "unverified_external",
+        "label": "真实 Excel/WPS 桌面筛选排序对拍、GUI/快捷键/筛选下拉/打印/录屏",
+        "publicApi": "—",
+        "note": "未启动任何外部桌面软件或 GUI，未读写真实工作簿/配置；A04 仅内部无头范围。"
+      }
+    ],
+    "summary": {
+      "supported": 4,
+      "limited_degradation": 1,
+      "unsupported": 1,
+      "unverified_external": 1
+    },
+    "total": 7,
+    "disclaimer": "A04 仅内部无头范围；real Excel/WPS comparison/GUI/shortcuts/filter dropdown/print 未验（unverified_external），未启动任何外部桌面软件。",
+    "unverifiedExternal": {
+      "verified": false,
+      "policy": "headless boundary: no Excel/WPS/GUI launch; no external desktop software executed; no real user workbook/config read or written; only synthetic in-memory workbooks",
+      "softwareStatement": "Microsoft Excel and WPS Office desktop software were not launched; real filter/sort behaviour, shortcuts, dropdowns and print were not compared",
+      "requiredForVerification": "owner-approved isolated desktop window/VM with synthetic sandbox workbook copies",
+      "profiles": [
+        "Excel",
+        "WPS"
+      ]
+    }
+  }
+}
