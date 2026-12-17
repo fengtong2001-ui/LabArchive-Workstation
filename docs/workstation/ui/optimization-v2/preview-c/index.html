@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>风格 C · 任务卡片向导型 — 实验档案科研工作站预览</title>
+  <style>
+    :root {
+      --bg: #FAF7F1;
+      --card: #FFFFFF;
+      --soft: #F3EFE6;
+      --ink: #22201C;
+      --ink-2: #575249;
+      --ink-3: #847E73;
+      --line: #E6E0D4;
+      --green: #1C6B4B;
+      --green-bg: #E8F5EE;
+      --green-line: #B2DEC6;
+      --amber: #B45D0E;
+      --amber-bg: #FEF2E4;
+      --amber-line: #F0CA9E;
+      --purple: #6A3D9A;
+      --purple-bg: #F3ECFA;
+      --purple-line: #D4BFEF;
+      --red: #BD2E28;
+      --red-bg: #FDECEB;
+      --red-line: #F0B6B3;
+      --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+      --shadow: 0 4px 18px rgba(40, 32, 20, 0.06), 0 1px 3px rgba(40, 32, 20, 0.04);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: var(--font-ui); font-size: 14px; line-height: 1.65;
+    }
+    button, input { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* 顶部 4 步向导导航栏 */
+    .header {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 24px;
+      position: sticky; top: 0; z-index: 20;
+    }
+    .header-inner {
+      max-width: 960px; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .header-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .brand-pill {
+      padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+      background: var(--green-bg); color: var(--green);
+    }
+
+    .stepper {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    @media (max-width: 680px) { .stepper { grid-template-columns: repeat(2, 1fr); } }
+    .step-btn {
+      border: 1.5px solid var(--line); background: var(--bg); border-radius: 10px;
+      padding: 8px 12px; text-align: left; cursor: pointer;
+      display: flex; align-items: center; gap: 9px; transition: border-color 140ms, background 140ms;
+    }
+    .step-btn:hover { border-color: #C7BFA9; }
+    .step-btn.is-active {
+      border-color: var(--green); background: var(--green-bg);
+    }
+    .step-num {
+      width: 24px; height: 24px; border-radius: 999px; flex-shrink: 0;
+      background: var(--card); border: 1.5px solid var(--line);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: var(--ink-2);
+    }
+    .step-btn.is-active .step-num {
+      background: var(--green); border-color: var(--green); color: #fff;
+    }
+    .step-btn.is-done .step-num {
+      background: var(--green-bg); border-color: var(--green); color: var(--green);
+    }
+    .step-title { font-size: 13px; font-weight: 600; line-height: 1.25; }
+    .step-sub { font-size: 11px; color: var(--ink-3); }
+
+    /* 居中卡片舞台 */
+    .container {
+      max-width: 960px; margin: 26px auto 60px; padding: 0 20px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .hero-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 26px 28px; box-shadow: var(--shadow);
+    }
+    .hero-head {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .hero-head h1 { margin: 0 0 4px; font-size: 20px; line-height: 1.3; }
+    .hero-head p { margin: 0; color: var(--ink-2); font-size: 13.5px; }
+
+    .cards-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    @media (max-width: 720px) { .cards-2 { grid-template-columns: 1fr; } }
+
+    .choice-card {
+      border: 2px solid var(--line); border-radius: 14px; padding: 18px 20px;
+      background: var(--bg); cursor: pointer; text-align: left; width: 100%;
+      display: flex; flex-direction: column; gap: 8px; transition: border-color 140ms, background 140ms;
+    }
+    .choice-card:hover { border-color: #B8AF9B; }
+    .choice-card.is-selected { border-color: var(--green); background: var(--green-bg); }
+
+    .tag {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; width: fit-content;
+    }
+    .tag-green { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-line); }
+    .tag-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-line); }
+    .tag-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-line); }
+    .tag-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-line); }
+
+    .btn {
+      border: 1.5px solid var(--line); background: var(--card); border-radius: 10px;
+      padding: 8px 16px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover:not(:disabled) { background: var(--soft); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #15553B; }
+    .btn-amber { background: var(--amber-bg); border-color: var(--amber-line); color: var(--amber); }
+
+    /* 大号友好数据表格 */
+    table.nice-table {
+      width: 100%; border-collapse: collapse; border: 1px solid var(--line);
+      border-radius: 12px; overflow: hidden; font-size: 14px;
+    }
+    .nice-table th {
+      background: var(--soft); padding: 10px 14px; text-align: left; font-size: 12.5px; color: var(--ink-2);
+    }
+    .nice-table td {
+      padding: 10px 14px; border-top: 1px solid var(--line);
+    }
+    .nice-input {
+      width: 96px; padding: 6px 10px; border-radius: 8px; border: 1.5px solid var(--line);
+      background: var(--card); text-align: right; font-family: var(--font-mono); font-size: 15px; font-weight: 600;
+    }
+    .nice-input:focus { border-color: var(--green); outline: none; }
+    .nice-input.is-changed { border-color: var(--amber); background: var(--amber-bg); color: var(--amber); }
+
+    /* 结果对比大卡 */
+    .compare-card {
+      border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card);
+      display: flex; flex-direction: column;
+    }
+    .compare-head {
+      padding: 12px 18px; font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .compare-head.live { background: var(--green-bg); color: var(--green); border-bottom: 1px solid var(--green-line); }
+    .compare-head.lock { background: var(--purple-bg); color: var(--purple); border-bottom: 1px solid var(--purple-line); }
+    .compare-head.mine { background: var(--green-bg); color: var(--green); border-bottom: 1px solid var(--green-line); }
+    .compare-head.disk { background: var(--red-bg); color: var(--red); border-bottom: 1px solid var(--red-line); }
+    .compare-body { padding: 18px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+    .big-num { font-size: 28px; font-weight: 700; line-height: 1.2; }
+
+    .foot-nav {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); flex-wrap: wrap;
+    }
+
+    /* 风格 C 评鉴卡片 */
+    .about-card {
+      background: var(--soft); border: 1px dashed #C7BFA9; border-radius: 14px;
+      padding: 14px 18px; font-size: 13px; color: var(--ink-2);
+    }
+    .about-card strong { color: var(--ink); }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50;
+      background: var(--ink); color: #fff; padding: 10px 20px; border-radius: 999px; font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    .toast[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">实验档案向导 <span class="brand-pill">风格 C · 卡片引导型</span></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span id="top-status" class="tag tag-green">● 所有原文件已保存</span>
+          <button class="btn" id="btn-undo" style="padding:4px 12px;font-size:12.5px" hidden>撤销上一步</button>
+        </div>
+      </div>
+      <nav class="stepper" id="stepper" aria-label="4 步科研工作流"></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-card" id="step-stage"></section>
+
+    <aside class="about-card">
+      <strong>关于风格 C（任务卡片 / 向导引导型）：</strong>
+      把复杂的科研联动拆成「选文件 → 改数据 → 核对变化 → 安全保存」4 步清晰卡片，彻底拿掉多窗格与软件黑话。
+      <strong>适合谁</strong>：初次使用、最看重“清晰防错”的科研人员；
+      <strong>优点</strong>：零学习成本、每一步都能看懂后果（尤其冲突处理最直观）；
+      <strong>缺点</strong>：熟练用户在高频改数时，来回切步骤不如双栏工作台快。
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // 精确双样本等方差 t 检验
+    const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+    const variance = a => { const m = mean(a); return a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1); };
+    function logGamma(z) {
+      const p = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+      if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
+      z -= 1; let x = p[0]; for (let i = 1; i < 9; i++) x += p[i] / (z + i);
+      const t = z + 7.5; return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+    }
+    function betacf(a, b, x) {
+      let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap;
+      if (Math.abs(d) < 1e-30) d = 1e-30; d = 1 / d; let h = d;
+      for (let m = 1; m <= 200; m++) {
+        let m2 = 2 * m, aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+        d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30;
+        c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30;
+        d = 1 / d; h *= d * c;
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+        d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30;
+        c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30;
+        d = 1 / d; const del = d * c; h *= del;
+        if (Math.abs(del - 1) < 3e-13) break;
+      }
+      return h;
+    }
+    function betai(a, b, x) {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      const bt = Math.exp(logGamma(a + b) - logGamma(a) - logGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+      return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
+    }
+    function tTest(g1, g2) {
+      const m1 = mean(g1), m2 = mean(g2), v1 = variance(g1), v2 = variance(g2);
+      const df = g1.length + g2.length - 2;
+      const sp2 = ((g1.length - 1) * v1 + (g2.length - 1) * v2) / df;
+      const se = Math.sqrt(sp2 * (1 / g1.length + 1 / g2.length));
+      const t = se ? (m1 - m2) / se : 0;
+      return { m1, m2, t, df, p: betai(df / 2, 0.5, df / (df + t * t)) };
+    }
+
+    const state = {
+      step: 1, // 1..4
+      file: 'exp', // 'exp' | 'ctrl'
+      conflictMode: false,
+      diskB4: 4.5,
+      expSaved: [{ id: '0007', b: 1, c: 4 }, { id: '0008', b: 2, c: 5 }, { id: '0009', b: 3, c: 6 }],
+      expRows:  [{ id: '0007', b: 1, c: 4 }, { id: '0008', b: 2, c: 5 }, { id: '0009', b: 3, c: 6 }],
+      ctrlRows: [{ id: '0101', b: 10, c: 12 }, { id: '0102', b: 11, c: 13 }, { id: '0103', b: 12, c: 14 }],
+      locked: { p: 0.02131164113, m1: 2, m2: 5 },
+      undo: []
+    };
+
+    const $ = id => document.getElementById(id);
+    let toastTimer = null;
+    function toast(msg) {
+      const t = $('toast'); t.textContent = msg; t.hidden = false;
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+    }
+
+    function getChanges() {
+      const out = [];
+      state.expRows.forEach((r, i) => {
+        if (r.b !== state.expSaved[i].b) out.push({ cell: `B${i + 2}`, name: `样本 ${r.id} 处理组`, oldVal: state.expSaved[i].b, newVal: r.b });
+        if (r.c !== state.expSaved[i].c) out.push({ cell: `C${i + 2}`, name: `样本 ${r.id} 对照组`, oldVal: state.expSaved[i].c, newVal: r.c });
+      });
+      return out;
+    }
+
+    function setCell(rowIdx, col, val) {
+      const num = Number(val);
+      if (!Number.isFinite(num)) { toast('请输入合法数字'); render(); return; }
+      const rows = state.file === 'exp' ? state.expRows : state.ctrlRows;
+      const prev = rows[rowIdx][col];
+      if (prev === num) return;
+      state.undo.push({ file: state.file, rowIdx, col, prev });
+      rows[rowIdx][col] = num;
+      toast(`已暂存修改 ${col.toUpperCase()}${rowIdx + 2}（${prev} → ${num}），原文件尚未被改动`);
+      render();
+    }
+
+    function renderStepper() {
+      const steps = [
+        [1, '选择文件', state.file === 'exp' ? '实验组 / G1.xlsx' : '对照组 / G1.xlsx'],
+        [2, '修改数据', getChanges().length ? `已改 ${getChanges().length} 处` : '双击或直接输入'],
+        [3, '核对图与论文', '动态刷新 vs 锁定定稿'],
+        [4, '安全保存', state.conflictMode ? '需处理冲突' : '写入前先看清单']
+      ];
+      $('stepper').innerHTML = steps.map(([n, title, sub]) => `
+        <button class="step-btn ${state.step === n ? 'is-active' : state.step > n ? 'is-done' : ''}" data-step="${n}">
+          <span class="step-num">${state.step > n ? '✓' : n}</span>
+          <div><div class="step-title">${title}</div><div class="step-sub">${sub}</div></div>
+        </button>
+      `).join('');
+
+      const diffs = getChanges();
+      const status = $('top-status');
+      if (state.conflictMode) {
+        status.className = 'tag tag-red'; status.textContent = '! 发现原件冲突，请在第 4 步确认';
+      } else if (diffs.length) {
+        status.className = 'tag tag-amber'; status.textContent = `◐ 有 ${diffs.length} 处改动暂存（原文件安全）`;
+      } else {
+        status.className = 'tag tag-green'; status.textContent = '● 所有原文件已保存';
+      }
+      $('btn-undo').hidden = state.undo.length === 0;
+    }
+
+    function renderStepStage() {
+      const el = $('step-stage');
+      const stats = tTest(state.expRows.map(r => r.b), state.expRows.map(r => r.c));
+
+      if (state.step === 1) {
+        el.innerHTML = `
+          <div class="hero-head">
+            <div>
+              <h1>第 1 步：选择你要处理的实验数据文件</h1>
+              <p>项目里有两份同名表格。系统按身份严格分开管理，改其中一份绝不会误伤另一份。</p>
+            </div>
+          </div>
+          <div class="cards-2">
+            <button class="choice-card ${state.file === 'exp' ? 'is-selected' : ''}" data-pick-file="exp">
+              <span class="tag tag-green">● 已关联统计图与论文</span>
+              <strong style="font-size:16px">实验组 / G1.xlsx</strong>
+              <span style="font-size:13px;color:var(--ink-2)">修改这里的数字后，统计图和论文中的绿色 P 值会自动更新；历史定稿仍会锁住不动。</span>
+              <span class="mono" style="font-size:12px;color:var(--ink-3)">3 个样本 · 当前均值 B=${stats.m1.toFixed(2)}, C=${stats.m2.toFixed(2)}</span>
+            </button>
+            <button class="choice-card ${state.file === 'ctrl' ? 'is-selected' : ''}" data-pick-file="ctrl">
+              <span class="tag tag-amber">独立同名对照文件</span>
+              <strong style="font-size:16px">对照组 / G1.xlsx</strong>
+              <span style="font-size:13px;color:var(--ink-2)">用来验证防误伤机制：虽然文件名也叫 G1.xlsx，但修改它完全不会影响实验组与论文。</span>
+              <span class="mono" style="font-size:12px;color:var(--ink-3)">3 个样本 · 独立存档</span>
+            </button>
+          </div>
+          <div class="foot-nav">
+            <span style="font-size:13px;color:var(--ink-2)">已选：<strong>${state.file === 'exp' ? '实验组 / G1.xlsx' : '对照组 / G1.xlsx'}</strong></span>
+            <button class="btn btn-primary" data-step="2">下一步：进入数据编辑 →</button>
+          </div>
+        `;
+      } else if (state.step === 2) {
+        const isExp = state.file === 'exp';
+        const rows = isExp ? state.expRows : state.ctrlRows;
+        el.innerHTML = `
+          <div class="hero-head">
+            <div>
+              <h1>第 2 步：直接修改 ${isExp ? '实验组 / G1.xlsx' : '对照组 / G1.xlsx'} 的数据</h1>
+              <p>所有修改会先存进安全草稿，不会覆盖你的原始文件。你可以直接改任意数字，或点右侧按钮快速体验。</p>
+            </div>
+            ${isExp ? `<button class="btn btn-amber" id="btn-quick-edit">${state.expRows[2].b === 3 ? '一键体验：把 B4 从 3 改成 6' : '恢复 B4 为 3'}</button>` : ''}
+          </div>
+          <table class="nice-table">
+            <thead>
+              <tr><th>行号</th><th>样本编号（保留 0007 前导零）</th><th>处理组读数 (B)</th><th>对照组读数 (C)</th></tr>
+            </thead>
+            <tbody>
+              ${rows.map((r, i) => `
+                <tr>
+                  <td class="mono" style="color:var(--ink-3)">第 ${i + 2} 行</td>
+                  <td class="mono" style="font-weight:600">${r.id}</td>
+                  <td><input class="nice-input ${isExp && r.b !== state.expSaved[i].b ? 'is-changed' : ''}" data-c-edit="${i}-b" value="${r.b}"></td>
+                  <td><input class="nice-input ${isExp && r.c !== state.expSaved[i].c ? 'is-changed' : ''}" data-c-edit="${i}-c" value="${r.c}"></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <div style="margin-top:14px;padding:12px 16px;border-radius:10px;background:var(--soft);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px">
+            <span>当前实时计算：处理组均值 <strong class="mono">${mean(rows.map(r=>r.b)).toFixed(2)}</strong>，对照组均值 <strong class="mono">${mean(rows.map(r=>r.c)).toFixed(2)}</strong>${isExp ? `，最新双侧 <strong class="mono">P = ${stats.p.toFixed(5)}</strong>` : '（独立文件不关联论文）'}</span>
+          </div>
+          <div class="foot-nav">
+            <button class="btn" data-step="1">← 上一步：换文件</button>
+            <button class="btn btn-primary" data-step="3">下一步：核对图表与论文变化 →</button>
+          </div>
+        `;
+      } else if (state.step === 3) {
+        const changed = Math.abs(stats.p - state.locked.p) > 1e-6;
+        const maxY = Math.max(8, Math.ceil(Math.max(...state.expRows.map(r => Math.max(r.b, r.c))) + 1));
+        const y = v => 106 - (v / maxY) * 82;
+        el.innerHTML = `
+          <div class="hero-head">
+            <div>
+              <h1>第 3 步：对照“自动更新结果”与“锁定定稿”</h1>
+              <p>系统把「随数据自动刷新」和「已锁定定稿」明确分开，避免试算数据时把已经确认的论文结果搞乱。</p>
+            </div>
+          </div>
+          <div class="cards-2">
+            <div class="compare-card">
+              <div class="compare-head live"><span>● 随数据自动更新</span><span>实时同步</span></div>
+              <div class="compare-body">
+                <div>
+                  <div style="font-size:12px;color:var(--ink-3)">最新统计 P 值（独立双样本 t 检验）</div>
+                  <div class="big-num mono" style="color:var(--green)">P = ${stats.p.toFixed(5)}</div>
+                </div>
+                <svg viewBox="0 0 280 124" width="100%" height="120">
+                  <line x1="26" y1="${y(0)}" x2="262" y2="${y(0)}" stroke="#E6E0D4"/>
+                  <rect x="56" y="${y(stats.m1)}" width="54" height="${106 - y(stats.m1)}" rx="4" fill="#E8F5EE" stroke="#1C6B4B" stroke-width="1.6"/>
+                  <text x="83" y="120" text-anchor="middle" fill="#575249" font-size="11">处理组 ${stats.m1.toFixed(2)}</text>
+                  <rect x="166" y="${y(stats.m2)}" width="54" height="${106 - y(stats.m2)}" rx="4" fill="#FEF2E4" stroke="#B45D0E" stroke-width="1.6"/>
+                  <text x="193" y="120" text-anchor="middle" fill="#575249" font-size="11">对照组 ${stats.m2.toFixed(2)}</text>
+                </svg>
+                <div style="font-size:13px;background:var(--bg);padding:10px 12px;border-radius:8px;color:var(--ink-2)">
+                  论文正文自动变为：“两组读数经 t 检验得 <strong class="mono" style="color:var(--green)">P = ${stats.p.toFixed(5)}</strong>。”
+                </div>
+              </div>
+            </div>
+
+            <div class="compare-card">
+              <div class="compare-head lock"><span>🔒 已锁定历史定稿</span><span>纹丝不动</span></div>
+              <div class="compare-body">
+                <div>
+                  <div style="font-size:12px;color:var(--ink-3)">归档定稿 P 值（锁定版本）</div>
+                  <div class="big-num mono" style="color:var(--purple)">P = ${state.locked.p.toFixed(5)}</div>
+                </div>
+                <div style="font-size:13.5px;color:var(--ink-2);flex:1">
+                  ${changed
+                    ? '你刚才修改了数据，左侧绿色结果已经刷新，但这份紫色定稿<strong>没有被改动</strong>。只有当你明确确认要更新定稿时，它才会变化。'
+                    : '目前最新数据与锁定定稿一致。你可以退回第 2 步把 B4 从 3 改成 6，回来看两边一变一不变的效果。'}
+                </div>
+                ${changed
+                  ? '<button class="btn" id="btn-update-lock" style="border-color:var(--purple-line);color:var(--purple)">手动把定稿更新到最新值</button>'
+                  : '<button class="btn" data-step="2">回去改个数字试试看</button>'}
+              </div>
+            </div>
+          </div>
+          <div class="foot-nav">
+            <button class="btn" data-step="2">← 上一步：继续改数据</button>
+            <button class="btn btn-primary" data-step="4">下一步：检查清单并安全保存 →</button>
+          </div>
+        `;
+      } else {
+        const diffs = getChanges();
+        el.innerHTML = `
+          <div class="hero-head">
+            <div>
+              <h1>第 4 步：确认变动并安全保存</h1>
+              <p>写入磁盘原文件前，先核对每一处修改。遇到原文件在外部被改过时，系统也会拦住并让你对比选择。</p>
+            </div>
+            <button class="btn ${state.conflictMode ? 'btn-primary' : ''}" id="btn-toggle-conflict">
+              ${state.conflictMode ? '退出冲突演练，回到正常保存' : '体验：假如原文件在外部被改了'}
+            </button>
+          </div>
+          ${state.conflictMode ? `
+            <div style="padding:12px 16px;border-radius:10px;background:var(--red-bg);border:1px solid var(--red-line);color:var(--red);font-size:13.5px;margin-bottom:16px">
+              <strong>已拦截直接写入：</strong>磁盘上的 <strong>实验组 / G1.xlsx</strong> 在 2 分钟前被外部 Excel 修改过。请对照两份版本后选择处理方式：
+            </div>
+            <div class="cards-2" style="margin-bottom:18px">
+              <div class="compare-card">
+                <div class="compare-head mine"><span>你在工作站里的版本</span><span>草稿</span></div>
+                <div class="compare-body">
+                  <div>单元格 B4 = <strong class="big-num mono" style="font-size:22px">${state.expRows[2].b}</strong></div>
+                  <div style="font-size:13px;color:var(--ink-2)">对应论文最新 P 值：<span class="mono">${stats.p.toFixed(5)}</span></div>
+                </div>
+              </div>
+              <div class="compare-card">
+                <div class="compare-head disk"><span>磁盘上的外部最新版本</span><span>外部改动</span></div>
+                <div class="compare-body">
+                  <div>单元格 B4 = <strong class="big-num mono" style="font-size:22px">${state.diskB4}</strong></div>
+                  <div style="font-size:13px;color:var(--ink-2)">由外部软件保存，若直接覆盖会丢失该改动</div>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-primary" id="btn-cf-copy">推荐：另存为新副本（两份都安全保留）</button>
+              <button class="btn" id="btn-cf-mine">以我的为准覆盖原文件（自动留备份）</button>
+              <button class="btn" id="btn-cf-disk">放弃我的改动，载入磁盘版本</button>
+            </div>
+          ` : `
+            ${diffs.length ? `
+              <table class="nice-table" style="margin-bottom:16px">
+                <thead><tr><th>修改位置</th><th>磁盘原值</th><th>将写入的新值</th></tr></thead>
+                <tbody>
+                  ${diffs.map(d => `<tr><td>${d.cell}（${d.name}）</td><td class="mono" style="color:var(--ink-3)">${d.oldVal}</td><td class="mono" style="color:var(--green);font-weight:700">${d.newVal}</td></tr>`).join('')}
+                </tbody>
+              </table>
+              <div style="font-size:13px;color:var(--ink-2);margin-bottom:16px">
+                ✓ 确认写入时会自动备份原文件；紫色锁定定稿与对照组文件均不受影响。
+              </div>
+              <button class="btn btn-primary" id="btn-save-now">确认无误，安全写入磁盘原文件</button>
+            ` : `
+              <div style="padding:20px;border-radius:12px;background:var(--green-bg);color:var(--green);font-size:14px">
+                <strong>当前没有未保存的改动</strong> — 所有数据已经与磁盘原文件保持一致。你可以回到第 2 步改个数字，或者点右上角“体验原文件冲突”。
+              </div>
+            `}
+          `}
+          <div class="foot-nav">
+            <button class="btn" data-step="3">← 上一步：核对图与论文</button>
+            <button class="btn" data-step="1">回到第 1 步</button>
+          </div>
+        `;
+      }
+    }
+
+    function render() { renderStepper(); renderStepStage(); }
+
+    document.addEventListener('change', e => {
+      if (e.target.dataset?.cEdit) {
+        const [i, col] = e.target.dataset.cEdit.split('-');
+        setCell(Number(i), col, e.target.value);
+      }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.isComposing) return;
+      if (e.target.dataset?.cEdit && e.key === 'Enter') e.target.blur();
+    });
+    document.addEventListener('click', e => {
+      const stepBtn = e.target.closest?.('[data-step]');
+      if (stepBtn) { state.step = Number(stepBtn.dataset.step); render(); return; }
+
+      const pickBtn = e.target.closest?.('[data-pick-file]');
+      if (pickBtn) { state.file = pickBtn.dataset.pickFile; render(); return; }
+
+      const id = e.target.closest?.('button')?.id;
+      if (id === 'btn-undo' && state.undo.length) {
+        const op = state.undo.pop();
+        const rows = op.file === 'exp' ? state.expRows : state.ctrlRows;
+        rows[op.rowIdx][op.col] = op.prev;
+        toast('已撤销上一步数字修改');
+        render();
+      } else if (id === 'btn-quick-edit') {
+        setCell(2, 'b', state.expRows[2].b === 3 ? 6 : 3);
+      } else if (id === 'btn-update-lock') {
+        const st = tTest(state.expRows.map(r => r.b), state.expRows.map(r => r.c));
+        state.locked = { p: st.p, m1: st.m1, m2: st.m2 };
+        toast('已手动将锁定定稿更新为最新值');
+        render();
+      } else if (id === 'btn-save-now') {
+        state.expSaved = JSON.parse(JSON.stringify(state.expRows));
+        toast('已安全写入磁盘原文件并保留自动备份');
+        render();
+      } else if (id === 'btn-toggle-conflict') {
+        if (!state.conflictMode && state.expRows[2].b === 3) state.expRows[2].b = 6;
+        state.conflictMode = !state.conflictMode;
+        render();
+      } else if (id === 'btn-cf-copy') {
+        state.conflictMode = false;
+        state.expSaved = JSON.parse(JSON.stringify(state.expRows));
+        toast('已另存为 G1_安全副本.xlsx，磁盘原文件完好保留');
+        render();
+      } else if (id === 'btn-cf-mine') {
+        state.conflictMode = false;
+        state.expSaved = JSON.parse(JSON.stringify(state.expRows));
+        toast('已用你的版本更新原文件，并自动留存旧版备份');
+        render();
+      } else if (id === 'btn-cf-disk') {
+        state.conflictMode = false;
+        state.expRows[2].b = state.diskB4;
+        state.expSaved = JSON.parse(JSON.stringify(state.expRows));
+        toast(`已放弃本地草稿并载入磁盘版本（B4 = ${state.diskB4}）`);
+        render();
+      }
+    });
+
+    render();
+  })();
+  </script>
+</body>
+</html>
