@@ -3,6 +3,8 @@
 
   const ORDER = ['wb', 'data', 'paper', 'archive'];
   const LABELS = { wb: '图像定量', data: '数据与统计', paper: '论文对照', archive: '文献与归档' };
+  const SAVE_STAGE_LABELS = { clean: '原件已同步', draft: '工作站草稿', confirmed: '项目版本已确认', conflict: '发现外部改动', readonly: '只读' };
+  const humanSaveStage = s => SAVE_STAGE_LABELS[s] || '原件已同步';
   const METHOD_LABELS = {
     one_way_anova_fixed_samples: '单因素方差分析', one_way_anova: '单因素方差分析',
     two_way_anova_balanced: '双因素方差分析', two_way_anova: '双因素方差分析',
@@ -17,7 +19,7 @@
   };
   const humanMethod = code => METHOD_LABELS[code] || (code ? String(code) : '统计检验');
   const humanP = p => p == null || !Number.isFinite(Number(p)) ? '—' : (Number(p) < 0.0001 ? '< 0.0001' : Number(p).toFixed(4));
-  const state = { scene: 'paper', project: null, files: [], gridRole: 'experiment', grid: null, wbGrid: null,
+  const state = { scene: 'paper', project: null, files: [], recentProjects: [], gridRole: 'experiment', grid: null, wbGrid: null,
     stats: null, image: null, roi: null, document: null, references: null,
     guideOn: true, splitPaper: true, citationStyle: 'numeric', selectedReference: '',
     pending: new Map(), rpcSeq: 0, dragging: null, runtime: null, conflictPath: null,
@@ -35,7 +37,7 @@
       wbLayout: 'notebook',
       wbMeta: { wbBlots: [], wbSuggestedPairs: [], blotLaneTemplates: {} } },
     wbNotebook: null,
-    userPresets: { wbGroups: [{ name: '对照组', color: '#1A5FA3', builtin: true }, { name: '实验组', color: '#0D7A5F', builtin: true }], customPalettes: [] },
+    userPresets: { wbGroups: [{ name: '对照组', color: '#1A5FA3', builtin: true }, { name: '实验组', color: '#0D7A5F', builtin: true }], customPalettes: [], wbAutoCrop: false },
     statsSource: 'workbook', transwellMarkers: [], lastMeasurement: null };
   const $ = id => document.getElementById(id);
   let imageEpoch = 0;
@@ -73,6 +75,62 @@
     acceptProject(result.result);
   };
   window.__toast = message => toast(message);
+  window.__menuAction = name => {
+    if (name === 'save-draft') {
+      if (!state.project) return toast('请先打开或新建项目文件夹');
+      if ((state.project.saveStage || 'clean') === 'clean') return toast('当前没有待保存的草稿改动');
+      action('save-draft').catch(() => {});
+    }
+  };
+  window.__runtimeRecovered = response => {
+    if (response?.ok && response.result?.projectId) {
+      acceptProject(response.result);
+      toast('本地分析服务已自动重启并恢复当前项目');
+    } else {
+      toast('本地分析服务已自动重启，请重新打开当前项目');
+    }
+  };
+  window.__imagesDropped = async response => {
+    if (!response?.ok) return showError(response?.error || '拖入图片导入失败');
+    const res = response.result || {};
+    state.project = res;
+    state.files = res.files || state.files;
+    const imported = res.importedImages || [];
+    if (!imported.length) return toast('未检测到可导入的新图片');
+    if (state.scene === 'wb' && state.quant.mode === 'wb' && state.quant.wbLayout !== 'legacy') {
+      const nb = ensureNotebook();
+      const blot = nbActiveBlot();
+      let loadedCount = 0;
+      for (const relPath of imported) {
+        const guess = inferProteinFromFilename(relPath);
+        let slot = null;
+        if (guess.proteinRole === 'internal') {
+          slot = blot.strips.find(s => s.role === 'internal' && !s.path);
+        }
+        if (!slot) slot = blot.strips.find(s => s.role === 'target' && !s.path);
+        if (!slot && guess.proteinRole !== 'internal') {
+          nbStripSeq++;
+          slot = makeEmptyStrip(blot.id, 'target', Date.now().toString(36) + '-' + nbStripSeq);
+          blot.strips.push(slot);
+        }
+        if (!slot) slot = blot.strips.find(s => !s.path) || blot.strips[0];
+        if (slot) {
+          try { await nbOpenStripImage(slot.slotId, relPath); loadedCount++; }
+          catch (_) {}
+        }
+      }
+      toast(`已拖入并载入 ${loadedCount || imported.length} 张条带图`);
+      return;
+    }
+    render();
+    toast(`已导入 ${imported.length} 张图片到项目`);
+  };
+  // Hide debug QA control unless explicitly requested in dev/test URL or runtime flag.
+  try {
+    const showQa = (typeof window !== 'undefined' && (window.__LABARCHIVE_SHOW_QA__ === true || /\bqa=1\b/.test(String(window.location?.search || ''))));
+    const qaBtn = $('btn-qa');
+    if (qaBtn) qaBtn.hidden = !showQa;
+  } catch (_) {}
 
   function toast(message) {
     const box = document.createElement('div');
@@ -113,8 +171,8 @@
     try { return await request(method, params); }
     catch (error) { showError(error); throw error; }
   }
-  function native(method) {
-    window.webkit.messageHandlers.labarchive.postMessage({ id: ++state.rpcSeq, method, params: {} });
+  function native(method, params = {}) {
+    window.webkit.messageHandlers.labarchive.postMessage({ id: ++state.rpcSeq, method, params });
   }
 
   const WB_INTERNAL_PRESETS = ['GAPDH', 'β-Actin', 'α-Tubulin', 'Lamin B1'];
@@ -144,15 +202,19 @@
     return { proteinRole: 'target', proteinName: suggestion, matched: !!suggestion };
   }
   function formatWbPairTsv(pairs, includeExcluded = false) {
-    const header = '膜组\t泳道\t分组\t目的蛋白\t目的灰度\t内参蛋白\t内参灰度\t原始比值\t归1表达量\t源图文件名';
+    const header = '膜组\t泳道\t分组\t目的蛋白\t目的灰度\t内参蛋白\t内参灰度\t原始比值\t归1表达量\t源图文件名\t测量模式\t位深\t框坐标(x,y,w,h)\t背景均值\t饱和占比%';
     const lines = [header];
     for (const p of pairs || []) {
       if (p.excluded && !includeExcluded) continue;
       const src = [p.targetImageFile, p.internalImageFile].filter(Boolean).join(', ');
       const fn = v => v == null || !Number.isFinite(Number(v)) ? '' : String(Number(Number(v).toPrecision(6)));
+      const boxStr = p.box ? `${p.box.x},${p.box.y},${p.box.width},${p.box.height}` : '';
+      const satStr = p.saturatedPct != null && Number.isFinite(Number(p.saturatedPct)) ? (Number(p.saturatedPct) * 100).toFixed(2) : '';
+      const qm = p.quantMethod === 'uniform_box' ? '等宽框逐道' : (p.quantMethod === 'profile_peak' ? '波峰切分' : '');
       lines.push([p.blotId || '', p.laneIndex || '', p.group || '', p.targetProtein || '',
         fn(p.targetValue), p.internalProtein || '', fn(p.internalValue), fn(p.rawRatio),
-        fn(p.normalizedValue), src].join('\t'));
+        fn(p.normalizedValue), src, qm, p.bitDepth ? `${p.bitDepth}-bit` : '', boxStr,
+        fn(p.bgMean), satStr].join('\t'));
     }
     return lines.join('\n');
   }
@@ -202,6 +264,11 @@
   }
   let deleting = new Set();
   function acceptProject(project) {
+    if (!project || !project.projectPath) {
+      state.project = null;
+      renderWelcome();
+      return;
+    }
     deleting = new Set();
     prism.reset();
     state.gridRole='experiment';
@@ -212,10 +279,14 @@
     if (nbSaveTimer) { clearTimeout(nbSaveTimer); nbSaveTimer = null; }
     state.project = project;
     state.files = project.files || [];
+    if (project.wbNotebook && Array.isArray(project.wbNotebook.blots) && project.wbNotebook.blots.length) {
+      nbHydrateFromSaved(project.wbNotebook);
+    }
     loadUserPresets().then(() => { if (state.scene === 'wb' && state.quant.profile) refreshChoices(); }).catch(() => {});
     const hasImage = state.files.some(file => ['.png', '.tif', '.tiff', '.jpg', '.jpeg'].includes(file.extension));
     const hasStructuredFiles = state.files.some(file => ['.xlsx', '.docx'].includes(file.extension));
     if (hasImage && !hasStructuredFiles) state.scene = 'wb';
+    else if (project.wbNotebook?.blots?.some(b => (b.strips || []).some(s => s.path))) state.scene = 'wb';
     state.grid = null;
     state.wbGrid = null;
     state.stats = null;
@@ -225,16 +296,40 @@
     state.transwellMarkers = [];
     state.document = null;
     state.references = null;
-    $('project-path').textContent = project.projectPath || '项目路径不可用';
+    const displayName = project.name || String(project.projectPath).split(/[/\\]/).filter(Boolean).pop() || '本地项目';
+    $('project-path').textContent = displayName;
     $('project-path').title = project.projectPath || '';
-    $('alert-bar').hidden = true;
+    const warns = Array.isArray(project.warnings) ? project.warnings.filter(Boolean) : [];
+    const bar = $('alert-bar');
+    if (warns.length) {
+      bar.hidden = false;
+      bar.className = 'alert-bar warn';
+      bar.innerHTML = `<span>${esc(warns.join(' · '))}</span>`;
+    } else {
+      bar.hidden = true;
+    }
     render();
     refreshActiveScene().catch(() => {});
-    toast(`已打开项目：${project.name || project.projectPath}`);
+    if (project.wbNotebook?.blots?.length) {
+      nbRestoreStrips(project.projectId).catch(() => {});
+    }
+    toast(`已打开项目：${displayName}`);
   }
   async function refreshProject() {
-    try { acceptProject(await request('project.summary')); }
-    catch (error) {
+    try {
+      const summary = await request('project.summary');
+      if (!summary?.projectId || !summary?.projectPath) {
+        state.project = null;
+        renderWelcome();
+        try {
+          const rec = await request('host.getRecentProjects');
+          if (Array.isArray(rec?.projects)) { state.recentProjects = rec.projects; renderWelcome(); }
+        } catch (_) {}
+        return;
+      }
+      acceptProject(summary);
+    } catch (error) {
+      state.project = null;
       renderWelcome();
       if (error?.reason !== 'project_not_open') showError(error);
     }
@@ -249,16 +344,16 @@
       try { state.grid = await request('grid.open', { role: state.gridRole }); }
       catch (error) { state.grid = null; if(error.reason!=='workbook_not_found')showError(error); }
     } else if (state.scene === 'paper') {
-      try { state.document = await call('document.view'); } catch (_) { state.document = null; }
-      try { state.stats = await call('stats.view'); } catch (_) { state.stats = null; }
-      try { state.references = await call('references.view'); } catch (_) { state.references = null; }
+      try { state.document = await request('document.view'); } catch (_) { state.document = null; }
+      try { state.stats = await request('stats.view'); } catch (_) { state.stats = null; }
+      try { state.references = await request('references.view'); } catch (_) { state.references = null; }
     } else if (state.scene === 'archive') {
-      try { state.references = await call('references.view'); } catch (_) { state.references = null; }
+      try { state.references = await request('references.view'); } catch (_) { state.references = null; }
     }
     else if (state.scene === 'wb') {
-      try { state.wbGrid = await call('grid.view', { role: 'wb' }); }
+      try { state.wbGrid = await request('grid.view', { role: 'wb' }); }
       catch (_) { state.wbGrid = null; }
-      try { state.stats = await call('stats.view'); } catch (_) {}
+      try { state.stats = await request('stats.view'); } catch (_) {}
       const images = selectFiles(['.png', '.tif', '.tiff', '.jpg', '.jpeg']);
       if (state.quant.wbLayout === 'legacy' && images.length && (!state.image || !images.some(item => item.path === state.image.path))) {
         const importedFirst = images.find(item => item.path === state.project.roles?.image);
@@ -273,16 +368,22 @@
     render();
   }
   function renderWelcome() {
-    $('project-path').textContent = '尚未打开项目';
-    $('stage').innerHTML = `<section class="work-card project-empty">
-      <div class="brand-sq" style="margin:0 auto 16px">档</div>
-      <h1 class="work-title">打开一个本地科研项目</h1>
-      <p class="work-muted">工作站会从所选目录读取 XLSX、DOCX、PNG/TIFF 与 RIS/BibTeX；项目文件只在该目录中访问。</p>
-      <div class="work-actions" style="justify-content:center">
-        <button class="btn btn-primary" data-action="host-open">打开项目文件夹…</button>
-        <button class="btn" data-action="host-demo">新建示例项目…</button>
+    updateShell();
+    const recent = Array.isArray(state.recentProjects) ? state.recentProjects.filter(r => r?.path) : [];
+    const recentHtml = recent.length ? `<div class="project-empty-recent">
+      <div class="project-empty-recent-title">最近打开</div>
+      ${recent.map(r => `<button type="button" class="recent-project-btn" data-open-recent="${esc(r.path)}"><strong>${esc(r.name || r.path.split(/[/\\]/).pop() || '本地项目')}</strong><span class="recent-project-path">${esc(r.path)}</span></button>`).join('')}
+    </div>` : '';
+    $('stage').innerHTML = `<div class="work-content"><section class="work-card project-empty">
+      <div class="brand-sq" style="margin:0 auto 4px;width:44px;height:44px;font-size:20px;border-radius:12px">档</div>
+      <h1 class="work-title" style="font-size:20px;margin:0">实验档案工作站</h1>
+      <p class="work-muted" style="margin:0">打开或新建本地科研项目文件夹，即可开展 WB 图像定量、Prism 统计绘图、论文动态对照与三步安全归档。</p>
+      <div class="work-actions" style="justify-content:center;margin-top:6px">
+        <button class="btn btn-primary" id="welcome-open" data-action="host-open">打开项目文件夹…</button>
+        <button class="btn" id="welcome-demo" data-action="host-demo">新建示例项目…</button>
       </div>
-    </section>`;
+      ${recentHtml}
+    </section></div>`;
   }
   function currentRoute() {
     if (state.scene === 'wb') return 'wb';
@@ -306,32 +407,42 @@
     $('btn-guide').classList.toggle('is-active', state.guideOn);
     $('btn-split').hidden = state.scene !== 'paper';
     $('btn-split').classList.toggle('is-active', state.splitPaper);
-    $('btn-save').textContent = state.project ? ({ clean: '● 原件已同步', draft: '◐ 工作站草稿', confirmed: '◈ 项目版本已确认' }[state.project.saveStage] || '● 原件已同步') : '● 未打开项目';
+    $('btn-save').textContent = state.project ? `● ${humanSaveStage(state.project.saveStage)}` : '● 未打开项目';
     $('btn-save').dataset.stage = state.project?.saveStage || 'clean';
+    if ($('project-path')) {
+      $('project-path').textContent = state.project ? (state.project.name || String(state.project.projectPath || '').split(/[/\\]/).filter(Boolean).pop() || '本地项目') : '尚未打开项目';
+      $('project-path').title = state.project?.projectPath || '';
+    }
     const index = ORDER.indexOf(state.scene);
-    $('btn-step-prev').disabled = index === 0;
-    $('btn-step-next').disabled = index === ORDER.length - 1;
+    $('btn-step-prev').disabled = !state.project || index === 0;
+    $('btn-step-next').disabled = !state.project || index === ORDER.length - 1;
     $('btn-step-prev').textContent = index ? `← ${LABELS[ORDER[index - 1]]}` : '← 已是首步';
     $('btn-step-next').textContent = index < ORDER.length - 1 ? `下一步：${LABELS[ORDER[index + 1]]} →` : '✓ 已是归档终步';
-    $('foot-status').textContent = state.project ? `${env} · ${state.project.projectPath}` : `${env} · 本地会话尚未连接项目`;
+    $('foot-status').textContent = state.project ? `${env} · ${state.project.name || state.project.projectPath}` : '尚未打开项目';
     const histTip = state.scene === 'data' && prism.historyHint ? prism.historyHint() : null;
     if ($('btn-undo')) $('btn-undo').title = histTip ? `撤销当前环节修改 (⌘Z) · 可撤销 ${histTip.undo} 步` : '撤销当前环节修改 (⌘Z)';
     if ($('btn-redo')) $('btn-redo').title = histTip ? `重做 (⇧⌘Z) · 可重做 ${histTip.redo} 步` : '重做 (⇧⌘Z)';
-    $('foot-metric').textContent = state.scene === 'data' && prism.bindingStatus() ? prism.bindingStatus() :
+    $('foot-metric').textContent = !state.project ? '请选择或新建本地项目文件夹' :
+      state.scene === 'data' && prism.bindingStatus() ? prism.bindingStatus() :
       state.scene === 'data' && state.stats?.result?.values ?
       `${state.stats.result.values.pValue == null ? 'F = ' + Number(state.stats.result.values.fValue).toFixed(3) : 'P = ' + humanP(state.stats.result.values.pValue)} · ${humanMethod(state.stats.result.method)}` :
       state.scene === 'data' && state.stats?.error ? state.stats.error.message :
       state.scene === 'wb' && state.image ? `${state.image.path} · ImageJ1` :
-      state.project ? `项目文件 ${state.project.fileCount} 个 · ${state.project.projectPath}` : '本地 JSON Lines 服务 · 未连接项目';
+      `项目文件 ${state.project.fileCount || 0} 个 · ${humanSaveStage(state.project.saveStage)}`;
   }
   function render() {
     cancelDrag();
-    updateShell();
     if (!state.project) return renderWelcome();
-    if (state.scene === 'wb') renderWB();
-    else if (state.scene === 'data') renderData();
-    else if (state.scene === 'paper') renderPaper();
-    else renderArchive();
+    updateShell();
+    try {
+      if (state.scene === 'wb') renderWB();
+      else if (state.scene === 'data') renderData();
+      else if (state.scene === 'paper') renderPaper();
+      else renderArchive();
+    } catch (error) {
+      $('stage').innerHTML = `<div class="work-content"><section class="work-card"><h2 class="work-title">视图渲染异常</h2><p class="work-muted">已安全隔离错误，其他页面仍可正常切换。</p><div class="error-line">${esc(error?.message || '未知界面错误')}</div></section></div>`;
+      toast('切换视图时遇到错误，请重试');
+    }
   }
   function selectFiles(extension) {
     return state.files.filter(f => extension.includes(f.extension));
@@ -631,8 +742,8 @@
     const curve = values.map((v, i) => `${i ? 'L' : 'M'}${xAt(i).toFixed(2)},${yAt(v).toFixed(2)}`).join(' ');
     const rawValues = profile.raw?.length === n ? profile.raw : values;
     const rawCurve = rawValues.map((v, i) => `${i ? 'L' : 'M'}${xAt(i).toFixed(2)},${yAt(v).toFixed(2)}`).join(' ');
-    const bands = profile.bands || [];
-    const fills = bands.map((band, index) => {
+    const profileBands = profile.bands || [];
+    const fills = profileBands.map((band, index) => {
       const a = posAt(band.left), b = Math.max(a + 1, posAt(band.right));
       const points = [];
       for (let i = a; i <= b; i++) points.push(`${xAt(i).toFixed(2)},${yAt(values[i]).toFixed(2)}`);
@@ -652,8 +763,8 @@
   function includedBands() { return bands().filter(b => b.included !== false); }
   // One owner per captured pointer, including the canvas and Prism splitters.
   let dragLock = null;
-  function beginDrag(e, owner, finish) {
-    if (dragLock || (e.button != null && e.button !== 0)) return false;
+  function beginDrag(e, owner, finish, allowedButtons = [0]) {
+    if (dragLock || (e.button != null && !allowedButtons.includes(e.button))) return false;
     e.preventDefault();
     window.getSelection?.()?.removeAllRanges();
     dragLock = { id: e.pointerId, owner, finish };
@@ -943,6 +1054,14 @@
   let nbDrag = null;
   let nbSplitDrag = null;
   let nbRoiDrag = null;
+  let nbBoxDrag = null;
+  let nbRotPending = new Map();
+  const nbRollback = new WeakMap();
+  let nbSlotReqSeq = new Map();
+  let nbRightPan = null;
+  let nbSuppressCtxMenuUntil = 0;
+  let nbCtxState = null;
+  let spaceHeld = false;
   let nbStripSeq = 1;
   const NB_BOX_LABELS = {
     brightfield_white_bg: '自动聚焦：白底膜',
@@ -957,10 +1076,36 @@
       previewDataURL: '', previewWidth: 0, previewHeight: 0,
       fullPreviewDataURL: '', sourceWidth: 0, sourceHeight: 0,
       cropRoi: null, autoCropped: false, boxKind: 'already_cropped',
+      quantMethod: 'uniform_box', bitDepth: 8, maxVal: 255,
+      boxW: null, boxH: null, bgBandPx: 8, bgMethod: 'ring_mean', customBoxes: [],
+      firstLaneMarker: false, visualBrightness: 1.0, visualContrast: 1.0,
+      cardZoom: 1, cardPanX: 0, cardPanY: 0, cardTool: 'box', moveAllMode: false, selectedBoxNum: null,
       roiZoom: 1, roiPanX: 0, roiPanY: 0, selectedSplit: null,
+      markerBandNumbers: [], drawerTab: 'splits',
       profile: null,
       laneOffset: 0, expanded: false, polarity: 'dark_bands', baseline: 'local', smoothing: 3, sensitivity: 0.65,
     };
+  }
+  function nbVisualFilterStyle(strip) {
+    const b = Math.max(0.5, Math.min(2.5, Number(strip?.visualBrightness ?? 1.0)));
+    const c = Math.max(0.5, Math.min(3.0, Number(strip?.visualContrast ?? 1.0)));
+    if (Math.abs(b - 1) < 1e-3 && Math.abs(c - 1) < 1e-3) return '';
+    return `filter:brightness(${b.toFixed(2)}) contrast(${c.toFixed(2)})`;
+  }
+  function nbPreserveScroll(fn) {
+    const sc = $('stage')?.querySelector?.('.work-content');
+    const savedY = sc && typeof sc.scrollTop === 'number' ? sc.scrollTop : null;
+    fn();
+    if (savedY != null) {
+      const sc2 = $('stage')?.querySelector?.('.work-content');
+      if (sc2) sc2.scrollTop = savedY;
+      if (savedY > 0 && typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => {
+          const sc3 = $('stage')?.querySelector?.('.work-content');
+          if (sc3 && sc3.scrollTop === 0) sc3.scrollTop = savedY;
+        });
+      }
+    }
   }
   function computeContainRect(boxW, boxH, natW, natH) {
     const bw = Math.max(0, Number(boxW) || 0), bh = Math.max(0, Number(boxH) || 0);
@@ -1007,25 +1152,6 @@
         layer.style.right = 'auto';
       }
     });
-    document.querySelectorAll('.wb-nb-drawer-strip[data-nb-drawer-strip]').forEach(wrap => {
-      const slotId = wrap.dataset.nbDrawerStrip;
-      const hit = nbFindStrip(slotId);
-      const img = wrap.querySelector('img');
-      const overlay = wrap.querySelector('.wb-nb-strip-overlay');
-      if (!hit || !img || !overlay) return;
-      const box = wrap.getBoundingClientRect?.();
-      const natW = img.naturalWidth || hit.strip.previewWidth || 0;
-      const natH = img.naturalHeight || hit.strip.previewHeight || 0;
-      if (box?.width > 0 && box?.height > 0 && natW > 0 && natH > 0) {
-        const rect = computeContainRect(box.width, box.height, natW, natH);
-        overlay.style.left = `${rect.left.toFixed(1)}px`;
-        overlay.style.top = `${rect.top.toFixed(1)}px`;
-        overlay.style.width = `${rect.width.toFixed(1)}px`;
-        overlay.style.height = `${rect.height.toFixed(1)}px`;
-        overlay.style.right = 'auto';
-        overlay.style.bottom = 'auto';
-      }
-    });
   }
   function nbNextSplitBoundaries(strip, action, pos, replacePos = null) {
     const p = strip?.profile;
@@ -1070,30 +1196,56 @@
     ensureNotebook().selectedSplitSlotId = slotId;
     await nbUpdateStrip(slotId, { boundaries: next });
   }
-  function nbApplyRoiTransform(slotId) {
+  function nbApplyRoiTransform(slotId, anchor = null) {
     const hit = nbFindStrip(slotId);
     if (!hit) return;
+    const vp = document.querySelector?.(`[data-roi-viewport="${slotId}"]`);
     const world = document.querySelector?.(`[data-roi-world="${slotId}"]`);
-    if (world) world.style.transform = `translate(${Number(hit.strip.roiPanX || 0).toFixed(1)}px, ${Number(hit.strip.roiPanY || 0).toFixed(1)}px) scale(${Number(hit.strip.roiZoom || 1).toFixed(3)})`;
+    const z = Math.max(1, Math.min(6, Number(hit.strip.roiZoom || 1)));
+    const baseW = Math.max(1, Number(vp?.dataset?.baseW || world?.dataset?.baseW || 0));
+    const baseH = Math.max(1, Number(vp?.dataset?.baseH || world?.dataset?.baseH || 0));
+    if (world && baseW > 0 && baseH > 0) {
+      const nextW = Math.max(1, Math.round(baseW * z));
+      const nextH = Math.max(1, Math.round(baseH * z));
+      world.style.width = `${nextW}px`;
+      world.style.height = `${nextH}px`;
+      world.style.transform = '';
+      if (vp) {
+        if (z <= 1.001) { vp.scrollLeft = 0; vp.scrollTop = 0; }
+        else if (anchor && vp.clientWidth > 0 && vp.clientHeight > 0) {
+          const padL = nextW < vp.clientWidth ? (vp.clientWidth - nextW) / 2 : 0;
+          const padT = nextH < vp.clientHeight ? (vp.clientHeight - nextH) / 2 : 0;
+          vp.scrollLeft = Math.max(0, Math.round(padL + anchor.relX * nextW - anchor.vx));
+          vp.scrollTop = Math.max(0, Math.round(padT + anchor.relY * nextH - anchor.vy));
+        }
+      }
+    }
     const lbl = document.querySelector?.(`[data-roi-zoom-label="${slotId}"]`);
-    if (lbl) lbl.textContent = `${Number(hit.strip.roiZoom || 1).toFixed(1)}×`;
+    if (lbl) lbl.textContent = `${Math.round(z * 100)}%`;
   }
   function nbSetRoiZoom(slotId, nextZoom, anchorX = null, anchorY = null) {
     const hit = nbFindStrip(slotId);
     if (!hit) return;
     const s = hit.strip;
-    const prev = Math.max(1, Number(s.roiZoom || 1));
-    const z = Math.max(1, Math.min(6, Math.round(Number(nextZoom) * 10) / 10));
-    if (z === 1) { s.roiZoom = 1; s.roiPanX = 0; s.roiPanY = 0; }
-    else {
-      if (anchorX != null && anchorY != null) {
-        const k = z / prev;
-        s.roiPanX = anchorX - (anchorX - Number(s.roiPanX || 0)) * k;
-        s.roiPanY = anchorY - (anchorY - Number(s.roiPanY || 0)) * k;
+    const z = Math.max(1, Math.min(6, Math.round(Number(nextZoom || 1) * 100) / 100));
+    let anchor = null;
+    if (anchorX != null && anchorY != null && typeof document !== 'undefined') {
+      const vp = document.querySelector?.(`[data-roi-viewport="${slotId}"]`);
+      const world = document.querySelector?.(`[data-roi-world="${slotId}"]`);
+      const vr = vp?.getBoundingClientRect?.();
+      const wr = world?.getBoundingClientRect?.();
+      if (vr && wr && wr.width > 0 && wr.height > 0) {
+        const cx = vr.left + anchorX, cy = vr.top + anchorY;
+        anchor = {
+          relX: Math.max(0, Math.min(1, (cx - wr.left) / wr.width)),
+          relY: Math.max(0, Math.min(1, (cy - wr.top) / wr.height)),
+          vx: anchorX, vy: anchorY,
+        };
       }
-      s.roiZoom = z;
     }
-    nbApplyRoiTransform(slotId);
+    if (z <= 1.001) { s.roiZoom = 1; s.roiPanX = 0; s.roiPanY = 0; }
+    else { s.roiZoom = z; }
+    nbApplyRoiTransform(slotId, anchor);
   }
   function makeEmptyBlot(idx) {
     const id = `blot-${idx}`;
@@ -1141,10 +1293,33 @@
       }
     }
   }
-  function nbStripBands(strip) {
+  function nbAllStripBands(strip) {
     const bandItems = strip?.profile?.bands || [];
     const off = Number(strip?.laneOffset || 0);
-    return bandItems.map(b => ({ ...b, laneIndex: Math.max(1, Number(b.laneIndex || b.number) + off) }));
+    const markers = new Set((strip?.markerBandNumbers || []).map(Number));
+    let seq = 1;
+    return bandItems.map(b => {
+      const isMarker = markers.has(Number(b.number));
+      const laneIndex = isMarker ? null : Math.max(1, (seq++) + off);
+      return { ...b, isMarker, laneIndex };
+    });
+  }
+  function nbStripBands(strip) {
+    return nbAllStripBands(strip).filter(b => !b.isMarker);
+  }
+  function nbToggleMarker(slotId, bandNumber) {
+    const hit = nbFindStrip(slotId);
+    if (!hit) return;
+    const num = Number(bandNumber);
+    const cur = new Set((hit.strip.markerBandNumbers || []).map(Number));
+    if (cur.has(num)) cur.delete(num); else cur.add(num);
+    hit.strip.markerBandNumbers = [...cur].sort((a, b) => a - b);
+    hit.strip.firstLaneMarker = cur.has(1);
+    const activeCount = nbStripBands(hit.strip).length;
+    if (activeCount > 0 && !hit.blot.lanes.length) nbEnsureLanesForCount(hit.blot, activeCount);
+    nbScheduleSave();
+    if (!nbPatchStripCard(slotId)) nbPreserveScroll(renderWbNotebook);
+    else nbPatchResults();
   }
   function nbResolveDenom(blot, strip) {
     if (!strip || strip.role === 'internal') return null;
@@ -1209,6 +1384,9 @@
           warnings.push(`${blot.name} 泳道 L${tb.laneIndex} 分母灰度 ≤ 0，已跳过`);
           continue;
         }
+        if (dStrip && tb.normCx != null && db.normCx != null && Math.abs(Number(tb.normCx) - Number(db.normCx)) > 0.12) {
+          warnings.push(`检测到泳道横向位置可能错位（${blot.name} L${tb.laneIndex} 偏差 ${Math.round(Math.abs(Number(tb.normCx) - Number(db.normCx)) * 100)}%），建议核对`);
+        }
         alignedCount++;
         const rawRatio = dStrip ? Number(tb.netArea) / Number(db.netArea) : Number(tb.netArea);
         rawRows.push({
@@ -1218,6 +1396,10 @@
           internalValue: dStrip ? Number(db.netArea) : null,
           rawRatio, normalizedValue: rawRatio,
           targetImageFile: tStrip.imageFile || '', internalImageFile: dStrip?.imageFile || '',
+          quantMethod: tStrip.profile?.quantMethod || tStrip.quantMethod || 'uniform_box',
+          bitDepth: tStrip.profile?.bitDepth || tStrip.bitDepth || 8,
+          box: tb.box || null, bgMean: tb.bgMean ?? null,
+          saturatedPct: tb.saturatedPct ?? null, saturatedWarning: !!tb.saturatedWarning,
         });
       }
     }
@@ -1260,10 +1442,14 @@
     else if (activeBlotTargets.length && activeBlotDenom) {
       const tN = nbStripBands(activeBlotTargets[0]).length;
       const dN = nbStripBands(activeBlotDenom).length;
-      statusText = `✅ 上下 ${activeCount}/${alignedCount} 泳道已对齐 · 结果已实时更新（${tN}/${dN}）`;
+      const mCnt = activeBlot.strips.filter(s => s.path && s.profile).reduce((sum, s) => sum + (s.markerBandNumbers?.length || 0), 0);
+      const mNote = mCnt > 0 ? `（已忽略 ${mCnt} 个 Marker）` : '';
+      statusText = `✅ 上下 ${activeCount}/${alignedCount} 泳道已对齐${mNote} · 结果已实时更新（${tN}/${dN}）`;
       statusTone = 'ok';
     } else if (activeBlotTargets.length) {
-      statusText = `已检出 ${activeCount} 道（未放内参，当前显示 2D 净积分光密度）`;
+      const mCnt = activeBlotTargets.reduce((sum, s) => sum + (s.markerBandNumbers?.length || 0), 0);
+      const mNote = mCnt > 0 ? `，已忽略 ${mCnt} 个 Marker` : '';
+      statusText = `已检出 ${activeCount} 道（未放内参，当前显示 2D 净积分光密度${mNote}）`;
       statusTone = 'ok';
     }
     const unit = !hasDenom ? 'intensity·px²' : (useFold ? '相对表达量（对照组=1）' : '比值（目的/内参）');
@@ -1273,6 +1459,157 @@
       hasDenom, denomName, useFold, rows: rawRows, groups, warnings, unit,
       controlGroup, controlGroups: groupsAvail, statusText, statusTone, tsv,
     };
+  }
+  function nbSerialize() {
+    const nb = ensureNotebook();
+    return {
+      version: 1,
+      activeBlotId: nb.activeBlotId,
+      activeBrushGroup: nb.activeBrushGroup,
+      normMode: nb.normMode,
+      controlGroup: nb.controlGroup,
+      mergeBlotIds: [...(nb.mergeBlotIds || [])],
+      activeTargetKey: nb.activeTargetKey || '',
+      blots: nb.blots.map(b => ({
+        id: b.id, name: b.name,
+        lanes: (b.lanes || []).map(l => ({ laneIndex: Number(l.laneIndex), group: l.group || '对照组', included: l.included !== false })),
+        strips: (b.strips || []).map(s => ({
+          slotId: s.slotId, role: s.role, proteinName: s.proteinName || '',
+          denominatorSlotId: s.denominatorSlotId, path: s.path || '', imageFile: s.imageFile || '',
+          channel: s.channel || 'gray', rotationDeg: Number(s.rotationDeg || 0), padColor: s.padColor || 'FFFFFF',
+          laneOffset: Number(s.laneOffset || 0), polarity: s.polarity || 'dark_bands',
+          baseline: s.baseline || 'local', smoothing: Number(s.smoothing || 3),
+          sensitivity: Number(s.sensitivity ?? 0.65),
+          cropRoi: s.cropRoi ? { x: s.cropRoi.x, y: s.cropRoi.y, width: s.cropRoi.width, height: s.cropRoi.height } : null,
+          autoCropped: !!s.autoCropped, boxKind: s.boxKind || 'already_cropped',
+          quantMethod: s.quantMethod === 'profile_peak' ? 'profile_peak' : 'uniform_box',
+          boxW: s.boxW ? Number(s.boxW) : null,
+          boxH: s.boxH ? Number(s.boxH) : null,
+          bgBandPx: Number(s.bgBandPx || 8),
+          bgMethod: s.bgMethod === 'ring_median' ? 'ring_median' : 'ring_mean',
+          customBoxes: Array.isArray(s.customBoxes) ? s.customBoxes.map(cb => ({ cx: Number(cb.cx), cy: Number(cb.cy) })) : null,
+          firstLaneMarker: !!s.firstLaneMarker,
+          visualBrightness: Number(s.visualBrightness ?? 1.0),
+          visualContrast: Number(s.visualContrast ?? 1.0),
+          boundaries: s.profile?.manualSplits && Array.isArray(s.profile?.boundaries) ? [...s.profile.boundaries] : (Array.isArray(s._savedBoundaries) ? [...s._savedBoundaries] : null),
+          manualSplits: !!(s.profile?.manualSplits || s._savedManualSplits),
+          keepEmptySegments: !!(s._keepEmptySegments || s.profile?.manualSplits),
+          markerBandNumbers: [...new Set((s.markerBandNumbers || []).map(Number).filter(n => n >= 1))].sort((a, b) => a - b),
+        })),
+      })),
+    };
+  }
+  function nbHydrateFromSaved(saved) {
+    if (!saved || !Array.isArray(saved.blots) || !saved.blots.length) return;
+    const blots = saved.blots.map((b, bi) => {
+      const id = b.id || `blot-${bi + 1}`;
+      return {
+        id, name: b.name || `第 ${bi + 1} 块胶`,
+        lanes: Array.isArray(b.lanes) ? b.lanes.map(l => ({ laneIndex: Number(l.laneIndex), group: l.group || '对照组', included: l.included !== false })) : [],
+        strips: Array.isArray(b.strips) && b.strips.length ? b.strips.map((s, si) => ({
+          ...makeEmptyStrip(id, s.role === 'internal' ? 'internal' : 'target', si + 1),
+          slotId: s.slotId || `${id}-${s.role || 'target'}-${si + 1}`,
+          role: s.role === 'internal' ? 'internal' : 'target',
+          proteinName: s.proteinName || '',
+          denominatorSlotId: s.denominatorSlotId ?? (s.role === 'internal' ? null : 'auto'),
+          path: s.path || '', imageFile: s.imageFile || '',
+          channel: s.channel || 'gray', rotationDeg: Number(s.rotationDeg || 0), padColor: s.padColor || 'FFFFFF',
+          laneOffset: Number(s.laneOffset || 0), polarity: s.polarity || 'dark_bands',
+          baseline: s.baseline || 'local', smoothing: Number(s.smoothing || 3),
+          sensitivity: Number(s.sensitivity ?? 0.65),
+          cropRoi: s.cropRoi || null, autoCropped: !!s.autoCropped, boxKind: s.boxKind || 'already_cropped',
+          quantMethod: s.quantMethod === 'profile_peak' ? 'profile_peak' : 'uniform_box',
+          boxW: s.boxW ? Number(s.boxW) : null,
+          boxH: s.boxH ? Number(s.boxH) : null,
+          bgBandPx: Number(s.bgBandPx || 8),
+          bgMethod: s.bgMethod === 'ring_median' ? 'ring_median' : 'ring_mean',
+          customBoxes: Array.isArray(s.customBoxes) ? s.customBoxes : null,
+          firstLaneMarker: !!s.firstLaneMarker,
+          visualBrightness: Number(s.visualBrightness ?? 1.0),
+          visualContrast: Number(s.visualContrast ?? 1.0),
+          _savedBoundaries: Array.isArray(s.boundaries) ? s.boundaries : null,
+          _savedManualSplits: !!s.manualSplits,
+          _keepEmptySegments: !!s.keepEmptySegments,
+          markerBandNumbers: Array.isArray(s.markerBandNumbers) ? [...new Set(s.markerBandNumbers.map(Number).filter(n => n >= 1))].sort((a, b) => a - b) : [],
+        })) : [makeEmptyStrip(id, 'internal', 1), makeEmptyStrip(id, 'target', 1)],
+      };
+    });
+    state.wbNotebook = {
+      blots,
+      activeBlotId: blots.some(b => b.id === saved.activeBlotId) ? saved.activeBlotId : blots[0].id,
+      activeBrushGroup: saved.activeBrushGroup || '对照组',
+      normMode: saved.normMode || 'fold_change_per_blot',
+      controlGroup: saved.controlGroup || '',
+      mergeBlotIds: Array.isArray(saved.mergeBlotIds) && saved.mergeBlotIds.length ? saved.mergeBlotIds : [blots[0].id],
+      activeTargetKey: saved.activeTargetKey || '',
+      renamingSlotId: null, sendingToPrism: false,
+      syncStatus: 'idle', advancedOpen: false, lastCopiedTsv: '',
+    };
+  }
+  async function nbRestoreStrips(projectId) {
+    const nb = state.wbNotebook;
+    if (!nb || !state.project || state.project.projectId !== projectId) return;
+    const missing = [];
+    for (const blot of nb.blots) {
+      for (const strip of blot.strips) {
+        if (!strip.path) continue;
+        if (!state.files.some(f => f.path === strip.path)) {
+          missing.push(strip.imageFile || strip.path);
+          strip.missingFile = true;
+          continue;
+        }
+        try {
+          const openParams = {
+            slotId: strip.slotId, path: strip.path,
+            channel: strip.channel || 'gray', rotationDeg: Number(strip.rotationDeg || 0),
+            padColor: strip.padColor || 'FFFFFF',
+            polarity: strip.polarity || 'dark_bands',
+            baseline: strip.baseline || 'local',
+            smoothing: Number(strip.smoothing || 3),
+            sensitivity: Number(strip.sensitivity ?? 0.65),
+            quantMethod: strip.quantMethod === 'profile_peak' ? 'profile_peak' : 'uniform_box',
+            bgBandPx: Number(strip.bgBandPx || 8),
+            bgMethod: strip.bgMethod === 'ring_median' ? 'ring_median' : 'ring_mean',
+            firstLaneMarker: !!strip.firstLaneMarker,
+          };
+          if (strip.boxW) openParams.boxW = Number(strip.boxW);
+          if (strip.boxH) openParams.boxH = Number(strip.boxH);
+          if (Array.isArray(strip.customBoxes)) {
+            openParams.customBoxes = strip.customBoxes;
+            if (strip.customBoxes.length === 0 && strip.quantMethod !== 'profile_peak') {
+              openParams.initialEmpty = true;
+            }
+          }
+          if ('cropRoi' in strip && strip.cropRoi !== undefined) {
+            openParams.cropRoi = strip.cropRoi;
+            if (strip.autoCropped) openParams._autoCrop = true;
+          }
+          if (strip._savedManualSplits && Array.isArray(strip._savedBoundaries) && strip._savedBoundaries.length >= 2) {
+            openParams.boundaries = strip._savedBoundaries;
+            openParams.keepEmptySegments = !!strip._keepEmptySegments;
+          }
+          const out = await request('wb_slot.open', openParams);
+          if (!state.project || state.project.projectId !== projectId) return;
+          Object.assign(strip, {
+            path: out.path, imageFile: out.imageFile, originalSha256: out.originalSha256,
+            channel: out.channel, rotationDeg: out.rotationDeg, padColor: out.padColor,
+            previewVersion: out.previewVersion, previewDataURL: out.previewDataURL, previewWidth: out.previewWidth, previewHeight: out.previewHeight,
+            fullPreviewDataURL: out.fullPreviewDataURL || out.previewDataURL,
+            sourceWidth: out.sourceWidth || out.previewWidth, sourceHeight: out.sourceHeight || out.previewHeight,
+            cropRoi: out.cropRoi || null, autoCropped: strip.autoCropped || !!out.autoCropped,
+            boxKind: strip.boxKind !== 'already_cropped' ? strip.boxKind : (out.boxKind || 'already_cropped'),
+            quantMethod: out.quantMethod || strip.quantMethod || 'uniform_box',
+            bitDepth: out.bitDepth || 8, maxVal: out.maxVal || 255,
+            profile: out.profile, missingFile: false,
+          });
+          if (strip._savedManualSplits) strip.profile.manualSplits = true;
+        } catch (_) {
+          missing.push(strip.imageFile || strip.path);
+        }
+      }
+    }
+    if (missing.length) toast(`以下已保存条带图缺失或无法读取：${missing.slice(0, 3).join('、')}`);
+    render();
   }
   function nbPreviewSvg(res) {
     if (!res.groups.length) {
@@ -1295,9 +1632,9 @@
       const bh = Math.max(0, y(0) - y(g.mean));
       const dots = g.values.map((v, k) => {
         const dx = (g.values.length > 1 ? ((k - (g.values.length - 1) / 2) / g.values.length) * Math.min(28, bw * 0.7) : 0);
-        return `<circle cx="${(cx + dx).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3.4" fill="${col}" stroke="#ffffff" stroke-width="0.9"/>`;
+        return `<circle cx="${(cx + dx).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3.4" fill="${col}" stroke="var(--panel,#ffffff)" stroke-width="0.9"/>`;
       }).join('');
-      const eb = g.sd > 0 ? `<line x1="${cx}" y1="${y(g.mean)}" x2="${cx}" y2="${y(g.mean + g.sd)}" stroke="#172033" stroke-width="1.3"/><line x1="${cx - 6}" y1="${y(g.mean + g.sd)}" x2="${cx + 6}" y2="${y(g.mean + g.sd)}" stroke="#172033" stroke-width="1.3"/>` : '';
+      const eb = g.sd > 0 ? `<line x1="${cx}" y1="${y(g.mean)}" x2="${cx}" y2="${y(g.mean + g.sd)}" stroke="currentColor" stroke-width="1.3"/><line x1="${cx - 6}" y1="${y(g.mean + g.sd)}" x2="${cx + 6}" y2="${y(g.mean + g.sd)}" stroke="currentColor" stroke-width="1.3"/>` : '';
       return `<rect x="${(cx - bw / 2).toFixed(1)}" y="${y(g.mean).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="${col}" fill-opacity="0.72" stroke="${col}" stroke-width="1.2"/>${eb}${dots}<text x="${cx}" y="${H - 22}" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">${esc(g.name)}</text><text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="10" fill="var(--ink-3,#64748b)">n=${g.n}</text>`;
     }).join('');
     const refLine = res.useFold ? `<line x1="${L}" y1="${y(1).toFixed(1)}" x2="${W - R}" y2="${y(1).toFixed(1)}" stroke="#64748b" stroke-width="1" stroke-dasharray="4 3"/>` : '';
@@ -1311,11 +1648,11 @@
     const laneMap = new Map(blot.lanes.map(l => [Number(l.laneIndex), l]));
     const strips = blot.strips.filter(s => s.path && s.profile).map(s => {
       const pname = (s.proteinName || s.imageFile || (s.role === 'internal' ? '内参' : '目的蛋白')).trim();
-      const bands = nbStripBands(s).map(b => {
+      const stripBands = nbStripBands(s).map(b => {
         const l = laneMap.get(Number(b.laneIndex)) || { group: '对照组', included: true };
         return { number: b.number, laneIndex: b.laneIndex, included: l.included !== false, group: l.group || '对照组', label: `${pname}-L${b.laneIndex}` };
       });
-      return { slotId: s.slotId, proteinRole: s.role, proteinName: pname, bands };
+      return { slotId: s.slotId, proteinRole: s.role, proteinName: pname, bands: stripBands };
     });
     return { blotId: blot.name, strips };
   }
@@ -1329,8 +1666,9 @@
       if (!state.project || state.project.projectId !== projectId) return;
       const blot = nbActiveBlot();
       const payload = nbSyncPayload(blot);
-      if (!payload.strips.length) { nb.syncStatus = 'idle'; return; }
       try {
+        await request('wb_notebook.save', { wbNotebook: nbSerialize() });
+        if (!payload.strips.length) { nb.syncStatus = 'saved'; return; }
         const out = await request('wb_slot.sync_blot', payload);
         if (state.project?.projectId !== projectId) return;
         nb.syncStatus = 'saved';
@@ -1343,56 +1681,130 @@
       }
     }, 320);
   }
-  async function nbOpenStripImage(slotId, relPath) {
+  async function nbOpenStripImage(slotId, relPath, extraOpts = {}) {
     const hit = nbFindStrip(slotId);
     if (!hit || !relPath) return;
     const { blot, strip } = hit;
+    const seq = (nbSlotReqSeq.get(slotId) || 0) + 1;
+    nbSlotReqSeq.set(slotId, seq);
+    clearTimeout(nbRotPending.get(slotId)?.timer);
+    nbRotPending.delete(slotId);
+    const reqMethod = extraOpts.quantMethod || strip.quantMethod || 'uniform_box';
+    const useInitialEmpty = (extraOpts.initialEmpty !== undefined)
+      ? !!extraOpts.initialEmpty
+      : (reqMethod === 'uniform_box' && !Array.isArray(extraOpts.customBoxes) && !extraOpts.autoDetectBoxes);
     const out = await call('wb_slot.open', {
       slotId, path: relPath, channel: 'gray', rotationDeg: 0, padColor: strip.padColor || 'FFFFFF',
+      autoCrop: !!state.userPresets?.wbAutoCrop,
+      quantMethod: reqMethod,
+      initialEmpty: useInitialEmpty,
+      ...extraOpts,
     });
+    if (nbSlotReqSeq.get(slotId) !== seq || nbFindStrip(slotId)?.strip !== strip) return;
+    nbRollback.delete(strip);
     Object.assign(strip, {
       path: out.path, imageFile: out.imageFile, originalSha256: out.originalSha256,
       channel: out.channel, rotationDeg: out.rotationDeg, padColor: out.padColor,
-      previewDataURL: out.previewDataURL, previewWidth: out.previewWidth, previewHeight: out.previewHeight,
+      previewVersion: out.previewVersion, previewDataURL: out.previewDataURL, previewWidth: out.previewWidth, previewHeight: out.previewHeight,
       fullPreviewDataURL: out.fullPreviewDataURL || out.previewDataURL,
       sourceWidth: out.sourceWidth || out.previewWidth, sourceHeight: out.sourceHeight || out.previewHeight,
       cropRoi: out.cropRoi || null, autoCropped: !!out.autoCropped,
       boxKind: out.boxKind || 'already_cropped',
+      quantMethod: out.quantMethod || out.profile?.quantMethod || 'uniform_box',
+      bitDepth: out.bitDepth || out.profile?.bitDepth || 8,
+      maxVal: out.maxVal || out.profile?.maxVal || 255,
       polarity: out.profile?.polarity || strip.polarity,
+      boxW: out.profile?.boxW || null,
+      boxH: out.profile?.boxH || null,
       roiZoom: 1, roiPanX: 0, roiPanY: 0, selectedSplit: null,
+      cardZoom: 1, cardPanX: 0, cardPanY: 0, selectedBoxNum: null,
+      customBoxes: useInitialEmpty ? [] : (Array.isArray(extraOpts.customBoxes) ? extraOpts.customBoxes : null),
       profile: out.profile, laneOffset: 0,
     });
+    if (strip.firstLaneMarker && (out.profile?.bands || []).length > 0 && !strip.markerBandNumbers.includes(1)) {
+      strip.markerBandNumbers = [1, ...(strip.markerBandNumbers || [])];
+    }
     if (!strip.proteinName && out.inferredProtein?.proteinName) strip.proteinName = out.inferredProtein.proteinName;
     if (!strip.proteinName) strip.proteinName = strip.role === 'internal' ? 'GAPDH' : (out.imageFile || '目的蛋白').replace(/\.[^.]+$/, '');
     nbEnsureLanesForCount(blot, out.profile?.peakCount || 0);
     if (!ensureNotebook().mergeBlotIds.includes(blot.id)) ensureNotebook().mergeBlotIds.push(blot.id);
     nbScheduleSave();
-    render();
+    if (!nbPatchStripCard(slotId)) nbPreserveScroll(renderWbNotebook);
+    else nbPatchResults();
   }
   async function nbUpdateStrip(slotId, patch) {
     const hit = nbFindStrip(slotId);
     if (!hit || !hit.strip.path) return;
     const { blot, strip } = hit;
-    const out = await call('wb_slot.update', { slotId, ...patch });
+    const seq = (nbSlotReqSeq.get(slotId) || 0) + 1;
+    nbSlotReqSeq.set(slotId, seq);
+    const project = state.project?.projectId;
+    const current = () => project === state.project?.projectId && nbFindStrip(slotId)?.strip === strip && nbSlotReqSeq.get(slotId) === seq;
+    let out;
+    try {
+      out = await call('wb_slot.update', { slotId, previewVersion: strip.previewVersion || null, ...patch });
+      if (out.previewUnchanged && out.previewVersion !== strip.previewVersion) throw Error('预览版本已变化');
+    } catch (error) {
+      if (!current()) return;
+      const prior = nbRollback.get(strip);
+      if (prior) Object.assign(strip, prior);
+      nbRollback.delete(strip);
+      nbPreviewRotate(slotId, strip.rotationDeg);
+      if (!nbPatchStripCard(slotId)) nbPreserveScroll(renderWbNotebook);
+      else nbPatchResults();
+      toast('条带更新失败，已恢复上次结果，请重试');
+      return;
+    }
+    // Drop stale out-of-order responses so rapid deletes/edits never resurrect old boxes.
+    if (!current()) return;
+    nbRollback.delete(strip);
+    strip.previewVersion = out.previewVersion;
+    const keepPreview = out.previewUnchanged === true && !!strip.previewDataURL;
     Object.assign(strip, {
       channel: out.channel, rotationDeg: out.rotationDeg, padColor: out.padColor,
-      previewDataURL: out.previewDataURL, previewWidth: out.previewWidth, previewHeight: out.previewHeight,
-      fullPreviewDataURL: out.fullPreviewDataURL || strip.fullPreviewDataURL || out.previewDataURL,
+      previewDataURL: keepPreview ? strip.previewDataURL : (out.previewDataURL || strip.previewDataURL),
+      previewWidth: keepPreview ? (strip.previewWidth || out.previewWidth) : out.previewWidth,
+      previewHeight: keepPreview ? (strip.previewHeight || out.previewHeight) : out.previewHeight,
+      fullPreviewDataURL: keepPreview ? strip.fullPreviewDataURL : (out.fullPreviewDataURL || strip.fullPreviewDataURL || out.previewDataURL),
       sourceWidth: out.sourceWidth || strip.sourceWidth || out.previewWidth,
       sourceHeight: out.sourceHeight || strip.sourceHeight || out.previewHeight,
       cropRoi: 'cropRoi' in out ? (out.cropRoi || null) : strip.cropRoi,
       autoCropped: 'autoCropped' in out ? !!out.autoCropped : strip.autoCropped,
       boxKind: out.boxKind || strip.boxKind || 'already_cropped',
+      quantMethod: out.quantMethod || out.profile?.quantMethod || strip.quantMethod || 'uniform_box',
+      bitDepth: out.bitDepth || out.profile?.bitDepth || strip.bitDepth || 8,
+      maxVal: out.maxVal || out.profile?.maxVal || strip.maxVal || 255,
       profile: out.profile,
       polarity: out.profile?.polarity || strip.polarity,
       baseline: out.profile?.baseline || strip.baseline,
       smoothing: out.profile?.smoothing || strip.smoothing,
       sensitivity: out.profile?.sensitivity ?? strip.sensitivity,
     });
-    if (patch.resetSplits) strip.selectedSplit = null;
-    if (!blot.lanes.length) nbEnsureLanesForCount(blot, out.profile?.peakCount || 0);
+    if ('boxW' in patch) strip.boxW = patch.boxW;
+    if ('boxH' in patch) strip.boxH = patch.boxH;
+    if ('bgBandPx' in patch) strip.bgBandPx = patch.bgBandPx;
+    if ('bgMethod' in patch) strip.bgMethod = patch.bgMethod;
+    if ('customBoxes' in patch) strip.customBoxes = patch.customBoxes;
+    if ('firstLaneMarker' in patch) strip.firstLaneMarker = !!patch.firstLaneMarker;
+    if (patch.resetBoxes || patch.autoDetectBoxes) { strip.customBoxes = null; strip.boxW = null; strip.boxH = null; strip.selectedBoxNum = null; }
+    if (Array.isArray(patch.customBoxes) && patch.customBoxes.length === 0) {
+      strip.boxW = null; strip.boxH = null; strip.selectedBoxNum = null; strip.markerBandNumbers = [];
+    } else if (patch.rotationDeg != null && out.profile?.quantMethod === 'uniform_box' && Array.isArray(out.profile.bands)) {
+      if (out.profile.bands.length === 0) { strip.customBoxes = []; strip.boxW = null; strip.boxH = null; }
+      else { strip.customBoxes = out.profile.bands.map(b => ({ cx: b.cx, cy: b.cy })); }
+    }
+    if (out.profile?.quantMethod === 'uniform_box' && Array.isArray(out.profile.bands) && out.profile.bands.length > 0) {
+      strip.boxW = out.profile.boxW || strip.boxW;
+      strip.boxH = out.profile.boxH || strip.boxH;
+    }
+    if (patch.equalSplitCount) strip._keepEmptySegments = true;
+    if (patch.resetSplits) { strip.selectedSplit = null; strip._keepEmptySegments = false; strip._savedBoundaries = null; strip._savedManualSplits = false; }
+    if (!blot.lanes.length && (out.profile?.peakCount || 0) > 0) nbEnsureLanesForCount(blot, out.profile.peakCount);
     nbScheduleSave();
-    render();
+    if (!nbPatchStripCard(slotId)) nbPreserveScroll(renderWbNotebook);
+    else nbPatchResults();
+    const pendingRot = nbRotPending.get(slotId);
+    if (pendingRot) nbPreviewRotate(slotId, pendingRot.targetDeg);
   }
   async function nbSendToPrism() {
     const nb = ensureNotebook();
@@ -1402,6 +1814,7 @@
     nb.sendingToPrism = true;
     render();
     try {
+      await request('wb_notebook.save', { wbNotebook: nbSerialize() }).catch(() => {});
       const selectedBlots = nb.blots.length > 1 ? nb.blots.filter(b => nb.mergeBlotIds.includes(b.id)) : [nbActiveBlot()];
       const syncBlots = selectedBlots.map(b => nbSyncPayload(b)).filter(p => p.strips.length);
       const targetSpecs = [];
@@ -1409,6 +1822,7 @@
       for (const blot of selectedBlots) {
         for (const s of blot.strips) {
           if (s.role !== 'target' || !s.path || !s.profile) continue;
+          if (nbStripBands(s).length === 0) continue;
           const tName = (s.proteinName || s.imageFile || '目的蛋白').trim();
           if (seen.has(tName)) continue;
           seen.add(tName);
@@ -1437,6 +1851,48 @@
     } finally {
       nb.sendingToPrism = false;
     }
+  }
+  function nbSvgRatioFromClient(svg, clientX) {
+    const W = 680, H = 152, L = 40, R = 16, plotW = W - L - R;
+    let vx = null;
+    if (svg?.getScreenCTM && svg?.createSVGPoint) {
+      try {
+        const ctm = svg.getScreenCTM();
+        const inv = ctm?.inverse?.();
+        if (inv) {
+          const pt = svg.createSVGPoint();
+          pt.x = clientX; pt.y = 0;
+          const mapped = pt.matrixTransform(inv);
+          if (Number.isFinite(mapped?.x)) vx = mapped.x;
+        }
+      } catch (_) {}
+    }
+    if (vx == null) {
+      const box = svg?.getBoundingClientRect?.();
+      if (!box || !(box.width > 0)) return 0;
+      const scale = box.height > 0 ? Math.min(box.width / W, box.height / H) : (box.width / W);
+      const drawW = W * scale, drawLeft = box.left + (box.width - drawW) / 2;
+      vx = (clientX - drawLeft) / Math.max(1e-6, scale);
+    }
+    return Math.max(0, Math.min(1, (vx - L) / plotW));
+  }
+  function nbClientToSplitPos(host, mode, minX, maxX, clientX) {
+    let ratio = 0;
+    if (mode === 'svg') {
+      ratio = nbSvgRatioFromClient(host, clientX);
+    } else {
+      const box = host?.getBoundingClientRect?.();
+      if (box?.width > 0) ratio = Math.max(0, Math.min(1, (clientX - box.left) / box.width));
+    }
+    const span = Math.max(1, maxX - minX);
+    return { ratio, pos: Math.round(minX + ratio * span) };
+  }
+  function nbRoiNormFromRect(rect, clientX, clientY) {
+    if (!rect || !(rect.width > 0) || !(rect.height > 0)) return { nx: 0, ny: 0 };
+    return {
+      nx: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
+      ny: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height)),
+    };
   }
   function nbStripProfileSvg(strip) {
     const profile = strip.profile;
@@ -1476,34 +1932,36 @@
     const baseW = Math.max(120, Math.round(srcW * baseScale));
     const baseH = Math.max(60, Math.round(srcH * baseScale));
     const roi = strip.cropRoi || { x: 0, y: 0, width: srcW, height: srcH };
-    const bx = (roi.x / srcW * baseW).toFixed(1), by = (roi.y / srcH * baseH).toFixed(1);
-    const bw = Math.max(6, roi.width / srcW * baseW).toFixed(1), bh = Math.max(6, roi.height / srcH * baseH).toFixed(1);
+    const bx = (roi.x / srcW * 100).toFixed(3), by = (roi.y / srcH * 100).toFixed(3);
+    const bw = Math.max(1, roi.width / srcW * 100).toFixed(3), bh = Math.max(1, roi.height / srcH * 100).toFixed(3);
     const boxLabel = strip.cropRoi ? (strip.autoCropped ? (NB_BOX_LABELS[strip.boxKind] || '自动聚焦') : '已手动框选') : '当前全图';
-    const zoom = Number(strip.roiZoom || 1), panX = Number(strip.roiPanX || 0), panY = Number(strip.roiPanY || 0);
+    const zoom = Math.max(1, Math.min(6, Number(strip.roiZoom || 1)));
+    const zW = Math.max(1, Math.round(baseW * zoom)), zH = Math.max(1, Math.round(baseH * zoom));
     return `<div class="wb-nb-roi-wrap">
       <div class="wb-nb-roi-bar">
         <strong>原图放大框选</strong>
         <span class="wb-nb-crop-badge">${esc(boxLabel)}</span>
         <span class="work-muted">${srcW}×${srcH} px</span>
-        <button type="button" class="btn btn-xs" data-roi-zoom="${sid}|-0.5">−</button>
-        <span class="wb-nb-roi-zoom-label" data-roi-zoom-label="${sid}">${zoom.toFixed(1)}×</span>
-        <button type="button" class="btn btn-xs" data-roi-zoom="${sid}|0.5">+</button>
-        <button type="button" class="btn btn-xs" data-roi-zoom="${sid}|reset">适应</button>
-        <button type="button" class="btn btn-xs" data-nb-auto-crop="${sid}">重新自动定位</button>
+        <button type="button" class="btn btn-xs" data-roi-zoom="${sid}|out">−</button>
+        <button type="button" class="btn btn-xs wb-nb-zoom-reset" data-roi-zoom="${sid}|reset" data-roi-zoom-label="${sid}" title="点击复位为 100% 适应">${Math.round(zoom * 100)}%</button>
+        <button type="button" class="btn btn-xs" data-roi-zoom="${sid}|in">+</button>
+        <button type="button" class="btn btn-xs" data-nb-auto-crop="${sid}">一键自动定位</button>
         <button type="button" class="btn btn-xs" data-nb-reset-crop="${sid}">重置全图</button>
       </div>
-      <div class="wb-nb-roi-viewport" data-roi-viewport="${sid}" data-base-w="${baseW}" data-base-h="${baseH}" data-src-w="${srcW}" data-src-h="${srcH}">
-        <div class="wb-nb-roi-world" data-roi-world="${sid}" style="width:${baseW}px;height:${baseH}px;transform:translate(${panX.toFixed(1)}px,${panY.toFixed(1)}px) scale(${zoom.toFixed(3)})">
-          <img draggable="false" src="${strip.fullPreviewDataURL || strip.previewDataURL}" alt="原图框选预览" style="width:${baseW}px;height:${baseH}px">
-          <div class="wb-nb-roi-box" data-roi-box="${sid}" style="left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px">
-            <span class="wb-nb-roi-handle" data-roi-handle="nw" data-roi-slot="${sid}"></span>
-            <span class="wb-nb-roi-handle" data-roi-handle="ne" data-roi-slot="${sid}"></span>
-            <span class="wb-nb-roi-handle" data-roi-handle="sw" data-roi-slot="${sid}"></span>
-            <span class="wb-nb-roi-handle" data-roi-handle="se" data-roi-slot="${sid}"></span>
+      <div class="wb-nb-roi-viewport ${spaceHeld ? 'is-space-pan' : ''}" data-roi-viewport="${sid}" data-base-w="${baseW}" data-base-h="${baseH}" data-src-w="${srcW}" data-src-h="${srcH}">
+        <div class="wb-nb-roi-world" data-roi-world="${sid}" data-base-w="${baseW}" data-base-h="${baseH}" style="width:${zW}px;height:${zH}px">
+          <div class="wb-nb-roi-stage" data-roi-stage="${sid}">
+            <img draggable="false" src="${strip.fullPreviewDataURL || strip.previewDataURL}" alt="原图框选预览">
+            <div class="wb-nb-roi-box" data-roi-box="${sid}" style="left:${bx}%;top:${by}%;width:${bw}%;height:${bh}%">
+              <span class="wb-nb-roi-handle" data-roi-handle="nw" data-roi-slot="${sid}"></span>
+              <span class="wb-nb-roi-handle" data-roi-handle="ne" data-roi-slot="${sid}"></span>
+              <span class="wb-nb-roi-handle" data-roi-handle="sw" data-roi-slot="${sid}"></span>
+              <span class="wb-nb-roi-handle" data-roi-handle="se" data-roi-slot="${sid}"></span>
+            </div>
           </div>
         </div>
       </div>
-      <div class="wb-nb-split-hint">滚轮缩放（1×–6×）· 按住 Shift 拖动平移 · 在原图上拉框或拖蓝框四角微调</div>
+      <div class="wb-nb-split-hint">双指滑动原生平移 · ⌘/双指捏合缩放（100%–600%）· 按住 Space/中键拖动平移 · 任意方向拉框或拖四角微调（松手才刷新）</div>
     </div>`;
   }
   function nbStripOverlayHtml(strip) {
@@ -1518,6 +1976,524 @@
       return `<div class="wb-nb-strip-overlay-line ${isSel ? 'is-selected' : ''}" data-nb-split-drag="${pos}" data-nb-slot="${sid}" style="left:${pct.toFixed(2)}%"><button type="button" class="wb-nb-strip-overlay-del" data-nb-split-del="${pos}" data-nb-slot="${sid}" aria-label="删除分割线">×</button></div>`;
     }).join('');
     return `<div class="wb-nb-strip-overlay" data-nb-strip-overlay="${sid}" data-min-x="${start}" data-span-x="${span}"><div class="wb-nb-strip-ghost" data-nb-strip-ghost="${sid}" hidden></div>${lines}</div>`;
+  }
+  function nbGetRoi(strip) {
+    const p = strip?.profile || {};
+    const r = p.roi || strip?.cropRoi;
+    if (r && r.width > 0 && r.height > 0) return { x: Number(r.x || 0), y: Number(r.y || 0), width: Number(r.width), height: Number(r.height) };
+    return {
+      x: 0, y: 0,
+      width: Math.max(1, Number(strip?.sourceWidth || p.width || strip?.previewWidth || 1)),
+      height: Math.max(1, Number(strip?.sourceHeight || p.height || strip?.previewHeight || 1)),
+    };
+  }
+  function nbBoxStagePoint(stageEl, strip, clientX, clientY) {
+    const roi = nbGetRoi(strip);
+    const rect = stageEl?.getBoundingClientRect?.();
+    if (!rect || !(rect.width > 0) || !(rect.height > 0)) {
+      return { x: roi.x, y: roi.y, nx: 0, ny: 0, rx: roi.x, ry: roi.y, rw: roi.width, rh: roi.height };
+    }
+    const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+    return { x: roi.x + nx * roi.width, y: roi.y + ny * roi.height, nx, ny, rx: roi.x, ry: roi.y, rw: roi.width, rh: roi.height };
+  }
+  function computeUniformResize(origBox, handle, pt, roi, allBoxes) {
+    const rx = Number(roi.x || 0), ry = Number(roi.y || 0);
+    const rw = Math.max(8, Number(roi.width || 1)), rh = Math.max(8, Number(roi.height || 1));
+    const minS = 8;
+    let x0 = Number(origBox.x), y0 = Number(origBox.y);
+    let x1 = x0 + Number(origBox.width), y1 = y0 + Number(origBox.height);
+    if (handle.includes('w')) x0 = Math.max(rx, Math.min(x1 - minS, pt.x));
+    if (handle.includes('e')) x1 = Math.min(rx + rw, Math.max(x0 + minS, pt.x));
+    if (handle.includes('n')) y0 = Math.max(ry, Math.min(y1 - minS, pt.y));
+    if (handle.includes('s')) y1 = Math.min(ry + rh, Math.max(y0 + minS, pt.y));
+    const newW = Math.max(minS, Math.min(rw, Math.round(x1 - x0)));
+    const newH = Math.max(minS, Math.min(rh, Math.round(y1 - y0)));
+    // Keep dragged box anchored by its opposite edge/corner.
+    const dragX0 = handle.includes('w') ? (x1 - newW) : x0;
+    const dragY0 = handle.includes('n') ? (y1 - newH) : y0;
+    const dragCx = dragX0 + newW / 2, dragCy = dragY0 + newH / 2;
+    const boxes = (allBoxes || []).map(b => {
+      if (Number(b.number) === Number(origBox.number)) {
+        return { number: b.number, cx: dragCx, cy: dragCy, x: dragX0, y: dragY0, width: newW, height: newH };
+      }
+      const nx = Math.max(rx, Math.min(rx + rw - newW, Number(b.cx) - newW / 2));
+      const ny = Math.max(ry, Math.min(ry + rh - newH, Number(b.cy) - newH / 2));
+      return { number: b.number, cx: nx + newW / 2, cy: ny + newH / 2, x: nx, y: ny, width: newW, height: newH };
+    });
+    return { boxW: newW, boxH: newH, boxes };
+  }
+  function nbGetRefStripForCopy(blot, strip) {
+    const cands = (blot?.strips || []).filter(s =>
+      s.slotId !== strip.slotId && s.path && s.profile?.quantMethod === 'uniform_box' && (s.profile?.bands || []).length > 0
+    );
+    return cands.find(s => s.role === 'internal') || cands[0] || null;
+  }
+  function nbSetCardZoom(slotId, nextZoom, anchorX = null, anchorY = null) {
+    const hit = nbFindStrip(slotId);
+    if (!hit) return;
+    const s = hit.strip;
+    const z1 = Math.max(1, Math.min(6, Math.round(Number(nextZoom || 1) * 100) / 100));
+    let anchor = null;
+    if (anchorX != null && anchorY != null && typeof document !== 'undefined') {
+      const vp = document.querySelector?.(`[data-nb-card-viewport="${slotId}"]`);
+      const world = document.querySelector?.(`[data-nb-card-world="${slotId}"]`);
+      const vr = vp?.getBoundingClientRect?.();
+      const wr = world?.getBoundingClientRect?.();
+      if (vr && wr && wr.width > 0 && wr.height > 0) {
+        const cx = vr.left + anchorX, cy = vr.top + anchorY;
+        anchor = {
+          relX: Math.max(0, Math.min(1, (cx - wr.left) / wr.width)),
+          relY: Math.max(0, Math.min(1, (cy - wr.top) / wr.height)),
+          vx: anchorX, vy: anchorY,
+        };
+      }
+    }
+    if (z1 <= 1.001) { s.cardZoom = 1; s.cardPanX = 0; s.cardPanY = 0; }
+    else { s.cardZoom = z1; }
+    nbApplyCardTransform(slotId, anchor);
+  }
+  function nbApplyCardTransform(slotId, anchor = null) {
+    const hit = nbFindStrip(slotId);
+    if (!hit || typeof document === 'undefined') return;
+    const vp = document.querySelector?.(`[data-nb-card-viewport="${slotId}"]`);
+    const world = document.querySelector?.(`[data-nb-card-world="${slotId}"]`);
+    const label = document.querySelector?.(`[data-nb-card-zoom-label="${slotId}"]`);
+    const z = Math.max(1, Math.min(6, Number(hit.strip.cardZoom || 1)));
+    const baseW = Math.max(1, Number(vp?.dataset?.baseW || world?.dataset?.baseW || 0));
+    const baseH = Math.max(1, Number(vp?.dataset?.baseH || world?.dataset?.baseH || 0));
+    if (world?.style && baseW > 0 && baseH > 0) {
+      const nextW = Math.max(1, Math.round(baseW * z));
+      const nextH = Math.max(1, Math.round(baseH * z));
+      world.style.width = `${nextW}px`;
+      world.style.height = `${nextH}px`;
+      world.style.transform = '';
+      if (vp) {
+        if (z <= 1.001) { vp.scrollLeft = 0; vp.scrollTop = 0; }
+        else if (anchor && vp.clientWidth > 0 && vp.clientHeight > 0) {
+          const padL = nextW < vp.clientWidth ? (vp.clientWidth - nextW) / 2 : 0;
+          const padT = nextH < vp.clientHeight ? (vp.clientHeight - nextH) / 2 : 0;
+          vp.scrollLeft = Math.max(0, Math.round(padL + anchor.relX * nextW - anchor.vx));
+          vp.scrollTop = Math.max(0, Math.round(padT + anchor.relY * nextH - anchor.vy));
+        }
+      }
+    }
+    if (label) label.textContent = `${Math.round(z * 100)}%`;
+  }
+  function nbSetCardTool(slotId, tool) {
+    const hit = nbFindStrip(slotId);
+    if (!hit) return;
+    hit.strip.cardTool = tool === 'pan' ? 'pan' : 'box';
+    const vp = document.querySelector?.(`[data-nb-card-viewport="${slotId}"]`);
+    if (vp?.classList) vp.classList.toggle('is-pan-tool', hit.strip.cardTool === 'pan');
+    const btns = document.querySelectorAll?.(`[data-nb-card-tool^="${slotId}|"]`) || [];
+    for (const b of btns) {
+      const active = b.dataset.nbCardTool === `${slotId}|${hit.strip.cardTool}`;
+      b.classList?.toggle('is-active', active);
+    }
+  }
+  function nbPreviewRotate(slotId, targetDeg) {
+    const hit = nbFindStrip(slotId);
+    if (!hit || typeof document === 'undefined') return;
+    const deg = Number(targetDeg);
+    if (!Number.isFinite(deg)) return;
+    const delta = deg - Number(hit.strip.rotationDeg || 0);
+    const rotCss = Math.abs(delta) > 0.01 ? `rotate(${delta.toFixed(2)}deg)` : '';
+    for (const imgId of [`nb-img-${slotId}`, `nb-drawer-img-${slotId}`]) {
+      const img = $(imgId);
+      if (img?.style) {
+        img.style.transformOrigin = 'center center';
+        img.style.transform = rotCss;
+      }
+    }
+    const lbl = document.querySelector?.(`[data-nb-rot-label="${slotId}"]`);
+    if (lbl) lbl.textContent = `${deg.toFixed(1)}°`;
+    const inp = document.querySelector?.(`[data-nb-rot-input="${slotId}"]`);
+    if (inp && document.activeElement !== inp) inp.value = String(deg);
+  }
+  function nbScheduleRotate(slotId, targetDeg, delayMs = 180) {
+    const hit = nbFindStrip(slotId);
+    if (!hit) return;
+    const deg = Math.round(Number(targetDeg) * 1e4) / 1e4;
+    if (!Number.isFinite(deg) || Math.abs(deg) > 360) return;
+    nbSlotReqSeq.set(slotId, (nbSlotReqSeq.get(slotId) || 0) + 1);
+    nbPreviewRotate(slotId, deg);
+    const prev = nbRotPending.get(slotId);
+    if (prev?.timer) clearTimeout(prev.timer);
+    const projectId = state.project?.projectId;
+    const timer = setTimeout(() => {
+      const cur = nbRotPending.get(slotId);
+      nbRotPending.delete(slotId);
+      if (!cur || !state.project || state.project.projectId !== projectId) return;
+      void nbUpdateStrip(slotId, { rotationDeg: cur.targetDeg });
+    }, delayMs);
+    nbRotPending.set(slotId, { timer, targetDeg: deg });
+  }
+  function nbRememberBoxes(s) {
+    if (!nbRollback.has(s)) nbRollback.set(s, { profile: s.profile, customBoxes: s.customBoxes,
+      boxW: s.boxW, boxH: s.boxH, firstLaneMarker: s.firstLaneMarker, selectedBoxNum: s.selectedBoxNum, markerBandNumbers: s.markerBandNumbers });
+  }
+  function nbApplyOptimisticBoxes(slotId, nextCenters, boxW, boxH) {
+    const hit = nbFindStrip(slotId);
+    if (!hit?.strip?.profile) return;
+    const s = hit.strip;
+    nbRememberBoxes(s);
+    const p = s.profile;
+    const roi = nbGetRoi(s);
+    const rx = roi.x, ry = roi.y, rw = Math.max(1, roi.width), rh = Math.max(1, roi.height);
+    const srcW = Math.max(1, Number(s.sourceWidth || p.width || s.previewWidth || rw));
+    const srcH = Math.max(1, Number(s.sourceHeight || p.height || s.previewHeight || rh));
+    const oldBands = p.bands || [];
+    const sorted = (nextCenters || []).map(c => ({ cx: Number(c.cx), cy: Number(c.cy) }))
+      .filter(c => Number.isFinite(c.cx) && Number.isFinite(c.cy))
+      .sort((a, b) => a.cx - b.cx);
+    if (sorted.length === 0) {
+      s.customBoxes = []; s.boxW = null; s.boxH = null; s.selectedBoxNum = null;
+      s.profile = { ...p, bands: [], boxes: [], boxW: null, boxH: null, peakCount: 0, boundaries: [], totalNetArea: 0, saturatedBandCount: 0 };
+    } else {
+      const uw = Math.max(6, Math.min(srcW, Math.round(Number(boxW || p.boxW || s.boxW || 40))));
+      const uh = Math.max(6, Math.min(srcH, Math.round(Number(boxH || p.boxH || s.boxH || 26))));
+      const bgPx = Math.max(1, Number(p.bgBandPx || s.bgBandPx || 8));
+      const sameSize = p.boxW === uw && p.boxH === uh;
+      const usedOld = new Set();
+      const nextBands = sorted.map((c, idx) => {
+        const bx = Math.max(0, Math.min(srcW - uw, Math.round(c.cx - uw / 2)));
+        const by = Math.max(0, Math.min(srcH - uh, Math.round(c.cy - uh / 2)));
+        let prev = null;
+        if (sameSize) {
+          let bestDist = 28;
+          for (let oi = 0; oi < oldBands.length; oi++) {
+            if (usedOld.has(oi)) continue;
+            const ob = oldBands[oi];
+            const dist = Math.hypot(Number(ob.cx) - c.cx, Number(ob.cy) - c.cy);
+            if (dist < bestDist) { bestDist = dist; prev = ob; usedOld.add(oi); }
+          }
+        }
+        const uy = Math.max(0, by - bgPx), uH = by - uy;
+        const lH = Math.max(0, Math.min(srcH, by + uh + bgPx) - (by + uh));
+        return {
+          ...(prev || {
+            boxArea: uw * uh, rawIntDen: 0, totalArea: 0, netArea: 0, netIntDen: 0,
+            signedNetIntDen: 0, bgMean: 0, bgRawMean: 0, baselineStart: 0, baselineEnd: 0,
+            peakHeight: 0, saturatedCount: 0, saturatedPct: 0, saturatedWarning: false,
+            edgeClamped: false, relativeRatio: null, areaPct: 0,
+          }),
+          number: idx + 1, left: bx, right: bx + uw - 1,
+          cx: Math.round(c.cx * 10) / 10, cy: Math.round(c.cy * 10) / 10,
+          normCx: Math.round(((c.cx - rx) / rw) * 10000) / 10000,
+          box: { x: bx, y: by, width: uw, height: uh },
+          upperRing: { x: bx, y: uy, width: uw, height: uH },
+          lowerRing: { x: bx, y: by + uh, width: uw, height: lH },
+        };
+      });
+      s.customBoxes = sorted; s.boxW = uw; s.boxH = uh;
+      s.profile = {
+        ...p, bands: nextBands, boxes: nextBands.map(b => b.box),
+        boxW: uw, boxH: uh, peakCount: nextBands.length,
+      };
+    }
+    if (!nbPatchStripCard(slotId)) nbPreserveScroll(renderWbNotebook);
+    else nbPatchResults();
+  }
+  async function nbCopyPreviewSvg(mode) {
+    const svgEl = $('stage')?.querySelector?.('.wb-nb-preview-svg');
+    if (!svgEl) return toast('当前没有可复制的 WB 预览图');
+    const vb = String(svgEl.getAttribute?.('viewBox') || '0 0 420 230').trim().split(/[\s,]+/).map(Number);
+    const vw = vb.length === 4 && vb[2] > 0 ? vb[2] : 420;
+    const vh = vb.length === 4 && vb[3] > 0 ? vb[3] : 230;
+    const aspect = vh / vw;
+    const widthMm = 110;
+    const dpi = 300;
+    let fg = '#1e293b';
+    try { const c = window.getComputedStyle?.(svgEl)?.color; if (c) fg = c; } catch (_) {}
+    let svgText = String(svgEl.outerHTML || '');
+    if (!/\bxmlns=/.test(svgText)) svgText = svgText.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+    svgText = svgText.replace(/currentColor/g, fg);
+    // Add crisp white backing rect so Adobe Illustrator & PPT never render transparent black.
+    svgText = svgText.replace(/(<svg[^>]*>)/, `$1<rect x="0" y="0" width="${vw}" height="${vh}" fill="#ffffff"/>`);
+    let pngDataUrl = '';
+    try {
+      if (document.createElement && typeof Image !== 'undefined' && typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+        const pxW = Math.max(64, Math.round(widthMm / 25.4 * dpi));
+        const pxH = Math.max(64, Math.round(pxW * aspect));
+        const canvas = document.createElement('canvas');
+        canvas.width = pxW; canvas.height = pxH;
+        const ctx = canvas.getContext?.('2d');
+        if (ctx) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, pxW, pxH);
+          const url = URL.createObjectURL(new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' }));
+          try {
+            const img = new Image();
+            await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+            ctx.drawImage(img, 0, 0, pxW, pxH);
+            pngDataUrl = canvas.toDataURL('image/png') || '';
+          } finally { URL.revokeObjectURL(url); }
+        }
+      }
+    } catch (_) { pngDataUrl = ''; }
+    if (mode === 'bitmap' && !pngDataUrl) return toast('当前环境不支持离屏位图复制');
+    const res = await call('host.copyToClipboard', { mode: mode === 'vector' ? 'vector' : 'bitmap', svgText, pngBase64: pngDataUrl, dpi, width: vw, height: vh, widthMm, aspect });
+    if (res?.copied) {
+      toast(mode === 'vector'
+        ? '已复制矢量图到剪贴板，可直接 ⌘V 粘贴到 Adobe Illustrator（可编辑）或 PPT'
+        : `已复制 ${dpi} DPI 高清位图到剪贴板，可直接 ⌘V 粘贴到 PPT / Word`);
+    }
+  }
+  function nbOpenSvgCtxMenu(clientX, clientY) {
+    if (typeof document === 'undefined' || !document.createElement) return false;
+    nbCloseCtxMenu();
+    nbCtxState = { slotId: '__preview_svg__', bandNumber: null, x: clientX, y: clientY };
+    const menu = document.createElement('div');
+    menu.id = 'wb-nb-ctx-menu';
+    menu.className = 'wb-nb-ctx-menu';
+    menu.setAttribute?.('role', 'menu');
+    menu.innerHTML = `<button type="button" class="wb-nb-ctx-item" data-nb-svg-copy="vector">复制矢量图到剪贴板（贴 AI / PPT）</button>
+      <button type="button" class="wb-nb-ctx-item" data-nb-svg-copy="bitmap">复制高清位图到剪贴板（贴 PPT / Word）</button>`;
+    document.body?.appendChild?.(menu);
+    const vw = (typeof window !== 'undefined' && window.innerWidth) || 1280;
+    const vh = (typeof window !== 'undefined' && window.innerHeight) || 800;
+    const mw = menu.offsetWidth || 260, mh = menu.offsetHeight || 76;
+    menu.style.left = `${Math.round(Math.max(8, Math.min(vw - mw - 8, Number(clientX || 0))))}px`;
+    menu.style.top = `${Math.round(Math.max(8, Math.min(vh - mh - 8, Number(clientY || 0))))}px`;
+    return true;
+  }
+  function nbCloseCtxMenu() {
+    nbCtxState = null;
+    if (typeof document === 'undefined') return;
+    document.getElementById?.('wb-nb-ctx-menu')?.remove?.();
+    document.getElementById?.('wb-nb-ctx-sub')?.remove?.();
+  }
+  function nbRenderCtxSubmenu(anchorEl) {
+    if (typeof document === 'undefined' || !nbCtxState || !document.createElement) return;
+    document.getElementById?.('wb-nb-ctx-sub')?.remove?.();
+    const hit = nbFindStrip(nbCtxState.slotId);
+    if (!hit?.strip) return;
+    const curQm = hit.strip.profile?.quantMethod === 'profile_peak' ? 'profile_peak' : 'uniform_box';
+    const sub = document.createElement('div');
+    sub.id = 'wb-nb-ctx-sub';
+    sub.className = 'wb-nb-ctx-sub';
+    sub.setAttribute?.('role', 'menu');
+    sub.innerHTML = `<button type="button" class="wb-nb-ctx-item ${curQm === 'uniform_box' ? 'is-checked' : ''}" data-nb-ctx="qmethod|uniform_box">${curQm === 'uniform_box' ? '✓ ' : ''}等宽框逐道（推荐）</button>
+      <button type="button" class="wb-nb-ctx-item ${curQm === 'profile_peak' ? 'is-checked' : ''}" data-nb-ctx="qmethod|profile_peak">${curQm === 'profile_peak' ? '✓ ' : ''}波峰切分（旧版）</button>`;
+    document.body?.appendChild?.(sub);
+    const ar = anchorEl?.getBoundingClientRect?.() || { right: nbCtxState.x + 176, left: nbCtxState.x, top: nbCtxState.y };
+    const vw = (typeof window !== 'undefined' && window.innerWidth) || 1280;
+    const vh = (typeof window !== 'undefined' && window.innerHeight) || 800;
+    const sw = sub.offsetWidth || 188, sh = sub.offsetHeight || 72;
+    const left = (ar.right + sw + 6 <= vw) ? ar.right + 2 : Math.max(8, ar.left - sw - 2);
+    const top = Math.max(8, Math.min(vh - sh - 8, ar.top));
+    sub.style.left = `${Math.round(left)}px`;
+    sub.style.top = `${Math.round(top)}px`;
+    anchorEl?.classList?.add('is-open');
+  }
+  function nbOpenCtxMenu(slotId, bandNumber, clientX, clientY) {
+    if (typeof document === 'undefined' || !document.createElement) return false;
+    const hit = nbFindStrip(slotId);
+    if (!hit?.strip?.profile) return false;
+    nbCloseCtxMenu();
+    const s = hit.strip;
+    const allBands = s.profile.bands || [];
+    const hasBoxes = allBands.length > 0;
+    const bNum = bandNumber != null ? Number(bandNumber) : null;
+    const isMarker = bNum != null && (s.markerBandNumbers || []).map(Number).includes(bNum);
+    nbCtxState = { slotId, bandNumber: bNum, x: clientX, y: clientY };
+    const menu = document.createElement('div');
+    menu.id = 'wb-nb-ctx-menu';
+    menu.className = 'wb-nb-ctx-menu';
+    menu.setAttribute?.('role', 'menu');
+    const boxItems = bNum != null
+      ? `<button type="button" class="wb-nb-ctx-item is-danger" data-nb-ctx="delete-box">删除此框</button>
+         <button type="button" class="wb-nb-ctx-item" data-nb-ctx="toggle-marker">${isMarker ? '取消 Marker' : '标为 Marker（忽略）'}</button>
+         <div class="wb-nb-ctx-sep"></div>` : '';
+    menu.innerHTML = `${boxItems}
+      <button type="button" class="wb-nb-ctx-item" data-nb-ctx="clear-boxes" ${hasBoxes ? '' : 'disabled'}>清空全部框</button>
+      <button type="button" class="wb-nb-ctx-item" data-nb-ctx="auto-detect">自动找条带</button>
+      <button type="button" class="wb-nb-ctx-item" data-nb-ctx-sub="qmethod"><span>切换测量方式</span><span class="wb-nb-ctx-arrow">▸</span></button>
+      <div class="wb-nb-ctx-sep"></div>
+      <button type="button" class="wb-nb-ctx-item" data-nb-ctx="reset-zoom">复位缩放 100%</button>`;
+    document.body?.appendChild?.(menu);
+    const vw = (typeof window !== 'undefined' && window.innerWidth) || 1280;
+    const vh = (typeof window !== 'undefined' && window.innerHeight) || 800;
+    const mw = menu.offsetWidth || 184, mh = menu.offsetHeight || (bNum != null ? 220 : 145);
+    const left = Math.max(8, Math.min(vw - mw - 8, Number(clientX || 0)));
+    const top = Math.max(8, Math.min(vh - mh - 8, Number(clientY || 0)));
+    menu.style.left = `${Math.round(left)}px`;
+    menu.style.top = `${Math.round(top)}px`;
+    return true;
+  }
+  async function nbDeleteBox(slotId, bandNumber) {
+    const hit = nbFindStrip(slotId);
+    if (!hit?.strip?.profile?.bands) return;
+    nbRememberBoxes(hit.strip);
+    const delNum = Number(bandNumber);
+    const next = hit.strip.profile.bands.filter(b => Number(b.number) !== delNum).map(b => ({ cx: b.cx, cy: b.cy }));
+    hit.strip.markerBandNumbers = (hit.strip.markerBandNumbers || []).map(Number)
+      .filter(n => n !== delNum).map(n => (n > delNum ? n - 1 : n));
+    if (Number(hit.strip.selectedBoxNum) === delNum) hit.strip.selectedBoxNum = null;
+    else if (hit.strip.selectedBoxNum != null && Number(hit.strip.selectedBoxNum) > delNum) {
+      hit.strip.selectedBoxNum = Number(hit.strip.selectedBoxNum) - 1;
+    }
+    const bw = hit.strip.profile.boxW || hit.strip.boxW;
+    const bh = hit.strip.profile.boxH || hit.strip.boxH;
+    // 0ms optimistic local removal + instant DOM patch BEFORE async RPC.
+    nbApplyOptimisticBoxes(slotId, next, bw, bh);
+    const patch = next.length === 0
+      ? { quantMethod: 'uniform_box', customBoxes: [], boxW: null, boxH: null }
+      : { quantMethod: 'uniform_box', boxW: bw, boxH: bh, customBoxes: next };
+    await nbUpdateStrip(slotId, patch);
+  }
+  async function nbClearBoxes(slotId) {
+    const hit = nbFindStrip(slotId);
+    if (!hit) return;
+    nbRememberBoxes(hit.strip);
+    hit.strip.markerBandNumbers = [];
+    hit.strip.firstLaneMarker = false;
+    hit.strip.selectedBoxNum = null;
+    // 0ms optimistic clear + instant DOM patch BEFORE async RPC.
+    nbApplyOptimisticBoxes(slotId, [], null, null);
+    await nbUpdateStrip(slotId, { quantMethod: 'uniform_box', customBoxes: [], boxW: null, boxH: null });
+  }
+  async function nbApplyBoxLayout(dstId, srcId) {
+    const dst = nbFindStrip(dstId), src = nbFindStrip(srcId);
+    if (!dst?.strip || !src?.strip?.profile?.bands?.length) return false;
+    const sp = src.strip.profile;
+    const sRoi = nbGetRoi(src.strip), dRoi = nbGetRoi(dst.strip);
+    const mapped = sp.bands.map(b => ({
+      cx: dRoi.x + ((b.cx - sRoi.x) / Math.max(1, sRoi.width)) * dRoi.width,
+      cy: dRoi.y + ((b.cy - sRoi.y) / Math.max(1, sRoi.height)) * dRoi.height,
+    }));
+    await nbUpdateStrip(dstId, {
+      quantMethod: 'uniform_box', boxW: sp.boxW, boxH: sp.boxH,
+      bgBandPx: sp.bgBandPx || 8, customBoxes: mapped,
+    });
+    toast(`已套用「${src.strip.proteinName || src.strip.imageFile}」的 ${mapped.length} 个框`);
+    return true;
+  }
+  function nbUniformBoxOverlayHtml(strip, blot, interactive = true) {
+    const p = strip?.profile;
+    if (!p || p.quantMethod !== 'uniform_box') return '';
+    const roi = nbGetRoi(strip);
+    const rx = roi.x, ry = roi.y, rw = Math.max(1, roi.width), rh = Math.max(1, roi.height);
+    const sid = esc(strip.slotId);
+    const allBands = nbAllStripBands(strip);
+    const selNum = strip.selectedBoxNum != null ? Number(strip.selectedBoxNum) : null;
+    const handles = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+    const items = allBands.map(b => {
+      if (!b.box) return '';
+      const bx = Number(b.box.x), by = Number(b.box.y), bw = Number(b.box.width), bh = Number(b.box.height);
+      const l = ((bx - rx) / rw * 100).toFixed(2), t = ((by - ry) / rh * 100).toFixed(2);
+      const ww = (bw / rw * 100).toFixed(2), hh = (bh / rh * 100).toFixed(2);
+      const tag = b.isMarker ? 'M' : `L${b.laneIndex}`;
+      const isSel = interactive && selNum === Number(b.number);
+      const tip = `${tag} · 净灰度 ${Math.round(b.netIntDen ?? b.netArea ?? 0).toLocaleString('en-US')} · 背景均值 ${Number(b.bgMean ?? 0).toFixed(1)} · 框 ${bw}×${bh} px · 饱和 ${((b.saturatedPct || 0) * 100).toFixed(1)}%`;
+      const ur = b.upperRing && b.upperRing.height > 0
+        ? `<span class="wb-nb-ubox-ring" data-nb-ring-u="${b.number}" style="left:${((b.upperRing.x - rx) / rw * 100).toFixed(2)}%;top:${((b.upperRing.y - ry) / rh * 100).toFixed(2)}%;width:${(b.upperRing.width / rw * 100).toFixed(2)}%;height:${(b.upperRing.height / rh * 100).toFixed(2)}%"></span>` : '';
+      const lr = b.lowerRing && b.lowerRing.height > 0
+        ? `<span class="wb-nb-ubox-ring" data-nb-ring-l="${b.number}" style="left:${((b.lowerRing.x - rx) / rw * 100).toFixed(2)}%;top:${((b.lowerRing.y - ry) / rh * 100).toFixed(2)}%;width:${(b.lowerRing.width / rw * 100).toFixed(2)}%;height:${(b.lowerRing.height / rh * 100).toFixed(2)}%"></span>` : '';
+      const delBtn = interactive ? `<button type="button" class="wb-nb-ubox-del" data-nb-box-del="${b.number}" data-nb-slot="${sid}" aria-label="删除测量框">×</button>` : '';
+      const hHtml = interactive ? handles.map(h => `<span class="wb-nb-ubox-handle" data-nb-box-handle="${h}" data-nb-box-num="${b.number}" data-nb-slot="${sid}"></span>`).join('') : '';
+      const dragAttr = interactive ? `data-nb-box-drag="${b.number}" data-nb-slot="${sid}"` : '';
+      return `${ur}${lr}<div class="wb-nb-ubox ${b.isMarker ? 'is-marker' : ''} ${b.saturatedWarning ? 'is-saturated' : ''} ${isSel ? 'is-selected' : ''}" ${dragAttr} style="left:${l}%;top:${t}%;width:${ww}%;height:${hh}%" title="${esc(tip)}"><span class="wb-nb-ubox-tag">${tag}</span>${delBtn}${hHtml}</div>`;
+    }).join('');
+    const ghost = interactive ? `<span class="wb-nb-stamp-ghost-ring" data-nb-ghost-u="${sid}" hidden></span><span class="wb-nb-stamp-ghost-ring" data-nb-ghost-l="${sid}" hidden></span><div class="wb-nb-stamp-ghost" data-nb-stamp-ghost="${sid}" hidden></div><span class="wb-nb-size-pill" data-nb-size-pill="${sid}" hidden></span>` : '';
+    const ovAttr = interactive
+      ? `data-nb-box-overlay="${sid}" data-rx="${rx}" data-ry="${ry}" data-rw="${rw}" data-rh="${rh}" data-box-w="${p.boxW || ''}" data-box-h="${p.boxH || ''}" data-bg-px="${p.bgBandPx || strip.bgBandPx || 8}"`
+      : `data-nb-box-preview="${sid}"`;
+    return `<div class="wb-nb-box-overlay" ${ovAttr}>${items}${ghost}</div>`;
+  }
+  function nbApplyVisualToSlot(slotId) {
+    const hit = nbFindStrip(slotId);
+    if (!hit || typeof document.querySelectorAll !== 'function') return;
+    const b = Math.max(0.5, Math.min(2.5, Number(hit.strip.visualBrightness ?? 1.0)));
+    const c = Math.max(0.5, Math.min(3.0, Number(hit.strip.visualContrast ?? 1.0)));
+    const filt = (Math.abs(b - 1) < 1e-3 && Math.abs(c - 1) < 1e-3) ? '' : `brightness(${b.toFixed(2)}) contrast(${c.toFixed(2)})`;
+    document.querySelectorAll(`#nb-img-${slotId}, #nb-drawer-img-${slotId}`).forEach(img => { img.style.filter = filt; });
+  }
+  function nbResultsInnerHtml(nb, blot, res) {
+    const mergeBar = nb.blots.length > 1 ? `<div class="wb-nb-merge-bar"><span>合并重复胶（各胶各自归 1 后汇总）：</span>${nb.blots.map(b =>
+      `<label style="display:inline-flex;align-items:center;gap:4px"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="checkbox" data-nb-merge="${esc(b.id)}" ${nb.mergeBlotIds.includes(b.id) ? 'checked' : ''}>${esc(b.name)}</label>`).join('')}</div>` : '';
+    const targetTabs = res.targetNames.length > 1 ? `<div class="wb-nb-target-tabs">${res.targetNames.map(tn =>
+      `<button type="button" class="wb-nb-blot-tab ${tn === res.activeTarget ? 'is-active' : ''}" data-nb-target-tab="${esc(tn)}">${esc(tn)}</button>`).join('')}</div>` : '';
+    const resRowsHtml = res.rows.map(r => `<tr class="${r.excluded ? 'is-excluded' : ''}">
+      ${nb.blots.length > 1 ? `<td>${esc(r.blotId)}</td>` : ''}<td class="num">L${r.laneIndex}</td><td>${esc(r.group)}</td>
+      <td class="num">${Math.round(r.targetValue).toLocaleString('en-US')}${r.saturatedWarning ? ` <span class="wb-nb-sat-badge">过曝</span>` : ''}</td>${res.hasDenom ? `<td class="num">${Math.round(r.internalValue).toLocaleString('en-US')}</td><td class="num">${Number(r.rawRatio).toFixed(3)}</td>` : ''}
+      <td class="num"><strong>${res.hasDenom && res.useFold && res.ok ? `${Number(r.normalizedValue).toFixed(2)}×` : (res.hasDenom ? Number(r.rawRatio).toFixed(3) : Math.round(r.targetValue).toLocaleString('en-US'))}</strong></td></tr>`).join('');
+    return `<div class="wb-nb-sec-hd"><h3 class="wb-nb-sec-title"><span class="wb-nb-sec-step">3</span>实时结果速览（0 延迟自动重算，无需手动写入）</h3>
+      ${res.hasDenom ? `<div class="pux-sync-tabs" style="margin:0"><button type="button" class="pux-sync-tab ${nb.normMode !== 'ratio' ? 'is-active' : ''}" data-nb-norm="fold_change_per_blot">对照组均值归 1（推荐）</button><button type="button" class="pux-sync-tab ${nb.normMode === 'ratio' ? 'is-active' : ''}" data-nb-norm="ratio">纯比值（目的 ÷ 内参）</button></div>` : ''}</div>
+      ${mergeBar}${targetTabs}
+      ${res.hasDenom && nb.normMode !== 'ratio' && res.controlGroups.length > 1 ? `<div class="wb-nb-merge-bar"><span>归 1 基准对照组：</span><select class="work-select" id="nb-control-group" data-nb-control="1">${options(res.controlGroups, res.controlGroup)}</select></div>` : ''}
+      ${res.error ? `<div class="error-line" style="margin-bottom:8px">${esc(res.error)}</div>` : ''}
+      ${res.warnings.length ? `<div class="wb-nb-mismatch-banner" style="margin-bottom:8px">${esc(res.warnings[0])}</div>` : ''}
+      <div class="wb-nb-results-grid">
+        <div class="work-table-wrap"><table class="wb-pair-table"><thead><tr>${nb.blots.length > 1 ? '<th>胶块</th>' : ''}<th class="num">泳道</th><th>分组</th><th class="num">目的净灰度</th>${res.hasDenom ? '<th class="num">分母净灰度</th><th class="num">比值</th>' : ''}<th class="num">${res.hasDenom && res.useFold ? '相对表达量' : (res.hasDenom ? '比值' : '原始净灰度')}</th></tr></thead>
+          <tbody>${resRowsHtml || `<tr><td colspan="${nb.blots.length > 1 ? 7 : 6}">尚未载入目的蛋白条带图</td></tr>`}</tbody></table></div>
+        <div class="wb-nb-preview-box">${nbPreviewSvg(res)}</div>
+      </div>
+      <div class="wb-nb-cta-bar">
+        <span class="work-muted" style="font-size:11.5px">${res.ok ? `共 ${res.rows.filter(r => !r.excluded).length} 个有效泳道 · ${esc(res.unit)}` : '放入条带图后即可一键导出或送进 Prism'}</span>
+        <div class="wb-nb-cta-actions">
+          <button type="button" class="btn" id="nb-copy-tsv" data-action="nb-copy-tsv" ${res.ok ? '' : 'disabled'}>复制完整数据（贴进 Excel）</button>
+          <button type="button" class="btn" id="nb-send-prism" data-action="nb-send-prism" ${res.ok && !nb.sendingToPrism ? '' : 'disabled'}>${nb.sendingToPrism ? '正在送达 Prism…' : '送到 Prism 精修与出图 →'}</button>
+        </div>
+      </div>`;
+  }
+  function nbPatchResults() {
+    if (state.scene !== 'wb' || state.quant.mode !== 'wb' || state.quant.wbLayout === 'legacy') return false;
+    const sec = $('nb-results-section');
+    if (!sec || !('innerHTML' in sec)) return false;
+    const nb = ensureNotebook(), blot = nbActiveBlot(), res = nbComputeResults();
+    const saveHint = nb.syncStatus === 'saving' ? ' · 正在自动保存…' : nb.syncStatus === 'saved' ? ' · 已自动存盘' : nb.syncStatus === 'error' ? ' · 自动存盘重试中' : '';
+    sec.innerHTML = nbResultsInnerHtml(nb, blot, res);
+    const st = $('nb-status');
+    if (st) { st.textContent = res.statusText + saveHint; st.className = `wb-nb-status is-${res.statusTone}`; }
+    const topBtn = $('nb-send-prism-top');
+    if (topBtn) {
+      topBtn.disabled = !(res.ok && !nb.sendingToPrism);
+      topBtn.textContent = nb.sendingToPrism ? '正在送达 Prism…' : '送到 Prism 精修与出图 →';
+    }
+    return true;
+  }
+  function nbPatchStripCard(slotId) {
+    if (state.scene !== 'wb' || state.quant.mode !== 'wb' || state.quant.wbLayout === 'legacy') return false;
+    const oldEl = $('stage')?.querySelector?.(`[data-nb-strip="${slotId}"]`);
+    if (!oldEl || typeof oldEl.replaceWith !== 'function' || typeof document.createElement !== 'function') return false;
+    const nb = ensureNotebook(), blot = nbActiveBlot();
+    const strip = blot.strips.find(s => s.slotId === slotId);
+    if (!strip) return false;
+    const images = selectFiles(['.png', '.tif', '.tiff', '.jpg', '.jpeg']);
+    const res = nbComputeResults();
+    const loadedStrips = blot.strips.filter(s => s.path && s.profile);
+    const oldCardImg = oldEl.querySelector?.(`#nb-img-${slotId}`);
+    const oldDrawerImg = oldEl.querySelector?.(`#nb-drawer-img-${slotId}`);
+    const tmp = document.createElement('div');
+    tmp.innerHTML = nbStripCardHtml(blot, strip, images, res, loadedStrips);
+    const nextEl = tmp.firstElementChild || tmp.firstChild;
+    if (!nextEl) return false;
+    // Reuse unchanged <img> DOM elements to eliminate async decode flicker & scroll collapse.
+    const nextCardImg = nextEl.querySelector?.(`#nb-img-${slotId}`);
+    if (oldCardImg && nextCardImg && oldCardImg.getAttribute?.('src') === strip.previewDataURL) {
+      oldCardImg.style.cssText = nextCardImg.style.cssText;
+      nextCardImg.replaceWith(oldCardImg);
+    }
+    const nextDrawerImg = nextEl.querySelector?.(`#nb-drawer-img-${slotId}`);
+    if (oldDrawerImg && nextDrawerImg && oldDrawerImg.getAttribute?.('src') === strip.previewDataURL) {
+      oldDrawerImg.style.cssText = nextDrawerImg.style.cssText;
+      nextDrawerImg.replaceWith(oldDrawerImg);
+    }
+    const oldCardVp = oldEl.querySelector?.(`[data-nb-card-viewport="${slotId}"]`);
+    const savedCardSL = oldCardVp ? Number(oldCardVp.scrollLeft || 0) : 0;
+    const savedCardST = oldCardVp ? Number(oldCardVp.scrollTop || 0) : 0;
+    const oldRoiVp = oldEl.querySelector?.(`[data-roi-viewport="${slotId}"]`);
+    const savedRoiSL = oldRoiVp ? Number(oldRoiVp.scrollLeft || 0) : 0;
+    const savedRoiST = oldRoiVp ? Number(oldRoiVp.scrollTop || 0) : 0;
+    oldEl.replaceWith(nextEl);
+    const newCardVp = nextEl.querySelector?.(`[data-nb-card-viewport="${slotId}"]`);
+    if (newCardVp && (savedCardSL || savedCardST)) { newCardVp.scrollLeft = savedCardSL; newCardVp.scrollTop = savedCardST; }
+    const newRoiVp = nextEl.querySelector?.(`[data-roi-viewport="${slotId}"]`);
+    if (newRoiVp && (savedRoiSL || savedRoiST)) { newRoiVp.scrollLeft = savedRoiSL; newRoiVp.scrollTop = savedRoiST; }
+    nbAlignBubblesToImage();
+    return true;
   }
   function nbStripCardHtml(blot, strip, images, res, denomCandidates) {
     const isInternal = strip.role === 'internal';
@@ -1547,25 +2523,32 @@
           </div>
         </div></div>`;
     }
+    const qMethod = strip.profile?.quantMethod === 'profile_peak' ? 'profile_peak' : 'uniform_box';
+    const allBands = nbAllStripBands(strip);
     const { x0: roiX, w: roiW } = nbStripImgXSpan(strip);
-    const bubbles = tBands.map(b => {
+    const bubbles = allBands.map(b => {
       const rel = ((b.left + b.right) / 2 - roiX) / roiW;
       const pct = Math.max(1.5, Math.min(98.5, rel * 100));
+      if (b.isMarker) {
+        return `<span class="wb-nb-bubble is-marker" data-nb-bubble-marker="${b.number}" data-nb-rel="${rel.toFixed(4)}" style="left:${pct.toFixed(2)}%" title="Marker（已忽略，不编号不参与计算）">M</span>`;
+      }
       const excl = laneMap.get(Number(b.laneIndex))?.included === false;
       return `<span class="wb-nb-bubble ${excl ? 'is-excluded' : ''}" data-nb-bubble-lane="${b.laneIndex}" data-nb-rel="${rel.toFixed(4)}" style="left:${pct.toFixed(2)}%">${b.laneIndex}</span>`;
     }).join('');
-    const valsHtml = tBands.map(b => {
+    const valsHtml = allBands.map(b => {
+      if (b.isMarker) {
+        return `<div class="wb-nb-val-chip is-marker" data-nb-band-chip="${b.number}"><span>M</span><strong>已忽略</strong><button type="button" class="wb-nb-marker-btn" data-nb-marker="${slotId}|${b.number}" title="取消 Marker 标记，重新纳入编号与计算">取消 Marker</button></div>`;
+      }
       const excl = laneMap.get(Number(b.laneIndex))?.included === false;
       const pr = rowByLane.get(Number(b.laneIndex));
-      let display = fmt(b.netArea);
-      let isFc = false;
-      if (!isInternal && pr && dStrip && res.ok) {
-        display = res.useFold ? `${Number(pr.normalizedValue).toFixed(2)}×` : Number(pr.rawRatio).toFixed(3);
-        isFc = true;
-      } else if (!isInternal && !dStrip) {
-        display = Math.round(b.netArea).toLocaleString('en-US');
-      }
-      return `<div class="wb-nb-val-chip ${excl ? 'is-excluded' : ''} ${isFc ? 'is-fc' : ''}"><span>L${b.laneIndex}</span><strong>${esc(display)}</strong></div>`;
+      const rawNet = Math.round(Number(b.netIntDen ?? b.netArea ?? 0)).toLocaleString('en-US');
+      const ratioPill = (!isInternal && pr && dStrip && res.ok)
+        ? `<span class="wb-nb-val-ratio">÷ 内参 ${Number(pr.rawRatio).toFixed(2)}${res.useFold ? ` · 归1 ${Number(pr.normalizedValue).toFixed(2)}×` : ''}</span>` : '';
+      const satBadge = b.saturatedWarning
+        ? `<span class="wb-nb-sat-badge">⚠️ 过曝 ${(Number(b.saturatedPct || 0) * 100).toFixed(1)}%（定量可能偏低）</span>` : '';
+      return `<div class="wb-nb-val-chip ${excl ? 'is-excluded' : ''} ${ratioPill ? 'is-fc' : ''}" data-nb-band-chip="${b.number}">
+        <span>L${b.laneIndex}</span><span class="wb-nb-val-k">净灰度</span><strong>${esc(rawNet)}</strong>${ratioPill}${satBadge}
+        <button type="button" class="wb-nb-marker-btn" data-nb-marker="${slotId}|${b.number}" title="标为蛋白 Marker（跳过不编号不参与计算）">标为 Marker</button></div>`;
     }).join('');
     const denomSelect = !isInternal ? `<select class="work-select" data-nb-denom="${slotId}" aria-label="选择分母条带" style="height:26px;font-size:11.5px">
       <option value="auto" ${strip.denominatorSlotId === 'auto' ? 'selected' : ''}>分母：默认内参</option>
@@ -1573,55 +2556,128 @@
       <option value="none" ${strip.denominatorSlotId === 'none' ? 'selected' : ''}>不归一化（仅看灰度）</option></select>` : '';
     const quickChips = isInternal ? `<span class="wb-protein-chips">${WB_INTERNAL_PRESETS.map(p => `<button type="button" class="btn btn-xs" data-nb-preset-prot="${slotId}|${esc(p)}">${esc(p)}</button>`).join('')}</span>` : '';
     const cropBadge = strip.cropRoi ? `<span class="wb-nb-crop-badge">${esc(strip.autoCropped ? (NB_BOX_LABELS[strip.boxKind] || '自动聚焦') : '已框选')}</span>` : '';
+    const bitBadge = (strip.profile?.bitDepth || strip.bitDepth) === 16 ? '<span class="pill p-info">16-bit</span>' : '';
+    const markerCnt = allBands.length - tBands.length;
+    const markerBadge = markerCnt > 0 ? `<span class="pill p-neutral">忽略 ${markerCnt} Marker</span>` : '';
+    const satCnt = Number(strip.profile?.saturatedBandCount || 0);
+    const satStripBadge = satCnt > 0 ? `<span class="wb-nb-sat-badge">⚠️ ${satCnt} 道过曝</span>` : '';
     const laneGoal = Math.max(1, blot.lanes.length || tBands.length || 6);
-    const drawer = strip.expanded ? `<div class="wb-nb-drawer" id="nb-drawer-${slotId}">
-      ${nbRoiEditorHtml(strip)}
-      <div class="wb-nb-drawer-bar">
+    const activeDrawerTab = strip.drawerTab === 'crop' ? 'crop' : 'splits';
+    const markerPills = allBands.map(b =>
+      `<button type="button" class="wb-nb-marker-pill ${b.isMarker ? 'is-active' : ''}" data-nb-marker="${slotId}|${b.number}">${b.isMarker ? `M (#${b.number})` : `L${b.laneIndex}`}</button>`
+    ).join('');
+    const suggRot = Number(strip.profile?.suggestedRotationDeg || 0);
+    const autoStraightBtn = Math.abs(suggRot) >= 0.3
+      ? `<button type="button" class="btn btn-xs wb-nb-straighten-btn" data-nb-auto-straighten="${slotId}|${suggRot}">一键自动拉直（${suggRot > 0 ? '+' : ''}${suggRot.toFixed(1)}°）</button>` : '';
+    const visB = Number(strip.visualBrightness ?? 1.0), visC = Number(strip.visualContrast ?? 1.0);
+    const visFilter = nbVisualFilterStyle(strip);
+    const modeSeg = `<span class="wb-nb-qmethod-seg" role="group" aria-label="定量方法">
+      <button type="button" class="${qMethod === 'uniform_box' ? 'is-active' : ''}" data-nb-qmethod="${slotId}|uniform_box">等宽框逐道（推荐）</button>
+      <button type="button" class="${qMethod === 'profile_peak' ? 'is-active' : ''}" data-nb-qmethod="${slotId}|profile_peak">波峰切分</button>
+    </span>`;
+    const boxBar = qMethod === 'uniform_box' ? `<div class="wb-nb-drawer-bar">
+      <label class="work-muted" style="font-size:11.5px">框宽 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" type="number" min="6" max="400" style="width:54px;height:24px" data-nb-box-opt="${slotId}|boxW" value="${esc(strip.profile?.boxW || strip.boxW || '')}"></label>
+      <label class="work-muted" style="font-size:11.5px">框高 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" type="number" min="6" max="300" style="width:54px;height:24px" data-nb-box-opt="${slotId}|boxH" value="${esc(strip.profile?.boxH || strip.boxH || '')}"></label>
+      <label class="work-muted" style="font-size:11.5px">背景环 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" type="number" min="1" max="64" style="width:48px;height:24px" data-nb-box-opt="${slotId}|bgBandPx" value="${esc(strip.profile?.bgBandPx || strip.bgBandPx || 8)}"></label>
+      <label class="work-muted" style="font-size:11.5px">背景法 <select class="work-select" data-nb-box-opt="${slotId}|bgMethod"><option value="ring_mean" ${(strip.profile?.bgMethod || strip.bgMethod) !== 'ring_median' ? 'selected' : ''}>环带均值（ImageJ）</option><option value="ring_median" ${(strip.profile?.bgMethod || strip.bgMethod) === 'ring_median' ? 'selected' : ''}>环带中位数</option></select></label>
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;cursor:pointer"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="checkbox" data-nb-first-marker="${slotId}" ${strip.firstLaneMarker ? 'checked' : ''}>首道=Marker</label>
+    </div>` : '';
+    const visualBar = `<div class="wb-nb-visual-bar">
+      <label>亮度 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="range" min="0.5" max="2.5" step="0.05" data-nb-visual="${slotId}|brightness" value="${visB.toFixed(2)}"><span id="nb-vb-${slotId}">${visB.toFixed(2)}</span></label>
+      <label>对比度 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="range" min="0.5" max="3.0" step="0.05" data-nb-visual="${slotId}|contrast" value="${visC.toFixed(2)}"><span id="nb-vc-${slotId}">${visC.toFixed(2)}</span></label>
+      <button type="button" class="btn btn-xs" data-nb-reset-visual="${slotId}">重置视图</button>
+      <span class="wb-nb-visual-hint">仅视觉增强，定量始终读取原始像素</span>
+    </div>`;
+    const interactiveCanvas = qMethod === 'uniform_box'
+      ? `<div class="wb-nb-split-toolbar"><span class="wb-nb-split-hint">${allBands.length ? '直接可在上方主卡片操作：左键盖章加框 · 拖边角同步改大小 · 右键拖画布 · 右键菜单删框/清空/切换测量法' : '直接在上方主卡片按住左键拉出第 1 个框（右键菜单可自动找条带或切换波峰切分）'}</span></div>`
+      : `<div class="wb-nb-split-toolbar">
+          <span class="wb-nb-split-hint">点空白处加线 · 拖线微调 · 点顶部×/右键删线</span>
+          <div class="wb-nb-split-actions">
+            <button type="button" class="btn btn-xs" data-nb-equal-split="${slotId}|${laneGoal}">一键按当前 ${laneGoal} 孔均分</button>
+            <button type="button" class="btn btn-xs" data-nb-reset-splits="${slotId}">恢复自动分割</button>
+          </div>
+        </div>
+        <div class="wb-nb-strip-canvas is-split-editor"><div class="wb-nb-drawer-strip" data-nb-drawer-strip="${slotId}"><img id="nb-drawer-img-${slotId}" draggable="false" src="${strip.previewDataURL}" style="${visFilter}" alt="${esc(strip.proteinName || strip.imageFile)} 放大分割视图">${nbStripOverlayHtml(strip)}</div></div>
+        ${nbStripProfileSvg(strip)}`;
+    const drawerBody = activeDrawerTab === 'crop'
+      ? `${visualBar}${nbRoiEditorHtml(strip)}<div class="wb-nb-drawer-bar" style="justify-content:flex-end"><button type="button" class="btn btn-primary btn-xs" data-nb-drawer-tab="${slotId}|splits">完成框选，返回调分割线 →</button></div>`
+      : `<div class="wb-nb-drawer-bar">
         <span class="work-muted" style="font-size:11.5px">拉直旋转</span>
         <button type="button" class="btn btn-xs" data-nb-rot="${slotId}|-0.5">−0.5°</button>
         <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" type="number" step="any" min="-360" max="360" style="width:68px;height:24px" data-nb-rot-input="${slotId}" value="${esc(strip.rotationDeg)}">
         <button type="button" class="btn btn-xs" data-nb-rot="${slotId}|0.5">+0.5°</button>
         <button type="button" class="btn btn-xs" data-nb-rot="${slotId}|0">0°</button>
-        <button type="button" class="btn btn-xs" data-nb-rot="${slotId}|-90">−90°</button>
-        <button type="button" class="btn btn-xs" data-nb-rot="${slotId}|90">+90°</button>
+        ${autoStraightBtn}
+        ${modeSeg}
+        <button type="button" class="btn btn-xs" data-nb-auto-crop="${slotId}">一键自动定位</button>
+      </div>
+      ${boxBar}
+      <div class="wb-nb-drawer-bar">
+        <label class="work-muted" style="font-size:11.5px">极性 <select class="work-select" data-nb-opt="${slotId}|polarity"><option value="dark_bands" ${strip.polarity === 'dark_bands' ? 'selected' : ''}>深色条带（白底）</option><option value="bright_bands" ${strip.polarity === 'bright_bands' ? 'selected' : ''}>浅色条带（黑底）</option></select></label>
+        ${qMethod === 'uniform_box' ? '' : `<label class="work-muted" style="font-size:11.5px">基线 <select class="work-select" data-nb-opt="${slotId}|baseline"><option value="local" ${strip.baseline === 'local' ? 'selected' : ''}>局部基线</option><option value="global_min" ${strip.baseline === 'global_min' ? 'selected' : ''}>全局最低</option><option value="none" ${strip.baseline === 'none' ? 'selected' : ''}>不扣基线</option></select></label>`}
+        <label class="work-muted" style="font-size:11.5px">灵敏度 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" type="number" min="0" max="1" step="0.05" style="width:62px;height:24px" data-nb-opt="${slotId}|sensitivity" value="${esc(strip.sensitivity)}"></label>
         <span class="wb-lane-tools">
           <button type="button" class="btn btn-xs" data-nb-lane-shift="${slotId}|-1">泳道 −1</button>
           <button type="button" class="btn btn-xs" data-nb-lane-shift="${slotId}|1">泳道 +1</button>
-          <button type="button" class="btn btn-xs" data-nb-lane-shift="${slotId}|reset">重置泳道</button>
         </span>
-      </div>
-      <div class="wb-nb-drawer-bar">
-        <label class="work-muted" style="font-size:11.5px">极性 <select class="work-select" data-nb-opt="${slotId}|polarity"><option value="dark_bands" ${strip.polarity === 'dark_bands' ? 'selected' : ''}>深色条带（白底）</option><option value="bright_bands" ${strip.polarity === 'bright_bands' ? 'selected' : ''}>浅色条带（黑底）</option></select></label>
-        <label class="work-muted" style="font-size:11.5px">基线 <select class="work-select" data-nb-opt="${slotId}|baseline"><option value="local" ${strip.baseline === 'local' ? 'selected' : ''}>局部基线</option><option value="global_min" ${strip.baseline === 'global_min' ? 'selected' : ''}>全局最低</option><option value="none" ${strip.baseline === 'none' ? 'selected' : ''}>不扣基线</option></select></label>
-        <label class="work-muted" style="font-size:11.5px">灵敏度 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" type="number" min="0" max="1" step="0.05" style="width:62px;height:24px" data-nb-opt="${slotId}|sensitivity" value="${esc(strip.sensitivity)}"></label>
         <select class="work-select" data-nb-pick-image="${slotId}" style="margin-left:auto">${fileOpts.replace('从项目选择条带图…', '更换图片…')}</select>
         <button type="button" class="btn btn-xs" data-nb-toggle-drawer="${slotId}">收起</button>
       </div>
-      <div class="wb-nb-split-toolbar">
-        <span class="wb-nb-split-hint">点空白处加线 · 拖线微调 · 点顶部×/右键删线</span>
-        <div class="wb-nb-split-actions">
-          <button type="button" class="btn btn-xs" data-nb-equal-split="${slotId}|${laneGoal}">一键按当前 ${laneGoal} 孔均分</button>
-          <button type="button" class="btn btn-xs" data-nb-reset-splits="${slotId}">恢复自动分割</button>
-        </div>
+      ${visualBar}
+      <div class="wb-nb-marker-bar"><span>点此忽略蛋白 Marker（其余自动从 L1 顺排）：</span>${markerPills}</div>
+      ${interactiveCanvas}`;
+    const drawer = strip.expanded ? `<div class="wb-nb-drawer" id="nb-drawer-${slotId}">
+      <div class="wb-nb-drawer-tabs" role="tablist" aria-label="微调工具切换">
+        <button type="button" class="wb-nb-drawer-tab ${activeDrawerTab === 'splits' ? 'is-active' : ''}" data-nb-drawer-tab="${slotId}|splits">① 调分割线与波峰</button>
+        <button type="button" class="wb-nb-drawer-tab ${activeDrawerTab === 'crop' ? 'is-active' : ''}" data-nb-drawer-tab="${slotId}|crop">② 重新框选原图区域</button>
       </div>
-      <div class="wb-nb-strip-canvas"><div class="wb-nb-strip-stage wb-nb-drawer-strip" data-nb-drawer-strip="${slotId}"><img draggable="false" src="${strip.previewDataURL}" alt="${esc(strip.proteinName || strip.imageFile)} 放大分割视图">${nbStripOverlayHtml(strip)}</div></div>
-      ${nbStripProfileSvg(strip)}
+      ${drawerBody}
     </div>` : '';
+    const cardBoxOverlay = qMethod === 'uniform_box' ? nbUniformBoxOverlayHtml(strip, blot, true) : '';
+    const cZoom = Math.max(1, Math.min(6, Number(strip.cardZoom || 1)));
+    const cardTools = qMethod === 'uniform_box' ? `<div class="wb-nb-card-tools">
+      <span class="wb-nb-card-hint">${allBands.length === 0 ? '左键拉第 1 框定大小 · 右键拖画布 · 右键菜单可自动找条带/切换测量方式' : `左键盖章加框（${strip.profile?.boxW || ''}×${strip.profile?.boxH || ''} px）· 拖角改大小 · 右键拖画布/右键菜单`}</span>
+      <div class="wb-nb-card-tools-right">
+        <button type="button" class="btn btn-xs" data-nb-card-zoom="${slotId}|out">−</button>
+        <button type="button" class="btn btn-xs wb-nb-zoom-reset" data-nb-card-zoom="${slotId}|reset" data-nb-card-zoom-label="${slotId}" title="点击复位为 100% 适应">${Math.round(cZoom * 100)}%</button>
+        <button type="button" class="btn btn-xs" data-nb-card-zoom="${slotId}|in">+</button>
+      </div>
+    </div>` : '';
+    const zeroBoxNote = qMethod === 'uniform_box' && allBands.length === 0
+      ? `<div class="wb-nb-empty-box-note"><span>当前 0 框 · 在上方图片第 1 条带上按住左键拉出第 1 个框（或右键选择「自动找条带」/「切换测量方式」）。</span></div>` : '';
+    const roiInfo = nbGetRoi(strip);
+    const cardScale = Math.min(820 / Math.max(1, roiInfo.width), 260 / Math.max(1, roiInfo.height));
+    const cardDispW = Math.max(160, Math.round(roiInfo.width * cardScale));
+    const cardDispH = Math.max(96, Math.round(roiInfo.height * cardScale));
+    const cardWorldW = Math.max(1, Math.round(cardDispW * cZoom));
+    const cardWorldH = Math.max(1, Math.round(cardDispH * cZoom));
+    const cardCanvasHtml = qMethod === 'uniform_box'
+      ? `<div class="wb-nb-card-viewport ${spaceHeld ? 'is-space-pan' : ''}" data-nb-card-viewport="${slotId}" data-nb-canvas="${slotId}" data-base-w="${cardDispW}" data-base-h="${cardDispH}">
+          <div class="wb-nb-card-world" data-nb-card-world="${slotId}" data-base-w="${cardDispW}" data-base-h="${cardDispH}" style="width:${cardWorldW}px;height:${cardWorldH}px">
+            <div class="wb-nb-strip-img-stage" data-nb-img-stage="${slotId}">
+              <img id="nb-img-${slotId}" draggable="false" src="${strip.previewDataURL}" style="${visFilter}" alt="${esc(strip.proteinName || strip.imageFile)}">${cardBoxOverlay}
+            </div>
+          </div>
+        </div>`
+      : `<div class="wb-nb-strip-canvas" data-nb-canvas="${slotId}"><div class="wb-nb-strip-stage ${strip.cropRoi ? '' : 'is-tight'}" style="position:relative"><img id="nb-img-${slotId}" draggable="false" src="${strip.previewDataURL}" style="${visFilter}" alt="${esc(strip.proteinName || strip.imageFile)}">${cardBoxOverlay}</div><div class="wb-nb-band-strip"><div class="wb-nb-bubble-layer">${bubbles}</div></div></div>`;
     return `<div class="wb-nb-strip ${isInternal ? 'is-internal' : 'is-target'} ${mismatch ? 'is-mismatch' : ''}" data-nb-strip="${slotId}">
       <div class="wb-nb-strip-hd">
-        <div class="wb-nb-strip-meta"><span class="wb-nb-role-tag">${roleTag}</span>${nameHtml}${cropBadge}${quickChips}
-          <span class="work-muted" style="font-size:11.5px">${esc(strip.imageFile)} · ${tBands.length} 道 · ${Number(strip.rotationDeg || 0).toFixed(1)}°</span></div>
+        <div class="wb-nb-strip-meta"><span class="wb-nb-role-tag">${roleTag}</span>${nameHtml}${cropBadge}${bitBadge}${markerBadge}${satStripBadge}${quickChips}
+          <span class="work-muted" style="font-size:11.5px">${esc(strip.imageFile)} · ${tBands.length} 道 · <span data-nb-rot-label="${slotId}">${Number(strip.rotationDeg || 0).toFixed(1)}°</span> · ${qMethod === 'uniform_box' ? (allBands.length ? `等宽框 ${strip.profile?.boxW || ''}×${strip.profile?.boxH || ''}` : '0 框') : '波峰切分'}</span></div>
         <div class="wb-nb-strip-actions">${denomSelect}
-          <button type="button" class="btn btn-sm" data-nb-toggle-drawer="${slotId}">${strip.expanded ? '收起微调' : '重新框选 / 微调条带'}</button>
+          <button type="button" class="btn btn-sm" data-nb-toggle-drawer="${slotId}">${strip.expanded ? '收起精修' : '更多精修（旋转/裁切/亮度）'}</button>
           ${canRemove ? `<button type="button" class="btn btn-xs" data-nb-remove-strip="${slotId}" title="移除此条带">×</button>` : ''}</div>
       </div>
-      ${mismatch ? `<div class="wb-nb-mismatch-banner">⚠️ 当前检出 ${tBands.length} 道，分母「${esc(dStrip.proteinName || dStrip.imageFile)}」有 ${dBands.length} 道（差 ${Math.abs(tBands.length - dBands.length)} 道）；点「重新框选 / 微调条带」即可增删分割线或平移泳道号。</div>` : ''}
-      <div class="wb-nb-strip-canvas" data-nb-canvas="${slotId}"><div class="wb-nb-strip-stage ${strip.cropRoi ? '' : 'is-tight'}"><img id="nb-img-${slotId}" draggable="false" src="${strip.previewDataURL}" alt="${esc(strip.proteinName || strip.imageFile)}"></div><div class="wb-nb-band-strip"><div class="wb-nb-bubble-layer">${bubbles}</div></div></div>
-      <div class="wb-nb-lane-values">${valsHtml}</div>
+      ${mismatch ? `<div class="wb-nb-mismatch-banner">⚠️ 当前检出 ${tBands.length} 道，分母「${esc(dStrip.proteinName || dStrip.imageFile)}」有 ${dBands.length} 道（差 ${Math.abs(tBands.length - dBands.length)} 道）；可直接删/加测量框或右键选「自动找条带」。</div>` : ''}
+      ${cardTools}
+      ${cardCanvasHtml}
+      ${zeroBoxNote}
+      ${allBands.length ? `<div class="wb-nb-lane-values">${valsHtml}</div>` : ''}
       ${drawer}
     </div>`;
   }
   function renderWbNotebook() {
+    const prevScroll = $('stage')?.querySelector?.('.work-content')?.scrollTop ?? null;
     const nb = ensureNotebook();
     const blot = nbActiveBlot();
     const images = selectFiles(['.png', '.tif', '.tiff', '.jpg', '.jpeg']);
@@ -1640,20 +2696,14 @@
         <button type="button" class="wb-nb-lane-toggle" data-nb-lane-toggle="${l.laneIndex}">${excl ? '已排除·恢复' : '排除本孔'}</button>
       </div>`;
     }).join('')}</div>` : '<div class="work-muted" style="font-size:12px">放入第一张条带图后，自动按检出条带数生成 L1…LN 上样孔位。</div>';
-    const mergeBar = nb.blots.length > 1 ? `<div class="wb-nb-merge-bar"><span>合并重复胶（各胶各自归 1 后汇总）：</span>${nb.blots.map(b =>
-      `<label style="display:inline-flex;align-items:center;gap:4px"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="checkbox" data-nb-merge="${esc(b.id)}" ${nb.mergeBlotIds.includes(b.id) ? 'checked' : ''}>${esc(b.name)}</label>`).join('')}</div>` : '';
-    const targetTabs = res.targetNames.length > 1 ? `<div class="wb-nb-target-tabs">${res.targetNames.map(tn =>
-      `<button type="button" class="wb-nb-blot-tab ${tn === res.activeTarget ? 'is-active' : ''}" data-nb-target-tab="${esc(tn)}">${esc(tn)}</button>`).join('')}</div>` : '';
-    const resRowsHtml = res.rows.map(r => `<tr class="${r.excluded ? 'is-excluded' : ''}">
-      ${nb.blots.length > 1 ? `<td>${esc(r.blotId)}</td>` : ''}<td class="num">L${r.laneIndex}</td><td>${esc(r.group)}</td>
-      <td class="num">${fmt(r.targetValue)}</td>${res.hasDenom ? `<td class="num">${fmt(r.internalValue)}</td><td class="num">${Number(r.rawRatio).toFixed(3)}</td>` : ''}
-      <td class="num"><strong>${res.hasDenom && res.useFold && res.ok ? `${Number(r.normalizedValue).toFixed(2)}×` : (res.hasDenom ? Number(r.rawRatio).toFixed(3) : Math.round(r.targetValue).toLocaleString('en-US'))}</strong></td></tr>`).join('');
     const legacyRows = quantImageRows();
     const saveHint = nb.syncStatus === 'saving' ? ' · 正在自动保存…' : nb.syncStatus === 'saved' ? ' · 已自动存盘' : nb.syncStatus === 'error' ? ' · 自动存盘重试中' : '';
-    $('stage').innerHTML = `<div class="work-content"><div class="quant-head"><div class="mode-seg">${modeTabs}</div><span class="pill p-info">一页式 WB 实验记录本 · ImageJ1 对齐</span></div>
+    const autoCropOn = !!state.userPresets?.wbAutoCrop;
+    $('stage').innerHTML = `<div class="work-content"><div class="quant-head"><div class="mode-seg">${modeTabs}</div><span class="pill p-info">一页式 WB 实验记录本 · ImageJ 金标准等宽框</span></div>
       <div class="wb-nb" id="wb-notebook">
         <div class="wb-nb-topbar">
-          <div class="wb-nb-blots">${blotTabs}<button type="button" class="btn btn-sm" id="nb-add-blot" data-action="nb-add-blot">＋ 加一块重复胶</button></div>
+          <div class="wb-nb-blots">${blotTabs}<button type="button" class="btn btn-sm" id="nb-add-blot" data-action="nb-add-blot">＋ 加一块重复胶</button>
+            <label class="wb-nb-autocrop-toggle" title="开启后导入 4:3 大图会自动聚焦膜区；关闭则保留完整原图由你手动框选"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="checkbox" id="nb-auto-crop-toggle" ${autoCropOn ? 'checked' : ''}><span>自动框选条带</span></label></div>
           <div class="wb-nb-top-right">
             <span class="wb-nb-status is-${res.statusTone}" id="nb-status">${esc(res.statusText + saveHint)}</span>
             <button type="button" class="btn btn-primary" id="nb-send-prism-top" data-action="nb-send-prism" ${res.ok && !nb.sendingToPrism ? '' : 'disabled'}>${nb.sendingToPrism ? '正在送达 Prism…' : '送到 Prism 精修与出图 →'}</button>
@@ -1670,29 +2720,11 @@
         </section>
         <section class="wb-nb-card">
           <div class="wb-nb-sec-hd"><h3 class="wb-nb-sec-title"><span class="wb-nb-sec-step">2</span>条带贴纸区（上下垂直对齐，一眼看清）</h3>
-            <span class="work-muted" style="font-size:11.5px">2D 净积分光密度已与 ImageJ1 1.54p 对齐</span></div>
+            <span class="work-muted" style="font-size:11.5px">等宽框 + 上下局部环带扣背景与 ImageJ1 1.54p 严格等价</span></div>
           <div class="wb-nb-strips">${blot.strips.map(s => nbStripCardHtml(blot, s, images, res, loadedStrips)).join('')}</div>
           <div style="margin-top:10px"><button type="button" class="btn btn-sm" id="nb-add-target" data-action="nb-add-target">＋ 再贴一条同胶目的蛋白</button></div>
         </section>
-        <section class="wb-nb-card">
-          <div class="wb-nb-sec-hd"><h3 class="wb-nb-sec-title"><span class="wb-nb-sec-step">3</span>实时结果速览（0 延迟自动重算，无需手动写入）</h3>
-            ${res.hasDenom ? `<div class="pux-sync-tabs" style="margin:0"><button type="button" class="pux-sync-tab ${nb.normMode !== 'ratio' ? 'is-active' : ''}" data-nb-norm="fold_change_per_blot">对照组均值归 1（推荐）</button><button type="button" class="pux-sync-tab ${nb.normMode === 'ratio' ? 'is-active' : ''}" data-nb-norm="ratio">纯比值（目的 ÷ 内参）</button></div>` : ''}</div>
-          ${mergeBar}${targetTabs}
-          ${res.hasDenom && nb.normMode !== 'ratio' && res.controlGroups.length > 1 ? `<div class="wb-nb-merge-bar"><span>归 1 基准对照组：</span><select class="work-select" id="nb-control-group" data-nb-control="1">${options(res.controlGroups, res.controlGroup)}</select></div>` : ''}
-          ${res.error ? `<div class="error-line" style="margin-bottom:8px">${esc(res.error)}</div>` : ''}
-          <div class="wb-nb-results-grid">
-            <div class="work-table-wrap"><table class="wb-pair-table"><thead><tr>${nb.blots.length > 1 ? '<th>胶块</th>' : ''}<th class="num">泳道</th><th>分组</th><th class="num">目的灰度</th>${res.hasDenom ? '<th class="num">分母灰度</th><th class="num">比值</th>' : ''}<th class="num">${res.hasDenom && res.useFold ? '相对表达量' : (res.hasDenom ? '比值' : '净积分光密度')}</th></tr></thead>
-              <tbody>${resRowsHtml || `<tr><td colspan="${nb.blots.length > 1 ? 7 : 6}">尚未载入目的蛋白条带图</td></tr>`}</tbody></table></div>
-            <div class="wb-nb-preview-box">${nbPreviewSvg(res)}</div>
-          </div>
-          <div class="wb-nb-cta-bar">
-            <span class="work-muted" style="font-size:11.5px">${res.ok ? `共 ${res.rows.filter(r => !r.excluded).length} 个有效泳道 · ${esc(res.unit)}` : '放入条带图后即可一键导出或送进 Prism'}</span>
-            <div class="wb-nb-cta-actions">
-              <button type="button" class="btn" id="nb-copy-tsv" data-action="nb-copy-tsv" ${res.ok ? '' : 'disabled'}>复制完整数据（贴进 Excel）</button>
-              <button type="button" class="btn" id="nb-send-prism" data-action="nb-send-prism" ${res.ok && !nb.sendingToPrism ? '' : 'disabled'}>${nb.sendingToPrism ? '正在送达 Prism…' : '送到 Prism 精修与出图 →'}</button>
-            </div>
-          </div>
-        </section>
+        <section class="wb-nb-card" id="nb-results-section">${nbResultsInnerHtml(nb, blot, res)}</section>
         <details class="wb-nb-advanced" id="wb-nb-advanced" ${nb.advancedOpen ? 'open' : ''}>
           <summary>高级与兼容工具（单框精测 / 历史原始记录 · ${legacyRows.length} 条）</summary>
           <div class="wb-nb-advanced-body">
@@ -1701,6 +2733,16 @@
           </div>
         </details>
       </div></div>`;
+    if (prevScroll != null) {
+      const sc2 = $('stage')?.querySelector?.('.work-content');
+      if (sc2) sc2.scrollTop = prevScroll;
+      if (prevScroll > 0 && typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => {
+          const sc3 = $('stage')?.querySelector?.('.work-content');
+          if (sc3 && sc3.scrollTop === 0) sc3.scrollTop = prevScroll;
+        });
+      }
+    }
     if (typeof document.querySelectorAll === 'function') {
       document.querySelectorAll('.wb-nb-strip-stage img').forEach(img => {
         if (!img.complete) img.addEventListener?.('load', nbAlignBubblesToImage, { once: true });
@@ -1903,8 +2945,8 @@
     const comparisons = result.multipleComparisons?.comparisons || [];
     const comparisonRows = comparisons.map(c => `<tr><td>${esc(c.groupA?.name || c.group1Name || c.group1 || '')} vs ${esc(c.groupB?.name || c.group2Name || c.group2 || '')}</td><td>${fmt(c.meanDifference ?? c.difference)}</td><td>${fmt(c.adjustedPValue ?? c.adjustedP)}</td></tr>`).join('');
     const statHead = result.method?.includes('anova') ? 'Prism 单因素 ANOVA' : '真实双样本 t 检验';
-    const statCards = result.method?.includes('anova') ? `<div class="metric-grid cols-3"><div class="metric-card"><div class="metric-label">F (${esc(anova.dfBetween)}，${esc(anova.dfWithin)})</div><div class="metric-value copy-text">${fmt(values.fValue)}</div></div><div class="metric-card"><div class="metric-label">P 值</div><div class="metric-value copy-text">${values.pValue == null ? '—' : Number(values.pValue).toPrecision(12)}</div></div><div class="metric-card"><div class="metric-label">η²</div><div class="metric-value copy-text">${fmt(values.etaSquared)}</div></div></div>` :
-      `<div class="metric-grid cols-3"><div class="metric-card"><div class="metric-label">t / df</div><div class="metric-value copy-text">${fmt(values.t)} / ${fmt(values.df)}</div></div><div class="metric-card"><div class="metric-label">P 值</div><div class="metric-value copy-text">${values.pValue == null ? '—' : Number(values.pValue).toPrecision(12)}</div></div><div class="metric-card"><div class="metric-label">均值差</div><div class="metric-value copy-text">${fmt(values.difference)}</div></div></div>`;
+    const statCards = result.method?.includes('anova') ? `<div class="metric-grid cols-3"><div class="metric-card"><div class="metric-label">F (${esc(anova.dfBetween)}，${esc(anova.dfWithin)})</div><div class="metric-value copy-text">${fmt(values.fValue)}</div></div><div class="metric-card"><div class="metric-label">P 值</div><div class="metric-value copy-text">${humanP(values.pValue)}</div></div><div class="metric-card"><div class="metric-label">η²</div><div class="metric-value copy-text">${fmt(values.etaSquared)}</div></div></div>` :
+      `<div class="metric-grid cols-3"><div class="metric-card"><div class="metric-label">t / df</div><div class="metric-value copy-text">${fmt(values.t)} / ${fmt(values.df)}</div></div><div class="metric-card"><div class="metric-label">P 值</div><div class="metric-value copy-text">${humanP(values.pValue)}</div></div><div class="metric-card"><div class="metric-label">均值差</div><div class="metric-value copy-text">${fmt(values.difference)}</div></div></div>`;
     return `<div class="work-content"><div class="work-grid"><section class="work-card"><h2 class="work-title">数据与统计</h2>${sourceTabs}${filters}
       <p class="work-muted">数据源：${imageSource ? 'gray_records.xlsx · ImageJ1 测量记录' : esc(state.grid?.path || '实验组/对照组工作簿')} · 仅编辑当前来源；更改后立即重算。</p>${inputGrid}</section>
       <aside class="work-card"><h3 class="work-title">${statHead}</h3>
@@ -1917,24 +2959,33 @@
       </aside></div></div>`;
   }
   function fmt(value) { return value == null || !Number.isFinite(Number(value)) ? '—' : Number(value).toPrecision(7); }
+  function cleanPaperDisplay(text) {
+    return String(text == null ? '' : text)
+      .replace(/P\s*=\s*P\s*=/g, 'P =')
+      .replace(/P\s*=\s*(\d+\.\d{5,})/g, (_, num) => {
+        const v = Number(num);
+        if (!Number.isFinite(v)) return 'P = ' + num;
+        return v < 0.0001 ? 'P < 0.0001' : `P = ${v.toFixed(4)}`;
+      });
+  }
   function renderPaper() {
     const d = state.document;
     const paragraphs = d?.blocks || [];
-    const paper = `<div class="doc-paper">${paragraphs.map(p => `<p class="doc-block" data-block-id="${esc(p.id)}">${esc(p.text)}</p>`).join('') || '<p class="work-muted">文档无段落或格式不在支持子集中。</p>'}</div>`;
+    const paper = `<div class="doc-paper">${paragraphs.map(p => `<p class="doc-block" data-block-id="${esc(p.id)}">${esc(cleanPaperDisplay(p.text))}</p>`).join('') || '<p class="work-muted">文档无段落或格式不在支持子集中。</p>'}</div>`;
     const refs = state.references?.entries || [];
     const citationList = (d?.citations || []).map(c => `<div class="file-item copy-text"><span>${esc(c.displayText || c.entryId)}</span><span class="work-muted">${esc(c.pageLabel || '')}</span></div>`).join('');
     const bibliography = (d?.bibliography || []).map(item => `<div class="file-item copy-text">${esc(typeof item === 'string' ? item : item.text)}</div>`).join('');
     const stats = state.stats?.result?.values || {};
     $('stage').innerHTML = `<div class="work-content"><div class="work-row" style="margin:0 0 10px"><strong>打开 DOCX</strong>${fileSelect('document-file', selectFiles(['.docx']), d?.path, 'document-file')}<span class="work-muted">${esc(d?.path || '无可读 DOCX')}</span></div><div class="work-grid ${state.splitPaper ? '' : 'is-solo'}">
       <section>${paper}<div class="work-actions"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="paper-text" placeholder="插入一段正文…"><button class="btn" data-action="document-insert">插入正文</button></div></section>
-      ${state.splitPaper ? `<aside class="work-card"><h3 class="work-title">实时结果对照</h3><div class="metric-card"><div class="metric-label">动态 P 值</div><div class="metric-value copy-text">${stats.pValue == null || d?.dynamic?.stale ? '—' : Number(stats.pValue).toPrecision(12)}</div><div class="status-line paper-source-status">${d?.dynamic?.stale ? '当前分析样本不足或来源已变化；动态字段已标为待刷新。' : `版本 ${esc(d?.dynamic?.bindingVersion || d?.dynamic?.documentVersion || '—')} · 同步`}</div></div>
-        <div class="metric-card" style="margin-top:8px"><div class="metric-label">冻结快照</div><div class="metric-value copy-text">${esc(d?.frozen?.display || '—')}</div><div class="status-line">${esc(d?.frozen?.bindingVersion || '固定版本')} · 显式升级前保持不变</div></div>
+      ${state.splitPaper ? `<aside class="work-card"><h3 class="work-title">实时结果对照</h3><div class="metric-card"><div class="metric-label">动态 P 值</div><div class="metric-value copy-text">${stats.pValue == null || d?.dynamic?.stale ? '—' : humanP(stats.pValue)}</div><div class="status-line paper-source-status">${d?.dynamic?.stale ? '当前分析样本不足或来源已变化；动态字段已标为待刷新。' : `版本 ${esc(d?.dynamic?.bindingVersion || d?.dynamic?.documentVersion || '—')} · 同步`}</div></div>
+        <div class="metric-card" style="margin-top:8px"><div class="metric-label">冻结快照</div><div class="metric-value copy-text">${esc(cleanPaperDisplay(d?.frozen?.display || '—'))}</div><div class="status-line">${esc(d?.frozen?.bindingVersion || '固定版本')} · 显式升级前保持不变</div></div>
         <div class="work-actions"><button class="btn" data-action="upgrade-frozen">显式升级冻结快照</button></div>
         <h3 class="work-title" style="margin-top:16px">正文引文</h3><div>${citationList || '<p class="work-muted">尚未插入引文</p>'}</div>
         <div class="work-row" style="margin-top:10px"><select class="work-select" id="citation-style"><option value="numeric" ${d?.style === 'numeric' ? 'selected' : ''}>数字型</option><option value="author-year" ${d?.style === 'author-year' ? 'selected' : ''}>作者-年份</option></select>
           <select class="work-select" id="citation-ref">${refs.map(r => `<option value="${esc(r.entryId)}">${esc(r.title)}</option>`).join('')}</select><button class="btn btn-primary" data-action="insert-citation" ${refs.length ? '' : 'disabled'}>插入引文</button></div>
         <h3 class="work-title" style="margin-top:14px">参考文献表</h3>${bibliography || '<p class="work-muted">插入引文后生成。</p>'}</aside>` : ''}
-      </div><p class="status-line">文档：${esc(d?.path || '不可用')} · 存储：${esc(d?.saveStage || 'clean')}</p></div>`;
+      </div><p class="status-line">文档：${esc(d?.path || '不可用')} · 存储：${esc(humanSaveStage(d?.saveStage || 'clean'))}</p></div>`;
   }
   function renderArchive() {
     const r = state.references;
@@ -1954,11 +3005,11 @@
       </section>
       <aside class="work-card"><h3 class="work-title">三步安全归档</h3>
         <div class="status-line">项目：${esc(state.project?.projectPath)}</div>
-        <div class="status-line">当前阶段：${esc(stage)} · 待写草稿文件 ${Object.keys(state.project?.fileErrors || {}).length === 0 ? '' : '· 有格式读取限制'}</div>
+        <div class="status-line">当前阶段：${esc(humanSaveStage(stage))}${Object.keys(state.project?.fileErrors || {}).length === 0 ? '' : ' · 有格式读取限制'}</div>
         <div class="work-actions"><button class="btn" data-action="save-draft" ${stage === 'clean' ? 'disabled' : ''}>1 保存工作站草稿</button>
           <button class="btn" data-action="confirm-version" ${stage !== 'draft' ? 'disabled' : ''}>2 确认项目版本</button>
           <button class="btn btn-primary" data-action="commit-original" ${stage !== 'confirmed' ? 'disabled' : ''}>3 自动备份并原子更新原件</button></div>
-        <p class="work-muted">前两步只写入项目内 `.labarchive_workstation`；第三步逐文件核对原件 SHA-256，不匹配时停止。</p>
+        <p class="work-muted">前两步只写入项目内 <code>.labarchive_workstation</code>；第三步逐文件核对原件 SHA-256，不匹配时停止。</p>
         <h3 class="work-title" style="margin-top:18px">项目文件与格式限制</h3>
         <div class="file-list">${(state.project?.files || []).map(f => `<div class="file-item"><span>${esc(f.path)}</span><span class="work-muted">${esc(f.extension)} · ${esc(f.bytes)} B</span></div>`).join('')}</div>
         ${Object.entries(state.project?.fileErrors || {}).map(([path, error]) => `<div class="error-line">${esc(path)} · ${esc(error.message || error.code)} · 原件保留</div>`).join('')}
@@ -2254,15 +3305,15 @@
     if (action === 'profile-write' || action === 'wb-conflict-replace' || action === 'wb-conflict-new-blot') {
       const profile = state.quant.profile;
       if (!profile || rotationJob || openingImage || state.quant.scanning || state.writingBatch) return;
-      const bands = profile.bands.map(b => ({ number: b.number, included: b.included !== false,
+      const writeBands = profile.bands.map(b => ({ number: b.number, included: b.included !== false,
         laneIndex: Math.max(1, Number(b.laneIndex || b.number)),
         group: b.group.trim(), label: b.label.trim() || `条带${b.number}` }));
-      if (bands.some(b => b.included && !b.group)) return toast('请补全纳入条带的组名');
+      if (writeBands.some(b => b.included && !b.group)) return toast('请补全纳入条带的组名');
       state.writingBatch = true;
       syncWriteButton();
       const projectId = state.project.projectId;
       const policy = action === 'wb-conflict-replace' ? 'replace' : (action === 'wb-conflict-new-blot' ? 'new_blot' : 'ask');
-      const reqParams = { profileId: profile.profileId, bands,
+      const reqParams = { profileId: profile.profileId, bands: writeBands,
         referencePeak: state.quant.referencePeak,
         blotId: state.quant.blotId,
         proteinRole: state.quant.proteinRole,
@@ -2486,6 +3537,11 @@
       else if (el.dataset.action === 'image-select' && el.value) await openImage(el.value, state.quant.channel);
       else if (el.id === 'quant-channel' && el.value) await openImage(state.image?.path, el.value);
       else if (el.id === 'quant-group') state.quant.group = el.value;
+      else if (el.id === 'nb-auto-crop-toggle') {
+        const out = await call('presets.settings', { wbAutoCrop: !!el.checked });
+        if (out && typeof out === 'object') state.userPresets = out;
+        toast(el.checked ? '已开启自动框选：导入新 4:3 大图将自动聚焦膜区' : '已关闭自动框选：导入新图将保留完整原图');
+      }
       else if (el.dataset.nbPickImage && el.value) await nbOpenStripImage(el.dataset.nbPickImage, el.value);
       else if (el.dataset.nbDenom) {
         const hit = nbFindStrip(el.dataset.nbDenom);
@@ -2497,9 +3553,27 @@
         if (el.checked) set.add(el.dataset.nbMerge); else set.delete(el.dataset.nbMerge);
         nb.mergeBlotIds = [...set]; render();
       }
+      else if (el.dataset.nbBoxOpt) {
+        const [sid, key] = el.dataset.nbBoxOpt.split('|');
+        const val = key === 'bgMethod' ? el.value : Math.max(1, Math.round(Number(el.value || 1)));
+        await nbUpdateStrip(sid, { [key]: val });
+      }
+      else if (el.dataset.nbFirstMarker) {
+        const sid = el.dataset.nbFirstMarker, hit = nbFindStrip(sid);
+        if (hit) {
+          const on = !!el.checked;
+          hit.strip.firstLaneMarker = on;
+          const set = new Set((hit.strip.markerBandNumbers || []).map(Number));
+          if (on) set.add(1); else set.delete(1);
+          hit.strip.markerBandNumbers = [...set].sort((a, b) => a - b);
+          nbScheduleSave();
+          if (!nbPatchStripCard(sid)) nbPreserveScroll(renderWbNotebook);
+          else nbPatchResults();
+        }
+      }
       else if (el.dataset.nbRotInput) {
         const angle = Number(el.value);
-        if (Number.isFinite(angle)) await nbUpdateStrip(el.dataset.nbRotInput, { rotationDeg: angle });
+        if (Number.isFinite(angle)) nbScheduleRotate(el.dataset.nbRotInput, angle, 180);
       }
       else if (el.dataset.nbOpt) {
         const [sid, key] = el.dataset.nbOpt.split('|');
@@ -2664,7 +3738,7 @@
       }
       return;
     }
-    if (el.dataset.nbRename) {
+    if (el?.dataset?.nbRename) {
       if (key === 'Enter') {
         event.preventDefault();
         const hit = nbFindStrip(el.dataset.nbRename);
@@ -2707,6 +3781,7 @@
     }
   });
   document.addEventListener('click', async event => {
+    try {
     // WebKit may pre-toggle a checkbox before dispatching click. Cancel the
     // pointer activation without writing checked here. Keyboard/AT use change.
     if ((event.detail > 0 || event.pointerType) && event.target.closest('[data-include-cell]')) {
@@ -2741,8 +3816,108 @@
     if (nbTargetTab) { ensureNotebook().activeTargetKey = nbTargetTab.dataset.nbTargetTab; render(); return; }
     const nbToggleDrawer = event.target.closest('[data-nb-toggle-drawer]');
     if (nbToggleDrawer) {
-      const hit = nbFindStrip(nbToggleDrawer.dataset.nbToggleDrawer);
-      if (hit) { hit.strip.expanded = !hit.strip.expanded; render(); }
+      const sid = nbToggleDrawer.dataset.nbToggleDrawer, hit = nbFindStrip(sid);
+      if (hit) {
+        hit.strip.expanded = !hit.strip.expanded;
+        if (!nbPatchStripCard(sid)) nbPreserveScroll(renderWbNotebook);
+      }
+      return;
+    }
+    const nbDrawerTab = event.target.closest('[data-nb-drawer-tab]');
+    if (nbDrawerTab) {
+      const [sid, tab] = nbDrawerTab.dataset.nbDrawerTab.split('|');
+      const hit = nbFindStrip(sid);
+      if (hit) {
+        hit.strip.drawerTab = tab === 'crop' ? 'crop' : 'splits';
+        if (!nbPatchStripCard(sid)) nbPreserveScroll(renderWbNotebook);
+      }
+      return;
+    }
+    const nbQMethod = event.target.closest('[data-nb-qmethod]');
+    if (nbQMethod) {
+      const [sid, qm] = nbQMethod.dataset.nbQmethod.split('|');
+      await nbUpdateStrip(sid, { quantMethod: qm === 'profile_peak' ? 'profile_peak' : 'uniform_box' });
+      return;
+    }
+    const nbAutoStr = event.target.closest('[data-nb-auto-straighten]');
+    if (nbAutoStr) {
+      const [sid, rawDeg] = nbAutoStr.dataset.nbAutoStraighten.split('|');
+      const hit = nbFindStrip(sid), d = Number(rawDeg || 0);
+      if (hit && Number.isFinite(d)) {
+        const base = nbRotPending.get(sid)?.targetDeg ?? Number(hit.strip.rotationDeg || 0);
+        const nextA = Math.round((base + d) * 100) / 100;
+        nbScheduleRotate(sid, nextA, 180);
+      }
+      return;
+    }
+    const svgCopyBtn = event.target.closest?.('[data-nb-svg-copy]');
+    if (svgCopyBtn) {
+      nbCloseCtxMenu();
+      await nbCopyPreviewSvg(svgCopyBtn.dataset.nbSvgCopy);
+      return;
+    }
+    const ctxSubBtn = event.target.closest?.('[data-nb-ctx-sub]');
+    if (ctxSubBtn && nbCtxState) {
+      nbRenderCtxSubmenu(ctxSubBtn);
+      return;
+    }
+    const ctxItem = event.target.closest?.('[data-nb-ctx]');
+    if (ctxItem && nbCtxState) {
+      const ctx = nbCtxState;
+      const act = ctxItem.dataset.nbCtx;
+      nbCloseCtxMenu();
+      if (act === 'delete-box' && ctx.bandNumber != null) await nbDeleteBox(ctx.slotId, ctx.bandNumber);
+      else if (act === 'toggle-marker' && ctx.bandNumber != null) nbToggleMarker(ctx.slotId, ctx.bandNumber);
+      else if (act === 'clear-boxes') await nbClearBoxes(ctx.slotId);
+      else if (act === 'auto-detect') await nbUpdateStrip(ctx.slotId, { quantMethod: 'uniform_box', autoDetectBoxes: true });
+      else if (act === 'qmethod|uniform_box') await nbUpdateStrip(ctx.slotId, { quantMethod: 'uniform_box' });
+      else if (act === 'qmethod|profile_peak') await nbUpdateStrip(ctx.slotId, { quantMethod: 'profile_peak' });
+      else if (act === 'reset-zoom') nbSetCardZoom(ctx.slotId, 1);
+      return;
+    }
+    const nbAutoDetect = event.target.closest('[data-nb-auto-detect]');
+    if (nbAutoDetect) {
+      await nbUpdateStrip(nbAutoDetect.dataset.nbAutoDetect, { quantMethod: 'uniform_box', autoDetectBoxes: true });
+      return;
+    }
+    const nbClearBoxesBtn = event.target.closest('[data-nb-clear-boxes]');
+    if (nbClearBoxesBtn) {
+      await nbClearBoxes(nbClearBoxesBtn.dataset.nbClearBoxes);
+      return;
+    }
+    const nbCardZoom = event.target.closest('[data-nb-card-zoom]');
+    if (nbCardZoom) {
+      const [sid, raw] = nbCardZoom.dataset.nbCardZoom.split('|');
+      const hit = nbFindStrip(sid);
+      if (hit) {
+        const cur = Math.max(1, Number(hit.strip.cardZoom || 1));
+        const next = raw === 'reset' ? 1 : raw === 'in' ? cur * 1.25 : raw === 'out' ? cur / 1.25 : cur + Number(raw);
+        nbSetCardZoom(sid, next);
+      }
+      return;
+    }
+    const nbResetBoxes = event.target.closest('[data-nb-reset-boxes]');
+    if (nbResetBoxes) { await nbUpdateStrip(nbResetBoxes.dataset.nbResetBoxes, { resetBoxes: true, quantMethod: 'uniform_box' }); return; }
+    const nbResetVis = event.target.closest('[data-nb-reset-visual]');
+    if (nbResetVis) {
+      const sid = nbResetVis.dataset.nbResetVisual, hit = nbFindStrip(sid);
+      if (hit) {
+        hit.strip.visualBrightness = 1.0; hit.strip.visualContrast = 1.0;
+        nbApplyVisualToSlot(sid); nbScheduleSave();
+        if (!nbPatchStripCard(sid)) nbPreserveScroll(renderWbNotebook);
+      }
+      return;
+    }
+    const nbBoxDel = event.target.closest('[data-nb-box-del]');
+    if (nbBoxDel) {
+      event.stopPropagation?.();
+      await nbDeleteBox(nbBoxDel.dataset.nbSlot, Number(nbBoxDel.dataset.nbBoxDel));
+      return;
+    }
+    const nbMarker = event.target.closest('[data-nb-marker]');
+    if (nbMarker) {
+      const [sid, rawNum] = nbMarker.dataset.nbMarker.split('|');
+      nbToggleMarker(sid, Number(rawNum));
       return;
     }
     const nbRemoveStrip = event.target.closest('[data-nb-remove-strip]');
@@ -2777,8 +3952,9 @@
       const hit = nbFindStrip(sid);
       if (hit) {
         const d = Number(rawDelta);
-        const nextAngle = d === 0 ? 0 : Math.round((Number(hit.strip.rotationDeg || 0) + d) * 1e4) / 1e4;
-        await nbUpdateStrip(sid, { rotationDeg: nextAngle });
+        const base = nbRotPending.get(sid)?.targetDeg ?? Number(hit.strip.rotationDeg || 0);
+        const nextAngle = d === 0 ? 0 : Math.round((base + d) * 1e4) / 1e4;
+        nbScheduleRotate(sid, nextAngle, 180);
       }
       return;
     }
@@ -2792,18 +3968,22 @@
       }
       return;
     }
-    const nbLaneToggle = event.target.closest('[data-nb-lane-toggle]');
-    if (nbLaneToggle) {
-      const laneIdx = Number(nbLaneToggle.dataset.nbLaneToggle);
+    const laneToggle = event.target.closest('[data-nb-lane-toggle]');
+    if (laneToggle) {
+      const laneIdx = Number(laneToggle.dataset.nbLaneToggle);
       const lane = nbActiveBlot().lanes.find(l => Number(l.laneIndex) === laneIdx);
-      if (lane) { lane.included = lane.included === false; nbScheduleSave(); render(); }
+      if (lane) { lane.included = lane.included === false; nbScheduleSave(); nbPreserveScroll(renderWbNotebook); }
       return;
     }
     const nbRoiZoom = event.target.closest('[data-roi-zoom]');
     if (nbRoiZoom) {
       const [sid, raw] = nbRoiZoom.dataset.roiZoom.split('|');
       const hit = nbFindStrip(sid);
-      if (hit) nbSetRoiZoom(sid, raw === 'reset' ? 1 : Number(hit.strip.roiZoom || 1) + Number(raw));
+      if (hit) {
+        const cur = Math.max(1, Number(hit.strip.roiZoom || 1));
+        const next = raw === 'reset' ? 1 : raw === 'in' ? cur * 1.25 : raw === 'out' ? cur / 1.25 : cur + Number(raw);
+        nbSetRoiZoom(sid, next);
+      }
       return;
     }
     const nbAutoCrop = event.target.closest('[data-nb-auto-crop]');
@@ -2828,12 +4008,10 @@
     if (nbSurface && !event.target.closest('[data-nb-split-drag]')) {
       const sid = nbSurface.dataset.nbSurface, hit = nbFindStrip(sid);
       const svg = nbSurface.closest?.('[data-nb-profile-svg]');
-      const box = svg?.getBoundingClientRect?.();
-      if (hit?.strip?.profile && box?.width > 0) {
+      if (hit?.strip?.profile && svg) {
         const minX = Number(svg.dataset.minX ?? hit.strip.profile.positions[0] ?? 0);
         const maxX = Number(svg.dataset.maxX ?? hit.strip.profile.positions[hit.strip.profile.positions.length - 1] ?? 1);
-        const ratio = Math.max(0, Math.min(1, ((event.clientX - box.left) / box.width * 680 - 40) / 624));
-        const pos = Math.round(minX + ratio * Math.max(1, maxX - minX));
+        const { pos } = nbClientToSplitPos(svg, 'svg', minX, maxX, event.clientX);
         await nbAddSplit(sid, pos);
       }
       return;
@@ -2841,12 +4019,9 @@
     const nbStripOv = event.target.closest('[data-nb-strip-overlay]');
     if (nbStripOv && !event.target.closest('[data-nb-split-drag]') && !event.target.closest('[data-nb-split-del]')) {
       const sid = nbStripOv.dataset.nbStripOverlay;
-      const box = nbStripOv.getBoundingClientRect?.();
-      if (box?.width > 0) {
-        const minX = Number(nbStripOv.dataset.minX || 0), spanX = Math.max(1, Number(nbStripOv.dataset.spanX || 1));
-        const ratio = Math.max(0, Math.min(1, (event.clientX - box.left) / box.width));
-        await nbAddSplit(sid, Math.round(minX + ratio * spanX));
-      }
+      const minX = Number(nbStripOv.dataset.minX || 0), maxX = minX + Math.max(1, Number(nbStripOv.dataset.spanX || 1));
+      const { pos } = nbClientToSplitPos(nbStripOv, 'strip', minX, maxX, event.clientX);
+      await nbAddSplit(sid, pos);
       return;
     }
     const chip = event.target.closest('[data-assign-group]');
@@ -2926,6 +4101,8 @@
       return;
     }
     const merge = event.target.closest('[data-merge]'); if (merge) { const [primaryId, duplicateId] = merge.dataset.merge.split('|'); state.references = await call('references.merge', { primaryId, duplicateId }); render(); return; }
+    const recBtn = event.target.closest('[data-open-recent]');
+    if (recBtn && recBtn.dataset.openRecent) { native('host.openRecentProject', { path: recBtn.dataset.openRecent }); return; }
     const button = event.target.closest('button'); if (!button) return;
     const id = button.id;
     if (button.dataset.deleteMeasure) {
@@ -2941,9 +4118,18 @@
     else if (id === 'btn-qa-close') $('qa-pop').hidden = true;
     else if (id === 'btn-cmd') { $('pal-bg').hidden = false; $('pal-in').value = ''; $('pal-in').focus(); }
     else if (id === 'btn-undo' || id === 'btn-redo') { await call(id === 'btn-undo' ? 'history.undo' : 'history.redo', { role: currentRoute() }); await refreshAll(); }
-    else if (id === 'btn-save') { state.scene = 'archive'; state.references = state.references || await call('references.view'); render(); }
-    else if (id === 'btn-step-prev' || id === 'btn-step-next') { const i = ORDER.indexOf(state.scene); state.scene = ORDER[Math.max(0, Math.min(ORDER.length - 1, i + (id === 'btn-step-next' ? 1 : -1)))]; await refreshActiveScene(); }
+    else if (id === 'btn-save') { state.scene = 'archive'; state.references = state.references || await request('references.view').catch(() => null); render(); }
+    else if (id === 'btn-step-prev' || id === 'btn-step-next') {
+      if (id === 'btn-step-next' && state.scene === 'wb' && state.quant.mode === 'wb' && state.quant.wbLayout !== 'legacy' && nbComputeResults().ok) {
+        await nbSendToPrism(); return;
+      }
+      const i = ORDER.indexOf(state.scene); state.scene = ORDER[Math.max(0, Math.min(ORDER.length - 1, i + (id === 'btn-step-next' ? 1 : -1)))]; await refreshActiveScene();
+    }
     else if (id === 'btn-qa-reset') $('qa-pop').hidden = true;
+    } catch (err) {
+      toast('操作失败：' + (err?.message || err), 'err');
+      console.error(err);
+    }
   });
   $('pal-bg').addEventListener('click', event => { if (event.target === $('pal-bg')) $('pal-bg').hidden = true; });
   $('pal-in').addEventListener('keydown', event => {
@@ -2960,12 +4146,34 @@
   document.addEventListener('keydown', event => {
     if (composing || event.isComposing || event.keyCode === 229) return;
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); $('pal-bg').hidden = false; $('pal-in').focus(); }
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') { event.preventDefault(); call(event.shiftKey ? 'history.redo' : 'history.undo', { role: currentRoute() }).then(refreshAll).catch(() => {}); }
-    if (event.key === 'Escape') { $('qa-pop').hidden = true; $('pal-bg').hidden = true; }
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') {
+      if (event.defaultPrevented) return;
+      const tag = String(event.target?.tagName || '').toUpperCase();
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || event.target?.isContentEditable) return;
+      event.preventDefault();
+      call(event.shiftKey ? 'history.redo' : 'history.undo', { role: currentRoute() }).then(refreshAll).catch(() => {});
+    }
+    if (event.key === 'Escape') { $('qa-pop').hidden = true; $('pal-bg').hidden = true; nbCloseCtxMenu(); }
+    if (event.key === ' ' || event.code === 'Space') {
+      const tag = String(event.target?.tagName || '').toUpperCase();
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !event.target?.isContentEditable &&
+          state.scene === 'wb' && state.quant.mode === 'wb' && state.quant.wbLayout !== 'legacy') {
+        spaceHeld = true;
+        for (const el of document.querySelectorAll?.('[data-nb-card-viewport], [data-roi-viewport]') || []) el.classList?.add('is-space-pan');
+        event.preventDefault?.();
+      }
+    }
     if ((event.key === 'Delete' || event.key === 'Backspace') && state.scene === 'wb' && state.quant.mode === 'wb' && state.quant.wbLayout !== 'legacy') {
       const tag = String(event.target?.tagName || '').toUpperCase();
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.target?.isContentEditable) return;
       const nb = ensureNotebook();
+      const bSid = nb.selectedBoxSlotId;
+      const bHit = bSid ? nbFindStrip(bSid) : null;
+      if (bHit?.strip && bHit.strip.selectedBoxNum != null) {
+        event.preventDefault();
+        nbDeleteBox(bSid, bHit.strip.selectedBoxNum).catch(() => {});
+        return;
+      }
       const sid = nb.selectedSplitSlotId;
       const hit = sid ? nbFindStrip(sid) : null;
       if (hit?.strip && hit.strip.selectedSplit != null) {
@@ -2974,12 +4182,21 @@
       }
     }
   });
+  function releaseSpacePan() {
+    if (!spaceHeld) return;
+    spaceHeld = false;
+    for (const el of document.querySelectorAll?.('[data-nb-card-viewport], [data-roi-viewport]') || []) el.classList?.remove('is-space-pan');
+  }
+  document.addEventListener('keyup', event => {
+    if (event.key === ' ' || event.code === 'Space') releaseSpacePan();
+  });
+  window.addEventListener?.('blur', releaseSpacePan);
   async function refreshQA() {
     const ping = await call('ping');
     $('qa-content').innerHTML = `<div>Python 子进程 PID：${esc(ping.pid)} · 本地 stdin/stdout JSON Lines</div>
       <div>项目路径：${esc(state.project?.projectPath || '尚未打开')}</div>
       <div>项目文件数：${esc(state.project?.fileCount || 0)} · ImageJ：${state.image ? esc(state.image.engine) : '未启动'}</div>
-      <div>当前工作区：${esc(state.scene)} · 存储阶段：${esc(state.project?.saveStage || 'clean')}</div>`;
+      <div>当前工作区：${esc(LABELS[state.scene] || state.scene)} · 存储阶段：${esc(humanSaveStage(state.project?.saveStage || 'clean'))}</div>`;
   }
   document.addEventListener('dblclick', event => {
     const rn = event.target.closest?.('[data-nb-dbl-rename]');
@@ -2992,7 +4209,48 @@
       if (sid && Number.isFinite(pos)) nbDeleteSplit(sid, pos).catch(() => {});
     }
   });
+  document.addEventListener('input', event => {
+    const vis = event.target?.dataset?.nbVisual;
+    if (vis) {
+      const [sid, kind] = vis.split('|'), hit = nbFindStrip(sid);
+      if (hit) {
+        const v = Number(event.target.value);
+        if (Number.isFinite(v)) {
+          if (kind === 'brightness') { hit.strip.visualBrightness = v; const lb = $('nb-vb-' + sid); if (lb) lb.textContent = v.toFixed(2); }
+          else { hit.strip.visualContrast = v; const lc = $('nb-vc-' + sid); if (lc) lc.textContent = v.toFixed(2); }
+          nbApplyVisualToSlot(sid);
+          nbScheduleSave();
+        }
+      }
+      return;
+    }
+    const rotSid = event.target?.dataset?.nbRotInput;
+    if (rotSid) {
+      const ang = Number(event.target.value);
+      if (Number.isFinite(ang)) nbScheduleRotate(rotSid, ang, 180);
+    }
+  });
   document.addEventListener('contextmenu', event => {
+    const prevSvg = event.target.closest?.('.wb-nb-preview-svg');
+    if (prevSvg) {
+      event.preventDefault?.();
+      nbOpenSvgCtxMenu(event.clientX, event.clientY);
+      return;
+    }
+    const cvp = event.target.closest?.('[data-nb-card-viewport]');
+    if (cvp) {
+      event.preventDefault?.();
+      if (Date.now() < nbSuppressCtxMenuUntil) return;
+      const bx = event.target.closest?.('[data-nb-box-drag]');
+      const bandNum = bx && !event.target.closest?.('[data-nb-box-del]') ? Number(bx.dataset.nbBoxDrag) : null;
+      nbOpenCtxMenu(cvp.dataset.nbCardViewport, bandNum, event.clientX, event.clientY);
+      return;
+    }
+    const rvp = event.target.closest?.('[data-roi-viewport]');
+    if (rvp) {
+      event.preventDefault?.();
+      return;
+    }
     const sp = event.target.closest?.('[data-nb-split-drag], [data-nb-split-group]');
     if (sp && !event.target.closest?.('[data-nb-split-del]')) {
       event.preventDefault?.();
@@ -3001,28 +4259,52 @@
       if (sid && Number.isFinite(pos)) nbDeleteSplit(sid, pos).catch(() => {});
     }
   });
+  document.addEventListener('pointerover', event => {
+    const subBtn = event.target.closest?.('[data-nb-ctx-sub]');
+    if (subBtn && nbCtxState) {
+      nbRenderCtxSubmenu(subBtn);
+      return;
+    }
+    if (nbCtxState && event.target.closest?.('#wb-nb-ctx-menu') && !event.target.closest?.('[data-nb-ctx-sub]')) {
+      document.getElementById?.('wb-nb-ctx-sub')?.remove?.();
+      for (const el of document.querySelectorAll?.('[data-nb-ctx-sub]') || []) el.classList?.remove('is-open');
+    }
+  });
   document.addEventListener('wheel', event => {
+    const cvp = event.target.closest?.('[data-nb-card-viewport]');
+    if (cvp) {
+      if (!(event.ctrlKey || event.metaKey)) return;
+      if (!event.deltaY) return;
+      event.preventDefault?.();
+      const sid = cvp.dataset.nbCardViewport, hit = nbFindStrip(sid);
+      if (!hit) return;
+      const vr = cvp.getBoundingClientRect?.() || { left: 0, top: 0 };
+      const cur = Math.max(1, Number(hit.strip.cardZoom || 1));
+      const next = cur * Math.exp(-event.deltaY * 0.0025);
+      nbSetCardZoom(sid, next, event.clientX - vr.left, event.clientY - vr.top);
+      return;
+    }
     const vp = event.target.closest?.('[data-roi-viewport]');
     if (!vp) return;
+    if (!(event.ctrlKey || event.metaKey)) return;
+    if (!event.deltaY) return;
     event.preventDefault?.();
     const sid = vp.dataset.roiViewport, hit = nbFindStrip(sid);
     if (!hit) return;
     const box = vp.getBoundingClientRect?.();
     const ax = box?.width > 0 ? event.clientX - box.left : null;
     const ay = box?.height > 0 ? event.clientY - box.top : null;
-    const delta = event.deltaY < 0 ? 0.5 : -0.5;
-    nbSetRoiZoom(sid, Number(hit.strip.roiZoom || 1) + delta, ax, ay);
+    const cur = Math.max(1, Number(hit.strip.roiZoom || 1));
+    const next = cur * Math.exp(-event.deltaY * 0.0025);
+    nbSetRoiZoom(sid, next, ax, ay);
   }, { passive: false });
   function nbRoiPointerToPx(vp, clientX, clientY) {
     const sid = vp.dataset.roiViewport, srcW = Math.max(1, Number(vp.dataset.srcW || 1)), srcH = Math.max(1, Number(vp.dataset.srcH || 1));
-    const world = vp.querySelector?.(`[data-roi-world="${sid}"]`);
-    const wr = world?.getBoundingClientRect?.();
-    if (wr?.width > 0 && wr?.height > 0) {
-      return {
-        x: Math.max(0, Math.min(srcW, (clientX - wr.left) / wr.width * srcW)),
-        y: Math.max(0, Math.min(srcH, (clientY - wr.top) / wr.height * srcH)),
-        srcW, srcH,
-      };
+    const stageEl = vp.querySelector?.(`[data-roi-stage="${sid}"]`) || vp.querySelector?.(`[data-roi-world="${sid}"]`);
+    const sr = stageEl?.getBoundingClientRect?.();
+    if (sr?.width > 0 && sr?.height > 0) {
+      const { nx, ny } = nbRoiNormFromRect(sr, clientX, clientY);
+      return { x: nx * srcW, y: ny * srcH, srcW, srcH, nx, ny };
     }
     const baseW = Math.max(1, Number(vp.dataset.baseW || srcW)), baseH = Math.max(1, Number(vp.dataset.baseH || srcH));
     const vr = vp.getBoundingClientRect?.() || { left: 0, top: 0 };
@@ -3030,23 +4312,250 @@
     const z = Math.max(1, Number(s.roiZoom || 1));
     const lx = ((clientX - vr.left) - Number(s.roiPanX || 0)) / z;
     const ly = ((clientY - vr.top) - Number(s.roiPanY || 0)) / z;
-    return {
-      x: Math.max(0, Math.min(srcW, lx / baseW * srcW)),
-      y: Math.max(0, Math.min(srcH, ly / baseH * srcH)),
-      srcW, srcH,
-    };
+    const nx = Math.max(0, Math.min(1, lx / baseW)), ny = Math.max(0, Math.min(1, ly / baseH));
+    return { x: nx * srcW, y: ny * srcH, srcW, srcH, nx, ny };
   }
   function nbPaintRoiBox(vp, roi) {
     const sid = vp.dataset.roiViewport, box = vp.querySelector?.(`[data-roi-box="${sid}"]`);
     if (!box || !roi) return;
     const srcW = Math.max(1, Number(vp.dataset.srcW || 1)), srcH = Math.max(1, Number(vp.dataset.srcH || 1));
-    const baseW = Math.max(1, Number(vp.dataset.baseW || srcW)), baseH = Math.max(1, Number(vp.dataset.baseH || srcH));
-    box.style.left = `${(roi.x / srcW * baseW).toFixed(1)}px`;
-    box.style.top = `${(roi.y / srcH * baseH).toFixed(1)}px`;
-    box.style.width = `${Math.max(4, roi.width / srcW * baseW).toFixed(1)}px`;
-    box.style.height = `${Math.max(4, roi.height / srcH * baseH).toFixed(1)}px`;
+    box.style.left = `${(roi.x / srcW * 100).toFixed(3)}%`;
+    box.style.top = `${(roi.y / srcH * 100).toFixed(3)}%`;
+    box.style.width = `${Math.max(0.5, roi.width / srcW * 100).toFixed(3)}%`;
+    box.style.height = `${Math.max(0.5, roi.height / srcH * 100).toFixed(3)}%`;
+  }
+  function nbSplitNeighborBounds(strip, origPos) {
+    const cur = (strip?.profile?.boundaries || []).map(Number).filter(Number.isFinite).sort((a, b) => a - b);
+    const { start, end } = nbStripRoiSpan(strip);
+    const idx = cur.findIndex(v => Math.abs(v - Number(origPos)) <= 0.5);
+    if (idx <= 0 || idx >= cur.length - 1) return { lo: start + 2, hi: end - 2 };
+    const lo = Math.max(start + 2, Math.round(cur[idx - 1]) + 2);
+    const hi = Math.min(end - 2, Math.round(cur[idx + 1]) - 2);
+    return lo <= hi ? { lo, hi } : { lo: Math.round(origPos), hi: Math.round(origPos) };
+  }
+  function nbPaintStampGhost(ov, strip, cx, cy, bw, bh, bgPx, labelText = '') {
+    if (!ov) return;
+    const roi = nbGetRoi(strip);
+    const rx = roi.x, ry = roi.y, rw = Math.max(1, roi.width), rh = Math.max(1, roi.height);
+    const sid = strip.slotId;
+    const x0 = Math.max(rx, Math.min(rx + rw - bw, cx - bw / 2));
+    const y0 = Math.max(ry, Math.min(ry + rh - bh, cy - bh / 2));
+    const gh = ov.querySelector?.(`[data-nb-stamp-ghost="${sid}"]`);
+    const gu = ov.querySelector?.(`[data-nb-ghost-u="${sid}"]`);
+    const gl = ov.querySelector?.(`[data-nb-ghost-l="${sid}"]`);
+    const pill = ov.querySelector?.(`[data-nb-size-pill="${sid}"]`);
+    if (gh) {
+      gh.style.left = `${((x0 - rx) / rw * 100).toFixed(2)}%`;
+      gh.style.top = `${((y0 - ry) / rh * 100).toFixed(2)}%`;
+      gh.style.width = `${(bw / rw * 100).toFixed(2)}%`;
+      gh.style.height = `${(bh / rh * 100).toFixed(2)}%`;
+      gh.hidden = false; gh.removeAttribute?.('hidden');
+    }
+    if (gu) {
+      const uy = Math.max(ry, y0 - bgPx), uh = Math.max(0, y0 - uy);
+      gu.style.left = `${((x0 - rx) / rw * 100).toFixed(2)}%`;
+      gu.style.top = `${((uy - ry) / rh * 100).toFixed(2)}%`;
+      gu.style.width = `${(bw / rw * 100).toFixed(2)}%`;
+      gu.style.height = `${(uh / rh * 100).toFixed(2)}%`;
+      gu.hidden = uh <= 0; if (uh > 0) gu.removeAttribute?.('hidden'); else gu.setAttribute?.('hidden', '');
+    }
+    if (gl) {
+      const ly = y0 + bh, lh = Math.max(0, Math.min(ry + rh, ly + bgPx) - ly);
+      gl.style.left = `${((x0 - rx) / rw * 100).toFixed(2)}%`;
+      gl.style.top = `${((ly - ry) / rh * 100).toFixed(2)}%`;
+      gl.style.width = `${(bw / rw * 100).toFixed(2)}%`;
+      gl.style.height = `${(lh / rh * 100).toFixed(2)}%`;
+      gl.hidden = lh <= 0; if (lh > 0) gl.removeAttribute?.('hidden'); else gl.setAttribute?.('hidden', '');
+    }
+    if (pill && labelText) {
+      pill.textContent = labelText;
+      pill.style.left = `${((x0 + bw / 2 - rx) / rw * 100).toFixed(2)}%`;
+      pill.style.top = `${Math.max(10, (y0 - ry) / rh * 100).toFixed(2)}%`;
+      pill.hidden = false; pill.removeAttribute?.('hidden');
+    }
+  }
+  function nbHideStampGhost(ov, sid) {
+    if (!ov) return;
+    for (const sel of [`[data-nb-stamp-ghost="${sid}"]`, `[data-nb-ghost-u="${sid}"]`, `[data-nb-ghost-l="${sid}"]`, `[data-nb-size-pill="${sid}"]`]) {
+      const el = ov.querySelector?.(sel);
+      if (el) { el.hidden = true; el.setAttribute?.('hidden', ''); }
+    }
+  }
+  function nbPaintLiveUniformBoxes(ov, strip, boxes, bgPx) {
+    if (!ov) return;
+    const roi = nbGetRoi(strip);
+    const rx = roi.x, ry = roi.y, rw = Math.max(1, roi.width), rh = Math.max(1, roi.height);
+    for (const b of boxes) {
+      const el = ov.querySelector?.(`[data-nb-box-drag="${b.number}"]`);
+      if (el) {
+        el.style.left = `${((b.x - rx) / rw * 100).toFixed(2)}%`;
+        el.style.top = `${((b.y - ry) / rh * 100).toFixed(2)}%`;
+        el.style.width = `${(b.width / rw * 100).toFixed(2)}%`;
+        el.style.height = `${(b.height / rh * 100).toFixed(2)}%`;
+      }
+      const gu = ov.querySelector?.(`[data-nb-ring-u="${b.number}"]`);
+      if (gu) {
+        const uy = Math.max(ry, b.y - bgPx), uh = Math.max(0, b.y - uy);
+        gu.style.left = `${((b.x - rx) / rw * 100).toFixed(2)}%`;
+        gu.style.top = `${((uy - ry) / rh * 100).toFixed(2)}%`;
+        gu.style.width = `${(b.width / rw * 100).toFixed(2)}%`;
+        gu.style.height = `${(uh / rh * 100).toFixed(2)}%`;
+      }
+      const gl = ov.querySelector?.(`[data-nb-ring-l="${b.number}"]`);
+      if (gl) {
+        const ly = b.y + b.height, lh = Math.max(0, Math.min(ry + rh, ly + bgPx) - ly);
+        gl.style.left = `${((b.x - rx) / rw * 100).toFixed(2)}%`;
+        gl.style.top = `${((ly - ry) / rh * 100).toFixed(2)}%`;
+        gl.style.width = `${(b.width / rw * 100).toFixed(2)}%`;
+        gl.style.height = `${(lh / rh * 100).toFixed(2)}%`;
+      }
+    }
   }
   document.addEventListener('pointerdown', event => {
+    if (nbCtxState && !event.target.closest?.('#wb-nb-ctx-menu') && !event.target.closest?.('#wb-nb-ctx-sub')) {
+      nbCloseCtxMenu();
+    }
+    // Right-button pan (>=4px) vs short right-click custom menu (<4px) on card & ROI viewports!
+    if (event.button === 2) {
+      const rCard = event.target.closest?.('[data-nb-card-viewport]');
+      const rRoi = event.target.closest?.('[data-roi-viewport]');
+      const rVp = rCard || rRoi;
+      if (rVp && !event.target.closest?.('button, input, select')) {
+        const bx = rCard ? event.target.closest?.('[data-nb-box-drag]') : null;
+        const bandNum = bx && !event.target.closest?.('[data-nb-box-del]') ? Number(bx.dataset.nbBoxDrag) : null;
+        nbRightPan = {
+          pointerId: event.pointerId, vp: rVp,
+          kind: rCard ? 'card' : 'roi',
+          slotId: rCard ? rCard.dataset.nbCardViewport : rRoi.dataset.roiViewport,
+          bandNumber: bandNum,
+          startX: event.clientX, startY: event.clientY,
+          scrollL0: Number(rVp.scrollLeft || 0), scrollT0: Number(rVp.scrollTop || 0),
+          moved: false,
+        };
+        try { rVp.setPointerCapture?.(event.pointerId); } catch (_) {}
+      }
+      return;
+    }
+    // 0. Main-card silent pan shortcuts: Space+drag or middle-click on outer viewport.
+    const panVp = event.target.closest?.('[data-nb-card-viewport]');
+    if (panVp && !event.target.closest?.('button, input, select')) {
+      const sid = panVp.dataset.nbCardViewport, hit = nbFindStrip(sid);
+      const wantPan = hit && ((spaceHeld && event.button === 0) || event.button === 1);
+      if (wantPan && beginDrag(event, panVp, () => { nbBoxDrag = null; panVp.classList?.remove('is-panning'); }, [0, 1])) {
+        panVp.classList?.add('is-panning');
+        nbBoxDrag = {
+          mode: 'cardPan', pointerId: event.pointerId, slotId: sid, cvp: panVp,
+          startX: event.clientX, startY: event.clientY,
+          scrollL0: Number(panVp.scrollLeft || 0), scrollT0: Number(panVp.scrollTop || 0),
+        };
+        return;
+      }
+    }
+    // 1. Resize handle (8-direction uniform sync resize for ALL boxes!).
+    const boxHandle = event.target.closest?.('[data-nb-box-handle]');
+    if (boxHandle && event.button === 0) {
+      const sid = boxHandle.dataset.nbSlot, handle = boxHandle.dataset.nbBoxHandle;
+      const num = Number(boxHandle.dataset.nbBoxNum);
+      const ov = boxHandle.closest?.('[data-nb-box-overlay]');
+      const hit = nbFindStrip(sid);
+      const boxBands = hit?.strip?.profile?.bands || [];
+      const origBand = boxBands.find(b => Number(b.number) === num);
+      if (origBand?.box && ov && beginDrag(event, boxHandle, completed => {
+        const d = nbBoxDrag; nbBoxDrag = null;
+        if (!d) return;
+        nbHideStampGhost(d.ov, d.slotId);
+        if (completed && d.moved && d.lastResult) {
+          const sorted = d.lastResult.boxes.map(b => ({ cx: b.cx, cy: b.cy })).sort((a, b) => a.cx - b.cx);
+          nbApplyOptimisticBoxes(d.slotId, sorted, d.lastResult.boxW, d.lastResult.boxH);
+          void nbUpdateStrip(d.slotId, { quantMethod: 'uniform_box', boxW: d.lastResult.boxW, boxH: d.lastResult.boxH, customBoxes: sorted });
+        }
+      })) {
+        const origBox = { ...origBand.box, number: origBand.number };
+        const allBoxes = boxBands.map(b => ({ number: b.number, cx: Number(b.cx), cy: Number(b.cy) }));
+        nbBoxDrag = {
+          mode: 'resize', pointerId: event.pointerId, slotId: sid, ov, handle,
+          origBox, allBoxes, bgPx: Number(hit.strip.profile?.bgBandPx || hit.strip.bgBandPx || 8),
+          lastResult: null, moved: false,
+        };
+      }
+      return;
+    }
+    // 2. Drag inside box (moves ONLY this single box; Shift+drag rigid moveAll removed).
+    const boxHit = event.target.closest?.('[data-nb-box-drag]');
+    if (boxHit && !event.target.closest?.('[data-nb-box-del]') && event.button === 0) {
+      const sid = boxHit.dataset.nbSlot, num = Number(boxHit.dataset.nbBoxDrag);
+      const ov = boxHit.closest?.('[data-nb-box-overlay]');
+      const hit = nbFindStrip(sid);
+      const boxBands = hit?.strip?.profile?.bands || [];
+      const band = boxBands.find(b => Number(b.number) === num);
+      if (band?.box && ov && beginDrag(event, boxHit, completed => {
+        const d = nbBoxDrag; nbBoxDrag = null;
+        if (!d) return;
+        const h2 = nbFindStrip(d.slotId);
+        if (completed && d.moved && d.lastBoxes && h2?.strip) {
+          const sorted = d.lastBoxes.map(b => ({ cx: b.cx, cy: b.cy })).sort((a, b) => a.cx - b.cx);
+          nbApplyOptimisticBoxes(d.slotId, sorted, h2.strip.profile?.boxW, h2.strip.profile?.boxH);
+          void nbUpdateStrip(d.slotId, { quantMethod: 'uniform_box', boxW: h2.strip.profile?.boxW, boxH: h2.strip.profile?.boxH, customBoxes: sorted });
+        } else if (completed && h2?.strip) {
+          h2.strip.selectedBoxNum = d.num;
+          ensureNotebook().selectedBoxSlotId = d.slotId;
+          if (!nbPatchStripCard(d.slotId)) nbPreserveScroll(renderWbNotebook);
+        }
+      })) {
+        const pt0 = nbBoxStagePoint(ov, hit.strip, event.clientX, event.clientY);
+        nbBoxDrag = {
+          mode: 'moveOne', pointerId: event.pointerId, slotId: sid, ov, num,
+          startPt: pt0, bgPx: Number(hit.strip.profile?.bgBandPx || hit.strip.bgBandPx || 8),
+          origBoxes: boxBands.map(b => ({ number: b.number, cx: Number(b.cx), cy: Number(b.cy), x: Number(b.box.x), y: Number(b.box.y), width: Number(b.box.width), height: Number(b.box.height) })),
+          lastBoxes: null, moved: false,
+        };
+      }
+      return;
+    }
+    // 3. Blank area on uniform_box overlay (0 boxes: drawFirst | >=1 boxes: stamp).
+    const boxOv = event.target.closest?.('[data-nb-box-overlay]');
+    if (boxOv && !event.target.closest?.('[data-nb-box-del]') && event.button === 0) {
+      const sid = boxOv.dataset.nbBoxOverlay, hit = nbFindStrip(sid);
+      if (!hit?.strip?.profile) return;
+      const curBands = hit.strip.profile.bands || [];
+      const bgPx = Number(hit.strip.profile?.bgBandPx || hit.strip.bgBandPx || 8);
+      const pt0 = nbBoxStagePoint(boxOv, hit.strip, event.clientX, event.clientY);
+      if (curBands.length === 0) {
+        if (beginDrag(event, boxOv, completed => {
+          const d = nbBoxDrag; nbBoxDrag = null;
+          if (!d) return;
+          nbHideStampGhost(d.ov, d.slotId);
+          if (completed && d.curBox && d.curBox.width >= 6 && d.curBox.height >= 6) {
+            const c = [{ cx: d.curBox.x + d.curBox.width / 2, cy: d.curBox.y + d.curBox.height / 2 }];
+            nbApplyOptimisticBoxes(d.slotId, c, d.curBox.width, d.curBox.height);
+            void nbUpdateStrip(d.slotId, {
+              quantMethod: 'uniform_box', boxW: d.curBox.width, boxH: d.curBox.height,
+              customBoxes: c,
+            });
+          }
+        })) {
+          nbBoxDrag = { mode: 'drawFirst', pointerId: event.pointerId, slotId: sid, ov: boxOv, startPt: pt0, bgPx, curBox: { x: pt0.x, y: pt0.y, width: 0, height: 0 } };
+        }
+      } else {
+        const bw = Math.max(8, Number(hit.strip.profile.boxW || hit.strip.boxW || 40));
+        const bh = Math.max(8, Number(hit.strip.profile.boxH || hit.strip.boxH || 24));
+        if (beginDrag(event, boxOv, completed => {
+          const d = nbBoxDrag; nbBoxDrag = null;
+          if (!d) return;
+          nbHideStampGhost(d.ov, d.slotId);
+          const h2 = nbFindStrip(d.slotId);
+          if (completed && h2?.strip?.profile) {
+            const next = [...(h2.strip.profile.bands || []).map(b => ({ cx: b.cx, cy: b.cy })), { cx: d.cx, cy: d.cy }].sort((a, b) => a.cx - b.cx);
+            nbApplyOptimisticBoxes(d.slotId, next, d.bw, d.bh);
+            void nbUpdateStrip(d.slotId, { quantMethod: 'uniform_box', boxW: d.bw, boxH: d.bh, customBoxes: next });
+          }
+        })) {
+          nbBoxDrag = { mode: 'stamp', pointerId: event.pointerId, slotId: sid, ov: boxOv, bw, bh, bgPx, cx: pt0.x, cy: pt0.y };
+          nbPaintStampGhost(boxOv, hit.strip, pt0.x, pt0.y, bw, bh, bgPx, `L${curBands.length + 1}`);
+        }
+      }
+      return;
+    }
     const splitHit = event.target.closest?.('[data-nb-split-drag]');
     if (splitHit && !event.target.closest?.('[data-nb-split-del]') && event.button === 0) {
       const sid = splitHit.dataset.nbSlot, origPos = Number(splitHit.dataset.nbSplitDrag);
@@ -3054,13 +4563,25 @@
       const svg = splitHit.closest?.('[data-nb-profile-svg]');
       const ov = splitHit.closest?.('[data-nb-strip-overlay]');
       const host = svg || ov;
-      if (hit?.strip?.profile && host && beginDrag(event, splitHit, () => { nbSplitDrag = null; })) {
+      if (hit?.strip?.profile && host && beginDrag(event, splitHit, completed => {
+        const d = nbSplitDrag; nbSplitDrag = null;
+        if (!d) return;
+        const h2 = nbFindStrip(d.slotId);
+        if (completed && h2?.strip?.profile && d.moved && d.curPos !== d.origPos) {
+          const next = nbNextSplitBoundaries(h2.strip, 'move', d.curPos, d.origPos);
+          h2.strip.selectedSplit = d.curPos;
+          void nbUpdateStrip(d.slotId, { boundaries: next });
+        } else {
+          render();
+        }
+      })) {
         const { start, end } = nbStripRoiSpan(hit.strip);
         const minX = svg ? Number(svg.dataset.minX ?? start) : Number(ov.dataset.minX ?? start);
         const maxX = svg ? Number(svg.dataset.maxX ?? end) : minX + Math.max(1, Number(ov.dataset.spanX ?? (end - start)));
+        const { lo, hi } = nbSplitNeighborBounds(hit.strip, origPos);
         nbSplitDrag = {
           pointerId: event.pointerId, slotId: sid, mode: svg ? 'svg' : 'strip',
-          host, minX, maxX, origPos, curPos: origPos, startX: event.clientX, moved: false,
+          host, minX, maxX, lo, hi, origPos, curPos: origPos, startX: event.clientX, moved: false,
         };
         hit.strip.selectedSplit = origPos;
         ensureNotebook().selectedSplitSlotId = sid;
@@ -3072,12 +4593,18 @@
     const vp = event.target.closest?.('[data-roi-viewport]');
     if (vp && (event.button === 0 || event.button === 1)) {
       const sid = vp.dataset.roiViewport, hit = nbFindStrip(sid);
-      if (!hit || !beginDrag(event, vp, () => { nbRoiDrag = null; vp.classList?.remove('is-panning'); })) return;
+      if (!hit || !beginDrag(event, vp, completed => {
+        const d = nbRoiDrag; nbRoiDrag = null;
+        vp.classList?.remove('is-panning');
+        if (completed && d && d.kind !== 'pan' && d.moved && d.curRoi && d.curRoi.width >= 8 && d.curRoi.height >= 8) {
+          void nbUpdateStrip(d.slotId, { cropRoi: d.curRoi });
+        }
+      }, [0, 1])) return;
       const srcW = Math.max(1, Number(vp.dataset.srcW || 1)), srcH = Math.max(1, Number(vp.dataset.srcH || 1));
       const baseRoi = hit.strip.cropRoi || { x: 0, y: 0, width: srcW, height: srcH };
-      if (event.shiftKey || event.button === 1) {
+      if (event.shiftKey || spaceHeld || event.button === 1) {
         vp.classList?.add('is-panning');
-        nbRoiDrag = { pointerId: event.pointerId, slotId: sid, vp, kind: 'pan', startX: event.clientX, startY: event.clientY, panX0: Number(hit.strip.roiPanX || 0), panY0: Number(hit.strip.roiPanY || 0) };
+        nbRoiDrag = { pointerId: event.pointerId, slotId: sid, vp, kind: 'pan', startX: event.clientX, startY: event.clientY, scrollL0: Number(vp.scrollLeft || 0), scrollT0: Number(vp.scrollTop || 0) };
       } else {
         const handleEl = event.target.closest?.('[data-roi-handle]');
         const boxEl = event.target.closest?.('[data-roi-box]');
@@ -3089,46 +4616,144 @@
     }
     const laneEl = event.target.closest?.('[data-nb-lane]');
     if (!laneEl || event.target.closest?.('[data-nb-lane-toggle]') || event.button !== 0) return;
-    if (!beginDrag(event, laneEl, () => { nbDrag = null; })) return;
+    if (!beginDrag(event, laneEl, completed => {
+      if (!nbDrag) return;
+      nbDrag = null;
+      if (completed) nbScheduleSave();
+      render();
+    })) return;
     const nb = ensureNotebook(), laneIdx = Number(laneEl.dataset.nbLane);
     const lane = nbActiveBlot().lanes.find(l => Number(l.laneIndex) === laneIdx);
     if (lane) { lane.group = nb.activeBrushGroup; laneEl.classList.add('is-swept'); }
     nbDrag = { pointerId: event.pointerId, group: nb.activeBrushGroup };
   });
+  document.addEventListener('pointerup', event => {
+    if (nbRightPan && (event.pointerId == null || nbRightPan.pointerId === event.pointerId)) {
+      const rp = nbRightPan;
+      nbRightPan = null;
+      rp.vp?.classList?.remove('is-panning');
+      try { if (rp.vp?.hasPointerCapture?.(rp.pointerId)) rp.vp.releasePointerCapture(rp.pointerId); } catch (_) {}
+      nbSuppressCtxMenuUntil = Date.now() + 450;
+      if (!rp.moved && rp.kind === 'card') {
+        nbOpenCtxMenu(rp.slotId, rp.bandNumber, event.clientX, event.clientY);
+      }
+    }
+  });
+  document.addEventListener('pointercancel', event => {
+    if (nbRightPan && (event.pointerId == null || nbRightPan.pointerId === event.pointerId)) {
+      const rp = nbRightPan; nbRightPan = null;
+      rp.vp?.classList?.remove('is-panning');
+    }
+  });
   document.addEventListener('pointermove', event => {
-    if (nbSplitDrag && nbSplitDrag.pointerId === event.pointerId) {
-      const box = nbSplitDrag.host.getBoundingClientRect?.();
-      if (box?.width > 0) {
-        const ratio = nbSplitDrag.mode === 'svg'
-          ? Math.max(0, Math.min(1, ((event.clientX - box.left) / box.width * 680 - 40) / 624))
-          : Math.max(0, Math.min(1, (event.clientX - box.left) / box.width));
-        const pos = Math.max(Math.round(nbSplitDrag.minX) + 2, Math.min(Math.round(nbSplitDrag.maxX) - 2,
-          Math.round(nbSplitDrag.minX + ratio * Math.max(1, nbSplitDrag.maxX - nbSplitDrag.minX))));
-        nbSplitDrag.curPos = pos;
-        if (Math.abs(event.clientX - nbSplitDrag.startX) >= 2) nbSplitDrag.moved = true;
-        if (nbSplitDrag.mode === 'svg') {
-          const px = 40 + (pos - nbSplitDrag.minX) / Math.max(1, nbSplitDrag.maxX - nbSplitDrag.minX) * 624;
-          const g = nbSplitDrag.host.querySelector?.(`[data-nb-split-group="${nbSplitDrag.origPos}"]`);
-          const line = g?.querySelector?.('.wb-split-line'), hitR = g?.querySelector?.('.wb-split-hit');
-          const c = g?.querySelector?.('.wb-split-del-hit'), tx = g?.querySelector?.('.wb-split-del-x');
-          if (line) { line.setAttribute('x1', px.toFixed(1)); line.setAttribute('x2', px.toFixed(1)); }
-          if (hitR) hitR.setAttribute('x', (px - 10).toFixed(1));
-          if (c) c.setAttribute('cx', px.toFixed(1));
-          if (tx) tx.setAttribute('x', px.toFixed(1));
-        } else {
-          const el = nbSplitDrag.host.querySelector?.(`[data-nb-split-drag="${nbSplitDrag.origPos}"]`);
-          if (el) el.style.left = `${((pos - nbSplitDrag.minX) / Math.max(1, nbSplitDrag.maxX - nbSplitDrag.minX) * 100).toFixed(2)}%`;
+    if (nbRightPan && nbRightPan.pointerId === event.pointerId) {
+      const rp = nbRightPan;
+      const dx = event.clientX - rp.startX, dy = event.clientY - rp.startY;
+      if (!rp.moved && Math.hypot(dx, dy) >= 4) {
+        rp.moved = true;
+        nbCloseCtxMenu();
+        rp.vp?.classList?.add('is-panning');
+      }
+      if (rp.moved && rp.vp) {
+        rp.vp.scrollLeft = rp.scrollL0 - dx;
+        rp.vp.scrollTop = rp.scrollT0 - dy;
+      }
+      return;
+    }
+    if (nbBoxDrag && nbBoxDrag.pointerId === event.pointerId) {
+      const d = nbBoxDrag, hit = nbFindStrip(d.slotId);
+      if (!hit?.strip) return;
+      if (d.mode === 'cardPan') {
+        if (d.cvp) {
+          d.cvp.scrollLeft = d.scrollL0 - (event.clientX - d.startX);
+          d.cvp.scrollTop = d.scrollT0 - (event.clientY - d.startY);
+        }
+        return;
+      }
+      const pt = nbBoxStagePoint(d.ov, hit.strip, event.clientX, event.clientY);
+      const roi = nbGetRoi(hit.strip);
+      if (d.mode === 'drawFirst') {
+        const x0 = Math.min(d.startPt.x, pt.x), x1 = Math.max(d.startPt.x, pt.x);
+        const y0 = Math.min(d.startPt.y, pt.y), y1 = Math.max(d.startPt.y, pt.y);
+        const wPx = Math.round(x1 - x0), hPx = Math.round(y1 - y0);
+        d.curBox = { x: x0, y: y0, width: wPx, height: hPx };
+        if (wPx >= 2 && hPx >= 2) nbPaintStampGhost(d.ov, hit.strip, x0 + wPx / 2, y0 + hPx / 2, Math.max(2, wPx), Math.max(2, hPx), d.bgPx, `${wPx} × ${hPx} px`);
+      } else if (d.mode === 'stamp') {
+        d.cx = pt.x; d.cy = pt.y;
+        nbPaintStampGhost(d.ov, hit.strip, pt.x, pt.y, d.bw, d.bh, d.bgPx, `L${(hit.strip.profile?.bands?.length || 0) + 1}`);
+      } else if (d.mode === 'resize') {
+        d.lastResult = computeUniformResize(d.origBox, d.handle, pt, roi, d.allBoxes);
+        d.moved = true;
+        nbPaintLiveUniformBoxes(d.ov, hit.strip, d.lastResult.boxes, d.bgPx);
+        const db = d.lastResult.boxes.find(b => Number(b.number) === Number(d.origBox.number));
+        if (db) {
+          const pill = d.ov.querySelector?.(`[data-nb-size-pill="${d.slotId}"]`);
+          if (pill) {
+            pill.textContent = `${d.lastResult.boxW} × ${d.lastResult.boxH} px`;
+            pill.style.left = `${((db.cx - roi.x) / Math.max(1, roi.width) * 100).toFixed(2)}%`;
+            pill.style.top = `${Math.max(10, (db.y - roi.y) / Math.max(1, roi.height) * 100).toFixed(2)}%`;
+            pill.hidden = false; pill.removeAttribute?.('hidden');
+          }
+        }
+      } else if (d.mode === 'moveOne') {
+        const dx = pt.x - d.startPt.x, dy = pt.y - d.startPt.y;
+        if (Math.abs(dx) >= 0.5 || Math.abs(dy) >= 0.5) d.moved = true;
+        d.lastBoxes = d.origBoxes.map(b => {
+          if (Number(b.number) !== d.num) return b;
+          const nx = Math.max(roi.x, Math.min(roi.x + roi.width - b.width, b.x + dx));
+          const ny = Math.max(roi.y, Math.min(roi.y + roi.height - b.height, b.y + dy));
+          return { ...b, x: nx, y: ny, cx: nx + b.width / 2, cy: ny + b.height / 2 };
+        });
+        nbPaintLiveUniformBoxes(d.ov, hit.strip, d.lastBoxes, d.bgPx);
+      }
+      return;
+    }
+    if (!nbBoxDrag && !nbDrag) {
+      const boxOvHover = event.target?.closest?.('[data-nb-box-overlay]');
+      if (boxOvHover) {
+        const sid = boxOvHover.dataset.nbBoxOverlay, hit = nbFindStrip(sid);
+        const hoverBands = hit?.strip?.profile?.bands || [];
+        if (hoverBands.length > 0 && hit?.strip?.cardTool !== 'pan' && !spaceHeld && !event.target.closest?.('[data-nb-box-drag]') && !event.target.closest?.('[data-nb-box-handle]') && !event.target.closest?.('[data-nb-box-del]')) {
+          const pt = nbBoxStagePoint(boxOvHover, hit.strip, event.clientX, event.clientY);
+          const bw = Math.max(8, Number(hit.strip.profile?.boxW || hit.strip.boxW || 40));
+          const bh = Math.max(8, Number(hit.strip.profile?.boxH || hit.strip.boxH || 24));
+          const bgPx = Number(hit.strip.profile?.bgBandPx || hit.strip.bgBandPx || 8);
+          nbPaintStampGhost(boxOvHover, hit.strip, pt.x, pt.y, bw, bh, bgPx, `L${hoverBands.length + 1} · 点击盖章`);
+        } else if (hit?.strip) {
+          nbHideStampGhost(boxOvHover, sid);
         }
       }
+    }
+    if (nbSplitDrag && nbSplitDrag.pointerId === event.pointerId) {
+      const d = nbSplitDrag;
+      const { pos: rawPos } = nbClientToSplitPos(d.host, d.mode, d.minX, d.maxX, event.clientX);
+      const pos = Math.max(d.lo, Math.min(d.hi, rawPos));
+      d.curPos = pos;
+      if (Math.abs(event.clientX - d.startX) >= 2) d.moved = true;
+      const span = Math.max(1, d.maxX - d.minX);
+      const pct = ((pos - d.minX) / span * 100).toFixed(2);
+      const px = 40 + (pos - d.minX) / span * 624;
+      const svgEl = document.querySelector?.(`[data-nb-profile-svg="${d.slotId}"]`);
+      const g = svgEl?.querySelector?.(`[data-nb-split-group="${d.origPos}"]`);
+      if (g) {
+        const line = g.querySelector?.('.wb-split-line'), hitR = g.querySelector?.('.wb-split-hit');
+        const c = g.querySelector?.('.wb-split-del-hit'), tx = g.querySelector?.('.wb-split-del-x');
+        if (line) { line.setAttribute('x1', px.toFixed(1)); line.setAttribute('x2', px.toFixed(1)); }
+        if (hitR) hitR.setAttribute('x', (px - 10).toFixed(1));
+        if (c) c.setAttribute('cx', px.toFixed(1));
+        if (tx) tx.setAttribute('x', px.toFixed(1));
+      }
+      const ovEl = document.querySelector?.(`[data-nb-strip-overlay="${d.slotId}"]`);
+      const ovLine = ovEl?.querySelector?.(`[data-nb-split-drag="${d.origPos}"]`);
+      if (ovLine) ovLine.style.left = `${pct}%`;
       return;
     }
     if (nbRoiDrag && nbRoiDrag.pointerId === event.pointerId) {
       const hit = nbFindStrip(nbRoiDrag.slotId);
       if (!hit) return;
       if (nbRoiDrag.kind === 'pan') {
-        hit.strip.roiPanX = nbRoiDrag.panX0 + (event.clientX - nbRoiDrag.startX);
-        hit.strip.roiPanY = nbRoiDrag.panY0 + (event.clientY - nbRoiDrag.startY);
-        nbApplyRoiTransform(nbRoiDrag.slotId);
+        nbRoiDrag.vp.scrollLeft = nbRoiDrag.scrollL0 - (event.clientX - nbRoiDrag.startX);
+        nbRoiDrag.vp.scrollTop = nbRoiDrag.scrollT0 - (event.clientY - nbRoiDrag.startY);
         return;
       }
       const pt = nbRoiPointerToPx(nbRoiDrag.vp, event.clientX, event.clientY);
@@ -3161,9 +4786,9 @@
       const svg = event.target?.closest?.('[data-nb-profile-svg]');
       if (svg) {
         const sid = svg.dataset.nbProfileSvg, ghost = svg.querySelector?.(`[data-nb-ghost="${sid}"]`);
-        const box = svg.getBoundingClientRect?.();
-        if (ghost && box?.width > 0 && !event.target.closest?.('[data-nb-split-drag]') && !event.target.closest?.('[data-nb-split-del]')) {
-          const sx = Math.max(40, Math.min(664, (event.clientX - box.left) / box.width * 680));
+        if (ghost && !event.target.closest?.('[data-nb-split-drag]') && !event.target.closest?.('[data-nb-split-del]')) {
+          const ratio = nbSvgRatioFromClient(svg, event.clientX);
+          const sx = 40 + ratio * 624;
           ghost.setAttribute('x1', sx.toFixed(1)); ghost.setAttribute('x2', sx.toFixed(1));
           ghost.removeAttribute('hidden'); ghost.hidden = false;
         } else if (ghost) { ghost.hidden = true; ghost.setAttribute?.('hidden', ''); }
@@ -3187,6 +4812,10 @@
     if (lane && lane.group !== nbDrag.group) { lane.group = nbDrag.group; el.classList.add('is-swept'); }
   });
   document.addEventListener('pointerout', event => {
+    const boxOv = event.target?.closest?.('[data-nb-box-overlay]');
+    if (boxOv && !nbBoxDrag && !boxOv.contains?.(event.relatedTarget)) {
+      nbHideStampGhost(boxOv, boxOv.dataset.nbBoxOverlay);
+    }
     const svg = event.target?.closest?.('[data-nb-profile-svg]');
     if (svg && !svg.contains?.(event.relatedTarget)) {
       const g = svg.querySelector?.(`[data-nb-ghost="${svg.dataset.nbProfileSvg}"]`);
@@ -3198,31 +4827,8 @@
       if (g) { g.hidden = true; g.setAttribute?.('hidden', ''); }
     }
   });
-  document.addEventListener('pointerup', async event => {
-    if (nbSplitDrag && nbSplitDrag.pointerId === event.pointerId) {
-      const d = nbSplitDrag; nbSplitDrag = null;
-      const hit = nbFindStrip(d.slotId);
-      if (hit?.strip?.profile && d.moved && d.curPos !== d.origPos) {
-        const next = nbNextSplitBoundaries(hit.strip, 'move', d.curPos, d.origPos);
-        hit.strip.selectedSplit = d.curPos;
-        await nbUpdateStrip(d.slotId, { boundaries: next });
-      } else {
-        render();
-      }
-      return;
-    }
-    if (nbRoiDrag && nbRoiDrag.pointerId === event.pointerId) {
-      const d = nbRoiDrag; nbRoiDrag = null;
-      d.vp.classList?.remove('is-panning');
-      if (d.kind !== 'pan' && d.moved && d.curRoi && d.curRoi.width >= 8 && d.curRoi.height >= 8) {
-        await nbUpdateStrip(d.slotId, { cropRoi: d.curRoi });
-      }
-      return;
-    }
-    if (!nbDrag || nbDrag.pointerId !== event.pointerId) return;
-    nbDrag = null; nbScheduleSave(); render();
-  });
-  window.addEventListener?.('resize', nbAlignBubblesToImage);
+  window.addEventListener?.('resize', () => { nbAlignBubblesToImage(); nbCloseCtxMenu(); });
+  window.addEventListener?.('blur', nbCloseCtxMenu);
   const startup = refreshProject();
   if (typeof window.__MAC_APP_TEST_HOOK__ === 'function') {
     window.__MAC_APP_TEST_HOOK__({ state, startup, refreshProject, refreshActiveScene, action,
@@ -3230,7 +4836,14 @@
       refreshProfile, editProfileBoundaries, rotateImage,
       inferProteinFromFilename, formatWbPairTsv, refreshWbPairPreview,
       nbOpenStripImage, nbUpdateStrip, nbComputeResults, nbSendToPrism, ensureNotebook,
+      nbSerialize, nbRestoreStrips, renderWelcome, renderArchive, humanSaveStage,
+      nbToggleMarker, nbAllStripBands, cleanPaperDisplay,
       computeContainRect, nbNextSplitBoundaries, nbDeleteSplit, nbAddSplit, nbSetRoiZoom,
-      nbAlignBubblesToImage, nbStripImgXSpan, nbStripRoiSpan });
+      nbSvgRatioFromClient, nbClientToSplitPos, nbRoiNormFromRect, nbRoiPointerToPx, nbSplitNeighborBounds,
+      nbAlignBubblesToImage, nbStripImgXSpan, nbStripRoiSpan,
+      nbPatchStripCard, nbPatchResults, nbPreserveScroll, nbVisualFilterStyle, nbUniformBoxOverlayHtml,
+      computeUniformResize, nbBoxStagePoint, nbSetCardZoom, nbApplyBoxLayout, nbClearBoxes, nbDeleteBox, nbGetRefStripForCopy,
+      nbPreviewRotate, nbScheduleRotate, nbSetCardTool,
+      nbApplyOptimisticBoxes, nbOpenCtxMenu, nbCloseCtxMenu });
   }
 })();

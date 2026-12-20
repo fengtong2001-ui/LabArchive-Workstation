@@ -6,16 +6,16 @@
    - 保持 `gray_records.xlsx` 既有列 `A..AO` 顺序与语义不变，从 `AP` 起追加：`AP` 泳道号（`laneIndex`）、`AQ` 条带角色（`proteinRole`：`target` / `internal`）、`AR` 蛋白名称（`proteinName`）、`AS` 膜组名称（`blotId`）。
    - **重要顺手排雷**：实测回归抓出 `measurement_delete` 原先硬编码平移 `A..AO`，未覆盖 `AP..AS` 会导致重测覆盖删除后残留旧蛋白/膜组列并造成错位；已修正为 `A..AS`（完整保留单次粘贴极速删除优化，5 连删 `23.41 ms`）。
    - 旧版无 `AP..AS` 列的记录表与既有 `referencePeak` / `peakAUC` 单图路径 100% 兼容。
-2. **单一真源配对与归一化模块 [wb_pairing.py](file:///Users/fengtong/Documents/实验档案项目开发/runtime/wb_pairing.py)**：
+2. **单一真源配对与归一化模块 [wb_pairing.py](../../../../runtime/wb_pairing.py)**：
    - 架构铁律：所有比值与归 1 均在配对预览、统计与同步 Prism 时**动态计算**，绝不向 `gray_records.xlsx` 写入 `foldChange` / `normRatio` 派生重复行。
    - `summarize_wb_blots`：聚合各 `(blotId, proteinRole, proteinName)`，输出 `wbBlots`、`wbSuggestedPairs`（自动识别磷酸化/总蛋白配对，如 `p-AKT / Total-AKT`）与 `blotLaneTemplates`。
    - `pair_normalize_wb`：严格按 `(blotId, laneIndex)` 一一配对，复用 `gel_profile.safe_relative_ratio`；对缺配对泳道、重复泳道、内参 `<= 0`、缺失对照组均显式告警/阻断，绝不静默错位；支持 `fold_change_per_blot`（推荐默认，消除多膜曝光批次差）、`fold_change_global` 与 `ratio`；每条配对携带完整双源 `sourceRef` 溯源。
-   - 新增只读 RPC `image.wb_pair_preview`（已同步注册至 [mac_bridge.py](file:///Users/fengtong/Documents/实验档案项目开发/runtime/mac_bridge.py) 与 [HostApp.swift](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/HostApp.swift) 白名单，15 条 `prism.*` 契约数量保持不变）。
-3. **Prism 同步与论文动态 P 值联动（[prism_workspace.py](file:///Users/fengtong/Documents/实验档案项目开发/runtime/prism_workspace.py)）**：
+   - 新增只读 RPC `image.wb_pair_preview`（已同步注册至 [mac_bridge.py](../../../../runtime/mac_bridge.py) 与 [HostApp.swift](../../../../hosts/mac/HostApp.swift) 白名单，15 条 `prism.*` 契约数量保持不变）。
+3. **Prism 同步与论文动态 P 值联动（[prism_workspace.py](../../../../runtime/prism_workspace.py)）**：
    - `METRIC_PRIORITY["wb"]` 首位保持 `peakAUC`；复用 `normRatio`（`WB 内参比值（目的/内参）`），新增 `foldChange`（`WB 相对表达量（对照组归 1）`）。
    - `prism.table.import_image` 扩展可选 `wbPair` 参数，支持一膜多靶共用同一内参批量生成独立 `ColumnTable`（如 `CD146 / GAPDH（相对表达量）`、`Bax / GAPDH（相对表达量）`），表元数据以 `(targetProtein, internalProtein, blotIds, normalizationMode)` 隔离，绝不互覆或覆盖旧 `WB 波峰定量` 表。
    - 完整走 `Workspace.call` → `sync()` → `inputDigest` → `refresh_binding()`，第 3 步论文动态 P 值自动联动，冻结快照纹丝不动。
-4. **第 1 步 & 第 2 步前端交互与 5 项防错优化（[app.html](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/web/app.html)、[app.css](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/web/app.css)、[app.js](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/web/app.js)、[prism.js](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/web/prism.js)）**：
+4. **第 1 步 & 第 2 步前端交互与 5 项防错优化（[app.html](../../../../hosts/mac/web/app.html)、[app.css](../../../../hosts/mac/web/app.css)、[app.js](../../../../hosts/mac/web/app.js)、[prism.js](../../../../hosts/mac/web/prism.js)）**：
    - **优化 1（文件名自动识蛋白与内参）**：切换/打开 WB 图片自动识别 `gapdh / actin / tubulin / lamin / vinculin / hsp90 / histone / 内参` 并填规范名，否则预选目的蛋白并提炼蛋白名（随时可手改）；切「内参」时提供 `GAPDH / β-Actin / α-Tubulin / Lamin B1` 一键胶囊。
    - **优化 2（泳道号平移 + 自动沿用分组 + 上下缩略图对齐）**：条带表新增可编辑「泳道」列、`泳道 −1 / +1 / 顺延重排` 工具；切换至已有分组的膜组自动沿用 `{laneIndex -> group}` 并显示提示条；配对预览弹窗顶部上下并排显示目的/内参条带本地 PNG 缩略图（零外部链接）。
    - **优化 3（重测防重影确认）**：写入命中同 `blotId + proteinName` 旧记录时返回结构化冲突并弹窗二选一：「覆盖更新该蛋白（推荐）」或「另存为新膜组（自动递增 `膜组 2`）」。
@@ -24,10 +24,10 @@
    - 第 1 步右侧增加可折叠「膜组配对概览」卡（就绪即亮「计算表达量 → 导入 Prism」）；第 2 步「从第 1 步同步」弹窗增加「单图指标 / 跨条带内参配对」双标签，支持一膜多靶多选批量建表。
 
 ## 二、修改文件与备份
-- 修改前只读备份：`/tmp/labarchive-backup-pre-2.11/`（`runtime/`、`hosts/mac/`、`tests/mac_app/`）。
-- 新增：[wb_pairing.py](file:///Users/fengtong/Documents/实验档案项目开发/runtime/wb_pairing.py)
-- 修改：[mac_bridge.py](file:///Users/fengtong/Documents/实验档案项目开发/runtime/mac_bridge.py)、[prism_workspace.py](file:///Users/fengtong/Documents/实验档案项目开发/runtime/prism_workspace.py)、[HostApp.swift](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/HostApp.swift)、[build-app.sh](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/build-app.sh)、[app.html](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/web/app.html)、[app.css](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/web/app.css)、[app.js](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/web/app.js)、[prism.js](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/web/prism.js)、[run_tests.py](file:///Users/fengtong/Documents/实验档案项目开发/tests/mac_app/run_tests.py)、[node_ui_harness.js](file:///Users/fengtong/Documents/实验档案项目开发/tests/mac_app/node_ui_harness.js)
-- 打包产物：[实验档案工作站.app](file:///Users/fengtong/Documents/实验档案项目开发/构建/mac-app/实验档案工作站.app)（`2.11.0`，构建号 `10`）
+- 修改前只读备份：`<local>`（`runtime/`、`hosts/mac/`、`tests/mac_app/`）。
+- 新增：[wb_pairing.py](../../../../runtime/wb_pairing.py)
+- 修改：[mac_bridge.py](../../../../runtime/mac_bridge.py)、[prism_workspace.py](../../../../runtime/prism_workspace.py)、[HostApp.swift](../../../../hosts/mac/HostApp.swift)、[build-app.sh](../../../../hosts/mac/build-app.sh)、[app.html](../../../../hosts/mac/web/app.html)、[app.css](../../../../hosts/mac/web/app.css)、[app.js](../../../../hosts/mac/web/app.js)、[prism.js](../../../../hosts/mac/web/prism.js)、[run_tests.py](../../../../tests/mac_app/run_tests.py)、[node_ui_harness.js](../../../../tests/mac_app/node_ui_harness.js)
+- 打包产物：[实验档案工作站.app](../../../../构建/mac-app/实验档案工作站.app)（`2.11.0`，构建号 `10`）
 - 严守边界：未修改 `contracts/`、362 个受保护基线、真实 WB 原图及旧证据目录；未执行 git commit/push；未启动可见 `.app` 或浏览器。
 
 ## 三、五条核验命令结果（全部 exit 0）
@@ -40,7 +40,7 @@
 | `python3 docs/workstation/check.py` | **exit 0**（`OK 47 tasks, 104 cases, current WIN-01`） |
 | `node --check hosts/mac/web/app.js hosts/mac/web/prism.js tests/mac_app/node_ui_harness.js` | **exit 0** |
 
-原始机器证据：[01-run-tests.json](file:///Users/fengtong/Documents/实验档案项目开发/docs/workstation/evidence/MAC-APP-08/01-run-tests.json)、[01-run-tests.txt](file:///Users/fengtong/Documents/实验档案项目开发/docs/workstation/evidence/MAC-APP-08/01-run-tests.txt)。
+原始机器证据：[01-run-tests.json](../../../../docs/workstation/evidence/MAC-APP-08/01-run-tests.json)、[01-run-tests.txt](../../../../docs/workstation/evidence/MAC-APP-08/01-run-tests.txt)。
 
 ## 四、MAC-APP-08 专项回归覆盖清单
 - 文件名识别（`gapdh_blot1.png`、`β-actin-20261220.tif`、`p-AKT_m1.png`、`CD146_scan.png`）；

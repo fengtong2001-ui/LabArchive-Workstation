@@ -5,7 +5,7 @@
   "build": {
     "command": "hosts/mac/build-app.sh <default app path>",
     "exit": 0,
-    "output": "/Users/fengtong/Documents/实验档案项目开发/hosts/mac/HostApp.swift:256:15: warning: 'allowedFileTypes' was deprecated in macOS 12.0: Use -allowedContentTypes instead [#DeprecatedDeclaration]\n254 |         panel.canChooseDirectories = false\n255 |         panel.allowsMultipleSelection = true\n256 |         panel.allowedFileTypes = [\"png\", \"tif\", \"tiff\", \"jpg\", \"jpeg\"]\n    |               `- warning: 'allowedFileTypes' was deprecated in macOS 12.0: Use -allowedContentTypes instead [#DeprecatedDeclaration]\n257 |         panel.allowsOtherFileTypes = false\n258 |         panel.begin { [weak self] result in\n\n[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>\n/tmp/oacp-501/96128206/run-NEpFqO/labarchive-mac-app.ZWvii8/实验档案工作站.app: replacing existing signature\n/tmp/oacp-501/96128206/run-NEpFqO/labarchive-mac-app.ZWvii8/实验档案工作站.app: valid on disk\n/tmp/oacp-501/96128206/run-NEpFqO/labarchive-mac-app.ZWvii8/实验档案工作站.app: satisfies its Designated Requirement\n/Users/fengtong/Documents/实验档案项目开发/构建/mac-app/实验档案工作站.app: valid on disk\n/Users/fengtong/Documents/实验档案项目开发/构建/mac-app/实验档案工作站.app: satisfies its Designated Requirement\nAPP_PATH=/Users/fengtong/Documents/实验档案项目开发/构建/mac-app/实验档案工作站.app\n"
+    "output": "<repo>/hosts/mac/HostApp.swift:256:15: warning: 'allowedFileTypes' was deprecated in macOS 12.0: Use -allowedContentTypes instead [#DeprecatedDeclaration]\n254 |         panel.canChooseDirectories = false\n255 |         panel.allowsMultipleSelection = true\n256 |         panel.allowedFileTypes = [\"png\", \"tif\", \"tiff\", \"jpg\", \"jpeg\"]\n    |               `- warning: 'allowedFileTypes' was deprecated in macOS 12.0: Use -allowedContentTypes instead [#DeprecatedDeclaration]\n257 |         panel.allowsOtherFileTypes = false\n258 |         panel.begin { [weak self] result in\n\n[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>\n<local> replacing existing signature\n<local> valid on disk\n<local> satisfies its Designated Requirement\n<repo>/构建/mac-app/实验档案工作站.app: valid on disk\n<repo>/构建/mac-app/实验档案工作站.app: satisfies its Designated Requirement\nAPP_PATH=<repo>/构建/mac-app/实验档案工作站.app\n"
   },
   "packagedResources": {
     "webAssets": [
@@ -902,11 +902,11 @@
     "archSummary": "RESULT: ARCH CHECK PASS"
   },
   "backendE2E": {
-    "bridge": "/Users/fengtong/Documents/实验档案项目开发/构建/mac-app/实验档案工作站.app/Contents/Resources/AppRuntime/runtime/mac_bridge.py",
-    "workingDirectory": "/tmp/oacp-501/96128206/run-NEpFqO/mac-app-e2e-j8_oh4lu/unrelated-cwd",
+    "bridge": "<repo>/构建/mac-app/实验档案工作站.app/Contents/Resources/AppRuntime/runtime/mac_bridge.py",
+    "workingDirectory": "<local>",
     "pythonPid": 50722,
     "demo": {
-      "path": "/private/tmp/oacp-501/96128206/run-NEpFqO/mac-app-e2e-j8_oh4lu/实验档案科研示例-20261220-133956",
+      "path": "<local>",
       "files": [
         "实验组/实验组.xlsx",
         "对照组/对照组.xlsx",
@@ -1316,8 +1316,8 @@
       }
     },
     "projectIsolation": {
-      "firstProject": "/private/tmp/oacp-501/96128206/run-NEpFqO/mac-app-e2e-j8_oh4lu/实验档案科研示例-20261220-133956",
-      "secondProject": "/private/tmp/oacp-501/96128206/run-NEpFqO/mac-app-e2e-j8_oh4lu/实验档案科研示例-20261220-133957",
+      "firstProject": "<local>",
+      "secondProject": "<local>",
       "newProjectExperimentValue": 1.0,
       "bibtexEntries": 2,
       "bibtexDuplicates": 1,
@@ -1419,7 +1419,7 @@
       "helpersAliveAfterSwitch": []
     },
     "referencesOnlyProject": {
-      "path": "/tmp/oacp-501/96128206/run-NEpFqO/mac-app-e2e-j8_oh4lu/references-only-project",
+      "path": "<local>",
       "sourceSha256": "a446df57840ae1e611a4c616212b22894ce4a4ac6eee3df4cb54159b29dce95d",
       "draft": {
         "stage": "draft",
@@ -1557,7 +1557,7 @@
         "frozenDisplay": "P = 0.02131164113（冻结副本，来源 r1）"
       },
       "persistence": {
-        "reopenedProjectPath": "/private/tmp/oacp-501/96128206/run-NEpFqO/mac-app-e2e-j8_oh4lu/v26-stats-project/实验档案科研示例-20261220-133958",
+        "reopenedProjectPath": "<local>",
         "saveStage": "draft",
         "remainingMeasurementRows": 5,
         "staleResultCleared": true
@@ -2839,7 +2839,7 @@
     },
     "previewValidation": {
       "count": 50,
-      "decoder": "runtime.image_channels._decode_png plus /usr/bin/sips",
+      "decoder": "runtime.image_channels._decode_png plus <local>",
       "responses": [
         {
           "width": 8,

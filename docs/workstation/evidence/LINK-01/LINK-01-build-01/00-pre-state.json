@@ -40,7 +40,7 @@
   "existingLinks": {
     "cmd": "ls -la core/links tests/links 2>&1",
     "rc": 0,
-    "out": "core/links:\ntotal 0\ndrwxr-xr-x@ 2 fengtong  staff   64 Dec 16 12:42 .\ndrwxr-xr-x@ 5 fengtong  staff  160 Dec 16 12:42 ..\n\ntests/links:\ntotal 0\ndrwxr-xr-x@ 2 fengtong  staff   64 Dec 16 12:42 .\ndrwxr-xr-x@ 6 fengtong  staff  192 Dec 16 12:42 ..",
+    "out": "core/links:\ntotal 0\ndrwxr-xr-x@ 2 <USER>  staff   64 Dec 16 12:42 .\ndrwxr-xr-x@ 5 <USER>  staff  160 Dec 16 12:42 ..\n\ntests/links:\ntotal 0\ndrwxr-xr-x@ 2 <USER>  staff   64 Dec 16 12:42 .\ndrwxr-xr-x@ 6 <USER>  staff  192 Dec 16 12:42 ..",
     "err": ""
   },
   "coreProjectShellHostsHashes": {

@@ -1,6 +1,6 @@
 # MAC-APP-01 — V2.5 macOS 工作站交付记录
 
-日期：2026-12-19　　执行目录：`/Users/fengtong/Documents/实验档案项目开发`
+日期：2026-12-19　　执行目录：`<REPO_ROOT>`
 
 ## 结果
 
@@ -28,7 +28,7 @@ Swift `PythonBridge` 已改用共享 `JSONLineReader`：16 KiB `Darwin.read` 增
 
 ## 实施前状态与边界
 
-- 实际根目录为 `/Users/fengtong/Documents/实验档案项目开发`，HEAD 为 `c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0`，分支 `main` 当时落后 `origin/main` 两个提交。初始工作区已有 `mac/ArchiveApp.swift`、`mac/SpecialistFormats.swift` 修改，以及 `adapters/`、`contracts/`、`core/`、`editors/`、`hosts/`、`tests/` 等未跟踪既有目录；完整快照见 [`00-preflight.json`](00-preflight.json)。
+- 实际根目录为 `<REPO_ROOT>`，HEAD 为 `c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0`，分支 `main` 当时落后 `origin/main` 两个提交。初始工作区已有 `mac/ArchiveApp.swift`、`mac/SpecialistFormats.swift` 修改，以及 `adapters/`、`contracts/`、`core/`、`editors/`、`hosts/`、`tests/` 等未跟踪既有目录；完整快照见 [`00-preflight.json`](00-preflight.json)。
 - 在首次新增前记录的 362 个保护文件（包括 `core/`、`editors/`、`adapters/`、`contracts/`、`workers/`、`shell/`、`hosts/fileio/`、`demo/s1..s3/`、原 `tests/` 和 `mac/`）最终散列全部匹配，缺失 0。外部正式 UI 路径只读；其 `UI-PROPOSAL-V2.5.md`、`DESIGN-SPEC-V2.5.md`、`design-tokens.json` 的副本与原件逐字节相同，SHA-256 分别为 `f1b355e0…`、`47558347…`、`7df2ec4f…`。`app.html` 先复制到 `hosts/mac/web/`，再仅在复制件中接入本地界面逻辑。
 - 初始确认 `runtime/`、`hosts/mac/`、`tests/mac_app/`、本 evidence 目录和指定 `.app` 均不存在；既有工作未挪动。构建和集成测试只在上述允许范围新增文件及指定构建产物。
 

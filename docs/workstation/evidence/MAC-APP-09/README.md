@@ -34,9 +34,9 @@
   - `wb_slot.send_to_prism`：刷新同步 → 为所有就绪目的蛋白（支持磷酸化 ÷ 总蛋白与无内参纯灰度）自动建/更新 `ColumnTable` + 统计分析（样本充足时）+ `bar_scatter` 图表，并返回首个 `graphId`/`tableId` 供前端一键跳转。
 
 ## 三、修改文件与备份
-- 修改前只读备份：`/tmp/labarchive-backup-pre-2.12/`（`runtime/`、`hosts/mac/`、`tests/mac_app/`）。
-- 修改：[mac_bridge.py](file:///Users/fengtong/Documents/实验档案项目开发/runtime/mac_bridge.py)、[HostApp.swift](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/HostApp.swift)、[build-app.sh](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/build-app.sh)、[app.html](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/web/app.html)、[app.css](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/web/app.css)、[app.js](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/web/app.js)、[prism.js](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/web/prism.js)、[run_tests.py](file:///Users/fengtong/Documents/实验档案项目开发/tests/mac_app/run_tests.py)、[node_ui_harness.js](file:///Users/fengtong/Documents/实验档案项目开发/tests/mac_app/node_ui_harness.js)
-- 打包产物：[实验档案工作站.app](file:///Users/fengtong/Documents/实验档案项目开发/构建/mac-app/实验档案工作站.app)（`2.12.0`，构建号 `11`）
+- 修改前只读备份：`<local>`（`runtime/`、`hosts/mac/`、`tests/mac_app/`）。
+- 修改：[mac_bridge.py](../../../../runtime/mac_bridge.py)、[HostApp.swift](../../../../hosts/mac/HostApp.swift)、[build-app.sh](../../../../hosts/mac/build-app.sh)、[app.html](../../../../hosts/mac/web/app.html)、[app.css](../../../../hosts/mac/web/app.css)、[app.js](../../../../hosts/mac/web/app.js)、[prism.js](../../../../hosts/mac/web/prism.js)、[run_tests.py](../../../../tests/mac_app/run_tests.py)、[node_ui_harness.js](../../../../tests/mac_app/node_ui_harness.js)
+- 打包产物：[实验档案工作站.app](../../../../构建/mac-app/实验档案工作站.app)（`2.12.0`，构建号 `11`）
 - 严守边界：未修改 `contracts/`、362 个受保护基线、真实 WB 原图及旧证据目录；未执行 git commit/push；未启动可见 `.app` 或浏览器。
 
 ## 四、五条核验命令结果（全部 exit 0）
@@ -49,7 +49,7 @@
 | `python3 docs/workstation/check.py` | **exit 0**（`OK 47 tasks, 104 cases, current WIN-01`） |
 | `node --check hosts/mac/web/app.js hosts/mac/web/prism.js tests/mac_app/node_ui_harness.js` | **exit 0** |
 
-原始机器证据：[01-run-tests.json](file:///Users/fengtong/Documents/实验档案项目开发/docs/workstation/evidence/MAC-APP-09/01-run-tests.json)、[01-run-tests.txt](file:///Users/fengtong/Documents/实验档案项目开发/docs/workstation/evidence/MAC-APP-09/01-run-tests.txt)。
+原始机器证据：[01-run-tests.json](../../../../docs/workstation/evidence/MAC-APP-09/01-run-tests.json)、[01-run-tests.txt](../../../../docs/workstation/evidence/MAC-APP-09/01-run-tests.txt)。
 
 ## 五、未验证项与限制（如实声明）
 1. **未开窗实机视觉与交互**：严守不开窗约束，未启动可见 `.app` / `WKWebView`，以下项目待主人双击 `构建/mac-app/实验档案工作站.app` 实机验收：

@@ -39,7 +39,7 @@
   "contractsBefore": {
     "cmd": "ls -la contracts tests/contracts 2>&1",
     "rc": 0,
-    "out": "contracts:\ntotal 0\ndrwxr-xr-x@  5 fengtong  staff  160 Dec 16 12:03 .\ndrwx------@ 22 fengtong  staff  704 Dec 16 12:03 ..\ndrwxr-xr-x@  4 fengtong  staff  128 Dec 16 12:03 examples\ndrwxr-xr-x@  2 fengtong  staff   64 Dec 16 12:03 schemas\ndrwxr-xr-x@  2 fengtong  staff   64 Dec 16 12:03 types\n\ntests/contracts:\ntotal 0\ndrwxr-xr-x@ 2 fengtong  staff  64 Dec 16 12:03 .\ndrwxr-xr-x@ 3 fengtong  staff  96 Dec 16 12:03 ..",
+    "out": "contracts:\ntotal 0\ndrwxr-xr-x@  5 <USER>  staff  160 Dec 16 12:03 .\ndrwx------@ 22 <USER>  staff  704 Dec 16 12:03 ..\ndrwxr-xr-x@  4 <USER>  staff  128 Dec 16 12:03 examples\ndrwxr-xr-x@  2 <USER>  staff   64 Dec 16 12:03 schemas\ndrwxr-xr-x@  2 <USER>  staff   64 Dec 16 12:03 types\n\ntests/contracts:\ntotal 0\ndrwxr-xr-x@ 2 <USER>  staff  64 Dec 16 12:03 .\ndrwxr-xr-x@ 3 <USER>  staff  96 Dec 16 12:03 ..",
     "err": ""
   },
   "tools": {

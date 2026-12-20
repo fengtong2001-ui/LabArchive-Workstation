@@ -6,7 +6,7 @@
     "HostAppSwift": "26f7fb886cdc4ee214dc436253fe47510397456a6dad9d89afa5a310b5dd4fe4"
   },
   "nodeBaselineCommand": [
-    "/Users/fengtong/.local/bin/node",
+    "<HOME>/.local/bin/node",
     "tests/mac_app/node_ui_harness.js",
     "docs/workstation/evidence/MAC-APP-01/02-before-app.js",
     "docs/workstation/evidence/MAC-APP-01/02-before-app.js",

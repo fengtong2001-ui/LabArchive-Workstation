@@ -2,7 +2,7 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-17。工程任务已验收 43/47。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-21。工程任务已验收 43/48。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
@@ -71,6 +71,7 @@
 | EXT | EXT-G04 | PowerPoint 主题、母版、版式与占位符（G04 扩展） | MOD-G, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G04-build-01，2026-12-17） |
 | EXT | EXT-G05 | PowerPoint 放映、演讲者视图与备注隔离（G05 扩展） | MOD-G, EXT-G04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G05-build-01，2026-12-17） |
 | EXT | EXT-G06 | PowerPoint 图片裁切与表格结构编辑（G06 扩展） | MOD-G, EXT-G04, EXT-G05, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G06-build-01，2026-12-17） |
+| Mac | V01-RELEASE-FIX | V0.1-RELEASE-FIX 构建 22 | 无 | BLOCKED | 本轮禁止访问原图，真实图片验收未执行。 |
 
 ## 交付和复验条件
 
@@ -535,3 +536,13 @@ G06 通过：裁切图片并修改表格行列；裁切可恢复，表格结构�
 范围　editors/slides、图片裁切与表格结构模型（从 GAP-01 子卡 GAP-EXT-powerpoint-G06-macos-arm64 立卡）
 
 [evidence/EXT-G06/EXT-G06-build-01/00-pre-state.json](evidence/EXT-G06/EXT-G06-build-01/00-pre-state.json)　[evidence/EXT-G06/EXT-G06-build-01/01-env-and-files.txt](evidence/EXT-G06/EXT-G06-build-01/01-env-and-files.txt)　[evidence/EXT-G06/EXT-G06-build-01/02-ext-g06-tests.json](evidence/EXT-G06/EXT-G06-build-01/02-ext-g06-tests.json)　[evidence/EXT-G06/EXT-G06-build-01/02-ext-g06-tests.txt](evidence/EXT-G06/EXT-G06-build-01/02-ext-g06-tests.txt)　[evidence/EXT-G06/EXT-G06-build-01/03-g06-image-png-insert.json](evidence/EXT-G06/EXT-G06-build-01/03-g06-image-png-insert.json)　[evidence/EXT-G06/EXT-G06-build-01/04-g06-image-crop-restore.json](evidence/EXT-G06/EXT-G06-build-01/04-g06-image-crop-restore.json)　[evidence/EXT-G06/EXT-G06-build-01/05-g06-table-structure-rows-cols.json](evidence/EXT-G06/EXT-G06-build-01/05-g06-table-structure-rows-cols.json)　[evidence/EXT-G06/EXT-G06-build-01/06-g06-table-cells-structure-preserved.json](evidence/EXT-G06/EXT-G06-build-01/06-g06-table-cells-structure-preserved.json)　[evidence/EXT-G06/EXT-G06-build-01/07-g06-clone-snapshot-undo-errors.json](evidence/EXT-G06/EXT-G06-build-01/07-g06-clone-snapshot-undo-errors.json)　[evidence/EXT-G06/EXT-G06-build-01/08-g06-unicode-boundary-static.json](evidence/EXT-G06/EXT-G06-build-01/08-g06-unicode-boundary-static.json)　[evidence/EXT-G06/EXT-G06-build-01/09-g06-capabilities-external.json](evidence/EXT-G06/EXT-G06-build-01/09-g06-capabilities-external.json)　[evidence/EXT-G06/EXT-G06-build-01/10-boundary-guard.json](evidence/EXT-G06/EXT-G06-build-01/10-boundary-guard.json)　[evidence/EXT-G06/EXT-G06-build-01/11-final-check.txt](evidence/EXT-G06/EXT-G06-build-01/11-final-check.txt)　[evidence/EXT-G06/EXT-G06-build-01/ADR-27-slides-image-crop-table.md](evidence/EXT-G06/EXT-G06-build-01/ADR-27-slides-image-crop-table.md)　[evidence/EXT-G06/EXT-G06-build-01/README.md](evidence/EXT-G06/EXT-G06-build-01/README.md)　[evidence/EXT-G06/EXT-G06-build-01/WORKLOG.md](evidence/EXT-G06/EXT-G06-build-01/WORKLOG.md)
+
+### V01-RELEASE-FIX　V0.1-RELEASE-FIX 构建 22
+
+五项验证和专项回归均通过
+
+接续动作　在允许使用隔离的真实图片副本后复核真实图片扫描和旋转，保留无头与独立剪贴板限制。
+
+范围　工作站宿主、WB 计算与记账、Prism 导出和脱敏证据
+
+[evidence/V0.1-RELEASE/README.md](evidence/V0.1-RELEASE/README.md)　[evidence/V0.1-RELEASE/01-run-tests.json](evidence/V0.1-RELEASE/01-run-tests.json)

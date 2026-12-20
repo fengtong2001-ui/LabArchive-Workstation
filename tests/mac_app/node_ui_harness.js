@@ -670,7 +670,14 @@ async function replay271(script,storage) {
   const mac08=await replayMac08(currentPath,storage);
   const mac09=await replayMac09(currentPath,storage);
   const mac09a=await replayMac09A(currentPath,storage);
-  const report = { prism,events271,events281,mac07,mac08,mac09,mac09a,pass:baselineConfirmed && fixedConfirmed,baselineConfirmed,fixedConfirmed,
+  const mac10=await replayMac10(currentPath,storage);
+  const mac11=await replayMac11(currentPath,storage);
+  const mac11a=await replayMac11A(currentPath,storage);
+  const mac11b=await replayMac11B(currentPath,storage);
+  const mac12=await replayMac12(currentPath,storage);
+  const mac12a=await replayMac12A(currentPath,storage);
+  const mac12b=await replayMac12B(currentPath,storage);
+  const report = { prism,events271,events281,mac07,mac08,mac09,mac09a,mac10,mac11,mac11a,mac11b,mac12,mac12a,mac12b,pass:baselineConfirmed && fixedConfirmed,baselineConfirmed,fixedConfirmed,
     before:{step2Source:baselineSource},after:{step1RowId,step2Source,step2Path,pipelineVisible,sourceSwitched,paperLinked,themeSaved,themeRestored,
       autoImageOnly,nativeImport,importAutoOpen,fullWidthStacked,profileSvg:initialMarkup.includes('class="profile-svg"'),
       rotationControls,splitPointReplay,groupAssignment,batchWrite,batchUndo,halfRotation,zoomFitWidth:fitWidth,zoomWidth,prevented,reversedROI,edgeROI,zeroSizeSafe,rotatedROI,
@@ -715,6 +722,7 @@ async function replayPrism(scriptPath,storage){
     await h.refreshActiveScene();
     const get=d.getElementById, html=()=>get('stage').innerHTML;
     const click=(cmd,arg)=>d.fire('click',c.find('pcmd',cmd,arg));
+    const clickExp=k=>{const n={dataset:{pexportCmd:k},closest:s=>s.includes('data-pexport-cmd')?n:null};return d.fire('click',n);};
     const change=(key,value)=>{const el=c.find('pfield',key);el.value=value;return d.fire('change',el);};
     const paste=async text=>{const el=get('pc-1:0');el.focus();await d.fire('paste',el,{clipboardData:{getData:()=>text}});};
     const ws=async()=> (await send({id:-2,method:'prism.workspace',params:{}})).result;
@@ -868,14 +876,14 @@ async function replayPrism(scriptPath,storage){
     const sig=c.find('pfield',key);sig.checked=true;await d.fire('change',sig);
     check(html().includes('data-layer="0"'),'toggle bracket');
     await click('dark');check(html().includes('is-dark-preview'),'preview theme');
-    await click('modal','export');await click('export');check(html().includes('exports/'),'single SVG');
+    await click('exportMenu');await clickExp('exportSvg');check(html().includes('exports/'),'single SVG');
     await click('modal','add');await click('place');
     check(html().includes('data-view="figure"') && (html().split('<div class="prism-view-body')[0].match(/pux-btn-primary/g)||[]).length===1,'figure single primary CTA');
     check(html().includes('prism-fig-grid')&&(await ws()).activeFigure.slots[0].graphId===graph.graphId,'place panel A');
     await click('swap','0');check((await ws()).activeFigure.slots[1].graphId===graph.graphId,'swap A B');
     await change('slot.A',graph.graphId);await change('preset','2x3');
     check((await ws()).activeFigure.slots.length===6,'grid change');
-    await click('export');check(html().includes('exports/'),'export');
+    await clickExp('exportSvg');check(html().includes('exports/'),'export');
     await click('legacyFold');check(html().includes('旧版实验组 / 对照组工作簿'),'legacy drawer opens');
     await click('legacy');check(html().includes('grid-role') && html().includes('data-view="legacy"'),'legacy workbook');
     check(!get('foot-metric').textContent.includes('one_way_anova_fixed_samples'),'no raw method enum in footer');
@@ -1125,7 +1133,14 @@ async function replayMac07(scriptPath,storage){
     const created=await send('project.create_demo',{parent:tmp});
     check(created.ok,'demo project');
     const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
-    win.webkit.messageHandlers.labarchive.postMessage=m=>send(m.method,m.params).then(r=>win.__labReply(m.id,r));
+    const hostCalls=[];
+    win.webkit.messageHandlers.labarchive.postMessage=m=>{
+      if(m.method==='host.exportPdfFromSvg'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{pdfBase64:''}}));}
+      if(m.method==='host.copyToClipboard'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{copied:true,mode:m.params?.mode,dpi:m.params?.dpi}}));}
+      if(m.method==='host.copyImageToClipboard'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{copied:true,dpi:m.params?.dpi||300}}));}
+      if(m.method==='host.revealExport'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{revealed:true}}));}
+      return send(m.method,m.params).then(r=>win.__labReply(m.id,r));
+    };
     h.state.project=created.result;h.state.files=created.result.files;
     // 1. WB custom groups MRU (>5 cap + more overflow + promote + delete + reopen).
     const presetsInit=await send('presets.get');
@@ -1179,6 +1194,7 @@ async function replayMac07(scriptPath,storage){
     h.state.scene='data';
     await h.refreshActiveScene();
     const click=(cmd,arg)=>d.fire('click',c.find('pcmd',cmd,arg));
+    const clickExp=k=>{const n={dataset:{pexportCmd:k},closest:s=>s.includes('data-pexport-cmd')?n:null};return d.fire('click',n);};
     const change=(key,value,type)=>{const el=c.find('pfield',key);el.value=value;if(type)el.type=type;return d.fire('change',el);};
     const t=await send('prism.table.create',{kind:'column',name:'Live Graph'});
     await send('prism.table.paste',{tableId:t.result.table.tableId,mode:'replace',text:'1\t4\n2\t5\n3\t7'});
@@ -1231,11 +1247,14 @@ async function replayMac07(scriptPath,storage){
     const afterSync=(await send('prism.graph.render',{graphId:gid})).result.svg;
     check(afterSync.includes('实时主标题') && afterSync.includes('分组X') && afterSync.includes('fill-opacity="0.35"'),'debounced RPC persisted live edits');
 
-    // Double-click canvas title opens inline editor and Enter commits.
+    // Double-click canvas title opens top-level fixed portal editor and Enter commits.
     const dblTarget={dataset:{role:'chart-title'},closest(s){return s==='[data-role]'?this:null;}};
     await d.fire('dblclick',dblTarget);
+    const ceHost=get('p-canvas-edit-host');
     const ce=get('p-canvas-edit');
-    check(!!ce && ce.dataset.pcanvasedit==='title','dblclick chart title opens inline editor');
+    check(!!ceHost && ceHost.innerHTML.includes('id="p-canvas-edit"') && ceHost.innerHTML.includes('data-pcanvasedit="title"') &&
+      !get('stage').innerHTML.includes('id="p-canvas-edit"'),'dblclick chart title opens inline editor');
+    ce.dataset.pcanvasedit='title';
     ce.value='画布双击新标题';
     await d.fire('keydown',ce,{key:'Enter'});
     const afterDbl=(await send('prism.graph.render',{graphId:gid})).result.svg;
@@ -1283,7 +1302,14 @@ async function replayMac08(scriptPath,storage){
     const created=await send('project.create_demo',{parent:tmp});
     check(created.ok,'demo project');
     const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
-    win.webkit.messageHandlers.labarchive.postMessage=m=>send(m.method,m.params).then(r=>win.__labReply(m.id,r));
+    const hostCalls=[];
+    win.webkit.messageHandlers.labarchive.postMessage=m=>{
+      if(m.method==='host.exportPdfFromSvg'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{pdfBase64:''}}));}
+      if(m.method==='host.copyToClipboard'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{copied:true,mode:m.params?.mode,dpi:m.params?.dpi}}));}
+      if(m.method==='host.copyImageToClipboard'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{copied:true,dpi:m.params?.dpi||300}}));}
+      if(m.method==='host.revealExport'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{revealed:true}}));}
+      return send(m.method,m.params).then(r=>win.__labReply(m.id,r));
+    };
     h.state.project=created.result;h.state.files=created.result.files;
     // 1. Filename auto-detection.
     const g1=h.inferProteinFromFilename('gapdh_blot1.png');
@@ -1365,6 +1391,7 @@ async function replayMac08(scriptPath,storage){
     h.state.scene='data';
     await h.refreshActiveScene();
     const click=(cmd,arg)=>d.fire('click',c.find('pcmd',cmd,arg));
+    const clickExp=k=>{const n={dataset:{pexportCmd:k},closest:s=>s.includes('data-pexport-cmd')?n:null};return d.fire('click',n);};
     await click('modal','import');
     check(get('stage').innerHTML.includes('跨条带内参配对'),'Prism sync modal has WB pair tab');
     await click('syncTab','pair');
@@ -1428,7 +1455,14 @@ async function replayMac09(scriptPath,storage){
     fs.writeFileSync(path.join(rootDir,'images/p-AKT_wb.png'),makePng(18,10));
     fs.writeFileSync(path.join(rootDir,'images/Total-AKT_wb.png'),makePng(36,4));
     const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
-    win.webkit.messageHandlers.labarchive.postMessage=m=>send(m.method,m.params).then(r=>win.__labReply(m.id,r));
+    const hostCalls=[];
+    win.webkit.messageHandlers.labarchive.postMessage=m=>{
+      if(m.method==='host.exportPdfFromSvg'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{pdfBase64:''}}));}
+      if(m.method==='host.copyToClipboard'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{copied:true,mode:m.params?.mode,dpi:m.params?.dpi}}));}
+      if(m.method==='host.copyImageToClipboard'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{copied:true,dpi:m.params?.dpi||300}}));}
+      if(m.method==='host.revealExport'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{revealed:true}}));}
+      return send(m.method,m.params).then(r=>win.__labReply(m.id,r));
+    };
     h.state.project=created.result;
     h.state.files=[...created.result.files,
       ...['gapdh_wb.png','CD146_wb.png','Bax_wb.png','p-AKT_wb.png','Total-AKT_wb.png'].map(n=>({path:'images/'+n,extension:'.png',bytes:100}))];
@@ -1442,8 +1476,8 @@ async function replayMac09(scriptPath,storage){
       !emptyHtml.includes('id="profile-write"')&&!emptyHtml.includes('id="wb-blot-select"')&&
       emptyHtml.includes('高级与兼容工具')&&emptyHtml.includes('wb-nb-dropzone'),'clean one-page WB notebook without legacy form clutter');
     // 2. Load internal (GAPDH) + target (CD146) strips into independent slots.
-    await h.nbOpenStripImage('blot-1-internal-1','images/gapdh_wb.png');
-    await h.nbOpenStripImage('blot-1-target-1','images/CD146_wb.png');
+    await h.nbOpenStripImage('blot-1-internal-1','images/gapdh_wb.png',{quantMethod:'profile_peak'});
+    await h.nbOpenStripImage('blot-1-target-1','images/CD146_wb.png',{quantMethod:'profile_peak'});
     const nb=h.ensureNotebook();
     const html2=get('stage').innerHTML;
     check(nb.blots[0].lanes.length===8&&html2.includes('GAPDH')&&html2.includes('CD146')&&html2.includes('wb-nb-preview-svg')&&html2.includes('×'),'dual strips aligned with live fold change & SVG preview');
@@ -1465,7 +1499,7 @@ async function replayMac09(scriptPath,storage){
     // 5. Add second target sharing GAPDH + switch denominator for phospho/total.
     await d.fire('click',c.find('action','nb-add-target'));
     const baxId=nb.blots[0].strips[2].slotId;
-    await h.nbOpenStripImage(baxId,'images/Bax_wb.png');
+    await h.nbOpenStripImage(baxId,'images/Bax_wb.png',{quantMethod:'profile_peak'});
     check(h.nbComputeResults().targetNames.includes('CD146')&&h.nbComputeResults().targetNames.includes('Bax'),'one-blot multi-target sharing internal');
     // Toggle ratio vs fold change.
     await d.fire('click',c.find('nbNorm','ratio'));
@@ -1475,18 +1509,18 @@ async function replayMac09(scriptPath,storage){
     // Add p-AKT and Total-AKT on same blot and switch p-AKT denominator to Total-AKT.
     await d.fire('click',c.find('action','nb-add-target'));
     const paktId=nb.blots[0].strips[3].slotId;
-    await h.nbOpenStripImage(paktId,'images/p-AKT_wb.png');
+    await h.nbOpenStripImage(paktId,'images/p-AKT_wb.png',{quantMethod:'profile_peak'});
     await d.fire('click',c.find('action','nb-add-target'));
     const taktId=nb.blots[0].strips[4].slotId;
-    await h.nbOpenStripImage(taktId,'images/Total-AKT_wb.png');
+    await h.nbOpenStripImage(taktId,'images/Total-AKT_wb.png',{quantMethod:'profile_peak'});
     nb.blots[0].strips[3].denominatorSlotId=taktId;
     nb.activeTargetKey='p-AKT';h.render();
     check(h.nbComputeResults().denomName==='Total-AKT','phospho/total denominator switching');
     // 6. Add replicate blot (第 2 块胶) and merge both blots (each normalized to its own control).
     await d.fire('click',c.find('action','nb-add-blot'));
     check(nb.blots.length===2&&nb.blots[1].name==='第 2 块胶','add replicate blot');
-    await h.nbOpenStripImage('blot-2-internal-1','images/gapdh_wb.png');
-    await h.nbOpenStripImage('blot-2-target-1','images/CD146_wb.png');
+    await h.nbOpenStripImage('blot-2-internal-1','images/gapdh_wb.png',{quantMethod:'profile_peak'});
+    await h.nbOpenStripImage('blot-2-target-1','images/CD146_wb.png',{quantMethod:'profile_peak'});
     nb.activeTargetKey='CD146';
     const merged=h.nbComputeResults();
     check(merged.ok&&merged.rows.length===16&&new Set(merged.rows.map(r=>r.blotId)).size===2,'multi-blot per-blot merge yields 16 rows');
@@ -1569,7 +1603,14 @@ async function replayMac09A(scriptPath,storage){
     fs.writeFileSync(path.join(rootDir,'images/bf_wb.png'),makeFullFieldPng(false));
     fs.writeFileSync(path.join(rootDir,'images/db_wb.png'),makeFullFieldPng(true));
     const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
-    win.webkit.messageHandlers.labarchive.postMessage=m=>send(m.method,m.params).then(r=>win.__labReply(m.id,r));
+    const hostCalls=[];
+    win.webkit.messageHandlers.labarchive.postMessage=m=>{
+      if(m.method==='host.exportPdfFromSvg'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{pdfBase64:''}}));}
+      if(m.method==='host.copyToClipboard'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{copied:true,mode:m.params?.mode,dpi:m.params?.dpi}}));}
+      if(m.method==='host.copyImageToClipboard'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{copied:true,dpi:m.params?.dpi||300}}));}
+      if(m.method==='host.revealExport'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{revealed:true}}));}
+      return send(m.method,m.params).then(r=>win.__labReply(m.id,r));
+    };
     h.state.project=created.result;
     h.state.files=[...created.result.files,
       {path:'images/bf_wb.png',extension:'.png',bytes:100},
@@ -1581,9 +1622,11 @@ async function replayMac09A(scriptPath,storage){
     check(Math.abs(rWide.left)<0.1&&Math.abs(rWide.width-800)<0.1,'contain rect wide fill');
     const rTall=h.computeContainRect(800,200,200,200);
     check(Math.abs(rTall.left-300)<0.1&&Math.abs(rTall.width-200)<0.1,'contain rect pillarbox offset');
-    // 2. Open full-field brightfield & dark-box 4:3 PNGs.
-    await h.nbOpenStripImage('blot-1-internal-1','images/bf_wb.png');
-    await h.nbOpenStripImage('blot-1-target-1','images/db_wb.png');
+    // 2. Enable wbAutoCrop explicitly for 09A auto-crop regression, then open full-field brightfield & dark-box 4:3 PNGs.
+    await send('presets.settings',{wbAutoCrop:true});
+    h.state.userPresets={...(h.state.userPresets||{}),wbAutoCrop:true};
+    await h.nbOpenStripImage('blot-1-internal-1','images/bf_wb.png',{quantMethod:'profile_peak'});
+    await h.nbOpenStripImage('blot-1-target-1','images/db_wb.png',{quantMethod:'profile_peak'});
     const nb=h.ensureNotebook();
     const sBf=nb.blots[0].strips[0], sDb=nb.blots[0].strips[1];
     check(sBf.autoCropped&&sBf.boxKind==='brightfield_white_bg'&&sBf.profile.peakCount===6,'brightfield auto-crop 6 peaks');
@@ -1593,13 +1636,20 @@ async function replayMac09A(scriptPath,storage){
     check(html.includes('自动聚焦：白底膜')&&html.includes('自动聚焦：暗盒白膜'),'auto-crop badges rendered');
     const rels=[...html.matchAll(/data-nb-rel="([^"]+)"/g)].map(m=>Number(m[1]));
     check(rels.length===12&&Math.min(...rels)>=0.0&&Math.max(...rels)<=1.0&&Math.min(...rels)<0.25&&Math.max(...rels)>0.75,'bubbles tightly span cropped ROI [0..1]');
-    // 4. Open inline drawer -> zoom 1x..6x + ROI editor + helper toolbar + ghost preview.
+    // 4. Open inline drawer -> default tab 1 (splits), switch to tab 2 (crop) for large ROI editor.
     await d.fire('click',c.find('nbToggleDrawer','blot-1-target-1'));
+    const drTab1Html=d.getElementById('stage').innerHTML;
+    check(drTab1Html.includes('① 调分割线与波峰')&&drTab1Html.includes('② 重新框选原图区域')&&
+      !drTab1Html.includes('data-roi-viewport="blot-1-target-1"'),'drawer defaults to compact splits tab');
+    check(drTab1Html.includes('点空白处加线 · 拖线微调 · 点顶部×/右键删线')&&drTab1Html.includes('一键按当前 6 孔均分')&&
+      drTab1Html.includes('恢复自动分割')&&drTab1Html.includes('data-nb-ghost="blot-1-target-1"')&&drTab1Html.includes('wb-nb-strip-overlay'),'split-line toolbar, ghost cursor & magnified strip overlay rendered');
+    await d.fire('click',c.find('nbDrawerTab','blot-1-target-1|crop'));
     const drHtml=d.getElementById('stage').innerHTML;
     check(drHtml.includes('data-roi-viewport="blot-1-target-1"')&&drHtml.includes('data-roi-box="blot-1-target-1"')&&
-      drHtml.includes('深色条带（白底）')&&drHtml.includes('浅色条带（黑底）'),'large ROI editor & Chinese polarity rendered');
-    check(drHtml.includes('点空白处加线 · 拖线微调 · 点顶部×/右键删线')&&drHtml.includes('一键按当前 6 孔均分')&&
-      drHtml.includes('恢复自动分割')&&drHtml.includes('data-nb-ghost="blot-1-target-1"')&&drHtml.includes('wb-nb-strip-overlay'),'split-line toolbar, ghost cursor & magnified strip overlay rendered');
+      drHtml.includes('深色条带（白底）')===false&&drHtml.includes('完成框选，返回调分割线 →'),'crop tab shows large ROI editor');
+    await d.fire('click',c.find('nbDrawerTab','blot-1-target-1|splits'));
+    const drBackHtml=d.getElementById('stage').innerHTML;
+    check(drBackHtml.includes('深色条带（白底）')&&drBackHtml.includes('浅色条带（黑底）'),'Chinese polarity rendered in splits tab');
     // Zoom clamp [1, 6] + reset.
     h.nbSetRoiZoom('blot-1-target-1',3.5);
     check(sDb.roiZoom===3.5,'ROI zoom set to 3.5x');
@@ -1644,11 +1694,1170 @@ async function replayMac09A(scriptPath,storage){
     // 12. Reset auto splits & ROI reset/autoCrop.
     await d.fire('click',c.find('nbResetSplits','blot-1-target-1'));
     check(sDb.profile.peakCount===6&&!sDb.profile.manualSplits,'reset auto splits restores 6 peaks');
+    await d.fire('click',c.find('nbDrawerTab','blot-1-target-1|crop'));
     await d.fire('click',c.find('nbResetCrop','blot-1-target-1'));
     check(sDb.cropRoi===null&&sDb.previewWidth===960,'reset full frame restores 960px width');
     await d.fire('click',c.find('nbAutoCrop','blot-1-target-1'));
     check(sDb.autoCropped&&sDb.cropRoi!==null,'auto-crop re-locate works');
     check(errors.length===0,'MAC-APP-09A Node zero unexpected RPC errors');
+    return {checks};
+  }finally{
+    try{await send('runtime.close');}catch(_){}
+    child.stdin.end();
+    await done;
+    fs.rmSync(tmp,{recursive:true,force:true});
+  }
+}
+
+async function replayMac10(scriptPath,storage){
+  const path=require('path'), os=require('os'), zlib=require('zlib'), {spawn}=require('child_process');
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mac10-node-'));
+  const resources=path.resolve(__dirname,'../../构建/mac-app/实验档案工作站.app/Contents/Resources');
+  const ij=path.join(resources,'ImageJ');
+  const env={...process.env,TMPDIR:tmp,PYTHONDONTWRITEBYTECODE:'1',
+    LABARCHIVE_USER_PRESETS_PATH:path.join(tmp,'user_presets.json'),
+    LABARCHIVE_IMAGEJ_JAVA:path.join(ij,'jre-21/Contents/Home/bin/java'),
+    LABARCHIVE_IMAGEJ_JAR:path.join(ij,'ij-1.54p.jar'),
+    PYTHONPATH:path.join(resources,'AppRuntime')};
+  const child=spawn('/usr/bin/python3',[path.join(resources,'AppRuntime/runtime/mac_bridge.py')],{env});
+  let buf='';const pending=new Map(), errors=[], checks=[];
+  const done=new Promise(resolve=>child.on('exit',resolve));
+  child.stdout.on('data',d=>{
+    buf+=d.toString();
+    let idx;while((idx=buf.indexOf('\n'))>=0){
+      const line=buf.slice(0,idx);buf=buf.slice(idx+1);if(!line.trim())continue;
+      let msg;try{msg=JSON.parse(line);}catch(_){continue;}
+      if(msg.error)errors.push(msg.error);
+      const fn=pending.get(msg.id);if(fn){pending.delete(msg.id);fn(msg);}
+    }
+  });
+  let seq=500;
+  const send=(method,params={})=>new Promise(resolve=>{
+    const id=++seq;pending.set(id,resolve);
+    child.stdin.write(JSON.stringify({id,method,params})+'\n');
+  });
+  const check=(ok,label)=>{if(!ok)throw Error('MAC-APP-10 Node: '+label+' '+JSON.stringify(errors));checks.push(label);};
+  const makeFullPng=()=>{
+    const w=960, ht=720, mx0=220, mx1=740, my0=295, my1=425;
+    const centers=[0,1,2,3,4,5].map(i=>mx0+60+i*((mx1-mx0-120)/5));
+    const raw=Buffer.alloc((w+1)*ht);
+    for(let y=0;y<ht;y++){
+      raw[y*(w+1)]=0;
+      const inY=y>=my0&&y<=my1, inB=y>=my0+24&&y<=my1-24;
+      for(let x=0;x<w;x++){
+        let v=254;
+        if(inY&&x>=mx0&&x<=mx1){v=236;if(inB)for(let i=0;i<6;i++){const dx=Math.abs(x-centers[i]);if(dx<18)v-=Math.round((120+(i%3)*20)*(1-dx/18));}}
+        raw[y*(w+1)+1+x]=Math.max(0,Math.min(255,v));
+      }
+    }
+    const crcTab=[];for(let n=0;n<256;n++){let k=n;for(let j=0;j<8;j++)k=k&1?0xedb88320^(k>>>1):k>>>1;crcTab[n]=k>>>0;}
+    const crc=b=>{let k=0xffffffff;for(const x of b)k=crcTab[(k^x)&255]^(k>>>8);return (k^0xffffffff)>>>0;};
+    const chunk=(t,data)=>{const ty=Buffer.from(t),len=Buffer.alloc(4);len.writeUInt32BE(data.length,0);const c=Buffer.alloc(4);c.writeUInt32BE(crc(Buffer.concat([ty,data])),0);return Buffer.concat([len,ty,data,c]);};
+    const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(w,0);ihdr.writeUInt32BE(ht,4);ihdr[8]=8;ihdr[9]=0;
+    return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ihdr),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]);
+  };
+  try{
+    const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
+    // 1. P0-2: Cold start welcome page — zero null, zero fake error toasts, recent projects rendered.
+    await h.startup.catch(()=>{});
+    h.state.project=null;
+    h.state.recentProjects=[{name:'示例项目A',path:'/tmp/demo-a'}];
+    h.renderWelcome();
+    const wHtml=d.getElementById('stage').innerHTML;
+    const pText=d.getElementById('project-path').textContent;
+    const fStat=d.getElementById('foot-status').textContent;
+    const fMet=d.getElementById('foot-metric').textContent;
+    check(wHtml.includes('打开项目文件夹…')&&wHtml.includes('新建示例项目…')&&wHtml.includes('最近打开')&&wHtml.includes('示例项目A'),'welcome page with recent projects');
+    check(![wHtml,pText,fStat,fMet].some(s=>String(s).includes('null')||String(s).includes('clean')),'cold start zero null and zero clean');
+    check(pText==='尚未打开项目'&&fStat==='尚未打开项目','friendly Chinese idle chrome');
+    // 2. P0-6: Cmd+Z inside INPUT/TEXTAREA/contentEditable must NOT call history.undo or preventDefault.
+    const histCalls=[];
+    win.webkit.messageHandlers.labarchive.postMessage=m=>{
+      if(m.method==='history.undo')histCalls.push(m.method);
+      return send(m.method,m.params).then(r=>win.__labReply(m.id,r));
+    };
+    const evIn={prevented:false,preventDefault(){this.prevented=true;}};
+    await d.fire('keydown',{tagName:'INPUT',dataset:{}},{key:'z',metaKey:true,...evIn});
+    await d.fire('keydown',{tagName:'TEXTAREA',dataset:{}},{key:'z',metaKey:true,...evIn});
+    await d.fire('keydown',{tagName:'DIV',isContentEditable:true,dataset:{}},{key:'z',metaKey:true,...evIn});
+    check(histCalls.length===0,'Cmd+Z inside editable fields does not fire history.undo');
+    // 3. Open demo project -> P0-1: WB (with strips & expanded drawer) -> Archive renders cleanly!
+    const created=await send('project.create_demo',{parent:tmp});
+    check(created.ok,'demo project for 10');
+    const rootDir=created.result.projectPath;
+    fs.writeFileSync(path.join(rootDir,'images/gapdh_wb.png'),makeFullPng());
+    fs.writeFileSync(path.join(rootDir,'images/target_wb.png'),makeFullPng());
+    created.result.files.push({path:'images/gapdh_wb.png',extension:'.png',bytes:100},{path:'images/target_wb.png',extension:'.png',bytes:100});
+    h.acceptProject(created.result);
+    h.state.scene='wb';
+    h.render();
+    await h.nbOpenStripImage('blot-1-internal-1','images/gapdh_wb.png',{initialEmpty:false});
+    await h.nbOpenStripImage('blot-1-target-1','images/target_wb.png',{initialEmpty:false});
+    h.ensureNotebook().blots[0].strips[1].expanded=true;
+    h.render();
+    h.state.scene='archive';
+    await h.refreshActiveScene();
+    const archHtml=d.getElementById('stage').innerHTML;
+    check(archHtml.includes('文献与归档')&&archHtml.includes('三步安全归档')&&archHtml.includes('<code>.labarchive_workstation</code>')&&!archHtml.includes('id="wb-notebook"'),'P0-1: WB with expanded drawer switches cleanly to archive');
+    check(!archHtml.includes('当前阶段：clean'),'archive save stage translated to Chinese');
+    // 4. Roundtrip WB -> Paper -> Data -> Archive -> WB.
+    for(const sc of ['paper','data','archive','wb']){h.state.scene=sc;await h.refreshActiveScene();}
+    check(d.getElementById('stage').innerHTML.includes('id="wb-notebook"'),'full 4-scene roundtrip works');
+    // 5. P0-9: Dark-mode nbPreviewSvg uses currentColor & var(--panel).
+    const nbHtml=d.getElementById('stage').innerHTML;
+    check(!nbHtml.includes('#172033')&&nbHtml.includes('stroke="var(--panel,#ffffff)"')&&nbHtml.includes('stroke="currentColor"'),'dark-mode safe nbPreviewSvg strokes');
+    // 6. P0-5: Persist wbNotebook, reset, acceptProject & restore strips faithfully.
+    const nb=h.ensureNotebook();
+    nb.blots[0].strips[1].proteinName='SavedTarget';
+    nb.blots[0].lanes[1].included=false;
+    const saved=h.nbSerialize();
+    const saveResp=await send('wb_notebook.save',{wbNotebook:saved});
+    check(saveResp.ok,'wb_notebook.save RPC ok');
+    const reopened=await send('project.open',{path:rootDir});
+    check(reopened.ok&&reopened.result.wbNotebook?.blots?.[0]?.strips?.[1]?.proteinName==='SavedTarget','reopened project carries saved wbNotebook');
+    h.acceptProject({...reopened.result,files:created.result.files});
+    await h.nbRestoreStrips(reopened.result.projectId);
+    const restoredNb=h.ensureNotebook();
+    check(restoredNb.blots[0].strips[1].proteinName==='SavedTarget'&&restoredNb.blots[0].lanes[1].included===false&&restoredNb.blots[0].strips[1].previewDataURL.startsWith('data:image/png;base64,'),'notebook strips & lanes restored on reopen');
+    // 7. P0-7: Finder drag-and-drop auto-loads into empty target slot.
+    fs.writeFileSync(path.join(rootDir,'images/drop_wb.png'),makeFullPng());
+    h.state.scene='wb';
+    const beforeLen=restoredNb.blots[0].strips.length;
+    await win.__imagesDropped({ok:true,result:{...reopened.result,files:[...created.result.files,{path:'images/drop_wb.png',extension:'.png',bytes:100}],importedImages:['images/drop_wb.png']}});
+    check(restoredNb.blots[0].strips.length===beforeLen+1&&restoredNb.blots[0].strips[restoredNb.blots[0].strips.length-1].path==='images/drop_wb.png','Finder drop auto-loads image into new WB target slot');
+    // 8. P0-8: Footer btn-step-next on WB notebook goes via nbSendToPrism into Step 2 Prism graph!
+    const nextBtn=d.getElementById('btn-step-next');nextBtn.tag='button';
+    await d.fire('click',nextBtn);
+    check(h.state.scene==='data'&&d.getElementById('stage').innerHTML.includes('prism-workbench')&&d.getElementById('stage').innerHTML.includes('data-view="graph"'),'footer next from WB sends directly to Prism graph');
+    // 9. P0-8b: Empty Prism Step 2 hides legacy t-test card!
+    const emptyProj=await send('project.create_demo',{parent:tmp});
+    h.acceptProject(emptyProj.result);
+    h.state.scene='data';
+    await h.refreshActiveScene();
+    const emptyDataHtml=d.getElementById('stage').innerHTML;
+    check(emptyDataHtml.includes('prism-empty-state')&&!emptyDataHtml.includes('真实双样本 t 检验'),'empty Prism Step 2 does not leak legacy t-test card');
+    check(errors.length===0,'MAC-APP-10 Node zero unexpected RPC errors');
+    return {checks};
+  }finally{
+    try{await send('runtime.close');}catch(_){}
+    child.stdin.end();
+    await done;
+    fs.rmSync(tmp,{recursive:true,force:true});
+  }
+}
+
+async function replayMac11(scriptPath,storage){
+  const path=require('path'), os=require('os'), zlib=require('zlib'), {spawn}=require('child_process');
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mac11-node-'));
+  const resources=path.resolve(__dirname,'../../构建/mac-app/实验档案工作站.app/Contents/Resources');
+  const ij=path.join(resources,'ImageJ');
+  const env={...process.env,TMPDIR:tmp,PYTHONDONTWRITEBYTECODE:'1',
+    LABARCHIVE_USER_PRESETS_PATH:path.join(tmp,'user_presets.json'),
+    LABARCHIVE_IMAGEJ_JAVA:path.join(ij,'jre-21/Contents/Home/bin/java'),
+    LABARCHIVE_IMAGEJ_JAR:path.join(ij,'ij-1.54p.jar'),
+    PYTHONPATH:path.join(resources,'AppRuntime')};
+  const child=spawn('/usr/bin/python3',[path.join(resources,'AppRuntime/runtime/mac_bridge.py')],{env});
+  let buf='';const pending=new Map(), errors=[], checks=[];
+  const done=new Promise(resolve=>child.on('exit',resolve));
+  child.stdout.on('data',d=>{
+    buf+=d.toString();
+    let idx;while((idx=buf.indexOf('\n'))>=0){
+      const line=buf.slice(0,idx);buf=buf.slice(idx+1);if(!line.trim())continue;
+      let msg;try{msg=JSON.parse(line);}catch(_){continue;}
+      if(msg.error)errors.push(msg.error);
+      const fn=pending.get(msg.id);if(fn){pending.delete(msg.id);fn(msg);}
+    }
+  });
+  let seq=600;
+  const send=(method,params={})=>new Promise(resolve=>{
+    const id=++seq;pending.set(id,resolve);
+    child.stdin.write(JSON.stringify({id,method,params})+'\n');
+  });
+  const check=(ok,label)=>{if(!ok)throw Error('MAC-APP-11 Node: '+label+' '+JSON.stringify(errors));checks.push(label);};
+  const makeStripPng=(nLanes)=>{
+    const w=120*nLanes+100, ht=120;
+    const raw=Buffer.alloc((w+1)*ht);
+    for(let y=0;y<ht;y++){
+      raw[y*(w+1)]=0;
+      for(let x=0;x<w;x++){
+        let v=242;
+        if(y>=24&&y<=96){
+          for(let i=0;i<nLanes;i++){const cx=110+i*120,dx=Math.abs(x-cx);if(dx<22)v-=Math.round((130+(i%3)*18)*(1-dx/22));}
+        }
+        raw[y*(w+1)+1+x]=Math.max(0,Math.min(255,v));
+      }
+    }
+    const crcTab=[];for(let n=0;n<256;n++){let k=n;for(let j=0;j<8;j++)k=k&1?0xedb88320^(k>>>1):k>>>1;crcTab[n]=k>>>0;}
+    const crc=b=>{let k=0xffffffff;for(const x of b)k=crcTab[(k^x)&255]^(k>>>8);return (k^0xffffffff)>>>0;};
+    const chunk=(t,data)=>{const ty=Buffer.from(t),len=Buffer.alloc(4);len.writeUInt32BE(data.length,0);const c=Buffer.alloc(4);c.writeUInt32BE(crc(Buffer.concat([ty,data])),0);return Buffer.concat([len,ty,data,c]);};
+    const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(w,0);ihdr.writeUInt32BE(ht,4);ihdr[8]=8;ihdr[9]=0;
+    return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ihdr),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]);
+  };
+  try{
+    const created=await send('project.create_demo',{parent:tmp});
+    check(created.ok,'demo project for 11');
+    const rootDir=created.result.projectPath;
+    fs.writeFileSync(path.join(rootDir,'images/int7_wb.png'),makeStripPng(7));
+    fs.writeFileSync(path.join(rootDir,'images/tgt6_wb.png'),makeStripPng(6));
+    created.result.files.push({path:'images/int7_wb.png',extension:'.png',bytes:100},{path:'images/tgt6_wb.png',extension:'.png',bytes:100});
+    const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
+    await h.startup.catch(()=>{});
+    const hostCalls=[];
+    win.webkit.messageHandlers.labarchive.postMessage=m=>{
+      // Node has no raster canvas. Supply a nonblank PNG fixture at the mock host boundary.
+      if(m.method==='export.save_asset' && m.params.format==='png') m.params.dataBase64=makeStripPng(6).toString('base64');
+      if(m.method==='host.exportPdfFromSvg'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{pdfBase64:''}}));}
+      if(m.method==='host.copyToClipboard'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{copied:true,mode:m.params?.mode,dpi:m.params?.dpi}}));}
+      if(m.method==='host.copyImageToClipboard'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{copied:true,dpi:m.params?.dpi||300}}));}
+      if(m.method==='host.revealExport'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{revealed:true}}));}
+      return send(m.method,m.params).then(r=>win.__labReply(m.id,r));
+    };
+    h.acceptProject(created.result);
+    // 1. Paper duplicate P=P= and long decimals cleaned on display layer.
+    check(h.cleanPaperDisplay('统计结果：P = P = 1.00000000000')==='统计结果：P = 1.0000','cleanPaperDisplay removes P=P= and trims 11 decimals');
+    check(h.cleanPaperDisplay('P = 0.02131164113')==='P = 0.0213','cleanPaperDisplay formats 4 decimals');
+    check(h.cleanPaperDisplay('P = 0.00001234567')==='P < 0.0001','cleanPaperDisplay formats tiny P');
+    h.state.scene='paper';
+    await h.refreshActiveScene();
+    const pHtml=d.getElementById('stage').innerHTML;
+    check(!pHtml.includes('P = P =')&&!pHtml.includes('1.00000000000'),'paper view zero P=P= and zero 11-digit decimal');
+    // 2. WB Marker lane skip, auto-renumber L1..L6, persistence & TSV/Prism exclusion.
+    h.state.scene='wb';h.render();
+    await h.nbOpenStripImage('blot-1-internal-1','images/int7_wb.png',{initialEmpty:false});
+    await h.nbOpenStripImage('blot-1-target-1','images/tgt6_wb.png',{initialEmpty:false});
+    const nb=h.ensureNotebook();
+    nb.blots[0].lanes=Array.from({length:6},(_,i)=>({laneIndex:i+1,group:i<3?'对照组':'实验组',included:true}));
+    h.render();
+    const beforeWarn=h.nbComputeResults();
+    check(beforeWarn.warnings.length>0,'7 vs 6 bands initially shows alignment warning');
+    // Mark band #1 of internal strip as Marker.
+    await d.fire('click',c.find('nbMarker','blot-1-internal-1|1'));
+    const afterRes=h.nbComputeResults();
+    const sInt=nb.blots[0].strips[0];
+    check(sInt.markerBandNumbers.length===1&&sInt.markerBandNumbers[0]===1,'Marker band #1 recorded');
+    check(h.nbAllStripBands(sInt)[0].isMarker&&h.nbAllStripBands(sInt)[1].laneIndex===1,'remaining bands auto-renumbered starting at L1');
+    check(afterRes.ok&&afterRes.rows.length===6&&afterRes.warnings.length===0,'6/6 aligned after ignoring Marker');
+    const mHtml=d.getElementById('stage').innerHTML;
+    check(mHtml.includes('is-marker')&&mHtml.includes('>M<')&&mHtml.includes('已忽略 1 个 Marker'),'M badge and status pill rendered');
+    check(afterRes.tsv.split('\n').length===7,'TSV exports 6 sample rows (header+6), skipping Marker');
+    // Persist Marker and reload!
+    const sv=await send('wb_notebook.save',{wbNotebook:h.nbSerialize()});
+    check(sv.ok,'wb_notebook.save persists markerBandNumbers');
+    const reo=await send('project.open',{path:rootDir});
+    check(JSON.stringify(reo.result.wbNotebook.blots[0].strips[0].markerBandNumbers)==='[1]','markerBandNumbers restored from state.json');
+    h.acceptProject({...reo.result,files:created.result.files});
+    await h.nbRestoreStrips(reo.result.projectId);
+    check(h.nbComputeResults().rows.length===6&&h.ensureNotebook().blots[0].strips[0].markerBandNumbers[0]===1,'reopen preserves Marker alignment');
+    // 3. Send to Prism -> single unified 导出 ▾ button replacing scattered DPI/PNG/PDF/SVG/copy buttons!
+    await h.nbSendToPrism();
+    const gHtml=d.getElementById('stage').innerHTML;
+    check(gHtml.includes('id="p-export-trigger"')&&gHtml.includes('导出 ▾')&&!gHtml.includes('id="p-dpi"')&&!gHtml.includes('>复制图<')&&
+      (gHtml.split('<div class="prism-view-body')[0].match(/pux-btn-primary/g)||[]).length===1,'graph toolbar consolidated to single 导出 ▾ primary CTA');
+    const clickExp=k=>{const n={dataset:{pexportCmd:k},closest:s=>s.includes('data-pexport-cmd')?n:null};return d.fire('click',n);};
+    const sender=win.webkit.messageHandlers.labarchive.postMessage;
+    const exportsSeen=[];
+    win.webkit.messageHandlers.labarchive.postMessage=m=>{
+      if(m.method==='export.save_asset'||m.method==='host.copyToClipboard') exportsSeen.push(m.params);
+      return sender(m);
+    };
+    const pendingTitle=c.find('pfield','s.title');
+    pendingTitle.value='导出同步标题'; await d.fire('input',pendingTitle);
+    await clickExp('exportPng');
+    check(exportsSeen[0]?.projectId===reo.result.projectId && exportsSeen[0]?.svg.includes('导出同步标题'),
+          'export flushes pending style before taking SVG and includes initiating project');
+    const ex1=d.getElementById('stage').innerHTML;
+    check(ex1.includes('300 DPI')&&ex1.includes('在访达中显示'),'graph 300 DPI PNG exported with reveal button');
+    await clickExp('exportPdf');
+    check(d.getElementById('stage').innerHTML.includes('.pdf'),'graph PDF exported');
+    const copyTitle=c.find('pfield','s.title');
+    copyTitle.value='复制同步标题'; await d.fire('input',copyTitle);
+    await clickExp('copyVector');
+    check(exportsSeen.some(p=>p.svgText?.includes('复制同步标题')), 'vector copy flushes pending graph title');
+    await clickExp('copyBitmap');
+    // Create figure and verify figure toolbar is also consolidated to single 导出 ▾ primary CTA!
+    const fg=await send('prism.figure.create',{preset:'2x2'});
+    check(fg.ok,'figure created');
+    h.state.scene='data';await h.refreshActiveScene();
+    const fid=(fg.result.workspace?.figures||fg.result.figures||[])[0]?.figureId;
+    check(!!fid,'figure id returned');
+    const fBtn=c.find('arg','figure:'+fid);
+    if(fBtn)await d.fire('click',fBtn);
+    const fHtml=d.getElementById('stage').innerHTML;
+    check(fHtml.includes('data-view="figure"')&&fHtml.includes('id="p-export-trigger"')&&fHtml.includes('导出 ▾')&&!fHtml.includes('id="p-dpi"')&&!fHtml.includes('>导出 PNG<')&&
+      (fHtml.split('<div class="prism-view-body')[0].match(/pux-btn-primary/g)||[]).length===1,'figure toolbar consolidated to single 导出 ▾ primary CTA');
+    const pdfFig=await send('export.save_asset',{projectId:reo.result.projectId,format:'pdf',name:'figure-test',dpi:300,widthMm:175,svg:'<svg viewBox="0 0 600 400"><rect x="0" y="0" width="600" height="400" fill="#fff"/></svg>'});
+    check(pdfFig.ok&&pdfFig.result.savedPath.endsWith('.pdf'),'figure vector PDF exported');
+    check(errors.length===0,'MAC-APP-11 Node zero unexpected RPC errors');
+    return {checks};
+  }finally{
+    try{await send('runtime.close');}catch(_){}
+    child.stdin.end();
+    await done;
+    fs.rmSync(tmp,{recursive:true,force:true});
+  }
+}
+
+async function replayMac11A(scriptPath,storage){
+  const path=require('path'), os=require('os'), zlib=require('zlib'), {spawn}=require('child_process');
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mac11a-node-'));
+  const resources=path.resolve(__dirname,'../../构建/mac-app/实验档案工作站.app/Contents/Resources');
+  const ij=path.join(resources,'ImageJ');
+  const env={...process.env,TMPDIR:tmp,PYTHONDONTWRITEBYTECODE:'1',
+    LABARCHIVE_USER_PRESETS_PATH:path.join(tmp,'user_presets.json'),
+    LABARCHIVE_IMAGEJ_JAVA:path.join(ij,'jre-21/Contents/Home/bin/java'),
+    LABARCHIVE_IMAGEJ_JAR:path.join(ij,'ij-1.54p.jar'),
+    PYTHONPATH:path.join(resources,'AppRuntime')};
+  const child=spawn('/usr/bin/python3',[path.join(resources,'AppRuntime/runtime/mac_bridge.py')],{env});
+  let buf='';const pending=new Map(), errors=[], checks=[], rpcLog=[];
+  const done=new Promise(resolve=>child.on('exit',resolve));
+  child.stdout.on('data',d=>{
+    buf+=d.toString();
+    let idx;while((idx=buf.indexOf('\n'))>=0){
+      const line=buf.slice(0,idx);buf=buf.slice(idx+1);if(!line.trim())continue;
+      let msg;try{msg=JSON.parse(line);}catch(_){continue;}
+      if(msg.error)errors.push(msg.error);
+      const fn=pending.get(msg.id);if(fn){pending.delete(msg.id);fn(msg);}
+    }
+  });
+  let seq=700;
+  const send=(method,params={})=>{
+    rpcLog.push(method);
+    return new Promise(resolve=>{
+      const id=++seq;pending.set(id,resolve);
+      child.stdin.write(JSON.stringify({id,method,params})+'\n');
+    });
+  };
+  const check=(ok,label)=>{if(!ok)throw Error('MAC-APP-11A Node: '+label+' '+JSON.stringify(errors));checks.push(label);};
+  const makeFullFieldPng=()=>{
+    const w=960, ht=720, mx0=220, mx1=740, my0=295, my1=425;
+    const centers=[0,1,2,3,4,5].map(i=>mx0+60+i*((mx1-mx0-120)/5));
+    const raw=Buffer.alloc((w+1)*ht);
+    for(let y=0;y<ht;y++){
+      raw[y*(w+1)]=0;
+      const inY=y>=my0&&y<=my1, inB=y>=my0+24&&y<=my1-24;
+      for(let x=0;x<w;x++){
+        let v=254;
+        if(inY&&x>=mx0&&x<=mx1){v=236;if(inB)for(let i=0;i<6;i++){const dx=Math.abs(x-centers[i]);if(dx<18)v-=Math.round((125+(i%3)*18)*(1-dx/18));}}
+        raw[y*(w+1)+1+x]=Math.max(0,Math.min(255,v));
+      }
+    }
+    const crcTab=[];for(let n=0;n<256;n++){let k=n;for(let j=0;j<8;j++)k=k&1?0xedb88320^(k>>>1):k>>>1;crcTab[n]=k>>>0;}
+    const crc=b=>{let k=0xffffffff;for(const x of b)k=crcTab[(k^x)&255]^(k>>>8);return (k^0xffffffff)>>>0;};
+    const chunk=(t,data)=>{const ty=Buffer.from(t),len=Buffer.alloc(4);len.writeUInt32BE(data.length,0);const c=Buffer.alloc(4);c.writeUInt32BE(crc(Buffer.concat([ty,data])),0);return Buffer.concat([len,ty,data,c]);};
+    const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(w,0);ihdr.writeUInt32BE(ht,4);ihdr[8]=8;ihdr[9]=0;
+    return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ihdr),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]);
+  };
+  try{
+    const created=await send('project.create_demo',{parent:tmp});
+    check(created.ok,'demo project for 11A');
+    const rootDir=created.result.projectPath;
+    fs.writeFileSync(path.join(rootDir,'images/tgt_11a.png'),makeFullFieldPng());
+    fs.writeFileSync(path.join(rootDir,'images/gapdh_11a.png'),makeFullFieldPng());
+    created.result.files.push({path:'images/tgt_11a.png',extension:'.png',bytes:100},{path:'images/gapdh_11a.png',extension:'.png',bytes:100});
+    const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
+    await h.startup.catch(()=>{});
+    win.webkit.messageHandlers.labarchive.postMessage=m=>send(m.method,m.params).then(r=>win.__labReply(m.id,r));
+    h.acceptProject(created.result);
+    h.state.scene='wb';
+    h.state.quant.wbLayout='notebook';
+    // 1. Default wbAutoCrop is false; toggle renders unchecked; 4:3 image opens uncropped.
+    const pr0=await send('presets.get',{});
+    check(pr0.ok&&pr0.result.wbAutoCrop===false,'presets.get defaults wbAutoCrop=false');
+    h.state.userPresets=pr0.result;
+    h.render();
+    const acEl=d.getElementById('nb-auto-crop-toggle');
+    check(!!acEl&&!acEl.checked,'auto-crop toggle renders unchecked by default');
+    await h.nbOpenStripImage('blot-1-target-1','images/tgt_11a.png',{initialEmpty:false});
+    const nb=h.ensureNotebook(), st=nb.blots[0].strips.find(x=>x.slotId==='blot-1-target-1');
+    check(st&&st.cropRoi===null&&!st.autoCropped&&st.previewWidth===960,'4:3 image stays full uncropped when auto-crop is off');
+    // 2. Manual auto-crop button works even while switch is off.
+    await d.fire('click',c.find('nbToggleDrawer','blot-1-target-1'));
+    await d.fire('click',c.find('nbDrawerTab','blot-1-target-1|crop'));
+    const cropHtml=d.getElementById('stage').innerHTML;
+    check(cropHtml.includes('data-roi-stage="blot-1-target-1"')&&cropHtml.includes('一键自动定位'),'tight ROI stage and manual auto-locate button rendered');
+    await d.fire('click',c.find('nbAutoCrop','blot-1-target-1'));
+    check(st.autoCropped&&st.cropRoi!==null&&st.previewWidth<700,'manual 一键自动定位 crops even with auto-crop switch off');
+    // 3. Toggle ON persists via presets.settings and auto-crops subsequent open.
+    const tog=d.getElementById('nb-auto-crop-toggle');tog.checked=true;
+    await d.fire('change',tog);
+    check(h.state.userPresets.wbAutoCrop===true,'toggling auto-crop ON updates state');
+    await h.nbOpenStripImage('blot-1-internal-1','images/gapdh_11a.png',{initialEmpty:false});
+    const stInt=nb.blots[0].strips.find(x=>x.slotId==='blot-1-internal-1');
+    check(stInt&&stInt.autoCropped&&stInt.cropRoi!==null,'new image auto-crops once switch is ON');
+    // 4. ROI normalized coordinate mapping across 1x / 2x / 4x zoom + non-zero pan (<1px error).
+    for(const [z,ox,oy] of [[1,100,80],[2,-40,30],[4,120,-60]]){
+      const stageRect={left:ox,top:oy,width:480*z,height:360*z};
+      const fakeVp={
+        dataset:{roiViewport:'blot-1-target-1',srcW:'960',srcH:'720',baseW:'480',baseH:'360'},
+        querySelector:sel=>sel.includes('data-roi-stage')?{getBoundingClientRect:()=>stageRect}:null,
+        getBoundingClientRect:()=>({left:0,top:0,width:480,height:360}),
+      };
+      const pt=h.nbRoiPointerToPx(fakeVp,ox+0.25*stageRect.width,oy+0.5*stageRect.height);
+      check(Math.abs(pt.x-240)<1&&Math.abs(pt.y-360)<1,`ROI mapping <1px at ${z}x zoom with pan`);
+    }
+    const rn0=h.nbRoiNormFromRect({left:50,top:40,width:400,height:300},550,25);
+    check(rn0.nx===1&&rn0.ny===0,'ROI norm clamps outside bounds to [0,1]');
+    // 5. Reversed drag (bottom-right -> top-left) produces positive ROI, 0 RPC during pointermove, 1 commit on pointerup.
+    const boxStyle={};
+    const fakeBox={style:boxStyle};
+    const liveStageRect={left:100,top:50,width:960,height:720};
+    const dragVp={
+      dataset:{roiViewport:'blot-1-target-1',srcW:'960',srcH:'720',baseW:'480',baseH:'360'},
+      classList:{add(){},remove(){}},
+      setPointerCapture(){},hasPointerCapture(){return false;},releasePointerCapture(){},
+      querySelector:sel=>sel.includes('data-roi-stage')?{getBoundingClientRect:()=>liveStageRect}:sel.includes('data-roi-box')?fakeBox:null,
+      getBoundingClientRect:()=>liveStageRect,
+      closest:sel=>sel.includes('data-roi-viewport')?dragVp:null,
+    };
+    const rpcBeforeRoi=rpcLog.length;
+    await d.fire('pointerdown',dragVp,{button:0,pointerId:71,clientX:700,clientY:500});
+    await d.fire('pointermove',dragVp,{pointerId:71,clientX:300,clientY:260});
+    check(rpcLog.length===rpcBeforeRoi,'ROI pointermove sends zero RPCs');
+    check(Math.abs(parseFloat(boxStyle.left)-20.833)<0.2&&Math.abs(parseFloat(boxStyle.width)-41.667)<0.2,'ROI pointermove paints positive % box for reversed drag');
+    await d.fire('pointerup',dragVp,{pointerId:71,clientX:300,clientY:260});
+    for(let i=0;i<60&&!(st.cropRoi&&st.cropRoi.x===200&&st.cropRoi.width===400);i++)await new Promise(r=>setTimeout(r,25));
+    const updCount=rpcLog.slice(rpcBeforeRoi).filter(m=>m==='wb_slot.update').length;
+    check(updCount===1&&st.cropRoi.x===200&&st.cropRoi.width===400,'ROI pointerup commits exact single wb_slot.update');
+    // 5b. Real split-line drag: zero RPC during pointermove, strict neighbor clamp, exact single commit on pointerup!
+    const origBounds=[...st.profile.boundaries].map(Number);
+    const dragOrig=origBounds[2], loB=origBounds[1]+2, hiB=origBounds[3]-2;
+    const spMinX=st.profile.positions[0], spMaxX=st.profile.positions[st.profile.positions.length-1];
+    const dragOv={
+      dataset:{nbStripOverlay:'blot-1-target-1',minX:String(spMinX),spanX:String(Math.max(1,spMaxX-spMinX))},
+      getBoundingClientRect:()=>({left:0,top:0,width:600,height:120}),
+      querySelector:()=>null,
+    };
+    const fakeSplitEl={
+      dataset:{nbSlot:'blot-1-target-1',nbSplitDrag:String(dragOrig)},
+      classList:{add(){},remove(){}},
+      setPointerCapture(){},hasPointerCapture(){return false;},releasePointerCapture(){},
+      closest:sel=>sel.includes('data-nb-split-drag')?fakeSplitEl:sel.includes('data-nb-strip-overlay')?dragOv:null,
+    };
+    const rpcBeforeSp=rpcLog.length;
+    await d.fire('pointerdown',fakeSplitEl,{button:0,pointerId:72,clientX:300});
+    await d.fire('pointermove',fakeSplitEl,{pointerId:72,clientX:999});
+    check(rpcLog.length===rpcBeforeSp,'split-line pointermove sends zero RPCs');
+    await d.fire('pointerup',fakeSplitEl,{pointerId:72,clientX:999});
+    for(let i=0;i<60&&st.profile.boundaries.includes(dragOrig);i++)await new Promise(r=>setTimeout(r,25));
+    const spUpds=rpcLog.slice(rpcBeforeSp).filter(m=>m==='wb_slot.update').length;
+    check(spUpds===1&&st.profile.boundaries.includes(hiB)&&!st.profile.boundaries.includes(dragOrig)&&loB<=hiB,'split-line pointerup clamps to neighbor and commits once');
+    // 6. Split-line coord mapping (CTM inverse + fallback xMidYMid meet) & anti-cross neighbor bounds.
+    const fakeSvgCtm={
+      getScreenCTM:()=>({inverse:()=>({a:1,d:1,e:0,f:0})}),
+      createSVGPoint:()=>{const pt={x:0,y:0,matrixTransform(){return {x:pt.x,y:pt.y};}};return pt;},
+      getBoundingClientRect:()=>({left:0,top:0,width:680,height:152}),
+    };
+    const fakeSvgFallback={
+      getScreenCTM:()=>null,
+      getBoundingClientRect:()=>({left:50,top:0,width:800,height:152}),
+    };
+    const rCtm=h.nbClientToSplitPos(fakeSvgCtm,'svg',0,624,40+312);
+    check(Math.abs(rCtm.ratio-0.5)<0.01&&Math.abs(rCtm.pos-312)<=1,'SVG split mapping via getScreenCTM().inverse()');
+    const rFb=h.nbClientToSplitPos(fakeSvgFallback,'svg',0,624,50+60+40+312);
+    check(Math.abs(rFb.ratio-0.5)<0.01&&Math.abs(rFb.pos-312)<=1,'SVG split mapping fallback accounts for xMidYMid meet letterboxing');
+    const fakeStrip={cropRoi:{x:0,width:400},profile:{positions:[0,400],boundaries:[0,80,160,240,400]}};
+    const bnds=h.nbSplitNeighborBounds(fakeStrip,160);
+    check(bnds.lo===82&&bnds.hi===238,'split neighbor bounds clamp strictly inside [prev+2, next-2]');
+    const tightStrip={cropRoi:{x:0,width:100},profile:{positions:[0,100],boundaries:[0,50,51,52,100]}};
+    const tb=h.nbSplitNeighborBounds(tightStrip,51);
+    check(tb.lo<=tb.hi&&tb.lo===51,'split neighbor bounds never invert when neighbors are tight');
+    // 7. Prism custom palette anchored popover (zero <input type="color">), viewport clamping, swatch pick, hex sync, save & reuse.
+    const prismSrc=fs.readFileSync(path.join(resources,'Web/prism.js'),'utf8');
+    check(!/type\s*=\s*["']color["']/i.test(prismSrc),'prism.js contains zero native <input type="color">');
+    const isoCtx={console,Math,Number,String,Array,Object,JSON,Set,Map,RegExp,Promise,Date,Error,setTimeout,clearTimeout,
+      document:{addEventListener(){},querySelector:()=>null,getElementById:()=>null},
+      window:{innerWidth:1280,innerHeight:760,addEventListener(){},matchMedia:()=>({matches:false})}};
+    vm.runInNewContext(prismSrc,isoCtx);
+    const pUtil=isoCtx.window.createPrism({state:{scene:'other'},beginDrag:()=>false,call:async()=>({}),esc:s=>String(s),$:()=>null,render:()=>{},showError:()=>{},configureStats:()=>{},toast:()=>{}});
+    const pBR=pUtil.computePopoverPos({left:1180,top:700,right:1210,bottom:724},248,304,1280,760);
+    check(pBR.left+248<=1268&&pBR.top<700,'computePopoverPos clamps right edge and flips above near bottom');
+    const pTL=pUtil.computePopoverPos({left:2,top:10,right:32,bottom:34},248,304,1280,760);
+    check(pTL.left>=12&&pTL.top>=40,'computePopoverPos keeps left margin and opens below near top');
+    const hsv=pUtil.hexToHsv('#2B4C7E');
+    check(pUtil.hsvToHex(hsv.h,hsv.s,hsv.v)==='#2B4C7E','hexToHsv/hsvToHex roundtrip exact');
+    await h.nbSendToPrism();
+    const gHtml=d.getElementById('stage').innerHTML;
+    check(gHtml.includes('id="p-export-trigger"')&&gHtml.includes('导出 ▾')&&!gHtml.includes('>复制图<')&&!gHtml.includes('id="p-dpi"')&&
+      (gHtml.split('<div class="prism-view-body')[0].match(/pux-btn-primary/g)||[]).length===1,'compact graph toolbar keeps single 导出 ▾ primary CTA');
+    await d.fire('click',c.find('pcmd','palNew'));
+    const palHtml=d.getElementById('stage').innerHTML;
+    check(!/type\s*=\s*["']color["']/i.test(palHtml)&&palHtml.includes('id="p-swatch-0"'),'palette modal uses custom swatch buttons');
+    await d.fire('click',c.find('pcmd','pickOpen','0'));
+    const popHtml=d.getElementById('stage').innerHTML;
+    check(popHtml.includes('id="p-color-popover"')&&popHtml.includes('id="p-cp-hex"')&&popHtml.includes('data-cp-sv="1"')&&popHtml.includes('data-cp-hue="1"')&&
+      (popHtml.match(/class="prism-cp-chip"/g)||[]).length===36,'anchored color popover renders 36 swatches, SV pad, hue bar, hex input');
+    await d.fire('click',c.find('pcmd','pickSwatch','#B84231'));
+    check(d.getElementById('p-cp-hex').value==='#B84231','clicking swatch updates popover hex');
+    await d.fire('keydown',{tagName:'DIV',dataset:{}},{key:'Escape'});
+    check(!d.getElementById('stage').innerHTML.includes('id="p-color-popover"')&&d.getElementById('stage').innerHTML.includes('id="p-pal-label"'),'Escape closes color popover without closing palette modal');
+    const nm=d.getElementById('p-pal-label');nm.value='科研蓝红11A';
+    await d.fire('input',nm);
+    await d.fire('click',c.find('pcmd','palSave'));
+    check(d.getElementById('stage').innerHTML.includes('科研蓝红11A'),'custom palette saved and listed for reuse');
+    check(errors.length===0,'MAC-APP-11A Node zero unexpected RPC errors');
+    return {checks};
+  }finally{
+    try{await send('runtime.close');}catch(_){}
+    child.stdin.end();
+    await done;
+    fs.rmSync(tmp,{recursive:true,force:true});
+  }
+}
+
+async function replayMac11B(scriptPath,storage){
+  const path=require('path'), os=require('os'), {spawn}=require('child_process');
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mac11b-node-'));
+  const resources=path.resolve(__dirname,'../../构建/mac-app/实验档案工作站.app/Contents/Resources');
+  const ij=path.join(resources,'ImageJ');
+  const env={...process.env,TMPDIR:tmp,PYTHONDONTWRITEBYTECODE:'1',
+    LABARCHIVE_USER_PRESETS_PATH:path.join(tmp,'user_presets.json'),
+    LABARCHIVE_IMAGEJ_JAVA:path.join(ij,'jre-21/Contents/Home/bin/java'),
+    LABARCHIVE_IMAGEJ_JAR:path.join(ij,'ij-1.54p.jar'),
+    PYTHONPATH:path.join(resources,'AppRuntime')};
+  const child=spawn('/usr/bin/python3',[path.join(resources,'AppRuntime/runtime/mac_bridge.py')],{env});
+  let buf='';const pending=new Map(), errors=[], checks=[], rpcLog=[];
+  const done=new Promise(resolve=>child.on('exit',resolve));
+  child.stdout.on('data',d=>{
+    buf+=d.toString();
+    let idx;while((idx=buf.indexOf('\n'))>=0){
+      const line=buf.slice(0,idx);buf=buf.slice(idx+1);if(!line.trim())continue;
+      let msg;try{msg=JSON.parse(line);}catch(_){continue;}
+      if(msg.error)errors.push(msg.error);
+      const fn=pending.get(msg.id);if(fn){pending.delete(msg.id);fn(msg);}
+    }
+  });
+  let seq=800;
+  const send=(method,params={})=>{
+    rpcLog.push(method);
+    return new Promise(resolve=>{
+      const id=++seq;pending.set(id,resolve);
+      child.stdin.write(JSON.stringify({id,method,params})+'\n');
+    });
+  };
+  const check=(ok,label)=>{if(!ok)throw Error('MAC-APP-11B Node: '+label+' '+JSON.stringify(errors));checks.push(label);};
+  try{
+    const created=await send('project.create_demo',{parent:tmp});
+    check(created.ok,'demo project for 11B');
+    const prismSrc=fs.readFileSync(path.join(resources,'Web/prism.js'),'utf8');
+    // 1. Fixed-anchor chart title positioning math (title, X, Y, clamping).
+    const isoCtx={console,Math,Number,String,Array,Object,JSON,Set,Map,RegExp,Promise,Date,Error,setTimeout,clearTimeout,
+      document:{addEventListener(){},querySelector:()=>null,getElementById:()=>null,querySelectorAll:()=>[]},
+      window:{innerWidth:1280,innerHeight:760,addEventListener(){},matchMedia:()=>({matches:false})}};
+    vm.runInNewContext(prismSrc,isoCtx);
+    const pUtil=isoCtx.window.createPrism({state:{scene:'other'},beginDrag:()=>false,call:async()=>({}),esc:s=>String(s),$:()=>null,render:()=>{},showError:()=>{},configureStats:()=>{},toast:()=>{}});
+    const posTitle=pUtil.computeCanvasEditPos({left:460,top:110,width:280,height:24},'chart-title',1280,760);
+    check(posTitle.width>=344&&Math.abs((posTitle.left+posTitle.width/2)-600)<=1&&posTitle.top===106,'chart-title centered, wide enough, aligned above text');
+    const posX=pUtil.computeCanvasEditPos({left:560,top:740,width:160,height:20},'x-axis-title',1280,760);
+    check(posX.top<=716&&posX.width>=240,'x-axis-title clamped inside bottom edge');
+    const posY=pUtil.computeCanvasEditPos({left:20,top:300,width:22,height:140},'y-axis-title',1280,760);
+    check(posY.left>=16&&posY.width>=240&&Math.abs(posY.top-(370-18))<=1,'y-axis-title horizontal box clamped safely inside left edge');
+    const posRight=pUtil.computeCanvasEditPos({left:1210,top:100,width:100,height:20},'chart-title',1280,760);
+    check(posRight.left+posRight.width<=1264,'right-edge title clamped inside viewport');
+    // 2. Pure Excel helpers: selectionToTsv, parseTabular, computeFillEdits, computeSelectionStats.
+    const sampleT={rowCount:5,columns:[['c0','A'],['c1','B'],['c2','C']],layout:{cells:{
+      c0:{1:{value:1},2:{value:2},3:{value:10}},
+      c1:{1:{value:0},2:{value:10},3:{value:20}},
+      c2:{1:{value:7}},
+    }}};
+    check(pUtil.selectionToTsv(sampleT,{rMin:1,rMax:2,cMin:0,cMax:1})==='1\t0\n2\t10','selectionToTsv preserves raw values');
+    check(JSON.stringify(pUtil.parseTabular('1\t2\r\n3\t4\r\n'))==='[["1","2"],["3","4"]]','parseTabular handles CRLF and trailing newline');
+    const fDown=pUtil.computeFillEdits(sampleT,{rMin:1,rMax:2,cMin:0,cMax:0},{rMin:1,rMax:5,cMin:0,cMax:0});
+    check(fDown.map(e=>e.value).join(',')==='3,4,5','fill handle vertical arithmetic sequence 1,2 -> 3,4,5');
+    const fRight=pUtil.computeFillEdits(sampleT,{rMin:2,rMax:2,cMin:0,cMax:1},{rMin:2,rMax:2,cMin:0,cMax:2});
+    check(fRight.length===1&&fRight[0].value===18,'fill handle horizontal arithmetic sequence 2,10 -> 18');
+    const fConst=pUtil.computeFillEdits(sampleT,{rMin:1,rMax:1,cMin:2,cMax:2},{rMin:1,rMax:4,cMin:2,cMax:2});
+    check(fConst.map(e=>e.value).join(',')==='7,7,7','fill handle single cell repeats 7,7,7');
+    const stats=pUtil.computeSelectionStats(sampleT,{rMin:1,rMax:2,cMin:0,cMax:1});
+    check(stats.count===4&&stats.sum===13&&Math.abs(stats.mean-3.25)<1e-9,'selection stats count/sum/mean exact');
+    // 3. Full DOM integration against live packaged bridge.
+    const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
+    await h.startup.catch(()=>{});
+    win.webkit.messageHandlers.labarchive.postMessage=m=>send(m.method,m.params).then(r=>win.__labReply(m.id,r));
+    h.acceptProject(created.result);
+    h.state.scene='data';
+    await h.refreshActiveScene();
+    const click=(cmd,arg)=>d.fire('click',c.find('pcmd',cmd,arg));
+    const clickExp=k=>{const n={dataset:{pexportCmd:k},closest:s=>s.includes('data-pexport-cmd')?n:null};return d.fire('click',n);};
+    const ws=async()=>(await send('prism.workspace')).result;
+    await click('new','table');await click('create','column');
+    await click('more'); // 3 columns total!
+    const t0=(await ws()).activeTable;
+    check(t0.columns.length===3,'3-column table created');
+    // Seed 3x4 via paste modal.
+    await click('modal','paste');
+    d.getElementById('p-text').value='1\t2\t3\n4\t5\t6\n7\t8\t9\n10\t11\t12';
+    await click('pasteNow');
+    const t1=(await ws()).activeTable;
+    check(t1.rowCount===6&&t1.validCount===12,'3x4 matrix seeded (6 default rows, 12 valid cells)');
+    // Continuous rectangular selection via mouse pointerdown (Selected mode) + Shift+Arrow!
+    const td10=d.getElementById('pctd-1:0');
+    td10.dataset={pcellTd:'1:0'};
+    await d.fire('pointerdown',td10,{button:0,pointerId:81,shiftKey:false});
+    await d.fire('pointerup',td10,{pointerId:81});
+    const pc10=d.getElementById('pc-1:0');
+    check(pc10.readOnly===true,'single click enters Selected mode (readOnly, no blinking caret)');
+    await d.fire('keydown',pc10,{key:'ArrowRight',shiftKey:true});
+    await d.fire('keydown',pc10,{key:'ArrowRight',shiftKey:true});
+    await d.fire('keydown',pc10,{key:'ArrowDown',shiftKey:true});
+    // Check ALL 6 cells (especially middle column c=1!) have .is-in-range and exact continuous borders!
+    for(const [r,col] of [[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]]){
+      const td=d.getElementById(`pctd-${r}:${col}`);
+      check(td.classList.contains('is-in-range'),`cell ${r}:${col} has continuous is-in-range highlight (no white gap!)`);
+      check(td.classList.contains('sel-top')===(r===1),`cell ${r}:${col} sel-top`);
+      check(td.classList.contains('sel-bottom')===(r===2),`cell ${r}:${col} sel-bottom`);
+      check(td.classList.contains('sel-left')===(col===0),`cell ${r}:${col} sel-left`);
+      check(td.classList.contains('sel-right')===(col===2),`cell ${r}:${col} sel-right`);
+    }
+    check(d.getElementById('pctd-1:0').classList.contains('is-active-cell'),'anchor 1:0 marked is-active-cell');
+    // Live Excel selection stats for 1,2,3,4,5,6 -> count=6, mean=3.5, sum=21!
+    const statsHtml=d.getElementById('p-sel-stats-wrap').innerHTML;
+    check(statsHtml.includes('计数: 6')&&statsHtml.includes('均值: 3.5')&&statsHtml.includes('求和: 21'),'bottom bar live selection stats exact');
+    // Right-click inside existing range preserves range and renders full Excel menu!
+    await d.fire('contextmenu',d.getElementById('pctd-1:1'),{clientX:120,clientY:120});
+    const ctxHtml=d.getElementById('stage').innerHTML;
+    for(const tok of ['剪切','复制','粘贴','清空内容','排除异常值','在上方插入一行','在下方插入一行','删除所选行','在左侧插入组','在右侧插入组','删除所选列']){
+      check(ctxHtml.includes(tok),'Excel context menu includes '+tok);
+    }
+    await d.fire('keydown',d.body,{key:'Escape'});
+    // Batch copy (⌘C), paste with AUTO-EXPAND rows & columns (⌘V), and batch clear (Delete)!
+    let copiedText='';
+    await d.fire('keydown',pc10,{key:'c',metaKey:true,clipboardData:{setData:(_t,v)=>{copiedText=v;}}});
+    check(copiedText==='1\t2\t3\n4\t5\t6','⌘C copies 2x3 TSV preserving raw precision');
+    // Move to 3:2 and paste 2x3 -> auto-expands columns from 3 to 5!
+    const td32=d.getElementById('pctd-3:2');td32.dataset={pcellTd:'3:2'};
+    await d.fire('pointerdown',td32,{button:0,pointerId:82,shiftKey:false});
+    await d.fire('pointerup',td32,{pointerId:82});
+    await d.fire('keydown',d.getElementById('pc-3:2'),{key:'v',metaKey:true});
+    await new Promise(r=>setTimeout(r,80));
+    const tExp=(await ws()).activeTable;
+    check(tExp.columns.length===5,'⌘V paste auto-expands columns from 3 to 5');
+    // Undo (⌘Z) and Redo (⌘⇧Z) in Selected mode!
+    await d.fire('keydown',d.getElementById('pc-3:2'),{key:'z',metaKey:true});
+    await new Promise(r=>setTimeout(r,80));
+    check((await ws()).activeTable.columns.length===3,'⌘Z in Selected mode undoes table paste');
+    await d.fire('keydown',d.getElementById('pc-3:2'),{key:'z',metaKey:true,shiftKey:true});
+    await new Promise(r=>setTimeout(r,80));
+    check((await ws()).activeTable.columns.length===5,'⌘⇧Z in Selected mode redoes table paste');
+    // Delete clears entire selected rectangle in 1 batch call!
+    const rpcBeforeDel=rpcLog.length;
+    await d.fire('keydown',d.getElementById('pc-3:2'),{key:'Delete'});
+    await new Promise(r=>setTimeout(r,60));
+    const delCalls=rpcLog.slice(rpcBeforeDel).filter(m=>m==='prism.table.exclude').length;
+    check(delCalls===1,'Delete clears multi-cell selection in single atomic RPC');
+    // Printable key in Selected mode replaces cell & enters Editing mode!
+    const td12=d.getElementById('pctd-1:2');td12.dataset={pcellTd:'1:2'};
+    await d.fire('pointerdown',td12,{button:0,pointerId:83,shiftKey:false});
+    await d.fire('pointerup',td12,{pointerId:83});
+    await d.fire('keydown',d.getElementById('pc-1:2'),{key:'9'});
+    const pc12=d.getElementById('pc-1:2');
+    check(pc12.readOnly===false&&pc12.value==='9','typing printable char in Selected mode enters Editing mode with replacement');
+    await d.fire('keydown',pc12,{key:'Escape'});
+    check(pc12.value==='3'&&pc12.readOnly===true,'Esc restores original value and exits Editing mode');
+    // Column header / row header / select-all clicks!
+    const colHdr=c.find('pcolSel','1');
+    await d.fire('pointerdown',colHdr,{button:0});
+    check(d.getElementById('pctd-1:1').classList.contains('is-in-range')&&d.getElementById('pctd-6:1').classList.contains('is-in-range')&&!d.getElementById('pctd-1:0').classList.contains('is-in-range'),'column header selects entire column');
+    const rowHdr=c.find('prowSel','2');
+    await d.fire('pointerdown',rowHdr,{button:0});
+    check(d.getElementById('pctd-2:0').classList.contains('is-in-range')&&d.getElementById('pctd-2:4').classList.contains('is-in-range')&&!d.getElementById('pctd-1:0').classList.contains('is-in-range'),'row header selects entire row');
+    const selAllHdr=c.find('pselectAll','1');
+    await d.fire('pointerdown',selAllHdr,{button:0});
+    check(d.getElementById('pctd-1:0').classList.contains('is-in-range')&&d.getElementById('pctd-6:4').classList.contains('is-in-range'),'top-left corner selects entire table');
+    // Graph double-click chart-title mounts fixed portal on document.body (outside SVG stage)!
+    await click('new','graph');
+    const titleNode={dataset:{role:'chart-title'},getBoundingClientRect:()=>({left:420,top:100,width:260,height:24}),closest:sel=>sel==='[data-role]'?titleNode:null};
+    await d.fire('dblclick',titleNode);
+    const portal=d.getElementById('p-canvas-edit-host');
+    check(portal&&portal.innerHTML.includes('id="p-canvas-edit"')&&!d.getElementById('stage').innerHTML.includes('id="p-canvas-edit"'),'chart title editor mounts in top-level body portal, NOT inside SVG stage');
+    check(portal.innerHTML.includes('width:324px'),'portal width adapts generously to title width');
+    const ceEl=d.getElementById('p-canvas-edit');ceEl.dataset={pcanvasedit:'title'};
+    ceEl.value='临时标题';
+    await d.fire('keydown',ceEl,{key:'Escape'});
+    check(!portal.innerHTML.includes('id="p-canvas-edit"'),'Escape closes title editor portal cleanly');
+    check(errors.length===0,'MAC-APP-11B Node zero unexpected RPC errors');
+    return {checks};
+  }finally{
+    try{await send('runtime.close');}catch(_){}
+    child.stdin.end();
+    await done;
+    fs.rmSync(tmp,{recursive:true,force:true});
+  }
+}
+
+async function replayMac12(scriptPath,storage){
+  const path=require('path'), os=require('os'), zlib=require('zlib'), {spawn}=require('child_process');
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mac12-node-'));
+  const resources=path.resolve(__dirname,'../../构建/mac-app/实验档案工作站.app/Contents/Resources');
+  const ij=path.join(resources,'ImageJ');
+  const env={...process.env,TMPDIR:tmp,PYTHONDONTWRITEBYTECODE:'1',
+    LABARCHIVE_USER_PRESETS_PATH:path.join(tmp,'user_presets.json'),
+    LABARCHIVE_IMAGEJ_JAVA:path.join(ij,'jre-21/Contents/Home/bin/java'),
+    LABARCHIVE_IMAGEJ_JAR:path.join(ij,'ij-1.54p.jar'),
+    PYTHONPATH:path.join(resources,'AppRuntime')};
+  const child=spawn('/usr/bin/python3',[path.join(resources,'AppRuntime/runtime/mac_bridge.py')],{env});
+  let buf='';const pending=new Map(), errors=[], checks=[];
+  const done=new Promise(resolve=>child.on('exit',resolve));
+  child.stdout.on('data',d=>{
+    buf+=d.toString();
+    let idx;while((idx=buf.indexOf('\n'))>=0){
+      const line=buf.slice(0,idx);buf=buf.slice(idx+1);if(!line.trim())continue;
+      let msg;try{msg=JSON.parse(line);}catch(_){continue;}
+      if(msg.error)errors.push(msg.error);
+      const fn=pending.get(msg.id);if(fn){pending.delete(msg.id);fn(msg);}
+    }
+  });
+  let seq=900;
+  const send=(method,params={})=>new Promise(resolve=>{
+    const id=++seq;pending.set(id,resolve);
+    child.stdin.write(JSON.stringify({id,method,params})+'\n');
+  });
+  const check=(ok,label)=>{if(!ok)throw Error('MAC-APP-12 Node: '+label+' '+JSON.stringify(errors));checks.push(label);};
+  const crcTab=[];for(let n=0;n<256;n++){let k=n;for(let j=0;j<8;j++)k=k&1?0xedb88320^(k>>>1):k>>>1;crcTab[n]=k>>>0;}
+  const crc=b=>{let k=0xffffffff;for(const x of b)k=crcTab[(k^x)&255]^(k>>>8);return (k^0xffffffff)>>>0;};
+  const chunk=(t,data)=>{const ty=Buffer.from(t),len=Buffer.alloc(4);len.writeUInt32BE(data.length,0);const c=Buffer.alloc(4);c.writeUInt32BE(crc(Buffer.concat([ty,data])),0);return Buffer.concat([len,ty,data,c]);};
+  const makeTiltedStripPng=(nLanes,tiltPerLane,satLaneIdx=-1,amps=null)=>{
+    const w=440, ht=120;
+    const raw=Buffer.alloc((w+1)*ht);
+    for(let y=0;y<ht;y++){
+      raw[y*(w+1)]=0;
+      for(let x=0;x<w;x++){
+        let v=236-Math.round(x*0.05);
+        for(let i=0;i<nLanes;i++){
+          const cx=68+i*98, cy=52+i*tiltPerLane;
+          const dx=Math.abs(x-cx), dy=Math.abs(y-cy);
+          if(dx<22&&dy<12){
+            const amp=amps?amps[i]:120;
+            v=i===satLaneIdx&&dx<12&&dy<7?0:(v-Math.round(amp*(1-dx/28)*(1-dy/16)));
+          }
+        }
+        raw[y*(w+1)+1+x]=Math.max(0,Math.min(255,v));
+      }
+    }
+    const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(w,0);ihdr.writeUInt32BE(ht,4);ihdr[8]=8;ihdr[9]=0;
+    return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ihdr),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]);
+  };
+  try{
+    const created=await send('project.create_demo',{parent:tmp});
+    check(created.ok,'demo project for 12');
+    const rootDir=created.result.projectPath;
+    fs.writeFileSync(path.join(rootDir,'images/gapdh_12.png'),makeTiltedStripPng(4,5,-1,[110,110,110,110]));
+    fs.writeFileSync(path.join(rootDir,'images/tgt_12.png'),makeTiltedStripPng(4,0,2,[70,90,180,130]));
+    created.result.files.push({path:'images/gapdh_12.png',extension:'.png',bytes:100},{path:'images/tgt_12.png',extension:'.png',bytes:100});
+    const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
+    await h.startup.catch(()=>{});
+    win.webkit.messageHandlers.labarchive.postMessage=m=>send(m.method,m.params).then(r=>win.__labReply(m.id,r));
+    h.acceptProject(created.result);
+    h.state.scene='wb';
+    h.state.quant.wbLayout='notebook';
+    h.render();
+    // 1. Open strips -> default quantMethod must be uniform_box!
+    await h.nbOpenStripImage('blot-1-internal-1','images/gapdh_12.png',{initialEmpty:false});
+    await h.nbOpenStripImage('blot-1-target-1','images/tgt_12.png',{initialEmpty:false});
+    const nb=h.ensureNotebook(), sInt=nb.blots[0].strips[0], sTgt=nb.blots[0].strips[1];
+    check(sInt.quantMethod==='uniform_box'&&sInt.profile.quantMethod==='uniform_box','default quantMethod is uniform_box');
+    check(sInt.profile.peakCount===4&&sTgt.profile.peakCount===4,'both strips detect 4 lanes');
+    check(Math.abs(sInt.profile.suggestedRotationDeg)>0.5,'tilted internal strip exposes suggestedRotationDeg');
+    check(sTgt.profile.bands[2].saturatedWarning===true,'saturated lane flagged with saturatedWarning');
+    // 2. Dual-line cards (raw net grayscale + ratio pill) + overexposure badge + rich TSV export.
+    const html1=d.getElementById('stage').innerHTML;
+    check(html1.includes('净灰度')&&html1.includes('÷ 内参')&&html1.includes('归1'),'dual-line card displays raw net grayscale and ratio capsule');
+    check(html1.includes('过曝'),'overexposure warning badge rendered');
+    check(html1.includes('wb-nb-ubox-ring')&&html1.includes('wb-nb-box-overlay'),'uniform box and upper/lower background rings overlaid');
+    const res1=h.nbComputeResults();
+    check(res1.tsv.includes('测量模式')&&res1.tsv.includes('位深')&&res1.tsv.includes('框坐标(x,y,w,h)')&&res1.tsv.includes('背景均值')&&res1.tsv.includes('饱和占比%'),'TSV includes full box/ring/saturation provenance columns');
+    // 3. One-stop workbench controls all on Tab 1 + pure visual sliders never alter netIntDen!
+    await d.fire('click',c.find('nbToggleDrawer','blot-1-internal-1'));
+    const drHtml=d.getElementById('stage').innerHTML;
+    for(const tok of ['一键自动拉直','等宽框逐道（推荐）','波峰切分','框宽','框高','背景环','首道=Marker','右键拖画布','亮度','对比度','仅视觉增强，定量始终读取原始像素']){
+      check(drHtml.includes(tok),'one-stop workbench renders '+tok);
+    }
+    const netBefore=sInt.profile.bands.map(b=>b.netIntDen);
+    sInt.visualBrightness=1.8;sInt.visualContrast=1.6;
+    check(h.nbVisualFilterStyle(sInt).includes('brightness(1.80)')&&h.nbVisualFilterStyle(sInt).includes('contrast(1.60)'),'visual enhancement builds CSS filter');
+    check(JSON.stringify(sInt.profile.bands.map(b=>b.netIntDen))===JSON.stringify(netBefore),'visual sliders never modify quantitative netIntDen');
+    // 4. Zero-scroll-jump test: preserve non-zero scrollTop AND reuse unchanged <img> DOM node!
+    const fakeScroll={scrollTop:420};
+    const origStageQs=d.getElementById('stage').querySelector;
+    d.getElementById('stage').querySelector=sel=>sel==='.work-content'?fakeScroll:null;
+    const origCreate=d.createElement;
+    d.getElementById('stage').querySelector=sel=>{
+      if(sel==='.work-content')return fakeScroll;
+      if(sel==='[data-nb-strip="blot-1-internal-1"]')return null;
+      return origStageQs?.(sel)||null;
+    };
+    await h.nbUpdateStrip('blot-1-internal-1',{boxW:44,boxH:26});
+    check(fakeScroll.scrollTop===420,'nbUpdateStrip fallback preserves scrollTop=420 (zero jump to top)');
+    h.nbToggleMarker('blot-1-internal-1',1);
+    check(fakeScroll.scrollTop===420,'nbToggleMarker preserves scrollTop=420');
+    h.nbToggleMarker('blot-1-internal-1',1);
+    // Test true incremental nbPatchStripCard reusing exact original <img> DOM element!
+    const sameImg={style:{cssText:''},getAttribute:a=>a==='src'?sInt.previewDataURL:null};
+    let replacedWithNode=null, reusedImg=null;
+    const nextCardNode={
+      querySelector:sel=>sel==='#nb-img-blot-1-internal-1'?{style:{cssText:'filter:brightness(1.80) contrast(1.60)'},replaceWith:el=>{reusedImg=el;}}:null,
+    };
+    const oldCardNode={
+      querySelector:sel=>sel==='#nb-img-blot-1-internal-1'?sameImg:null,
+      replaceWith:n=>{replacedWithNode=n;},
+    };
+    d.createElement=()=>{const el=origCreate('div');el.firstElementChild=nextCardNode;return el;};
+    d.getElementById('stage').querySelector=sel=>{
+      if(sel==='.work-content')return fakeScroll;
+      if(sel==='[data-nb-strip="blot-1-internal-1"]')return oldCardNode;
+      return null;
+    };
+    const patched=h.nbPatchStripCard('blot-1-internal-1');
+    check(patched===true&&replacedWithNode===nextCardNode&&reusedImg===sameImg&&fakeScroll.scrollTop===420,'incremental patch reuses unchanged <img> node and preserves scrollTop');
+    d.createElement=origCreate;d.getElementById('stage').querySelector=origStageQs;
+    // 5. Cross-strip horizontal drift warning when target normCx shifts > 12%.
+    const origCx=sTgt.profile.bands[0].normCx;
+    sTgt.profile.bands[0].normCx=Math.min(0.95,origCx+0.25);
+    const driftRes=h.nbComputeResults();
+    check(driftRes.warnings.some(w=>w.includes('横向位置可能错位')),'cross-strip horizontal drift >12% warns user');
+    sTgt.profile.bands[0].normCx=origCx;
+    // 6. Full persistence roundtrip via wb_notebook.save -> project.open.
+    sInt.firstLaneMarker=true;
+    const saved=await send('wb_notebook.save',{wbNotebook:h.nbSerialize()});
+    check(saved.ok,'wb_notebook.save persists uniform-box metadata');
+    const reopened=await send('project.open',{path:rootDir});
+    const rs=reopened.result.wbNotebook.blots[0].strips[0];
+    check(rs.quantMethod==='uniform_box'&&rs.boxW===44&&rs.boxH===26&&rs.firstLaneMarker===true&&
+      Math.abs(rs.visualBrightness-1.8)<1e-6&&Math.abs(rs.visualContrast-1.6)<1e-6,'reopen restores quantMethod/boxW/boxH/firstLaneMarker/visual sliders');
+    check(errors.length===0,'MAC-APP-12 Node zero unexpected RPC errors');
+    return {checks};
+  }finally{
+    try{await send('runtime.close');}catch(_){}
+    child.stdin.end();
+    await done;
+    fs.rmSync(tmp,{recursive:true,force:true});
+  }
+}
+
+async function replayMac12A(scriptPath,storage){
+  const path=require('path'), os=require('os'), zlib=require('zlib'), {spawn}=require('child_process');
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mac12a-node-'));
+  const resources=path.resolve(__dirname,'../../构建/mac-app/实验档案工作站.app/Contents/Resources');
+  const ij=path.join(resources,'ImageJ');
+  const env={...process.env,TMPDIR:tmp,PYTHONDONTWRITEBYTECODE:'1',
+    LABARCHIVE_USER_PRESETS_PATH:path.join(tmp,'user_presets.json'),
+    LABARCHIVE_IMAGEJ_JAVA:path.join(ij,'jre-21/Contents/Home/bin/java'),
+    LABARCHIVE_IMAGEJ_JAR:path.join(ij,'ij-1.54p.jar'),
+    PYTHONPATH:path.join(resources,'AppRuntime')};
+  const child=spawn('/usr/bin/python3',[path.join(resources,'AppRuntime/runtime/mac_bridge.py')],{env});
+  let buf='';const pending=new Map(), errors=[], checks=[], rpcLog=[];
+  const done=new Promise(resolve=>child.on('exit',resolve));
+  child.stdout.on('data',d=>{
+    buf+=d.toString();
+    let idx;while((idx=buf.indexOf('\n'))>=0){
+      const line=buf.slice(0,idx);buf=buf.slice(idx+1);if(!line.trim())continue;
+      let msg;try{msg=JSON.parse(line);}catch(_){continue;}
+      if(msg.error)errors.push(msg.error);
+      const fn=pending.get(msg.id);if(fn){pending.delete(msg.id);fn(msg);}
+    }
+  });
+  let seq=950;
+  const send=(method,params={})=>{
+    rpcLog.push(method);
+    return new Promise(resolve=>{
+      const id=++seq;pending.set(id,resolve);
+      child.stdin.write(JSON.stringify({id,method,params})+'\n');
+    });
+  };
+  const check=(ok,label)=>{if(!ok)throw Error('MAC-APP-12A Node: '+label+' '+JSON.stringify(errors));checks.push(label);};
+  const crcTab=[];for(let n=0;n<256;n++){let k=n;for(let j=0;j<8;j++)k=k&1?0xedb88320^(k>>>1):k>>>1;crcTab[n]=k>>>0;}
+  const crc=b=>{let k=0xffffffff;for(const x of b)k=crcTab[(k^x)&255]^(k>>>8);return (k^0xffffffff)>>>0;};
+  const chunk=(t,data)=>{const ty=Buffer.from(t),len=Buffer.alloc(4);len.writeUInt32BE(data.length,0);const c=Buffer.alloc(4);c.writeUInt32BE(crc(Buffer.concat([ty,data])),0);return Buffer.concat([len,ty,data,c]);};
+  const makeStripPng=(nLanes,amps=null)=>{
+    const w=440, ht=120;
+    const raw=Buffer.alloc((w+1)*ht);
+    for(let y=0;y<ht;y++){
+      raw[y*(w+1)]=0;
+      for(let x=0;x<w;x++){
+        let v=238;
+        for(let i=0;i<nLanes;i++){
+          const cx=68+i*98, cy=60;
+          const dx=Math.abs(x-cx), dy=Math.abs(y-cy);
+          if(dx<22&&dy<12)v-=Math.round((amps?amps[i]:115)*(1-dx/28)*(1-dy/16));
+        }
+        raw[y*(w+1)+1+x]=Math.max(0,Math.min(255,v));
+      }
+    }
+    const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(w,0);ihdr.writeUInt32BE(ht,4);ihdr[8]=8;ihdr[9]=0;
+    return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ihdr),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]);
+  };
+  try{
+    const created=await send('project.create_demo',{parent:tmp});
+    check(created.ok,'demo project for 12A');
+    const rootDir=created.result.projectPath;
+    fs.writeFileSync(path.join(rootDir,'images/gapdh_12a.png'),makeStripPng(4,[100,100,100,100]));
+    fs.writeFileSync(path.join(rootDir,'images/tgt_12a.png'),makeStripPng(4,[60,90,120,150]));
+    created.result.files.push({path:'images/gapdh_12a.png',extension:'.png',bytes:100},{path:'images/tgt_12a.png',extension:'.png',bytes:100});
+    const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
+    await h.startup.catch(()=>{});
+    win.webkit.messageHandlers.labarchive.postMessage=m=>send(m.method,m.params).then(r=>win.__labReply(m.id,r));
+    h.acceptProject(created.result);
+    h.state.scene='wb';
+    h.state.quant.wbLayout='notebook';
+    h.render();
+    // 1. Default new strip opens with EXACT 0 boxes (no auto-spawned 8 boxes!).
+    await h.nbOpenStripImage('blot-1-internal-1','images/gapdh_12a.png');
+    const nb=h.ensureNotebook(), sInt=nb.blots[0].strips[0], sTgt=nb.blots[0].strips[1];
+    check(sInt.profile.bands.length===0&&sInt.profile.boxes.length===0&&sInt.profile.boxW===null&&sInt.profile.boxH===null,'default strip import starts cleanly at 0 boxes');
+    const h0=d.getElementById('stage').innerHTML;
+    check(h0.includes('当前 0 框')&&h0.includes('右键拖画布')&&h0.includes('自动找条带')&&!h0.includes('data-nb-clear-boxes')&&!h0.includes('✋ 拖动画布')&&!h0.includes('整排平移'),'minimal 0-box card toolbar removes redundant buttons');
+    // 2. Reopen preserves 0-box state without auto-spawning!
+    const sv0=await send('wb_notebook.save',{wbNotebook:h.nbSerialize()});
+    check(sv0.ok,'save 0-box notebook');
+    const reo0=await send('project.open',{path:rootDir});
+    h.acceptProject({...reo0.result,files:created.result.files});
+    await h.nbRestoreStrips(reo0.result.projectId);
+    check(h.ensureNotebook().blots[0].strips[0].profile.bands.length===0,'reopen preserves exact 0-box state');
+    const sI=h.ensureNotebook().blots[0].strips[0];
+    // 3. Draw first box on blank canvas: <6px accidental click ignored; valid 60x28 drag commits 1 box!
+    const mkOv=()=>({
+      dataset:{nbBoxOverlay:'blot-1-internal-1'},
+      getBoundingClientRect:()=>({left:0,top:0,width:440,height:120}),
+      querySelector:()=>null,
+      classList:{add(){},remove(){}},
+      setPointerCapture(){},hasPointerCapture(){return false;},releasePointerCapture(){},
+      closest:sel=>sel.includes('data-nb-box-overlay')?ov:null,
+    });
+    const ov=mkOv();
+    const rpcBeforeTiny=rpcLog.length;
+    await d.fire('pointerdown',ov,{button:0,pointerId:91,clientX:68,clientY:60});
+    await d.fire('pointermove',ov,{pointerId:91,clientX:71,clientY:62});
+    await d.fire('pointerup',ov,{pointerId:91,clientX:71,clientY:62});
+    await new Promise(r=>setTimeout(r,30));
+    check(rpcLog.slice(rpcBeforeTiny).filter(m=>m==='wb_slot.update').length===0&&sI.profile.bands.length===0,'<6px accidental drag filtered cleanly');
+    const rpcBeforeDraw=rpcLog.length;
+    await d.fire('pointerdown',ov,{button:0,pointerId:92,clientX:38,clientY:46});
+    await d.fire('pointermove',ov,{pointerId:92,clientX:98,clientY:74});
+    check(rpcLog.slice(rpcBeforeDraw).filter(m=>m==='wb_slot.update').length===0,'drawFirst pointermove emits 0 RPCs');
+    await d.fire('pointerup',ov,{pointerId:92,clientX:98,clientY:74});
+    for(let i=0;i<60&&sI.profile.bands.length<1;i++)await new Promise(r=>setTimeout(r,25));
+    check(rpcLog.slice(rpcBeforeDraw).filter(m=>m==='wb_slot.update').length===1&&sI.profile.bands.length===1&&sI.profile.boxW===60&&sI.profile.boxH===28,'drawFirst sets boxW=60 boxH=28 and creates 1 box');
+    // 4. Stamp mode (>=1 box): click/micro-drag stamps 2nd & 3rd same-size boxes & auto-sorts X!
+    const rpcBeforeStamp=rpcLog.length;
+    await d.fire('pointerdown',ov,{button:0,pointerId:93,clientX:264,clientY:60});
+    await d.fire('pointerup',ov,{pointerId:93,clientX:264,clientY:60});
+    for(let i=0;i<60&&sI.profile.bands.length<2;i++)await new Promise(r=>setTimeout(r,25));
+    await d.fire('pointerdown',ov,{button:0,pointerId:94,clientX:166,clientY:60});
+    await d.fire('pointerup',ov,{pointerId:94,clientX:166,clientY:60});
+    for(let i=0;i<60&&sI.profile.bands.length<3;i++)await new Promise(r=>setTimeout(r,25));
+    check(sI.profile.bands.length===3&&sI.profile.bands[0].cx<sI.profile.bands[1].cx&&sI.profile.bands[1].cx<sI.profile.bands[2].cx,'stamp adds same-size boxes sorted left-to-right L1/L2/L3');
+    // 5. 8-direction handle resize math + real pointer resize commits 1 single RPC updating ALL boxes uniformly!
+    const roi={x:0,y:0,width:440,height:120};
+    const rTest=h.computeUniformResize({number:1,x:38,y:46,width:60,height:28},'se',{x:110,y:82},roi,sI.profile.bands.map(b=>({number:b.number,cx:b.cx,cy:b.cy})));
+    check(rTest.boxW===72&&rTest.boxH===36&&rTest.boxes.every(b=>b.width===72&&b.height===36)&&Math.abs(rTest.boxes[1].cx-sI.profile.bands[1].cx)<0.5,'computeUniformResize scales ALL boxes around their own centers');
+    const hEl={
+      dataset:{nbBoxHandle:'se',nbBoxNum:'1',nbSlot:'blot-1-internal-1'},
+      setPointerCapture(){},hasPointerCapture(){return false;},releasePointerCapture(){},
+      closest:sel=>sel.includes('data-nb-box-handle')?hEl:sel.includes('data-nb-box-overlay')?ov:null,
+    };
+    const rpcBeforeRs=rpcLog.length;
+    await d.fire('pointerdown',hEl,{button:0,pointerId:95,clientX:98,clientY:74});
+    await d.fire('pointermove',hEl,{pointerId:95,clientX:108,clientY:82});
+    check(rpcLog.slice(rpcBeforeRs).filter(m=>m==='wb_slot.update').length===0,'resize handle pointermove emits 0 RPCs');
+    await d.fire('pointerup',hEl,{pointerId:95,clientX:108,clientY:82});
+    for(let i=0;i<60&&sI.profile.boxW!==70;i++)await new Promise(r=>setTimeout(r,25));
+    check(rpcLog.slice(rpcBeforeRs).filter(m=>m==='wb_slot.update').length===1&&sI.profile.boxW===70&&sI.profile.boxH===36,'resize handle pointerup commits exact single RPC updating all boxes');
+    check((d.getElementById('stage').innerHTML.match(/data-nb-box-handle="/g)||[]).length===24,'each of 3 boxes renders all 8 resize handles (24 total)');
+    // 6. Drag inside box moves ONLY this single box (Shift+drag rigid moveAll removed in V2.15.3).
+    const origCxs=sI.profile.bands.map(b=>b.cx);
+    const bEl={
+      dataset:{nbBoxDrag:'1',nbSlot:'blot-1-internal-1'},
+      setPointerCapture(){},hasPointerCapture(){return false;},releasePointerCapture(){},
+      closest:sel=>sel.includes('data-nb-box-drag')?bEl:sel.includes('data-nb-box-overlay')?ov:null,
+    };
+    await d.fire('pointerdown',bEl,{button:0,shiftKey:true,pointerId:96,clientX:70,clientY:60});
+    await d.fire('pointermove',bEl,{pointerId:96,clientX:80,clientY:60});
+    await d.fire('pointerup',bEl,{pointerId:96,clientX:80,clientY:60});
+    for(let i=0;i<60&&Math.abs(sI.profile.bands[0].cx-(origCxs[0]+10))>1;i++)await new Promise(r=>setTimeout(r,25));
+    check(Math.abs((sI.profile.bands[0].cx-origCxs[0])-10)<=1.5&&Math.abs(sI.profile.bands[1].cx-origCxs[1])<=1,'dragging box moves only that single box');
+    // 7. Target strip starts at 0 boxes without redundant 一键照搬 button; helper API still works.
+    await h.nbOpenStripImage('blot-1-target-1','images/tgt_12a.png');
+    const sT=h.ensureNotebook().blots[0].strips[1];
+    check(sT.profile.bands.length===0,'new target strip also starts at 0 boxes');
+    check(!d.getElementById('stage').innerHTML.includes('一键照搬'),'target card no longer renders 一键照搬 button');
+    await h.nbApplyBoxLayout('blot-1-target-1','blot-1-internal-1');
+    check(sT.profile.bands.length===3&&sT.profile.boxW===70&&sT.profile.boxH===36,'nbApplyBoxLayout helper copies boxW/boxH and centers');
+    // 8. Delete (X / contextmenu item / Delete with INPUT guard) + Clear All + manual auto-detect!
+    await d.fire('click',c.find('nbBoxDel','3'));
+    for(let i=0;i<40&&sI.profile.bands.length>2;i++)await new Promise(r=>setTimeout(r,25));
+    check(sI.profile.bands.length===2,'delete method 1: corner X button');
+    await h.nbDeleteBox('blot-1-internal-1',1);
+    for(let i=0;i<40&&sI.profile.bands.length>1;i++)await new Promise(r=>setTimeout(r,25));
+    check(sI.profile.bands.length===1,'delete method 2: nbDeleteBox removes box cleanly');
+    sI.selectedBoxNum=1;h.ensureNotebook().selectedBoxSlotId='blot-1-internal-1';
+    await d.fire('keydown',{tagName:'INPUT',dataset:{}},{key:'Delete'});
+    await new Promise(r=>setTimeout(r,30));
+    check(sI.profile.bands.length===1,'Delete ignored while focused inside INPUT');
+    await d.fire('keydown',{tagName:'DIV',dataset:{}},{key:'Delete'});
+    for(let i=0;i<60&&sI.profile.bands.length>0;i++)await new Promise(r=>setTimeout(r,25));
+    check(sI.profile.bands.length===0&&sI.profile.boxW===null,'delete method 3: Delete clears last box back to 0-box state');
+    await h.nbClearBoxes('blot-1-target-1');
+    check(sT.profile.bands.length===0,'nbClearBoxes returns target strip to 0 boxes');
+    // Manual auto-detect restores bands only when called!
+    await h.nbUpdateStrip('blot-1-internal-1',{quantMethod:'uniform_box',autoDetectBoxes:true});
+    check(sI.profile.bands.length===4,'manual autoDetectBoxes detects 4 bands on explicit call');
+    // 9. Card zoom clamps [1, 6] & resets pan on 1x; scrollTop preserved & <img> node reused!
+    h.nbSetCardZoom('blot-1-internal-1',3.2,100,50);
+    check(sI.cardZoom===3.2,'card zoom set to 3.2x');
+    h.nbSetCardZoom('blot-1-internal-1',9);
+    check(sI.cardZoom===6,'card zoom clamped at 6x');
+    h.nbSetCardZoom('blot-1-internal-1',1);
+    check(sI.cardZoom===1&&sI.cardPanX===0&&sI.cardPanY===0,'card zoom reset clears pan');
+    const fakeScroll={scrollTop:420};
+    const origStageQs=d.getElementById('stage').querySelector;
+    const origCreate=d.createElement;
+    const sameImg={style:{cssText:''},getAttribute:a=>a==='src'?sI.previewDataURL:null};
+    let reused=null, replaced=null;
+    const nextNode={querySelector:sel=>sel==='#nb-img-blot-1-internal-1'?{style:{cssText:''},replaceWith:el=>{reused=el;}}:null};
+    const oldNode={querySelector:sel=>sel==='#nb-img-blot-1-internal-1'?sameImg:null,replaceWith:n=>{replaced=n;}};
+    d.createElement=()=>{const el=origCreate('div');el.firstElementChild=nextNode;return el;};
+    d.getElementById('stage').querySelector=sel=>sel==='.work-content'?fakeScroll:sel==='[data-nb-strip="blot-1-internal-1"]'?oldNode:null;
+    const okPatch=h.nbPatchStripCard('blot-1-internal-1');
+    check(okPatch&&replaced===nextNode&&reused===sameImg&&fakeScroll.scrollTop===420,'zero-scroll-jump incremental patch reuses <img> node');
+    d.createElement=origCreate;d.getElementById('stage').querySelector=origStageQs;
+    check(errors.length===0,'MAC-APP-12A Node zero unexpected RPC errors');
+    return {checks};
+  }finally{
+    try{await send('runtime.close');}catch(_){}
+    child.stdin.end();
+    await done;
+    fs.rmSync(tmp,{recursive:true,force:true});
+  }
+}
+
+async function replayMac12B(scriptPath,storage){
+  const path=require('path'), os=require('os'), zlib=require('zlib'), {spawn}=require('child_process');
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mac12b-node-'));
+  const resources=path.resolve(__dirname,'../../构建/mac-app/实验档案工作站.app/Contents/Resources');
+  const ij=path.join(resources,'ImageJ');
+  const env={...process.env,TMPDIR:tmp,PYTHONDONTWRITEBYTECODE:'1',
+    LABARCHIVE_USER_PRESETS_PATH:path.join(tmp,'user_presets.json'),
+    LABARCHIVE_IMAGEJ_JAVA:path.join(ij,'jre-21/Contents/Home/bin/java'),
+    LABARCHIVE_IMAGEJ_JAR:path.join(ij,'ij-1.54p.jar'),
+    PYTHONPATH:path.join(resources,'AppRuntime')};
+  const child=spawn('/usr/bin/python3',[path.join(resources,'AppRuntime/runtime/mac_bridge.py')],{env});
+  let buf='';const pending=new Map(), errors=[], checks=[], rpcLog=[];
+  const done=new Promise(resolve=>child.on('exit',resolve));
+  child.stdout.on('data',d=>{
+    buf+=d.toString();
+    let idx;while((idx=buf.indexOf('\n'))>=0){
+      const line=buf.slice(0,idx);buf=buf.slice(idx+1);if(!line.trim())continue;
+      let msg;try{msg=JSON.parse(line);}catch(_){continue;}
+      if(msg.error)errors.push(msg.error);
+      const fn=pending.get(msg.id);if(fn){pending.delete(msg.id);fn(msg);}
+    }
+  });
+  let seq=1100;
+  const send=(method,params={})=>{
+    rpcLog.push(method);
+    return new Promise(resolve=>{
+      const id=++seq;pending.set(id,resolve);
+      child.stdin.write(JSON.stringify({id,method,params})+'\n');
+    });
+  };
+  const check=(ok,label)=>{if(!ok)throw Error('MAC-APP-12B Node: '+label+' '+JSON.stringify(errors));checks.push(label);};
+  const crcTab=[];for(let n=0;n<256;n++){let k=n;for(let j=0;j<8;j++)k=k&1?0xedb88320^(k>>>1):k>>>1;crcTab[n]=k>>>0;}
+  const crc=b=>{let k=0xffffffff;for(const x of b)k=crcTab[(k^x)&255]^(k>>>8);return (k^0xffffffff)>>>0;};
+  const chunk=(t,data)=>{const ty=Buffer.from(t),len=Buffer.alloc(4);len.writeUInt32BE(data.length,0);const c=Buffer.alloc(4);c.writeUInt32BE(crc(Buffer.concat([ty,data])),0);return Buffer.concat([len,ty,data,c]);};
+  const makeStripPng=()=>{
+    const w=480, ht=140, raw=Buffer.alloc((w+1)*ht);
+    for(let y=0;y<ht;y++){
+      raw[y*(w+1)]=0;
+      for(let x=0;x<w;x++){
+        let v=238;
+        for(let i=0;i<4;i++){const dx=Math.abs(x-(75+i*110)), dy=Math.abs(y-70);if(dx<24&&dy<14)v-=Math.round(120*(1-dx/30)*(1-dy/18));}
+        raw[y*(w+1)+1+x]=Math.max(0,Math.min(255,v));
+      }
+    }
+    const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(w,0);ihdr.writeUInt32BE(ht,4);ihdr[8]=8;ihdr[9]=0;
+    return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ihdr),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]);
+  };
+  try{
+    const created=await send('project.create_demo',{parent:tmp});
+    check(created.ok,'demo project for 12B');
+    const rootDir=created.result.projectPath;
+    fs.writeFileSync(path.join(rootDir,'images/b12b.png'),makeStripPng());
+    created.result.files.push({path:'images/b12b.png',extension:'.png',bytes:100});
+    const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
+    await h.startup.catch(()=>{});
+    win.webkit.messageHandlers.labarchive.postMessage=m=>send(m.method,m.params).then(r=>win.__labReply(m.id,r));
+    h.acceptProject(created.result);
+    h.state.scene='wb';
+    h.state.quant.wbLayout='notebook';
+    h.render();
+    await h.nbOpenStripImage('blot-1-internal-1','images/b12b.png',{initialEmpty:false});
+    const sI=h.ensureNotebook().blots[0].strips[0];
+    check(sI.profile.bands.length===4,'loaded 4 bands for optimistic clear check');
+    // 1. Minimal V2.15.3 UI: zero redundant buttons; layout zoom emits zero CSS scale(); baseline hidden in uniform_box!
+    sI.expanded=true;
+    h.render();
+    const html12b=d.getElementById('stage').innerHTML;
+    check(!html12b.includes('scale('),'layout zoom emits zero CSS scale() transform');
+    check(!html12b.includes('✋ 拖动画布')&&!html12b.includes('一键照搬')&&!html12b.includes('套用同胶框布局')&&!html12b.includes('整排平移')&&!html12b.includes('data-nb-clear-boxes'),'all redundant buttons removed from card & drawer');
+    check(!html12b.includes('data-nb-opt="blot-1-internal-1|baseline"'),'baseline select hidden in uniform_box drawer');
+    check(html12b.includes('100%')&&html12b.includes('data-nb-card-zoom="blot-1-internal-1|in"'),'zoom toolbar renders 100% reset and + button');
+    const realPost=win.webkit.messageHandlers.labarchive.postMessage;
+    win.webkit.messageHandlers.labarchive.postMessage=m=>m.method==='wb_slot.update'
+      ? Promise.resolve().then(()=>win.__labReply(m.id,{ok:false,error:{message:'模拟失败'}})):realPost(m);
+    sI.markerBandNumbers=[4]; sI.selectedBoxNum=4;
+    await h.nbDeleteBox('blot-1-internal-1',4);
+    check(sI.profile.bands.length===4 && sI.selectedBoxNum===4 && sI.markerBandNumbers[0]===4,
+      'failed optimistic delete restores boxes, selection and marker');
+    win.webkit.messageHandlers.labarchive.postMessage=realPost;
+    sI.markerBandNumbers=[]; sI.selectedBoxNum=null;
+    // 2. 0ms optimistic clear & rapid delete!
+    const delP=h.nbDeleteBox('blot-1-internal-1',4);
+    check(sI.profile.bands.length===3,'0ms optimistic nbDeleteBox removes box synchronously before RPC resolves');
+    await delP;
+    check(sI.profile.bands.length===3,'optimistic delete stays consistent after RPC');
+    const clrP=h.nbClearBoxes('blot-1-internal-1');
+    check(sI.profile.bands.length===0&&sI.profile.boxW===null,'0ms optimistic nbClearBoxes clears synchronously');
+    await clrP;
+    check(sI.profile.bands.length===0&&sI.profile.boxW===null,'clear stays 0 after RPC');
+    // 3. Wheel handler ignores plain scroll & deltaY===0; only zooms with ctrlKey/metaKey smoothly!
+    const fakeVp={dataset:{nbCardViewport:'blot-1-internal-1',baseW:'480',baseH:'140'},clientWidth:480,clientHeight:200,scrollLeft:0,scrollTop:0,getBoundingClientRect:()=>({left:0,top:0,width:480,height:200}),closest:sel=>sel.includes('data-nb-card-viewport')?fakeVp:null};
+    let prevDef=0;
+    await d.fire('wheel',fakeVp,{deltaY:-120,ctrlKey:false,metaKey:false,clientX:240,clientY:100,preventDefault(){prevDef++;}});
+    check(prevDef===0&&sI.cardZoom===1,'plain trackpad wheel does not preventDefault or zoom');
+    await d.fire('wheel',fakeVp,{deltaY:0,ctrlKey:true,metaKey:false,clientX:240,clientY:100,preventDefault(){prevDef++;}});
+    check(sI.cardZoom===1,'horizontal deltaY===0 wheel never shrinks zoom');
+    await d.fire('wheel',fakeVp,{deltaY:-120,ctrlKey:true,metaKey:false,clientX:240,clientY:100,preventDefault(){prevDef++;}});
+    check(prevDef===1&&sI.cardZoom>1.1&&sI.cardZoom<2,'pinch/ctrl+wheel applies smooth exponential zoom');
+    h.nbSetCardZoom('blot-1-internal-1',1);
+    check(sI.cardZoom===1,'zoom resets back to 1');
+    // 4. 0ms instant rotation preview on BOTH #nb-img and #nb-drawer-img + 180ms debounce merges rapid clicks!
+    const cardImg={style:{}};const drawerImg={style:{}};
+    const origGetEl=d.getElementById;
+    d.getElementById=id=>id==='nb-img-blot-1-internal-1'?cardImg:id==='nb-drawer-img-blot-1-internal-1'?drawerImg:origGetEl(id);
+    const rpcBeforeRot=rpcLog.length;
+    await d.fire('click',c.find('nbRot','blot-1-internal-1|0.5'));
+    await d.fire('click',c.find('nbRot','blot-1-internal-1|0.5'));
+    await d.fire('click',c.find('nbRot','blot-1-internal-1|0.5'));
+    check(cardImg.style.transform==='rotate(1.50deg)'&&drawerImg.style.transform==='rotate(1.50deg)','0ms rotation preview rotates BOTH #nb-img and #nb-drawer-img synchronously');
+    check(rpcLog.slice(rpcBeforeRot).filter(m=>m==='wb_slot.update').length===0,'rapid rotation clicks debounced (0 immediate RPCs)');
+    for(let i=0;i<60&&sI.rotationDeg!==1.5;i++)await new Promise(r=>setTimeout(r,25));
+    check(rpcLog.slice(rpcBeforeRot).filter(m=>m==='wb_slot.update').length===1&&Math.abs(sI.rotationDeg-1.5)<1e-6&&sI.profile.bands.length===0,'3 rapid +0.5° clicks merged into 1 single RPC and kept 0 boxes');
+    d.getElementById=origGetEl;
+    // 5. Right-button drag (>=4px) pans viewport scrollLeft/scrollTop!
+    const panVp={dataset:{nbCardViewport:'blot-1-internal-1'},scrollLeft:120,scrollTop:40,classList:{add(){},remove(){},toggle(){}},setPointerCapture(){},hasPointerCapture(){return false;},releasePointerCapture(){},closest:sel=>sel.includes('data-nb-card-viewport')?panVp:null};
+    await d.fire('pointerdown',panVp,{button:2,pointerId:121,clientX:300,clientY:100});
+    await d.fire('pointermove',panVp,{pointerId:121,clientX:220,clientY:80});
+    await d.fire('pointerup',panVp,{pointerId:121,clientX:220,clientY:80});
+    check(panVp.scrollLeft===200&&panVp.scrollTop===60,'right-button drag (>=4px) pans viewport scrollLeft/scrollTop');
+    // 6. Middle-click silent pan still scrolls viewport scrollLeft!
+    await d.fire('pointerdown',panVp,{button:1,pointerId:122,clientX:200,clientY:100});
+    await d.fire('pointermove',panVp,{pointerId:122,clientX:250,clientY:100});
+    await d.fire('pointerup',panVp,{pointerId:122,clientX:250,clientY:100});
+    check(panVp.scrollLeft===150,'middle-click drag pans viewport scrollLeft');
+    // 7. Static source hygiene: zero bands shadowing, click error boundary & reqSeq guard present.
+    const jsSrc=fs.readFileSync(scriptPath,'utf8');
+    check(!/\b(const|let|var)\s+bands\b/.test(jsSrc),'zero local bands variable shadowing in app.js');
+    check(jsSrc.includes('const nbClearBoxesBtn')&&jsSrc.includes("toast('操作失败：'")&&jsSrc.includes('nbSlotReqSeq'),'nbClearBoxesBtn rename, click try/catch boundary & reqSeq guard present');
+    check(errors.length===0,'MAC-APP-12B Node zero unexpected RPC errors');
     return {checks};
   }finally{
     try{await send('runtime.close');}catch(_){}

@@ -226,7 +226,7 @@
    Compiling embed_plist v1.2.2
    Compiling sha2 v0.10.9
    Compiling tauri-macros v2.7.5
-   Compiling adr01-route-b v0.1.0 (/Users/fengtong/Documents/实验档案项目开发/experiments/ADR-01/route-b-tauri)
+   Compiling adr01-route-b v0.1.0 (<REPO_ROOT>/experiments/ADR-01/route-b-tauri)
    Compiling objc2-web-kit v0.3.2
    Compiling tao v0.37.2
    Compiling window-vibrancy v0.8.1

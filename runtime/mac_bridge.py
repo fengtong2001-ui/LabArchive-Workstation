@@ -7,8 +7,11 @@ directory explicitly selected by the native host.
 """
 from __future__ import annotations
 
+import array
 import base64
+import copy
 import hashlib
+import io
 import struct
 import json
 import os
@@ -23,6 +26,17 @@ import time
 import traceback
 from pathlib import Path
 
+try:
+    import numpy as _np
+    from PIL import Image as _PILImage
+    _PIL_BILINEAR = getattr(_PILImage, "Resampling", _PILImage).BILINEAR
+    _FAST_IMG_OK = True
+except ImportError:
+    _np = None
+    _PILImage = None
+    _PIL_BILINEAR = None
+    _FAST_IMG_OK = False
+
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -33,6 +47,7 @@ from adapters.grid_formats import serialize_snapshot as export_xlsx
 from adapters.grid_formats.xlsx_subset import read_snapshot as read_xlsx, serialize_snapshot as write_xlsx
 from adapters.imagej.engine import ImageJEngine
 from core.links import LinkEngine
+from runtime.export_assets import save_export_asset
 from core.project import ProjectStore
 from editors.document import DocumentSession
 from editors.grid import GridSession
@@ -48,6 +63,11 @@ from runtime.image_channels import (ImageConversionError, dispose_prepared, prep
                                     _decode_png, _channel_pixels)
 from runtime.gel_profile import (analyze_pixels, detect_wb_crop_roi, equal_lane_boundaries,
                                  infer_roi_polarity, safe_relative_ratio)
+from runtime.wb_box_quant import (decode_gray_native, detect_uniform_boxes, native_profile,
+                                  measure_box_with_ring, _estimate_tilt_deg,
+                                  _vertical_track_and_fwhm,
+                                  rotate_native_bilinear, rotate_native_quarter_turns,
+                                  write_native_gray_png)
 from runtime.wb_pairing import (find_existing_blot_protein_rows, infer_protein_from_filename,
                                 next_blot_id, pair_normalize_wb, summarize_wb_blots)
 
@@ -142,6 +162,8 @@ class MacRuntime:
         self.image_profile_source = None
         self.image_profile_sequence = 0
         self.wb_slots = {}
+        self.wb_notebook_state = None
+        self.workspace_warnings = []
         self.image_batch_undo_rows = []
         self.image_threshold_result = None
         self.transwell_particles = []
@@ -329,6 +351,21 @@ class MacRuntime:
         try:
             return json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
+            stamp = time.strftime("%Y%m%d-%H%M%S")
+            bak = workspace / ("state.json.corrupt.%s.bak" % stamp)
+            n = 2
+            while bak.exists():
+                bak = workspace / ("state.json.corrupt.%s-%d.bak" % (stamp, n))
+                n += 1
+            try:
+                shutil.copy2(str(path), str(bak))
+                os.chmod(str(bak), 0o600)
+                bak_name = bak.name
+            except OSError:
+                bak_name = "备份失败"
+            self.workspace_warnings.append(
+                "检测到工作站状态文件已损坏，已自动保留备份 %s，并以默认状态打开项目。" % bak_name
+            )
             return None
 
     def _save_workspace_state(self):
@@ -365,7 +402,8 @@ class MacRuntime:
                  "lastImageBatchRows": self.image_batch_undo_rows,
                  "draftPaths": self.draft_paths,
                  "confirmedPaths": self.confirmed_paths,
-                 "baseFingerprints": self.file_fingerprints}
+                 "baseFingerprints": self.file_fingerprints,
+                 "wbNotebook": self.wb_notebook_state}
         data = json.dumps(_json_safe(state), ensure_ascii=False, sort_keys=True,
                           separators=(",", ":")).encode("utf-8")
         self._write_private(WORKSPACE_DIR + "/state.json", data)
@@ -406,6 +444,7 @@ class MacRuntime:
         self.image_profile_source = None
         self.image_profile_sequence = 0
         self.wb_slots = {}
+        self.wb_notebook_state = None
         self.image_batch_undo_rows = []
         self.image_source_sha256 = None
         self.image_conversion = None
@@ -470,6 +509,8 @@ class MacRuntime:
         self.file_bytes = {}
         self.file_fingerprints = {}
         self.file_errors = {}
+        self.workspace_warnings = []
+        self.wb_notebook_state = None
         self.drafts = {}
         self.confirmed = {}
         self.draft_paths = {}
@@ -491,6 +532,9 @@ class MacRuntime:
             self.image_rotation_deg = float(state.get("lastImageRotationDeg", 0.0) or 0.0)
             self.image_pad_color = str(state.get("lastImagePadColor", "FFFFFF") or "FFFFFF")
             self.image_batch_undo_rows = list(state.get("lastImageBatchRows") or [])
+            nb_saved = state.get("wbNotebook")
+            if isinstance(nb_saved, dict):
+                self.wb_notebook_state = nb_saved
         from runtime.prism_workspace import Workspace
         try:
             self.workbench = Workspace(p)
@@ -570,7 +614,7 @@ class MacRuntime:
         doc.insert_paragraph("实验档案工作站：合成数据联动报告", "Title", bookmark="title")
         doc.insert_paragraph("此工作区由应用在本地生成；样本为可复验合成值，不含真实实验资料。", "Normal")
         method = doc.insert_paragraph("方法：比较实验组与对照组的灰度均值。", "Normal", bookmark="methods")
-        intro = doc.insert_paragraph("统计结果：P = ", "Normal", bookmark="results")["result"]["blockId"]
+        intro = doc.insert_paragraph("统计结果：", "Normal", bookmark="results")["result"]["blockId"]
         paper_payload = {"sourceId": "analysis:mac", "resultVersion": "r1",
                          "inputDigest": "seed", "value": 1.0,
                          "method": "two-sample t-test", "parameters": {"equal_variance": True},
@@ -1128,6 +1172,8 @@ class MacRuntime:
                                       "originalWriteEnabled": store_status.get("originalWriteEnabled", False)}
                                      if store_status else {"available": False}),
                 "saveStage": self.save_stage,
+                "warnings": list(self.workspace_warnings),
+                "wbNotebook": self.wb_notebook_state,
                 "roles": {"experiment": self.grid_rel_by_role.get("experiment"),
                           "control": self.grid_rel_by_role.get("control"),
                           "grayRecords": self.gray_rel, "document": self.document_rel,
@@ -1265,7 +1311,7 @@ class MacRuntime:
         self._document_publish_current()
         return {"edit": result, "grid": self.grid_view(role), "stats": self.stats_view()}
 
-    def _mark_grid_draft(self, role):
+    def _mark_grid_draft(self, role, *, save_state=True):
         rel = self.grid_rel_by_role.get(role)
         if not rel:
             return
@@ -1281,7 +1327,8 @@ class MacRuntime:
         self._write_private(target, result["bytes"])
         self.draft_paths[rel] = target
         self.save_stage = "draft"
-        self._save_workspace_state()
+        if save_state:
+            self._save_workspace_state()
 
     def stats_view(self):
         result = self.paper_result()
@@ -1355,7 +1402,7 @@ class MacRuntime:
             self._save_workspace_state()
         return self.stats_view()
 
-    def measurement_delete(self, row_id, project_id=None):
+    def measurement_delete(self, row_id, project_id=None, *, staged=False):
         session = self.grid_sessions.get("wb")
         if not session:
             raise RuntimeErrorResponse("not_found", "测量工作簿尚未打开", "workbook_not_open")
@@ -1387,6 +1434,8 @@ class MacRuntime:
         finally:
             session.selection, session.clipboard = selection, clipboard
 
+        if staged:
+            return
         rel = self.grid_rel_by_role["wb"]
         previous = self.drafts.get(rel)
         stage = self.save_stage
@@ -2006,7 +2055,70 @@ class MacRuntime:
                 paired.get("internalImageFile"), paired.get("internalOriginalSha256"))
         return paired
 
-    def _wb_slot_load_pixels(self, rel, channel, rotation_deg, pad_color):
+    @staticmethod
+    def _fast_png_gray(w, h, pixels8):
+        if _FAST_IMG_OK:
+            arr = _np.frombuffer(pixels8, dtype=_np.uint8).reshape((int(h), int(w)))
+            buf = io.BytesIO()
+            _PILImage.fromarray(arr).save(buf, format="PNG", compress_level=1)
+            return buf.getvalue()
+        return _png_gray(w, h, pixels8)
+
+    @staticmethod
+    def _pad_lum8(pad_hex):
+        p = (pad_hex or "FFFFFF").strip().lstrip("#").upper()
+        if len(p) == 6:
+            return 0.2126 * int(p[0:2], 16) + 0.7152 * int(p[2:4], 16) + 0.0722 * int(p[4:6], 16)
+        return 255.0
+
+    @staticmethod
+    def _rotate_box_center(cx, cy, old_w, old_h, new_w, new_h, delta_deg):
+        rad = math.radians(float(delta_deg))
+        c, s = math.cos(rad), math.sin(rad)
+        dx = float(cx) - (float(old_w) - 1.0) / 2.0
+        dy = float(cy) - (float(old_h) - 1.0) / 2.0
+        nx = (float(new_w) - 1.0) / 2.0 + dx * c - dy * s
+        ny = (float(new_h) - 1.0) / 2.0 + dx * s + dy * c
+        return max(0.0, min(float(new_w) - 1.0, nx)), max(0.0, min(float(new_h) - 1.0, ny))
+
+    @staticmethod
+    def _fast_decode_gray_native(source, channel):
+        if _FAST_IMG_OK and channel == "gray" and Path(source).suffix.lower() in (".png", ".tif", ".tiff"):
+            try:
+                with _PILImage.open(source) as im:
+                    if im.mode == "L":
+                        arr = _np.asarray(im, dtype=_np.uint8)
+                        if arr.ndim == 2:
+                            arr_c = _np.ascontiguousarray(arr)
+                            h, w = arr_c.shape
+                            return {"width": int(w), "height": int(h), "bitDepth": 8, "maxVal": 255,
+                                    "pixelsNative": arr_c.tobytes(), "npArray": arr_c}
+                    elif im.mode in ("I;16", "I;16B", "I;16L"):
+                        arr = _np.asarray(im, dtype=_np.uint16)
+                        if arr.ndim == 2:
+                            arr_c = _np.ascontiguousarray(arr)
+                            h, w = arr_c.shape
+                            px = array.array("H")
+                            px.frombytes(arr_c.tobytes())
+                            return {"width": int(w), "height": int(h), "bitDepth": 16, "maxVal": 65535,
+                                    "pixelsNative": px, "npArray": arr_c}
+            except Exception:
+                pass
+        native = decode_gray_native(source, channel)
+        w0, h0 = int(native["width"]), int(native["height"])
+        bd0, mv0 = int(native["bitDepth"]), int(native["maxVal"])
+        px0 = native["pixelsNative"]
+        np0 = None
+        if _FAST_IMG_OK:
+            if bd0 == 16:
+                np0 = _np.frombuffer(px0, dtype=_np.uint16).reshape((h0, w0)).copy()
+            else:
+                raw_b = px0 if isinstance(px0, (bytes, bytearray)) else bytes(px0)
+                np0 = _np.frombuffer(raw_b, dtype=_np.uint8).reshape((h0, w0)).copy()
+        return {"width": w0, "height": h0, "bitDepth": bd0, "maxVal": mv0,
+                "pixelsNative": px0, "npArray": np0}
+
+    def _wb_slot_load_pixels(self, rel, channel, rotation_deg, pad_color, src_cache=None):
         source = self._project_child(rel)
         if Path(rel).suffix.lower() not in (".png", ".tif", ".tiff", ".jpg", ".jpeg"):
             raise RuntimeErrorResponse("unsupported_capability", "条带图仅支持 PNG/TIFF/JPG", "unsupported_image_format")
@@ -2019,53 +2131,116 @@ class MacRuntime:
         normalized = angle % 360.0
         if math.isclose(normalized, 360.0, abs_tol=1e-9) or math.isclose(normalized, 0.0, abs_tol=1e-9):
             normalized = 0.0
-        src_sha = _sha(source.read_bytes())
-        prepared_path, prepared = prepare_image_8bit(source, channel)
+        if src_cache and src_cache.get("path") == rel and src_cache.get("channel") == channel:
+            cache = src_cache
+        else:
+            src_sha = _sha(source.read_bytes())
+            native = self._fast_decode_gray_native(source, channel)
+            cache = {"path": rel, "channel": channel, "srcSha": src_sha,
+                     "width": native["width"], "height": native["height"],
+                     "bitDepth": native["bitDepth"], "maxVal": native["maxVal"],
+                     "pixelsNative": native["pixelsNative"], "npArray": native["npArray"]}
+        src_sha = cache["srcSha"]
+        w, h = cache["width"], cache["height"]
+        bit_depth, max_val = cache["bitDepth"], cache["maxVal"]
+        px_native = cache["pixelsNative"]
+        np_arr = cache.get("npArray")
         rot_dir = None
         try:
-            w, h, pixels = int(prepared["convertedWidth"]), int(prepared["convertedHeight"]), bytes(prepared["pixels8"])
+            pixels8 = None
             if normalized != 0.0:
                 quarter = round(normalized / 90.0)
                 if (quarter % 4) and math.isclose(normalized, quarter * 90.0, abs_tol=1e-9):
-                    turns = quarter % 4
-                    nw, nh = ((h, w) if turns in (1, 3) else (w, h))
-                    out = bytearray(nw * nh)
-                    for y in range(h):
-                        row_off = y * w
-                        for x in range(w):
-                            if turns == 1:
-                                nx, ny = h - 1 - y, x
-                            elif turns == 2:
-                                nx, ny = w - 1 - x, h - 1 - y
-                            else:
-                                nx, ny = y, w - 1 - x
-                            out[ny * nw + nx] = pixels[row_off + x]
-                    w, h, pixels = nw, nh, bytes(out)
+                    if _FAST_IMG_OK and np_arr is not None:
+                        rarr = _np.ascontiguousarray(_np.rot90(np_arr, k=-(quarter % 4)))
+                        h, w = rarr.shape
+                        if bit_depth == 16:
+                            px_native = array.array("H")
+                            px_native.frombytes(rarr.tobytes())
+                            pixels8 = (rarr >> 8).astype(_np.uint8).tobytes()
+                        else:
+                            pixels8 = rarr.tobytes()
+                            px_native = pixels8
+                    else:
+                        w, h, px_native = rotate_native_quarter_turns(w, h, px_native, bit_depth, quarter)
+                elif _FAST_IMG_OK and np_arr is not None:
+                    lum8 = self._pad_lum8(pad)
+                    if bit_depth == 16:
+                        pad_f = float(max(0, min(65535, int(round(lum8 * 257.0)))))
+                        # Use mode='F' float32 to avoid Pillow I;16 bilinear wrap bug.
+                        rf = _PILImage.fromarray(np_arr.astype(_np.float32)).rotate(
+                            -normalized, resample=_PIL_BILINEAR, expand=True, fillcolor=pad_f)
+                        rarr = _np.clip(_np.rint(_np.asarray(rf)), 0, 65535).astype(_np.uint16)
+                        h, w = rarr.shape
+                        px_native = array.array("H")
+                        px_native.frombytes(rarr.tobytes())
+                        pixels8 = (rarr >> 8).astype(_np.uint8).tobytes()
+                    else:
+                        pad8 = int(max(0, min(255, int(round(lum8)))))
+                        r8 = _PILImage.fromarray(np_arr).rotate(
+                            -normalized, resample=_PIL_BILINEAR, expand=True, fillcolor=pad8)
+                        rarr = _np.asarray(r8, dtype=_np.uint8)
+                        h, w = rarr.shape
+                        pixels8 = rarr.tobytes()
+                        px_native = pixels8
+                elif bit_depth == 16:
+                    w, h, px_native = rotate_native_bilinear(w, h, px_native, 16, normalized, pad)
                 else:
                     rot_dir = tempfile.mkdtemp(prefix="labarchive-wb-slot-")
+                    src_tmp = Path(rot_dir) / "src.png"
                     rotated = Path(rot_dir) / "rot.png"
+                    write_native_gray_png(src_tmp, w, h, px_native, 8)
                     angle_arg = ("%.6f" % normalized).rstrip("0").rstrip(".")
                     proc = subprocess.run(["/usr/bin/sips", "-r", angle_arg, "--padColor", pad,
-                                           str(prepared_path), "--out", str(rotated)],
+                                           str(src_tmp), "--out", str(rotated)],
                                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=90)
                     if proc.returncode != 0 or not rotated.is_file():
                         raise RuntimeErrorResponse("internal_error", "无法旋转条带图；原图未改动", "slot_rotation_failed")
-                    w, h, pixels = _channel_pixels(_decode_png(rotated.read_bytes()), "gray")
-            png = _png_gray(w, h, pixels)
+                    rot_dec = decode_gray_native(rotated, "gray")
+                    w, h, px_native = int(rot_dec["width"]), int(rot_dec["height"]), rot_dec["pixelsNative"]
+                    bit_depth, max_val = int(rot_dec["bitDepth"]), int(rot_dec["maxVal"])
+            if pixels8 is None:
+                if _FAST_IMG_OK and bit_depth == 16 and normalized == 0.0 and np_arr is not None:
+                    pixels8 = (np_arr >> 8).astype(_np.uint8).tobytes()
+                elif bit_depth == 16:
+                    pixels8 = bytes(max(0, min(255, int(v) >> 8)) for v in px_native)
+                else:
+                    pixels8 = px_native if isinstance(px_native, bytes) else bytes(px_native)
+            png = self._fast_png_gray(w, h, pixels8)
             return {
                 "path": rel, "imageFile": Path(rel).name, "originalSha256": src_sha,
                 "channel": channel, "rotationDeg": angle, "padColor": pad,
-                "width": w, "height": h, "pixels": pixels,
+                "width": w, "height": h, "pixels": pixels8,
+                "pixelsNative": px_native, "bitDepth": bit_depth, "maxVal": max_val,
+                "srcCache": cache,
                 "previewDataURL": "data:image/png;base64," + base64.b64encode(png).decode("ascii"),
             }
         finally:
             if rot_dir:
                 shutil.rmtree(rot_dir, ignore_errors=True)
-            dispose_prepared(prepared)
 
-    @staticmethod
-    def _crop_png_data_url(width, height, pixels, roi=None, max_width=1200):
+    @classmethod
+    def _crop_png_data_url(cls, width, height, pixels, roi=None, max_width=1200):
         w, h = int(width), int(height)
+        if _FAST_IMG_OK:
+            arr = _np.frombuffer(pixels, dtype=_np.uint8).reshape((h, w))
+            if roi:
+                x0 = max(0, min(w - 1, int(roi.get("x", 0))))
+                y0 = max(0, min(h - 1, int(roi.get("y", 0))))
+                x1 = max(x0 + 1, min(w, x0 + max(1, int(roi.get("width", w)))))
+                y1 = max(y0 + 1, min(h, y0 + max(1, int(roi.get("height", h)))))
+                arr = arr[y0:y1, x0:x1]
+                h, w = arr.shape
+            im = _PILImage.fromarray(arr)
+            if w > max_width:
+                scale = max_width / float(w)
+                nw = max(1, int(round(w * scale)))
+                nh = max(1, int(round(h * scale)))
+                im = im.resize((nw, nh), _PIL_BILINEAR)
+                w, h = nw, nh
+            buf = io.BytesIO()
+            im.save(buf, format="PNG", compress_level=1)
+            return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii"), w, h
         if roi:
             x0 = max(0, min(w - 1, int(roi.get("x", 0))))
             y0 = max(0, min(h - 1, int(roi.get("y", 0))))
@@ -2096,8 +2271,109 @@ class MacRuntime:
         png = _png_gray(w, h, px)
         return "data:image/png;base64," + base64.b64encode(png).decode("ascii"), w, h
 
-    def _wb_slot_analyze(self, slot, options, profile_id=None):
+    @staticmethod
+    def _measure_custom_boxes_fast(w, h, pixels_native, roi, polarity, bit_depth, max_val,
+                                   box_w, box_h, bg_band_px, bg_method, smoothing,
+                                   custom_boxes, first_lane_marker=False):
+        """Fast custom-box integration reusing wb_box_quant.measure_box_with_ring without full analyze_pixels."""
+        if roi:
+            rx = max(0, min(w - 1, int(roi.get("x", 0))))
+            ry = max(0, min(h - 1, int(roi.get("y", 0))))
+            rw = max(1, min(w - rx, int(roi.get("width", w - rx))))
+            rh = max(1, min(h - ry, int(roi.get("height", h - ry))))
+        else:
+            rx, ry, rw, rh = 0, 0, w, h
+        use_roi = {"x": rx, "y": ry, "width": rw, "height": rh}
+        bg_px = max(1, min(64, int(round(bg_band_px if bg_band_px is not None else 8))))
+        bg_m = "ring_median" if bg_method == "ring_median" else "ring_mean"
+        clean_cb = sorted(
+            [cb for cb in custom_boxes if isinstance(cb, dict) and "cx" in cb and "cy" in cb],
+            key=lambda cb: float(cb["cx"]),
+        )
+        raw_centers = []
+        est_fwhms = []
+        need_h = not (box_h is not None and int(box_h) > 0)
+        for cb in clean_cb:
+            cx_v = max(rx + 1, min(rx + rw - 1, float(cb["cx"])))
+            cy_v = max(ry + 1, min(ry + rh - 1, float(cb["cy"])))
+            raw_centers.append((cx_v, cy_v))
+            if need_h:
+                _, fh = _vertical_track_and_fwhm(w, h, pixels_native, cx_v, ry, ry + rh, 8, polarity, max_val)
+                est_fwhms.append(fh)
+        if raw_centers:
+            if not need_h:
+                uni_h = max(6, min(h, int(round(box_h))))
+            else:
+                med_fwhm = sorted(est_fwhms)[len(est_fwhms) // 2] if est_fwhms else 12.0
+                min_enclose = int(round(med_fwhm * 1.35))
+                desired_h = max(min_enclose, min(int(round(med_fwhm * 2.5)), max(56, min_enclose)))
+                max_fit_h = max(18, rh - 2) if rh > 24 else rh
+                uni_h = max(18, min(min(h, max_fit_h), desired_h))
+            if box_w is not None and int(box_w) > 0:
+                uni_w = max(6, min(w, int(round(box_w))))
+            else:
+                min_sp = (max(12.0, min(raw_centers[i + 1][0] - raw_centers[i][0] for i in range(len(raw_centers) - 1)))
+                          if len(raw_centers) >= 2 else float(rw))
+                uni_w = max(14, min(w, int(round(min_sp * 0.72))))
+        else:
+            uni_w = max(6, min(w, int(round(box_w or 40))))
+            uni_h = max(6, min(h, int(round(box_h or 26))))
+        tilt_deg = _estimate_tilt_deg(raw_centers)
+        suggested_rot = round(-tilt_deg, 2) if abs(tilt_deg) >= 0.3 else 0.0
+        bands = []
+        total_net = 0.0
+        for idx, (cx_v, cy_v) in enumerate(raw_centers, 1):
+            bx = max(0, min(max(0, w - uni_w), int(round(cx_v - uni_w / 2.0))))
+            by = max(0, min(max(0, h - uni_h), int(round(cy_v - uni_h / 2.0))))
+            m = measure_box_with_ring(
+                w, h, pixels_native,
+                {"x": bx, "y": by, "width": uni_w, "height": uni_h},
+                polarity=polarity, bg_band_px=bg_px, bg_method=bg_m, max_val=max_val,
+            )
+            total_net += m["netIntDen"]
+            norm_cx = (cx_v - rx) / float(max(1, rw))
+            bands.append({
+                "number": idx, "left": bx, "right": bx + uni_w - 1,
+                "cx": round(cx_v, 1), "cy": round(cy_v, 1), "normCx": round(norm_cx, 4),
+                "box": m["box"], "upperRing": m["upperRing"], "lowerRing": m["lowerRing"],
+                "boxArea": m["boxArea"], "rawIntDen": m["rawIntDen"], "totalArea": m["rawIntDen"],
+                "netArea": m["netIntDen"], "netIntDen": m["netIntDen"],
+                "signedNetIntDen": m["signedNetIntDen"],
+                "bgMean": m["bgMean"], "bgRawMean": m["bgRawMean"],
+                "baselineStart": m["bgMean"], "baselineEnd": m["bgMean"],
+                "peakHeight": m["peakHeight"],
+                "saturatedCount": m["saturatedCount"], "saturatedPct": m["saturatedPct"],
+                "saturatedWarning": m["saturatedWarning"], "edgeClamped": m["edgeClamped"],
+                "relativeRatio": None, "areaPct": 0.0,
+            })
+        for b in bands:
+            b["areaPct"] = (b["netIntDen"] / total_net * 100.0) if total_net > 0 else 0.0
+        if bands:
+            bnds = [bands[0]["left"]]
+            for i in range(len(bands) - 1):
+                bnds.append(int(round((bands[i]["right"] + bands[i + 1]["left"]) / 2.0)))
+            bnds.append(bands[-1]["right"])
+        else:
+            bnds = []
+        return {
+            "width": w, "height": h, "axis": "x", "polarity": polarity,
+            "baseline": "local", "smoothing": int(smoothing or 3),
+            "positions": [], "raw": [], "smoothed": [],
+            "quantMethod": "uniform_box", "bitDepth": int(bit_depth), "maxVal": int(max_val),
+            "boxW": uni_w if bands else None, "boxH": uni_h if bands else None,
+            "boxes": [b["box"] for b in bands if b.get("box")],
+            "bgBandPx": bg_px, "bgMethod": bg_m,
+            "estimatedTiltDeg": tilt_deg, "suggestedRotationDeg": suggested_rot,
+            "firstLaneMarker": bool(first_lane_marker), "customBoxes": True,
+            "peakCount": len(bands), "bands": bands, "boundaries": bnds,
+            "manualSplits": False, "roi": use_roi,
+            "saturatedBandCount": sum(1 for b in bands if b["saturatedWarning"]),
+            "totalNetArea": total_net,
+        }
+
+    def _wb_slot_analyze(self, slot, options, profile_id=None, pixels_unchanged=False):
         full_w, full_h = slot["width"], slot["height"]
+        prev_crop = slot.get("cropRoi")
         if "cropRoi" in options:
             raw_roi = options.get("cropRoi")
             if raw_roi:
@@ -2110,6 +2386,8 @@ class MacRuntime:
                 slot["cropRoi"] = None
             slot["autoCropped"] = bool(options.get("_autoCrop"))
         crop_roi = slot.get("cropRoi")
+        crop_changed = ("cropRoi" in options and crop_roi != prev_crop)
+        skip_preview = bool(pixels_unchanged and not crop_changed and slot.get("previewDataURL"))
         use_roi = crop_roi or {"x": 0, "y": 0, "width": full_w, "height": full_h}
         pol = options.get("polarity", slot.get("polarity"))
         if not pol:
@@ -2131,23 +2409,104 @@ class MacRuntime:
             bounds = None
             slot["keepEmptySegments"] = False
         trim_pct = 0.06 if (crop_roi is not None and options.get("trimEdgesPct") is None) else float(options.get("trimEdgesPct") or 0.0)
-        try:
-            result = analyze_pixels(full_w, full_h, slot["pixels"],
-                                    roi=crop_roi,
-                                    polarity=pol,
-                                    axis=options.get("axis", slot.get("axis", "auto")),
-                                    smoothing=int(options.get("smoothing", slot.get("smoothing", 3))),
-                                    sensitivity=float(options.get("sensitivity", slot.get("sensitivity", 0.65))),
-                                    min_prominence=float(options.get("minProminence", slot.get("minProminence", 0))),
-                                    min_peak_distance=int(options.get("minPeakDistance", slot.get("minPeakDistance", 0)) or 0),
-                                    baseline=options.get("baseline", slot.get("baseline", "local")),
-                                    boundaries=bounds,
-                                    reference_peak=None,
-                                    target_count=options.get("targetCount"),
-                                    trim_edges_pct=trim_pct,
-                                    keep_empty_segments=bool(options.get("keepEmptySegments") or slot.get("keepEmptySegments")))
-        except (ValueError, TypeError, OverflowError) as exc:
-            raise RuntimeErrorResponse("validation_failed", "条带波峰参数无效", "invalid_profile_parameters", {"detail": str(exc)})
+        if "quantMethod" in options and options.get("quantMethod") in ("uniform_box", "profile_peak"):
+            qmethod = options["quantMethod"]
+        elif any(k in options for k in ("boundaries", "equalSplitCount", "resetSplits")):
+            qmethod = "profile_peak"
+        else:
+            qmethod = slot.get("quantMethod", "uniform_box")
+        for key_name in ("boxW", "boxH", "bgBandPx", "bgMethod", "firstLaneMarker"):
+            if key_name in options:
+                slot[key_name] = options[key_name]
+        if "customBoxes" in options:
+            slot["customBoxes"] = options["customBoxes"]
+        if options.get("resetBoxes") or options.get("autoDetectBoxes"):
+            slot["customBoxes"] = None
+            slot["boxW"] = None
+            slot["boxH"] = None
+        if options.get("initialEmpty") and not options.get("autoDetectBoxes"):
+            cb_in = options.get("customBoxes")
+            if not (isinstance(cb_in, list) and len(cb_in) > 0):
+                slot["customBoxes"] = []
+                slot["boxW"] = None
+                slot["boxH"] = None
+        if qmethod == "uniform_box":
+            cb_slot = slot.get("customBoxes")
+            if isinstance(cb_slot, list) and len(cb_slot) == 0:
+                bg_px = max(1, int(slot.get("bgBandPx", 8) or 8))
+                bg_method = "ring_median" if slot.get("bgMethod") == "ring_median" else "ring_mean"
+                result = {
+                    "width": full_w, "height": full_h, "axis": "x", "polarity": pol,
+                    "baseline": "local", "smoothing": int(options.get("smoothing", slot.get("smoothing", 3))),
+                    "positions": [], "raw": [], "smoothed": [],
+                    "quantMethod": "uniform_box",
+                    "bitDepth": int(slot.get("bitDepth", 8)), "maxVal": int(slot.get("maxVal", 255)),
+                    "boxW": None, "boxH": None, "boxes": [],
+                    "bgBandPx": bg_px, "bgMethod": bg_method,
+                    "estimatedTiltDeg": 0.0, "suggestedRotationDeg": 0.0,
+                    "firstLaneMarker": bool(slot.get("firstLaneMarker", False)),
+                    "customBoxes": True, "peakCount": 0, "bands": [], "boundaries": [],
+                    "manualSplits": False, "roi": dict(use_roi),
+                    "saturatedBandCount": 0, "totalNetArea": 0.0,
+                }
+            elif isinstance(cb_slot, list) and len(cb_slot) > 0:
+                try:
+                    result = self._measure_custom_boxes_fast(
+                        full_w, full_h, slot.get("pixelsNative", slot["pixels"]),
+                        crop_roi, pol,
+                        int(slot.get("bitDepth", 8)), int(slot.get("maxVal", 255)),
+                        slot.get("boxW"), slot.get("boxH"),
+                        slot.get("bgBandPx", 8), slot.get("bgMethod", "ring_mean") or "ring_mean",
+                        int(options.get("smoothing", slot.get("smoothing", 3))),
+                        cb_slot, bool(slot.get("firstLaneMarker", False)),
+                    )
+                except (ValueError, TypeError, OverflowError) as exc:
+                    raise RuntimeErrorResponse("validation_failed", "等宽框测量参数无效", "invalid_box_parameters", {"detail": str(exc)})
+            else:
+                try:
+                    result = detect_uniform_boxes(
+                        full_w, full_h, slot.get("pixelsNative", slot["pixels"]), slot["pixels"],
+                        roi=crop_roi, polarity=pol,
+                        bit_depth=int(slot.get("bitDepth", 8)), max_val=int(slot.get("maxVal", 255)),
+                        target_count=options.get("targetCount"),
+                        box_w=slot.get("boxW"), box_h=slot.get("boxH"),
+                        bg_band_px=slot.get("bgBandPx", 8),
+                        bg_method=slot.get("bgMethod", "ring_mean") or "ring_mean",
+                        smoothing=int(options.get("smoothing", slot.get("smoothing", 3))),
+                        sensitivity=float(options.get("sensitivity", slot.get("sensitivity", 0.65))),
+                        min_prominence=float(options.get("minProminence", slot.get("minProminence", 0))),
+                        min_peak_distance=int(options.get("minPeakDistance", slot.get("minPeakDistance", 0)) or 0),
+                        custom_boxes=cb_slot,
+                        first_lane_marker=bool(slot.get("firstLaneMarker", False)),
+                    )
+                except (ValueError, TypeError, OverflowError) as exc:
+                    raise RuntimeErrorResponse("validation_failed", "等宽框测量参数无效", "invalid_box_parameters", {"detail": str(exc)})
+                if not result.get("bands"):
+                    result["boxW"] = None
+                    result["boxH"] = None
+                    result["boxes"] = []
+                else:
+                    result["boxes"] = [b["box"] for b in result["bands"] if b.get("box")]
+        else:
+            try:
+                result = native_profile(full_w, full_h, slot["pixelsNative"], bit_depth=slot["bitDepth"],
+                                        roi=crop_roi,
+                                        polarity=pol,
+                                        axis=options.get("axis", slot.get("axis", "auto")),
+                                        smoothing=int(options.get("smoothing", slot.get("smoothing", 3))),
+                                        sensitivity=float(options.get("sensitivity", slot.get("sensitivity", 0.65))),
+                                        min_prominence=float(options.get("minProminence", slot.get("minProminence", 0))),
+                                        min_peak_distance=int(options.get("minPeakDistance", slot.get("minPeakDistance", 0)) or 0),
+                                        baseline=options.get("baseline", slot.get("baseline", "local")),
+                                        boundaries=bounds,
+                                        reference_peak=None,
+                                        target_count=options.get("targetCount"),
+                                        trim_edges_pct=trim_pct,
+                                        keep_empty_segments=bool(options.get("keepEmptySegments") or slot.get("keepEmptySegments")))
+            except (ValueError, TypeError, OverflowError) as exc:
+                raise RuntimeErrorResponse("validation_failed", "条带波峰参数无效", "invalid_profile_parameters", {"detail": str(exc)})
+            result.update({"quantMethod": "profile_peak", "estimatedTiltDeg": 0.0,
+                           "suggestedRotationDeg": 0.0, "saturatedBandCount": 0})
         if profile_id is None:
             self.image_profile_sequence += 1
             profile_id = "slot-%s-%d" % (self._session_nonce, self.image_profile_sequence)
@@ -2157,8 +2516,9 @@ class MacRuntime:
                        "sensitivity": float(options.get("sensitivity", slot.get("sensitivity", 0.65))),
                        "minProminence": float(options.get("minProminence", slot.get("minProminence", 0))),
                        "minPeakDistance": int(options.get("minPeakDistance", slot.get("minPeakDistance", 0)) or 0),
-                       "manualSplits": bounds is not None})
+                       "manualSplits": bounds is not None if qmethod == "profile_peak" else False})
         slot["profile"] = result
+        slot["quantMethod"] = qmethod
         slot["polarity"] = result["polarity"]
         slot["axis"] = result["axis"]
         slot["smoothing"] = result["smoothing"]
@@ -2167,25 +2527,55 @@ class MacRuntime:
         slot["minPeakDistance"] = result["minPeakDistance"]
         slot["baseline"] = result["baseline"]
         slot["roi"] = result["roi"]
+        if not skip_preview:
+            slot["previewVersion"] = secrets.token_hex(8)
+        if skip_preview:
+            cw, ch = int(slot.get("_lastPreviewW", full_w)), int(slot.get("_lastPreviewH", full_h))
+            return {
+                "slotId": slot["slotId"], "path": slot["path"], "imageFile": slot["imageFile"],
+                "originalSha256": slot["originalSha256"], "channel": slot["channel"],
+                "rotationDeg": slot["rotationDeg"], "padColor": slot["padColor"],
+                "previewVersion": slot["previewVersion"], "previewUnchanged": True, "previewWidth": cw, "previewHeight": ch,
+                "sourceWidth": full_w, "sourceHeight": full_h,
+                "cropRoi": crop_roi, "autoCropped": bool(slot.get("autoCropped")),
+                "boxKind": slot.get("boxKind", "already_cropped"),
+                "quantMethod": qmethod, "bitDepth": int(slot.get("bitDepth", 8)), "maxVal": int(slot.get("maxVal", 255)),
+                "previewRotation": slot["rotationDeg"], "rotationAppliedToPixels": True,
+                "previewOutputBitDepth": 8,
+                "summary": {"width": cw, "height": ch, "bitDepth": int(slot.get("bitDepth", 8))},
+                "profile": result, "inferredProtein": infer_protein_from_filename(slot["path"]),
+            }
         if crop_roi:
-            crop_url, cw, ch = self._crop_png_data_url(full_w, full_h, slot["pixels"], crop_roi, max_width=2000)
+            ckey = (crop_roi["x"], crop_roi["y"], crop_roi["width"], crop_roi["height"], 2000)
+            cached_crop = slot.get("_cropPreviewCache")
+            if cached_crop and cached_crop[0] == ckey:
+                crop_url, cw, ch = cached_crop[1], cached_crop[2], cached_crop[3]
+            else:
+                crop_url, cw, ch = self._crop_png_data_url(full_w, full_h, slot["pixels"], crop_roi, max_width=2000)
+                slot["_cropPreviewCache"] = (ckey, crop_url, cw, ch)
         else:
             crop_url, cw, ch = slot["previewDataURL"], full_w, full_h
+        slot["_lastPreviewW"], slot["_lastPreviewH"] = cw, ch
         full_url = slot.get("fullPreviewDataURL")
         if not full_url:
-            full_url, _, _ = self._crop_png_data_url(full_w, full_h, slot["pixels"], None, max_width=1200)
+            if not crop_roi and full_w <= 1200:
+                full_url = slot["previewDataURL"]
+            else:
+                full_url, _, _ = self._crop_png_data_url(full_w, full_h, slot["pixels"], None, max_width=1200)
             slot["fullPreviewDataURL"] = full_url
         return {
             "slotId": slot["slotId"], "path": slot["path"], "imageFile": slot["imageFile"],
             "originalSha256": slot["originalSha256"], "channel": slot["channel"],
             "rotationDeg": slot["rotationDeg"], "padColor": slot["padColor"],
+            "previewVersion": slot["previewVersion"], "previewUnchanged": False,
             "previewDataURL": crop_url, "previewWidth": cw, "previewHeight": ch,
             "fullPreviewDataURL": full_url, "sourceWidth": full_w, "sourceHeight": full_h,
             "cropRoi": crop_roi, "autoCropped": bool(slot.get("autoCropped")),
             "boxKind": slot.get("boxKind", "already_cropped"),
+            "quantMethod": qmethod, "bitDepth": int(slot.get("bitDepth", 8)), "maxVal": int(slot.get("maxVal", 255)),
             "previewRotation": slot["rotationDeg"], "rotationAppliedToPixels": True,
             "previewOutputBitDepth": 8,
-            "summary": {"width": cw, "height": ch, "bitDepth": 8},
+            "summary": {"width": cw, "height": ch, "bitDepth": int(slot.get("bitDepth", 8))},
             "profile": result, "inferredProtein": infer_protein_from_filename(slot["path"]),
         }
 
@@ -2205,14 +2595,24 @@ class MacRuntime:
         loaded["slotId"] = slot_id
         opts = dict(params)
         if "cropRoi" not in opts:
-            det = detect_wb_crop_roi(loaded["width"], loaded["height"], loaded["pixels"])
-            loaded["cropRoi"] = det["cropRoi"]
-            loaded["autoCropped"] = bool(det["needsCrop"])
-            loaded["boxKind"] = det["boxKind"]
-            if "polarity" not in opts:
-                loaded["polarity"] = det["detectedPolarity"]
+            from runtime.user_presets import load_presets
+            use_auto = bool(opts["autoCrop"]) if "autoCrop" in opts else bool(load_presets().get("wbAutoCrop", False))
+            if use_auto:
+                det = detect_wb_crop_roi(loaded["width"], loaded["height"], loaded["pixels"])
+                loaded["cropRoi"] = det["cropRoi"]
+                loaded["autoCropped"] = bool(det["needsCrop"])
+                loaded["boxKind"] = det["boxKind"]
+                if "polarity" not in opts:
+                    loaded["polarity"] = det["detectedPolarity"]
+            else:
+                loaded["cropRoi"] = None
+                loaded["autoCropped"] = False
+                loaded["boxKind"] = "already_cropped"
+                if "polarity" not in opts:
+                    loaded["polarity"] = infer_roi_polarity(loaded["width"], loaded["height"], loaded["pixels"])
+        result = self._wb_slot_analyze(loaded, opts)
         self.wb_slots[slot_id] = loaded
-        return self._wb_slot_analyze(loaded, opts)
+        return result
 
     def wb_slot_update(self, params=None):
         self._require_project()
@@ -2221,6 +2621,7 @@ class MacRuntime:
         slot = self.wb_slots.get(slot_id)
         if not slot:
             raise RuntimeErrorResponse("not_found", "该条带尚未载入图片", "wb_slot_not_found")
+        slot = slot.copy()
         need_reload = False
         new_ch = str(params.get("channel") or slot["channel"])
         new_rot = float(params["rotationDeg"]) if params.get("rotationDeg") is not None else float(slot["rotationDeg"])
@@ -2228,23 +2629,67 @@ class MacRuntime:
         if new_ch != slot["channel"] or not math.isclose(new_rot, float(slot["rotationDeg"]), abs_tol=1e-9) or new_pad != slot["padColor"]:
             need_reload = True
         if need_reload:
-            reloaded = self._wb_slot_load_pixels(slot["path"], new_ch, new_rot, new_pad)
+            old_w, old_h = int(slot["width"]), int(slot["height"])
+            old_rot = float(slot["rotationDeg"])
+            reloaded = self._wb_slot_load_pixels(slot["path"], new_ch, new_rot, new_pad, src_cache=slot.get("srcCache"))
             reloaded["slotId"] = slot_id
-            for k in ("polarity", "axis", "smoothing", "sensitivity", "minProminence", "minPeakDistance", "baseline", "boxKind"):
+            for k in ("polarity", "axis", "smoothing", "sensitivity", "minProminence", "minPeakDistance",
+                      "baseline", "boxKind", "quantMethod", "boxW", "boxH", "bgBandPx", "bgMethod", "firstLaneMarker"):
                 if k in slot:
                     reloaded[k] = slot[k]
-            # Re-locate crop after rotation so full-field strips stay centered and sharp.
+            delta_rot = new_rot - old_rot
+            old_cb = slot.get("customBoxes")
+            if isinstance(old_cb, list) and len(old_cb) == 0:
+                reloaded["customBoxes"] = []
+                reloaded["boxW"] = None
+                reloaded["boxH"] = None
+            elif isinstance(old_cb, list) and len(old_cb) > 0:
+                if abs(delta_rot) > 1e-9:
+                    reloaded["customBoxes"] = [
+                        {"cx": ncx, "cy": ncy}
+                        for cb in old_cb if isinstance(cb, dict) and "cx" in cb and "cy" in cb
+                        for ncx, ncy in [self._rotate_box_center(cb["cx"], cb["cy"], old_w, old_h, reloaded["width"], reloaded["height"], delta_rot)]
+                    ]
+                else:
+                    reloaded["customBoxes"] = list(old_cb)
+            elif slot.get("quantMethod", "uniform_box") == "uniform_box" and (slot.get("profile") or {}).get("bands"):
+                prev_bands = slot["profile"]["bands"]
+                reloaded["customBoxes"] = [
+                    {"cx": ncx, "cy": ncy}
+                    for b in prev_bands
+                    for ncx, ncy in [self._rotate_box_center(b["cx"], b["cy"], old_w, old_h, reloaded["width"], reloaded["height"], delta_rot)]
+                ]
+            # Re-locate crop after rotation only if auto-crop was enabled/active.
             if "cropRoi" not in params:
-                det = detect_wb_crop_roi(reloaded["width"], reloaded["height"], reloaded["pixels"])
-                reloaded["cropRoi"] = det["cropRoi"] if slot.get("cropRoi") or det["needsCrop"] else None
-                reloaded["autoCropped"] = bool(det["needsCrop"])
-                reloaded["boxKind"] = det["boxKind"]
+                from runtime.user_presets import load_presets
+                if slot.get("autoCropped") or (not slot.get("cropRoi") and load_presets().get("wbAutoCrop", False)):
+                    det = detect_wb_crop_roi(reloaded["width"], reloaded["height"], reloaded["pixels"])
+                    reloaded["cropRoi"] = det["cropRoi"] if slot.get("cropRoi") or det["needsCrop"] else None
+                    reloaded["autoCropped"] = bool(det["needsCrop"])
+                    reloaded["boxKind"] = det["boxKind"]
+                else:
+                    old_roi = slot.get("cropRoi")
+                    if old_roi:
+                        rw_n, rh_n = reloaded["width"], reloaded["height"]
+                        x, y = old_roi["x"], old_roi["y"]
+                        corners = [self._rotate_box_center(px, py, old_w, old_h, rw_n, rh_n, delta_rot)
+                                   for px in (x, x + old_roi["width"] - 1)
+                                   for py in (y, y + old_roi["height"] - 1)]
+                        xs, ys = zip(*corners)
+                        x0, y0 = math.floor(min(xs)+1e-9), math.floor(min(ys)+1e-9)
+                        reloaded["cropRoi"] = {"x": x0, "y": y0,
+                            "width": math.ceil(max(xs)-1e-9)-x0+1,
+                            "height": math.ceil(max(ys)-1e-9)-y0+1}
+                    else:
+                        reloaded["cropRoi"] = None
+                    reloaded["autoCropped"] = False
+                    reloaded["boxKind"] = slot.get("boxKind", "already_cropped")
             slot = reloaded
-            self.wb_slots[slot_id] = slot
         opts = {}
         for k in ("cropRoi", "polarity", "axis", "smoothing", "sensitivity", "minProminence",
                   "minPeakDistance", "baseline", "boundaries", "equalSplitCount", "resetSplits",
-                  "targetCount", "trimEdgesPct"):
+                  "targetCount", "trimEdgesPct", "quantMethod", "boxW", "boxH", "bgBandPx",
+                  "bgMethod", "customBoxes", "resetBoxes", "autoDetectBoxes", "initialEmpty", "firstLaneMarker"):
             if k in params:
                 opts[k] = params[k]
         if params.get("autoCrop"):
@@ -2255,10 +2700,85 @@ class MacRuntime:
             slot["boxKind"] = det["boxKind"]
             opts.setdefault("polarity", det["detectedPolarity"])
         keep_pid = slot["profile"]["profileId"] if (("boundaries" in params or "equalSplitCount" in params) and slot.get("profile")) else None
-        return self._wb_slot_analyze(slot, opts, profile_id=keep_pid)
+        matched = params.get("previewVersion", slot.get("previewVersion")) == slot.get("previewVersion")
+        out = self._wb_slot_analyze(slot, opts, profile_id=keep_pid, pixels_unchanged=not need_reload and matched)
+        self.wb_slots[slot_id] = slot
+        return out
+
+    def wb_notebook_save(self, params=None):
+        self._require_project()
+        raw = params.get("wbNotebook") if isinstance(params, dict) and "wbNotebook" in params else params
+        clean = _sanitize_wb_notebook(raw)
+        if clean is None:
+            raise RuntimeErrorResponse("validation_failed", "WB 实验记录本数据格式无效", "invalid_wb_notebook")
+        self.wb_notebook_state = clean
+        self._save_workspace_state()
+        return {"ok": True, "blotCount": len(clean.get("blots") or [])}
+
+    def export_save_asset(self, params=None):
+        self._require_project()
+        params = dict(params or {})
+        if not self.project_id or params.get("projectId") != self.project_id:
+            raise RuntimeErrorResponse("validation_failed", "项目已切换，请重新导出", "project_changed")
+        fmt = str(params.get("format") or "png").lower()
+        name = str(params.get("name") or "prism-figure")
+        dpi = int(params.get("dpi") or 300)
+        width_mm = float(params.get("widthMm") or 85.0)
+        svg_text = str(params.get("svg") or "")
+        data_b64 = str(params.get("dataBase64") or "")
+        exports_dir = self._project_child("exports", allow_missing=True)
+        if exports_dir.is_symlink():
+            raise RuntimeErrorResponse("permission_denied", "导出目录不能是符号链接", "symlink_not_allowed")
+        try:
+            result = save_export_asset(exports_dir, fmt=fmt, name=name, dpi=dpi,
+                                       width_mm=width_mm, svg_text=svg_text, data_base64=data_b64)
+        except ValueError as exc:
+            raise RuntimeErrorResponse("validation_failed", "导出文件无效：%s" % str(exc), "export_failed")
+        except OSError as exc:
+            raise RuntimeErrorResponse("internal_error", "写入导出文件失败", "export_write_failed", {"detail": str(exc)[:200]})
+        self._scan_files()
+        return result
 
     def wb_slot_sync_blot(self, params=None):
         self._require_project()
+        return self._sync_blots([params])
+
+    def _sync_blots(self, batch):
+        # Stage all strips against one isolated workbook. state.json is the commit point.
+        staged = copy.copy(self)
+        staged.grid_sessions = self.grid_sessions.copy()
+        if "wb" in self.grid_sessions:
+            staged.grid_sessions["wb"] = copy.deepcopy(self.grid_sessions["wb"])
+        for attr in ("drafts", "draft_paths", "confirmed", "confirmed_paths", "grid_rel_by_role",
+                     "file_bytes", "file_fingerprints", "file_errors", "files", "document", "links"):
+            setattr(staged, attr, copy.deepcopy(getattr(self, attr)))
+        results = [staged._stage_blot(item) for item in batch]
+        if any(r["savedStrips"] for r in results) and "wb" in staged.grid_sessions:
+            staged._stats_sync(run=True)
+            staged._document_publish_current()
+            rel = staged.grid_rel_by_role["wb"]
+            target = WORKSPACE_DIR + "/drafts/wb-" + secrets.token_hex(12) + ".draft"
+            prior = staged.draft_paths.get(rel)
+            staged.draft_paths[rel] = target
+            staged._mark_grid_draft("wb", save_state=False)
+            try:
+                for result in results:
+                    result.update(wbMeta=summarize_wb_blots(staged._measurement_rows()),
+                                  grid=staged.grid_view("wb"), stats=staged.stats_view(),
+                                  projectSaveStage=staged.save_stage)
+                staged._save_workspace_state()
+            except Exception:
+                staged._project_child(target, allow_missing=True).unlink(missing_ok=True)
+                raise
+            self.__dict__.update(staged.__dict__)
+            if prior and re.fullmatch(re.escape(WORKSPACE_DIR) + r"/drafts/wb-[a-f0-9]{24}\.draft", prior):
+                try:
+                    self._project_child(prior, allow_missing=True).unlink(missing_ok=True)
+                except (OSError, RuntimeErrorResponse):
+                    pass
+        return results[-1] if results else None
+
+    def _stage_blot(self, params):
         params = dict(params or {})
         blot_id = str(params.get("blotId") or "膜组 1").strip() or "膜组 1"
         strips = params.get("strips") or []
@@ -2266,67 +2786,79 @@ class MacRuntime:
         total_rows = 0
         for strip in strips:
             if not isinstance(strip, dict):
-                continue
+                raise RuntimeErrorResponse("validation_failed", "条带数据无效", "invalid_strip")
             slot_id = str(strip.get("slotId") or "").strip()
             slot = self.wb_slots.get(slot_id)
             if not slot or not slot.get("profile"):
-                continue
+                raise RuntimeErrorResponse("validation_failed", "条带未就绪，请重新载入", "wb_slot_not_found")
             protein_name = str(strip.get("proteinName") or "").strip() or slot["imageFile"]
             protein_role = str(strip.get("proteinRole") or "target").strip().lower()
             if protein_role not in ("target", "internal"):
                 protein_role = "target"
             profile = slot["profile"]
             p_bands = {int(b["number"]): b for b in profile.get("bands", [])}
+            if "bands" in strip and not isinstance(strip["bands"], list):
+                raise RuntimeErrorResponse("validation_failed", "条带列表无效", "invalid_bands")
             req_bands = strip.get("bands") or []
             req_map = {int(x["number"]): x for x in req_bands if isinstance(x, dict) and x.get("number") is not None}
+            if len(req_map) != len(req_bands) or not req_map.keys() <= p_bands.keys():
+                raise RuntimeErrorResponse("validation_failed", "条带编号已变化，请重新核对", "invalid_bands")
             chosen = []
             for num, b in p_bands.items():
+                if "bands" in strip and num not in req_map:
+                    continue
                 meta = req_map.get(num) or {}
-                if meta.get("included", True) is False:
+                if not meta.get("included", True) or meta.get("marker") or meta.get("isMarker"):
                     continue
                 lane_idx = int(meta.get("laneIndex") or num)
                 grp = str(meta.get("group") or "对照组").strip() or "对照组"
                 lbl = str(meta.get("label") or f"{protein_name}-{lane_idx}").strip()
                 chosen.append((b, lane_idx, grp, lbl))
-            if not chosen:
-                continue
             existing = find_existing_blot_protein_rows(self._measurement_rows(), blot_id, protein_name)
             for old in existing:
                 if old.get("rowId"):
-                    self.measurement_delete(old["rowId"])
+                    self.measurement_delete(old["rowId"], staged=True)
             area_w, area_h = profile["roi"]["width"], profile["roi"]["height"]
             row_ids = []
             for b, lane_idx, grp, lbl in chosen:
-                length = max(1, int(b["right"]) - int(b["left"]))
-                area_px = length * (area_h if profile["axis"] == "x" else area_w)
+                if profile.get("quantMethod") == "uniform_box" and b.get("box"):
+                    bx_d = b["box"]
+                    area_px = int(b.get("boxArea") or (bx_d["width"] * bx_d["height"]))
+                    roi_type = "wb-uniform-box"
+                    bg_mean = float(b.get("bgMean") or 0.0)
+                    method_label = f"ImageJ1 等宽框扣上下环带背景 ({bx_d['width']}×{bx_d['height']} px · {profile.get('bitDepth', 8)}-bit)"
+                    raw_int_den = float(b.get("rawIntDen", b["totalArea"]))
+                else:
+                    length = max(1, int(b["right"]) - int(b["left"]))
+                    area_px = length * (area_h if profile["axis"] == "x" else area_w)
+                    roi_type = "gel-profile-peak"
+                    bg_mean = (float(b["baselineStart"]) + float(b["baselineEnd"])) / 2.0
+                    method_label = f"ImageJ1 2D Net IntDen ({profile['bitDepth']}-bit)"
+                    raw_int_den = b["totalArea"]
                 data = {
                     "mode": "wb", "group": grp, "sample": f"{blot_id}-L{lane_idx}",
                     "timepoint": "0h", "channel": slot["channel"],
-                    "roiType": "gel-profile-peak", "areaPx": area_px,
-                    "backgroundMean": (float(b["baselineStart"]) + float(b["baselineEnd"])) / 2.0,
+                    "roiType": roi_type, "areaPx": area_px,
+                    "backgroundMean": bg_mean,
                     "netIntDen": b["netArea"], "referenceValue": None, "ratio": None,
                     "included": True, "primaryMetric": "peakAUC", "primaryValue": b["netArea"],
                     "unit": "intensity·px²", "originalSha256": slot["originalSha256"],
-                    "method": "ImageJ1 2D Net IntDen (WB Notebook aligned with ImageJ1)",
+                    "method": method_label,
                     "imageFile": slot["imageFile"], "roiId": "%s#%d" % (profile["profileId"], b["number"]),
                     "mean": (b["netArea"] / area_px if area_px else None),
-                    "intDen": b["totalArea"], "rotationDeg": slot["rotationDeg"],
+                    "intDen": raw_int_den, "rotationDeg": slot["rotationDeg"],
                     "peakPolarity": profile["polarity"], "peakLeft": b["left"], "peakRight": b["right"],
-                    "peakAUC": b["netArea"], "peakTotalArea": b["totalArea"], "peakHeight": b["peakHeight"],
+                    "peakAUC": b["netArea"], "peakTotalArea": raw_int_den, "peakHeight": b["peakHeight"],
                     "peakAreaPct": b["areaPct"], "relativePeakRatio": None,
                     "peakBaselineStart": b["baselineStart"], "peakBaselineEnd": b["baselineEnd"],
                     "profileAxis": profile["axis"], "label": lbl,
                     "laneIndex": lane_idx, "proteinRole": protein_role,
                     "proteinName": protein_name, "blotId": blot_id,
                 }
-                row_ids.append(self._append_measurement(data)["rowId"])
+                row_ids.append(self._append_measurement(data, staged=True)["rowId"])
             total_rows += len(row_ids)
             saved_strips.append({"slotId": slot_id, "blotId": blot_id, "proteinName": protein_name,
                                  "proteinRole": protein_role, "count": len(row_ids), "rowIds": row_ids})
-        if saved_strips:
-            self._stats_sync(run=True)
-            self._document_publish_current()
-            self._save_workspace_state()
         return {"ok": True, "blotId": blot_id, "savedCount": total_rows, "savedStrips": saved_strips,
                 "wbMeta": summarize_wb_blots(self._measurement_rows()),
                 "grid": self.grid_view("wb") if "wb" in self.grid_sessions else None,
@@ -2335,9 +2867,8 @@ class MacRuntime:
     def wb_slot_send_to_prism(self, params=None):
         self._require_project()
         params = dict(params or {})
-        for sync_item in (params.get("syncBlots") or []):
-            if isinstance(sync_item, dict):
-                self.wb_slot_sync_blot(sync_item)
+        if params.get("syncBlots"):
+            self._sync_blots(params["syncBlots"])
         norm_mode = str(params.get("normalizationMode") or "fold_change_per_blot")
         control_group = str(params.get("controlGroup") or "").strip()
         blot_ids = [str(b).strip() for b in (params.get("blotIds") or []) if str(b).strip()]
@@ -2365,6 +2896,8 @@ class MacRuntime:
                 all_rows = self._measurement_rows()
                 rids = [r["rowId"] for r in all_rows
                         if r.get("mode") == "wb" and r.get("proteinName") == t_name
+                        and r.get("included") not in (False, 0, "false", "0", "否")
+                        and f"{r.get('blotId')}::{r.get('laneIndex')}" not in excluded_keys
                         and (not blot_ids or r.get("blotId") in blot_ids)]
                 if not rids:
                     continue
@@ -2580,7 +3113,7 @@ class MacRuntime:
                     if (match := re.match(r"^[A-Z]+([0-9]+)$", cell))]
         return max(row_nums or [1]) + 1
 
-    def _append_measurement(self, data):
+    def _append_measurement(self, data, *, staged=False):
         grid = self._ensure_measurement_headers()
         row = self._measurement_next_row()
         row_id = "measure-" + secrets.token_hex(8)
@@ -2599,6 +3132,8 @@ class MacRuntime:
             if not result.get("ok"):
                 raise RuntimeErrorResponse("validation_failed", "测量记录无法追加到工作簿",
                                            "grid_append_failed", result.get("error"))
+        if staged:
+            return {"rowId": row_id}
         self._mark_grid_draft("wb")
         return {"row": row, "rowId": row_id, "grid": self.grid_view("wb")}
 
@@ -3119,7 +3654,7 @@ class MacRuntime:
     def _presets_call(self, kind, params):
         from runtime.user_presets import (
             load_presets, upsert_wb_group, delete_wb_group,
-            save_custom_palette, delete_custom_palette,
+            save_custom_palette, delete_custom_palette, set_wb_auto_crop,
         )
         params = dict(params or {})
         try:
@@ -3141,6 +3676,10 @@ class MacRuntime:
                     saved = delete_custom_palette(params.get("id"))
                     return {"presets": saved}
                 raise ValueError("未知的配色预设操作")
+            if kind == "settings":
+                if "wbAutoCrop" in params:
+                    return set_wb_auto_crop(bool(params.get("wbAutoCrop")))
+                return load_presets()
             raise ValueError("未知的预设类型")
         except ValueError as exc:
             raise RuntimeErrorResponse("validation_failed", str(exc), "invalid_preset")
@@ -3204,6 +3743,7 @@ class MacRuntime:
             "presets.get": lambda: self._presets_call("get", params),
             "presets.wb_group": lambda: self._presets_call("wb_group", params),
             "presets.palette": lambda: self._presets_call("palette", params),
+            "presets.settings": lambda: self._presets_call("settings", params),
             "image.open": lambda: self.image_open(params.get("path"), params.get("channel", "gray"),
                                                     params.get("profile"), params.get("rotationDeg"),
                                                     params.get("padColor")),
@@ -3217,6 +3757,8 @@ class MacRuntime:
             "wb_slot.update": lambda: self.wb_slot_update(params),
             "wb_slot.sync_blot": lambda: self.wb_slot_sync_blot(params),
             "wb_slot.send_to_prism": lambda: self.wb_slot_send_to_prism(params),
+            "wb_notebook.save": lambda: self.wb_notebook_save(params),
+            "export.save_asset": lambda: self.export_save_asset(params),
             "image.roi": lambda: self.image_roi(params.get("x"), params.get("y"),
                                                 params.get("width"), params.get("height"),
                                                 params.get("kind", "rectangle"), params.get("points")),
@@ -3255,11 +3797,102 @@ class MacRuntime:
         return _json_safe(value)
 
 
+def _sanitize_wb_notebook(raw):
+    if not isinstance(raw, dict):
+        return None
+    blots_out = []
+    for b in list(raw.get("blots") or [])[:32]:
+        if not isinstance(b, dict):
+            continue
+        lanes_out = []
+        for l in list(b.get("lanes") or [])[:64]:
+            if not isinstance(l, dict):
+                continue
+            lanes_out.append({
+                "laneIndex": int(l.get("laneIndex") or 1),
+                "group": str(l.get("group") or "对照组")[:64],
+                "included": l.get("included") is not False,
+            })
+        strips_out = []
+        for s in list(b.get("strips") or [])[:32]:
+            if not isinstance(s, dict):
+                continue
+            roi = s.get("cropRoi")
+            clean_roi = None
+            if isinstance(roi, dict) and all(k in roi for k in ("x", "y", "width", "height")):
+                clean_roi = {k: int(roi[k]) for k in ("x", "y", "width", "height")}
+            bounds = s.get("boundaries")
+            clean_bounds = [int(v) for v in bounds[:64]] if isinstance(bounds, list) else None
+            clean_cb = None
+            if isinstance(s.get("customBoxes"), list):
+                clean_cb = []
+                for cb in s["customBoxes"][:32]:
+                    if isinstance(cb, dict) and "cx" in cb and "cy" in cb:
+                        clean_cb.append({"cx": round(float(cb["cx"]), 1), "cy": round(float(cb["cy"]), 1)})
+            q_method = s.get("quantMethod")
+            if q_method not in ("uniform_box", "profile_peak"):
+                q_method = "uniform_box"
+            bg_m = s.get("bgMethod")
+            if bg_m not in ("ring_mean", "ring_median"):
+                bg_m = "ring_mean"
+            strips_out.append({
+                "slotId": str(s.get("slotId") or "")[:80],
+                "role": "internal" if s.get("role") == "internal" else "target",
+                "proteinName": str(s.get("proteinName") or "")[:80],
+                "denominatorSlotId": s.get("denominatorSlotId"),
+                "path": str(s.get("path") or "")[:400],
+                "imageFile": str(s.get("imageFile") or "")[:160],
+                "channel": str(s.get("channel") or "gray")[:16],
+                "rotationDeg": float(s.get("rotationDeg") or 0.0),
+                "padColor": str(s.get("padColor") or "FFFFFF")[:12],
+                "laneOffset": int(s.get("laneOffset") or 0),
+                "polarity": str(s.get("polarity") or "dark_bands")[:20],
+                "baseline": str(s.get("baseline") or "local")[:20],
+                "smoothing": int(s.get("smoothing") or 3),
+                "sensitivity": float(s.get("sensitivity") if s.get("sensitivity") is not None else 0.65),
+                "cropRoi": clean_roi,
+                "autoCropped": bool(s.get("autoCropped")),
+                "boxKind": str(s.get("boxKind") or "already_cropped")[:40],
+                "quantMethod": q_method,
+                "boxW": (int(s["boxW"]) if s.get("boxW") else None),
+                "boxH": (int(s["boxH"]) if s.get("boxH") else None),
+                "bgBandPx": max(1, min(64, int(s.get("bgBandPx") or 8))),
+                "bgMethod": bg_m,
+                "customBoxes": clean_cb,
+                "firstLaneMarker": bool(s.get("firstLaneMarker")),
+                "visualBrightness": max(0.5, min(2.5, float(s.get("visualBrightness") if s.get("visualBrightness") is not None else 1.0))),
+                "visualContrast": max(0.5, min(3.0, float(s.get("visualContrast") if s.get("visualContrast") is not None else 1.0))),
+                "boundaries": clean_bounds,
+                "manualSplits": bool(s.get("manualSplits")),
+                "keepEmptySegments": bool(s.get("keepEmptySegments")),
+                "markerBandNumbers": sorted({int(v) for v in (s.get("markerBandNumbers") or []) if int(v) >= 1})[:16],
+            })
+        blots_out.append({
+            "id": str(b.get("id") or "")[:64],
+            "name": str(b.get("name") or "")[:80],
+            "lanes": lanes_out,
+            "strips": strips_out,
+        })
+    return {
+        "version": 1,
+        "activeBlotId": str(raw.get("activeBlotId") or "")[:64],
+        "activeBrushGroup": str(raw.get("activeBrushGroup") or "对照组")[:64],
+        "normMode": str(raw.get("normMode") or "fold_change_per_blot")[:40],
+        "controlGroup": str(raw.get("controlGroup") or "")[:64],
+        "mergeBlotIds": [str(x)[:64] for x in list(raw.get("mergeBlotIds") or [])[:32]],
+        "activeTargetKey": str(raw.get("activeTargetKey") or "")[:80],
+        "blots": blots_out,
+    }
+
+
 def _error_for(exc):
     if isinstance(exc, RuntimeErrorResponse):
         return exc.payload
-    return {"code": "internal_error", "message": str(exc), "reason": type(exc).__name__,
-            "details": {}, "recoverable": False, "actions": ["none"]}
+    return {"code": "internal_error",
+            "message": "处理请求时遇到内部错误，已记录详情，请重试或重启工作站。",
+            "reason": type(exc).__name__,
+            "details": {"detail": str(exc)[:300]},
+            "recoverable": True, "actions": ["retry"]}
 
 
 def run_rpc():

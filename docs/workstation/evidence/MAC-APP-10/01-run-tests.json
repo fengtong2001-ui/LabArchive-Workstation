@@ -1,0 +1,3766 @@
+{
+  "task": "MAC-APP-10",
+  "python": "Python 3.9.6",
+  "checks": [],
+  "build": {
+    "command": "hosts/mac/build-app.sh <default app path>",
+    "exit": 0,
+    "output": "<repo>/hosts/mac/HostApp.swift:107:9: warning: result of 'try?' is unused [#NoUsage]\n105 |         }\n106 |         let errHandle = try FileHandle(forWritingTo: logURL)\n107 |         try? errHandle.seekToEnd()\n    |         `- warning: result of 'try?' is unused [#NoUsage]\n108 | \n109 |         let inPipe = Pipe()\n\n<repo>/hosts/mac/HostApp.swift:668:67: warning: 'activateIgnoringOtherApps' was deprecated in macOS 14.0: ignoringOtherApps is deprecated in macOS 14 and will have no effect. [#DeprecatedDeclaration]\n666 |                 .filter { $0.processIdentifier != me && !$0.isTerminated }\n667 |             if let existing = others.first {\n668 |                 existing.activate(options: [.activateAllWindows, .activateIgnoringOtherApps])\n    |                                                                   `- warning: 'activateIgnoringOtherApps' was deprecated in macOS 14.0: ignoringOtherApps is deprecated in macOS 14 and will have no effect. [#DeprecatedDeclaration]\n669 |                 let alert = NSAlert()\n670 |                 alert.messageText = \"实验档案工作站已在运行\"\n\n[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>\n[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>\n<local> replacing existing signature\n<local> valid on disk\n<local> satisfies its Designated Requirement\n<repo>/构建/mac-app/实验档案工作站.app: valid on disk\n<repo>/构建/mac-app/实验档案工作站.app: satisfies its Designated Requirement\nAPP_PATH=<repo>/构建/mac-app/实验档案工作站.app\n"
+  },
+  "packagedResources": {
+    "webAssets": [
+      "app.html",
+      "app.js",
+      "app.css",
+      "prism.js",
+      "prism-workbench.css",
+      "prism-ux-v2.9.css",
+      "unified-theme.css",
+      "design-tokens.json"
+    ],
+    "runtimeAssets": [
+      "mac_bridge.py",
+      "image_channels.py",
+      "sample_images.py",
+      "gel_profile.py",
+      "wb_pairing.py",
+      "user_presets.py",
+      "prism_workspace.py",
+      "prism_stats_ext.py",
+      "prism_svg.py"
+    ],
+    "buildNumber": "13",
+    "bundleVersion": "2.13.0",
+    "provenance": {
+      "task": "MAC-APP-10",
+      "source": "offline-local-worktree",
+      "runtime": "python3",
+      "ui": "V2.13.0",
+      "imageEngine": "ImageJ1 1.54p",
+      "wbProfile": "Auto Crop + ROI Polarity + Anti-Merge Peak Split + Interactive Split Lines",
+      "hostHardening": "SingleInstance + NativeMenus + DragDrop + UnsavedCloseGuard + CrashAutoRestart + NotebookPersist",
+      "rotation": "sips float degrees normalized positive"
+    }
+  },
+  "codesign": {
+    "command": "codesign --verify --strict",
+    "exit": 0,
+    "output": ""
+  },
+  "frontendAndArchitecture": {
+    "selectionAndInputs": {
+      "loadedSheets": [
+        "unified-theme.css",
+        "app.css",
+        "prism-workbench.css",
+        "prism-ux-v2.9.css"
+      ],
+      "defaultNone": [
+        ".prism-workbench .prism-result-table td",
+        ".shell",
+        ".stage",
+        "body",
+        "body *",
+        "button",
+        "canvas",
+        "html",
+        "input[type=\"checkbox\"]",
+        "svg",
+        "table",
+        "td",
+        "th",
+        "tr"
+      ],
+      "editable": [
+        "[contenteditable=\"true\"]",
+        "[contenteditable=\"true\"] *",
+        "input:not([type])",
+        "input[type=\"number\"]",
+        "input[type=\"search\"]",
+        "input[type=\"text\"]",
+        "textarea"
+      ],
+      "explicitCopy": [
+        ".copy-text",
+        ".copy-text *",
+        ".doc-paper",
+        ".doc-paper *",
+        ".prism-code-out",
+        ".prism-headline-stat",
+        ".prism-headline-text",
+        ".prism-selectable"
+      ],
+      "dragLock": [
+        "body.drag-lock",
+        "body.drag-lock *"
+      ],
+      "inputTemplateCounts": {
+        "app.html": 1,
+        "app.js": 38,
+        "prism.js": 16
+      },
+      "datalistCount": 0,
+      "resultCellOverride": "0,2,1 none wins over 0,1,1 text"
+    },
+    "hudContrast": [
+      {
+        "pair": [
+          "#f5f8ff",
+          "#181b20"
+        ],
+        "ratio": 16.24,
+        "threshold": 4.5
+      },
+      {
+        "pair": [
+          "#f5f8ff",
+          "#303946"
+        ],
+        "ratio": 10.98,
+        "threshold": 4.5
+      },
+      {
+        "pair": [
+          "#f5f8ff",
+          "#445164"
+        ],
+        "ratio": 7.58,
+        "threshold": 4.5
+      },
+      {
+        "pair": [
+          "#10243a",
+          "#90caff"
+        ],
+        "ratio": 9.04,
+        "threshold": 4.5
+      },
+      {
+        "pair": [
+          "#95a6bf",
+          "#303946"
+        ],
+        "ratio": 4.72,
+        "threshold": 3
+      },
+      {
+        "pair": [
+          "#95a6bf",
+          "#181b20"
+        ],
+        "ratio": 6.97,
+        "threshold": 3
+      }
+    ],
+    "nodeCheck": "PASS",
+    "inlineScriptCount": 0,
+    "nodeBridgeSimulation": {
+      "prism": {
+        "checks": [
+          "packaged demo",
+          "three panes & table view",
+          "table view hides inspector toggle",
+          "legacy drawer collapsed by default",
+          "no engineering footer copy",
+          "empty state clean without inspector toggle",
+          "splitter drag locked",
+          "splitter blur cleanup",
+          "nav collapse",
+          "nav reopen",
+          "seed wb A2",
+          "seed wb F2",
+          "seed wb G2",
+          "seed wb V2",
+          "seed wb W2",
+          "seed wb T2",
+          "seed wb U2",
+          "seed wb A3",
+          "seed wb F3",
+          "seed wb G3",
+          "seed wb V3",
+          "seed wb W3",
+          "seed wb T3",
+          "seed wb U3",
+          "seed wb A4",
+          "seed wb F4",
+          "seed wb G4",
+          "seed wb V4",
+          "seed wb W4",
+          "seed wb T4",
+          "seed wb U4",
+          "seed wb A5",
+          "seed wb F5",
+          "seed wb G5",
+          "seed wb V5",
+          "seed wb W5",
+          "seed wb T5",
+          "seed wb U5",
+          "seed wb A6",
+          "seed wb F6",
+          "seed wb G6",
+          "seed wb V6",
+          "seed wb W6",
+          "seed wb T6",
+          "seed wb U6",
+          "mixed WB sync checks peakAUC only",
+          "WB sync creates 1 Chinese peakAUC table",
+          "no truncated code table names",
+          "table single primary CTA",
+          "formatted display 1210.36",
+          "focus restores raw float",
+          "untouched blur writes 0 RPCs",
+          "raw float intact in backend",
+          "inline rename input shown",
+          "IME Enter ignored in rename",
+          "Esc cancels rename",
+          "Enter commits inline rename",
+          "column menu delete enabled for multi-col",
+          "insertRow works",
+          "removeRowAt works",
+          "duplicate table",
+          "delete unreferenced duplicate table",
+          "new xy",
+          "add Y series",
+          "remove Y series",
+          "new grouped",
+          "add replicate",
+          "remove replicate",
+          "grouped paste",
+          "new column",
+          "Excel block",
+          "exclude & outlier banner",
+          "include clears outlier banner",
+          "IME Enter",
+          "Esc",
+          "Tab edit",
+          "Enter moves down",
+          "left boundary",
+          "analysis shows inspector toggle",
+          "analysis single primary CTA",
+          "analysis insp collapse",
+          "analysis insp reopen",
+          "Welch results",
+          "referenced table delete blocked",
+          "expected dependency error captured",
+          "phase 2 warning",
+          "paper bind",
+          "step 3",
+          "graph single primary CTA",
+          "chart type palette SEM",
+          "toggle bracket",
+          "preview theme",
+          "single SVG",
+          "figure single primary CTA",
+          "place panel A",
+          "swap A B",
+          "grid change",
+          "export",
+          "legacy drawer opens",
+          "legacy workbook",
+          "no raw method enum in footer",
+          "browsing legacy preserves paper",
+          "invalidated footer",
+          "stale paper, same frozen",
+          "recover by outlier bar"
+        ],
+        "deletionChecks": [
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.view",
+          "synchronous delete lock",
+          "triple including redraw",
+          "five deletes",
+          "project.open",
+          "grid.view",
+          "persisted survivor",
+          "delete failure unlock",
+          "one panel update per burst",
+          "RPC responses"
+        ],
+        "fiveMs": 22.588999999999942,
+        "packagedBridge": true
+      },
+      "events271": {
+        "checks": [
+          "wound compact HUD",
+          "transwell compact HUD",
+          "if_ihc compact HUD",
+          "wb compact HUD",
+          "zero reset disabled",
+          "clear all",
+          "prevent selection",
+          "live count and highlight",
+          "block default click",
+          "sweep then chip",
+          "reverse cancels from checked",
+          "shift range",
+          "outside by capture",
+          "cancel restores",
+          "all checked",
+          "no adjacent selection ",
+          "no adjacent selection ",
+          "no adjacent selection rotation-reset",
+          "no adjacent selection alignment-grid",
+          "2 groups balanced",
+          "protein naming",
+          "3 groups x 3",
+          "mismatch kept prior assignments",
+          "4 groups x 2 skip excluded",
+          "prefix optional, excluded unchanged",
+          "safe chips without suggestions",
+          "chip assigns included",
+          "focus highlights canvas and curve",
+          "IME guards",
+          "live SVG without stage repaint",
+          "Enter navigation",
+          "ArrowDown navigation",
+          "ArrowUp navigation",
+          "reference recalculated",
+          "rescan retains and escapes labels",
+          "trimmed request",
+          "synchronous CSS preview",
+          "pending write blocked",
+          "three steps one RPC",
+          "confirmed preview clears CSS",
+          "immediate pending target and write lock",
+          "stale reply leaves preview",
+          "latest queued only",
+          "last success rollback and toast",
+          "failure clears transform",
+          "rapid negative rotation retains annotations",
+          "Enter + blur dedupe 1.2",
+          "Enter + blur dedupe -0.5",
+          "blur commit",
+          "increase 0.5",
+          "decrease 0.5",
+          "grid off",
+          "grid display only",
+          "reset retains metadata",
+          "chip targets active row if none included",
+          "in-flight reply preserves active stepper draft",
+          "draft submitted on blur",
+          "old image response isolated"
+        ],
+        "rotationTargets": [
+          1.5,
+          0,
+          0.5,
+          1.5,
+          -1,
+          1.2,
+          -0.5,
+          2.3,
+          2.8,
+          2.3,
+          0,
+          0.5,
+          3.7,
+          4.2
+        ],
+        "syncDispatchMs": 0.110542
+      },
+      "events281": {
+        "checks": [
+          "initial 11111111",
+          "checkbox down clears Selection and captures",
+          "down immediately unchecks 11011111",
+          "selection defaults blocked while locked",
+          "move canceled",
+          "jump down from checked 11000001",
+          "suppress pointer activation at start",
+          "start after canceled activation 11000001",
+          "suppress pointer activation at end",
+          "end after canceled activation 11000001",
+          "chip assigns exactly remaining rows",
+          "submitted rows, group and write count",
+          "next click checks once 11100001",
+          "blank click unchecks once 11000001",
+          "mixed upward select 11111111",
+          "shrink restores mixed snapshot 11001111",
+          "shrink committed 11001111",
+          "blank upward deselect 10000000",
+          "shrink restores checked and unchecked 11001000",
+          "upward end 11001000",
+          "Shift range via last anchor 11111111",
+          "checkbox upward deselect 00000011",
+          "jump on release without move 00000000",
+          "header all 11111111",
+          "blank downward deselect 00001111",
+          "header mixed to all 11111111",
+          "header none 00000000",
+          "unchecked start down 00011110",
+          "Shift select 01111110",
+          "Shift deselect 00000010",
+          "allow keyboard/AT activation",
+          "Space-style change 00000011",
+          "ignore other pointer pointercancel",
+          "pointercancel cleanup 00000011",
+          "ignore other pointer lostpointercapture",
+          "lostpointercapture cleanup 00000011",
+          "ignore other pointer blur",
+          "blur cleanup 00000011",
+          "ignore other pointer buttons lost",
+          "buttons lost cleanup 00000011",
+          "ignore other pointer render",
+          "render cleanup 00000011",
+          "release outside top 00000000",
+          "release outside bottom 11111111",
+          "unlocked editable selection",
+          "composition stays in group input",
+          "IME updates chips",
+          "native Tab retained",
+          "group Enter moves down",
+          "group ArrowUp",
+          "group ArrowDown",
+          "WB DOM attributes",
+          "ROI selection lock",
+          "ROI blur cleanup"
+        ],
+        "snapshots": [
+          {
+            "label": "initial",
+            "model": "11111111",
+            "dom": "11111111",
+            "header": "all",
+            "write": "批量写入全部选中波峰（8 条）"
+          },
+          {
+            "label": "down immediately unchecks",
+            "model": "11011111",
+            "dom": "11011111",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（7 条）"
+          },
+          {
+            "label": "jump down from checked",
+            "model": "11000001",
+            "dom": "11000001",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（3 条）"
+          },
+          {
+            "label": "start after canceled activation",
+            "model": "11000001",
+            "dom": "11000001",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（3 条）"
+          },
+          {
+            "label": "end after canceled activation",
+            "model": "11000001",
+            "dom": "11000001",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（3 条）"
+          },
+          {
+            "label": "next click checks once",
+            "model": "11100001",
+            "dom": "11100001",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（4 条）"
+          },
+          {
+            "label": "blank click unchecks once",
+            "model": "11000001",
+            "dom": "11000001",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（3 条）"
+          },
+          {
+            "label": "mixed upward select",
+            "model": "11111111",
+            "dom": "11111111",
+            "header": "all",
+            "write": "批量写入全部选中波峰（8 条）"
+          },
+          {
+            "label": "shrink restores mixed snapshot",
+            "model": "11001111",
+            "dom": "11001111",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（6 条）"
+          },
+          {
+            "label": "shrink committed",
+            "model": "11001111",
+            "dom": "11001111",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（6 条）"
+          },
+          {
+            "label": "blank upward deselect",
+            "model": "10000000",
+            "dom": "10000000",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（1 条）"
+          },
+          {
+            "label": "shrink restores checked and unchecked",
+            "model": "11001000",
+            "dom": "11001000",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（3 条）"
+          },
+          {
+            "label": "upward end",
+            "model": "11001000",
+            "dom": "11001000",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（3 条）"
+          },
+          {
+            "label": "Shift range via last anchor",
+            "model": "11111111",
+            "dom": "11111111",
+            "header": "all",
+            "write": "批量写入全部选中波峰（8 条）"
+          },
+          {
+            "label": "checkbox upward deselect",
+            "model": "00000011",
+            "dom": "00000011",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（2 条）"
+          },
+          {
+            "label": "jump on release without move",
+            "model": "00000000",
+            "dom": "00000000",
+            "header": "none",
+            "write": "批量写入全部选中波峰（0 条）"
+          },
+          {
+            "label": "header all",
+            "model": "11111111",
+            "dom": "11111111",
+            "header": "all",
+            "write": "批量写入全部选中波峰（8 条）"
+          },
+          {
+            "label": "blank downward deselect",
+            "model": "00001111",
+            "dom": "00001111",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（4 条）"
+          },
+          {
+            "label": "header mixed to all",
+            "model": "11111111",
+            "dom": "11111111",
+            "header": "all",
+            "write": "批量写入全部选中波峰（8 条）"
+          },
+          {
+            "label": "header none",
+            "model": "00000000",
+            "dom": "00000000",
+            "header": "none",
+            "write": "批量写入全部选中波峰（0 条）"
+          },
+          {
+            "label": "unchecked start down",
+            "model": "00011110",
+            "dom": "00011110",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（4 条）"
+          },
+          {
+            "label": "Shift select",
+            "model": "01111110",
+            "dom": "01111110",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（6 条）"
+          },
+          {
+            "label": "Shift deselect",
+            "model": "00000010",
+            "dom": "00000010",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（1 条）"
+          },
+          {
+            "label": "Space-style change",
+            "model": "00000011",
+            "dom": "00000011",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（2 条）"
+          },
+          {
+            "label": "pointercancel cleanup",
+            "model": "00000011",
+            "dom": "00000011",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（2 条）"
+          },
+          {
+            "label": "lostpointercapture cleanup",
+            "model": "00000011",
+            "dom": "00000011",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（2 条）"
+          },
+          {
+            "label": "blur cleanup",
+            "model": "00000011",
+            "dom": "00000011",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（2 条）"
+          },
+          {
+            "label": "buttons lost cleanup",
+            "model": "00000011",
+            "dom": "00000011",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（2 条）"
+          },
+          {
+            "label": "render cleanup",
+            "model": "00000011",
+            "dom": "00000011",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（2 条）"
+          },
+          {
+            "label": "release outside top",
+            "model": "00000000",
+            "dom": "00000000",
+            "header": "none",
+            "write": "批量写入全部选中波峰（0 条）"
+          },
+          {
+            "label": "release outside bottom",
+            "model": "11111111",
+            "dom": "11111111",
+            "header": "all",
+            "write": "批量写入全部选中波峰（8 条）"
+          }
+        ],
+        "wbInputs": 46,
+        "selectionClears": 20,
+        "simulatedCheckboxActivation": true
+      },
+      "mac07": {
+        "checks": [
+          "demo project",
+          "WB default no reference",
+          "ratio placeholder without ref",
+          "WB set optional reference",
+          "WB clear reference button",
+          "WB toggle off reference by clicking same row",
+          "WB MRU caps visible chips at 5",
+          "overflow groups in 更多 button",
+          "more popover lists overflow groups",
+          "overflow group promotes to MRU front",
+          "deleted custom group removed",
+          "custom palette saved & applied",
+          "custom palette id in workspace",
+          "pointShape none hides SVG points",
+          "point sliders disabled when pointShape=none",
+          "0ms live chart title keeps focus",
+          "0ms live xLabel keeps focus",
+          "0ms live barFillOpacity",
+          "debounced RPC persisted live edits",
+          "dblclick chart title opens inline editor",
+          "canvas inline editor Enter commits title",
+          "deleted custom palette falls back cleanly",
+          "MAC-APP-07 Node zero unexpected RPC errors"
+        ],
+        "presetsIsolated": true
+      },
+      "mac08": {
+        "checks": [
+          "demo project",
+          "filename auto-detection",
+          "WB blot/role/protein/lane UI rendered",
+          "internal preset chips shown",
+          "preset protein chip sets name",
+          "lane shift +1",
+          "lane shift -1",
+          "lane renumber 1..N",
+          "auto-inherit lane template notice",
+          "open GAPDH",
+          "seed GAPDH",
+          "open Bax",
+          "seed Bax",
+          "open CD146",
+          "seed CD146",
+          "conflict modal triggered",
+          "conflict replaced cleanly",
+          "pair modal with stacked thumbnails",
+          "unchecking damaged lane recomputes live",
+          "TSV copy format",
+          "Prism sync modal has WB pair tab",
+          "Prism batch sync creates separate target tables",
+          "MAC-APP-08 Node zero unexpected RPC errors"
+        ]
+      },
+      "mac09": {
+        "checks": [
+          "demo project",
+          "default WB layout is notebook",
+          "clean one-page WB notebook without legacy form clutter",
+          "dual strips aligned with live fold change & SVG preview",
+          "top alignment status pill",
+          "independent strip rotation isolation",
+          "excluding damaged well recomputes live baseline",
+          "restoring damaged well",
+          "one-blot multi-target sharing internal",
+          "switch to raw ratio",
+          "switch back to control=1",
+          "phospho/total denominator switching",
+          "add replicate blot",
+          "multi-blot per-blot merge yields 16 rows",
+          "copy full source data TSV",
+          "one-click send jumps directly into Step 2 Prism graph",
+          "legacy drawer toggle works cleanly",
+          "return to notebook cleanly",
+          "MAC-APP-09 Node zero unexpected RPC errors"
+        ]
+      },
+      "mac09a": {
+        "checks": [
+          "demo project for 09A",
+          "contain rect wide fill",
+          "contain rect pillarbox offset",
+          "brightfield auto-crop 6 peaks",
+          "dark-box auto-crop dark_bands 6 peaks",
+          "auto-crop badges rendered",
+          "bubbles tightly span cropped ROI [0..1]",
+          "large ROI editor & Chinese polarity rendered",
+          "split-line toolbar, ghost cursor & magnified strip overlay rendered",
+          "ROI zoom set to 3.5x",
+          "ROI zoom clamped at 6x",
+          "ROI zoom clamped at 1x",
+          "equal split button produces exact 6 lanes",
+          "click blank adds split line",
+          "drag move boundary math",
+          "delete method 1: circular X button",
+          "delete method 2a: right-click contextmenu",
+          "delete method 2b: double-click",
+          "Delete key ignored while focused in INPUT",
+          "delete method 3: Delete key removes selected split",
+          "reset auto splits restores 6 peaks",
+          "reset full frame restores 960px width",
+          "auto-crop re-locate works",
+          "MAC-APP-09A Node zero unexpected RPC errors"
+        ]
+      },
+      "mac10": {
+        "checks": [
+          "welcome page with recent projects",
+          "cold start zero null and zero clean",
+          "friendly Chinese idle chrome",
+          "Cmd+Z inside editable fields does not fire history.undo",
+          "demo project for 10",
+          "P0-1: WB with expanded drawer switches cleanly to archive",
+          "archive save stage translated to Chinese",
+          "full 4-scene roundtrip works",
+          "dark-mode safe nbPreviewSvg strokes",
+          "wb_notebook.save RPC ok",
+          "reopened project carries saved wbNotebook",
+          "notebook strips & lanes restored on reopen",
+          "Finder drop auto-loads image into new WB target slot",
+          "footer next from WB sends directly to Prism graph",
+          "empty Prism Step 2 does not leak legacy t-test card",
+          "MAC-APP-10 Node zero unexpected RPC errors"
+        ]
+      },
+      "pass": true,
+      "baselineConfirmed": true,
+      "fixedConfirmed": true,
+      "before": {
+        "step2Source": "/A/实验组/实验组.xlsx"
+      },
+      "after": {
+        "step1RowId": "measure-000001",
+        "step2Source": "image",
+        "step2Path": "/A/gray_records.xlsx",
+        "pipelineVisible": true,
+        "sourceSwitched": true,
+        "paperLinked": true,
+        "themeSaved": true,
+        "themeRestored": true,
+        "autoImageOnly": true,
+        "nativeImport": true,
+        "importAutoOpen": true,
+        "fullWidthStacked": true,
+        "profileSvg": true,
+        "rotationControls": true,
+        "splitPointReplay": true,
+        "groupAssignment": true,
+        "batchWrite": true,
+        "batchUndo": true,
+        "halfRotation": true,
+        "zoomFitWidth": 900,
+        "zoomWidth": 1125,
+        "prevented": true,
+        "reversedROI": {
+          "x": 100,
+          "y": 10,
+          "width": 1600,
+          "height": 120
+        },
+        "edgeROI": {
+          "x": 0,
+          "y": 0,
+          "width": 1919,
+          "height": 149
+        },
+        "zeroSizeSafe": true,
+        "rotatedROI": {
+          "x": 89,
+          "y": 100,
+          "width": 40,
+          "height": 300
+        },
+        "dragAttributes": true,
+        "scrollLeftAfterZoom": 100
+      },
+      "frontendCalls": [
+        "project.summary",
+        "presets.get",
+        "document.view",
+        "stats.view",
+        "grid.view",
+        "references.view",
+        "stats.view",
+        "image.open",
+        "image.profile",
+        "image.measure",
+        "project.summary",
+        "prism.workspace",
+        "stats.view",
+        "grid.open",
+        "stats.configure",
+        "prism.workspace",
+        "grid.open",
+        "document.view",
+        "stats.view",
+        "references.view",
+        "presets.get",
+        "grid.view",
+        "grid.view",
+        "stats.view",
+        "stats.view",
+        "image.open",
+        "image.open",
+        "image.profile",
+        "host.importImages",
+        "presets.get",
+        "grid.view",
+        "grid.view",
+        "stats.view",
+        "stats.view",
+        "image.open",
+        "image.open",
+        "image.profile",
+        "image.profile",
+        "image.profile_recompute",
+        "image.profile_recompute",
+        "image.measure_batch",
+        "project.summary",
+        "image.measure_batch_undo",
+        "project.summary",
+        "image.set_display",
+        "image.profile",
+        "image.set_display",
+        "image.profile",
+        "image.roi",
+        "image.profile",
+        "image.roi",
+        "image.profile",
+        "image.set_display",
+        "image.profile",
+        "image.roi",
+        "image.profile"
+      ]
+    },
+    "swiftLineReader": {
+      "compileExit": 0,
+      "harnessExit": 0,
+      "result": {
+        "eofCodes": [
+          410,
+          410
+        ],
+        "frames": [
+          "alpha",
+          "beta-crosses-chunks",
+          "",
+          "gamma",
+          "one",
+          "two",
+          "three"
+        ],
+        "lineLimit": [
+          33554432,
+          33554432,
+          33554433,
+          413
+        ],
+        "performance": {
+          "chunkedBytesScanned": 1048577,
+          "chunkedMs": 7.639459,
+          "chunkedReadCalls": 65,
+          "condition": "same 1 MiB LF-terminated payload, 64 KiB writer chunks, local pipe",
+          "legacyMs": 1902.009416,
+          "legacyReadCalls": 1048577,
+          "payloadBytes": 1048576
+        },
+        "processReset": true,
+        "result": "PASS",
+        "shortFrameMs": 0.274875
+      }
+    },
+    "hiddenRule": "PASS",
+    "imeHooks": "PASS",
+    "frontendBridgeMethods": [
+      "document.citation_style",
+      "document.insert_citation",
+      "document.insert_text",
+      "document.open",
+      "document.upgrade_frozen",
+      "document.view",
+      "files.commit",
+      "files.confirm",
+      "files.reload",
+      "files.save_as",
+      "files.save_draft",
+      "grid.edit",
+      "grid.open",
+      "grid.view",
+      "history.redo",
+      "history.undo",
+      "image.calibration",
+      "image.measure",
+      "image.measure_batch",
+      "image.measure_batch_undo",
+      "image.open",
+      "image.particles",
+      "image.profile",
+      "image.profile_recompute",
+      "image.roi",
+      "image.set_display",
+      "image.wb_pair_preview",
+      "project.summary",
+      "references.merge",
+      "references.open",
+      "references.view",
+      "stats.configure",
+      "stats.set_welch",
+      "stats.view"
+    ],
+    "nativePanelsStatic": "PASS",
+    "hostLifecycleStatic": "PASS",
+    "copiedV26Resources": {
+      "unified-theme.css": "1b488f813567c926f64f3b996df6ab06dd32f413ae5bd1a22ed5bd7acd3cd023",
+      "design-tokens.json": "8d688c9f59790eb41560b2b413cc30346a98f59bdb0257333e0e5e92c7ad9d98"
+    },
+    "archExit": 0,
+    "archSummary": "RESULT: ARCH CHECK PASS"
+  },
+  "backendE2E": {
+    "bridge": "<repo>/构建/mac-app/实验档案工作站.app/Contents/Resources/AppRuntime/runtime/mac_bridge.py",
+    "workingDirectory": "<local>",
+    "pythonPid": 3902,
+    "demo": {
+      "path": "<local>",
+      "files": [
+        "实验组/实验组.xlsx",
+        "对照组/对照组.xlsx",
+        "gray_records.xlsx",
+        "report.docx",
+        "references.ris",
+        "images/wb-band-01.png"
+      ],
+      "initialHashes": {
+        "attachments/method-note.pdf": "767ab89acbf0d05d8e7e2927b94fb2887e68cd930d154000aa71664de5bb04ae",
+        "gray_records.xlsx": "7c7a984d8e47754d476d5e47f834944685be41cf505d03d5b09db0f96ff2b33b",
+        "images/scratch-0h.png": "2667322344d0cf9c7978575bd3d31872d9318da1965baea3e76cced90e91bdc9",
+        "images/scratch-24h.png": "9e295f5cbadb9706573dcf646d900094c6e4b5b06a636ea128af4b2da928a726",
+        "images/transwell-ctrl.png": "d02ee85c8e1bb19ff532b7781d23ead21c8980270ba72bac241e6c9cfa0b52f7",
+        "images/transwell-treat.png": "d5e40caeb972c63e7132c710ae1ee4743716c021a8e2ab1009982196474e9443",
+        "images/wb-band-01.png": "37a497f594962d292f32eb1ca76badea71b2d184cbfe4439c386960db1f75b16",
+        "images/wb-band-02.png": "22bedc6fdce65837b542a4735e001cd7aba81ca0ccde804f50d8f568c8a296d1",
+        "references.ris": "84ce0ff207eb31dd3636d11b33c1b60e34a054664e00eee18958bdf7f4933722",
+        "report.docx": "a3190943e67244b11e20e0e40b39280a0d994868b05eceb6d0294057dec6c62f",
+        "实验组/实验组.xlsx": "65878ed56e01194693bcc6886f56376573a17214d88b2c8b2f5acc4699149153",
+        "对照组/对照组.xlsx": "c7a3ceb5f126ddb700e2550124f4a19c9f31dd11993955a02a9f8a7d961ed12a",
+        "images/wb-band-01.tif": "e02f9b929e14d2d9142be746c298962b179e2b0b3cf636ed06ce2488cfd35447"
+      },
+      "coreProjectStore": {
+        "assetCount": 6,
+        "activeSessions": 6,
+        "originalWriteEnabled": false
+      }
+    },
+    "imagej": {
+      "pids": [
+        3904
+      ],
+      "roi": [
+        2,
+        1,
+        4,
+        2
+      ],
+      "mean": 200.0,
+      "intDen": 1600.0,
+      "previewBytes": 126,
+      "tiff": {
+        "path": "images/wb-band-01.tif",
+        "mean": 200.0,
+        "intDen": 1600.0
+      }
+    },
+    "statistics": {
+      "pInitial": 0.02131164112875673,
+      "pExperimentEdit": 0.01613008990009254,
+      "pControlEdit": 0.01323559956368269,
+      "pWelch": 0.03267194339994188,
+      "welch": {
+        "mean1": 2.3333333333333335,
+        "mean2": 6.333333333333333,
+        "variance1": 0.33333333333333337,
+        "variance2": 2.333333333333333,
+        "difference": -3.9999999999999996,
+        "t": -4.242640687119285,
+        "df": 2.5600000000000005,
+        "pValue": 0.03267194339994188,
+        "ciLow": -7.314369511672885,
+        "ciHigh": -0.685630488327114,
+        "tCritical": 3.515419735592765
+      },
+      "sampleId": "0007"
+    },
+    "document": {
+      "dynamic": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "mac-doc-7d5819a3e7f4",
+        "fieldId": "fld1",
+        "fieldName": "pValue",
+        "label": "P",
+        "dynamic": true,
+        "frozen": false,
+        "stale": false,
+        "staleReason": null,
+        "display": "P = 0.03267194340",
+        "value": 0.03267194339994188,
+        "bindingVersion": "r1",
+        "pendingVersion": null,
+        "inputDigest": "sha256:ca93978c9a606a2c61b2ec09f5ed43adc263fbe451d6d64954a3440ea1b2db44",
+        "method": "ttest_independent_two_sample",
+        "parameters": {
+          "equal_variance": false,
+          "alternative": "two-sided",
+          "alpha": 0.05,
+          "confidenceLevel": 0.95
+        },
+        "precision": {
+          "decimals": 11
+        },
+        "paragraphId": "p1",
+        "style": "Title"
+      },
+      "frozen": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "mac-doc-7d5819a3e7f4",
+        "fieldId": "fld3",
+        "fieldName": "pValue",
+        "label": "P",
+        "dynamic": false,
+        "frozen": true,
+        "stale": false,
+        "staleReason": null,
+        "display": "P = 0.03267194340（冻结副本，来源 r1）",
+        "value": 0.03267194339994188,
+        "bindingVersion": "r1",
+        "pendingVersion": null,
+        "inputDigest": "sha256:ca93978c9a606a2c61b2ec09f5ed43adc263fbe451d6d64954a3440ea1b2db44",
+        "method": "ttest_independent_two_sample",
+        "parameters": {
+          "equal_variance": false,
+          "alternative": "two-sided",
+          "alpha": 0.05,
+          "confidenceLevel": 0.95
+        },
+        "precision": {
+          "decimals": 11
+        },
+        "paragraphId": "p12",
+        "style": "FrozenField"
+      },
+      "citations": [
+        {
+          "citationId": "cit-0001",
+          "entryId": "ref-0001",
+          "resolvedEntryId": "ref-0001",
+          "page": "42",
+          "pageLabel": "p. 42",
+          "blockId": "p10",
+          "displayText": "(Chen, 2025, p. 42)",
+          "position": 1,
+          "number": 1,
+          "yearLabel": "2025",
+          "suffix": ""
+        }
+      ],
+      "bibliography": [
+        "Chen, L. (2025). Synthetic Western blot quantification. https://doi.org/10.1000/demo.001."
+      ]
+    },
+    "archive": {
+      "step1": {
+        "stage": "draft",
+        "files": [
+          {
+            "source": "gray_records.xlsx",
+            "draft": ".labarchive_workstation/drafts/c941f48c01fe089e9f14ae88f73cffc75798b0d003776eb8f774ca8a6a746934.draft",
+            "sha256": "21dd253cd0d8db8f46ab8903aac05064de061ded6f0d1e997937aac31bf07987",
+            "bytes": 2638
+          },
+          {
+            "source": "report.docx",
+            "draft": ".labarchive_workstation/drafts/0eb2ecf5593ce953b3a0ab34b8c7fea3809bb239e2ea27bd81b5ed40e4cbb6d1.draft",
+            "sha256": "48d82530e30289ebe936bff8e0e46f6aaf9a412350ca25f605fa0c0e0128df88",
+            "bytes": 2718
+          },
+          {
+            "source": "实验组/实验组.xlsx",
+            "draft": ".labarchive_workstation/drafts/4ac6a2b8d972f6074f072160143f9d356916474b84fbf1317ba36a2994c53bcb.draft",
+            "sha256": "bb05ed59375cca2970f87e2fce8ef328fdb280be7827786be2eaf42145cbe6e5",
+            "bytes": 1693
+          },
+          {
+            "source": "对照组/对照组.xlsx",
+            "draft": ".labarchive_workstation/drafts/023a97f544275203129715ec62571e89948217fc1a60bd9f1b745d1a636a247d.draft",
+            "sha256": "b2c9316cca7f61ad5ad5f239221c62154a25c0dd1ddf0218d9f97e5e25dfca48",
+            "bytes": 1694
+          },
+          {
+            "source": "references.ris",
+            "kind": "reference-library",
+            "draft": ".labarchive_workstation/drafts/references-d65fda47cf92a839c4dcbc8b79a791399ab3ef6f979bd664aba26b2fc3f865c1.draft.json",
+            "sha256": "6a9d16aaed41f4f93bd0f0b88f32540ae38b3d6836de18d1add8ae8658126b2f",
+            "bytes": 3237
+          }
+        ],
+        "originalsUnchanged": true
+      },
+      "step2": {
+        "stage": "confirmed",
+        "versionId": "v20261220-195632-051743",
+        "files": [
+          {
+            "source": "gray_records.xlsx",
+            "version": ".labarchive_workstation/versions/v20261220-195632-051743/gray_records.xlsx",
+            "sha256": "21dd253cd0d8db8f46ab8903aac05064de061ded6f0d1e997937aac31bf07987",
+            "bytes": 2638
+          },
+          {
+            "source": "report.docx",
+            "version": ".labarchive_workstation/versions/v20261220-195632-051743/report.docx",
+            "sha256": "48d82530e30289ebe936bff8e0e46f6aaf9a412350ca25f605fa0c0e0128df88",
+            "bytes": 2718
+          },
+          {
+            "source": "实验组/实验组.xlsx",
+            "version": ".labarchive_workstation/versions/v20261220-195632-051743/实验组__实验组.xlsx",
+            "sha256": "bb05ed59375cca2970f87e2fce8ef328fdb280be7827786be2eaf42145cbe6e5",
+            "bytes": 1693
+          },
+          {
+            "source": "对照组/对照组.xlsx",
+            "version": ".labarchive_workstation/versions/v20261220-195632-051743/对照组__对照组.xlsx",
+            "sha256": "b2c9316cca7f61ad5ad5f239221c62154a25c0dd1ddf0218d9f97e5e25dfca48",
+            "bytes": 1694
+          },
+          {
+            "source": "references.ris",
+            "kind": "reference-library",
+            "version": ".labarchive_workstation/versions/v20261220-195632-051743/references.workspace.json",
+            "sha256": "357fd8f87972b402e066168a98a7f9c46abdfe71abe3fcc7a32ae51b91af40d7",
+            "bytes": 3239
+          }
+        ],
+        "originalsUnchanged": true
+      },
+      "originalHashesUnchangedThroughStep2": true,
+      "step3": {
+        "stage": "clean",
+        "committed": [
+          {
+            "path": "gray_records.xlsx",
+            "backup": ".labarchive_backups/gray_records.xlsx.tx-1.0.bak",
+            "sha256": "21dd253cd0d8db8f46ab8903aac05064de061ded6f0d1e997937aac31bf07987",
+            "receipt": {
+              "index": 0,
+              "path": "gray_records.xlsx",
+              "oldFingerprint": "sha256:7c7a984d8e47754d476d5e47f834944685be41cf505d03d5b09db0f96ff2b33b",
+              "newFingerprint": "sha256:21dd253cd0d8db8f46ab8903aac05064de061ded6f0d1e997937aac31bf07987",
+              "size": 2638,
+              "mode": 420,
+              "modeOctal": "0644",
+              "backupPath": ".labarchive_backups/gray_records.xlsx.tx-1.0.bak",
+              "inodeBefore": 51351974,
+              "inodeAfter": 51352149,
+              "status": "replaced"
+            }
+          },
+          {
+            "path": "report.docx",
+            "backup": ".labarchive_backups/report.docx.tx-1.1.bak",
+            "sha256": "48d82530e30289ebe936bff8e0e46f6aaf9a412350ca25f605fa0c0e0128df88",
+            "receipt": {
+              "index": 1,
+              "path": "report.docx",
+              "oldFingerprint": "sha256:a3190943e67244b11e20e0e40b39280a0d994868b05eceb6d0294057dec6c62f",
+              "newFingerprint": "sha256:48d82530e30289ebe936bff8e0e46f6aaf9a412350ca25f605fa0c0e0128df88",
+              "size": 2718,
+              "mode": 420,
+              "modeOctal": "0644",
+              "backupPath": ".labarchive_backups/report.docx.tx-1.1.bak",
+              "inodeBefore": 51351982,
+              "inodeAfter": 51352150,
+              "status": "replaced"
+            }
+          },
+          {
+            "path": "实验组/实验组.xlsx",
+            "backup": "实验组/.labarchive_backups/实验组.xlsx.tx-1.2.bak",
+            "sha256": "bb05ed59375cca2970f87e2fce8ef328fdb280be7827786be2eaf42145cbe6e5",
+            "receipt": {
+              "index": 2,
+              "path": "实验组/实验组.xlsx",
+              "oldFingerprint": "sha256:65878ed56e01194693bcc6886f56376573a17214d88b2c8b2f5acc4699149153",
+              "newFingerprint": "sha256:bb05ed59375cca2970f87e2fce8ef328fdb280be7827786be2eaf42145cbe6e5",
+              "size": 1693,
+              "mode": 420,
+              "modeOctal": "0644",
+              "backupPath": "实验组/.labarchive_backups/实验组.xlsx.tx-1.2.bak",
+              "inodeBefore": 51351972,
+              "inodeAfter": 51352151,
+              "status": "replaced"
+            }
+          },
+          {
+            "path": "对照组/对照组.xlsx",
+            "backup": "对照组/.labarchive_backups/对照组.xlsx.tx-1.3.bak",
+            "sha256": "b2c9316cca7f61ad5ad5f239221c62154a25c0dd1ddf0218d9f97e5e25dfca48",
+            "receipt": {
+              "index": 3,
+              "path": "对照组/对照组.xlsx",
+              "oldFingerprint": "sha256:c7a3ceb5f126ddb700e2550124f4a19c9f31dd11993955a02a9f8a7d961ed12a",
+              "newFingerprint": "sha256:b2c9316cca7f61ad5ad5f239221c62154a25c0dd1ddf0218d9f97e5e25dfca48",
+              "size": 1694,
+              "mode": 420,
+              "modeOctal": "0644",
+              "backupPath": "对照组/.labarchive_backups/对照组.xlsx.tx-1.3.bak",
+              "inodeBefore": 51351973,
+              "inodeAfter": 51352152,
+              "status": "replaced"
+            }
+          }
+        ],
+        "backupCreated": true,
+        "transaction": {
+          "ok": true,
+          "contractVersion": "1.0.0",
+          "sessionId": "fileio",
+          "txId": "tx-1",
+          "idempotencyKey": "mac-batch-3144416ae48a3a62486f268f8f07beb9111e2df5c75cec2618d7e2473d99f890",
+          "payloadHash": "fc03d46b0e5ff7b9296bb79f120d94940d47dcc100c71bda11f2f382e26ee7b2",
+          "status": "committed",
+          "items": [
+            {
+              "index": 0,
+              "path": "gray_records.xlsx",
+              "oldFingerprint": "sha256:7c7a984d8e47754d476d5e47f834944685be41cf505d03d5b09db0f96ff2b33b",
+              "newFingerprint": "sha256:21dd253cd0d8db8f46ab8903aac05064de061ded6f0d1e997937aac31bf07987",
+              "size": 2638,
+              "mode": 420,
+              "modeOctal": "0644",
+              "backupPath": ".labarchive_backups/gray_records.xlsx.tx-1.0.bak",
+              "inodeBefore": 51351974,
+              "inodeAfter": 51352149,
+              "status": "replaced"
+            },
+            {
+              "index": 1,
+              "path": "report.docx",
+              "oldFingerprint": "sha256:a3190943e67244b11e20e0e40b39280a0d994868b05eceb6d0294057dec6c62f",
+              "newFingerprint": "sha256:48d82530e30289ebe936bff8e0e46f6aaf9a412350ca25f605fa0c0e0128df88",
+              "size": 2718,
+              "mode": 420,
+              "modeOctal": "0644",
+              "backupPath": ".labarchive_backups/report.docx.tx-1.1.bak",
+              "inodeBefore": 51351982,
+              "inodeAfter": 51352150,
+              "status": "replaced"
+            },
+            {
+              "index": 2,
+              "path": "实验组/实验组.xlsx",
+              "oldFingerprint": "sha256:65878ed56e01194693bcc6886f56376573a17214d88b2c8b2f5acc4699149153",
+              "newFingerprint": "sha256:bb05ed59375cca2970f87e2fce8ef328fdb280be7827786be2eaf42145cbe6e5",
+              "size": 1693,
+              "mode": 420,
+              "modeOctal": "0644",
+              "backupPath": "实验组/.labarchive_backups/实验组.xlsx.tx-1.2.bak",
+              "inodeBefore": 51351972,
+              "inodeAfter": 51352151,
+              "status": "replaced"
+            },
+            {
+              "index": 3,
+              "path": "对照组/对照组.xlsx",
+              "oldFingerprint": "sha256:c7a3ceb5f126ddb700e2550124f4a19c9f31dd11993955a02a9f8a7d961ed12a",
+              "newFingerprint": "sha256:b2c9316cca7f61ad5ad5f239221c62154a25c0dd1ddf0218d9f97e5e25dfca48",
+              "size": 1694,
+              "mode": 420,
+              "modeOctal": "0644",
+              "backupPath": "对照组/.labarchive_backups/对照组.xlsx.tx-1.3.bak",
+              "inodeBefore": 51351973,
+              "inodeAfter": 51352152,
+              "status": "replaced"
+            }
+          ],
+          "backupDirs": [
+            ".labarchive_backups",
+            "实验组/.labarchive_backups",
+            "对照组/.labarchive_backups"
+          ],
+          "journalPath": ".labarchive_txn/journal.jsonl",
+          "idempotentReplay": false
+        }
+      }
+    },
+    "firstProcess": {
+      "pythonExit": 0,
+      "imagejPidsAfterClose": []
+    },
+    "conflict": {
+      "error": {
+        "code": "fingerprint_mismatch",
+        "message": "file changed externally; refusing to overwrite",
+        "reason": "stale_fingerprint",
+        "details": {
+          "path": "对照组/对照组.xlsx",
+          "expectedFingerprint": "sha256:b2c9316cca7f61ad5ad5f239221c62154a25c0dd1ddf0218d9f97e5e25dfca48",
+          "currentFingerprint": "sha256:7789af1719e05640faa6773dfd81f937dc301d82d5822034e99b9bfd7f1dc3ec",
+          "reason": "stale_fingerprint"
+        },
+        "recoverable": true,
+        "actions": [
+          "compare",
+          "reload",
+          "saveAs"
+        ]
+      },
+      "externalSha256": "7789af1719e05640faa6773dfd81f937dc301d82d5822034e99b9bfd7f1dc3ec",
+      "reportSha256Unchanged": true,
+      "safeCopy": {
+        "path": "对照组/对照组_安全副本.xlsx",
+        "sha256": "9c130d1d7d98dd6e663c306ee821a0a5aaeb521a9d21991d3b607153e810e5cd",
+        "originalsUnchanged": true
+      },
+      "reload": {
+        "path": "对照组/对照组.xlsx",
+        "reloaded": true,
+        "sha256": "7789af1719e05640faa6773dfd81f937dc301d82d5822034e99b9bfd7f1dc3ec",
+        "saveStage": "draft"
+      }
+    },
+    "projectIsolation": {
+      "firstProject": "<local>",
+      "secondProject": "<local>",
+      "newProjectExperimentValue": 1.0,
+      "bibtexEntries": 2,
+      "bibtexDuplicates": 1,
+      "referencesOnlyDraft": {
+        "stage": "draft",
+        "files": [
+          {
+            "source": "report.docx",
+            "draft": ".labarchive_workstation/drafts/0eb2ecf5593ce953b3a0ab34b8c7fea3809bb239e2ea27bd81b5ed40e4cbb6d1.draft",
+            "sha256": "c6cb918cb776bfb3ac6c410b7ecad534df9a1788315ebd0c5510d6c80d2a4ce8",
+            "bytes": 2645
+          },
+          {
+            "source": "references-extra.bib",
+            "kind": "reference-library",
+            "draft": ".labarchive_workstation/drafts/references-ac885cf8da3681511572776de97189c4b54a883fcb582f242103b8bf61669b22.draft.json",
+            "sha256": "aa4e67edd279c889ef301dc243753ffdb9eff56c508aac3f6c1f8b96c03f76fc",
+            "bytes": 2249
+          }
+        ],
+        "originalsUnchanged": true
+      },
+      "referencesOnlyVersion": {
+        "stage": "confirmed",
+        "versionId": "v20261220-195632-7e381c",
+        "files": [
+          {
+            "source": "report.docx",
+            "version": ".labarchive_workstation/versions/v20261220-195632-7e381c/report.docx",
+            "sha256": "c6cb918cb776bfb3ac6c410b7ecad534df9a1788315ebd0c5510d6c80d2a4ce8",
+            "bytes": 2645
+          },
+          {
+            "source": "references-extra.bib",
+            "kind": "reference-library",
+            "version": ".labarchive_workstation/versions/v20261220-195632-7e381c/references.workspace.json",
+            "sha256": "fe55970a70de8af4428db0636c2f9284bc2f59e9a707a78828981c071c641a6a",
+            "bytes": 2251
+          }
+        ],
+        "originalsUnchanged": true
+      },
+      "referencesOnlyCommit": {
+        "stage": "clean",
+        "committed": [
+          {
+            "path": "report.docx",
+            "backup": ".labarchive_backups/report.docx.tx-1.0.bak",
+            "sha256": "c6cb918cb776bfb3ac6c410b7ecad534df9a1788315ebd0c5510d6c80d2a4ce8",
+            "receipt": {
+              "index": 0,
+              "path": "report.docx",
+              "oldFingerprint": "sha256:a3190943e67244b11e20e0e40b39280a0d994868b05eceb6d0294057dec6c62f",
+              "newFingerprint": "sha256:c6cb918cb776bfb3ac6c410b7ecad534df9a1788315ebd0c5510d6c80d2a4ce8",
+              "size": 2645,
+              "mode": 420,
+              "modeOctal": "0644",
+              "backupPath": ".labarchive_backups/report.docx.tx-1.0.bak",
+              "inodeBefore": 51352186,
+              "inodeAfter": 51352214,
+              "status": "replaced"
+            }
+          }
+        ],
+        "backupCreated": true,
+        "transaction": {
+          "ok": true,
+          "contractVersion": "1.0.0",
+          "sessionId": "fileio",
+          "txId": "tx-1",
+          "idempotencyKey": "mac-batch-0983f7973c32666cf28485848c824446da08dd17c550389d2d4d7596594c878f",
+          "payloadHash": "a3c972cda3188f5e42565760d432138f6dbeadea25a9ae1ae841d7a7acc8c103",
+          "status": "committed",
+          "items": [
+            {
+              "index": 0,
+              "path": "report.docx",
+              "oldFingerprint": "sha256:a3190943e67244b11e20e0e40b39280a0d994868b05eceb6d0294057dec6c62f",
+              "newFingerprint": "sha256:c6cb918cb776bfb3ac6c410b7ecad534df9a1788315ebd0c5510d6c80d2a4ce8",
+              "size": 2645,
+              "mode": 420,
+              "modeOctal": "0644",
+              "backupPath": ".labarchive_backups/report.docx.tx-1.0.bak",
+              "inodeBefore": 51352186,
+              "inodeAfter": 51352214,
+              "status": "replaced"
+            }
+          ],
+          "backupDirs": [
+            ".labarchive_backups"
+          ],
+          "journalPath": ".labarchive_txn/journal.jsonl",
+          "idempotentReplay": false
+        }
+      },
+      "switchHelperPids": [
+        3913
+      ],
+      "helpersAliveAfterSwitch": []
+    },
+    "referencesOnlyProject": {
+      "path": "<local>",
+      "sourceSha256": "a446df57840ae1e611a4c616212b22894ce4a4ac6eee3df4cb54159b29dce95d",
+      "draft": {
+        "stage": "draft",
+        "files": [
+          {
+            "source": "library.ris",
+            "kind": "reference-library",
+            "draft": ".labarchive_workstation/drafts/references-771df8c3bf811815c09374863602d9938ce438f5773433f22fcbb265bd14f245.draft.json",
+            "sha256": "cd15aff75c706c1c8863006adae080f092710a584e9860624e16a38fb0e399fe",
+            "bytes": 1779
+          }
+        ],
+        "originalsUnchanged": true
+      },
+      "version": {
+        "stage": "confirmed",
+        "versionId": "v20261220-195632-982740",
+        "files": [
+          {
+            "source": "library.ris",
+            "kind": "reference-library",
+            "version": ".labarchive_workstation/versions/v20261220-195632-982740/references.workspace.json",
+            "sha256": "993656cf14256224d91e126481d8eef74ba73e01c3e8656cd955e6e4e351285b",
+            "bytes": 1781
+          }
+        ],
+        "originalsUnchanged": true
+      },
+      "commit": {
+        "stage": "clean",
+        "committed": [],
+        "backupCreated": false,
+        "originalsUnchanged": true,
+        "workspaceVersion": ".labarchive_workstation/versions/v20261220-195632-982740/references.workspace.json",
+        "reason": "reference-library-version-is-internal-workspace-state"
+      }
+    },
+    "v26": {
+      "colorChannels": {
+        "r": {
+          "mean": 25.0,
+          "sourceSha256": "0d8400a8c2d496216206cf07a80b07f2b8d72ce531459ee9c2ddf110697f6b12",
+          "rawPixelHash": "81b4ba648c7f791f9ac1c53190dac4bf94a1d1cf2ad061e4e292e95b98608760",
+          "sourceUnchanged": true
+        },
+        "g": {
+          "mean": 65.0,
+          "sourceSha256": "0d8400a8c2d496216206cf07a80b07f2b8d72ce531459ee9c2ddf110697f6b12",
+          "rawPixelHash": "fd7d93e18a732b5ad597fafcbbc163245c1110b45ea3a88df3d0232a66a04e61",
+          "sourceUnchanged": true
+        },
+        "b": {
+          "mean": 115.0,
+          "sourceSha256": "0d8400a8c2d496216206cf07a80b07f2b8d72ce531459ee9c2ddf110697f6b12",
+          "rawPixelHash": "a2e68e3e82d94b80d28b0669081d1ba2c7374a055a921fd7445ca496deb7376f",
+          "sourceUnchanged": true
+        }
+      },
+      "formats": {
+        "tiff": {
+          "mean": 65.0,
+          "sourceSha256": "8c569b48e0e298f341972be43b9415194c4907b81a233d4f342ae99b831140fe",
+          "sourceUnchanged": true,
+          "precisionLimit": "sips color decode followed by 8-bit selected channel extraction"
+        },
+        "jpeg": {
+          "mean": 64.75,
+          "sourceSha256": "97a56368511744477df27e207d5fb5afd32b5b8c3b486eab2809ee444620bb22",
+          "sourceUnchanged": true,
+          "precisionLimit": "JPEG lossy decode followed by sips 8-bit channel conversion"
+        }
+      },
+      "modes": {
+        "wb": {
+          "mean": 200.0,
+          "intDen": 1600.0,
+          "netIntDen": 1520.0,
+          "ratio": 1.9
+        },
+        "wound": {
+          "area0hPx": 1827,
+          "area24hPx": 693,
+          "healingRate24hPct": 62.06896551724138,
+          "thresholdAreaPx": 768,
+          "statsError": {
+            "reason": "insufficient_samples",
+            "message": "每组至少需要 2 个有效样本，当前记录不会复用旧 P 值"
+          }
+        },
+        "transwell": {
+          "automatic": 6,
+          "manualAdded": 1,
+          "manualDeleted": 1,
+          "netCount": 6
+        },
+        "if_ihc": {
+          "channel": "r",
+          "positiveAreaPct": 50.0,
+          "areaUm2": 1.0,
+          "calibration": {
+            "pixelWidth": 0.5,
+            "pixelHeight": 0.5,
+            "pixelArea": 0.25,
+            "unit": "um",
+            "unitLabel": "µm",
+            "imagejUnit": "µm",
+            "axes": [
+              "x-right",
+              "y-down"
+            ],
+            "origin": "top-left pixel edge"
+          }
+        },
+        "ifRoiShapes": {
+          "ellipseAreaPx": 32,
+          "ellipsePositivePct": 100.0,
+          "polygonAreaPx": 16,
+          "polygonPositivePct": 100.0,
+          "polygonFullRangePct": 100.0,
+          "channelAfterSwitch": "g",
+          "calibratedAreaUm2": 8.0,
+          "zeroRangeRectPct": 75.0
+        }
+      },
+      "statistics": {
+        "twoGroupMethod": "ttest_independent_two_sample",
+        "twoGroupP": 0.019419324309079847,
+        "anovaMethod": "one_way_anova_fixed_samples",
+        "anovaF": 233.33333333333334,
+        "anovaP": 0.0005105017962055087,
+        "independentF": 233.33333333333334,
+        "holmPairCount": 3,
+        "svgBytes": 2126,
+        "paperDynamicP": 0.0005105017962055087,
+        "frozenDisplay": "P = 0.02131164113（冻结副本，来源 r1）"
+      },
+      "persistence": {
+        "reopenedProjectPath": "<local>",
+        "saveStage": "draft",
+        "remainingMeasurementRows": 5,
+        "staleResultCleared": true
+      },
+      "prismImports": {
+        "woundRows": 2,
+        "single24h": 1,
+        "xy": true,
+        "transwell": 1,
+        "mixedChannelsRejected": true,
+        "ifGreen": 1
+      },
+      "colorSourceSha256": "0d8400a8c2d496216206cf07a80b07f2b8d72ce531459ee9c2ddf110697f6b12",
+      "displayPreview": {
+        "sourceBitDepth": 16,
+        "outputBitDepth": 8,
+        "pngBitDepth": 8,
+        "rotation0": {
+          "width": 2,
+          "height": 3,
+          "pixels": [
+            0,
+            255,
+            64,
+            128,
+            192,
+            32
+          ]
+        },
+        "rotation90": {
+          "width": 3,
+          "height": 2,
+          "pixels": [
+            191,
+            64,
+            0,
+            32,
+            128,
+            255
+          ]
+        },
+        "rotatedRawHashDiffers": true,
+        "staleROIRejected": true,
+        "sourceUnchanged": true
+      },
+      "deleteFirstMs": 9.080749999995419,
+      "wideImageOnlyProject": {
+        "sourceDimensions": [
+          1919,
+          149
+        ],
+        "decodedPreviewDimensions": [
+          1919,
+          149
+        ],
+        "edgeROI": [
+          1918,
+          148,
+          1,
+          1
+        ],
+        "mean": 255.0,
+        "areaPx": 1,
+        "step2Visible": true,
+        "sourceShaUnchanged": true,
+        "previewVerification": {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1382
+        }
+      },
+      "nativeImageImportCore": {
+        "importedNames": [
+          "images/shared-2.png",
+          "images/shared-3.png"
+        ],
+        "existingFileUnchanged": true,
+        "sourceFilesUnchanged": true,
+        "cancelledNoWrite": true,
+        "sourceSymlinkRejected": true,
+        "destinationSymlinkRejected": true,
+        "imageRoleAfterImport": "images/shared-2.png"
+      }
+    },
+    "v27": {
+      "algorithmFixtures": {
+        "knownTriangleAUC": 30.0,
+        "knownTriangleMeanProfileAUC": 10.0,
+        "knownTriangleCrossSectionPx": 3,
+        "blankPeakCount": 0,
+        "zeroReferenceSafe": true,
+        "axisAutoDetected": "y",
+        "brightDarkComplementEqual": true,
+        "slopedBackgroundAUC": {
+          "local": 498.52272727272737,
+          "globalMin": 1037.5,
+          "none": 5437.5
+        }
+      },
+      "rotations": [
+        {
+          "requestedDeg": 0.5,
+          "normalizedDeg": 0.5,
+          "dimensions": [
+            1920,
+            165
+          ],
+          "previewPNGsha256": "dcbb029028fc1e0709ba85dc4bd8a5994e2ae7d291c719bdcfdabf4998f56bf0",
+          "rawPixelHash": "550ff06b67b69bf5c3071a1084f62269a6b8d21fdaaaf6960a1c09e1d88a55fb",
+          "pngVerified": true
+        },
+        {
+          "requestedDeg": 1.0,
+          "normalizedDeg": 1.0,
+          "dimensions": [
+            1921,
+            182
+          ],
+          "previewPNGsha256": "d66b1eeea6e6abdca30d6883418512b87af457e2a92ca007fffaf34fa9811875",
+          "rawPixelHash": "86174cbc8ec807344bd3e91ba7a761bd9caffe81ac2ec32f6aa04442cd7e5a14",
+          "pngVerified": true
+        },
+        {
+          "requestedDeg": -0.5,
+          "normalizedDeg": 359.5,
+          "dimensions": [
+            1920,
+            165
+          ],
+          "previewPNGsha256": "86167bbfe2e18b63f04ffc48d86814ff51c2949c73a241888e4c239b696f9157",
+          "rawPixelHash": "75cc209dea55f05b327122bd420e037ea74edbbfc79a2bdff15056e2bc210d29",
+          "pngVerified": true
+        },
+        {
+          "requestedDeg": -1.5,
+          "normalizedDeg": 358.5,
+          "dimensions": [
+            1922,
+            199
+          ],
+          "previewPNGsha256": "c97e21ea82092dbcabd09c8036ffb56c44cc480f2681ceb9e4f918026f916800",
+          "rawPixelHash": "26f26cbfb8b68361f839566cacba4ab506d071339a0ad3387376835882d7faa3",
+          "pngVerified": true
+        },
+        {
+          "requestedDeg": 0.0,
+          "normalizedDeg": 0.0,
+          "dimensions": [
+            1919,
+            149
+          ],
+          "previewPNGsha256": "bc7c4a01e4037fa6c9ece6ceed023c9f5b6c3f82f3fc75113ba2d982c201c533",
+          "rawPixelHash": "b958ffb0d267cfd0012295fb6f56a4ee47a18c70750879ea55628555e650131e",
+          "pngVerified": true
+        }
+      ],
+      "syntheticBatch": {
+        "peakCount": 8,
+        "positiveNetAreas": [
+          204297.0,
+          38208.6863,
+          40612.3333,
+          42974.1667,
+          45403.5045,
+          47715.5043,
+          50151.3333,
+          412691.6667
+        ],
+        "manualSplitCounts": [
+          7,
+          8
+        ],
+        "tTestMethod": "ttest_independent_two_sample",
+        "tTestP": 0.5951655817193311,
+        "anovaMethod": "one_way_anova_fixed_samples",
+        "anovaP": 0.35701671145096614,
+        "batchRows": 8,
+        "reopenedRows": 8,
+        "undoRows": 8,
+        "anovaRowsUndone": 8,
+        "rotationInWorkbook": -1.5,
+        "provenanceColumns": [
+          "AC:AO",
+          "X"
+        ],
+        "originalImageUnchanged": true,
+        "originalWorkbookUnchanged": true,
+        "sidecarRotationAndUndo": true,
+        "frozenPaperUnchanged": true,
+        "dynamicPaperUpdated": true
+      },
+      "realImage": {
+        "status": "measured-read-only-copy",
+        "detectedPeakCount": 8,
+        "defaultReferencePeak": null,
+        "positiveNetAucCount": 8,
+        "allNetAreasPositive": true,
+        "imagejNetIntDenReconciliation": [
+          {
+            "band": 1,
+            "widthPx": 243,
+            "heightPx": 149,
+            "auc1D": 21501.53,
+            "netIntDen2D": 3203728.0,
+            "imagejBgSub": 3202273.0,
+            "ratioIJto2D": 0.9995,
+            "ratioIJto1D": 148.93
+          },
+          {
+            "band": 2,
+            "widthPx": 241,
+            "heightPx": 149,
+            "auc1D": 19545.64,
+            "netIntDen2D": 2912300.67,
+            "imagejBgSub": 2910890.17,
+            "ratioIJto2D": 0.9995,
+            "ratioIJto1D": 148.93
+          },
+          {
+            "band": 3,
+            "widthPx": 218,
+            "heightPx": 149,
+            "auc1D": 16162.06,
+            "netIntDen2D": 2408146.34,
+            "imagejBgSub": 2410146.33,
+            "ratioIJto2D": 1.0008,
+            "ratioIJto1D": 149.12
+          },
+          {
+            "band": 4,
+            "widthPx": 237,
+            "heightPx": 149,
+            "auc1D": 17351.63,
+            "netIntDen2D": 2585392.49,
+            "imagejBgSub": 2584148.0,
+            "ratioIJto2D": 0.9995,
+            "ratioIJto1D": 148.93
+          },
+          {
+            "band": 5,
+            "widthPx": 245,
+            "heightPx": 149,
+            "auc1D": 16005.42,
+            "netIntDen2D": 2384807.68,
+            "imagejBgSub": 2386699.17,
+            "ratioIJto2D": 1.0008,
+            "ratioIJto1D": 149.12
+          },
+          {
+            "band": 6,
+            "widthPx": 225,
+            "heightPx": 149,
+            "auc1D": 17128.14,
+            "netIntDen2D": 2552093.0,
+            "imagejBgSub": 2551732.5,
+            "ratioIJto2D": 0.9999,
+            "ratioIJto1D": 148.98
+          },
+          {
+            "band": 7,
+            "widthPx": 240,
+            "heightPx": 149,
+            "auc1D": 17900.61,
+            "netIntDen2D": 2667190.68,
+            "imagejBgSub": 2666629.0,
+            "ratioIJto2D": 0.9998,
+            "ratioIJto1D": 148.97
+          },
+          {
+            "band": 8,
+            "widthPx": 267,
+            "heightPx": 149,
+            "auc1D": 18540.54,
+            "netIntDen2D": 2762539.97,
+            "imagejBgSub": 2764248.0,
+            "ratioIJto2D": 1.0006,
+            "ratioIJto1D": 149.09
+          }
+        ],
+        "rotations": [
+          {
+            "requestedDeg": 0.5,
+            "normalizedDeg": 0.5,
+            "pngVerified": true,
+            "scanCount": 8,
+            "allAucPositive": true
+          },
+          {
+            "requestedDeg": -0.5,
+            "normalizedDeg": 359.5,
+            "pngVerified": true,
+            "scanCount": 8,
+            "allAucPositive": true
+          }
+        ],
+        "sourceOriginalHashConsistent": true,
+        "temporaryCopyHashConsistent": true,
+        "originalPathRecorded": false,
+        "pixelsOrDerivedImageRecorded": false,
+        "temporaryCopyCleaned": true
+      },
+      "prismWB": {
+        "batch": 8,
+        "stableIds": true,
+        "excludedAfterSync": 1,
+        "mixedDefaultPeakAUC": true,
+        "legacyPreserved": true
+      },
+      "v271": {
+        "rejectedRotationRetained": 1.2,
+        "trimmedNames": 8,
+        "holmPairs": 3,
+        "referencePeak": 3,
+        "groupSizes": [
+          3,
+          3,
+          2
+        ],
+        "scatterCount": 8,
+        "dynamicP": 0.35701671145096614,
+        "frozenStable": true,
+        "imageOnly": {
+          "detected": 6,
+          "selected": 4,
+          "undone": 4,
+          "sourceStable": true
+        }
+      }
+    },
+    "prism": {
+      "resync": {
+        "updated": true,
+        "staleAfterExclusions": true,
+        "reopen": true,
+        "recovered": true,
+        "originalUnchanged": true
+      },
+      "bindingCases": [
+        "unbound legacy",
+        "explicit select after graph",
+        "edit refresh",
+        "exclude stale",
+        "undo redo",
+        "switch projects",
+        "invalid reopen missing stale and version",
+        "valid reopen corrupted cache",
+        "deferred recompute",
+        "frozen unchanged",
+        "explicit frozen upgrade and reopen",
+        "legacy reselect"
+      ],
+      "numeric": [
+        {
+          "method": "ttest_independent",
+          "key": "t",
+          "actual": -2.32379000772445,
+          "reference": -2.32379000772445,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "X=1,2,3 Y=3,5,7 var=1,4 diff=-3 SD(diff)=1 · tan substitution Student density"
+        },
+        {
+          "method": "ttest_independent",
+          "key": "df",
+          "actual": 4,
+          "reference": 4,
+          "absoluteError": 0,
+          "tolerance": 1e-08,
+          "derivation": "X=1,2,3 Y=3,5,7 var=1,4 diff=-3 SD(diff)=1 · tan substitution Student density"
+        },
+        {
+          "method": "ttest_independent",
+          "key": "pValue",
+          "actual": 0.08080013721888467,
+          "reference": 0.08080013719979663,
+          "absoluteError": 1.90880367068047e-11,
+          "tolerance": 1e-08,
+          "derivation": "X=1,2,3 Y=3,5,7 var=1,4 diff=-3 SD(diff)=1 · tan substitution Student density"
+        },
+        {
+          "method": "ttest_welch",
+          "key": "t",
+          "actual": -2.32379000772445,
+          "reference": -2.32379000772445,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "X=1,2,3 Y=3,5,7 var=1,4 diff=-3 SD(diff)=1 · tan substitution Student density"
+        },
+        {
+          "method": "ttest_welch",
+          "key": "df",
+          "actual": 2.9411764705882346,
+          "reference": 2.9411764705882355,
+          "absoluteError": 8.881784197001252e-16,
+          "tolerance": 1e-08,
+          "derivation": "X=1,2,3 Y=3,5,7 var=1,4 diff=-3 SD(diff)=1 · tan substitution Student density"
+        },
+        {
+          "method": "ttest_welch",
+          "key": "pValue",
+          "actual": 0.10447888668472198,
+          "reference": 0.10447888667205064,
+          "absoluteError": 1.2671336202529915e-11,
+          "tolerance": 1e-08,
+          "derivation": "X=1,2,3 Y=3,5,7 var=1,4 diff=-3 SD(diff)=1 · tan substitution Student density"
+        },
+        {
+          "method": "ttest_paired",
+          "key": "t",
+          "actual": -5.196152422706632,
+          "reference": -5.196152422706632,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "X=1,2,3 Y=3,5,7 var=1,4 diff=-3 SD(diff)=1 · tan substitution Student density"
+        },
+        {
+          "method": "ttest_paired",
+          "key": "df",
+          "actual": 2,
+          "reference": 2,
+          "absoluteError": 0,
+          "tolerance": 1e-08,
+          "derivation": "X=1,2,3 Y=3,5,7 var=1,4 diff=-3 SD(diff)=1 · tan substitution Student density"
+        },
+        {
+          "method": "ttest_paired",
+          "key": "pValue",
+          "actual": 0.03509871864598464,
+          "reference": 0.035098718646049167,
+          "absoluteError": 6.452477441243332e-14,
+          "tolerance": 1e-08,
+          "derivation": "X=1,2,3 Y=3,5,7 var=1,4 diff=-3 SD(diff)=1 · tan substitution Student density"
+        },
+        {
+          "method": "ttest_paired",
+          "key": "dz",
+          "actual": -3.0,
+          "reference": -3,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "X=1,2,3 Y=3,5,7 var=1,4 diff=-3 SD(diff)=1 · tan substitution Student density"
+        },
+        {
+          "method": "ttest_paired",
+          "key": "ciLow",
+          "actual": -5.48413771175033,
+          "reference": -5.48413771175033,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "df=2 closed quantile"
+        },
+        {
+          "method": "mann_whitney",
+          "key": "U tied",
+          "actual": 0.5,
+          "reference": 0.5,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "one half tie"
+        },
+        {
+          "method": "mann_whitney",
+          "key": "P tied",
+          "actual": 0.12118327283746316,
+          "reference": 0.12118327283746316,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "U=.5 corrected variance 5.1 continuity .5"
+        },
+        {
+          "method": "mann_whitney",
+          "key": "exact P",
+          "actual": 0.1,
+          "reference": 0.1,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "two extreme partitions of C(6,3)"
+        },
+        {
+          "method": "mann_whitney",
+          "key": "HL",
+          "actual": -3,
+          "reference": -3,
+          "absoluteError": 0,
+          "tolerance": 1e-08,
+          "derivation": "median of nine differences"
+        },
+        {
+          "method": "one_way_anova",
+          "key": "F",
+          "actual": 27.0,
+          "reference": 27,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "SS between 54/2 divided by SS within 6/6"
+        },
+        {
+          "method": "one_way_anova",
+          "key": "pValue",
+          "actual": 0.001000000000000001,
+          "reference": 0.001,
+          "absoluteError": 1.0842021724855044e-18,
+          "tolerance": 1e-08,
+          "derivation": "F(2,6) survival (1+27/3)^-3"
+        },
+        {
+          "method": "multiple_comparisons_holm",
+          "key": "adjustedPValue",
+          "actual": 0.020803441870928044,
+          "reference": 0.020803441857629258,
+          "absoluteError": 1.3298785683790726e-11,
+          "tolerance": 2e-06,
+          "derivation": "pooled MSE=1 t²=13.5 df6 · tan integral times rank multiplier"
+        },
+        {
+          "method": "multiple_comparisons_bonferroni",
+          "key": "adjustedPValue",
+          "actual": 0.031205162806392066,
+          "reference": 0.031205162786443887,
+          "absoluteError": 1.994817852568609e-11,
+          "tolerance": 2e-06,
+          "derivation": "pooled MSE=1 t²=13.5 df6 · tan integral times rank multiplier"
+        },
+        {
+          "method": "multiple_comparisons_tukey",
+          "key": "stat",
+          "actual": 5.196152422706632,
+          "reference": 5.196152422706632,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "MSE=1 equal n=3"
+        },
+        {
+          "method": "multiple_comparisons_tukey",
+          "key": "adjustedPValue",
+          "actual": 0.024229053871004394,
+          "reference": 0.02422905342128202,
+          "absoluteError": 4.4972237392415515e-10,
+          "tolerance": 2e-06,
+          "derivation": "3 equal groups · independent angular integral of max absolute contrast, 3 or 2 axes spaced pi/3"
+        },
+        {
+          "method": "multiple_comparisons_dunnett",
+          "key": "stat",
+          "actual": 3.6742346141747673,
+          "reference": 3.6742346141747673,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "MSE=1 equal n=3"
+        },
+        {
+          "method": "multiple_comparisons_dunnett",
+          "key": "adjustedPValue",
+          "actual": 0.018423786015869505,
+          "reference": 0.018423785557819605,
+          "absoluteError": 4.58049900092794e-10,
+          "tolerance": 2e-06,
+          "derivation": "3 equal groups · independent angular integral of max absolute contrast, 3 or 2 axes spaced pi/3"
+        },
+        {
+          "method": "kruskal_wallis",
+          "key": "H",
+          "actual": 7.2,
+          "reference": 7.2,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "mean ranks 2,5,8"
+        },
+        {
+          "method": "kruskal_wallis",
+          "key": "pValue",
+          "actual": 0.02732372244729256,
+          "reference": 0.02732372244729256,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "chi-square df2"
+        },
+        {
+          "method": "kruskal_wallis",
+          "key": "Dunn Holm",
+          "actual": 0.02187107427460693,
+          "reference": 0.02187107427460693,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "rank diff 6 variance 5 family size 3"
+        },
+        {
+          "method": "kruskal_wallis",
+          "key": "tie correction",
+          "actual": 0.9714285714285714,
+          "reference": 0.9714285714285714,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "one tie of length two among six ranks"
+        },
+        {
+          "method": "kruskal_wallis",
+          "key": "Dunn Bonferroni",
+          "actual": 0.5391374846369995,
+          "reference": 0.5391374846369995,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "rank diff 3 variance 5 family size 3"
+        },
+        {
+          "method": "two_way_anova",
+          "key": "FA",
+          "actual": 25.0,
+          "reference": 25,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "SS A,B,AB,E=50,18,2,8 MSE=2 F(1,4)=t4²"
+        },
+        {
+          "method": "two_way_anova",
+          "key": "FB",
+          "actual": 9.0,
+          "reference": 9,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "SS A,B,AB,E=50,18,2,8 MSE=2 F(1,4)=t4²"
+        },
+        {
+          "method": "two_way_anova",
+          "key": "FAB",
+          "actual": 1.0,
+          "reference": 1,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "SS A,B,AB,E=50,18,2,8 MSE=2 F(1,4)=t4²"
+        },
+        {
+          "method": "two_way_anova",
+          "key": "partialEtaSquaredAB",
+          "actual": 0.2,
+          "reference": 0.2,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "SS A,B,AB,E=50,18,2,8 MSE=2 F(1,4)=t4²"
+        },
+        {
+          "method": "two_way_anova",
+          "key": "pValueAB",
+          "actual": 0.373900966300059,
+          "reference": 0.37390096624866653,
+          "absoluteError": 5.139244585450342e-11,
+          "tolerance": 1e-08,
+          "derivation": "SS A,B,AB,E=50,18,2,8 MSE=2 F(1,4)=t4²"
+        },
+        {
+          "method": "linear_regression",
+          "key": "R²",
+          "actual": 1.0,
+          "reference": 1,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "y=2x+1"
+        },
+        {
+          "method": "linear_regression",
+          "key": "slope",
+          "actual": 2.0,
+          "reference": 2,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "x=1..5 y=3,5,8,9,11 Sxx=10 SSE=.8 df3"
+        },
+        {
+          "method": "linear_regression",
+          "key": "intercept",
+          "actual": 1.2000000000000002,
+          "reference": 1.2,
+          "absoluteError": 2.220446049250313e-16,
+          "tolerance": 1e-08,
+          "derivation": "x=1..5 y=3,5,8,9,11 Sxx=10 SSE=.8 df3"
+        },
+        {
+          "method": "linear_regression",
+          "key": "slopeSE",
+          "actual": 0.16329931618554513,
+          "reference": 0.16329931618554522,
+          "absoluteError": 8.326672684688674e-17,
+          "tolerance": 1e-08,
+          "derivation": "x=1..5 y=3,5,8,9,11 Sxx=10 SSE=.8 df3"
+        },
+        {
+          "method": "linear_regression",
+          "key": "r2",
+          "actual": 0.9803921568627452,
+          "reference": 0.9803921568627452,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "x=1..5 y=3,5,8,9,11 Sxx=10 SSE=.8 df3"
+        },
+        {
+          "method": "linear_regression",
+          "key": "F",
+          "actual": 150.0000000000001,
+          "reference": 150,
+          "absoluteError": 1.1368683772161603e-13,
+          "tolerance": 1e-08,
+          "derivation": "x=1..5 y=3,5,8,9,11 Sxx=10 SSE=.8 df3"
+        },
+        {
+          "method": "linear_regression",
+          "key": "pValue",
+          "actual": 0.001172216444716885,
+          "reference": 0.001172216444535413,
+          "absoluteError": 1.8147202490714776e-13,
+          "tolerance": 1e-08,
+          "derivation": "x=1..5 y=3,5,8,9,11 Sxx=10 SSE=.8 df3"
+        },
+        {
+          "method": "four_pl",
+          "key": "Bottom",
+          "actual": 2.000000000000002,
+          "reference": 2,
+          "absoluteError": 2.220446049250313e-15,
+          "tolerance": 1e-06,
+          "derivation": "synthetic y=2+8/(1+(x/5)^1.3)"
+        },
+        {
+          "method": "four_pl",
+          "key": "Top",
+          "actual": 10.0,
+          "reference": 10,
+          "absoluteError": 0.0,
+          "tolerance": 1e-06,
+          "derivation": "synthetic y=2+8/(1+(x/5)^1.3)"
+        },
+        {
+          "method": "four_pl",
+          "key": "HillSlope",
+          "actual": -1.3000000000000012,
+          "reference": -1.3,
+          "absoluteError": 1.1102230246251565e-15,
+          "tolerance": 1e-06,
+          "derivation": "synthetic y=2+8/(1+(x/5)^1.3)"
+        },
+        {
+          "method": "four_pl",
+          "key": "IC50",
+          "actual": 4.9999999999999964,
+          "reference": 5,
+          "absoluteError": 3.552713678800501e-15,
+          "tolerance": 1e-06,
+          "derivation": "synthetic y=2+8/(1+(x/5)^1.3)"
+        },
+        {
+          "method": "four_pl",
+          "key": "r2",
+          "actual": 1.0,
+          "reference": 1,
+          "absoluteError": 0.0,
+          "tolerance": 1e-06,
+          "derivation": "synthetic y=2+8/(1+(x/5)^1.3)"
+        }
+      ],
+      "methods": [
+        "four_pl",
+        "kruskal_wallis",
+        "linear_regression",
+        "mann_whitney",
+        "multiple_comparisons_bonferroni",
+        "multiple_comparisons_dunnett",
+        "multiple_comparisons_holm",
+        "multiple_comparisons_tukey",
+        "one_way_anova",
+        "ttest_independent",
+        "ttest_paired",
+        "ttest_welch",
+        "two_way_anova"
+      ],
+      "xml": [
+        {
+          "label": "bar_scatter nature",
+          "bytes": 6383,
+          "width": "85mm",
+          "height": "71.1875mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "641ea28dcae8919a2c8286387a696dc6d99aa869e1a591a5305f5ddacc42c27d",
+          "xmllint": 0
+        },
+        {
+          "label": "bar_scatter science",
+          "bytes": 6494,
+          "width": "85mm",
+          "height": "71.1875mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "958c6e99d48c40049137f0e0aa049071d13b4d7ccfbeea4a748ab8e6c7d2d653",
+          "xmllint": 0
+        },
+        {
+          "label": "bar_scatter cell",
+          "bytes": 6199,
+          "width": "85mm",
+          "height": "71.1875mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "c55ed45d1367910e1437ac4e51e278232e237158291a5e5e02cc485902ab59cf",
+          "xmllint": 0
+        },
+        {
+          "label": "bar_scatter grayscale",
+          "bytes": 5753,
+          "width": "85mm",
+          "height": "71.1875mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "2ba3de05bc39716b79763236d811b2d844f7dc2ea6ada3727a739cfbb79bf53d",
+          "xmllint": 0
+        },
+        {
+          "label": "bar_scatter okabe_ito",
+          "bytes": 6383,
+          "width": "85mm",
+          "height": "71.1875mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "80f66d84c15051e4bdb2e934dee2ad554cd544362078b0dccff261320422cc01",
+          "xmllint": 0
+        },
+        {
+          "label": "scatter_mean nature",
+          "bytes": 6624,
+          "width": "85mm",
+          "height": "71.1875mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "bc3dc200de8ca597cd36f39be7811a37a16566cec9627cf47af1454c5a2c1ef2",
+          "xmllint": 0
+        },
+        {
+          "label": "scatter_mean science",
+          "bytes": 6843,
+          "width": "85mm",
+          "height": "71.1875mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "ec2d76d678f249d49236a8308793751f922f83d7aa311f8afe0be87b3c8d6d4c",
+          "xmllint": 0
+        },
+        {
+          "label": "scatter_mean cell",
+          "bytes": 6709,
+          "width": "85mm",
+          "height": "71.1875mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "7a5749e6847b4c192e80d0cd831d36ff31eb9837a11509688b0c89ddb0d547c3",
+          "xmllint": 0
+        },
+        {
+          "label": "scatter_mean grayscale",
+          "bytes": 5680,
+          "width": "85mm",
+          "height": "71.1875mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "fe89ab8da1e9fc8a0fa0d307d9ed0d47c164d0dcd43cdc53f5a3b63e8a7f53ec",
+          "xmllint": 0
+        },
+        {
+          "label": "scatter_mean okabe_ito",
+          "bytes": 6624,
+          "width": "85mm",
+          "height": "71.1875mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "59695d4b3da8b59ae071d43eb4089e83decc1d4a0b14e87b6315a1bd0ee36dd5",
+          "xmllint": 0
+        },
+        {
+          "label": "box_whisker nature",
+          "bytes": 7130,
+          "width": "85mm",
+          "height": "71.1875mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "a68126ee896161eb5537cd8beb20434e573b45efe20702e6237dd13d2a7a5e5a",
+          "xmllint": 0
+        },
+        {
+          "label": "box_whisker science",
+          "bytes": 7130,
+          "width": "85mm",
+          "height": "71.1875mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "d7ebd8b0fa4cfcdc986a448f4343144db8b6e3e89e8e639508e2f3508590d5bc",
+          "xmllint": 0
+        },
+        {
+          "label": "box_whisker cell",
+          "bytes": 7130,
+          "width": "85mm",
+          "height": "71.1875mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "0185334936d28e75b506b5c375d5dcf8e2b6b778316f818f58dbc4443b10b274",
+          "xmllint": 0
+        },
+        {
+          "label": "box_whisker grayscale",
+          "bytes": 7130,
+          "width": "85mm",
+          "height": "71.1875mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "be02df59c57ac7db955abb439753c705afdeaa66f80579ea373cf15ad96d12b5",
+          "xmllint": 0
+        },
+        {
+          "label": "box_whisker okabe_ito",
+          "bytes": 7130,
+          "width": "85mm",
+          "height": "71.1875mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "0284b06dcf48a2d94d1906754ac3b7a9280ec386906f4e2e4ae24081858b285e",
+          "xmllint": 0
+        },
+        {
+          "label": "grouped_bar_scatter nature",
+          "bytes": 5017,
+          "width": "85mm",
+          "height": "62.421875mm",
+          "layers": [],
+          "sha256": "fc7f0ad0719c0d1728f22b83ccd94c9be709bec1204f41d2edd5d4dfcdf17f05",
+          "xmllint": 0
+        },
+        {
+          "label": "grouped_bar_scatter science",
+          "bytes": 4909,
+          "width": "85mm",
+          "height": "62.421875mm",
+          "layers": [],
+          "sha256": "c21a173507bf8960258f2e373708b47c1476a2a0be174e537f89bde7659d29f8",
+          "xmllint": 0
+        },
+        {
+          "label": "grouped_bar_scatter cell",
+          "bytes": 5310,
+          "width": "85mm",
+          "height": "62.421875mm",
+          "layers": [],
+          "sha256": "f970c32a2746d27016f308dba044a2409b1363da0043138fb49446c0554b8aa4",
+          "xmllint": 0
+        },
+        {
+          "label": "grouped_bar_scatter grayscale",
+          "bytes": 4164,
+          "width": "85mm",
+          "height": "62.421875mm",
+          "layers": [],
+          "sha256": "a6b582e398b8b50a210464b820f9e89e325b1f3664a4bb5cff8b6ee2ea22d081",
+          "xmllint": 0
+        },
+        {
+          "label": "grouped_bar_scatter okabe_ito",
+          "bytes": 5017,
+          "width": "85mm",
+          "height": "62.421875mm",
+          "layers": [],
+          "sha256": "02259c8c8e49b212f9878a9349253d90fc35a64324c126ee3c87223e7f26042f",
+          "xmllint": 0
+        },
+        {
+          "label": "xy_line_fit nature",
+          "bytes": 10400,
+          "width": "85mm",
+          "height": "62.421875mm",
+          "layers": [],
+          "sha256": "ec75b0d2353778861b1bba14dc0bc4a3feca33cd70f0ccdb943e6eac50c75fd4",
+          "xmllint": 0
+        },
+        {
+          "label": "xy_line_fit science",
+          "bytes": 10400,
+          "width": "85mm",
+          "height": "62.421875mm",
+          "layers": [],
+          "sha256": "ff762db9e3b2eda3debb2b2a459f108bc86907f336806e9e8f27ba0e762ba071",
+          "xmllint": 0
+        },
+        {
+          "label": "xy_line_fit cell",
+          "bytes": 10400,
+          "width": "85mm",
+          "height": "62.421875mm",
+          "layers": [],
+          "sha256": "e3d0791538691d3065da87447d81b2eab474aa81fb6cf43ec5ed90555a42c7f7",
+          "xmllint": 0
+        },
+        {
+          "label": "xy_line_fit grayscale",
+          "bytes": 10400,
+          "width": "85mm",
+          "height": "62.421875mm",
+          "layers": [],
+          "sha256": "095aa0c0770750bd8adb8681a45a709dd3421b7c3564e548cffef083c7839be7",
+          "xmllint": 0
+        },
+        {
+          "label": "xy_line_fit okabe_ito",
+          "bytes": 10400,
+          "width": "85mm",
+          "height": "62.421875mm",
+          "layers": [],
+          "sha256": "944ea07cbdc26e9d770ca8f761f54e3aa7a079a96d6dd7380cd34bf572ba1f19",
+          "xmllint": 0
+        },
+        {
+          "label": "xy_line_fit nature",
+          "bytes": 8316,
+          "width": "85mm",
+          "height": "62.421875mm",
+          "layers": [],
+          "sha256": "25ad16464779be70aade4cb045c10a7e4ea74fdea057c546bb2258f1017defa7",
+          "xmllint": 0
+        },
+        {
+          "label": "xy_line_fit science",
+          "bytes": 8316,
+          "width": "85mm",
+          "height": "62.421875mm",
+          "layers": [],
+          "sha256": "06c6d9fac038f48e8da26a9f846cd2e66499b4908b77b5de7e510fabbccdaa22",
+          "xmllint": 0
+        },
+        {
+          "label": "xy_line_fit cell",
+          "bytes": 8316,
+          "width": "85mm",
+          "height": "62.421875mm",
+          "layers": [],
+          "sha256": "2d6c9694ab8cac520ba1395b6c8bc697aee5209b42350850144603a357bb18ea",
+          "xmllint": 0
+        },
+        {
+          "label": "xy_line_fit grayscale",
+          "bytes": 8316,
+          "width": "85mm",
+          "height": "62.421875mm",
+          "layers": [],
+          "sha256": "825bfb8cfa4188bf768c1a761c70cef45cdaa183974b4b0343161efddc32ea34",
+          "xmllint": 0
+        },
+        {
+          "label": "xy_line_fit okabe_ito",
+          "bytes": 8316,
+          "width": "85mm",
+          "height": "62.421875mm",
+          "layers": [],
+          "sha256": "8fe57a9574bc5e921bd982da46547a2eed5e05caaa16100f5dbf06d413803916",
+          "xmllint": 0
+        },
+        {
+          "label": "Figure 2x2",
+          "bytes": 27070,
+          "width": "175mm",
+          "height": "190mm",
+          "layers": [
+            "0",
+            "1",
+            "2",
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "a84e1633a8406a636e3c82b2c29068a98b14e3c7940a4d0113e68365f02a39e6",
+          "xmllint": 0
+        },
+        {
+          "label": "Figure 1x2",
+          "bytes": 6672,
+          "width": "175mm",
+          "height": "95mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "99872d5752cb6078269e15dd2206afb81e0c1ecb7dce063588b0588a28cc95a0",
+          "xmllint": 0
+        },
+        {
+          "label": "Figure 2x1",
+          "bytes": 6661,
+          "width": "175mm",
+          "height": "190mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "c4d81a9a27f6102713f27998b9d8cec75d763b2549aa0d158944ce35e336da34",
+          "xmllint": 0
+        },
+        {
+          "label": "Figure 1x3",
+          "bytes": 6673,
+          "width": "175mm",
+          "height": "95mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "f0300ce342f2bcfec86692185996716c773e713fce345d267ba1c3bdb1ca60d4",
+          "xmllint": 0
+        },
+        {
+          "label": "Figure 2x3",
+          "bytes": 6674,
+          "width": "175mm",
+          "height": "190mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "47f47188bc681dc49eb2f4c43c2758b6f201cb748cb7288e6e130ed630e1d9c2",
+          "xmllint": 0
+        },
+        {
+          "label": "export graph",
+          "bytes": 6383,
+          "width": "85mm",
+          "height": "71.1875mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "80f66d84c15051e4bdb2e934dee2ad554cd544362078b0dccff261320422cc01",
+          "xmllint": 0
+        },
+        {
+          "label": "export figure",
+          "bytes": 27070,
+          "width": "175mm",
+          "height": "190mm",
+          "layers": [
+            "0",
+            "1",
+            "2",
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "a84e1633a8406a636e3c82b2c29068a98b14e3c7940a4d0113e68365f02a39e6",
+          "xmllint": 0
+        },
+        {
+          "label": "export graph",
+          "bytes": 5018,
+          "width": "930px",
+          "height": "682.96875px",
+          "layers": [],
+          "sha256": "be61c81c25976230631aa6e6909905062784a80835ec82c93ccd7a580eab1b4e",
+          "xmllint": 0
+        }
+      ],
+      "refusals": [
+        "missing_control_group",
+        "unequal_replicates",
+        "paired_alignment_mismatch",
+        "paired_alignment_mismatch",
+        "fit_not_converged",
+        "fit_not_converged",
+        "zero_within_variance",
+        "invalid_alpha",
+        "y_range_does_not_cover_data",
+        "invalid_export_width",
+        "symlink_not_allowed",
+        "symlink_not_allowed",
+        "mixed_units",
+        "cell_empty"
+      ],
+      "iterations": 5,
+      "bindingUndoReopen": true,
+      "symlinksRejected": true,
+      "uniqueExports": 3
+    },
+    "mac07": {
+      "presetsFileIsolated": true,
+      "wbMruOrderVerified": true,
+      "builtinDeleteBlocked": true,
+      "customPaletteHexExported": true,
+      "customPaletteDeleteFallback": true,
+      "wbNoRefBatchVerified": true,
+      "graphControlsAudited": [
+        "barFillOpacity(0..1)",
+        "barStrokeWidth",
+        "barWidthPct",
+        "pointShape(none|circle|hollow_circle|by_group)",
+        "pointSize",
+        "pointOpacity(0..1)",
+        "errorBarDirection(up|both)",
+        "errorBarWidth",
+        "errorBarCapWidth",
+        "titleFontSize",
+        "axisLabelFontSize",
+        "legendOn(column)",
+        "showNs",
+        "box_whisker(opacity+points)",
+        "grouped(grayscale pointShapes)",
+        "xAxis(manual)",
+        "data-role live hooks"
+      ]
+    },
+    "mac08": {
+      "filenameDetect": 4,
+      "perBlotBatchCorrected": true,
+      "skippedAndDuplicateGuards": true,
+      "phosphoPairSuggested": true,
+      "conflictReplaceAndNewBlot": true,
+      "thumbnailsAndTsv": true,
+      "excludedLaneRecomputed": true,
+      "multiTargetSeparateTables": true,
+      "paperDynamicLinkedFrozenStable": true
+    },
+    "mac09": {
+      "independentSlots": 5,
+      "independentRotationVerified": true,
+      "zeroGhostRowsOnResync": true,
+      "sentTablesAndGraphs": 3,
+      "phosphoTotalDenominator": true
+    },
+    "mac09a": {
+      "brightfieldCrop": {
+        "x": 207,
+        "y": 289,
+        "width": 547,
+        "height": 143
+      },
+      "darkboxCrop": {
+        "x": 225,
+        "y": 300,
+        "width": 511,
+        "height": 121
+      },
+      "darkboxPolarity": "dark_bands",
+      "equalSplit6PreservedFlat": true,
+      "manualSplitAddDelete": true,
+      "targetCountWeakBandRecovered": true,
+      "roiManualResetAutoRoundtrip": true
+    },
+    "mac10": {
+      "wbNotebookPersisted": true,
+      "previewBlobStripped": true,
+      "corruptStateBackedUp": "state.json.corrupt.20261220-195717.bak",
+      "chineseInternalErrorMapped": true,
+      "qaHiddenByDefault": true,
+      "swiftHardeningAudited": true
+    },
+    "finalProcess": {
+      "pythonExit": 0,
+      "helperPidsAfterClose": []
+    },
+    "previewValidation": {
+      "count": 71,
+      "decoder": "runtime.image_channels._decode_png plus <local>",
+      "responses": [
+        {
+          "width": 8,
+          "height": 4,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 77
+        },
+        {
+          "width": 4,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 72
+        },
+        {
+          "width": 4,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 72
+        },
+        {
+          "width": 4,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 72
+        },
+        {
+          "width": 2,
+          "height": 4,
+          "rotationDeg": 90.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 77
+        },
+        {
+          "width": 2,
+          "height": 4,
+          "rotationDeg": 90.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 77
+        },
+        {
+          "width": 2,
+          "height": 4,
+          "rotationDeg": -90.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 70
+        },
+        {
+          "width": 4,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 72
+        },
+        {
+          "width": 4,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 72
+        },
+        {
+          "width": 4,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 72
+        },
+        {
+          "width": 8,
+          "height": 4,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 77
+        },
+        {
+          "width": 96,
+          "height": 64,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 267
+        },
+        {
+          "width": 96,
+          "height": 64,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 291
+        },
+        {
+          "width": 96,
+          "height": 72,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 258
+        },
+        {
+          "width": 4,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 72
+        },
+        {
+          "width": 8,
+          "height": 8,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 69
+        },
+        {
+          "width": 8,
+          "height": 8,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 71
+        },
+        {
+          "width": 8,
+          "height": 8,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 74
+        },
+        {
+          "width": 2,
+          "height": 3,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 16,
+          "previewOutputBitDepth": 16,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 74
+        },
+        {
+          "width": 3,
+          "height": 2,
+          "rotationDeg": 90.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 16,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 73
+        },
+        {
+          "width": 2,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 71
+        },
+        {
+          "width": 2,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 71
+        },
+        {
+          "width": 2,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 71
+        },
+        {
+          "width": 2,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 71
+        },
+        {
+          "width": 2,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 71
+        },
+        {
+          "width": 2,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 71
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1382
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1676
+        },
+        {
+          "width": 1921,
+          "height": 189,
+          "rotationDeg": 1.2,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 5365
+        },
+        {
+          "width": 1920,
+          "height": 165,
+          "rotationDeg": 0.5,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 3477
+        },
+        {
+          "width": 1921,
+          "height": 182,
+          "rotationDeg": 1.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 4766
+        },
+        {
+          "width": 1920,
+          "height": 165,
+          "rotationDeg": -0.5,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 3471
+        },
+        {
+          "width": 1922,
+          "height": 199,
+          "rotationDeg": -1.5,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 5850
+        },
+        {
+          "width": 1921,
+          "height": 182,
+          "rotationDeg": 1.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 4766
+        },
+        {
+          "width": 1922,
+          "height": 199,
+          "rotationDeg": -1.5,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 5850
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1676
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1676
+        },
+        {
+          "width": 1922,
+          "height": 199,
+          "rotationDeg": -1.5,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 5850
+        },
+        {
+          "width": 1922,
+          "height": 199,
+          "rotationDeg": -1.5,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 5850
+        },
+        {
+          "width": 480,
+          "height": 40,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 283
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1676
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1673
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1676
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1673
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1676
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1676
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1676
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1673
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1676
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1671
+        },
+        {
+          "width": 1920,
+          "height": 102,
+          "rotationDeg": 0.5,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 2165
+        },
+        {
+          "width": 1920,
+          "height": 165,
+          "rotationDeg": -0.5,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 3461
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1673
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1676
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1672
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1669
+        },
+        {
+          "width": 547,
+          "height": 143,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 662
+        },
+        {
+          "width": 511,
+          "height": 121,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 658
+        },
+        {
+          "width": 511,
+          "height": 121,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 547
+        },
+        {
+          "width": 511,
+          "height": 121,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 547
+        },
+        {
+          "width": 511,
+          "height": 121,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 547
+        },
+        {
+          "width": 511,
+          "height": 121,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 547
+        },
+        {
+          "width": 511,
+          "height": 121,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 547
+        },
+        {
+          "width": 547,
+          "height": 143,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 703
+        },
+        {
+          "width": 547,
+          "height": 143,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 703
+        },
+        {
+          "width": 560,
+          "height": 160,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 778
+        },
+        {
+          "width": 960,
+          "height": 720,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 3174
+        },
+        {
+          "width": 547,
+          "height": 143,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 662
+        }
+      ]
+    }
+  },
+  "rotationCheck": {
+    "synthetic": {
+      "build6": {},
+      "build7": {
+        "ms": [
+          [
+            116.12,
+            26.52,
+            142.64
+          ],
+          [
+            73.51,
+            27.35,
+            100.85
+          ],
+          [
+            88.72,
+            27.64,
+            116.36
+          ],
+          [
+            87.63,
+            27.97,
+            115.6
+          ],
+          [
+            72.99,
+            26.65,
+            99.64
+          ],
+          [
+            72.55,
+            26.71,
+            99.26
+          ]
+        ],
+        "medianMs": [
+          73.51,
+          27.35,
+          100.85
+        ],
+        "sourceUnchanged": true,
+        "sameHelper": true,
+        "peaks": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      "identicalToBuild6": null
+    },
+    "real": {
+      "build6": {},
+      "build7": {
+        "ms": [
+          [
+            120.36,
+            26.25,
+            146.61
+          ],
+          [
+            110.87,
+            26.44,
+            137.31
+          ],
+          [
+            122.18,
+            27.84,
+            150.02
+          ],
+          [
+            116.49,
+            27.82,
+            144.32
+          ],
+          [
+            111.17,
+            25.94,
+            137.11
+          ],
+          [
+            107.85,
+            26.32,
+            134.18
+          ]
+        ],
+        "medianMs": [
+          111.17,
+          26.44,
+          137.31
+        ],
+        "sourceUnchanged": true,
+        "sameHelper": true,
+        "peaks": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      "identicalToBuild6": null
+    }
+  },
+  "codesignAfterBridge": {
+    "exit": 0,
+    "output": ""
+  },
+  "baseline": {
+    "protectedFileCount": 362,
+    "changed": [],
+    "missing": [],
+    "baselineSource": "MAC-APP-01/00-preflight.json"
+  },
+  "pythonAssertionCount": 4470,
+  "prismRoutes": 15,
+  "limitations": [
+    "headless only, no visible WKWebView or hardware IME checks",
+    "phase 2 internal algorithms unverifiedExternal, no external Prism comparison",
+    "no print review, publication layout and extreme numeric tails require independent review"
+  ],
+  "version": "2.13.0",
+  "buildNumber": 13,
+  "result": "PASS"
+}

@@ -1,0 +1,268 @@
+[
+  {
+    "path": "docs/workstation/HANDOFF.md",
+    "added": 4,
+    "removed": 0,
+    "before": "3520b3ebe770e8594031f6b0715427be7fffcdaee522d16160ea3aa3825bcb39",
+    "after": "f9b27dce82b7a7a89ba53fd38144ac2d9e0dafa9d27f8094e6263812c4274beb"
+  },
+  {
+    "path": "docs/workstation/STATUS.md",
+    "added": 12,
+    "removed": 1,
+    "before": "f36c4a7294e438d5aa7636e4e351cebd6e166775da18f9a5b7dd9aecfd5a1450",
+    "after": "1c913bb10316123dec04b836409bdd53fecaef11e57b85151e5d526bd8018734"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-07/01-run-tests.json",
+    "added": 9,
+    "removed": 9,
+    "before": "9f28c7b5ac3019e76fc89109abb890dd114af1cdfe6446b5a72a1af399ac88ae",
+    "after": "6e822dc31b46ee0111be6c25f80382eaa8eddb049c752ac10b905d30fe636ea3"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-07/README.md",
+    "added": 9,
+    "removed": 9,
+    "before": "badc57fd3e82bac66b50abfe09956807c8eb4a82ada806b4cf004bcdbec47712",
+    "after": "bad9ab921f2641c7dbd25ff05c5411fa35a9a723988c3f56eeff6b3c6c11f17c"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-08/01-run-tests.json",
+    "added": 9,
+    "removed": 9,
+    "before": "a8b7009f8d6beb155179e1f35a3f3a6d81ff3b4ae63ecbabd82bfc8944a18a00",
+    "after": "19b35a59926dda441e6eebaee9246b8086b1a995bba85116b030f2a17e4f6ac6"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-08/README.md",
+    "added": 9,
+    "removed": 9,
+    "before": "99956ad1a1f864656115943bc309181bf7b4dcbdacaf5235030e6a0c6bc88a62",
+    "after": "7a4ff0bdf5903b91d235d7ff75f306e3d74ed6d046c2104630d0f4ff237f5f60"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-09/01-run-tests.json",
+    "added": 9,
+    "removed": 9,
+    "before": "229e42f20478a63ad622f5228acc1037ce08eeeaa7ed700b78952759f7039a0c",
+    "after": "fcd018b8ba78dce32f356403cbe6be5cfe583df44553e3d5c8d83e1a67a955eb"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-09/README.md",
+    "added": 4,
+    "removed": 4,
+    "before": "6048bb062efcdff84e6e257c26a9738a59278df64979c00b51430d61203965bb",
+    "after": "92263ada5db7ce5a163f55d611e1f4d959124fcb21d48ece64a3cc3f27aa66fd"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-09A/01-run-tests.json",
+    "added": 9,
+    "removed": 9,
+    "before": "b16b44c4390b4e1908619d529c83e820a5669becd959c25090e2b20d5d5a2e35",
+    "after": "afbb13490186bf03ab1d21323b5f4bf43b0f971506dc14dea3b9b02ed78f3de3"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-10/01-run-tests.json",
+    "added": 9,
+    "removed": 9,
+    "before": "1048337b29c434d8c1ef68c2e055c6b049978ce3cc84bd8ea2ba6a0db46bf1d1",
+    "after": "e32da8f528be0993f5087c8d380dc4e47889a610e9f301443768bed3bd8f20ad"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-11/01-run-tests.json",
+    "added": 9,
+    "removed": 9,
+    "before": "b37e276121791e1ddfcea8fcb37c787651953a271d7a9723f849eae65f87e97a",
+    "after": "dacde5edc23117d62c518bc2818224d590b7d4131dbcfaeeea304b7ce249e4d3"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-11A/01-run-tests.json",
+    "added": 9,
+    "removed": 9,
+    "before": "8a06e65c0612735be67cae16523c7d0ba382b258217054b75c05112fb14cd747",
+    "after": "0647fb77fc03866f6c5a5a5a935a78d1e4d3b2550624e0db419d973f98624389"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-11A/README.md",
+    "added": 1,
+    "removed": 1,
+    "before": "833e435305764abdb944a87e45cb266c96b9f842169f0c983846c8c48eba2c69",
+    "after": "4584bc72172e345e04543d81456e7758eceebb336e10f0cf1620cd19491f0da4"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-11B/01-run-tests.json",
+    "added": 9,
+    "removed": 9,
+    "before": "8152398fc33e5d6ca1fa069967941a5c5a11aec2d46de218264d6a71b66fb18b",
+    "after": "c08a74eb3dff0efde6a972641caa3a12a4ce8bf586b077891f8310410a23cb85"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-11B/README.md",
+    "added": 1,
+    "removed": 1,
+    "before": "567a6b928690bc2c82ccb89c8a5f3fb3e5f561424fca2d4471726e06b9afa814",
+    "after": "83e0b96bba055d13dc7ee1d15cca96910b8790f55ddac931f55c0ab1cdbac731"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-12/01-run-tests.json",
+    "added": 9,
+    "removed": 9,
+    "before": "c8f0ff6312112db1c70a81e35e11980fa7c9ce5d31d8cd30c8bb7eeedd216619",
+    "after": "f065b871c611ec6e099dd4c67f01e15e97c7c63858d6db39d03b92da46e7a403"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-12/README.md",
+    "added": 2,
+    "removed": 2,
+    "before": "60715da676dd6cc9945019e2cfbd45924774dd7962a2b3c49491a2d665c2fac6",
+    "after": "2bf7044753f069a6cd2c0500c9f375c413453d5bdd628cb8dde1f217ff31538a"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-12A/01-run-tests.json",
+    "added": 9,
+    "removed": 9,
+    "before": "3792e6da75c08dd1b521009b5d809bfa8b3cbcf74790f4045a6921ce9f91d787",
+    "after": "a580e4ed6136e588b64733a8526f13b910a7c08170262af45cb9f272071d4a45"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-12A/README.md",
+    "added": 2,
+    "removed": 2,
+    "before": "c3ea66b2e64343aa827f05e43f19a08a99d9395c367ec0148e453ee74fdb6e64",
+    "after": "7598804f406df3581768a170618c8bc006797a84d729ee793605c8bd560eec1d"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-12B/01-run-tests.json",
+    "added": 9,
+    "removed": 9,
+    "before": "611f8eecf794ebd968843cfe6249e000b3810bb7ef59b9437c4ba2eae3935b29",
+    "after": "d9eb107e854a328fe7212d7c6a30267213d1c795bf8329d630216c896dca4b58"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-12B/README.md",
+    "added": 1,
+    "removed": 1,
+    "before": "722952d9e79ac4011c64b01c7c3825381183d50a402a5a94cdbfe94588b7d156",
+    "after": "d5d4322c9cace0ebc2bda3ec1db4388ec3f7e4d57f4f3a049bc49a22861872db"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-12C/01-run-tests.json",
+    "added": 9,
+    "removed": 9,
+    "before": "cda5ca04f00117ca341bbf09c53796dd56a340a0689d6a2fa999e700f390c63a",
+    "after": "f1aa2dc93010f3969b3600b3605d396e90284f0e0037a760bd26ccae5293de03"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-12C/README.md",
+    "added": 1,
+    "removed": 1,
+    "before": "a0c00ced156da53f52ae3981476682a4094c45e4fc0f125d3ff0fff684d7e166",
+    "after": "de1923bc923ce40938c7ddfa4ef4d77a8cff45a233c3a3f0f14c401a9ef64af8"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-13/01-run-tests.json",
+    "added": 9,
+    "removed": 9,
+    "before": "5479993f9d8dde4ac57d04e07f0dc216f0b094b16f532fed4cbcb5821d78ca73",
+    "after": "a7112649de10ffd1802ec016f2312c06b69b39a7f9f1567062ab7c60783ac8b5"
+  },
+  {
+    "path": "docs/workstation/evidence/MAC-APP-13/README.md",
+    "added": 1,
+    "removed": 1,
+    "before": "52df586da938c50d9ba1a914339beaecc8aebe583fe21a44d1868cc894be48cd",
+    "after": "d16007bdff5817840e36e9a969a6c7a0ade2cd54fc8e4ee4a3397d19319922e6"
+  },
+  {
+    "path": "docs/workstation/tasks.json",
+    "added": 19,
+    "removed": 1,
+    "before": "96c7e94d8207fa2054b4536e775f597e44e480eb93aab186d6dcb49047a792dc",
+    "after": "8651b73b9144da045b8e8c91eb88b553edf6fd94347700ed8ebc994815f910d1"
+  },
+  {
+    "path": "hosts/mac/ClipboardWriter.swift",
+    "added": 4,
+    "removed": 2,
+    "before": "1e4aaf7fb3efd461948036fac1a4a1f1d855a23099ef9fcd25524d4cfaee0b09",
+    "after": "be6385d815b9b5b8eb881ad61231da96ff11f3c357a39d5a39ae3c2254ca7d7b"
+  },
+  {
+    "path": "hosts/mac/HostApp.swift",
+    "added": 35,
+    "removed": 32,
+    "before": "9473cfdd902cedad8e274e8146d0e3e6593bae6164ee4378b83d8652a3e447bc",
+    "after": "55c7a251c9e64606dcdee647fed0aa9248b10505aa1f150ac602dca7e87c8cae"
+  },
+  {
+    "path": "hosts/mac/build-app.sh",
+    "added": 4,
+    "removed": 4,
+    "before": "9eb1d08436c819f93fa928ee9afee82205238bd4fdddb89aa40cf6542781899d",
+    "after": "eee08f8a2ad56f3557fc40ad94f893ed67f2af163d3920788c1c0011d640b7e6"
+  },
+  {
+    "path": "hosts/mac/web/app.html",
+    "added": 1,
+    "removed": 1,
+    "before": "062d6f55b53f02089e3a86f03fb2efa0ec5d75e9eeff003a390d49f7c2ecdfee",
+    "after": "f4039ca014a0307f128f31a6d172d56f87dd56d94a254ed383140d6611eb01cd"
+  },
+  {
+    "path": "hosts/mac/web/app.js",
+    "added": 37,
+    "removed": 4,
+    "before": "03a26c6c701af2afd1eeb979260f6c64a7636dde3bc460f28cdd5382f3cab005",
+    "after": "c0ff775b8fc0774bb152d1c1f46b2feca8700f5b06e1541f0cf369fa0d540b63"
+  },
+  {
+    "path": "hosts/mac/web/prism.js",
+    "added": 39,
+    "removed": 11,
+    "before": "5a815c10eceb5f7b5fe12e0cc0ea747d8d2c460fc7c7a35688a73df15e0af8c3",
+    "after": "8c177c9de559b3ff9e260a0dd4da60821d916db6866f94a31b08adb0f915a0ca"
+  },
+  {
+    "path": "runtime/export_assets.py",
+    "added": 61,
+    "removed": 39,
+    "before": "47a2d96ca990c450ce7f1fa637636245b2052fbe041102c36cbca1d55b3f8789",
+    "after": "7c04321558fcd4053d77e6a376b9bbd4ca2a026aa4341c1e1f34493494348fb5"
+  },
+  {
+    "path": "runtime/mac_bridge.py",
+    "added": 89,
+    "removed": 35,
+    "before": "279ad1cca95e3167bb21b2e8d0b2a0e84f92bfe8294900f6f595ad8f4178c398",
+    "after": "e9d10a35d940925947c4c58078747965cbdde5e56f0cb52829c3309d98992e01"
+  },
+  {
+    "path": "runtime/wb_box_quant.py",
+    "added": 19,
+    "removed": 2,
+    "before": "b90ba8384c71fb4ffbd7cf25af1cc0b8e11fe1b1f0884eff0977d3d4583f871b",
+    "after": "c9e7f512f87aeda7e3cd92955f7427eb0eeb7cabb25e9d1c4bc2e9479642b73a"
+  },
+  {
+    "path": "tests/mac_app/clipboard_harness.swift",
+    "added": 7,
+    "removed": 0,
+    "before": "47a17018f3ac48bb9296928ee182640e111b9dfbc7b40bc7a34da7c6b9ac41bf",
+    "after": "9fdb39b2610d4557abacb5427a76ab595cd0618993e5a4a3dec0ede7ec108746"
+  },
+  {
+    "path": "tests/mac_app/node_ui_harness.js",
+    "added": 25,
+    "removed": 2,
+    "before": "745d7ca6d9565c886cbfdb229ebbc4da8e6dd2eaaafca765b808f316c57aff26",
+    "after": "3d0920d2942225938141e7eb0506c5159638ac5b5c28bda96447bf3efaa4d79d"
+  },
+  {
+    "path": "tests/mac_app/run_tests.py",
+    "added": 112,
+    "removed": 36,
+    "before": "7240e0cab65bb927fe429b899d17575d34b887151878cc0ffbd3978bb83d021a",
+    "after": "c75b2080952230db62bb7ff0470a717dd8b7c95c7d88856c139073f365bb998c"
+  }
+]

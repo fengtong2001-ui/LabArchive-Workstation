@@ -5,7 +5,7 @@
   "build": {
     "command": "hosts/mac/build-app.sh <default app path>",
     "exit": 0,
-    "output": "/Users/fengtong/Documents/实验档案项目开发/hosts/mac/HostApp.swift:254:15: warning: 'allowedFileTypes' was deprecated in macOS 12.0: Use -allowedContentTypes instead [#DeprecatedDeclaration]\n252 |         panel.canChooseDirectories = false\n253 |         panel.allowsMultipleSelection = true\n254 |         panel.allowedFileTypes = [\"png\", \"tif\", \"tiff\", \"jpg\", \"jpeg\"]\n    |               `- warning: 'allowedFileTypes' was deprecated in macOS 12.0: Use -allowedContentTypes instead [#DeprecatedDeclaration]\n255 |         panel.allowsOtherFileTypes = false\n256 |         panel.begin { [weak self] result in\n\n[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>\n/var/folders/nt/sqv94xy97rv_j7m6bcj5_my40000gn/T//labarchive-mac-app.1Ti9S3/实验档案工作站.app: replacing existing signature\n/var/folders/nt/sqv94xy97rv_j7m6bcj5_my40000gn/T//labarchive-mac-app.1Ti9S3/实验档案工作站.app: valid on disk\n/var/folders/nt/sqv94xy97rv_j7m6bcj5_my40000gn/T//labarchive-mac-app.1Ti9S3/实验档案工作站.app: satisfies its Designated Requirement\n/Users/fengtong/Documents/实验档案项目开发/构建/mac-app/实验档案工作站.app: valid on disk\n/Users/fengtong/Documents/实验档案项目开发/构建/mac-app/实验档案工作站.app: satisfies its Designated Requirement\nAPP_PATH=/Users/fengtong/Documents/实验档案项目开发/构建/mac-app/实验档案工作站.app\n"
+    "output": "<REPO_ROOT>/hosts/mac/HostApp.swift:254:15: warning: 'allowedFileTypes' was deprecated in macOS 12.0: Use -allowedContentTypes instead [#DeprecatedDeclaration]\n252 |         panel.canChooseDirectories = false\n253 |         panel.allowsMultipleSelection = true\n254 |         panel.allowedFileTypes = [\"png\", \"tif\", \"tiff\", \"jpg\", \"jpeg\"]\n    |               `- warning: 'allowedFileTypes' was deprecated in macOS 12.0: Use -allowedContentTypes instead [#DeprecatedDeclaration]\n255 |         panel.allowsOtherFileTypes = false\n256 |         panel.begin { [weak self] result in\n\n[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>\n/var/folders/nt/sqv94xy97rv_j7m6bcj5_my40000gn/T//labarchive-mac-app.1Ti9S3/实验档案工作站.app: replacing existing signature\n/var/folders/nt/sqv94xy97rv_j7m6bcj5_my40000gn/T//labarchive-mac-app.1Ti9S3/实验档案工作站.app: valid on disk\n/var/folders/nt/sqv94xy97rv_j7m6bcj5_my40000gn/T//labarchive-mac-app.1Ti9S3/实验档案工作站.app: satisfies its Designated Requirement\n<REPO_ROOT>/构建/mac-app/实验档案工作站.app: valid on disk\n<REPO_ROOT>/构建/mac-app/实验档案工作站.app: satisfies its Designated Requirement\nAPP_PATH=<REPO_ROOT>/构建/mac-app/实验档案工作站.app\n"
   },
   "packagedResources": {
     "webAssets": [
@@ -775,7 +775,7 @@
     "archSummary": "RESULT: ARCH CHECK PASS"
   },
   "backendE2E": {
-    "bridge": "/Users/fengtong/Documents/实验档案项目开发/构建/mac-app/实验档案工作站.app/Contents/Resources/AppRuntime/runtime/mac_bridge.py",
+    "bridge": "<REPO_ROOT>/构建/mac-app/实验档案工作站.app/Contents/Resources/AppRuntime/runtime/mac_bridge.py",
     "workingDirectory": "/var/folders/nt/sqv94xy97rv_j7m6bcj5_my40000gn/T/mac-app-e2e-566v8x5z/unrelated-cwd",
     "pythonPid": 33386,
     "demo": {

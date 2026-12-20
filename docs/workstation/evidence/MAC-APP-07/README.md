@@ -3,10 +3,10 @@
 ## 一、8 项需求落地摘要
 
 1. **WB 自定义分组 + 跨项目 MRU 记忆（前 5 个直显 + 「更多 ▾」）**：
-   - 新增独立用户预设存储模块 [user_presets.py](file:///Users/fengtong/Documents/实验档案项目开发/runtime/user_presets.py)，默认落在 `~/Library/Application Support/LabArchiveWorkstation/user_presets.json`（原子 `O_EXCL|O_NOFOLLOW`、`0o600` 写入、拒绝符号链接），测试通过 `LABARCHIVE_USER_PRESETS_PATH` 完全隔离。
+   - 新增独立用户预设存储模块 [user_presets.py](../../../../runtime/user_presets.py)，默认落在 `<app-support>/LabArchiveWorkstation/user_presets.json`（原子 `O_EXCL|O_NOFOLLOW`、`0o600` 写入、拒绝符号链接），测试通过 `LABARCHIVE_USER_PRESETS_PATH` 完全隔离。
    - 在 WB「为纳入条带赋组」行新增 `＋ 新增分组` 就地输入（支持中文 IME、Enter 确认、Esc 取消、无原生 datalist/建议泡泡）；主行最多直显按 `lastUsedAt` 倒序的前 **5** 个常用分组，超出部分自动收纳至 `更多 (N) ▾` 弹层，点击即赋组并顶回前 5；非内置自定义组支持删除，内置组 `对照组` / `实验组` 禁止删除。
 2. **WB 内参改为默认无内参、完全可选、可随时取消**：
-   - [gel_profile.py](file:///Users/fengtong/Documents/实验档案项目开发/runtime/gel_profile.py)、[mac_bridge.py](file:///Users/fengtong/Documents/实验档案项目开发/runtime/mac_bridge.py) 与 [app.js](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/web/app.js) 均将 `referencePeak` 默认值改为 `null`。
+   - [gel_profile.py](../../../../runtime/gel_profile.py)、[mac_bridge.py](../../../../runtime/mac_bridge.py) 与 [app.js](../../../../hosts/mac/web/app.js) 均将 `referencePeak` 默认值改为 `null`。
    - 表头显示「内参（可选）· 比值」及提示「目的蛋白膜可不设」；点击某行「设内参」后可计算相对比值，再次点击该行或点击顶部「取消内参」即可回到无内参（比值显示 `—`）；无内参状态下批量写入第 2 步与同步 Prism 全通。
 3. **科研图表自定义配色方案（可视化编辑 + 持久化 + 跨图复用）**：
    - 第 2 步「科研图表」右侧「外观与配色」保留 5 套内置期刊配色（Nature / Science / Cell / 黑白灰 / 色盲友好），新增 `＋ 自定义配色…` 弹层（命名、1–12 色、`<input type="color">` 与 `#RRGGBB` 同步输入、增删色值）。
@@ -24,11 +24,11 @@
 8. **查清并对齐 WB 波峰积分与真实 ImageJ1 `Net IntDen` 量级**：见第三节数学公式与实测对账表。
 
 ### 修改与新增文件
-- 新增：[user_presets.py](file:///Users/fengtong/Documents/实验档案项目开发/runtime/user_presets.py)
-- 修改：[gel_profile.py](file:///Users/fengtong/Documents/实验档案项目开发/runtime/gel_profile.py)、[prism_workspace.py](file:///Users/fengtong/Documents/实验档案项目开发/runtime/prism_workspace.py)、[prism_svg.py](file:///Users/fengtong/Documents/实验档案项目开发/runtime/prism_svg.py)、[mac_bridge.py](file:///Users/fengtong/Documents/实验档案项目开发/runtime/mac_bridge.py)
-- 修改：[HostApp.swift](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/HostApp.swift)、[build-app.sh](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/build-app.sh)、[app.html](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/web/app.html)、[app.css](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/web/app.css)、[app.js](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/web/app.js)、[prism.js](file:///Users/fengtong/Documents/实验档案项目开发/hosts/mac/web/prism.js)
-- 修改：[run_tests.py](file:///Users/fengtong/Documents/实验档案项目开发/tests/mac_app/run_tests.py)、[node_ui_harness.js](file:///Users/fengtong/Documents/实验档案项目开发/tests/mac_app/node_ui_harness.js)
-- 打包产物：[实验档案工作站.app](file:///Users/fengtong/Documents/实验档案项目开发/构建/mac-app/实验档案工作站.app)（`2.10.0`，构建号 `9`）
+- 新增：[user_presets.py](../../../../runtime/user_presets.py)
+- 修改：[gel_profile.py](../../../../runtime/gel_profile.py)、[prism_workspace.py](../../../../runtime/prism_workspace.py)、[prism_svg.py](../../../../runtime/prism_svg.py)、[mac_bridge.py](../../../../runtime/mac_bridge.py)
+- 修改：[HostApp.swift](../../../../hosts/mac/HostApp.swift)、[build-app.sh](../../../../hosts/mac/build-app.sh)、[app.html](../../../../hosts/mac/web/app.html)、[app.css](../../../../hosts/mac/web/app.css)、[app.js](../../../../hosts/mac/web/app.js)、[prism.js](../../../../hosts/mac/web/prism.js)
+- 修改：[run_tests.py](../../../../tests/mac_app/run_tests.py)、[node_ui_harness.js](../../../../tests/mac_app/node_ui_harness.js)
+- 打包产物：[实验档案工作站.app](../../../../构建/mac-app/实验档案工作站.app)（`2.10.0`，构建号 `9`）
 - 保留：`MAC-APP-06-PRE` 极速删除优化与 31 项删除回归用例完整保留（5 连删 `22.66 ms`）；既有 15 条 `prism.*` 路由契约保持不变，仅新增 `presets.get`、`presets.wb_group`、`presets.palette` 3 条白名单路由。
 
 ---
@@ -75,13 +75,13 @@
 
 | 命令 | 结果 |
 | --- | --- |
-| `MAC_APP_03_REAL_IMAGE=<外部只读路径> python3 tests/mac_app/run_tests.py` | **PASS（exit 0）**：Python 断言 **3926** 项；Prism 打包桥 **105** Node / **45** 数值 / **38** XML；2.8.1 防误选拖选 **54** 项；步进器与命名 **58** 项；极速删除 **31** 项（5 连删 `22.66 ms`）；MAC-APP-07 新增 **23** 项 Node UI 校验；预览 PNG 校验 **44** 份；真实 WB 图 8 峰 / ±0.5° `[8, 8]` / 原图哈希一致；受保护基线 **362** 文件改动 0、缺失 0；宿主机 `~/Library/Application Support/LabArchiveWorkstation/user_presets.json` 未被创建/污染；无残留测试子进程 |
+| `MAC_APP_03_REAL_IMAGE=<外部只读路径> python3 tests/mac_app/run_tests.py` | **PASS（exit 0）**：Python 断言 **3926** 项；Prism 打包桥 **105** Node / **45** 数值 / **38** XML；2.8.1 防误选拖选 **54** 项；步进器与命名 **58** 项；极速删除 **31** 项（5 连删 `22.66 ms`）；MAC-APP-07 新增 **23** 项 Node UI 校验；预览 PNG 校验 **44** 份；真实 WB 图 8 峰 / ±0.5° `[8, 8]` / 原图哈希一致；受保护基线 **362** 文件改动 0、缺失 0；宿主机 `<app-support>/LabArchiveWorkstation/user_presets.json` 未被创建/污染；无残留测试子进程 |
 | `codesign --verify --strict 构建/mac-app/实验档案工作站.app` | **exit 0** |
 | `python3 tools/arch/check_deps.py` | **exit 0**（扫描 303 文件，检查 787 import，`violations: 0 {}`） |
 | `python3 docs/workstation/check.py` | **exit 0**（`OK 47 tasks, 104 cases, current WIN-01`） |
 | `node --check hosts/mac/web/app.js hosts/mac/web/prism.js tests/mac_app/node_ui_harness.js` | **exit 0** |
 
-原始机器证据：[01-run-tests.json](file:///Users/fengtong/Documents/实验档案项目开发/docs/workstation/evidence/MAC-APP-07/01-run-tests.json)、[01-run-tests.txt](file:///Users/fengtong/Documents/实验档案项目开发/docs/workstation/evidence/MAC-APP-07/01-run-tests.txt)。
+原始机器证据：[01-run-tests.json](../../../../docs/workstation/evidence/MAC-APP-07/01-run-tests.json)、[01-run-tests.txt](../../../../docs/workstation/evidence/MAC-APP-07/01-run-tests.txt)。
 
 ---
 

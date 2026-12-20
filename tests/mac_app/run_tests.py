@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline integration and package verification for MAC-APP-09A (v2.12.1).
+"""Offline integration and package verification for V0.1-RELEASE (v0.1.0).
 
 All document fixtures and mutations are confined to TemporaryDirectory roots.
 The test launches the packaged Python bridge directly, never launches the .app GUI.
@@ -27,7 +27,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 APP = ROOT / "构建" / "mac-app" / "实验档案工作站.app"
 BRIDGE = APP / "Contents" / "Resources" / "AppRuntime" / "runtime" / "mac_bridge.py"
-EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "MAC-APP-09A"
+EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "V0.1-RELEASE"
 LEGACY_EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "MAC-APP-02"
 PROTECTED_BASELINE = LEGACY_EVIDENCE / "00-protected-baseline.json"
 PY_ASSERTION_COUNT = 0
@@ -604,6 +604,15 @@ def run_backend_scenarios(tmp_root):
         record["mac08"]=run_mac08_scenarios(client,tmp_root)
         record["mac09"]=run_mac09_scenarios(client,tmp_root)
         record["mac09a"]=run_mac09a_scenarios(client,tmp_root)
+        record["mac10"]=run_mac10_scenarios(client,tmp_root)
+        record["mac11"]=run_mac11_scenarios(client,tmp_root)
+        record["mac11a"]=run_mac11a_scenarios(client,tmp_root,env)
+        record["mac11b"]=run_mac11b_scenarios()
+        record["mac12"]=run_mac12_scenarios(client,tmp_root)
+        record["mac12a"]=run_mac12a_scenarios(client,tmp_root)
+        record["mac12b"]=run_mac12b_scenarios(client,tmp_root)
+        record["mac12c"]=run_mac12c_scenarios(client,tmp_root)
+        record["release"] = release_checks(client, tmp_root)
         preview_dims = {(item["width"], item["height"]) for item in client.preview_verifications}
         require(any(item["sourceBitDepth"] == 16 and item["previewOutputBitDepth"] == 16
                     for item in client.preview_verifications),
@@ -1431,7 +1440,8 @@ def run_v27_scenarios(client, tmp_root):
 
     source_input = os.environ.get("MAC_APP_03_REAL_IMAGE", "")
     if not source_input:
-        raise Failure("privacy-safe real-image input was not supplied through MAC_APP_03_REAL_IMAGE")
+        report["realImage"] = {"status": "NOT_TESTED"}
+        return report
     private_parent = tmp_root / "v27-private-real-input"
     private_parent.mkdir()
     try:
@@ -1867,9 +1877,9 @@ def run_mac09_scenarios(client, tmp_root):
     (proj_root / img_takt).write_bytes(synthetic_lane_png(amplitude_start=35, amplitude_step=4)[0])
 
     # 1. Open internal + two targets simultaneously in independent slots.
-    s_gap = client.call("wb_slot.open", {"slotId": "b1-internal", "path": img_gap})
-    s_cd = client.call("wb_slot.open", {"slotId": "b1-cd146", "path": img_cd})
-    s_bax = client.call("wb_slot.open", {"slotId": "b1-bax", "path": img_bax})
+    s_gap = client.call("wb_slot.open", {"slotId": "b1-internal", "path": img_gap, "quantMethod": "profile_peak"})
+    s_cd = client.call("wb_slot.open", {"slotId": "b1-target1", "path": img_cd, "quantMethod": "profile_peak"})
+    s_bax = client.call("wb_slot.open", {"slotId": "b1-bax", "path": img_bax, "quantMethod": "profile_peak"})
     require(s_gap["inferredProtein"]["proteinRole"] == "internal" and s_gap["inferredProtein"]["proteinName"] == "GAPDH",
             "wb_slot.open must infer GAPDH internal role")
     require(s_cd["inferredProtein"]["proteinName"] == "CD146" and s_cd["profile"]["peakCount"] == 8 and
@@ -1878,13 +1888,13 @@ def run_mac09_scenarios(client, tmp_root):
 
     # 2. Rotate internal +0.5° and target -0.5° independently without cross-contamination.
     r_gap = client.call("wb_slot.update", {"slotId": "b1-internal", "rotationDeg": 0.5})
-    r_cd = client.call("wb_slot.update", {"slotId": "b1-cd146", "rotationDeg": -0.5})
+    r_cd = client.call("wb_slot.update", {"slotId": "b1-target1", "rotationDeg": -0.5})
     require(abs(r_gap["rotationDeg"] - 0.5) < 1e-9 and abs(r_cd["rotationDeg"] + 0.5) < 1e-9 and
             r_gap["previewDataURL"] != r_cd["previewDataURL"],
             "independent slot rotations must not overwrite each other")
     # Reset back to 0° for exact math check.
     r_gap = client.call("wb_slot.update", {"slotId": "b1-internal", "rotationDeg": 0.0})
-    r_cd = client.call("wb_slot.update", {"slotId": "b1-cd146", "rotationDeg": 0.0})
+    r_cd = client.call("wb_slot.update", {"slotId": "b1-target1", "rotationDeg": 0.0})
     require(r_gap["originalSha256"] == s_gap["originalSha256"] and r_cd["originalSha256"] == s_cd["originalSha256"],
             "slot rotation must preserve read-only original SHA-256")
 
@@ -1909,8 +1919,8 @@ def run_mac09_scenarios(client, tmp_root):
             "silent sync_blot must overwrite in-place with zero ghost rows")
 
     # 4. Also open phospho/total pair and verify one-click send_to_prism creates tables + analyses + graphs.
-    s_pakt = client.call("wb_slot.open", {"slotId": "b1-pakt", "path": img_pakt})
-    s_takt = client.call("wb_slot.open", {"slotId": "b1-takt", "path": img_takt})
+    s_pakt = client.call("wb_slot.open", {"slotId": "b1-pakt", "path": img_pakt, "quantMethod": "profile_peak"})
+    s_takt = client.call("wb_slot.open", {"slotId": "b1-takt", "path": img_takt, "quantMethod": "profile_peak"})
     sent = client.call("wb_slot.send_to_prism", {
         "syncBlots": [{"blotId": "第 1 块胶", "strips": [
             strip_payload(r_gap, "internal", "GAPDH"),
@@ -1979,6 +1989,7 @@ def _synth_full_field_wb_png(darkbox=False, n_lanes=6, weak_lane=None, flat_zone
 def run_mac09a_scenarios(client, tmp_root):
     """MAC-APP-09A (v2.12.1): Full-field auto-crop, dark-box polarity, equal split, and ROI/split persistence."""
     proj = Path(client.call("project.create_demo", {"parent": str(tmp_root)})["projectPath"])
+    client.call("presets.settings", {"wbAutoCrop": True})
     bf_rel = "images/synth_full_bf_wb.png"
     db_rel = "images/synth_full_db_wb.png"
     fz_rel = "images/synth_full_flat_wb.png"
@@ -2048,6 +2059,642 @@ def run_mac09a_scenarios(client, tmp_root):
         "manualSplitAddDelete": True,
         "targetCountWeakBandRecovered": True,
         "roiManualResetAutoRoundtrip": True,
+    }
+
+
+def run_mac10_scenarios(client, tmp_root):
+    """MAC-APP-10 (v2.13.0): Verify all 9 P0 fixes (persistence, corrupt backup, Chinese errors, Swift/CSS audits)."""
+    # 1. P0-5: WB notebook state persistence across fresh MacRuntime reopen.
+    proj_dir = Path(client.call("project.create_demo", {"parent": str(tmp_root)})["projectPath"])
+    bf_rel = "images/p10_bf_wb.png"
+    (proj_dir / bf_rel).write_bytes(_synth_full_field_wb_png(darkbox=False, n_lanes=6))
+    saved_nb = {
+        "version": 1, "activeBlotId": "blot-1", "activeBrushGroup": "实验组",
+        "normMode": "fold_change_per_blot", "controlGroup": "对照组",
+        "mergeBlotIds": ["blot-1"], "activeTargetKey": "TargetX",
+        "blots": [{
+            "id": "blot-1", "name": "第 1 块胶",
+            "lanes": [{"laneIndex": i, "group": "对照组" if i <= 3 else "实验组", "included": i != 2} for i in range(1, 7)],
+            "strips": [{
+                "slotId": "blot-1-target-1", "role": "target", "proteinName": "TargetX",
+                "denominatorSlotId": "auto", "path": bf_rel, "imageFile": "p10_bf_wb.png",
+                "channel": "gray", "rotationDeg": 0.5, "padColor": "FFFFFF",
+                "laneOffset": 0, "polarity": "dark_bands", "baseline": "local",
+                "smoothing": 3, "sensitivity": 0.65,
+                "cropRoi": {"x": 207, "y": 289, "width": 547, "height": 143},
+                "autoCropped": True, "boxKind": "brightfield_white_bg",
+                "boundaries": [207, 298, 389, 480, 571, 662, 753],
+                "manualSplits": True, "keepEmptySegments": True,
+                "previewDataURL": "SHOULD_BE_STRIPPED",
+            }],
+        }],
+    }
+    res_save = client.call("wb_notebook.save", {"wbNotebook": saved_nb})
+    require(res_save["ok"] and res_save["blotCount"] == 1, "wb_notebook.save failed")
+    reopened = client.call("project.open", {"path": str(proj_dir)})
+    nb_out = reopened.get("wbNotebook")
+    require(isinstance(nb_out, dict) and len(nb_out["blots"]) == 1, "wbNotebook not restored on project.open")
+    st_out = nb_out["blots"][0]["strips"][0]
+    require("previewDataURL" not in st_out, "wb_notebook.save must strip large previewDataURL blobs")
+    require(st_out["cropRoi"] == {"x": 207, "y": 289, "width": 547, "height": 143} and
+            st_out["rotationDeg"] == 0.5 and st_out["boundaries"] == [207, 298, 389, 480, 571, 662, 753] and
+            nb_out["blots"][0]["lanes"][1]["included"] is False,
+            "wbNotebook fields did not roundtrip faithfully")
+    state_json = json.loads((proj_dir / ".labarchive_workstation" / "state.json").read_text(encoding="utf-8"))
+    require("wbNotebook" in state_json and "previewDataURL" not in json.dumps(state_json),
+            "state.json must store sanitized wbNotebook only")
+
+    # 2. P0-9: Corrupt state.json backup + friendly Chinese warning & _error_for Chinese mapping.
+    corrupt_proj = Path(client.call("project.create_demo", {"parent": str(tmp_root)})["projectPath"])
+    ws_dir = corrupt_proj / ".labarchive_workstation"
+    ws_dir.mkdir(exist_ok=True)
+    (ws_dir / "state.json").write_text("{corrupt-json", encoding="utf-8")
+    corrupt_open = client.call("project.open", {"path": str(corrupt_proj)})
+    baks = list(ws_dir.glob("state.json.corrupt.*.bak"))
+    require(len(baks) == 1 and baks[0].read_text(encoding="utf-8") == "{corrupt-json",
+            "corrupt state.json must be backed up as .bak")
+    require(any("损坏" in w and baks[0].name in w for w in (corrupt_open.get("warnings") or [])),
+            "project.open must return Chinese warning for corrupt state.json")
+
+    sys.path.insert(0, str(ROOT))
+    from runtime.mac_bridge import _error_for
+    mapped = _error_for(KeyError("internal_secret_key"))
+    require("内部错误" in mapped["message"] and "internal_secret_key" not in mapped["message"] and
+            "internal_secret_key" in mapped["details"]["detail"],
+            "_error_for must return friendly Chinese message and tuck technical detail away")
+
+    # 3. P0-3, P0-4, P0-6, P0-7, P0-9 static audits on app.html, app.css, app.js, HostApp.swift.
+    app_html = (ROOT / "hosts/mac/web/app.html").read_text(encoding="utf-8")
+    require(re.search(r'<button[^>]*id="btn-qa"[^>]*\bhidden\b', app_html) is not None,
+            "QA debug button must be hidden by default in production app.html")
+    app_css = (ROOT / "hosts/mac/web/app.css").read_text(encoding="utf-8")
+    for token in (".topbar .tb-right", "@media (max-width: 1300px)", "@media (max-width: 1140px)",
+                  "@media (max-width: 1000px)", ".project-empty-recent"):
+        require(token in app_css, "missing MAC-APP-10 CSS rule: " + token)
+    app_js = (ROOT / "hosts/mac/web/app.js").read_text(encoding="utf-8")
+    require("`.labarchive_workstation`" not in app_js, "accidental tagged template literal in renderArchive must be gone")
+    require("<code>.labarchive_workstation</code>" in app_js, "renderArchive code tag missing")
+    require('stroke="#172033"' not in app_js, "nbPreviewSvg hardcoded dark error bar color must be replaced")
+
+    swift_src = (ROOT / "hosts/mac/HostApp.swift").read_text(encoding="utf-8")
+    for token in ("import UniformTypeIdentifiers", "allowedContentTypes = [.png, .tiff, .jpeg]",
+                  "runningApplications(withBundleIdentifier:", "LABARCHIVE_ALLOW_MULTI_INSTANCE",
+                  "setFrameAutosaveName", "WKUIDelegate", "registerForDraggedTypes([.fileURL])",
+                  "performDragOperation", "windowShouldClose", "terminationHandler",
+                  "restartIfNeeded", "timeoutSeconds", "window.__runtimeRecovered",
+                  "window.__imagesDropped", "window.__menuAction", "wb_notebook.save",
+                  'NSMenu(title: "编辑")', 'NSMenu(title: "显示")', 'NSMenu(title: "窗口")',
+                  "undo:", "redo:", "NSText.cut(_:)", "NSText.copy(_:)", "NSText.paste(_:)", "NSText.selectAll(_:)", "pageZoom"):
+        require(token in swift_src, "missing MAC-APP-10 HostApp.swift requirement: " + token)
+    require("allowedFileTypes" not in swift_src, "deprecated allowedFileTypes must be removed")
+    return {
+        "wbNotebookPersisted": True, "previewBlobStripped": True,
+        "corruptStateBackedUp": baks[0].name, "chineseInternalErrorMapped": True,
+        "qaHiddenByDefault": True, "swiftHardeningAudited": True,
+    }
+
+
+def run_mac11_scenarios(client, tmp_root):
+    """MAC-APP-11 (v2.14.0): 300/600 DPI PNG + vector PDF + clipboard copy + WB Marker + compact tabs + P= fix."""
+    project = client.call("project.create_demo", {"parent": str(tmp_root)})
+    proj_dir = Path(project["projectPath"])
+    def raster(scale):
+        return base64.b64encode(synthetic_png(1004*scale, 703*scale, bytes([15, 225])*(502*703*scale*scale))).decode()
+    sample_svg = '<svg viewBox="0 0 600 420"><rect x="0" y="0" width="600" height="420" fill="#ffffff"/><rect x="120" y="100" width="80" height="220" fill="#2B4C7E"/><line x1="160" y1="70" x2="160" y2="100" stroke="#111827" stroke-width="2"/><circle cx="160" cy="140" r="4" fill="#B84231"/></svg>'
+    p300 = client.call("export.save_asset", {"projectId": project["projectId"], "format": "png", "name": "../../escape/图A", "dpi": 300, "widthMm": 85, "svg": sample_svg, "dataBase64": raster(1)})
+    p300_2 = client.call("export.save_asset", {"projectId": project["projectId"], "format": "png", "name": "../../escape/图A", "dpi": 300, "widthMm": 85, "svg": sample_svg, "dataBase64": raster(1)})
+    p600 = client.call("export.save_asset", {"projectId": project["projectId"], "format": "png", "name": "图A", "dpi": 600, "widthMm": 85, "svg": sample_svg, "dataBase64": raster(2)})
+    require(p300["savedPath"].startswith("exports/") and ".." not in p300["savedPath"], "export path traversal guard failed")
+    require(p300["savedPath"] != p300_2["savedPath"] and p300_2["fileName"].endswith("-300dpi-2.png"), "PNG non-overwrite suffix failed")
+    require(p600["widthPx"] == p300["widthPx"] * 2 and p600["heightPx"] == p300["heightPx"] * 2,
+            "600 DPI dimensions must be exact 2x of 300 DPI")
+    png300_bytes = (proj_dir / p300["savedPath"]).read_bytes()
+    png600_bytes = (proj_dir / p600["savedPath"]).read_bytes()
+    require(png300_bytes.startswith(b"\x89PNG\r\n\x1a\n") and b"pHYs" in png300_bytes, "300 DPI PNG missing header/pHYs")
+    require(struct.pack(">II", 11811, 11811) in png300_bytes and struct.pack(">II", 23622, 23622) in png600_bytes,
+            "PNG pHYs chunk must encode 300/600 DPI")
+
+    pdf1 = client.call("export.save_asset", {"projectId": project["projectId"], "format": "pdf", "name": "图A", "dpi": 300, "widthMm": 175, "svg": sample_svg})
+    pdf2 = client.call("export.save_asset", {"projectId": project["projectId"], "format": "pdf", "name": "图A", "dpi": 300, "widthMm": 175, "svg": sample_svg})
+    pdf_bytes = (proj_dir / pdf1["savedPath"]).read_bytes()
+    require(pdf_bytes.startswith(b"%PDF-") and b"/MediaBox" in pdf_bytes and b"%%EOF" in pdf_bytes, "invalid PDF structure")
+    require(pdf1["savedPath"] != pdf2["savedPath"] and pdf2["fileName"].endswith("-2.pdf"), "PDF non-overwrite suffix failed")
+
+    # Verify newly created demo report.docx does not contain duplicate "P = P =".
+    doc_view = client.call("document.view")
+    all_text = " ".join(b.get("text", "") for b in (doc_view.get("blocks") or []))
+    require("统计结果：" in all_text and "P = P =" not in all_text, "demo report.docx must not contain duplicate P = P =")
+
+    # Persist markerBandNumbers in state.json via wb_notebook.save.
+    nb_res = client.call("wb_notebook.save", {"wbNotebook": {
+        "blots": [{"id": "blot-1", "name": "第 1 块胶", "lanes": [], "strips": [
+            {"slotId": "blot-1-internal-1", "role": "internal", "proteinName": "GAPDH", "markerBandNumbers": [1, 8, 1]}
+        ]}]
+    }})
+    require(nb_res["ok"], "wb_notebook.save markerBandNumbers failed")
+    reopen = client.call("project.open", {"path": str(proj_dir)})
+    require(reopen["wbNotebook"]["blots"][0]["strips"][0]["markerBandNumbers"] == [1, 8],
+            "markerBandNumbers dedupe/sort persistence failed")
+
+    # Swift host source audit for NSPasteboard, OffscreenPdfExporter, revealExport & allowlist.
+    swift_src = ((ROOT / "hosts/mac/HostApp.swift").read_text(encoding="utf-8") + "\n" +
+                 (ROOT / "hosts/mac/ClipboardWriter.swift").read_text(encoding="utf-8"))
+    for token in ("host.copyToClipboard", "host.copyImageToClipboard", "NSPasteboard.general",
+                  "forType: .pdf", "public.svg-image", "forType: .png", "forType: .tiff",
+                  "host.exportPdfFromSvg", "OffscreenPdfExporter", "createPDF(configuration:",
+                  "host.revealExport", "activateFileViewerSelecting", '"export.save_asset"'):
+        require(token in swift_src, "missing MAC-APP-11/13 HostApp.swift requirement: " + token)
+    return {
+        "png300": [p300["widthPx"], p300["heightPx"]], "png600": [p600["widthPx"], p600["heightPx"]],
+        "pdfHeaderValid": True, "nonOverwriteVerified": True, "markerPersisted": True,
+        "demoReportNoDuplicateP": True,
+    }
+
+
+def run_mac11a_scenarios(client, tmp_root, env):
+    """MAC-APP-11A (v2.14.1): wbAutoCrop default off & persist, ROI/split mapping audits, custom color popover."""
+    iso_dir = tmp_root / "mac11a-presets"
+    iso_dir.mkdir(exist_ok=True)
+    iso_presets = iso_dir / "user_presets.json"
+    iso_env = dict(env, LABARCHIVE_USER_PRESETS_PATH=str(iso_presets))
+    proj_dir = Path(client.call("project.create_demo", {"parent": str(iso_dir)})["projectPath"])
+    bf_rel = "images/p11a_bf_wb.png"
+    (proj_dir / bf_rel).write_bytes(_synth_full_field_wb_png(darkbox=False, n_lanes=6))
+
+    # 1. Fresh isolated user_presets.json defaults wbAutoCrop=False; 4:3 opens uncropped.
+    c1 = RPCClient(BRIDGE, iso_dir, iso_env, os.devnull)
+    try:
+        p0 = c1.call("presets.get", {})
+        require(p0.get("wbAutoCrop") is False, "wbAutoCrop must default to False")
+        c1.call("project.open", {"path": str(proj_dir)})
+        full_open = c1.call("wb_slot.open", {"slotId": "p11a-full", "path": bf_rel})
+        require(full_open["cropRoi"] is None and not full_open["autoCropped"] and full_open["previewWidth"] == 960,
+                "4:3 image must stay full uncropped when wbAutoCrop is False")
+        # Manual autoCrop=True override still works even when switch is False.
+        man_auto = c1.call("wb_slot.open", {"slotId": "p11a-man", "path": bf_rel, "autoCrop": True})
+        require(man_auto["autoCropped"] and man_auto["cropRoi"] is not None and man_auto["previewWidth"] < 700,
+                "explicit autoCrop=True must work even when wbAutoCrop is False")
+        # Persist wbAutoCrop=True.
+        p1 = c1.call("presets.settings", {"wbAutoCrop": True})
+        require(p1.get("wbAutoCrop") is True, "presets.settings failed to enable wbAutoCrop")
+    finally:
+        c1.close()
+
+    # 2. Fresh runtime reopen restores wbAutoCrop=True and auto-crops 4:3 image.
+    c2 = RPCClient(BRIDGE, iso_dir, iso_env, os.devnull)
+    try:
+        p2 = c2.call("presets.get", {})
+        require(p2.get("wbAutoCrop") is True, "wbAutoCrop=True did not persist across restart")
+        c2.call("project.open", {"path": str(proj_dir)})
+        auto_open = c2.call("wb_slot.open", {"slotId": "p11a-on", "path": bf_rel})
+        require(auto_open["autoCropped"] and auto_open["cropRoi"] is not None,
+                "wbAutoCrop=True must auto-crop new 4:3 image on open")
+    finally:
+        c2.close()
+
+    # 3. Static audits for pixel-exact ROI/split mapping, anchored color popover, zero native <input type="color">, allowlist.
+    prism_js = (ROOT / "hosts/mac/web/prism.js").read_text(encoding="utf-8")
+    app_js = (ROOT / "hosts/mac/web/app.js").read_text(encoding="utf-8")
+    app_css = (ROOT / "hosts/mac/web/app.css").read_text(encoding="utf-8")
+    app_html = (ROOT / "hosts/mac/web/app.html").read_text(encoding="utf-8")
+    swift_src = (ROOT / "hosts/mac/HostApp.swift").read_text(encoding="utf-8")
+    for label, text in (("prism.js", prism_js), ("app.js", app_js), ("app.html", app_html)):
+        require(not re.search(r'type\s*=\s*["\']color["\']', text, re.I),
+                label + " must not contain native <input type='color'>")
+    for token in ("getScreenCTM", "nbClientToSplitPos", "nbRoiNormFromRect", "nbSplitNeighborBounds", "nb-auto-crop-toggle"):
+        require(token in app_js, "missing MAC-APP-11A app.js requirement: " + token)
+    for token in (".wb-nb-roi-stage", ".wb-nb-drawer-strip", ".prism-color-popover", "flex-wrap: nowrap"):
+        require(token in app_css, "missing MAC-APP-11A app.css requirement: " + token)
+    require('"presets.settings"' in swift_src, "HostApp.swift missing presets.settings allowlist")
+    return {
+        "wbAutoCropDefaultFalse": True,
+        "wbAutoCropPersistAcrossRestart": True,
+        "manualAutoCropOverride": True,
+        "zeroNativeColorInputs": True,
+        "coordAndPopoverAudited": True,
+    }
+
+
+def run_mac11b_scenarios():
+    """MAC-APP-11B (v2.14.2): Fixed-anchor title editor portal & Excel-grade Prism data table audits."""
+    prism_js = (ROOT / "hosts/mac/web/prism.js").read_text(encoding="utf-8")
+    app_css = (ROOT / "hosts/mac/web/app.css").read_text(encoding="utf-8")
+    app_js = (ROOT / "hosts/mac/web/app.js").read_text(encoding="utf-8")
+    for token in ("computeCanvasEditPos", "syncCanvasEditorPortal", "removeCanvasEditorPortal",
+                  "p-canvas-edit-host", "selectionToTsv", "parseTabular", "computeFillEdits",
+                  "computeSelectionStats", "paintSelectionClasses", "enterEditMode",
+                  "data-pfill-handle", "data-pselect-all", "insertGrpBefore", "insertGrpAfter",
+                  "history.undo", "history.redo"):
+        require(token in prism_js, "missing MAC-APP-11B prism.js requirement: " + token)
+    for token in (".prism-canvas-edit-host", ".prism-canvas-inline-edit", "is-in-range",
+                  "sel-top", "sel-bottom", "sel-left", "sel-right", ".prism-fill-handle",
+                  ".is-fill-preview", ".prism-sel-stats"):
+        require(token in app_css, "missing MAC-APP-11B app.css requirement: " + token)
+    require("event.defaultPrevented" in app_js, "app.js Cmd+Z must defer when Prism already handled it")
+    return {"titlePortalAudited": True, "excelTableAudited": True, "cmdZDeferAudited": True}
+
+
+def run_mac12_scenarios(client, tmp_root):
+    """MAC-APP-12 (v2.15.0): uniform_box vs real ImageJ1 1.54p, tilt/ROI stability, 16-bit, saturation, persistence."""
+    import math as _math
+    from runtime.wb_box_quant import (
+        decode_gray_native, detect_uniform_boxes, measure_box_with_ring,
+        rotate_native_bilinear, write_native_gray_png,
+    )
+    from runtime.gel_profile import analyze_pixels as _gp_analyze
+    from runtime.image_channels import _png_gray_depth
+
+    proj_dir = Path(client.call("project.create_demo", {"parent": str(tmp_root)})["projectPath"])
+    # 1. Exact ImageJ1 1.54p measure_roi reconciliation (< 1e-6) on BOTH dark_bands & bright_bands!
+    def _write_png8(p, w, h, buf):
+        p.write_bytes(_png_gray_depth(w, h, bytes(buf), 8))
+
+    w, h = 160, 80
+    dark_buf = bytearray([220] * (w * h))
+    for y in range(h):
+        for x in range(w):
+            # Strong linear horizontal background gradient!
+            bg = max(140, min(245, int(235 - x * 0.45)))
+            dark_buf[y * w + x] = bg
+    for y in range(30, 50):
+        for x in range(50, 110):
+            dark_buf[y * w + x] = max(0, dark_buf[y * w + x] - 115)
+    p_dark = proj_dir / "images/p12_ij_dark.png"
+    _write_png8(p_dark, w, h, dark_buf)
+    # Measure identical box + upper/lower rings via real built-in ImageJ1!
+    box = {"x": 50, "y": 30, "width": 60, "height": 20}
+    bg_px = 8
+    m_dark = measure_box_with_ring(w, h, dark_buf, box, polarity="dark_bands", bg_band_px=bg_px, max_val=255)
+    client.call("image.open", {"path": "images/p12_ij_dark.png"})
+    def _ij_rect(rx, ry, rw, rh):
+        client.call("image.roi", {"x": rx, "y": ry, "width": rw, "height": rh})
+        return client.call("image.measure")["measurement"]
+    ij_box = _ij_rect(50, 30, 60, 20)
+    ij_up = _ij_rect(50, 22, 60, 8)
+    ij_lo = _ij_rect(50, 50, 60, 8)
+    ij_area = float(ij_box["areaPx"])
+    ij_int_den = float(ij_box["intDen"])
+    ij_bg_raw = (float(ij_up["intDen"]) + float(ij_lo["intDen"])) / (
+        float(ij_up["areaPx"]) + float(ij_lo["areaPx"])
+    )
+    ij_net_dark = abs(ij_int_den - ij_area * ij_bg_raw)
+    diff_dark = abs(m_dark["netIntDen"] - ij_net_dark)
+    require(diff_dark < 1e-6, f"dark_bands uniform_box vs ImageJ1 mismatch: {diff_dark}")
+
+    # Bright bands (inverted) vs real ImageJ1!
+    bright_buf = bytearray(255 - v for v in dark_buf)
+    p_bright = proj_dir / "images/p12_ij_bright.png"
+    _write_png8(p_bright, w, h, bright_buf)
+    m_bright = measure_box_with_ring(w, h, bright_buf, box, polarity="bright_bands", bg_band_px=bg_px, max_val=255)
+    client.call("image.open", {"path": "images/p12_ij_bright.png"})
+    ij_b = _ij_rect(50, 30, 60, 20)
+    ij_bu = _ij_rect(50, 22, 60, 8)
+    ij_bl = _ij_rect(50, 50, 60, 8)
+    ij_bg_b = (float(ij_bu["intDen"]) + float(ij_bl["intDen"])) / (
+        float(ij_bu["areaPx"]) + float(ij_bl["areaPx"])
+    )
+    ij_net_bright = float(ij_b["intDen"]) - float(ij_b["areaPx"]) * ij_bg_b
+    diff_bright = abs(m_bright["netIntDen"] - ij_net_bright)
+    require(diff_bright < 1e-6, f"bright_bands uniform_box vs ImageJ1 mismatch: {diff_bright}")
+
+    # 2. Tilted 3 deg + strong background gradient + dirty corner + 2x ROI height stability!
+    tw, th = 460, 180
+    tilt_buf = bytearray(tw * th)
+    for y in range(th):
+        for x in range(tw):
+            bg = max(120, min(250, int(238 - x * 0.14 - (y - 90) * 0.08)))
+            tilt_buf[y * tw + x] = bg
+    # Dirty corner speck far outside bands.
+    for y in range(10, 28):
+        for x in range(tw - 40, tw - 10):
+            tilt_buf[y * tw + x] = 25
+    # 4 equal-intensity bands tilted ~3 deg downward right.
+    for i in range(4):
+        cx = 72 + i * 96
+        cy = int(round(78 + (cx - 72) * _math.tan(_math.radians(3.0))))
+        for y in range(cy - 6, cy + 7):
+            for x in range(cx - 18, cx + 19):
+                dx = abs(x - cx) / 22.0
+                dy = abs(y - cy) / 9.0
+                tilt_buf[y * tw + x] = max(20, tilt_buf[y * tw + x] - int(round(105 * max(0.0, 1 - dx * 0.6) * max(0.0, 1 - dy * 0.5))))
+    roi_short = {"x": 20, "y": 52, "width": 400, "height": 68}
+    roi_tall = {"x": 20, "y": 16, "width": 400, "height": 136}
+    ub_short = detect_uniform_boxes(tw, th, tilt_buf, roi=roi_short, polarity="dark_bands")
+    ub_tall = detect_uniform_boxes(tw, th, tilt_buf, roi=roi_tall, polarity="dark_bands")
+    require(ub_short["peakCount"] == 4 and ub_tall["peakCount"] == 4, "tilted gel must detect 4 bands in both ROIs")
+    s_vals = [b["netIntDen"] for b in ub_short["bands"]]
+    t_vals = [b["netIntDen"] for b in ub_tall["bands"]]
+    s_rel = [v / s_vals[0] for v in s_vals]
+    t_rel = [v / t_vals[0] for v in t_vals]
+    require(max(abs(a - b) for a, b in zip(s_rel, t_rel)) < 0.05,
+            f"doubling outer ROI height must keep uniform_box ratios stable: {s_rel} vs {t_rel}")
+    require(max(abs(r - 1.0) for r in s_rel) < 0.12, f"equal tilted bands must stay tight: {s_rel}")
+    require(1.8 <= ub_short["estimatedTiltDeg"] <= 4.2 and -4.2 <= ub_short["suggestedRotationDeg"] <= -1.8,
+            f"tilt estimation failed: {ub_short['estimatedTiltDeg']} / {ub_short['suggestedRotationDeg']}")
+
+    # 3. Native 16-bit PNG dynamic range preserved (NOT crushed by /257!) + 16-bit bilinear rotation!
+    p16 = proj_dir / "images/p12_16bit.png"
+    px16 = [60000] * (200 * 80)
+    for i, val in enumerate((10000, 10128)):
+        cx = 60 + i * 80
+        for y in range(28, 52):
+            for x in range(cx - 14, cx + 15):
+                px16[y * 200 + x] = val
+    write_native_gray_png(p16, 200, 80, px16, 16)
+    dec16 = decode_gray_native(p16, "gray")
+    require(dec16["bitDepth"] == 16 and dec16["maxVal"] == 65535, "16-bit PNG must preserve depth=16")
+    slot16 = client.call("wb_slot.open", {"slotId": "p12-16bit", "path": "images/p12_16bit.png", "quantMethod": "uniform_box"})
+    require(slot16["bitDepth"] == 16 and slot16["maxVal"] == 65535, "wb_slot.open must preserve 16-bit")
+    n0, n1 = slot16["profile"]["bands"][0]["netIntDen"], slot16["profile"]["bands"][1]["netIntDen"]
+    require(abs(n0 - n1) > 1000.0, f"16-bit fine delta (10000 vs 10128) must NOT be crushed to 0: {n0} vs {n1}")
+    peak16 = client.call("wb_slot.open", {"slotId":"peak16","path":"images/p12_16bit.png",
+                        "quantMethod":"profile_peak","polarity":"dark_bands","autoCrop":False})["profile"]
+    require(peak16["preprocessing"].startswith("16-bit") and peak16["bitDepth"]==16 and peak16["maxVal"]==65535 and
+            abs(peak16["raw"][60]-peak16["raw"][140]-128*24/80)<1e-7, "16-bit peak lost low bits")
+    rw16, rh16, rpx16 = rotate_native_bilinear(200, 80, dec16["pixelsNative"], 16, -3.5, "FFFFFF")
+    require(len(rpx16) == rw16 * rh16 and max(rpx16) > 50000 and min(rpx16) < 15000, "16-bit bilinear rotation preserved")
+
+    # 4. Saturation (> 5%) warning on dark & bright bands.
+    sat_buf = bytearray([220] * (120 * 60))
+    for y in range(20, 40):
+        for x in range(40, 80):
+            sat_buf[y * 120 + x] = 0 if (x < 50) else 80  # 25% saturated!
+    ms = measure_box_with_ring(120, 60, sat_buf, {"x": 40, "y": 20, "width": 40, "height": 20},
+                               polarity="dark_bands", bg_band_px=6, max_val=255)
+    require(ms["saturatedPct"] > 0.2 and ms["saturatedWarning"] is True, "dark saturation warning failed")
+
+    # 5. Persistence of MAC-APP-12 wbNotebook fields.
+    sv = client.call("wb_notebook.save", {"wbNotebook": {"blots": [{"id": "blot-1", "name": "第 1 块胶", "lanes": [], "strips": [
+        {"slotId": "blot-1-internal-1", "role": "internal", "proteinName": "GAPDH",
+         "quantMethod": "uniform_box", "boxW": 46, "boxH": 28, "bgBandPx": 10, "bgMethod": "ring_median",
+         "customBoxes": [{"cx": 50.5, "cy": 40.2}], "firstLaneMarker": True,
+         "visualBrightness": 1.6, "visualContrast": 1.4}
+    ]}]}})
+    require(sv["ok"], "wb_notebook.save MAC-APP-12 fields failed")
+    reopen = client.call("project.open", {"path": str(proj_dir)})
+    rs = reopen["wbNotebook"]["blots"][0]["strips"][0]
+    require(rs["quantMethod"] == "uniform_box" and rs["boxW"] == 46 and rs["boxH"] == 28 and
+            rs["bgBandPx"] == 10 and rs["bgMethod"] == "ring_median" and rs["firstLaneMarker"] is True and
+            abs(rs["visualBrightness"] - 1.6) < 1e-6 and abs(rs["visualContrast"] - 1.4) < 1e-6,
+            "MAC-APP-12 wbNotebook persistence failed")
+
+    return {
+        "nativePeakDelta": round(peak16["raw"][60]-peak16["raw"][140], 6),
+        "imagejDarkDiff": diff_dark,
+        "imagejBrightDiff": diff_bright,
+        "tiltedRelShort": [round(v, 3) for v in s_rel],
+        "tiltedRelTall": [round(v, 3) for v in t_rel],
+        "estimatedTiltDeg": ub_short["estimatedTiltDeg"],
+        "bit16PreservedDelta": round(abs(n0 - n1), 1),
+        "saturationPct": round(ms["saturatedPct"], 3),
+        "persistenceVerified": True,
+    }
+
+
+def run_mac12a_scenarios(client, tmp_root):
+    """MAC-APP-12A (v2.15.1): initialEmpty 0-box default, manual autoDetectBoxes, untouched wb_box_quant."""
+    from runtime.image_channels import _png_gray_depth
+    proj_dir = Path(client.call("project.create_demo", {"parent": str(tmp_root)})["projectPath"])
+    w, h = 360, 100
+    buf = bytearray([238] * (w * h))
+    for i in range(4):
+        cx = 56 + i * 82
+        for y in range(38, 62):
+            for x in range(cx - 14, cx + 15):
+                buf[y * w + x] = 100
+    p = proj_dir / "images/p12a_strip.png"
+    p.write_bytes(_png_gray_depth(w, h, bytes(buf), 8))
+    # 1. initialEmpty=True skips auto-detection cleanly -> 0 boxes, boxW=None, boxH=None.
+    e0 = client.call("wb_slot.open", {"slotId": "p12a-empty", "path": "images/p12a_strip.png", "initialEmpty": True})
+    require(e0["profile"]["bands"] == [] and e0["profile"]["boxes"] == [] and
+            e0["profile"]["boxW"] is None and e0["profile"]["boxH"] is None,
+            "initialEmpty=True must return 0 boxes and null boxW/boxH")
+    # 2. Manual autoDetectBoxes=True finds 4 bands on explicit request.
+    det = client.call("wb_slot.update", {"slotId": "p12a-empty", "autoDetectBoxes": True})
+    require(len(det["profile"]["bands"]) == 4 and det["profile"]["boxW"] > 0 and det["profile"]["boxH"] > 0,
+            "manual autoDetectBoxes=True must detect 4 bands")
+    # 3. Default wb_slot.open without initialEmpty keeps backwards-compatible auto-detection.
+    bc = client.call("wb_slot.open", {"slotId": "p12a-compat", "path": "images/p12a_strip.png"})
+    require(len(bc["profile"]["bands"]) == 4, "omitting initialEmpty must remain backwards compatible")
+    # 4. Clearing to customBoxes=[] stays 0 boxes even after rotation!
+    clr = client.call("wb_slot.update", {"slotId": "p12a-empty", "customBoxes": [], "boxW": None, "boxH": None})
+    require(clr["profile"]["bands"] == [] and clr["profile"]["boxes"] == [], "clear boxes failed")
+    rot0 = client.call("wb_slot.update", {"slotId": "p12a-empty", "rotationDeg": 0.5})
+    require(rot0["profile"]["bands"] == [], "rotating a 0-box strip must not auto-spawn boxes")
+    # 5. Persistence of empty customBoxes: [] survives save -> reopen.
+    sv = client.call("wb_notebook.save", {"wbNotebook": {"blots": [{"id": "blot-1", "name": "第 1 块胶", "lanes": [], "strips": [
+        {"slotId": "blot-1-internal-1", "role": "internal", "proteinName": "GAPDH",
+         "quantMethod": "uniform_box", "boxW": None, "boxH": None, "customBoxes": []}
+    ]}]}})
+    require(sv["ok"], "save 0-box strip failed")
+    reopen = client.call("project.open", {"path": str(proj_dir)})
+    rs = reopen["wbNotebook"]["blots"][0]["strips"][0]
+    require(rs["customBoxes"] == [] and rs["boxW"] is None and rs["boxH"] is None, "reopen lost 0-box state")
+    return {"initialEmptyVerified": True, "manualAutoDetectVerified": True, "rotateEmptyStaysEmpty": True}
+
+
+def run_mac12b_scenarios(client, tmp_root):
+    """MAC-APP-12B (v2.15.2): rotation speed gates (1344x1096 8-bit/16-bit) & box preservation on rotation."""
+    import statistics
+    import time
+    from runtime.image_channels import _png_gray_depth
+    proj_dir = Path(client.call("project.create_demo", {"parent": str(tmp_root)})["projectPath"])
+    w, h = 1344, 1096
+    row8 = bytes([236] * w)
+    buf8 = bytearray(row8 * h)
+    for i in range(4):
+        cx = 260 + i * 270
+        for y in range(520, 576):
+            off = y * w + cx - 45
+            buf8[off:off + 90] = bytes([95] * 90)
+    (proj_dir / "images/p12b_8bit.png").write_bytes(_png_gray_depth(w, h, bytes(buf8), 8))
+
+    buf16 = bytearray(w * h * 2)
+    hi_bg = (60000).to_bytes(2, "big")
+    buf16[:] = hi_bg * (w * h)
+    hi_band = (18000).to_bytes(2, "big")
+    for i in range(4):
+        cx = 260 + i * 270
+        for y in range(520, 576):
+            off = (y * w + cx - 45) * 2
+            buf16[off:off + 180] = hi_band * 90
+    (proj_dir / "images/p12b_16bit.png").write_bytes(_png_gray_depth(w, h, bytes(buf16), 16))
+
+    # 1. Warm 8-bit rotation speed gate: 5 runs median MUST be < 200 ms.
+    client.call("wb_slot.open", {"slotId": "p12b-8", "path": "images/p12b_8bit.png", "initialEmpty": True})
+    times8 = []
+    for k in range(5):
+        ang = 2.5 if k % 2 == 0 else -2.0
+        t0 = time.perf_counter()
+        out = client.call("wb_slot.update", {"slotId": "p12b-8", "rotationDeg": ang})
+        times8.append((time.perf_counter() - t0) * 1000.0)
+        require(out["profile"]["bands"] == [], "8-bit 0-box rotation spawned boxes")
+    med8 = round(statistics.median(times8), 2)
+    require(med8 < 200.0, f"8-bit 1344x1096 rotation median {med8} ms exceeded 200 ms gate: {times8}")
+
+    # 2. Warm 16-bit rotation speed gate: 5 runs median MUST be < 350 ms.
+    client.call("wb_slot.open", {"slotId": "p12b-16", "path": "images/p12b_16bit.png", "initialEmpty": True})
+    times16 = []
+    for k in range(5):
+        ang = 2.5 if k % 2 == 0 else -2.0
+        t0 = time.perf_counter()
+        out = client.call("wb_slot.update", {"slotId": "p12b-16", "rotationDeg": ang})
+        times16.append((time.perf_counter() - t0) * 1000.0)
+        require(out["bitDepth"] == 16 and out["profile"]["bands"] == [], "16-bit depth/0-box lost on rotation")
+    med16 = round(statistics.median(times16), 2)
+    require(med16 < 350.0, f"16-bit 1344x1096 rotation median {med16} ms exceeded 350 ms gate: {times16}")
+
+    # 3. Rotating a strip with manual boxes preserves exact box count and uniform size (NO auto-detect!).
+    client.call("wb_slot.update", {"slotId": "p12b-8", "rotationDeg": 0.0,
+                                   "boxW": 92, "boxH": 58,
+                                   "customBoxes": [{"cx": 260, "cy": 548}, {"cx": 530, "cy": 548}]})
+    rot_kept = client.call("wb_slot.update", {"slotId": "p12b-8", "rotationDeg": 3.0})
+    require(len(rot_kept["profile"]["bands"]) == 2 and
+            rot_kept["profile"]["boxW"] == 92 and rot_kept["profile"]["boxH"] == 58,
+            "rotation must preserve 2 manual boxes and boxW/boxH without auto-detecting 4/8 bands")
+    return {"rot8bitMedianMs": med8, "rot8bitRunsMs": [round(x, 2) for x in times8],
+            "rot16bitMedianMs": med16, "rot16bitRunsMs": [round(x, 2) for x in times16],
+            "boxesPreservedOnRotation": True}
+
+
+def release_checks(client, root):
+    import threading
+    from runtime.export_assets import save_export_asset
+    p = client.call("project.create_demo", {"parent": str(root)})
+    folder = Path(p["projectPath"])
+    white = base64.b64encode(synthetic_png(3, 2, b"\xff"*6)).decode()
+    ink = base64.b64encode(synthetic_png(3, 2, b"\x22"*6)).decode()
+    for fmt, payload, pid in (("png", white, p["projectId"]), ("png", "", p["projectId"]),
+                              ("pdf", base64.b64encode(b"%PDF-1.4\n%%EOF").decode(), p["projectId"]),
+                              ("png", ink, "other"), ("png", ink, None)):
+        res = client.raw("export.save_asset", {"format": fmt, "projectId": pid, "dataBase64": payload})
+        require(not res["ok"] and res["error"]["reason"] == ("project_changed" if pid != p["projectId"] else "export_failed"),
+                "invalid export accepted or wrong reason")
+    outputs = []
+    def export_one():
+        try:
+            outputs.append(save_export_asset(root/"race", "png", "same", data_base64=ink))
+        except Exception:
+            outputs.append({"fileName": None})
+    threads = [threading.Thread(target=export_one) for _ in range(12)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    require(all(r["fileName"] for r in outputs), "concurrent PNG export failed")
+    require(len({r["fileName"] for r in outputs}) == 12, "collision during simultaneous export")
+    path = "images/regression.png"
+    (folder/path).write_bytes(synthetic_lane_png()[0])
+    slot = client.call("wb_slot.open", {"slotId":"release", "path":path, "quantMethod":"profile_peak", "autoCrop":False})
+    strip = {"slotId":"release", "proteinName":"release", "bands":[{"number":2}, {"number":3,"included":False}, {"number":4}]}
+    def sync(*items):
+        return client.call("wb_slot.sync_blot", {"blotId":"R", "strips":list(items)})
+    first = sync(strip)
+    require(first["savedCount"] == 2, "marker or excluded lane retained")
+    state = folder/".labarchive_workstation/state.json"
+    before = state.read_bytes()
+    failed = client.raw("wb_slot.sync_blot", {"blotId":"R", "strips":[dict(strip,bands=[]), {"slotId":"invalid"}]})
+    require(not failed["ok"] and state.read_bytes()==before and sync()["grid"]["rows"] == first["grid"]["rows"],
+            "failed batch leaked partial rows")
+    sent = client.call("wb_slot.send_to_prism", {"blotIds":["R"],"excludedPairKeys":["R::2","R::4"],
+                       "targets":[{"targetProtein":"release"}]})
+    require(not sent["created"], "excluded lanes imported without internal reference")
+    cleared = sync(dict(strip,bands=[]))
+    require(cleared["savedCount"]==0 and not any(r["cells"].get("AR",{}).get("value")=="release"
+            for r in cleared["grid"]["rows"]), "empty list retained prior rows")
+    roi = {"x": 100,"y":20,"width":200,"height":60}
+    client.call("wb_slot.update", {"slotId":"release","cropRoi":roi,"quantMethod":"uniform_box","customBoxes":[]})
+    rotated = client.call("wb_slot.update", {"slotId":"release","rotationDeg":90})
+    require(rotated["cropRoi"] == {"x":69,"y":100,"width":60,"height":200}, "manual crop did not rotate")
+    refreshed = client.call("wb_slot.update", {"slotId":"release","previewVersion":slot["previewVersion"]})
+    require(not refreshed["previewUnchanged"] and refreshed["previewDataURL"]==rotated["previewDataURL"], "stale preview reused")
+    client.call("project.open", {"path":str(folder)})
+    reopened = client.call("grid.view", {"role":"wb"})
+    require(not any(row["cells"].get("AR",{}).get("value")=="release" for row in reopened["rows"]),
+            "reopen restored cleared rows")
+    return dict(reopened=True, invalidExportsRejected=5, concurrentFiles=12, whitelist=True, rollback=True,
+                excludedWithoutReference=True, emptyCleared=True, rotatedRoi=rotated["cropRoi"], stalePreviewRefreshed=True)
+
+
+def run_mac12c_scenarios(client, tmp_root):
+    """MAC-APP-12C (v2.15.3): full latency gate table on 1344x1096 + previewUnchanged + 0.0 formula diff."""
+    import statistics
+    import time
+    from runtime.image_channels import _png_gray_depth
+    from runtime.wb_box_quant import detect_uniform_boxes
+    proj_dir = Path(client.call("project.create_demo", {"parent": str(tmp_root)})["projectPath"])
+    w, h = 1344, 1096
+    buf8 = bytearray(bytes([236] * w) * h)
+    for i in range(4):
+        cx = 260 + i * 270
+        for y in range(520, 576):
+            off = y * w + cx - 45
+            buf8[off:off + 90] = bytes([95] * 90)
+    (proj_dir / "images/p12c_8.png").write_bytes(_png_gray_depth(w, h, bytes(buf8), 8))
+
+    def bench_median(fn, runs=5):
+        vals = []
+        last = None
+        for _ in range(runs):
+            t0 = time.perf_counter()
+            last = fn()
+            vals.append((time.perf_counter() - t0) * 1000.0)
+        return round(statistics.median(vals), 2), [round(x, 2) for x in vals], last
+
+    # 1. Open strip initialEmpty=True < 250 ms.
+    open_med, open_runs, opened = bench_median(
+        lambda: client.call("wb_slot.open", {"slotId": "p12c", "path": "images/p12c_8.png",
+                                             "autoCrop": False, "polarity": "dark_bands", "initialEmpty": True})
+    )
+    require(open_med < 250.0, f"wb_slot.open median {open_med} ms exceeded 250 ms gate: {open_runs}")
+
+    four = [{"cx": 260 + i * 270, "cy": 548} for i in range(4)]
+    three = four[:3]
+    moved = [{"cx": 268, "cy": 550}] + four[1:]
+
+    # 2. Delete 1 box < 30 ms + previewUnchanged=True & zero previewDataURL blob!
+    del_med, del_runs, del_out = bench_median(
+        lambda: client.call("wb_slot.update", {"slotId": "p12c", "quantMethod": "uniform_box", "boxW": 92, "boxH": 58, "customBoxes": three})
+    )
+    require(del_out.get("previewUnchanged") is True and "previewDataURL" not in del_out,
+            "delete box must return previewUnchanged=True without previewDataURL")
+    require(del_med < 30.0, f"delete 1 box median {del_med} ms exceeded 30 ms gate: {del_runs}")
+
+    # 3. Add/stamp 1 box < 30 ms + exact 0.0 diff vs wb_box_quant.detect_uniform_boxes!
+    add_med, add_runs, add_out = bench_median(
+        lambda: client.call("wb_slot.update", {"slotId": "p12c", "quantMethod": "uniform_box", "boxW": 92, "boxH": 58, "customBoxes": four})
+    )
+    require(add_out.get("previewUnchanged") is True and "previewDataURL" not in add_out,
+            "add box must return previewUnchanged=True without previewDataURL")
+    require(add_med < 30.0, f"add 1 box median {add_med} ms exceeded 30 ms gate: {add_runs}")
+    ref = detect_uniform_boxes(w, h, bytes(buf8), bytes(buf8), polarity="dark_bands", box_w=92, box_h=58, custom_boxes=four)
+    diffs = [abs(a["netIntDen"] - b["netIntDen"]) for a, b in zip(add_out["profile"]["bands"], ref["bands"])]
+    require(len(diffs) == 4 and max(diffs) == 0.0, f"fast custom box path diverged from wb_box_quant: {diffs}")
+
+    # 4. Move/resize box < 30 ms + previewUnchanged=True!
+    mv_med, mv_runs, mv_out = bench_median(
+        lambda: client.call("wb_slot.update", {"slotId": "p12c", "quantMethod": "uniform_box", "boxW": 96, "boxH": 60, "customBoxes": moved})
+    )
+    require(mv_out.get("previewUnchanged") is True and "previewDataURL" not in mv_out,
+            "move/resize must return previewUnchanged=True without previewDataURL")
+    require(mv_med < 30.0, f"move/resize median {mv_med} ms exceeded 30 ms gate: {mv_runs}")
+
+    move, _, _ = bench_median(lambda: client.call("wb_slot.update", {"slotId":"p12c","customBoxes":four}))
+    resize, _, _ = bench_median(lambda: client.call("wb_slot.update", {"slotId":"p12c","boxW":90,"boxH":56,"customBoxes":four}))
+    require(max(move,resize)<30, "single move or resize above 30 ms")
+    # 5. Clear all boxes < 30 ms + previewUnchanged=True!
+    clr_med, clr_runs, clr_out = bench_median(
+        lambda: client.call("wb_slot.update", {"slotId": "p12c", "quantMethod": "uniform_box", "customBoxes": [], "boxW": None, "boxH": None})
+    )
+    require(clr_out.get("previewUnchanged") is True and "previewDataURL" not in clr_out and clr_out["profile"]["bands"] == [],
+            "clear all boxes must return previewUnchanged=True and 0 bands")
+    require(clr_med < 30.0, f"clear all boxes median {clr_med} ms exceeded 30 ms gate: {clr_runs}")
+
+    return {
+        "openEmptyMedianMs": open_med, "deleteBoxMedianMs": del_med,
+        "addBoxMedianMs": add_med, "moveResizeMedianMs": mv_med, "moveMs":move, "resizeMs":resize,
+        "clearAllMedianMs": clr_med, "fastVsOrigMaxDiff": max(diffs),
+        "runs": {"open": open_runs, "delete": del_runs, "add": add_runs, "moveResize": mv_runs, "clear": clr_runs},
     }
 
 
@@ -2201,9 +2848,41 @@ def check_frontend_and_arch():
     require(len(ui_replay_result["mac08"]["checks"]) >= 10, "missing MAC-APP-08 UI coverage")
     require(len(ui_replay_result["mac09"]["checks"]) >= 14, "missing MAC-APP-09 notebook UI coverage")
     require(len(ui_replay_result["mac09a"]["checks"]) >= 16, "missing MAC-APP-09A UI coverage")
+    require(len(ui_replay_result["mac10"]["checks"]) >= 14, "missing MAC-APP-10 UI coverage")
+    require(len(ui_replay_result["mac11"]["checks"]) >= 16, "missing MAC-APP-11 UI coverage")
+    require(len(ui_replay_result["mac11a"]["checks"]) >= 16, "missing MAC-APP-11A UI coverage")
+    require(len(ui_replay_result["mac11b"]["checks"]) >= 45, "missing MAC-APP-11B UI coverage")
+    require(len(ui_replay_result["mac12"]["checks"]) >= 25, "missing MAC-APP-12 UI coverage")
+    require(len(ui_replay_result["mac12a"]["checks"]) >= 20, "missing MAC-APP-12A UI coverage")
+    require(len(ui_replay_result["mac12b"]["checks"]) >= 14, "missing MAC-APP-12B UI coverage")
     require(ui_replay_result.get("pass") is True and ui_replay_result.get("baselineConfirmed") is True
             and ui_replay_result.get("fixedConfirmed") is True,
             "Node did not reproduce the step 1->2 data path and replay the V2.7 profile/rotation UI")
+
+    edge_script = ROOT / "tests/mac_app/edge_headless_verify.js"
+    edge_run = subprocess.run([node, str(edge_script), str(APP)],
+                              cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=120)
+    require(edge_run.returncode == 0, "Headless Edge verification failed: " + edge_run.stderr)
+    edge_result = json.loads(edge_run.stdout)
+    require(edge_result.get("pass") is True and len(edge_result.get("checks", [])) >= 30,
+            "Headless Edge verification incomplete")
+
+    # Isolated macOS NSPasteboard.withUniqueName() verification (never touches NSPasteboard.general!).
+    with tempfile.TemporaryDirectory(prefix="mac-app-clipboard-") as tmp_cb:
+        cb_bin = Path(tmp_cb) / "clipboard-harness"
+        compile_cb = subprocess.run(
+            ["/usr/bin/swiftc", "-parse-as-library", "-framework", "AppKit", "-framework", "Foundation",
+             str(ROOT / "hosts/mac/ClipboardWriter.swift"),
+             str(ROOT / "tests/mac_app/clipboard_harness.swift"), "-o", str(cb_bin)],
+            cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        require(compile_cb.returncode == 0, "Swift clipboard harness compile failed: " + compile_cb.stdout)
+        cb_run = subprocess.run([str(cb_bin)], cwd=str(ROOT),
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=30)
+        require(cb_run.returncode == 0, "Swift clipboard harness failed: " + cb_run.stderr)
+        cb_result = json.loads(cb_run.stdout)
+        require(cb_result.get("result") == "PASS" and cb_result.get("isolated") is True and
+                cb_result.get("vectorHasTiff") is False and cb_result.get("bitmapHasPdf") is False,
+                "Isolated NSPasteboard check failed")
 
     with tempfile.TemporaryDirectory(prefix="mac-app-swift-reader-") as tmp:
         reader_bin = Path(tmp) / "line-reader-harness"
@@ -2254,7 +2933,7 @@ def check_frontend_and_arch():
     require(len(ui_replay_result["prism"]["checks"])>=40 and ui_replay_result["prism"]["packagedBridge"],"Prism event coverage")
     require("host.importImages" in swift and "chooseImagesForImport" in swift and
             'panel.allowsMultipleSelection = true' in swift and
-            'panel.allowedFileTypes = ["png", "tif", "tiff", "jpg", "jpeg"]' in swift and
+            'panel.allowedContentTypes = [.png, .tiff, .jpeg]' in swift and
             (allowed_match is not None and '"project.import_images"' not in allowed_match.group(1) and
              '"host.importImages"' not in allowed_match.group(1)),
             "native image import must use a multi-select NSOpenPanel and keep import RPC outside web allowlist")
@@ -2289,6 +2968,8 @@ def check_frontend_and_arch():
         contrast.append({"pair": [colors[fg],colors[bg]], "ratio":round(ratio,2), "threshold":minimum})
     return {"selectionAndInputs":policy, "hudContrast":contrast, "nodeCheck": "PASS", "inlineScriptCount": len(inline),
             "nodeBridgeSimulation": ui_replay_result,
+            "edgeHeadless": edge_result,
+            "clipboardHarness": cb_result,
             "swiftLineReader": {"compileExit": compile_reader.returncode,
                                 "harnessExit": reader_run.returncode,
                                 "result": reader_result},
@@ -2333,22 +3014,22 @@ def check_packaged_resources():
                 "final app package web resource differs from source: " + name)
     require(sha(web / "prism-ux-v2.9.css") == sha(ROOT / "docs/workstation/ui/v2.9-prism-ux/prism-ux-v2.9.css"),
             "packaged prism-ux-v2.9.css differs from design source")
-    for name in ("image_channels.py", "sample_images.py", "mac_bridge.py", "gel_profile.py", "wb_pairing.py", "user_presets.py", "prism_workspace.py", "prism_stats_ext.py", "prism_svg.py"):
+    for name in ("image_channels.py", "sample_images.py", "mac_bridge.py", "wb_box_quant.py", "export_assets.py", "gel_profile.py", "wb_pairing.py", "user_presets.py", "prism_workspace.py", "prism_stats_ext.py", "prism_svg.py"):
         require((runtime / name).is_file() and sha(runtime / name) == sha(ROOT / "runtime" / name),
                 "final app package runtime resource differs from source: " + name)
     plist = json.loads(subprocess.check_output(
         ["/usr/bin/plutil", "-convert", "json", "-o", "-", str(APP / "Contents/Info.plist")]))
-    require(plist["CFBundleShortVersionString"] == "2.12.1" and plist["CFBundleVersion"] == "12",
+    require(plist["CFBundleShortVersionString"] == "0.1.0" and plist["CFBundleVersion"] == "22",
             "wrong version or build number in sealed app")
     plist_text = (APP / "Contents/Info.plist").read_text(encoding="utf-8")
     version_match = re.search(r"<key>CFBundleShortVersionString</key>\s*<string>([^<]+)</string>", plist_text)
-    require(version_match is not None and version_match.group(1) == "2.12.1",
-            "final app bundle version is not 2.12.1")
+    require(version_match is not None and version_match.group(1) == "0.1.0",
+            "final app bundle version is not 0.1.0")
     provenance = json.loads((resources / "build-provenance.json").read_text(encoding="utf-8"))
-    require(provenance.get("task") == "MAC-APP-09A" and provenance.get("ui") == "V2.12.1",
-            "final app provenance is not MAC-APP-09A/V2.12.1")
+    require(provenance.get("task") == "V0.1-RELEASE" and provenance.get("ui") == "V0.1.0",
+            "final app provenance is not V0.1-RELEASE/V0.1.0")
     return {"webAssets": ["app.html", "app.js", "app.css", "prism.js", "prism-workbench.css", "prism-ux-v2.9.css", "unified-theme.css", "design-tokens.json"],
-            "runtimeAssets": ["mac_bridge.py", "image_channels.py", "sample_images.py", "gel_profile.py", "wb_pairing.py", "user_presets.py", "prism_workspace.py", "prism_stats_ext.py", "prism_svg.py"],
+            "runtimeAssets": ["mac_bridge.py", "image_channels.py", "sample_images.py", "gel_profile.py", "wb_box_quant.py", "wb_pairing.py", "user_presets.py", "export_assets.py", "prism_workspace.py", "prism_stats_ext.py", "prism_svg.py"],
             "buildNumber": plist["CFBundleVersion"], "bundleVersion": version_match.group(1), "provenance": provenance}
 
 
@@ -2398,7 +3079,7 @@ def rotation_check():
     results={}
     try:
         previous=os.environ.get("MAC_APP_05A_PREVIOUS_APP")
-        for fixture in ("synthetic","real"):
+        for fixture in (("synthetic","real") if os.environ.get("MAC_APP_03_REAL_IMAGE") else ("synthetic",)):
             old={}
             if previous:
                 old,reference=bench(Path(previous),fixture=="real")
@@ -2411,10 +3092,16 @@ def rotation_check():
     return results
 
 
+def redact(text):
+    text = text.replace(str(ROOT), "<repo>").replace(str(Path.home()), "<home>")
+    text = re.sub(r'/(?:private/)?(?:tmp|var|Users|Applications|Volumes|usr|opt|Library|System|bin)/[^\s"<>\\]+', '<local>', text)
+    return text.replace(Path.home().name, "<user>")
+
+
 def main():
     global PY_ASSERTION_COUNT
     PY_ASSERTION_COUNT = 0
-    evidence = {"task": "MAC-APP-09A", "python": subprocess.check_output(
+    evidence = {"task": "V0.1-RELEASE", "python": subprocess.check_output(
         ["/usr/bin/python3", "--version"], text=True).strip(), "checks": []}
     EVIDENCE.mkdir(parents=True, exist_ok=True)
     build = subprocess.run([str(ROOT / "hosts/mac/build-app.sh"), str(APP)], cwd=str(ROOT),
@@ -2451,13 +3138,14 @@ def main():
     evidence["limitations"]=["headless only, no visible WKWebView or hardware IME checks",
         "phase 2 internal algorithms unverifiedExternal, no external Prism comparison",
         "no print review, publication layout and extreme numeric tails require independent review"]
-    evidence["version"]="2.12.1"
-    evidence["buildNumber"]=12
-    evidence["result"] = "PASS"
+    evidence["version"]="0.1.0"
+    evidence["buildNumber"]=22
+    status = "PASS" if os.environ.get("MAC_APP_03_REAL_IMAGE") else "PARTIAL"
+    evidence["result"] = status
     result_json = EVIDENCE / "01-run-tests.json"
     result_txt = EVIDENCE / "01-run-tests.txt"
-    result_json.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    lines = ["MAC-APP-09A offline integration tests: PASS",
+    result_json.write_text(redact(json.dumps(evidence, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")
+    lines = ["V0.1-RELEASE offline integration tests: " + status,
              "Python: " + evidence["python"],
              "Build exit: %d" % evidence["build"]["exit"],
              "codesign --verify --strict exit: %d" % evidence["codesign"]["exit"],
@@ -2490,11 +3178,7 @@ def main():
              "V2.7 floating rotation, positive sips normalization, direct-source rerotation and original hash: PASS",
              "V2.7 Gel Lane Profile: 8 synthetic peaks, known trapezoid AUC, axis/polarity/baselines, empty/zero-reference: PASS",
              "V2.7 batch workbook rows, persisted undo/reopen, t-test, ANOVA, dynamic/frozen paper: PASS",
-             "Real image read-only copied input: %d peaks, %d positive AUC; +/-0.5 scans: %s; original hash consistent: %s" %
-             (backend["v27"]["realImage"]["detectedPeakCount"],
-              backend["v27"]["realImage"]["positiveNetAucCount"],
-              str([r["scanCount"] for r in backend["v27"]["realImage"]["rotations"]]),
-              str(backend["v27"]["realImage"]["sourceOriginalHashConsistent"])),
+             "Private image check " + backend["v27"]["realImage"]["status"],
              "MAC-APP-07: %d Node UI checks, presets isolated, custom palette export/fallback, WB optional ref, 2D Net IntDen IJ ratio=%s" %
              (len(frontend["nodeBridgeSimulation"]["mac07"]["checks"]),
               str([r["ratioIJto2D"] for r in backend["v27"]["realImage"].get("imagejNetIntDenReconciliation", [])])),
@@ -2504,6 +3188,37 @@ def main():
              len(frontend["nodeBridgeSimulation"]["mac09"]["checks"]),
              "MAC-APP-09A: %d Node UI checks, 4:3 auto-crop/dark-box polarity, zero-drift bubble imgRect, 1x-6x ROI zoom, split add/drag/3-way delete/equal-split/reset: PASS" %
              len(frontend["nodeBridgeSimulation"]["mac09a"]["checks"]),
+             "MAC-APP-10: %d Node UI checks, all 9 P0s (WB->archive fix, clean welcome zero-null, topbar overflow guard, single-instance/UTType, WB notebook persist/restore, Cmd+Z input guard & native menus, Finder drag-drop, footer next->Prism & empty legacy leak fix, crash recovery/corrupt bak/Chinese errors/dark SVG): PASS" %
+             len(frontend["nodeBridgeSimulation"]["mac10"]["checks"]),
+             "MAC-APP-11: %d Node UI checks, 300/600 DPI PNG (pHYs) + vector PDF + NSPasteboard copy + WB Marker skip/renumber/persist + compact 2-tab drawer + paper P=P= fix: PASS" %
+             len(frontend["nodeBridgeSimulation"]["mac11"]["checks"]),
+             "MAC-APP-11A: %d Node UI checks, wbAutoCrop default off/persist + tight ROI/split coord mapping + anchored color popover (zero native color input) + compact single-row toolbar: PASS" %
+             len(frontend["nodeBridgeSimulation"]["mac11a"]["checks"]),
+             "MAC-APP-11B: %d Node UI checks, fixed-anchor title portal + Excel-grade continuous range/dual-mode/keyboard/TSV clipboard/auto-expand/undo-redo/fill-handle/stats/context-menu: PASS" %
+             len(frontend["nodeBridgeSimulation"]["mac11b"]["checks"]),
+             "MAC-APP-12: %d Node UI checks, uniform_box vs ImageJ1 diff=(%s,%s) + tilt/ROI stable + 16-bit + saturation + zero-scroll-jump + one-stop workbench: PASS" %
+             (len(frontend["nodeBridgeSimulation"]["mac12"]["checks"]),
+              backend["mac12"]["imagejDarkDiff"], backend["mac12"]["imagejBrightDiff"]),
+             "MAC-APP-12A: %d Node UI checks, default 0-box + draw-to-size + stamp + 8-handle uniform resize + Shift move-all + 3-way delete + clear-all + copy ref + card zoom: PASS" %
+             len(frontend["nodeBridgeSimulation"]["mac12a"]["checks"]),
+             "MAC-APP-12B: %d Node UI checks, rot8=%.1fms (<200ms), rot16=%.1fms (<350ms), real Edge headless=%d checks (clear/4x layout-zoom/pan/0ms-rot/0 errors): PASS" % (
+                 len(frontend["nodeBridgeSimulation"]["mac12b"]["checks"]),
+                 backend["mac12b"]["rot8bitMedianMs"],
+                 backend["mac12b"]["rot16bitMedianMs"],
+                 len(frontend["edgeHeadless"]["checks"])),
+             "MAC-APP-12C: open=%.1fms (<250ms), del=%.1fms (<30ms), add=%.1fms (<30ms), move/resize=%.1fms (<30ms), clear=%.1fms (<30ms), fast-diff=%.1f, right-drag+nested-menu+0ms-optimistic Edge PASS" % (
+                 backend["mac12c"]["openEmptyMedianMs"],
+                 backend["mac12c"]["deleteBoxMedianMs"],
+                 backend["mac12c"]["addBoxMedianMs"],
+                 backend["mac12c"]["moveResizeMedianMs"],
+                 backend["mac12c"]["clearAllMedianMs"],
+                 backend["mac12c"]["fastVsOrigMaxDiff"]),
+             "MAC-APP-13: isolated NSPasteboard vector=%s(no TIFF, pHYs=%d) bitmap=%s(no PDF, pHYs=%d), Edge %d checks (导出▾/右键/⌘⇧C/WB预览SVG右键/时限): PASS" % (
+                 str(frontend["clipboardHarness"]["vectorTypes"]),
+                 frontend["clipboardHarness"]["vector300Ppm"],
+                 str(frontend["clipboardHarness"]["bitmapTypes"]),
+                 frontend["clipboardHarness"]["bitmap600Ppm"],
+                 len(frontend["edgeHeadless"]["checks"])),
              "Native import core collision rename/cancel/source symlink/project symlink tests: PASS",
              "Image measurements: 2-group t-test + 3-group Prism ANOVA and Holm comparisons: PASS",
              "Image source SVG, paper dynamic/frozen link, row edit/delete/reopen persistence: PASS",
@@ -2515,11 +3230,12 @@ def main():
              "External change block + safe copy + reload: PASS; partial batch write: 0",
              "Python process and ImageJ Java helper cleanup: PASS",
              "Protected baseline files checked: %d, changed=0, missing=0" % baseline["protectedFileCount"],
-             "No visible .app launch or browser was performed."]
+             "No visible .app launch or visible browser window was performed (Edge ran --headless=new)."]
+    lines = [redact(line) for line in lines]
     result_txt.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
-    print("Evidence:", result_json)
-    return 0
+    print("Evidence:", result_json.relative_to(ROOT))
+    return 0 if status == "PASS" else 2
 
 
 if __name__ == "__main__":
@@ -2527,11 +3243,11 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except Exception as exc:
         EVIDENCE.mkdir(parents=True, exist_ok=True)
-        failure = {"task": "MAC-APP-09A", "result": "FAIL", "error": str(exc),
-                   "traceback": __import__("traceback").format_exc()}
+        failure = {"task": "V0.1-RELEASE", "result": "FAIL", "error": redact(str(exc)),
+                   "traceback": redact(__import__("traceback").format_exc())}
         (EVIDENCE / "01-run-tests.json").write_text(
             json.dumps(failure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        (EVIDENCE / "01-run-tests.txt").write_text("MAC-APP-09A offline integration tests: FAIL\n" +
-                                                    str(exc) + "\n", encoding="utf-8")
+        (EVIDENCE / "01-run-tests.txt").write_text("V0.1-RELEASE offline integration tests: FAIL\n" +
+                                                    redact(str(exc)) + "\n", encoding="utf-8")
         print(json.dumps(failure, ensure_ascii=False, indent=2), file=sys.stderr)
-        raise
+        raise SystemExit(1) from None

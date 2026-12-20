@@ -38,6 +38,7 @@ def _default_state():
         "schema": SCHEMA,
         "wbGroups": deepcopy(BUILTIN_WB_GROUPS),
         "customPalettes": [],
+        "wbAutoCrop": False,
     }
 
 
@@ -83,6 +84,7 @@ def _normalize(raw):
         })
     state["wbGroups"] = groups
     state["customPalettes"] = palettes
+    state["wbAutoCrop"] = bool(raw.get("wbAutoCrop", False))
     return state
 
 
@@ -207,3 +209,9 @@ def delete_custom_palette(palette_id):
 
 def custom_palette_map():
     return {p["id"]: p for p in load_presets()["customPalettes"]}
+
+
+def set_wb_auto_crop(enabled: bool):
+    state = load_presets()
+    state["wbAutoCrop"] = bool(enabled)
+    return save_presets(state)

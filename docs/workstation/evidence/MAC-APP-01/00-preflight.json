@@ -1,7 +1,7 @@
 {
   "task": "MAC-APP-01",
   "capturedAt": "2026-12-19",
-  "cwd": "/Users/fengtong/Documents/实验档案项目开发",
+  "cwd": "<REPO_ROOT>",
   "head": "c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0",
   "gitStatusBefore": "## main...origin/main [behind 2]\n M mac/ArchiveApp.swift\n M mac/SpecialistFormats.swift\n?? AGENTS.md\n?? adapters/\n?? contracts/\n?? core/\n?? demo/\n?? docs/\n?? editors/\n?? experiments/\n?? h01/\n?? hosts/\n?? mac/DeskPrototype/\n?? shell/\n?? tests/\n?? tools/\n?? workers/\n",
   "protectedRoots": [
@@ -1855,7 +1855,7 @@
       }
     ]
   },
-  "uiBaselineRoot": "/Users/fengtong/Documents/LabArchive-Workstation/docs/workstation/ui/v2-adaptive",
+  "uiBaselineRoot": "<RELEASE_REPO>/docs/workstation/ui/v2-adaptive",
   "uiBaselineSHA256": {
     "app.html": "319260cf5253b4ca85ba3de16176a6f9fd87106d46cb36745255d0b418394816",
     "UI-PROPOSAL-V2.5.md": "f1b355e0c056b8a51fc4fae25c0167ff01e3ce622e71bc08a92f37fb5db0f6c8",
@@ -1872,7 +1872,7 @@
   "environment": {
     "swiftc": "Apple Swift version 6.4.0.34.1",
     "python": "Python 3.9.6",
-    "imagejJar": "/Users/fengtong/Documents/实验档案项目开发/构建/imagej/ij-1.54p.jar",
+    "imagejJar": "<REPO_ROOT>/构建/imagej/ij-1.54p.jar",
     "imagejJarExists": true,
     "imagejJreExists": true
   },

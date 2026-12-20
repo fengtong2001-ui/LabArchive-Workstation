@@ -1,6 +1,6 @@
 # MAC-APP-02 — V2.6 统一界面、四合一 ImageJ1 与统计联动
 
-日期：2026-12-19　　工作目录：`/Users/fengtong/Documents/实验档案项目开发`
+日期：2026-12-19　　工作目录：`<REPO_ROOT>`
 
 ## 结论
 

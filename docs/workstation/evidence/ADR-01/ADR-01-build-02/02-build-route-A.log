@@ -1,4 +1,4 @@
-/Users/fengtong/Documents/实验档案项目开发/experiments/ADR-01/route-a-wkwebview/AdrCore.swift:153:9: warning: no calls to throwing functions occur within 'try' expression [#UnnecessaryEffectMarker]
+<REPO_ROOT>/experiments/ADR-01/route-a-wkwebview/AdrCore.swift:153:9: warning: no calls to throwing functions occur within 'try' expression [#UnnecessaryEffectMarker]
 151 |         h.write(data)
 152 |         h.write(Data("\n".utf8))
 153 |         try? h.closeFile()
@@ -6,7 +6,7 @@
 154 |         return rec
 155 |     }
 
-/Users/fengtong/Documents/实验档案项目开发/experiments/ADR-01/route-a-wkwebview/AdrCore.swift:234:20: warning: no calls to throwing functions occur within 'try' expression [#UnnecessaryEffectMarker]
+<REPO_ROOT>/experiments/ADR-01/route-a-wkwebview/AdrCore.swift:234:20: warning: no calls to throwing functions occur within 'try' expression [#UnnecessaryEffectMarker]
 232 |     }
 233 | 
 234 |     func close() { try? handle.closeFile() }

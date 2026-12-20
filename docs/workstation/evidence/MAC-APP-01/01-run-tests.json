@@ -5,7 +5,7 @@
   "build": {
     "command": "hosts/mac/build-app.sh <default app path>",
     "exit": 0,
-    "output": "/tmp/oacp-501/96128206/run-MfagK9/labarchive-mac-app.7nqv8C/实验档案工作站.app: replacing existing signature\n/tmp/oacp-501/96128206/run-MfagK9/labarchive-mac-app.7nqv8C/实验档案工作站.app: valid on disk\n/tmp/oacp-501/96128206/run-MfagK9/labarchive-mac-app.7nqv8C/实验档案工作站.app: satisfies its Designated Requirement\n/Users/fengtong/Documents/实验档案项目开发/构建/mac-app/实验档案工作站.app: valid on disk\n/Users/fengtong/Documents/实验档案项目开发/构建/mac-app/实验档案工作站.app: satisfies its Designated Requirement\nAPP_PATH=/Users/fengtong/Documents/实验档案项目开发/构建/mac-app/实验档案工作站.app\n"
+    "output": "/tmp/oacp-501/96128206/run-MfagK9/labarchive-mac-app.7nqv8C/实验档案工作站.app: replacing existing signature\n/tmp/oacp-501/96128206/run-MfagK9/labarchive-mac-app.7nqv8C/实验档案工作站.app: valid on disk\n/tmp/oacp-501/96128206/run-MfagK9/labarchive-mac-app.7nqv8C/实验档案工作站.app: satisfies its Designated Requirement\n<REPO_ROOT>/构建/mac-app/实验档案工作站.app: valid on disk\n<REPO_ROOT>/构建/mac-app/实验档案工作站.app: satisfies its Designated Requirement\nAPP_PATH=<REPO_ROOT>/构建/mac-app/实验档案工作站.app\n"
   },
   "codesign": {
     "command": "codesign --verify --strict",
@@ -137,7 +137,7 @@
     "archSummary": "RESULT: ARCH CHECK PASS"
   },
   "backendE2E": {
-    "bridge": "/Users/fengtong/Documents/实验档案项目开发/构建/mac-app/实验档案工作站.app/Contents/Resources/AppRuntime/runtime/mac_bridge.py",
+    "bridge": "<REPO_ROOT>/构建/mac-app/实验档案工作站.app/Contents/Resources/AppRuntime/runtime/mac_bridge.py",
     "workingDirectory": "/tmp/oacp-501/96128206/run-MfagK9/mac-app-e2e-t8h_jfca/unrelated-cwd",
     "pythonPid": 29808,
     "demo": {

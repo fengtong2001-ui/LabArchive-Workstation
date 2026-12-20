@@ -62,7 +62,7 @@
     },
     "cargo": {
       "cmd": [
-        "/Users/fengtong/.cargo/bin/cargo",
+        "<HOME>/.cargo/bin/cargo",
         "--version"
       ],
       "exit": 0,
@@ -71,7 +71,7 @@
     },
     "rustc": {
       "cmd": [
-        "/Users/fengtong/.cargo/bin/rustc",
+        "<HOME>/.cargo/bin/rustc",
         "--version"
       ],
       "exit": 0,

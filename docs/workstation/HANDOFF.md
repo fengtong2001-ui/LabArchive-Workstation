@@ -1,5 +1,9 @@
 # 交接日志
 
+## 2026-12-21　V0.1-RELEASE-FIX 构建 22，真实图片验收待补
+
+范围与证据见 [发布修复记录](evidence/V0.1-RELEASE/README.md)。主仓保留原有未提交改动，原 47 项任务与当前 WIN-01 不变。未发布、未提交。禁止触碰原图，未执行真实图片扫描和旋转。允许使用独立的真实图片副本后再补验。回退仅按备份差异恢复本轮文件及原应用包。
+
 ## 2026-12-17　EXT-G06 二轮独立复核通过，置 DONE（工单 EXT-G06-build-01）
 
 **复核**　肥鱼在全新 workdir/out-dir 复跑 `tests/ext_g06/run_tests.py` A/B 两次均 exit 0，`SUMMARY EXT-G06 pass=25 fail=0 contractVersion=1.0.0`；02 去 `ranAt` 与证据一致、03–10 场景 JSON A/B 逐字节一致且与证据一致、无绝对临时路径；独立直接调用 `SlidesSession` 冒烟：PNG 校验/插入、裁切 (0,1,4,3) 不改原图 `pngSha256`、重复裁切 `noChange`、`reset_image_crop` 恢复原图、坏 PNG/非法裁切 PACT 且状态不变；表格 2×2 插行/插列/删行/删列内容映射正确、最后列删除被拒 `invalid_table_dimensions`、`set_table_cell` 中文正常、重开 image/table 仅 `sessionId` 差异；G05 观众视图含 image/table 且备注标记零泄露；含 image/table 导出显式 `ValueError`、旧 deck 导出正常。证据文本矛盾已更正：README/01/ADR-27/WORKLOG 统一为真实情况（28 既有守卫 27 未改、仅 `ext_g05` 最小透明同步 `457313ee…`→`92dba43a…`、prestate 在初始编辑后/测试前重建且 allowed 原散列取自 G05 最终 env、protected 1674 0 差异），无残留不实陈述；10 补授权新散列、11 的 15 项证据自检散列通过；`tests/ext_g05` 22/0（ID/计数不变）、`tests/slides` 57/0、`tests/ext_g04` 26/0、`tests/document` 47/0、`tests/demo01` 35/0、`tests/demo02` 43/0、`tests/demo03` 16/0、`tests/ext_f04` 26/0、`tests/ext_f05` 27/0、`tests/ext_f06` 27/0、`tests/grid` 56/0、`tests/ext_a04` 20/0、`tests/ext_a05` 23/0、`tests/ext_a06` 23/0、`tests/prism` 50/0、`tests/ext_c04` 25/0、`tests/ext_c05` 24/0、`tests/ext_c06` 23/0；既有全量套件 contracts 97/0、links 25/0、shell 46/0、store 27/0、image 30/0、wps 44/0、references 46/0、plots 22/0、events 22/0、statistics 24/0、vector 22/0、migrate 17/0、gap 16/0、fileio 31/0 全 exit 0；`tests/m1` 6/6、215 断言；`tools/arch/check_deps.py` 0 违规；`check.py`/`--baseline` 均 0；参考夹具 7、contracts 56、`catalog.tsv` SHA-256 `0ece6bac…` 0 变化，其他 46 项任务与立卡前一致；抽查能力 6/2/1/2、external `verified=false`、PPTX 适配器不支持新形状显式拒绝登记，真实 PowerPoint/WPS 未验已如实登记；无残留进程/`__pycache__`。
