@@ -1,0 +1,1071 @@
+/* ============================================================================
+   LabArchive Studio · UI-V2.8-PRISM Incremental Stylesheet
+   - 增量层：100% 建立在 V2.6 unified-theme.css 之上（严禁覆盖全局 --bg/--panel/--accent）
+   - 严禁使用 data-scene 切色；完整支持 html[data-theme="light"] / html[data-theme="dark"]
+   - 严禁外部 URL / @import；100% 离线运行
+   - 非正文/非输入 UI 默认禁用选中，仅数据格输入、统计数字与摘要显式可复制
+   ============================================================================ */
+
+/* ---- 1. V2.8 增量语义变量（浅色/深色双主题全量对齐） ---- */
+:root,
+html[data-theme="light"] {
+  --prism-nav-w: 224px;
+  --prism-insp-w: 272px;
+  --prism-resizer-w: 5px;
+  --prism-sel-bg: rgba(26, 95, 163, 0.10);
+  --prism-sel-bd: #1A5FA3;
+  --prism-row-alt: #F9FAFC;
+  --prism-group-hdr-bg: #EBF0F7;
+  --prism-group-hdr-fg: #1F2A3A;
+  --prism-excl-bg: #FDECEC;
+  --prism-excl-fg: #A31F18;
+  --prism-excl-strike: #C8231B;
+  --prism-excl-bd: #F2B1AD;
+  --prism-sig-ns-bg: #EEF1F6;
+  --prism-sig-ns-fg: #4B5563;
+  --prism-sig-ns-bd: #CBD5E1;
+  --prism-sig-on-bg: #E6F6EF;
+  --prism-sig-on-fg: #0D6B4A;
+  --prism-sig-on-bd: #8FD1B4;
+  --prism-sig-hi-bg: #EAF0FB;
+  --prism-sig-hi-fg: #1B4D8E;
+  --prism-sig-hi-bd: #9DBBE6;
+  --prism-paper-mat: #E9EDF3;
+  --prism-paper-sheet: #FFFFFF;
+  --prism-paper-ink: #111827;
+  --prism-paper-bd: #CBD5E1;
+  --prism-slot-bg: #F8FAFC;
+  --prism-slot-bd: #B8C4D4;
+  --prism-paper-badge-bg: #E6F6EF;
+  --prism-paper-badge-fg: #0D6B4A;
+  --prism-paper-badge-bd: #8FD1B4;
+  --prism-unverified-bg: #FEF4E2;
+  --prism-unverified-fg: #8E4B05;
+  --prism-unverified-bd: #EAC585;
+  --prism-resizer-hover: rgba(26, 95, 163, 0.35);
+}
+
+html[data-theme="dark"] {
+  --prism-nav-w: 224px;
+  --prism-insp-w: 272px;
+  --prism-resizer-w: 5px;
+  --prism-sel-bg: rgba(99, 176, 255, 0.14);
+  --prism-sel-bd: #63B0FF;
+  --prism-row-alt: #1C212A;
+  --prism-group-hdr-bg: #232A36;
+  --prism-group-hdr-fg: #E6ECF5;
+  --prism-excl-bg: rgba(255, 107, 107, 0.15);
+  --prism-excl-fg: #FF9E96;
+  --prism-excl-strike: #FF786E;
+  --prism-excl-bd: rgba(255, 120, 110, 0.42);
+  --prism-sig-ns-bg: #262D38;
+  --prism-sig-ns-fg: #B8C2D1;
+  --prism-sig-ns-bd: #3E4858;
+  --prism-sig-on-bg: rgba(74, 222, 158, 0.14);
+  --prism-sig-on-fg: #4ADE9E;
+  --prism-sig-on-bd: rgba(74, 222, 158, 0.40);
+  --prism-sig-hi-bg: rgba(99, 176, 255, 0.16);
+  --prism-sig-hi-fg: #7CC4FF;
+  --prism-sig-hi-bd: rgba(99, 176, 255, 0.42);
+  --prism-paper-mat: #0E1116;
+  --prism-paper-sheet: #FFFFFF;
+  --prism-paper-ink: #111827;
+  --prism-paper-bd: #3A4352;
+  --prism-slot-bg: #1B2029;
+  --prism-slot-bd: #3D495C;
+  --prism-paper-badge-bg: rgba(74, 222, 158, 0.14);
+  --prism-paper-badge-fg: #4ADE9E;
+  --prism-paper-badge-bd: rgba(74, 222, 158, 0.40);
+  --prism-unverified-bg: rgba(252, 211, 77, 0.14);
+  --prism-unverified-fg: #FCD34D;
+  --prism-unverified-bd: rgba(252, 211, 77, 0.38);
+  --prism-resizer-hover: rgba(99, 176, 255, 0.45);
+}
+
+/* ---- 2. 三栏外壳与防误选中规则 ---- */
+.prism-workbench {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  overflow: hidden;
+  background: var(--bg);
+  position: relative;
+}
+
+/* 默认关闭非编辑区域选中，避免拖拽/双击树节点与按钮误选一片蓝字 */
+.prism-nav,
+.prism-toolbar,
+.prism-inspector,
+.prism-resizer,
+.prism-tree-item,
+.prism-grid thead,
+.prism-grid th,
+.prism-grid td.prism-rn,
+.prism-svg-stage,
+.prism-fig-slot-hd,
+.prism-sig-badge,
+.prism-chip,
+.prism-insp-label,
+.prism-palette-opt,
+.prism-tab-strip {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 显式放开：数据单元格编辑、统计关键数值、结论摘要与导出路径可复制 */
+.prism-cell-input,
+.prism-selectable,
+.prism-headline-stat,
+.prism-headline-text,
+.prism-result-table td,
+.prism-code-out,
+.prism-paste-area {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* 可拖拽分隔条 */
+.prism-resizer {
+  width: var(--prism-resizer-w);
+  flex-shrink: 0;
+  background: transparent;
+  cursor: col-resize;
+  position: relative;
+  z-index: 6;
+}
+.prism-resizer::after {
+  content: "";
+  position: absolute;
+  inset: 0 2px;
+  background: var(--bd);
+  transition: background 0.13s;
+}
+.prism-resizer:hover::after,
+.prism-resizer.is-dragging::after {
+  inset: 0 1px;
+  background: var(--prism-resizer-hover);
+}
+
+/* ---- 3. 左栏：Prism 导航目录树 ---- */
+.prism-nav {
+  width: var(--prism-nav-w);
+  flex-shrink: 0;
+  background: var(--panel);
+  border-right: 1px solid var(--bd);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  transition: width 0.15s ease;
+}
+.prism-workbench.is-nav-collapsed .prism-nav,
+.prism-workbench.is-nav-collapsed .prism-resizer-left {
+  display: none;
+}
+
+.prism-pane-hd {
+  height: 38px;
+  flex-shrink: 0;
+  padding: 0 10px 0 12px;
+  border-bottom: 1px solid var(--bd);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: var(--soft);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.prism-nav-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 6px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.prism-tree-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.prism-tree-group-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+}
+.prism-tree-add {
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: var(--r-xs);
+  cursor: pointer;
+}
+.prism-tree-add:hover { background: var(--accent-soft); }
+
+.prism-tree-item {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.prism-tree-item:hover { background: var(--hover); color: var(--ink); }
+.prism-tree-item.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent-bd);
+  color: var(--accent);
+  font-weight: 600;
+}
+.prism-tree-item.is-child { padding-left: 20px; font-size: 11.5px; }
+.prism-tree-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prism-tree-tag {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 0 5px;
+  height: 16px;
+  line-height: 16px;
+  border-radius: var(--r-pill);
+  background: var(--soft);
+  color: var(--ink-2);
+  border: 1px solid var(--bd);
+}
+.prism-tree-tag.is-paper {
+  background: var(--prism-paper-badge-bg);
+  color: var(--prism-paper-badge-fg);
+  border-color: var(--prism-paper-badge-bd);
+}
+.prism-tree-tag.is-stale {
+  background: var(--draft-bg);
+  color: var(--draft-fg);
+  border-color: var(--draft-bd);
+}
+.prism-tree-tag.is-err {
+  background: var(--err-bg);
+  color: var(--err-fg);
+  border-color: var(--err-bd);
+}
+
+.prism-nav-foot {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border-top: 1px solid var(--bd);
+  background: var(--soft);
+  font-size: 11px;
+  color: var(--ink-2);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.prism-nav-foot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+/* ---- 4. 中栏：主工作区与工具栏 ---- */
+.prism-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.prism-toolbar {
+  min-height: 44px;
+  flex-shrink: 0;
+  padding: 6px 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--bd);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.prism-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.prism-toolbar-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--bd);
+  margin: 0 2px;
+}
+
+.prism-rail-btn {
+  height: 26px;
+  padding: 0 7px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--bd);
+  background: var(--panel);
+  color: var(--ink-2);
+  font-size: 11.5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.prism-rail-btn:hover { background: var(--soft); color: var(--ink); }
+.prism-rail-btn.is-active { background: var(--accent-soft); border-color: var(--accent-bd); color: var(--accent); font-weight: 600; }
+
+.prism-view-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 14px 20px;
+}
+.prism-view-body.is-flush {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 状态徽章 & 论文绑定芯片 */
+.prism-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--bd);
+  background: var(--soft);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.prism-chip.is-paper {
+  background: var(--prism-paper-badge-bg);
+  color: var(--prism-paper-badge-fg);
+  border-color: var(--prism-paper-badge-bd);
+}
+.prism-chip.is-unverified {
+  background: var(--prism-unverified-bg);
+  color: var(--prism-unverified-fg);
+  border-color: var(--prism-unverified-bd);
+}
+
+.prism-sig-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.prism-sig-badge.is-ns {
+  background: var(--prism-sig-ns-bg);
+  color: var(--prism-sig-ns-fg);
+  border-color: var(--prism-sig-ns-bd);
+}
+.prism-sig-badge.is-sig {
+  background: var(--prism-sig-on-bg);
+  color: var(--prism-sig-on-fg);
+  border-color: var(--prism-sig-on-bd);
+}
+.prism-sig-badge.is-highsig {
+  background: var(--prism-sig-hi-bg);
+  color: var(--prism-sig-hi-fg);
+  border-color: var(--prism-sig-hi-bd);
+}
+
+/* ---- 5. 视图 ①：Prism 数据表编辑器（Column / Grouped / XY） ---- */
+.prism-grid-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--panel);
+  border-top: 1px solid var(--bd);
+}
+.prism-grid {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.prism-grid th,
+.prism-grid td {
+  border-right: 1px solid var(--bd);
+  border-bottom: 1px solid var(--bd);
+  padding: 0;
+  vertical-align: middle;
+}
+.prism-grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  background: var(--soft);
+  color: var(--ink-2);
+  font-weight: 600;
+  padding: 6px 8px;
+  text-align: center;
+  white-space: nowrap;
+}
+/* Grouped 表双层表头：上层组名，下层重复值子列 */
+.prism-grid thead tr.prism-group-row th {
+  top: 0;
+  z-index: 14;
+  background: var(--prism-group-hdr-bg);
+  color: var(--prism-group-hdr-fg);
+  font-weight: 700;
+  border-bottom: 2px solid var(--prism-group-color, var(--accent));
+}
+.prism-grid thead tr.prism-sub-row th {
+  top: 31px;
+  z-index: 13;
+  font-size: 11px;
+  color: var(--ink-2);
+}
+.prism-grid th.prism-x-col {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent);
+}
+.prism-grid th.prism-rn-hd,
+.prism-grid td.prism-rn {
+  position: sticky;
+  left: 0;
+  z-index: 11;
+  width: 40px;
+  min-width: 40px;
+  text-align: center;
+  background: var(--soft);
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.prism-grid thead th.prism-rn-hd { z-index: 15; }
+
+.prism-grid tbody tr:nth-child(even) td:not(.prism-rn) {
+  background: var(--prism-row-alt);
+}
+.prism-grid tbody tr.is-paired-warn td.prism-rn {
+  background: var(--draft-bg);
+  color: var(--draft-fg);
+  font-weight: 700;
+}
+
+.prism-cell {
+  position: relative;
+  min-width: 96px;
+  height: 30px;
+  background: var(--panel);
+}
+.prism-cell.is-selected {
+  background: var(--prism-sel-bg);
+}
+.prism-cell.is-focused {
+  z-index: 3;
+  box-shadow: inset 0 0 0 2px var(--prism-sel-bd);
+}
+.prism-cell.is-dirty {
+  background: var(--draft-bg);
+}
+.prism-cell.is-empty {
+  background: var(--panel);
+}
+.prism-cell.is-excluded {
+  background: var(--prism-excl-bg) !important;
+  box-shadow: inset 0 0 0 1px var(--prism-excl-bd);
+}
+.prism-cell.is-excluded .prism-cell-input {
+  color: var(--prism-excl-fg);
+  text-decoration: line-through;
+  text-decoration-color: var(--prism-excl-strike);
+  text-decoration-thickness: 1.5px;
+}
+.prism-cell.is-excluded::after {
+  content: "×";
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font: 700 10px/1 var(--font-mono);
+  color: var(--prism-excl-fg);
+  pointer-events: none;
+}
+
+.prism-cell-input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  padding: 0 8px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+  color: var(--ink);
+  outline: none;
+}
+.prism-cell-input.is-text {
+  text-align: left;
+  font-family: var(--font-ui);
+}
+.prism-cell-input:focus { background: var(--accent-soft); }
+.prism-cell-input[readonly] { color: var(--ink-2); cursor: default; }
+
+/* 底部快捷粘贴/同步条 */
+.prism-grid-foot {
+  flex-shrink: 0;
+  padding: 7px 12px;
+  border-top: 1px solid var(--bd);
+  background: var(--soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+
+/* ---- 6. 视图 ②：统计分析结果页 ---- */
+.prism-headline {
+  background: var(--panel);
+  border: 1px solid var(--bd);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--r-lg);
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.prism-headline.is-sig { border-left-color: var(--live-fg); }
+.prism-headline.is-err { border-left-color: var(--err-fg); }
+.prism-headline-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.prism-headline-text {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+.prism-headline-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  gap: 8px;
+}
+.prism-stat-tile {
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  background: var(--soft);
+  border: 1px solid var(--bd);
+}
+.prism-stat-k { font-size: 11px; color: var(--ink-3); font-weight: 500; }
+.prism-headline-stat {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 2px;
+  word-break: break-all;
+}
+
+.prism-result-card {
+  margin-top: 12px;
+  background: var(--panel);
+  border: 1px solid var(--bd);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.prism-result-hd {
+  padding: 9px 14px;
+  background: var(--soft);
+  border-bottom: 1px solid var(--bd);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.prism-result-table-wrap { overflow-x: auto; }
+.prism-result-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.prism-result-table th {
+  background: var(--panel);
+  color: var(--ink-2);
+  font-weight: 600;
+  font-size: 11.5px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--bd);
+  text-align: left;
+  white-space: nowrap;
+}
+.prism-result-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--bd);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.prism-result-table tr:last-child td { border-bottom: none; }
+.prism-result-table th.num,
+.prism-result-table td.num { text-align: right; font-family: var(--font-mono); }
+.prism-result-table tr.is-significant td { background: var(--prism-sig-on-bg); }
+.prism-result-table tr:hover td { background: var(--hover); }
+
+.prism-diag-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--bd);
+  background: var(--soft);
+  font-size: 12px;
+  color: var(--ink-2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ---- 7. 视图 ③：发表级科研单图工作区 ---- */
+.prism-svg-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--prism-paper-mat);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.prism-svg-stage.is-zoomed {
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+/* 期刊发表预览纸张：默认始终白纸黑字以保证导出所见即所得 */
+.prism-paper-canvas {
+  background: var(--prism-paper-sheet);
+  color: var(--prism-paper-ink);
+  border: 1px solid var(--prism-paper-bd);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-lg);
+  padding: 16px;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.prism-paper-canvas.is-dark-preview {
+  background: var(--panel);
+  color: var(--ink);
+  border-color: var(--bd-strong);
+}
+.prism-paper-canvas svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.prism-chart-types {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-md);
+  background: var(--soft);
+  border: 1px solid var(--bd);
+}
+
+/* ---- 8. 视图 ④：多图拼版工作区（Figure A/B/C/D） ---- */
+.prism-figure-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--prism-paper-mat);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.prism-figure-sheet {
+  width: 100%;
+  max-width: 980px;
+  background: var(--panel);
+  border: 1px solid var(--bd-strong);
+  border-radius: var(--r-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-lg);
+}
+.prism-figure-title-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.prism-fig-grid {
+  display: grid;
+  gap: 12px;
+}
+.prism-fig-grid[data-preset="1x2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.prism-fig-grid[data-preset="2x1"] { grid-template-columns: 1fr; }
+.prism-fig-grid[data-preset="1x3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.prism-fig-grid[data-preset="2x2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.prism-fig-grid[data-preset="2x3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.prism-fig-slot {
+  position: relative;
+  min-height: 210px;
+  border-radius: var(--r-md);
+  border: 1.5px dashed var(--prism-slot-bd);
+  background: var(--prism-slot-bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: border-color 0.13s, background 0.13s;
+}
+.prism-fig-slot.is-filled {
+  border-style: solid;
+  border-color: var(--bd-strong);
+  background: var(--prism-paper-sheet);
+  color: var(--prism-paper-ink);
+}
+.prism-fig-slot.is-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.prism-fig-slot-hd {
+  height: 30px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--bd);
+  background: var(--soft);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+}
+.prism-fig-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r-xs);
+  background: var(--ink);
+  color: var(--panel);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 800;
+}
+.prism-fig-slot-body {
+  flex: 1;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 170px;
+}
+.prism-fig-slot-body svg {
+  max-width: 100%;
+  max-height: 230px;
+  height: auto;
+  display: block;
+}
+.prism-fig-empty-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-3);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ---- 9. 右栏：上下文属性检查器 ---- */
+.prism-inspector {
+  width: var(--prism-insp-w);
+  flex-shrink: 0;
+  background: var(--panel);
+  border-left: 1px solid var(--bd);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.prism-workbench.is-insp-collapsed .prism-inspector,
+.prism-workbench.is-insp-collapsed .prism-resizer-right {
+  display: none;
+}
+
+.prism-insp-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.prism-insp-sec {
+  border: 1px solid var(--bd);
+  border-radius: var(--r-md);
+  background: var(--soft);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.prism-insp-sec-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.prism-insp-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+.prism-insp-label {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.prism-insp-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.prism-insp-triad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.prism-insp-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.prism-insp-check input { accent-color: var(--accent); margin: 0; }
+
+/* 期刊配色预设条 */
+.prism-palette-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.prism-palette-opt {
+  width: 100%;
+  border: 1px solid var(--bd);
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: var(--r-sm);
+  padding: 5px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.prism-palette-opt:hover { border-color: var(--bd-strong); }
+.prism-palette-opt.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.prism-swatch-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.prism-swatch-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+}
+
+/* ---- 10. 弹窗：粘贴 Excel/TSV 与新建表 ---- */
+.prism-modal {
+  width: min(560px, 92vw);
+  background: var(--panel);
+  border: 1px solid var(--bd-strong);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.prism-modal-hd {
+  padding: 12px 16px;
+  background: var(--soft);
+  border-bottom: 1px solid var(--bd);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.prism-modal-bd {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12.5px;
+}
+.prism-modal-ft {
+  padding: 10px 16px;
+  border-top: 1px solid var(--bd);
+  background: var(--soft);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.prism-paste-area {
+  width: 100%;
+  min-height: 160px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--bd-strong);
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+/* ---- 11. 空态、错误态、加载态与只读态 ---- */
+.prism-empty-state {
+  margin: 6vh auto;
+  max-width: 480px;
+  padding: 28px 24px;
+  text-align: center;
+  border-radius: var(--r-lg);
+  border: 1px dashed var(--bd-strong);
+  background: var(--panel);
+  color: var(--ink-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.prism-empty-state h3 { margin: 0; font-size: 15px; color: var(--ink); }
+.prism-empty-state p { margin: 0; font-size: 12.5px; color: var(--ink-3); }
+
+.prism-code-out {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 6px 8px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--bd);
+  background: var(--panel);
+  color: var(--ink);
+  word-break: break-all;
+}
+
+.prism-workbench[data-readonly="true"] .prism-cell-input {
+  pointer-events: none;
+  color: var(--ink-2);
+}
+
+/* ---- 12. 响应式断点 ---- */
+@media (max-width: 1180px) {
+  :root,
+  html[data-theme="light"],
+  html[data-theme="dark"] {
+    --prism-nav-w: 196px;
+    --prism-insp-w: 248px;
+  }
+}
+
+@media (max-width: 980px) {
+  .prism-resizer { display: none; }
+  .prism-nav,
+  .prism-inspector {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 30;
+    box-shadow: var(--shadow-lg);
+    display: none;
+  }
+  .prism-nav { left: 0; width: 236px; }
+  .prism-inspector { right: 0; width: 276px; }
+  .prism-workbench.is-nav-drawer-open .prism-nav { display: flex; }
+  .prism-workbench.is-insp-drawer-open .prism-inspector { display: flex; }
+  .prism-fig-grid[data-preset="1x3"],
+  .prism-fig-grid[data-preset="2x3"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .prism-fig-grid[data-preset="1x2"],
+  .prism-fig-grid[data-preset="1x3"],
+  .prism-fig-grid[data-preset="2x2"],
+  .prism-fig-grid[data-preset="2x3"] {
+    grid-template-columns: 1fr;
+  }
+  .prism-headline-stats { grid-template-columns: 1fr 1fr; }
+}

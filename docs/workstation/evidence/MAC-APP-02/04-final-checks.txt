@@ -1,0 +1,36 @@
+MAC-APP-02 final independent checks (2026-12-19)
+
+python3 tests/mac_app/run_tests.py
+exit=0
+result=PASS
+python_require_assertions=1210
+build_exit=0
+codesign_before_rpc_exit=0
+codesign_after_rpc_exit=0
+own_python_bridge_exit=0
+own_imagej_helper_pids_after_close=[]
+preview_png_validations=23 (production _decode_png + sips)
+16bit_png_pixels=[0,255,64,128,192,32]; rotation90_pixels=[192,64,0,32,128,255]
+wide_rgba_preview=1919x149; edge_roi=1px; mean=255
+Node_events=zoom_scroll_inverse_drag, edge_clamp, zero_size, rotated_roi_mapping, image_only_autostart, native_import_entry
+native_import_rpc=collision_renames, cancel_no_write, source_symlink_rejected, project_symlink_rejected
+protected_baseline=362 changed=0 missing=0
+one_time_uploaded_image_probe=PASS; original_sha_unchanged=true; temporary_copy_and_derived_files_removed=true
+
+/usr/bin/codesign --verify --strict 构建/mac-app/实验档案工作站.app
+exit=0
+bundle_version=2.6.0
+bundled_resources=Web/unified-theme.css, Web/design-tokens.json
+
+python3 tools/arch/check_deps.py
+exit=0
+violations=0
+
+python3 docs/workstation/check.py
+exit=0
+OK 47 tasks, 104 cases, current WIN-01
+
+node --check hosts/mac/web/app.js
+exit=0
+
+The app bundle was not launched; no browser was opened. All RPC data projects were created inside the test TemporaryDirectory.

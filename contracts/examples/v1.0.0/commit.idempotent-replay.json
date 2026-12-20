@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "contractVersion": "1.0.0",
+  "requestId": "req-commit-1-replay",
+  "sessionId": "sess-1",
+  "assetId": "asset:G1:main",
+  "transactionId": "tx20",
+  "previousRevision": "r9",
+  "committedRevision": "r10",
+  "backupRef": "backup:r9:001",
+  "idempotentReplay": true
+}

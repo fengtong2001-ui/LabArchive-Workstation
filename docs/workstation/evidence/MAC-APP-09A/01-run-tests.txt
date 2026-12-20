@@ -1,0 +1,37 @@
+MAC-APP-09A offline integration tests: PASS
+Python: Python 3.9.6
+Build exit: 0
+codesign --verify --strict exit: 0
+Node / inline JS: PASS (0 inline blocks)
+Prism packaged bridge: 105 Node event checks, 45 numeric checks, 38 XML checks
+Node 2.8.1 selection/drag/input: 54 event checks passed
+Node stepper and naming: 58 event checks passed
+Node V2.7 UI: PASS (stacked full-width canvas, SVG profile, split/group/batch controls, fine rotation/grid)
+Swift JSON Lines pipe harness: PASS (short frame, sticky/cross-chunk LF, EOF, 32 MiB cap, reset)
+1 MiB response calls: legacy=1048577, chunked=65; elapsed 1732.14 ms -> 7.48 ms
+Python assertions: 4405
+tools/arch/check_deps.py: exit 0 (RESULT: ARCH CHECK PASS)
+ImageJ1 ROI mean=200.0 integratedDensity=1600.0
+ImageJ1 TIFF ROI mean=200.0 integratedDensity=1600.0
+V2.6 regression: RGB channels, TIFF/JPEG extraction, WB/Wound/Transwell/IF-IHC RPC scenarios: PASS
+PreviewDataURL: 71 responses passed PNG magic, runtime _decode_png and sips dimension checks
+16-bit preview high-byte conversion and 90-degree pixel order: [191, 64, 0, 32, 128, 255]
+1919x149 RGBA image-only project edge ROI and step 2 row: PASS
+V2.7 floating rotation, positive sips normalization, direct-source rerotation and original hash: PASS
+V2.7 Gel Lane Profile: 8 synthetic peaks, known trapezoid AUC, axis/polarity/baselines, empty/zero-reference: PASS
+V2.7 batch workbook rows, persisted undo/reopen, t-test, ANOVA, dynamic/frozen paper: PASS
+Real image read-only copied input: 8 peaks, 8 positive AUC; +/-0.5 scans: [8, 8]; original hash consistent: True
+MAC-APP-07: 23 Node UI checks, presets isolated, custom palette export/fallback, WB optional ref, 2D Net IntDen IJ ratio=[0.9995, 0.9995, 1.0008, 0.9995, 1.0008, 0.9999, 0.9998, 1.0006]
+MAC-APP-08: 23 Node UI checks, AP..AS single-blot pairing, multi-target tables, conflict guard, thumbnails/TSV, paper dynamic link: PASS
+MAC-APP-09: 19 Node notebook checks, independent multi-strip slots/rotation, live SVG preview, one-click send to Prism: PASS
+MAC-APP-09A: 24 Node UI checks, 4:3 auto-crop/dark-box polarity, zero-drift bubble imgRect, 1x-6x ROI zoom, split add/drag/3-way delete/equal-split/reset: PASS
+Native import core collision rename/cancel/source symlink/project symlink tests: PASS
+Image measurements: 2-group t-test + 3-group Prism ANOVA and Holm comparisons: PASS
+Image source SVG, paper dynamic/frozen link, row edit/delete/reopen persistence: PASS
+RIS/BibTeX import, DOI duplicate merge/undo, attachment lookup, reference-only workspace version: PASS
+Prism p initial=0.02131164112875673 experiment edit=0.01613008990009254 control edit=0.01323559956368269 Welch df=2.5600000000000005
+Three-step originals unchanged through steps 1 and 2; step 3 batch backup/replace: PASS
+External change block + safe copy + reload: PASS; partial batch write: 0
+Python process and ImageJ Java helper cleanup: PASS
+Protected baseline files checked: 362, changed=0, missing=0
+No visible .app launch or browser was performed.

@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "contractVersion": "1.0.0",
+  "requestId": "req-snap-1",
+  "sessionId": "sess-1",
+  "snapshotId": "snap-1",
+  "version": "v1",
+  "revision": "r9",
+  "recoverableView": {
+    "sessionId": "sess-1",
+    "revision": "r9",
+    "documents": [
+      {
+        "assetId": "asset:G1:main",
+        "revision": "r9"
+      },
+      {
+        "assetId": "asset:report:main",
+        "revision": "r3"
+      }
+    ],
+    "draftCount": 0
+  },
+  "createdAt": "2026-12-16T10:00:00+08:00"
+}

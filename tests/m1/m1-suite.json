@@ -1,0 +1,110 @@
+{
+  "suiteVersion": 1,
+  "task": "QA-01",
+  "name": "M1 verification",
+  "description": "Unified M1 verification entry: dependency-direction check + contracts/legacy-consumer/mock replay + shell + store + links + arch boundary negative tests. Pure Python stdlib, no network/GUI.",
+  "python": "python3",
+  "minFreeMb": 50,
+  "preflightRequiredPaths": [
+    "contracts/VERSION",
+    "contracts/manifest.json",
+    "contracts/schemas/pact-v1.schema.json",
+    "tools/arch/check_deps.py",
+    "tools/arch/arch-rules.json",
+    "tests/contracts/run_tests.py",
+    "tests/shell/run_tests.py",
+    "tests/store/run_tests.py",
+    "tests/links/run_tests.py",
+    "tests/arch/run_tests.py"
+  ],
+  "steps": [
+    {
+      "id": "arch-checker",
+      "category": "arch",
+      "description": "ARCH-01 dependency direction whitelist and import-cycle check (real workspace)",
+      "script": "tools/arch/check_deps.py",
+      "args": [],
+      "requiredPaths": ["tools/arch/check_deps.py", "tools/arch/arch-rules.json"],
+      "timeoutSec": 60,
+      "expected": {
+        "exitCode": 0,
+        "stdoutContains": ["ARCH CHECK PASS", "violations: 0"]
+      }
+    },
+    {
+      "id": "contracts",
+      "category": "contracts",
+      "description": "PACT-01 contracts, old-consumer compatibility, 36-step mock replay, schema checks",
+      "script": "tests/contracts/run_tests.py",
+      "args": ["--out-dir", "{out}/contracts"],
+      "requiredPaths": ["contracts/schemas/pact-v1.schema.json", "tests/contracts/run_tests.py"],
+      "timeoutSec": 120,
+      "expected": {
+        "exitCode": 0,
+        "passPattern": "SUMMARY PACT-01 pass=(\\d+) fail=(\\d+)",
+        "expectedPass": 97,
+        "expectedFail": 0
+      }
+    },
+    {
+      "id": "shell",
+      "category": "shell",
+      "description": "SHELL-01 four-pane T01 50 rounds, T06 keyboard/IME subset, section 33 layout",
+      "script": "tests/shell/run_tests.py",
+      "args": ["--workdir", "{work}/shell", "--out-dir", "{out}/shell"],
+      "requiredPaths": ["tests/shell/fixtures/dirA/记录.md", "tests/shell/fixtures/dirB/记录.md", "tests/shell/run_tests.py"],
+      "timeoutSec": 120,
+      "expected": {
+        "exitCode": 0,
+        "passPattern": "SUMMARY SHELL-01 pass=(\\d+) fail=(\\d+)",
+        "expectedPass": 46,
+        "expectedFail": 0
+      }
+    },
+    {
+      "id": "store",
+      "category": "store",
+      "description": "STORE-01 log/replay, T04 draft restart and crash stages, concurrency/idempotency",
+      "script": "tests/store/run_tests.py",
+      "args": ["--workdir", "{work}/store", "--out-dir", "{out}/store"],
+      "requiredPaths": ["core/project/store.py", "tests/store/run_tests.py", "tests/store/crash_child.py"],
+      "timeoutSec": 240,
+      "expected": {
+        "exitCode": 0,
+        "passPattern": "SUMMARY STORE-01 pass=(\\d+) fail=(\\d+)",
+        "expectedPass": 27,
+        "expectedFail": 0
+      }
+    },
+    {
+      "id": "links",
+      "category": "links",
+      "description": "LINK-01 three-node graph, four paste modes, T02 delayed/out-of-order replay, T03 conflicts",
+      "script": "tests/links/run_tests.py",
+      "args": ["--out-dir", "{out}/links"],
+      "requiredPaths": ["core/links/engine.py", "tests/links/run_tests.py"],
+      "timeoutSec": 120,
+      "expected": {
+        "exitCode": 0,
+        "passPattern": "SUMMARY LINK-01 pass=(\\d+) fail=(\\d+)",
+        "expectedPass": 25,
+        "expectedFail": 0
+      }
+    },
+    {
+      "id": "arch",
+      "category": "arch",
+      "description": "ARCH-01 boundary negative tests incl. required editor mutual-import counterexample",
+      "script": "tests/arch/run_tests.py",
+      "args": ["--workdir", "{work}/arch", "--out-dir", "{out}/arch"],
+      "requiredPaths": ["tests/arch/run_tests.py", "tools/arch/check_deps.py"],
+      "timeoutSec": 240,
+      "expected": {
+        "exitCode": 0,
+        "passPattern": "SUMMARY ARCH-01 pass=(\\d+) fail=(\\d+)",
+        "expectedPass": 20,
+        "expectedFail": 0
+      }
+    }
+  ]
+}

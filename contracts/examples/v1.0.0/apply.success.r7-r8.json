@@ -1,0 +1,63 @@
+{
+  "ok": true,
+  "contractVersion": "1.0.0",
+  "requestId": "req-apply-1",
+  "sessionId": "sess-1",
+  "commandId": "cmd-B4-3to6",
+  "transactionId": "tx17",
+  "baseRev": "r7",
+  "nextRev": "r8",
+  "changedRange": {
+    "assetId": "asset:G1:main",
+    "range": "Raw!B4",
+    "selector": {
+      "kind": "sheet.cell",
+      "sheet": "Raw",
+      "cell": "B4"
+    }
+  },
+  "inverse": [
+    {
+      "op": "set",
+      "target": {
+        "projectId": "proj:lab:001",
+        "assetId": "asset:G1:main",
+        "objectId": "cell:Raw!B4",
+        "kind": "cell",
+        "selector": {
+          "kind": "sheet.cell",
+          "sheet": "Raw",
+          "cell": "B4"
+        },
+        "revision": "r8"
+      },
+      "value": 3,
+      "valueType": "number",
+      "previousValue": 6
+    }
+  ],
+  "events": [
+    {
+      "eventId": "evt-0001",
+      "seq": 1,
+      "type": "DatasetChanged",
+      "sessionId": "sess-1",
+      "transactionId": "tx17",
+      "assetId": "asset:G1:main",
+      "changedRange": {
+        "assetId": "asset:G1:main",
+        "range": "Raw!B4",
+        "selector": {
+          "kind": "sheet.cell",
+          "sheet": "Raw",
+          "cell": "B4"
+        }
+      },
+      "nextRev": "r8",
+      "versionVector": {
+        "asset:G1:main": "r8"
+      },
+      "contractVersion": "1.0.0"
+    }
+  ]
+}

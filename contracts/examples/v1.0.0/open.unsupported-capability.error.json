@@ -1,0 +1,22 @@
+{
+  "ok": false,
+  "contractVersion": "1.0.0",
+  "requestId": "req-open-2",
+  "error": {
+    "code": "unsupported_capability",
+    "message": "Required capability is not supported",
+    "scope": {
+      "summary": "open request for format xlsx",
+      "sessionId": "sess-1"
+    },
+    "recoverable": false,
+    "actions": [
+      "none"
+    ],
+    "traceId": "trace-0002",
+    "details": {
+      "capabilityId": "unknown.capability.v9",
+      "requiredVersion": "9.0.0"
+    }
+  }
+}

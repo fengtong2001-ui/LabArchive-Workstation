@@ -1,0 +1,7 @@
+{
+  "contractVersion": "1.0.0",
+  "requestId": "req-dispose-1",
+  "sessionId": "sess-1",
+  "reason": "close",
+  "releaseSubscriptions": true
+}

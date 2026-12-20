@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "contractVersion": "1.0.0",
+  "requestId": "req-dispose-1",
+  "sessionId": "sess-1",
+  "disposed": true,
+  "released": {
+    "subscriptions": 2,
+    "handles": 1,
+    "timers": 0
+  },
+  "resourcesFreed": [
+    "subscriptions",
+    "fileHandle"
+  ],
+  "alreadyDisposed": false
+}

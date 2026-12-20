@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "contractVersion": "1.0.0",
+  "requestId": "req-prep-1",
+  "sessionId": "sess-1",
+  "assetId": "asset:G1:main",
+  "candidateId": "cand-001",
+  "valid": true,
+  "issues": [],
+  "backupRef": "backup:r9:001",
+  "impactList": [
+    {
+      "assetId": "asset:G1:main",
+      "target": "Raw!B4",
+      "kind": "cell"
+    }
+  ]
+}

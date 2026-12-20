@@ -1,0 +1,34 @@
+{
+  "contractVersion": "1.1.0",
+  "note": "Forward-compatibility fixtures: additive optional fields only, not a frozen release; v1.0 consumers must accept them.",
+  "examples": [
+    {
+      "file": "open.success.optional-fields.json",
+      "def": "OpenResult",
+      "intent": "capabilities.open",
+      "kind": "success",
+      "description": "Forward-compatible minor addition: new optional fields only (old v1.0 consumer must ignore them)."
+    },
+    {
+      "file": "apply.success.optional-fields.json",
+      "def": "ApplyResult",
+      "intent": "apply",
+      "kind": "success",
+      "description": "Forward-compatible minor addition: extra optional fields in ApplyResult/changedRange/inverse."
+    },
+    {
+      "file": "objectref.optional-fields.json",
+      "def": "ObjectRef",
+      "intent": "selection.resolve",
+      "kind": "optional",
+      "description": "Forward-compatible ObjectRef with optional displayName/metadata/hint."
+    },
+    {
+      "file": "resolve.invalidated.optional-fields.json",
+      "def": "ErrorResponse",
+      "intent": "selection.resolve",
+      "kind": "error",
+      "description": "Forward-compatible error response with extra optional error.docUrl field."
+    }
+  ]
+}

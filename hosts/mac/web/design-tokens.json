@@ -1,0 +1,301 @@
+{
+  "meta": {
+    "name": "LabArchive Workstation Unified Design Tokens",
+    "codename": "LabArchive Studio · Unified V2.6 (清爽浅色科研风)",
+    "version": "2.6.0",
+    "status": "proposed-official-baseline",
+    "date": "2026-12-19",
+    "ticket": "UI-V2.6-UNIFIED",
+    "supersedes": "docs/workstation/ui/v2-adaptive/design-tokens.json (V2.5 一核三境)",
+    "themeAttribute": "html[data-theme]",
+    "defaultTheme": "light",
+    "supportedThemes": ["light", "dark"],
+    "deprecatedAttributes": [
+      "data-scene 禁止再用于切换页面背景、卡片底色、描边或主色；全站四页必须共享同一套全局主题。"
+    ],
+    "imageCanvasPolicy": "仅第 1 步「图像定量」查看实验图的画布底衬保留中性深灰（--canvas-bg），以便准确观察灰阶条带、荧光通道与染色细胞。",
+    "storageKey": "labarchive.theme"
+  },
+  "themes": {
+    "light": {
+      "label": "清爽浅色科研风（默认）",
+      "colorScheme": "light",
+      "surface": {
+        "bg": "#F4F6F9",
+        "panel": "#FFFFFF",
+        "paper": "#FFFFFF",
+        "soft": "#EEF1F6",
+        "hover": "#E4E9F1",
+        "active": "#DCE4EF"
+      },
+      "canvas": {
+        "bg": "#1F2227",
+        "matInner": "#181B20",
+        "border": "#323740",
+        "fg": "#E6EAF0",
+        "fgMuted": "#A8B0BD",
+        "hudBg": "rgba(24,27,32,0.88)",
+        "hudBorder": "rgba(255,255,255,0.14)"
+      },
+      "ink": {
+        "primary": "#111827",
+        "secondary": "#434E5E",
+        "tertiary": "#596577"
+      },
+      "border": {
+        "default": "#DDE3EC",
+        "strong": "#BDC7D6"
+      },
+      "accent": {
+        "default": "#1A5FA3",
+        "hover": "#154E88",
+        "onAccent": "#FFFFFF",
+        "soft": "#EBF3FB",
+        "border": "#A8CBEB"
+      },
+      "solidActions": {
+        "okBg": "#0D6B4A",
+        "okFg": "#FFFFFF",
+        "dangerBg": "#B0261E",
+        "dangerFg": "#FFFFFF"
+      },
+      "semantic": {
+        "live": { "fg": "#0D6B4A", "bg": "#E6F6EF", "border": "#9CD6BC" },
+        "frozen": { "fg": "#66389E", "bg": "#F3EDFC", "border": "#CBB0EC" },
+        "draft": { "fg": "#8E4B05", "bg": "#FEF4E2", "border": "#EAC585" },
+        "error": { "fg": "#B0261E", "bg": "#FEECEB", "border": "#F3ACA6" },
+        "info": { "fg": "#145B96", "bg": "#EAF3FC", "border": "#A5CBEB" }
+      },
+      "guide": {
+        "bg": "linear-gradient(90deg, #EDF4FC 0%, #F7F9FC 100%)",
+        "bgWorstCase": "#EDF4FC",
+        "border": "#C9DCF0",
+        "ink": "#16487A"
+      },
+      "dataViz": {
+        "series1": "#1A5FA3",
+        "series2": "#0D7A5F",
+        "series3": "#B45309",
+        "series4": "#6D3FA8",
+        "series5": "#BE185D",
+        "grid": "#E2E8F0",
+        "axis": "#596577",
+        "errorBar": "#111827"
+      },
+      "annotation": {
+        "roiActive": "#FACC15",
+        "roiActiveOutline": "#111317",
+        "roiRecorded": "#5BC0F8",
+        "roiBackground": "#F59E0B",
+        "cellAuto": "#34D399",
+        "cellManualAdd": "#FBBF24",
+        "cellManualDelete": "#F87171",
+        "maskRed": "rgba(248,113,113,0.38)",
+        "maskCyan": "rgba(56,189,248,0.36)",
+        "scaleBar": "#FFFFFF",
+        "scaleBarBg": "rgba(17,19,23,0.78)"
+      },
+      "toast": {
+        "bg": "#1E242E",
+        "fg": "#F1F5F9",
+        "border": "rgba(255,255,255,0.12)",
+        "actionBg": "rgba(255,255,255,0.18)",
+        "actionFg": "#FFFFFF"
+      },
+      "shadow": {
+        "sm": "0 1px 3px rgba(17,24,39,0.06)",
+        "card": "0 2px 10px rgba(17,24,39,0.05)",
+        "overlay": "0 18px 44px rgba(17,24,39,0.14)"
+      },
+      "backdrop": "rgba(17,24,39,0.40)"
+    },
+    "dark": {
+      "label": "深色科研工作台",
+      "colorScheme": "dark",
+      "surface": {
+        "bg": "#111419",
+        "panel": "#181C23",
+        "paper": "#1C212A",
+        "soft": "#202630",
+        "hover": "#29303D",
+        "active": "#323B4B"
+      },
+      "canvas": {
+        "bg": "#13161B",
+        "matInner": "#0F1216",
+        "border": "#38404F",
+        "fg": "#ECEFF4",
+        "fgMuted": "#A8B2C1",
+        "hudBg": "rgba(15,18,22,0.88)",
+        "hudBorder": "rgba(255,255,255,0.14)"
+      },
+      "ink": {
+        "primary": "#ECEFF4",
+        "secondary": "#B0BAC8",
+        "tertiary": "#909CAE"
+      },
+      "border": {
+        "default": "#2C3442",
+        "strong": "#424E63"
+      },
+      "accent": {
+        "default": "#63B0FF",
+        "hover": "#7EC0FF",
+        "onAccent": "#0B1726",
+        "soft": "rgba(99,176,255,0.14)",
+        "border": "rgba(99,176,255,0.40)"
+      },
+      "solidActions": {
+        "okBg": "#4ADE9E",
+        "okFg": "#071A12",
+        "dangerBg": "#FF8A80",
+        "dangerFg": "#260806"
+      },
+      "semantic": {
+        "live": { "fg": "#4ADE9E", "bg": "rgba(74,222,158,0.13)", "border": "rgba(74,222,158,0.36)" },
+        "frozen": { "fg": "#CFA2FF", "bg": "rgba(207,162,255,0.13)", "border": "rgba(207,162,255,0.36)" },
+        "draft": { "fg": "#FCD34D", "bg": "rgba(252,211,77,0.13)", "border": "rgba(252,211,77,0.36)" },
+        "error": { "fg": "#FF8A80", "bg": "rgba(255,138,128,0.14)", "border": "rgba(255,138,128,0.38)" },
+        "info": { "fg": "#7CC4FF", "bg": "rgba(124,196,255,0.14)", "border": "rgba(124,196,255,0.36)" }
+      },
+      "guide": {
+        "bg": "linear-gradient(90deg, #1B2838 0%, #171D26 100%)",
+        "bgWorstCase": "#1B2838",
+        "border": "#2E4560",
+        "ink": "#C5DFFF"
+      },
+      "dataViz": {
+        "series1": "#63B0FF",
+        "series2": "#4ADE9E",
+        "series3": "#FBBF24",
+        "series4": "#CFA2FF",
+        "series5": "#F472B6",
+        "grid": "#2A3240",
+        "axis": "#909CAE",
+        "errorBar": "#ECEFF4"
+      },
+      "annotation": {
+        "roiActive": "#FACC15",
+        "roiActiveOutline": "#0B0D11",
+        "roiRecorded": "#5BC0F8",
+        "roiBackground": "#FBBF24",
+        "cellAuto": "#34D399",
+        "cellManualAdd": "#FBBF24",
+        "cellManualDelete": "#F87171",
+        "maskRed": "rgba(248,113,113,0.40)",
+        "maskCyan": "rgba(56,189,248,0.38)",
+        "scaleBar": "#FFFFFF",
+        "scaleBarBg": "rgba(11,13,17,0.82)"
+      },
+      "toast": {
+        "bg": "#262E3B",
+        "fg": "#F1F5F9",
+        "border": "#424E63",
+        "actionBg": "rgba(255,255,255,0.16)",
+        "actionFg": "#FFFFFF"
+      },
+      "shadow": {
+        "sm": "0 1px 3px rgba(0,0,0,0.32)",
+        "card": "0 2px 12px rgba(0,0,0,0.30)",
+        "overlay": "0 20px 50px rgba(0,0,0,0.52)"
+      },
+      "backdrop": "rgba(6,8,12,0.58)"
+    }
+  },
+  "quantModes": {
+    "wb": {
+      "label": "WB 条带定量",
+      "shortLabel": "WB 条带",
+      "tools": ["rect", "bg-rect", "pan"],
+      "primaryMetric": "normRatio",
+      "primaryMetricLabel": "内参归一化比值",
+      "defaultColumns": ["记录ID", "图像", "分组", "泳道/条带", "角色", "面积(px)", "灰度均值", "积分密度(IntDen)", "扣背景净值", "内参比值"]
+    },
+    "wound": {
+      "label": "细胞划痕实验",
+      "shortLabel": "细胞划痕",
+      "tools": ["polygon", "auto-wound", "clear"],
+      "primaryMetric": "healingRate",
+      "primaryMetricLabel": "划痕愈合率 (%)",
+      "defaultTimepoints": ["0h", "12h", "24h", "48h"],
+      "defaultColumns": ["记录ID", "图像", "分组", "时间点", "识别方式", "划痕面积", "基准面积", "愈合率(%)", "阈值范围"]
+    },
+    "transwell": {
+      "label": "Transwell 迁移/侵袭",
+      "shortLabel": "Transwell",
+      "tools": ["auto-count", "add-point", "del-point", "rect"],
+      "primaryMetric": "netCount",
+      "primaryMetricLabel": "净细胞数",
+      "defaultColumns": ["记录ID", "图像", "分组", "视野", "自动识别数", "手动补点(+)", "删除误判(-)", "净细胞数", "阈值/面积过滤"]
+    },
+    "if_ihc": {
+      "label": "IF / IHC 通用测量",
+      "shortLabel": "IF / IHC",
+      "tools": ["rect", "oval", "polygon", "ruler", "mask-toggle"],
+      "primaryMetric": "positiveAreaPct",
+      "primaryMetricLabel": "阳性面积占比 (%)",
+      "channels": ["gray", "r", "g", "b"],
+      "defaultColumns": ["记录ID", "图像", "分组", "视野", "通道", "ROI类型", "面积", "阳性占比(%)", "平均强度", "IntDen", "标定"]
+    }
+  },
+  "typography": {
+    "fontUi": "-apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", system-ui, sans-serif",
+    "fontSerif": "\"Songti SC\", \"Noto Serif CJK SC\", \"STSong\", Georgia, serif",
+    "fontMono": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
+    "numericVariant": "tabular-nums",
+    "sizes": {
+      "2xs": "10.5px",
+      "xs": "11px",
+      "sm": "12px",
+      "base": "13px",
+      "md": "14px",
+      "paper": "15px",
+      "kpi": "16.5px",
+      "h2": "16px",
+      "h1": "20px"
+    }
+  },
+  "spacing": {
+    "1": "4px",
+    "2": "8px",
+    "3": "12px",
+    "4": "16px",
+    "5": "20px",
+    "6": "24px",
+    "8": "32px"
+  },
+  "radii": {
+    "xs": "4px",
+    "sm": "6px",
+    "md": "8px",
+    "lg": "12px",
+    "paper": "14px",
+    "pill": "999px"
+  },
+  "layout": {
+    "topbarHeight": "48px",
+    "bridgeBarHeight": "36px",
+    "wideMaxWidth": "1360px",
+    "narrowPaperMaxWidth": "820px",
+    "imageWorkbenchRatio": "minmax(420px, 1.25fr) minmax(340px, 0.9fr)",
+    "dataWorkbenchRatio": "minmax(0, 1.2fr) minmax(340px, 0.92fr)",
+    "paperSplitRatio": "minmax(0, 1.05fr) minmax(320px, 0.95fr)",
+    "responsiveCollapseBreakpoint": "1040px",
+    "mobileStackBreakpoint": "760px"
+  },
+  "zIndex": {
+    "canvasHud": 10,
+    "topbar": 20,
+    "stickyTableHead": 15,
+    "floatCard": 40,
+    "qaPopover": 50,
+    "commandPalette": 60,
+    "toastStack": 80
+  },
+  "motion": {
+    "themeSwitch": "0ms",
+    "microHover": "130ms",
+    "tabSwitch": "150ms",
+    "overlayPulse": "1200ms"
+  }
+}

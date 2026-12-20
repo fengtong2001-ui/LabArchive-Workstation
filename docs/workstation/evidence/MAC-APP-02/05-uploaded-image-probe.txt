@@ -1,0 +1,3 @@
+one_time_real_image_probe=pass
+original_sha_unchanged=true
+temporary_copy_and_derived_files_removed=true

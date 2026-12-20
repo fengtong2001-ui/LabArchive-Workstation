@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "contractVersion": "1.0.0",
+  "requestId": "req-resolve-1",
+  "sessionId": "sess-1",
+  "ref": {
+    "projectId": "proj:lab:001",
+    "assetId": "asset:G1:main",
+    "objectId": "range:Raw!B2:B4",
+    "kind": "range",
+    "selector": {
+      "kind": "sheet.range",
+      "sheet": "Raw",
+      "range": "B2:B4"
+    },
+    "revision": "r7"
+  },
+  "type": "range",
+  "coordinates": {
+    "sheet": "Raw",
+    "range": "B2:B4",
+    "startRow": 2,
+    "startColumn": 2,
+    "endRow": 4,
+    "endColumn": 2
+  },
+  "source": {
+    "assetId": "asset:G1:main",
+    "revision": "r7"
+  },
+  "unit": null,
+  "valid": true
+}

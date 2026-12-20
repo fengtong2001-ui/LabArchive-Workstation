@@ -1,0 +1,25 @@
+{
+  "ok": false,
+  "contractVersion": "1.0.0",
+  "requestId": "req-prep-3",
+  "error": {
+    "code": "validation_failed",
+    "message": "Candidate file is empty",
+    "scope": {
+      "summary": "prepare empty candidate",
+      "assetId": "asset:G1:main",
+      "sessionId": "sess-1"
+    },
+    "recoverable": true,
+    "actions": [
+      "reload"
+    ],
+    "traceId": "trace-0009",
+    "details": {
+      "candidateId": "cand-empty",
+      "issues": [
+        "sizeBytes=0"
+      ]
+    }
+  }
+}

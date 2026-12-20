@@ -1,0 +1,114 @@
+{
+  "task": "MAC-APP-03",
+  "capturedBeforeChanges": true,
+  "baselineCheck": {
+    "protectedFileCount": 362,
+    "changed": [],
+    "missing": [],
+    "baselineSource": "MAC-APP-01/00-preflight.json"
+  },
+  "preReproduction": {
+    "existingNodeUiAndArchitecture": {
+      "nodeCheck": "PASS",
+      "nodeReplayPass": true,
+      "architectureExit": 0
+    },
+    "fractionalRotation": [
+      {
+        "requestedDeg": 0.5,
+        "ok": true,
+        "reportedDeg": 0,
+        "dimensions": [
+          48,
+          12
+        ],
+        "errorReason": null
+      },
+      {
+        "requestedDeg": 1.0,
+        "ok": false,
+        "reportedDeg": null,
+        "dimensions": [
+          null,
+          null
+        ],
+        "errorReason": "invalid_display_rotation"
+      },
+      {
+        "requestedDeg": -0.5,
+        "ok": true,
+        "reportedDeg": 0,
+        "dimensions": [
+          48,
+          12
+        ],
+        "errorReason": null
+      },
+      {
+        "requestedDeg": -1.5,
+        "ok": false,
+        "reportedDeg": null,
+        "dimensions": [
+          null,
+          null
+        ],
+        "errorReason": "invalid_display_rotation"
+      },
+      {
+        "requestedDeg": 0.0,
+        "ok": true,
+        "reportedDeg": 0,
+        "dimensions": [
+          48,
+          12
+        ],
+        "errorReason": null
+      }
+    ],
+    "observedLimitation": "The current image.set_display coerces fractional rotation to int before calling ImageJ; +/-0.5 become 0, and -1.5 is truncated to -1 or rejected."
+  },
+  "bundleBefore": {
+    "version": "2.6.0",
+    "infoPlistSha256": "c2e32f38df56936c8570fb9ea8d13906f0eb8f311054bb7234fefb15c15b0e65",
+    "provenance": "MAC-APP-02/V2.6"
+  },
+  "sourceSha256Before": {
+    "runtime/mac_bridge.py": "40159fa6a577c832fb1cab22ed29224006ede4b9ed6f8ab2d9cd6179895e7334",
+    "runtime/image_channels.py": "41520414911373672d801ec79aaaf9fd4da850290e55e08449c272aaf3fb768d",
+    "hosts/mac/HostApp.swift": "1178d5755fce6a8b84db45421499eecf8b72c38db69e382b0a5ebad029e91f64",
+    "hosts/mac/build-app.sh": "8b295b07dfcab78ef9d19f24a871642b736fb7b227e2dabfb11ae7a893902a82",
+    "hosts/mac/web/app.js": "bcade080d883ff34d3cf2cee5687aa951630e35cb86b86602da07b2bbc9ac977",
+    "hosts/mac/web/app.css": "a0cdc047dd5f1c87ee55197ea87be0a26f8f243aeb4010180627fc6a1a40cc42",
+    "hosts/mac/web/app.html": "52890922012b184c17ddca1eab7ab39c464dba453870cf6616c1bf6fa7aa0b99",
+    "tests/mac_app/run_tests.py": "19a58b9cff4c92af0ec3c120ca127eb0ac1ec1a05258dea6a2fbcb31cdfbb78b",
+    "tests/mac_app/node_ui_harness.js": "ffe6d3b307ce2abfec33baf3f9233848b6481b5beb77a2397116656d87b2b77d"
+  },
+  "rollbackDirectory": "/var/folders/nt/sqv94xy97rv_j7m6bcj5_my40000gn/T/MAC-APP-03-rollback-oku1autj",
+  "rollbackSourceFileCount": 9,
+  "rollbackAppFileCount": 504,
+  "preexistingWorkingTreeSummary": [
+    "## main...origin/main [behind 2]",
+    " M mac/ArchiveApp.swift",
+    " M mac/SpecialistFormats.swift",
+    "?? AGENTS.md",
+    "?? adapters/",
+    "?? contracts/",
+    "?? core/",
+    "?? demo/",
+    "?? docs/",
+    "?? editors/",
+    "?? experiments/",
+    "?? h01/",
+    "?? hosts/",
+    "?? mac/DeskPrototype/",
+    "?? runtime/",
+    "?? shell/",
+    "?? tests/",
+    "?? tools/",
+    "?? workers/"
+  ],
+  "knownExternalProcess": "A bridge/ImageJ child whose executable path belongs to a workspace outside this repository was observed; left untouched.",
+  "newSourceFilesAbsentBeforeChanges": [
+    "runtime/gel_profile.py"
+  ]
+}

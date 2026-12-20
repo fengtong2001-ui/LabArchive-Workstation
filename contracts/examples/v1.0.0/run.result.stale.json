@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "contractVersion": "1.0.0",
+  "requestId": "req-run-old",
+  "sessionId": "sess-1",
+  "runId": "run-s1-old",
+  "status": "stale",
+  "inputVersions": {
+    "asset:G1:main": "r7"
+  },
+  "currentVersions": {
+    "asset:G1:main": "r8"
+  },
+  "paramsDigest": "10b39e1b90c6af9fbf66a12d2b154ac0a90bfcd95d730da473df8dcb37e06eb2",
+  "engine": {
+    "name": "mock-ttest",
+    "version": "1.0.0"
+  },
+  "outputs": [
+    {
+      "outputId": "pValue",
+      "kind": "number",
+      "value": 0.02131164113,
+      "unit": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "stale_input",
+      "message": "Input revision r7 is behind current r8",
+      "severity": "warning"
+    }
+  ],
+  "applied": false,
+  "historyOnly": true
+}

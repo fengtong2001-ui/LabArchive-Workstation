@@ -1,0 +1,40 @@
+{
+  "ok": true,
+  "contractVersion": "1.0.0",
+  "requestId": "req-undo-1",
+  "sessionId": "sess-1",
+  "commandId": "cmd-undo-tx17",
+  "transactionId": "tx18",
+  "undoneTransactionId": "tx17",
+  "baseRev": "r8",
+  "nextRev": "r9",
+  "restoredRange": {
+    "assetId": "asset:G1:main",
+    "range": "Raw!B4",
+    "selector": {
+      "kind": "sheet.cell",
+      "sheet": "Raw",
+      "cell": "B4"
+    }
+  },
+  "inverse": [
+    {
+      "op": "set",
+      "target": {
+        "projectId": "proj:lab:001",
+        "assetId": "asset:G1:main",
+        "objectId": "cell:Raw!B4",
+        "kind": "cell",
+        "selector": {
+          "kind": "sheet.cell",
+          "sheet": "Raw",
+          "cell": "B4"
+        },
+        "revision": "r9"
+      },
+      "value": 6,
+      "valueType": "number",
+      "previousValue": 3
+    }
+  ]
+}

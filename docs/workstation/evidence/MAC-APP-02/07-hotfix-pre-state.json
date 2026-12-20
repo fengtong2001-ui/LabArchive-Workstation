@@ -1,0 +1,2547 @@
+{
+  "task": "MAC-APP-02-HOTFIX",
+  "capturedBeforeHotfix": true,
+  "head": "c0ee3e87c45be45500082f1d0c4c0ff4e912d3d0",
+  "gitStatusSummary": "main...origin/main [behind 2]; pre-existing mac/ArchiveApp.swift and mac/SpecialistFormats.swift changes plus untracked project roots preserved",
+  "allowedSourceHashesBefore": {
+    "runtime/mac_bridge.py": "cc59565210ac706be1fcf841e7600e2528a96b82c723e8e1fe82fad0ff184570",
+    "runtime/image_channels.py": "41520414911373672d801ec79aaaf9fd4da850290e55e08449c272aaf3fb768d",
+    "hosts/mac/HostApp.swift": "7b559fe1eca790cdb27b0310133100263838296b1ebe24a1c2161fd2997d4533",
+    "hosts/mac/build-app.sh": "8b295b07dfcab78ef9d19f24a871642b736fb7b227e2dabfb11ae7a893902a82",
+    "hosts/mac/web/app.js": "7c79d7441a6ec1547d109a54dc6299af778f2f95a1301bd880dd473d8724760f",
+    "tests/mac_app/run_tests.py": "bb65d11f96d5e4765eb18d93bae3139e56af40880fb9e282d341ddeb1592f9c7",
+    "tests/mac_app/node_ui_harness.js": "3d1e7f0108ca78e54142d55a7457de19808d52d06a56a1d2d63bf797c5e60ee8"
+  },
+  "protectedBaselineSource": "MAC-APP-02/00-protected-baseline.json",
+  "protectedFileCount": 362,
+  "previousAppBackup": "/tmp/MAC-APP-02-HOTFIX-preexisting.app",
+  "previousAppProvenance": {
+    "task": "MAC-APP-02",
+    "source": "offline-local-worktree",
+    "runtime": "python3",
+    "ui": "V2.6",
+    "imageEngine": "ImageJ1 1.54p"
+  },
+  "previousAppManifest": [
+    {
+      "path": "Contents/Info.plist",
+      "sha256": "c2e32f38df56936c8570fb9ea8d13906f0eb8f311054bb7234fefb15c15b0e65",
+      "size": 729
+    },
+    {
+      "path": "Contents/MacOS/ExperimentArchiveWorkstation",
+      "sha256": "a99c82f64352d3ebc8fe06aae274b1931566743611f42dad69728c6d9d9dd9be",
+      "size": 179232
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/__init__.py",
+      "sha256": "0c86f09039a15231dc7128a60f1e49e5370688e98da5115eeff66d8544476a3a",
+      "size": 65
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/doc_formats/README.md",
+      "sha256": "6bec20730a98a3247639f27dd380d3795eda65bcb33e82d07a7aacb69847e08f",
+      "size": 2513
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/doc_formats/__init__.py",
+      "sha256": "1ab258a353dc082d2c06592cc8eafa52da3ff12ccef3399af1d585f24f53eea9",
+      "size": 4922
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/doc_formats/docx_subset.py",
+      "sha256": "2f515977336a8272b03110ba1abb8104dfe5238128d89bb04cbda4e1d4279661",
+      "size": 32022
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/doc_formats/envelope.py",
+      "sha256": "54e5345944ae069d0f7e25f02983aaefd18187c68c87afa4b0294be9dca2d63d",
+      "size": 1156
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/flow_formats/README.md",
+      "sha256": "a7bef225dc8df76da52cd136969db40c2f13702882efd50d8c8e67adef9ad197",
+      "size": 3123
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/flow_formats/__init__.py",
+      "sha256": "93f9a3550a91f8c30cfd6768f6720d156333dd4d137c485a5f9bf0d9e4e4fe80",
+      "size": 627
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/flow_formats/envelope.py",
+      "sha256": "87419032181a5a369a68d3069588865abc05cd61ea4935ee777474d739f8aacc",
+      "size": 1155
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/flow_formats/fcs.py",
+      "sha256": "966b338a671823f923174c60657e685ef35bedd4252b5ce9f0c830c2ebf0d7ba",
+      "size": 15729
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/flow_formats/workspace.py",
+      "sha256": "3bd1a218a5b748ce08bdb00957702f5b236eb9ad454a4e4482eb94d392805818",
+      "size": 13739
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/grid_formats/README.md",
+      "sha256": "e83962096ad0e76544625ec4a526334533dd788276c2d2fd005ad5f1c2f8baa2",
+      "size": 2314
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/grid_formats/__init__.py",
+      "sha256": "09d7301c1c861614a4caa8de37bc5e1b852e7def8065d5abaa95acd8c55deb30",
+      "size": 4451
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/grid_formats/delimited.py",
+      "sha256": "79a0b4c545c24b0c0e328aebe80de12d9bae62befe9942ba680ba1a0f987c7bd",
+      "size": 2895
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/grid_formats/envelope.py",
+      "sha256": "28c051da8d72350f56b8ad8e559c8a49ce13b2f3581068ede25a5c2d2754e605",
+      "size": 1157
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/grid_formats/xlsx_subset.py",
+      "sha256": "fa40c5490d46e9d4cfe3bf88c50233223ce8d8d23b0fa28a11a72d1857280fd4",
+      "size": 19714
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/image_formats/README.md",
+      "sha256": "bb7ab779e330f58443a681232a479edfbc7f8714296a9820788c24e3c29ae4ed",
+      "size": 2534
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/image_formats/__init__.py",
+      "sha256": "161412c924eee5dd5ca3455651ec786bc42622ad7505687f0cd374971db78076",
+      "size": 5139
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/image_formats/envelope.py",
+      "sha256": "49cce62044d2d8019a2e7a97995c086aa5704ffaeb0112fc811503c73ca8d2a2",
+      "size": 1159
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/image_formats/png_codec.py",
+      "sha256": "2f9ec42e40d38605cff4b97ea06d8fb17fedea3c212ad4f55a7a088c8926531d",
+      "size": 10480
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/imagej/README.md",
+      "sha256": "fd88a2bfcf23dde5e5c8a5c22a8e91670b669e4ae8c49ff8d49214137bdcf7ab",
+      "size": 5878
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/imagej/__init__.py",
+      "sha256": "853f93b289b7c5cbdb7ce2e311794b70245af71c631010aba17e96e6663e8875",
+      "size": 430
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/imagej/engine.py",
+      "sha256": "f99eced1443098b63eb393de38c573ddfac3aa4cf60057621c8767ab7267c384",
+      "size": 20054
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/imagej/envelope.py",
+      "sha256": "7b0836317bb937b6e89efd61ddc478d90a64512d51952c0be4805ae074ceb035",
+      "size": 1162
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/imagej/helper/ImageJHelper.java",
+      "sha256": "80391a3cffd8dbc0a59ba32023ab16a099999799e990cde8b075b05cd19fdf5b",
+      "size": 45562
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/slide_formats/README.md",
+      "sha256": "5e43befe103b4f7f1ca023dd67cf8b97d240b68f5bd2bca9e573bbc8ef830085",
+      "size": 4800
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/slide_formats/__init__.py",
+      "sha256": "b146a540e32525144f28f9ece0551d01faeeedbf644f871f038fa6d365aee4fa",
+      "size": 5759
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/slide_formats/envelope.py",
+      "sha256": "50bbed6b0621acb7dfe287aa800a48278443c8f94131a94332c58fd6c8e7779e",
+      "size": 1356
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/slide_formats/pptx_subset.py",
+      "sha256": "f9db601cfa638378001bc3209858299b55f1889576ee326071b30aa125c0b904",
+      "size": 62114
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/vector_render/README.md",
+      "sha256": "68c5b03940e4ce39d75e5145ea7fbad81544938257de6120134ed16e01a01139",
+      "size": 3934
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/vector_render/__init__.py",
+      "sha256": "cb2f8e9f836507d45cae720085a88abd5dc8d4c1d9584cedfce240c2bdba2337",
+      "size": 924
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/vector_render/envelope.py",
+      "sha256": "100d8d263345d5d4cfa2f9bb525118aad69298d3b209ef73dfdb39932af78f9d",
+      "size": 1281
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/vector_render/svg.py",
+      "sha256": "f658f997755e15ae8cbb03eb9536edc8887c2c820f67e5ad332ad14a3df83e3a",
+      "size": 21474
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/wps_config/README.md",
+      "sha256": "100eb1d62cb267f7a6e26125681a8262eb2c276c01cd2e2ad34ffa0eb08eed25",
+      "size": 7231
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/wps_config/__init__.py",
+      "sha256": "9469069c2a2f36cbc8c76221b850cf7ac30db67f18d4bdb4ab5dd65cfdb060fb",
+      "size": 861
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/wps_config/adapter.py",
+      "sha256": "13fa6f71a4d136a170e7a1d9a7aaafd3daef0a47903895d75d7bc9a2733c3f80",
+      "size": 46683
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/wps_config/catalog.py",
+      "sha256": "da0c6a383e832aa11679f466d82001bd2649cf186f7cf4d57ea6326431ed6b00",
+      "size": 47406
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/adapters/wps_config/envelope.py",
+      "sha256": "ca7fd5438810ec0e0969d7acf61e7af0e506165977e9884321f106e5a8b396a3",
+      "size": 1255
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/CHANGELOG.md",
+      "sha256": "c07617e66ca040ff19dfa67884ceeab481dc62301f2380b29e79760edd201a08",
+      "size": 1481
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/README.md",
+      "sha256": "e24467eddc6df8ebccabfba8c338ec62095a4ceeb01187666a7acbf8d7925a90",
+      "size": 4207
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/VERSION",
+      "sha256": "59854984853104df5c353e2f681a15fc7924742f9a2e468c29af248dce45ce03",
+      "size": 6
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/errors.json",
+      "sha256": "21345655249688c5303f83f46c4f05965b0f0adbc7c40f2b79fcfe5e076bb1b0",
+      "size": 6291
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/apply.conflict.error.json",
+      "sha256": "9cedeb6a453dfd472f487a6b6237485cc45b8609d1e3a53c675d2df3950649b1",
+      "size": 1116
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/apply.frozen.error.json",
+      "sha256": "58e1a3f6fb923daad8f56a07f7853c8710e03c58a815c587f49a49e2b932c8ec",
+      "size": 746
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/apply.request.conflict.json",
+      "sha256": "6a5d8c0797ab19a0720d9c579ec9026748c1f22672fbf720c3f2119096ac7c50",
+      "size": 498
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/apply.request.success.json",
+      "sha256": "29571801d4254f109f54d152fdcacc20ccc0a3f0628eba2ac6b07bfb1e2a8f2f",
+      "size": 492
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/apply.success.r7-r8.json",
+      "sha256": "f122d546915a1b95d2e2b2d2d7457dacb822beb577a6be1c2459fce09d4ddf88",
+      "size": 1322
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/apply.type-mismatch.error.json",
+      "sha256": "c3891d0a3a336d54e45e4c193e53c0236d3d9f6f3483e83a5a992f5adb0c5dbc",
+      "size": 491
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/commit.idempotent-replay.json",
+      "sha256": "42510c8fd7018748f179d0bb4b4aa12855320d692d1580d9aed6802bc0770953",
+      "size": 285
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/commit.request.json",
+      "sha256": "133f7d0b3da707f7ca1b341c5749855fed1ecf36d17599162d691f14b4031475",
+      "size": 315
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/commit.success.json",
+      "sha256": "0733dcc843776c8546aa448b923ab9a46d60aeba712f0b23fb519295035f2c41",
+      "size": 279
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/dispose.request.json",
+      "sha256": "28f548d3ec57971008293eb618f80b2f033abf4579227d9d2207def552e16552",
+      "size": 143
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/dispose.success.json",
+      "sha256": "257d1fdb4a2cef864da0227f3d1cea05b5b29556d069f44375a3782d58d487ef",
+      "size": 296
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/event.dataset-changed.json",
+      "sha256": "27e19c7359f6403254b02bfa9743434d5a9c198a2e9835ce6f7f437e79087ff7",
+      "size": 424
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/index.json",
+      "sha256": "9573abc9b6ef05783213c937755039d32d999429411210620eb419d094dd1f35",
+      "size": 8318
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/link.create.cycle.error.json",
+      "sha256": "836f6cdbaba13d8a81f7eb9e4287fda6fe9f36c797bf5badae8737c0ae693e3a",
+      "size": 567
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/link.create.request.json",
+      "sha256": "e3e3f5e35f1b59ae4605d69d8f635f8495288efa13574cbe82e1e8aa43658dd7",
+      "size": 747
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/link.create.success.json",
+      "sha256": "edb5c7932c67fa9e00b81071238a8708595971972abee9d583a13a76c506c6d9",
+      "size": 722
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/open.request.json",
+      "sha256": "a722280a4ebdb3a98ea64c7d64cba56a8131f55606ca2779d86ae77ad4127d0d",
+      "size": 241
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/open.success.json",
+      "sha256": "59eaf49606d4c88333db8233d60b673a1e818cb474497d87fa6120f0d6c6b185",
+      "size": 616
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/open.unsupported-capability.error.json",
+      "sha256": "a1d3ed6de3e8d6a476c46ff44239715971dc58b6363cb41c1622bdc96a13a251",
+      "size": 482
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/prepare.fingerprint-mismatch.error.json",
+      "sha256": "a7ccf7c17b317f23205d4e626c0a69a04596fe6051c3507c720bfb516ff21dd6",
+      "size": 678
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/prepare.invalid-draft.error.json",
+      "sha256": "52fe77076e15a6eb2e194a2c0af8167b842ac97922989861e4844de5dd23e12f",
+      "size": 497
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/prepare.request.json",
+      "sha256": "75a81212d7e0d0749208d15d643fff376acb625923c7662311857b252777e230",
+      "size": 495
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/prepare.success.json",
+      "sha256": "2ba93728b5cec85975ce856b1a5b39c3ec0c16463b7fe1c48a18631673e0a54b",
+      "size": 341
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/resolve.invalidated.error.json",
+      "sha256": "2ec37ce0a5aad44c64f5d848d03c4b67b47b4fb3855438981a5a78be482f545d",
+      "size": 901
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/resolve.request.json",
+      "sha256": "50c28b0a51131477cdeb221548417414cf527f2a0d708cafdff27796b872e629",
+      "size": 347
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/resolve.success.json",
+      "sha256": "c14da9ea5b9a4111e122ad529af101875e9dd742cb3948ea8e8a7ac2b5ce9ca1",
+      "size": 628
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/run.cancel.request.json",
+      "sha256": "7a0d27862dad3c88eb916fabfe6f02cb46994ccf930b8f0a306c087590b99e0c",
+      "size": 114
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/run.cancel.success.json",
+      "sha256": "6eabe45f2adb92434bcd7eba3df4355b43ad6ad117cbdfebdc8beef0dd7ec637",
+      "size": 174
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/run.result.stale.json",
+      "sha256": "4f88a824facce9083ee694fa17de859072f5b4a2e53876bc3c2275ac1d00a512",
+      "size": 736
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/run.result.success.json",
+      "sha256": "6481a42c0c3b9a256e32c28fb7abe384b50a5a27ca40d851b3a3965a48c9e557",
+      "size": 825
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/run.start.request.json",
+      "sha256": "bb9139ac84cd600ca54ca69b3a1706a35cdc38e0c280566f7cfdce0cb5ee00a2",
+      "size": 879
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/run.start.success.json",
+      "sha256": "6d315a0fa89475684495a3b59be7a0f202b7c34258857f313fbaae271b25cbbd",
+      "size": 436
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/snapshot.request.json",
+      "sha256": "2f71088dd409d44bc3971d51cd21928dd56b54e8f1b6e76f92f3501f0c1f4994",
+      "size": 127
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/snapshot.success.json",
+      "sha256": "0515a795c56833387451c3ec1cfbcb42b29153d8fbc912bfb2d863bd0d0b99ab",
+      "size": 492
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/undo.request.json",
+      "sha256": "6e9a38aafaa90357440cf5976181b3f57ac7ebb3dfae9df35ad276ad735f1bee",
+      "size": 171
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/undo.success.json",
+      "sha256": "26ae64e5924037329fcc2344810ac0eff439d143282009a192ba482ce1f7b900",
+      "size": 826
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/unlink.request.json",
+      "sha256": "a283b00e9ad17f853044faa1d091d0f8c2ac85b9d7b174ca2d51105717d6e61a",
+      "size": 111
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.0.0/unlink.success.json",
+      "sha256": "a68ba60d5655af35a2292599756475dcaef593e0a454bc8b267ddc8f251fdbf4",
+      "size": 743
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.1.0-extra/apply.success.optional-fields.json",
+      "sha256": "e09af3862eff5a28b975211666b7a99b543cff0e168aba156170aeb5b0897e7a",
+      "size": 1471
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.1.0-extra/index.json",
+      "sha256": "20873375258ce6d70ac6999509cb12b9a7c0acd18f179cf37c4f520363365c3b",
+      "size": 1219
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.1.0-extra/objectref.optional-fields.json",
+      "sha256": "aaed951a8ef9adb776790938e7591fbc72cf0020c0c312ea8b16f2e932bd3486",
+      "size": 282
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.1.0-extra/open.success.optional-fields.json",
+      "sha256": "e9f246ae75d7f13a8f625e00d7b3d58553378e88265ddebb0aab6a0cf994cb0a",
+      "size": 853
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/examples/v1.1.0-extra/resolve.invalidated.optional-fields.json",
+      "sha256": "0d89555b3d39c965190b095be6f88f364d7713baedadd9819f1e12ea6e37f81f",
+      "size": 978
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/manifest.json",
+      "sha256": "10118301ae84306b7cfec6ecca4f2bb9c348c508d504af8d83548cde17ab9c35",
+      "size": 1549
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/ports.json",
+      "sha256": "5cbef61fd5e2aa7788bc415c7f94105d898d1b5efb65f9a7db3a4368a5cab3f7",
+      "size": 7760
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/schemas/pact-v1.schema.json",
+      "sha256": "751cb8f5b17972a085ca65bb23c0f11d6afb89a849b1fade9841d5da8b97dad0",
+      "size": 43441
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/contracts/types/contracts.ts",
+      "sha256": "334d6f2751f0505074f6dfed440b27da3a97321aadc164a3b465bde8674c94d0",
+      "size": 11369
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/core/__init__.py",
+      "sha256": "227a6b8f2c6ba1fe742495e501046bcef1de58d64b2ad4dc714d8dc89d8c0127",
+      "size": 84
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/core/links/README.md",
+      "sha256": "8f404abd78cadd52ef93e8468bfe45b7a7796100048dd5f4c0229e3295f5104d",
+      "size": 6463
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/core/links/__init__.py",
+      "sha256": "4cf98e75566ac34f405d8d0377bcbb364a1d5a1066027d439032f0580531df0b",
+      "size": 410
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/core/links/engine.py",
+      "sha256": "1777e013b3c6f04fee2db932e2bc4e19a90363b37c03fc6de6d7e7281b34eb5f",
+      "size": 16322
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/core/links/envelope.py",
+      "sha256": "be7299508254c5960ba743f5c61820a4f470136a8e877299590920382403832c",
+      "size": 1190
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/core/links/graph.py",
+      "sha256": "e63adb0e3fb73e9d35309a0e7775487fadfb6f6eb174ab9d873acae4a2fe4e5f",
+      "size": 31155
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/core/project/README.md",
+      "sha256": "a87e5b549490b01e50bd473a9bb74bb0f1a618186fcafb79b74157bc6c50b6a9",
+      "size": 6198
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/core/project/__init__.py",
+      "sha256": "1a2fe3e1b6632933c47b51150e50ada812f8d5b5997ab57d2bf4a846bdf37314",
+      "size": 600
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/core/project/envelope.py",
+      "sha256": "e870f240d59c60bb47d50abc7aa39a74e30befa42f52b80f7823c88e5317cf6d",
+      "size": 1168
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/core/project/log.py",
+      "sha256": "7bd0b26f18a808e8498dd2330e51812704d7228e1dd77d9253954b58f41b4ffa",
+      "size": 4304
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/core/project/store.py",
+      "sha256": "6d0108fda7328360304e15509a5be70946a6ac48d1a40239a9c4abb45adc71e8",
+      "size": 30404
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/demo/__init__.py",
+      "sha256": "2ec7f5be2e1785b3b3c51b54485aedf163c54257d824c346b6dcb7dba054e8ac",
+      "size": 92
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/demo/s1/README.md",
+      "sha256": "4f091947026d18fd3cf557bb5c6ffaaf3dbe9d93d7443289d2ae89c3cacf6094",
+      "size": 5559
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/demo/s1/__init__.py",
+      "sha256": "4ac3edfb8867d01bed2787f9f7ee510eeb154962a20d670dc1a627f835d474bb",
+      "size": 606
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/demo/s1/artifacts.py",
+      "sha256": "18325af3bcc6e58fee4ff1cb01cd0d5e6f55b44985904338e9cc2c87db7d8037",
+      "size": 10099
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/demo/s1/bindings.py",
+      "sha256": "601b7fd9c1de7950ba4706ad944db1f75d1a8a6e02171c078148db1c7cabc4b0",
+      "size": 2594
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/demo/s1/panes.py",
+      "sha256": "b5fefe600ee43598efeacc9e53eef50fd6703bfe610ced31bce9b3b074d78972",
+      "size": 10432
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/demo/s1/services.py",
+      "sha256": "a89999b93149614c4bee14b19ff29b8f685b306746f054b91f513789f7659765",
+      "size": 4969
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/demo/s1/workflow.py",
+      "sha256": "b61996df373a9bd71ba461c7dc381e9f6c1d9c7efa967231166771270dd90a8a",
+      "size": 39550
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/demo/s2/README.md",
+      "sha256": "67118d6bd4023f1d5b26c51695d2645f7a7a2e5bc003ce6f40864aae10ab69bb",
+      "size": 4618
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/demo/s2/__init__.py",
+      "sha256": "0a66d6f2916e86a6668950a65992c5964a35650f7a0e2c000e65c90ab4170bf4",
+      "size": 651
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/demo/s2/artifacts.py",
+      "sha256": "d11f44ed33ebfd08a731965dd5ff04750a64ed6faad20f198cdde1b92c522005",
+      "size": 3919
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/demo/s2/citations.py",
+      "sha256": "25d814d9552cd1d0dcef76ab877938e54767ed7ff997b9c6b654f0e26a33dc52",
+      "size": 27657
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/demo/s2/office.py",
+      "sha256": "2170d3b53cc921df321229d9f72c189b18317b663478642c91c9df33ff438fb3",
+      "size": 8250
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/demo/s2/panes.py",
+      "sha256": "a6a57285024751016ed4b65b5d709b2d3eea310e01612113e58e2789da6c197b",
+      "size": 13744
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/demo/s2/workflow.py",
+      "sha256": "54add4c5a21dc1bb69a89dd04fe3599feb92f11fb8d3aa5305a3127ac27e680d",
+      "size": 43989
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/demo/s3/README.md",
+      "sha256": "c7a0760f9b0b15b35789b42619f14c98dec15945cede90fb4474ed6a2b1576f5",
+      "size": 4798
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/demo/s3/__init__.py",
+      "sha256": "0ea585579fc7d42d9e8674d8d426aa05a3c59dd539aa5dd74ab4c055e5f185f9",
+      "size": 913
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/demo/s3/artifacts.py",
+      "sha256": "25ff1c9759caa8000a7d596f4294222f0658bd21b00b293f0adaf27e3a9d3f31",
+      "size": 3834
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/demo/s3/capabilities.py",
+      "sha256": "4180e2b77aa32d55a0bf9be362582d9828d6ed448e7fe4a7b82094cb9a6f173e",
+      "size": 8431
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/demo/s3/citations.py",
+      "sha256": "55e929fbf0306462f3430394f2382c777444b1ad480331de9e99236ed0a71527",
+      "size": 8125
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/demo/s3/layout.py",
+      "sha256": "e9a42853d3221fa01d8c9e74ebe10ecbc401f26fb4160946a5b60a548c77d930",
+      "size": 8325
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/demo/s3/workflow.py",
+      "sha256": "599002d0f725a2e3505cf2b77d926ab3335c6f736a6b8dc8a064904371d3f0da",
+      "size": 29966
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/__init__.py",
+      "sha256": "5492c938b73c4f061aa39b787c4a88ab5b67673d2ad7fdce5fe2a812d922b4f6",
+      "size": 35
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/document/README.md",
+      "sha256": "a3bb2034a3744f6e82885141a3b20bfa159595243e19a8dd0e3befc2880f488f",
+      "size": 28075
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/document/__init__.py",
+      "sha256": "d1be8cac1ce6ddf7f73dbfc70e188768695f99fee4b732b938da1c2a6c0d7787",
+      "size": 560
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/document/envelope.py",
+      "sha256": "0baf75c27b3caac2df339414eefcf8dc56b2ce9ce0d0c34432b1b436a66aa125",
+      "size": 1157
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/document/imaging.py",
+      "sha256": "997f8a520b3dbafd6211db64cf59a7969e194f2e873a6ba2fbb8a8abfdfb4b06",
+      "size": 5762
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/document/layout.py",
+      "sha256": "76317c35b0a83dca1db9fe7ca23d55e0e817849abc8c81c710304c7abe4cabf5",
+      "size": 6373
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/document/outline.py",
+      "sha256": "e188d1554b2a0123705883e9f4a587be44689002849f4922d71a78afaa93fbc1",
+      "size": 35109
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/document/review.py",
+      "sha256": "c25fd5a670c6563177d3a4ba697bd5f66f67c1eb01316091acc000fc37e209d2",
+      "size": 33606
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/document/sections.py",
+      "sha256": "f11ab8e199476c89dfba9e6aad1671870f8faed31ea32c7f3b45d805cb83baa7",
+      "size": 31347
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/document/session.py",
+      "sha256": "78ac6ef190c31c163cbf6199fe21cc630313256e62789deb6eed39ffd13802f8",
+      "size": 159545
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/events/README.md",
+      "sha256": "36bf6073e28e06f0f5ef73876eee3849896a1f99cfb3f3dbacf88e07a08c1fe2",
+      "size": 5272
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/events/__init__.py",
+      "sha256": "8cf78ed41f9c28601abd7b1a4f9eeefcd64853a847d0eaea252057520a281827",
+      "size": 919
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/events/envelope.py",
+      "sha256": "386d4fed92514dfe94dbc778052f20bff700c89898c408ba0ddbc516542a5ec3",
+      "size": 1153
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/events/gates.py",
+      "sha256": "7b3f53680ed9b91e7b65b0c98bd5d21d03308ae2593add82a42fb7f2da517e57",
+      "size": 6415
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/events/profiles.py",
+      "sha256": "c58ad1f62bfed986ac19cf8beeab1adee54432afe7ff7b2dcbfb8abe60ada514",
+      "size": 7050
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/events/session.py",
+      "sha256": "a512b5191b3ec9ad02fe67f29011a7a39ad370ea1129c3422d6137fffc6a6aef",
+      "size": 43751
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/grid/README.md",
+      "sha256": "af7dcea81cffa044eea91a6a093b190a00178d9b688adb550811e6ba37404d82",
+      "size": 26106
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/grid/__init__.py",
+      "sha256": "608d139ee71a27b4b94843dd0f62d58ac020cf4154c3561a51f3dbbfe88fcb0b",
+      "size": 698
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/grid/address.py",
+      "sha256": "7d8854114b8d242bc8aa32ad71b72367fa084e91dc95f1704c6b35568b0d2799",
+      "size": 3896
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/grid/editor.py",
+      "sha256": "27f3a3e00c89a61f65e046ebcce7369ae5a6ab567c87dd29cbd27a6b73c5d995",
+      "size": 91058
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/grid/envelope.py",
+      "sha256": "902591df1e591de5904ea0824dbf6dcf68e7654d62947ca52f4c799c997c1e72",
+      "size": 1162
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/grid/formula.py",
+      "sha256": "e27086abf44a9f19a8c093c04fa07a0ecdf76de1bf9c51739c4ba8416251a7e3",
+      "size": 16367
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/grid/hub.py",
+      "sha256": "916d5fd8b2c0a1c64094cca03d5336cfeb53a880e3b3946aa62e7889e58b8f7d",
+      "size": 16943
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/grid/pivot.py",
+      "sha256": "23763bae3f620a12d3f846044ce64eb053dd4a5c164817057580745092538bdf",
+      "size": 31756
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/grid/style.py",
+      "sha256": "867c8eeda22211f39a4c250229f82b2bd1c4f4c97c31d6da91442daaf47832db",
+      "size": 40517
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/grid/views.py",
+      "sha256": "f9ffc84be1235732929db04644379448bfe138c26d6915705b8c3b75db2f2b5f",
+      "size": 14849
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/grid/workbook.py",
+      "sha256": "15bb979d03fdac0ebd36a0d79be4fbb2be824162e4f80bafdd499e74bc1f22a5",
+      "size": 23682
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/image/README.md",
+      "sha256": "16243608794ffc6954e0eb3939943ac9d0325d6ccc8a4e6dd45c54d918b0c91e",
+      "size": 4427
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/image/__init__.py",
+      "sha256": "390c16eb88499718cc0a243e7bd0f937e13ba36406093867d76bb5917a42611e",
+      "size": 731
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/image/envelope.py",
+      "sha256": "ed7798f38c1880cc08ccac5ff00bdf130d0ece0b312fb69448f6ae409d48b897",
+      "size": 1158
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/image/profiles.py",
+      "sha256": "8e7f843ec6c635738358ebf2067ce31fa458e00e88b475259633302e19fd0f92",
+      "size": 4024
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/image/session.py",
+      "sha256": "d4758e496c9a03a40a75d1a05ef2e61125007094ee7e65540afddd3af04bfd51",
+      "size": 36275
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/plots/README.md",
+      "sha256": "0c50b5fd7f83bba53b4f091f3c3f86d3a62bdb7ed0ce5466b5685baea290cd52",
+      "size": 5077
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/plots/__init__.py",
+      "sha256": "05c2a363ae7a0a087548cdae648a1d73986e1b38328594caaa7f68e93cbf8ffe",
+      "size": 1032
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/plots/envelope.py",
+      "sha256": "87b8c2f66b9c8330b9dcf01db5a07dc86964ff86a4f44793e5dbeb4ca5c47488",
+      "size": 1151
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/plots/model.py",
+      "sha256": "1c22044d171a8b780e539f2918b5bdd55d6505e5442ddd424709d1d98c2f9dc2",
+      "size": 9903
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/plots/profiles.py",
+      "sha256": "de52f8f37b2c723b5bf5ff11a6604d543a17291ae6130b114bd3b88bb87ae3d8",
+      "size": 6246
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/plots/session.py",
+      "sha256": "565357dbb724d6e936d7d6f1e02db156b03a0ef4ddfad8a58cbeaf8b57ceeb0f",
+      "size": 44409
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/prism/README.md",
+      "sha256": "7ae57fdaaf6ec7e6e9a6b787d1cb7fb2e7729e77b441062f29d6557fed37aefd",
+      "size": 27177
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/prism/__init__.py",
+      "sha256": "38a3da46dd286c3267f3887c90a877e0186aeca0f629d14aad050d775cc62380",
+      "size": 2153
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/prism/anova.py",
+      "sha256": "cb4d51424797bd73255eb2fba3ec5790a01210e29d96ecc9bcf7b08acc45aa1f",
+      "size": 56994
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/prism/envelope.py",
+      "sha256": "b57e452e69a9ae68252d589e8dfd39303e28c68649afbb5b6e5212657046dcdc",
+      "size": 1151
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/prism/figure.py",
+      "sha256": "58ce9e817f1c5b152fce094d8a798e1ccf0b2bb7c6e3a16c121b8197e60d2a51",
+      "size": 74953
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/prism/graph.py",
+      "sha256": "c2d93174ce05d495cf3114d438dfcff59b4c1aeb82ce6f28052158b462721b5e",
+      "size": 10040
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/prism/layouts.py",
+      "sha256": "948dcb7dd6a55f6edac6c818782bc87ad05b5c20940f0d6ddc9f355f81435cb6",
+      "size": 51855
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/prism/session.py",
+      "sha256": "9a8475f2168f4103525e4474f50707c43508ae7c33365d276dbadacb093a558a",
+      "size": 56087
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/prism/table.py",
+      "sha256": "9c36551261ebf6f3e8e7a7ea6d93389558bdc65ed0a3ff0df00248eb0f7be8e2",
+      "size": 9808
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/references/README.md",
+      "sha256": "6b694341468773d60ef852189e5c5e3e1b603d1d17296702899486a0cfef6443",
+      "size": 6775
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/references/__init__.py",
+      "sha256": "081c63bde0355073dc2c35511e021d19761efc8281b1b8375ce944b44a1d5290",
+      "size": 1268
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/references/authors.py",
+      "sha256": "c6bf48e936a3682b65b338cb705bcb670675e09b1ae7740ddb42bb44bc7f7d2d",
+      "size": 4627
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/references/bibtex.py",
+      "sha256": "c9aea34b218ea31268aeb9bd8777b22bef22582931f5171127d7ec15a6950c60",
+      "size": 20764
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/references/citation_port.py",
+      "sha256": "f5bd66583aa3ed127dec9d8a58c4734d4eae2f5a8f7e3783fed23cbb271b2c32",
+      "size": 22983
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/references/envelope.py",
+      "sha256": "7752b9178b1f9c1f91e1236e8f9585530cbfb31ee0dba9a41cf8542677a0bc89",
+      "size": 1261
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/references/profiles.py",
+      "sha256": "fcf964515f777643eb8b750db2e94e548dac02b194d8ea7b987c0f72e16a7e2f",
+      "size": 11288
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/references/ris.py",
+      "sha256": "dab1420400f75e3efb4e321fe9197b72ed93f082c0ca23c762180123097a4726",
+      "size": 7718
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/references/session.py",
+      "sha256": "a6e014b18d4008468ab1ebefe3a3c6f39486a1f455fe7591f3ae198852fc8016",
+      "size": 41062
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/references/styles.py",
+      "sha256": "78fc85c18670d7ecd345ce1cebe6c1740962ba30584edb35c5c34c89b22a976e",
+      "size": 8884
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/slides/README.md",
+      "sha256": "a7c0fc6be31dc824318571e5721d23e8365b50f87a1c7ea67e14cdd3d9eee354",
+      "size": 36828
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/slides/__init__.py",
+      "sha256": "29874a3f822e8afc28a32c25e56cf8957fc16d57c7a05c7b3a8a825a17be8a11",
+      "size": 678
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/slides/design.py",
+      "sha256": "53ac048610be88531baf270bc4341416d685f870872a8a53d184da3594f08a60",
+      "size": 36119
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/slides/envelope.py",
+      "sha256": "bc32d137b34cb1ef82f47e7303379c923e9e56847d030795d08c45066fee3230",
+      "size": 1153
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/slides/imaging.py",
+      "sha256": "88db071af949ac63e8287b82f9b49e781581414bdfebd2914712bb14b2c4bcd5",
+      "size": 5805
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/slides/media.py",
+      "sha256": "4d6b3b2373ad79b61e5df6209011d0ce2d29312e06fb8ee268b6b9c64c9a15fd",
+      "size": 35963
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/slides/session.py",
+      "sha256": "0fe8b0a4d36d0b5e762ea783bc0c54f4f182643e06b08dce36a6541a868fc12b",
+      "size": 175806
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/slides/show.py",
+      "sha256": "e27fbc54a3a91e5b6fa109078c65a1150abb4053199195f7fb0dabf22f9c06fe",
+      "size": 11767
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/statistics/README.md",
+      "sha256": "4132d68b9768bb41750b9ab4207225967743fe372d41d3921416527d6340221a",
+      "size": 6735
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/statistics/__init__.py",
+      "sha256": "e5b384c65c58257832282be80275c2bd4d4aa96b20d7e5401fe579ac66c48eb5",
+      "size": 942
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/statistics/envelope.py",
+      "sha256": "0b1bc73bc454d9ccd5553730aafad0c25b741a2dd728031ddb0672acf7127bd9",
+      "size": 1277
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/statistics/profiles.py",
+      "sha256": "6a6f9441e5ef048a34d2be78e3e520acd147d85b101764499f314f7aef5df10a",
+      "size": 8796
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/statistics/session.py",
+      "sha256": "d74ea0a927343c282f4d09ebb43dd807649d4062d9a98075f7261c69cbef5d51",
+      "size": 67964
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/vector/README.md",
+      "sha256": "c2c270aa391aa0f10da90c8e8ad6c932f8d9192541c571cefc7dae27ea052f31",
+      "size": 7749
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/vector/__init__.py",
+      "sha256": "39615caccac63e6b1abf606a80de2b09cf1c88c71dfa76b1d1869d8968b1c9c3",
+      "size": 868
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/vector/envelope.py",
+      "sha256": "b1050f3de575d7790f02a0bebb783d3982d66905213a3782611745b2e0df4519",
+      "size": 1269
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/vector/profiles.py",
+      "sha256": "89d35b691450549a4d4b35bc80d4eb774e9d0166e5b9091d5e970edce07562fa",
+      "size": 9831
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/editors/vector/session.py",
+      "sha256": "57b44fa1da21352d89b47ce0696040471bfc489bfee174d2252b72b68845a7d9",
+      "size": 69664
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/hosts/__init__.py",
+      "sha256": "ebd279b5044dc9fcfc97c8c35c3771b8a5b0cefa1fd58180b84edfe25f6562fe",
+      "size": 75
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/hosts/fileio/README.md",
+      "sha256": "247fede865246048fe675bad8cfe17a3f6a4425955eebd82bd1cc62b834bcf53",
+      "size": 6572
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/hosts/fileio/__init__.py",
+      "sha256": "e10fb9d9d9e4a2bb1e1c4f9d766e925011d7a0a37ba161e09e78e40fcecfc21b",
+      "size": 809
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/hosts/fileio/envelope.py",
+      "sha256": "6301d71889f6f9c72c7ec36baee07f3ce25b8e13d0fa804137e26a4df98858b9",
+      "size": 1243
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/hosts/fileio/port.py",
+      "sha256": "9762a89d72bba87c882e1e6a76d03db2e70cc4198d42f269826ffbacc780d55e",
+      "size": 14823
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/hosts/fileio/transaction.py",
+      "sha256": "964b7342dd89e7902b8aa6177479c99eaffdb79a6f18d487a72e811f3954b451",
+      "size": 41440
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/runtime/__init__.py",
+      "sha256": "f5b11c84d83d9f3ca827f039a1fa888fd54cf35729e1eeab55ddd2f928f1c77f",
+      "size": 67
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/runtime/image_channels.py",
+      "sha256": "41520414911373672d801ec79aaaf9fd4da850290e55e08449c272aaf3fb768d",
+      "size": 15328
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/runtime/mac_bridge.py",
+      "sha256": "cc59565210ac706be1fcf841e7600e2528a96b82c723e8e1fe82fad0ff184570",
+      "size": 123934
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/runtime/sample_images.py",
+      "sha256": "f6a9225b06e263050f992fcae5bf53feee9de33653f8dc8905c9e7bc9104a7b5",
+      "size": 1966
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/shell/README.md",
+      "sha256": "02e3db7b04a71d6315e15dac2596373eb704f905f0eda5c8216c0eff2a0a899d",
+      "size": 4080
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/shell/__init__.py",
+      "sha256": "2d2c601d926a91b3a22cc41aa2d04294f5ad89f9fa5cd581810b57ca44beb465",
+      "size": 569
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/shell/errors.py",
+      "sha256": "87bdabcba21e56e825644724d5fa4f81ee7b02a0f9554e11f058151660ff9c6d",
+      "size": 1092
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/shell/focus.py",
+      "sha256": "60295662eeb7a98db5884711a6364950c883f53107a242703ba7a7be6b22cb9e",
+      "size": 3051
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/shell/keymap.py",
+      "sha256": "317a6b06beb135e2512ba69d76240d2e664c9cd764229439ea8d8e40104f8064",
+      "size": 4992
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/shell/layout.py",
+      "sha256": "044f8e2544b051b3d505edec40984540ebaef94da9c6c0cb8ceadc5463080736",
+      "size": 5162
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/shell/workbench.py",
+      "sha256": "7dd8f4dc150eb8f5608b4ab712b5b2be35a2f9a0a3573a647f1f045b8d01e056",
+      "size": 28743
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/workers/__init__.py",
+      "sha256": "de4fa6f8adfa6b3f011c668c2d668a43e35502356e49635209c967fdfdc7f87c",
+      "size": 65
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/workers/plots/README.md",
+      "sha256": "f9440947bec53c2aab89239f416f098923adca9180262f6154c750742afd88cf",
+      "size": 2374
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/workers/plots/__init__.py",
+      "sha256": "4e609af74b254cb7a258f50db73a28790b50b572f301b74bce999d9885646d49",
+      "size": 565
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/workers/plots/envelope.py",
+      "sha256": "425d9071002f3912781f2032a33c06e0d9dd0d7f85042ca99c1b397434a7e006",
+      "size": 1243
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/workers/plots/linear_fit.py",
+      "sha256": "0c09f0258cad2de177f54bb3cdaa6f8f624e4ddd7162cca568690174bde69eac",
+      "size": 14589
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/workers/statistics/README.md",
+      "sha256": "f288060fe9f76e4c49d4d606b61354c69c939308dd8465b6fea3b4bb25919b1f",
+      "size": 3540
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/workers/statistics/__init__.py",
+      "sha256": "0cb2790c32aba300b1870df0a7d86251faaf74f478c99ba5ac7ab001f5c27b36",
+      "size": 1089
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/workers/statistics/engine.py",
+      "sha256": "63fda01b5c2e2d0a97de358b942d13ab977e27f54bfc683e76e05668223d171f",
+      "size": 22014
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/workers/statistics/envelope.py",
+      "sha256": "f9f6a904318f728453404bddd5cfddf8dde371c4b9cb7692f275a66f96471dd2",
+      "size": 1249
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/workers/stats/README.md",
+      "sha256": "ca45d3b9bde77a0fa34e4273737adcb23f4a752093a47699d843f53e7a90baad",
+      "size": 2381
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/workers/stats/__init__.py",
+      "sha256": "823f5fdb40d0933d065111882c28950abd171db70f58415605a6a44b6d011424",
+      "size": 535
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/workers/stats/engine.py",
+      "sha256": "6881121f776a6ec6ff65b0cf6e883688308ef9ec9ef459e8c726e57249cc7817",
+      "size": 4904
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/workers/stats/envelope.py",
+      "sha256": "c04ce954d72008b25bbe9e20795aea88c34aa2726d45fb914ec8585111b08feb",
+      "size": 1239
+    },
+    {
+      "path": "Contents/Resources/AppRuntime/workers/stats/ttest.py",
+      "sha256": "696decea46245f11e2577256f1ae5e9c52fc2274cea8303304e8fd7d9fc660b0",
+      "size": 14150
+    },
+    {
+      "path": "Contents/Resources/ImageJ/helper/ImageJHelper$HelperError.class",
+      "sha256": "e9af34fc8fbb3ce3469541cf8e487e7f96c7aeb40a154095b4f6cc99fb246e26",
+      "size": 1478
+    },
+    {
+      "path": "Contents/Resources/ImageJ/helper/ImageJHelper$MiniJson.class",
+      "sha256": "0fb85c374e40a579a56779cca56e8e3704bacf9bddddb0d92181b55cf02dc19f",
+      "size": 5889
+    },
+    {
+      "path": "Contents/Resources/ImageJ/helper/ImageJHelper.class",
+      "sha256": "d3fdfde849350e3b3f902eab2b1ff36c918576ba20973ba8c620b788f0117e52",
+      "size": 26358
+    },
+    {
+      "path": "Contents/Resources/ImageJ/ij-1.54p.jar",
+      "sha256": "2e1a09961dfb41cee66ddc821b2577a41a072566ce45a49bae69267099741e20",
+      "size": 2586953
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/NOTICE",
+      "sha256": "c02756bcd9fa8191bf0fda4451bc018414dd44ee35bf09922c24377a475e4b5a",
+      "size": 2400
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/bin/java",
+      "sha256": "8261edc44ac1643e7aba9f0df5155b6d81f7977cc8a0374bb7630d838d2a3910",
+      "size": 70432
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/bin/jfr",
+      "sha256": "d55fd445d1e6715526dbf3cecb9b40b2cb9f01feeee3454e8d0141aa4fa2839d",
+      "size": 70448
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/bin/jrunscript",
+      "sha256": "63f5bf6a4feaba6b8584d0b47dcf7c12cb43f217388f0bf8e33a3ded3e5c29cc",
+      "size": 70464
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/bin/jwebserver",
+      "sha256": "f9038d51f1388bf372fddc4727ea2b31a627389f48c7c236c6308f253f149aa5",
+      "size": 70464
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/bin/keytool",
+      "sha256": "c96beecaa89aff3f087f5d329fea2385e0d9d3f4153650d9e5e677a6126b59ce",
+      "size": 70464
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/bin/rmiregistry",
+      "sha256": "7fdaa565dad7b1f8bdca04d4011fb255791af569de1459cc4610bb5118025894",
+      "size": 70464
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/conf/jaxp.properties",
+      "sha256": "7d95c49465d0c836d608d02856d3b097934dfb5dc4bd2279affaf337d045b708",
+      "size": 7302
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/conf/logging.properties",
+      "sha256": "b62d2733ab99556b108a1951d894c5a8d76b1ac7a00c02c388f9eb9be046c56f",
+      "size": 2732
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/conf/management/jmxremote.access",
+      "sha256": "0c25d26ee212ca1e8c33f67c3c460d43fe849c3a1d23dbe341148517602b280c",
+      "size": 3997
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/conf/management/jmxremote.password.template",
+      "sha256": "0273b6a6b9e20e6ce54c5aee70164028e0395063b2b7d39060a40b6495543dbf",
+      "size": 5690
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/conf/management/management.properties",
+      "sha256": "07dffdd85b01c19bf46ca320a699aba48dd6b01043eb0bd6a9528c7993312bad",
+      "size": 14988
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/conf/net.properties",
+      "sha256": "2e070ed1d97052f0ce8771ed2ef74a38d7c260a45fde7a3682c8844e5fdf58a4",
+      "size": 7441
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/conf/security/java.policy",
+      "sha256": "d51bcab7ed301caeff3779a5e777e6019864cecee5e2abc102ef991b0de77af2",
+      "size": 2294
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/conf/security/java.security",
+      "sha256": "37a65b98c266bb5824262cdf279b9ccb2fa45f068e6a982028e60acd8b8dffe2",
+      "size": 73704
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/conf/security/policy/README.txt",
+      "sha256": "6da0747334b0fea7592fd92614b2bbc8b126535e129b1fee483774d914e98eb5",
+      "size": 2390
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/conf/security/policy/limited/default_US_export.policy",
+      "sha256": "758b930a526fc670ab7537f8c26321527050a31f5f42149a2dda623c56a0a1a9",
+      "size": 146
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/conf/security/policy/limited/default_local.policy",
+      "sha256": "2b2627548e61316150d47ffc3e6cad465ca05b3cccd4785eb7d21aa7baa0f441",
+      "size": 647
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/conf/security/policy/limited/exempt_local.policy",
+      "sha256": "8c3d7648abcd95a272ce12db870082937f4d7f6878d730d83cb7fbb31eb8b2c9",
+      "size": 566
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/conf/security/policy/unlimited/default_US_export.policy",
+      "sha256": "758b930a526fc670ab7537f8c26321527050a31f5f42149a2dda623c56a0a1a9",
+      "size": 146
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/conf/security/policy/unlimited/default_local.policy",
+      "sha256": "8d8a318e6d90dfd7e26612d2b6385aa704f686ca6134c551f8928418d92b851a",
+      "size": 193
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/conf/sound.properties",
+      "sha256": "299c2360b6155eb28990ec49cd21753f97e43442fe8fab03e04f3e213df43a66",
+      "size": 1210
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.base/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.base/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.base/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.base/aes.md",
+      "sha256": "45c6d4da48325edfbff3dcf71c704e504c057904435ed23c6d57046d551eb69d",
+      "size": 1444
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.base/asm.md",
+      "sha256": "683be15695bd248272d60f5b7fbe5e126a935ea6bf231a624a9aa164733e1d1d",
+      "size": 1582
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.base/c-libutl.md",
+      "sha256": "bef40679922d6fdfb7e4ddb223ad6722300f6054ba737bbf6188d60fcec517f9",
+      "size": 1556
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.base/cldr.md",
+      "sha256": "19515e14a240e022640e95b61b5095127fa9690755950b4a2b0a02e783e08163",
+      "size": 9601
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.base/icu.md",
+      "sha256": "1bf28459c6e0af9f3429f4f8becd1668d6544055f8df240277456bc4b3d8a752",
+      "size": 30197
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.base/public_suffix.md",
+      "sha256": "861de1e4992a7d28f1de25c73cd50d26a94779ebd749c0643fecfa56442c3429",
+      "size": 17783
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.base/siphash.md",
+      "sha256": "5a792b5a74ad2a5f3d6a7ad8b7a841116e58a772c18bc6e392320a365b222c76",
+      "size": 8256
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.base/unicode.md",
+      "sha256": "6f72f10d166b2c2e8a395e03e734c5afc852b59aeca73ced124f6b9c96268d53",
+      "size": 9078
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.base/zlib.md",
+      "sha256": "c9c70c36a1f0325e8788771906202d42ba6ab4205caca44ec0f665707e83226b",
+      "size": 1010
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.compiler/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.compiler/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.compiler/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.datatransfer/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.datatransfer/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.datatransfer/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.desktop/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.desktop/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.desktop/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.desktop/colorimaging.md",
+      "sha256": "04d61e3e8e71dd452ebe52008af5378d9f6640d14578aeb515dc5375973b0189",
+      "size": 167
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.desktop/freetype.md",
+      "sha256": "2bd2fcac6bc28990b35561035f9e664589bc8be7ebb8a6b17739f48540d0f1eb",
+      "size": 30465
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.desktop/giflib.md",
+      "sha256": "206aab89ec75968e48a6a1ed6df7d8b9bfb7aea12cbe4c9345d93e5d97460a25",
+      "size": 1689
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.desktop/harfbuzz.md",
+      "sha256": "5ec7cba7f8e7fc3a089213140aab6fa1b3bd5bf8a91bf8bddb3b8d315fc5f7d0",
+      "size": 3629
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.desktop/jpeg.md",
+      "sha256": "c1dfb9719a71ad9f861f8728550542d681e25c8ef40e6393606e6e2a0c1d653a",
+      "size": 3474
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.desktop/lcms.md",
+      "sha256": "843f9f6fa9c3f8109fcf4d5fe74caf7f2ae8e9bcd92238e4aff2d428c932b24b",
+      "size": 2654
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.desktop/libpng.md",
+      "sha256": "7cfe7b6d6e6f73deec9c2e5f3a935b29b459c65f3c291359a71cce2313f3d132",
+      "size": 7556
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.desktop/mesa3d.md",
+      "sha256": "63f4e6f75caebbccb95d903fb43e46ac7111b3624d0a34f146b276d7d9e7b152",
+      "size": 5732
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.desktop/pipewire.md",
+      "sha256": "56a8fb1652c70ac204d13bb52ca4d678162e7d21a97d10209c2a633de8082de0",
+      "size": 1479
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.desktop/xwd.md",
+      "sha256": "1d4ffa93c87f35084b02a7aa90a21084b4019db4fe1003c2e5ce775b4a384f59",
+      "size": 1348
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.instrument/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.instrument/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.instrument/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.logging/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.logging/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.logging/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.management/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.management/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.management/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.management.rmi/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.management.rmi/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.management.rmi/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.naming/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.naming/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.naming/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.net.http/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.net.http/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.net.http/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.prefs/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.prefs/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.prefs/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.rmi/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.rmi/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.rmi/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.scripting/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.scripting/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.scripting/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.se/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.se/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.se/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.security.jgss/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.security.jgss/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.security.jgss/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.security.sasl/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.security.sasl/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.security.sasl/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.smartcardio/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.smartcardio/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.smartcardio/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.smartcardio/pcsclite.md",
+      "sha256": "b39ce363c281ed36e937f9e6c03311d7dbf0b20d3614dde084130c2a10909692",
+      "size": 2155
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.sql/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.sql/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.sql/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.sql.rowset/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.sql.rowset/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.sql.rowset/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.transaction.xa/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.transaction.xa/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.transaction.xa/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.xml/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.xml/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.xml/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.xml/bcel.md",
+      "sha256": "cd578186ad93de46cca29ec8ace2b11f9da751987f3f140e6095c528596cc8c1",
+      "size": 11196
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.xml/dom.md",
+      "sha256": "6686e8877667584a3a7c07344baadca1a03e29f677162d87c3c0811e990d1148",
+      "size": 3761
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.xml/jcup.md",
+      "sha256": "8d5dcfdf50455a3c34c753a98f21e953248af200415a9084e3f102cb6c43b8bf",
+      "size": 1448
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.xml/xalan.md",
+      "sha256": "c27eb875da4be683d4d7422be986e5e30f636ede31958ff1d39f9cd6109e7a00",
+      "size": 13477
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.xml/xerces.md",
+      "sha256": "4a6bf6b367193ee68681cb2d9fed30ffc5d62dd2d477bd62e0271707d71b3244",
+      "size": 11848
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.xml.crypto/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.xml.crypto/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.xml.crypto/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/java.xml.crypto/santuario.md",
+      "sha256": "d08690d25f660f145c73365d260ed522cd0aace8a0e1396706551b7a1ae8c9a3",
+      "size": 11505
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.accessibility/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.accessibility/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.accessibility/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.charsets/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.charsets/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.charsets/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.crypto.cryptoki/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.crypto.cryptoki/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.crypto.cryptoki/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.crypto.cryptoki/pkcs11cryptotoken.md",
+      "sha256": "1f36ff1342a581142c858f90064e20633d43529ac82adb85345bd902a14e18b2",
+      "size": 4095
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.crypto.cryptoki/pkcs11wrapper.md",
+      "sha256": "371974b1fca3744a3892c7ee1fcc593b8b4281fc218f4cafd2f709e9df5fd81d",
+      "size": 2131
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.crypto.ec/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.crypto.ec/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.crypto.ec/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.dynalink/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.dynalink/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.dynalink/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.dynalink/dynalink.md",
+      "sha256": "17312591cabee3ef6c34ed8897d92e4e361ba9cea41ec00dcd61a322a8fc2cdb",
+      "size": 1502
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.httpserver/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.httpserver/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.httpserver/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.incubator.vector/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.incubator.vector/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.incubator.vector/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.internal.vm.ci/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.internal.vm.ci/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.internal.vm.ci/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.internal.vm.compiler/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.internal.vm.compiler/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.internal.vm.compiler/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.internal.vm.compiler.management/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.internal.vm.compiler.management/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.internal.vm.compiler.management/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.jdwp.agent/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.jdwp.agent/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.jdwp.agent/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.jfr/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.jfr/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.jfr/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.jsobject/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.jsobject/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.jsobject/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.localedata/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.localedata/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.localedata/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.localedata/cldr.md",
+      "sha256": "19515e14a240e022640e95b61b5095127fa9690755950b4a2b0a02e783e08163",
+      "size": 9601
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.localedata/thaidict.md",
+      "sha256": "c326144a2351c9608fa708b5d7d3c5a3da03e82b66479b128e9db4969539824a",
+      "size": 1346
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.management/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.management/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.management/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.management.agent/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.management.agent/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.management.agent/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.management.jfr/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.management.jfr/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.management.jfr/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.naming.dns/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.naming.dns/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.naming.dns/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.naming.rmi/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.naming.rmi/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.naming.rmi/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.net/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.net/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.net/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.nio.mapmode/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.nio.mapmode/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.nio.mapmode/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.sctp/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.sctp/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.sctp/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.security.auth/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.security.auth/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.security.auth/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.security.jgss/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.security.jgss/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.security.jgss/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.unsupported/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.unsupported/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.unsupported/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.xml.dom/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.xml.dom/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.xml.dom/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.zipfs/ADDITIONAL_LICENSE_INFO",
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "size": 2114
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.zipfs/ASSEMBLY_EXCEPTION",
+      "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33",
+      "size": 1514
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/legal/jdk.zipfs/LICENSE",
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "size": 19274
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/classlist",
+      "sha256": "01b9c997aa616618b9cd713dda43b66fbcf5f25976cfe12240415d0641db801a",
+      "size": 77202
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/fontconfig.bfc",
+      "sha256": "5409952a218126c5c11cf0e4963665711aeeab50f5648264d70866fca705a950",
+      "size": 2922
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/fontconfig.properties.src",
+      "sha256": "c8d20a4a39240665252306bdd3dbc8d71e1e246c8cd8c7985b32e4101658a148",
+      "size": 8931
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/jfr/default.jfc",
+      "sha256": "4fed4b508c5f1b69578293df84f94a63752f86b4259d97e12884e3b2ec56ef50",
+      "size": 37449
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/jfr/profile.jfc",
+      "sha256": "485fb90dbecee9a950c45247464351162b1eb0c35387fbb929f002c600807251",
+      "size": 37401
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/jrt-fs.jar",
+      "sha256": "99ee7a07e82f3bb4cda1ffb01f2d2178b2d234a5d5bf5d2bde2411201c276e74",
+      "size": 110125
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/jspawnhelper",
+      "sha256": "e046f87c00dc9cfd8e213717138ee84eb4ed63fb64879a1be77ed45a6e50aed3",
+      "size": 71904
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/jvm.cfg",
+      "sha256": "aa9efb969444c1484e29adecab55a122458090616e766b2f1230ef05bc3867e0",
+      "size": 29
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libawt.dylib",
+      "sha256": "6ddd3b710b3d3afb77507a2efbf09e16bbdd4392d6e91e0042899f34be210776",
+      "size": 551376
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libawt_lwawt.dylib",
+      "sha256": "6549fe715b8fa42c6a0da8b5fa8dda41b6ff7fbdeda086895c1ba52bda3179d7",
+      "size": 1191088
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libdt_socket.dylib",
+      "sha256": "c7280a277f84900507a7f1a082755a87d843ec53187a0315a21a13808fa7001f",
+      "size": 73600
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libextnet.dylib",
+      "sha256": "be04028466c05c761b26fda1395b705766acb06cda0148f0b70219b393467f46",
+      "size": 71024
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libfontmanager.dylib",
+      "sha256": "b8bb621e73af2806a1510028981563b30baf21f0836656d10ddff37dc5e6e44a",
+      "size": 1120192
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libfreetype.dylib",
+      "sha256": "292f7533cd393a31cc56a92cdb42576be1dc41e8a4f93cd1fa7087aac594902c",
+      "size": 646448
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libinstrument.dylib",
+      "sha256": "ffec0c03aa8dc9f4371881d6a475c7bac5d08663c63d2c63a6853c757dced954",
+      "size": 91968
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libj2gss.dylib",
+      "sha256": "994574d5b8f344bc3de2f216253c37c6e87698cd4b46a07d2ae92eb561032bbb",
+      "size": 92528
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libj2pcsc.dylib",
+      "sha256": "36ee14c80ec46ecaaa2721a60a9a03a5137472fcd6df23b4083bca37987e1ccb",
+      "size": 71552
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libj2pkcs11.dylib",
+      "sha256": "a7fe78c8420c84fbeada9a8fb879972bd8e99f6918482163d8cd474c10b28408",
+      "size": 130672
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libjaas.dylib",
+      "sha256": "f134bfa371783be076975765509d4ec87b59700f9a114448b5e7a8f1256e8e44",
+      "size": 70016
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libjava.dylib",
+      "sha256": "3d9afa7a50559ae872b03ef4a574d8c417e5343a9f8a182a7b460dcaa6964f69",
+      "size": 188368
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libjavajpeg.dylib",
+      "sha256": "3dc8adb13a121181e8783196f9e1c3fa2c44cccff0d787a564c27855a0e3e04e",
+      "size": 248064
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libjawt.dylib",
+      "sha256": "c07e79ef5cd431799e356158fb6da78f985c82a57b4d0fb4c4dd4371c6e42b09",
+      "size": 53424
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libjdwp.dylib",
+      "sha256": "c8ba74c8ae47b2e7a5066837161ce87518071e16533dfac917e4a63a8c97dc5e",
+      "size": 295152
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libjimage.dylib",
+      "sha256": "40f8ac13448c693542033f6933c85a475d055a192deaa4880e7466f1b34decd0",
+      "size": 75984
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libjli.dylib",
+      "sha256": "6aad3c9d11050ca06661d2d4aa028edff01983f867ba1e41a4a86e9ee7048eb0",
+      "size": 131152
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libjsig.dylib",
+      "sha256": "85e1ef61e7b51b3c21e4c395f3853d166846fcf9d298245e7f32823e2a6c391d",
+      "size": 70896
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libjsound.dylib",
+      "sha256": "29e06baf97836d93ba5d35411aa77580f866c195bef5c22583c2b220a9b454ff",
+      "size": 135200
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/liblcms.dylib",
+      "sha256": "794e80c93c77c211934e37edaf30ee300f3078695259022877aae693929f6bb7",
+      "size": 299584
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libmanagement.dylib",
+      "sha256": "93a77a43bc6061e18d63684e9e82ee566bd9856eea8331dc73eab6c2ff91fd6b",
+      "size": 76800
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libmanagement_agent.dylib",
+      "sha256": "e696e379d2bec629e2ed2a1c4b0c1b9aeecd5d26d3b2935ac6e2ccdfeaf573ca",
+      "size": 69952
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libmanagement_ext.dylib",
+      "sha256": "4126a9b463e13979c5774beb218ad931576ea219a90ca842669d34a13d4d4c0f",
+      "size": 75312
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libmlib_image.dylib",
+      "sha256": "2e5f009ad8ea5897de8e3050a521d64fcf6db885cdc4d92b00a00d3bfcfec1ae",
+      "size": 490224
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libnet.dylib",
+      "sha256": "32ce51d246020f7e4b824153a3edf0ff6470bb971d98106e1b4f58abed4cfe2b",
+      "size": 114288
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libnio.dylib",
+      "sha256": "8abae0b718b55dd9666ea559fd00daf76e4535e87ed8f6f09121147f29078ee2",
+      "size": 126928
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libosx.dylib",
+      "sha256": "ca7563b89fc92092a06158bf4bfe5e3940d8f11b466a47b3dd0069f7b7d8968d",
+      "size": 74720
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libosxapp.dylib",
+      "sha256": "a3c2762c6bd19d2e40892f2804b07f8bafbd36df46eb0ac594dde70eb0961e05",
+      "size": 189568
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libosxkrb5.dylib",
+      "sha256": "44bada8902c4465a208383229fb60f1f4bd29b3d0793a947318568d4f285cdc3",
+      "size": 74480
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libosxsecurity.dylib",
+      "sha256": "721fcf7b22d13aff711452755fc389f918c5ebd63578ecaaca43e6b45641ee64",
+      "size": 75056
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libosxui.dylib",
+      "sha256": "b798e9eba77bc9352d5ee8bc6838739b335ba471dec1113f71b8f42106d17d4b",
+      "size": 99616
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libprefs.dylib",
+      "sha256": "b3c75158bb2175ceebb7752dbad640d50c112d653edec2991b05fb7270c4069e",
+      "size": 74560
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/librmi.dylib",
+      "sha256": "e1ab3d015373e4c1183e1910c49cf8ea50fa0bf4d9f78ec56c0700dc752a7612",
+      "size": 69648
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libsplashscreen.dylib",
+      "sha256": "8e5c05af4a3bc4423bdaf798a0887e1c5e48a4c8eaec25d347e2ffd467fb5a25",
+      "size": 242272
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libsyslookup.dylib",
+      "sha256": "0e087d00f8e29831592434d46a9a8f5d94ce56b0c8520c155cedc4ef39846481",
+      "size": 36336
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libverify.dylib",
+      "sha256": "90bb0b396ca889aafc6677ce5e3711326bbd74896db5cd6c0b284380ab4d4041",
+      "size": 106800
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/libzip.dylib",
+      "sha256": "1fa2f4d9ec5258f0b90256638e8feeebd311f8a29892980de464d163fa33144f",
+      "size": 126480
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/modules",
+      "sha256": "3be79ad3e6b39837bb181213f800cdfeb746aa2fbedf08476e4971d7c8db1259",
+      "size": 100854221
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/psfont.properties.ja",
+      "sha256": "5a4bd51b969bf187ff86d94f4a71fdfbfa602762975fa3c73d264b4575f7c78f",
+      "size": 3793
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/psfontj2d.properties",
+      "sha256": "780c565d5af3ee6f68b887b75c041cdf46a0592f67012f12eeb691283e92630a",
+      "size": 11390
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/security/blocked.certs",
+      "sha256": "2596bb6dda83c66d96c5a252d7b2ae1f24cc1ae3f1890223b4f3591a8d52bf10",
+      "size": 5608
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/security/cacerts",
+      "sha256": "868c92b50f99bcb97b1b84b87850a69623264972b3e18e868646a894535980a5",
+      "size": 152820
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/security/default.policy",
+      "sha256": "9b77a722ab832082b8f9312f72da1528989a3ca1b9fa4f9bf32767dfd5ebe099",
+      "size": 10742
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/security/public_suffix_list.dat",
+      "sha256": "16b42002aa6f83a7763c4cdbd399ecf738460377d447e362884495545afd60a3",
+      "size": 227396
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/server/classes.jsa",
+      "sha256": "bcd2f69c0f4f1dc3ea394a7c094bf8721bed1764538c95357f2454983e2a5b9f",
+      "size": 13500416
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/server/classes_nocoops.jsa",
+      "sha256": "312bfa0ce88310a9b8b8e040c65a46b3e5b1a2f76e4a8716dc5b5ce7048e5e93",
+      "size": 13844480
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/server/libjsig.dylib",
+      "sha256": "85e1ef61e7b51b3c21e4c395f3853d166846fcf9d298245e7f32823e2a6c391d",
+      "size": 70896
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/server/libjvm.dylib",
+      "sha256": "c1898da5844fc520a55b882800526dca5e302ed70a291e98cd721ef3c7d67d5c",
+      "size": 18278608
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/shaders.metallib",
+      "sha256": "7a2758084a5dbe418dc9f4360276234dc02a415ca1371b40202de50ad89ef9b7",
+      "size": 156397
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/lib/tzdb.dat",
+      "sha256": "d520bcca7a8fc01b48cb040b5b0d605e0236750baad303459c94a8345ad987de",
+      "size": 103988
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Home/release",
+      "sha256": "282530df1597e0ecea7886a039fd996e67ce5df585899da30b011d0a599c519e",
+      "size": 1628
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/Info.plist",
+      "sha256": "9e1a1e131d1b6b64ade494b2bbf5abecbc590806a52320015418beb86f440f52",
+      "size": 1577
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/MacOS/libjli.dylib",
+      "sha256": "d5592b0d5a0d3391773d9e025918ac61d1abc5daa56462d71b3d63c3b25121a8",
+      "size": 129872
+    },
+    {
+      "path": "Contents/Resources/ImageJ/jre-21/Contents/_CodeSignature/CodeResources",
+      "sha256": "3ee251b360faddcb6794fee6df894cea7f638622a2697425531d2e2d339ff5c5",
+      "size": 43236
+    },
+    {
+      "path": "Contents/Resources/Web/DESIGN-SPEC-V2.5.md",
+      "sha256": "47558347611fb43bddb820b75bda5e815f5fe1eb716638b73fd34bfca276f758",
+      "size": 11261
+    },
+    {
+      "path": "Contents/Resources/Web/UI-PROPOSAL-V2.5.md",
+      "sha256": "f1b355e0c056b8a51fc4fae25c0167ff01e3ce622e71bc08a92f37fb5db0f6c8",
+      "size": 15279
+    },
+    {
+      "path": "Contents/Resources/Web/app.css",
+      "sha256": "d438934bdf89b37599617d9b98b65542389134488aa659f1a9b6888f5f88d4cb",
+      "size": 2491
+    },
+    {
+      "path": "Contents/Resources/Web/app.html",
+      "sha256": "52890922012b184c17ddca1eab7ab39c464dba453870cf6616c1bf6fa7aa0b99",
+      "size": 4602
+    },
+    {
+      "path": "Contents/Resources/Web/app.js",
+      "sha256": "7c79d7441a6ec1547d109a54dc6299af778f2f95a1301bd880dd473d8724760f",
+      "size": 55186
+    },
+    {
+      "path": "Contents/Resources/Web/design-tokens.json",
+      "sha256": "8d688c9f59790eb41560b2b413cc30346a98f59bdb0257333e0e5e92c7ad9d98",
+      "size": 9872
+    },
+    {
+      "path": "Contents/Resources/Web/unified-theme.css",
+      "sha256": "1b488f813567c926f64f3b996df6ab06dd32f413ae5bd1a22ed5bd7acd3cd023",
+      "size": 39763
+    },
+    {
+      "path": "Contents/Resources/build-provenance.json",
+      "sha256": "01ca789ec6ca2745fa06f120c02733439cda1584300640a96563a34f7bd9caee",
+      "size": 118
+    },
+    {
+      "path": "Contents/_CodeSignature/CodeResources",
+      "sha256": "f48cb1be294ffa12117981c352fcf7aa7be65ea53a82d0e0b37596a2b432c646",
+      "size": 155484
+    }
+  ]
+}

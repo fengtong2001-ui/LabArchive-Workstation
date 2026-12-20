@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "contractVersion": "1.0.0",
+  "requestId": "req-run-1",
+  "sessionId": "sess-1",
+  "runId": "run-s1-001",
+  "status": "running",
+  "inputVersions": {
+    "asset:G1:main": "r7"
+  },
+  "paramsDigest": "10b39e1b90c6af9fbf66a12d2b154ac0a90bfcd95d730da473df8dcb37e06eb2",
+  "engine": {
+    "name": "mock-ttest",
+    "version": "1.0.0"
+  },
+  "outputs": [],
+  "diagnostics": [],
+  "applied": false,
+  "historyOnly": false
+}

@@ -1,0 +1,27 @@
+{
+  "ok": false,
+  "contractVersion": "1.0.0",
+  "requestId": "req-link-2",
+  "error": {
+    "code": "cycle_detected",
+    "message": "Link would create a cycle",
+    "scope": {
+      "summary": "link cell:Raw!B4 -> analysis:run-s1-001:pValue",
+      "assetId": "asset:G1:main",
+      "sessionId": "sess-1"
+    },
+    "recoverable": false,
+    "actions": [
+      "none"
+    ],
+    "traceId": "trace-0007",
+    "details": {
+      "path": [
+        "cell:Raw!B4",
+        "analysis:run-s1-001:pValue",
+        "chart:chart-1",
+        "cell:Raw!B4"
+      ]
+    }
+  }
+}

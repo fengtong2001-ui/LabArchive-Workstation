@@ -1,0 +1,54 @@
+{
+  "task": "MAC-APP-01 follow-up before production patch",
+  "capturedAt": "2026-12-19",
+  "prePatchHashes": {
+    "appBundleWebJs": "7190e9e1e08922d977ec4f2936c1f05d51d1bf099193762ad20b4830a0224796",
+    "HostAppSwift": "26f7fb886cdc4ee214dc436253fe47510397456a6dad9d89afa5a310b5dd4fe4"
+  },
+  "nodeBaselineCommand": [
+    "/Users/fengtong/.local/bin/node",
+    "tests/mac_app/node_ui_harness.js",
+    "docs/workstation/evidence/MAC-APP-01/02-before-app.js",
+    "docs/workstation/evidence/MAC-APP-01/02-before-app.js",
+    "--baseline-only"
+  ],
+  "nodeBaselineExit": 0,
+  "nodeObservations": {
+    "coldStartToastCount": 1,
+    "welcomeVisible": true,
+    "paperStatsCalls": 0,
+    "paperStatsLoaded": false,
+    "dataGridPath": "/A/experiment.xlsx",
+    "wbGridCalls": 0,
+    "dataGridAfterWB": "/A/experiment.xlsx",
+    "wbGridAfterSwitch": null,
+    "dataGridAfterMeasure": "/A/gray_records.xlsx",
+    "wbGridAfterMeasure": null,
+    "gridAfterProjectSwitch": null,
+    "wbAfterProjectSwitch": null,
+    "dataGridAfterReturn": "/B/experiment.xlsx",
+    "wbGridAfterReturn": null,
+    "toastMessages": []
+  },
+  "readLineBefore": "    private func readLine() throws -> Data {\n        try lineReader.readLine()\n    }\n",
+  "readLineComparisonCommand": "swiftc -parse-as-library hosts/mac/JSONLineReader.swift tests/mac_app/line_reader_harness.swift -o <tmp> && <tmp>",
+  "comparisonConditions": "same 1 MiB LF-terminated payload, 64 KiB writer chunks, local pipe",
+  "legacyBytewise": {
+    "readCalls": 1048577,
+    "elapsedMs": 1757.615
+  },
+  "chunkedReaderCandidateBeforeHostWiring": {
+    "readCalls": 65,
+    "elapsedMs": 7.432792,
+    "bytesScanned": 1048577,
+    "shortFrameMs": 0.290208,
+    "harnessResult": "PASS"
+  },
+  "swiftHarnessExit": 0,
+  "impact": [
+    "cold-start project_not_open was caught after call() and showed toast",
+    "paper refresh made no stats.view call",
+    "WB view read state.grid from experiment/control and measurement replaced it",
+    "HostApp read each response byte with read(upToCount:1)"
+  ]
+}

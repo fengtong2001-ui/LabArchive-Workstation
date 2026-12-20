@@ -1,0 +1,22 @@
+{
+  "eventId": "evt-0001",
+  "seq": 1,
+  "type": "DatasetChanged",
+  "sessionId": "sess-1",
+  "transactionId": "tx17",
+  "assetId": "asset:G1:main",
+  "changedRange": {
+    "assetId": "asset:G1:main",
+    "range": "Raw!B4",
+    "selector": {
+      "kind": "sheet.cell",
+      "sheet": "Raw",
+      "cell": "B4"
+    }
+  },
+  "nextRev": "r8",
+  "versionVector": {
+    "asset:G1:main": "r8"
+  },
+  "contractVersion": "1.0.0"
+}

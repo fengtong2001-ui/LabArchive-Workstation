@@ -1,0 +1,22 @@
+{
+  "baselineObserved": {
+    "coldStartToastCount": 0,
+    "welcomeVisible": true,
+    "paperStatsCalls": 1,
+    "paperStatsLoaded": true,
+    "dataGridPath": "/A/experiment.xlsx",
+    "wbGridCalls": 1,
+    "dataGridAfterWB": "/A/experiment.xlsx",
+    "wbGridAfterSwitch": "/A/gray_records.xlsx",
+    "dataGridAfterMeasure": "/A/experiment.xlsx",
+    "wbGridAfterMeasure": "/A/gray_records.xlsx",
+    "gridAfterProjectSwitch": null,
+    "wbAfterProjectSwitch": "/B/gray_records.xlsx",
+    "dataGridAfterReturn": "/B/experiment.xlsx",
+    "wbGridAfterReturn": "/B/gray_records.xlsx",
+    "emptyWBPath": null,
+    "emptyWBRowCount": 0,
+    "dataAfterNoWBTable": "/C/experiment.xlsx",
+    "toastMessages": []
+  }
+}

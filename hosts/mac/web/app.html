@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实验档案工作站 · V2.12.1</title>
+<meta name="labarchive-design-tokens" content="design-tokens.json">
+<link rel="stylesheet" href="unified-theme.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="prism-workbench.css">
+<link rel="stylesheet" href="prism-ux-v2.9.css">
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="tb-g">
+      <div class="brand"><span class="brand-sq">档</span><span>实验档案 Studio</span></div>
+      <span class="env-tag" id="env-tag">风格 A · 学术纸墨</span><span class="project-path" id="project-path">尚未打开项目</span>
+    </div>
+
+    <nav class="flow-nav" aria-label="四阶段自适应工作流">
+      <button class="flow-btn" data-scene-go="wb"><span class="f-num">1</span><span>图像定量</span></button>
+      <span class="f-arr">→</span>
+      <button class="flow-btn" data-scene-go="data"><span class="f-num">2</span><span>数据与统计</span></button>
+      <span class="f-arr">→</span>
+      <button class="flow-btn is-active" data-scene-go="paper"><span class="f-num">3</span><span>论文对照</span></button>
+      <span class="f-arr">→</span>
+      <button class="flow-btn" data-scene-go="archive"><span class="f-num">4</span><span>文献与归档</span></button>
+    </nav>
+
+    <div class="tb-g">
+      <button class="btn btn-sm" id="btn-open-project">打开项目文件夹…</button>
+      <button class="btn btn-sm" id="btn-new-demo">新建示例项目…</button>
+      <div class="theme-toggle" role="group" aria-label="全局主题"><button class="theme-btn is-active" type="button" data-theme-value="light">☀ 浅色</button><button class="theme-btn" type="button" data-theme-value="dark">☾ 深色</button></div>
+      <button class="btn btn-ghost btn-sm" id="btn-split" title="在论文写作时开关双栏实时数据对照">双栏对照</button>
+      <button class="btn btn-ghost btn-sm is-active" id="btn-guide" title="开关风格 C 轻引导条（老手可一键关闭）">轻引导</button>
+      <button class="btn btn-ghost btn-sm" id="btn-cmd" title="打开全局命令面板 (⌘K)"><span class="kbd">⌘K</span></button>
+      <button class="btn btn-ghost btn-sm" id="btn-undo" title="撤销当前环节修改 (⌘Z)">↶</button>
+      <button class="btn btn-ghost btn-sm" id="btn-redo" title="重做 (⇧⌘Z)">↷</button>
+      <button class="save-pill" id="btn-save" data-stage="clean">● 原件已同步</button>
+      <button class="btn btn-ghost btn-sm" id="btn-qa" title="验收测试：演练冲突/过期/断链/只读">QA</button>
+    </div>
+  </header>
+
+  <div class="guide-strip" id="guide-strip"></div>
+  <div class="alert-bar" id="alert-bar" hidden></div>
+
+  <main class="stage" id="stage"></main>
+
+  <footer class="bridge-bar">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden;white-space:nowrap">
+      <span id="foot-status">当前环境：风格 A（学术纸墨）· 专注论文阅读与结果核对</span>
+      <span style="opacity:.35">|</span>
+      <span class="mono" id="foot-metric">P = 0.02131 · 冻结 v7 锁定</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <span class="pill p-draft" id="foot-ime" hidden>IME 组合中</span>
+      <button class="btn btn-sm" id="btn-step-prev">← 上一环节</button>
+      <button class="btn btn-primary btn-sm" id="btn-step-next">下一环节 →</button>
+    </div>
+  </footer>
+</div>
+
+<!-- 风格 A 轻浮溯源卡 -->
+<aside class="float-card" id="float-card" hidden>
+  <div class="float-hd"><span id="float-title">溯源</span><button class="btn btn-ghost btn-sm" id="btn-float-x">×</button></div>
+  <div class="float-b" id="float-body"></div>
+</aside>
+
+<!-- QA 异常态模拟浮层 -->
+<div class="qa-pop" id="qa-pop" hidden>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <strong style="font-size:12px">本地运行时 QA</strong>
+    <button class="btn btn-sm" id="btn-qa-close">收起</button>
+  </div>
+  <div id="qa-content" class="work-muted">正在读取本实例服务状态…</div>
+</div>
+
+<!-- ⌘K 全局命令面板 -->
+<div class="backdrop" id="pal-bg" hidden>
+  <div class="palette">
+    <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="pal-in" id="pal-in" placeholder="输入命令、场景或文件名（Enter 执行，Esc 关闭）...">
+    <div class="pal-list" id="pal-list"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="prism.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

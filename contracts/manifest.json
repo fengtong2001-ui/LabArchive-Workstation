@@ -1,0 +1,33 @@
+{
+  "contractId": "labarchive.workstation.contracts",
+  "version": "1.0.0",
+  "status": "frozen-v1",
+  "frozenAt": "2026-12-16",
+  "task": "PACT-01",
+  "schemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "files": {
+    "schema": "schemas/pact-v1.schema.json",
+    "errors": "errors.json",
+    "ports": "ports.json",
+    "types": "types/contracts.ts",
+    "examplesV1": "examples/v1.0.0/index.json",
+    "examplesAdditive": "examples/v1.1.0-extra/index.json",
+    "changelog": "CHANGELOG.md",
+    "readme": "README.md"
+  },
+  "compatibility": {
+    "major": 1,
+    "rules": [
+      "Consumers accept the same major version (1.x.y); unknown optional fields are ignored with defaults preserving old behavior.",
+      "Minor versions may only add optional fields or new optional capabilities; required fields and semantics of v1 core fields must not change.",
+      "Unknown required capabilities return error code unsupported_capability (Unsupported); no silent drop of data.",
+      "Breaking changes require a new major version, an ADR design record and dual-read/migration/replay before old consumers are retired.",
+      "Error codes and action tokens are stable within a major; new codes are additive and must be documented in errors.json.",
+      "No engine SDK types (openpyxl/python-docx/python-pptx/Univer/Office SDK) may appear in contract payloads or contracts/."
+    ],
+    "fixtures": {
+      "oldConsumer": "tests/contracts/legacy_consumer_v1_0.py",
+      "additiveExamples": "examples/v1.1.0-extra/index.json"
+    }
+  }
+}

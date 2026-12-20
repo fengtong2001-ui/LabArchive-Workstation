@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "contractVersion": "1.0.0",
+  "requestId": "req-open-1",
+  "sessionId": "sess-1",
+  "format": "xlsx",
+  "readOnly": false,
+  "readOnlyReason": null,
+  "currentRevision": "r7",
+  "capabilities": [
+    {
+      "capabilityId": "sheet.read",
+      "version": "1.0.0",
+      "required": true
+    },
+    {
+      "capabilityId": "sheet.edit",
+      "version": "1.0.0",
+      "required": true
+    },
+    {
+      "capabilityId": "file.prepare",
+      "version": "1.0.0",
+      "required": false
+    },
+    {
+      "capabilityId": "file.commit",
+      "version": "1.0.0",
+      "required": false
+    }
+  ]
+}

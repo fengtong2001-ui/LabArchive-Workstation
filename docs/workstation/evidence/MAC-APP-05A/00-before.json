@@ -1,0 +1,59 @@
+{
+  "version": "2.8.0",
+  "build": 6,
+  "source": "sealed Web resources, synthetic 8 bands, Node event dispatch",
+  "tests": {
+    "include-": {
+      "before": {
+        "model": "11111111",
+        "dom": "11111111",
+        "write": "批量写入全部选中波峰（8 条）"
+      },
+      "down": {
+        "model": "11011111",
+        "dom": "11011111",
+        "write": "批量写入全部选中波峰（7 条）"
+      },
+      "move": {
+        "model": "11111111",
+        "dom": "11111111",
+        "write": "批量写入全部选中波峰（8 条）"
+      },
+      "after": {
+        "model": "11111111",
+        "dom": "11111111",
+        "write": "批量写入全部选中波峰（8 条）"
+      },
+      "blocked": true,
+      "expected": "11000001"
+    },
+    "include-cell-": {
+      "before": {
+        "model": "11111111",
+        "dom": "11111111",
+        "write": "批量写入全部选中波峰（8 条）"
+      },
+      "down": {
+        "model": "11011111",
+        "dom": "11011111",
+        "write": "批量写入全部选中波峰（7 条）"
+      },
+      "move": {
+        "model": "11111111",
+        "dom": "11111111",
+        "write": "批量写入全部选中波峰（8 条）"
+      },
+      "after": {
+        "model": "11111111",
+        "dom": "11111111",
+        "write": "批量写入全部选中波峰（8 条）"
+      },
+      "blocked": true,
+      "expected": "11000001"
+    }
+  },
+  "genericText": true,
+  "datalist": true,
+  "group7": "<input class=\"work-input\" list=\"group-choices\" id=\"group-7\" data-peak-group=\"7\" aria-label=\"第 7 峰分组\" value=\"实验组\">",
+  "dragLock": false
+}

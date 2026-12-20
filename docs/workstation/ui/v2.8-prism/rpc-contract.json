@@ -1,0 +1,451 @@
+{
+  "meta": {
+    "name": "LabArchive Workstation Prism Workbench RPC Contract",
+    "codename": "UI-V2.8-PRISM (真·Prism 三栏工作台 · 一二期一步到位)",
+    "version": "2.8.0",
+    "date": "2026-12-19",
+    "ticket": "UI-V2.8-PRISM",
+    "transport": "JSON Lines over stdio (runtime/mac_bridge.py)",
+    "requestEnvelope": {
+      "id": "integer (monotonic request sequence)",
+      "method": "string (e.g. prism.workspace)",
+      "params": "object"
+    },
+    "responseEnvelope": {
+      "id": "integer | null",
+      "ok": "boolean",
+      "result": "object | null",
+      "error": {
+        "code": "invalid_request | validation_failed | not_found | permission_denied | unsupported_operation | conflict | internal_error",
+        "message": "string (human-readable Chinese message)",
+        "reason": "string (stable machine code)",
+        "details": "object",
+        "recoverable": "boolean",
+        "actions": "string[]"
+      }
+    },
+    "persistence": {
+      "workspaceFile": ".labarchive_workstation/prism_workspace.json",
+      "originalFilePolicy": "默认只写工作站私有目录 .labarchive_workstation/；导出 SVG 仅写项目内 exports/（防重名、不覆盖原件）；从第 1 步同步只读 gray_records.xlsx 快照，双向改原件需显式走三步安全归档。"
+    },
+    "architectureGuard": {
+      "protectedBaseline": "严禁修改 362 个受保护基线文件（含 editors/prism/、workers/stats/、core/、contracts/）",
+      "allowedImplementationDir": "runtime/",
+      "recommendedModules": [
+        "runtime/prism_workspace.py（多表/多分析/单图/拼版会话与持久化）",
+        "runtime/prism_stats_ext.py（纯 Python 3.9 标准库二期检验与拟合）",
+        "runtime/prism_svg.py（单图发表级纯矢量 SVG 渲染与显著性括号分层）"
+      ],
+      "dependencyCheck": "python3 tools/arch/check_deps.py（必须 exit 0，0 违规）"
+    }
+  },
+  "engineMapping": {
+    "tables": {
+      "column": { "status": "reuse", "module": "editors.prism.table.ColumnTable", "note": "直接复用既有三态 value/excluded/empty 与 paste_columns/input_snapshot" },
+      "grouped": { "status": "reuse", "module": "editors.prism.layouts.GroupedTable", "note": "直接复用多组 + 重复值子列、稳定 group-0001/sub-0001 ID 与三态" },
+      "xy": { "status": "reuse", "module": "editors.prism.layouts.XYTable", "note": "直接复用 X 列 + 多 Y series、稳定 x-0001/y-0001 ID 与配对校验" }
+    },
+    "analyses": {
+      "ttest_independent": { "status": "reuse", "module": "workers.stats.StatsEngine", "tableKinds": ["column"], "params": ["alpha", "equalVariance"], "phase": 1 },
+      "ttest_welch": { "status": "reuse", "module": "workers.stats.StatsEngine", "tableKinds": ["column"], "params": ["alpha"], "phase": 1 },
+      "one_way_anova": { "status": "reuse", "module": "editors.prism.anova.one_way_anova", "tableKinds": ["column", "grouped"], "params": ["alpha", "multipleComparison", "controlGroupId"], "phase": 1, "note": "Column 需在 runtime 适配转换为 groups 列表；Grouped 直接走 session.run_one_way_anova" },
+      "multiple_comparisons_holm": { "status": "reuse", "module": "editors.prism.anova.compare_means", "params": ["alpha", "pairs"], "phase": 1 },
+      "multiple_comparisons_bonferroni": { "status": "reuse", "module": "editors.prism.anova.compare_means", "params": ["alpha", "pairs"], "phase": 1 },
+      "two_way_anova": { "status": "reuse", "module": "editors.prism.anova.two_way_anova", "tableKinds": ["grouped"], "params": ["alpha", "factorAName", "factorBName"], "phase": 1, "note": "现有引擎要求平衡设计（所有 a×b 格且相同重复数 n≥2）；不平衡时返回明确诊断" },
+      "ttest_paired": { "status": "extend_in_runtime", "module": "runtime.prism_stats_ext", "tableKinds": ["column", "grouped", "xy"], "params": ["alpha", "pairing"], "phase": 2, "note": "先复用 editors/prism/session.py validate_paired_mapping 校验对齐，错位拒绝计算；对齐后用纯标准库计算差值单样本 t/df/P/95% CI/Cohen's dz" },
+      "mann_whitney": { "status": "extend_in_runtime", "module": "runtime.prism_stats_ext", "tableKinds": ["column"], "params": ["alpha", "exactThreshold"], "phase": 2, "note": "纯标准库 Mann-Whitney U（含并列秩平均校正与 Hodges-Lehmann 中位差；小样本无并列可精确枚举，否则连续性校正正态近似并注明）" },
+      "multiple_comparisons_tukey": { "status": "extend_in_runtime", "module": "runtime.prism_stats_ext", "tableKinds": ["column", "grouped"], "params": ["alpha"], "phase": 2, "note": "Tukey-Kramer q 统计量与 Studentized range 分布积分近似（必须附 unverifiedExternal 标志与数值精度说明）" },
+      "multiple_comparisons_dunnett": { "status": "extend_in_runtime", "module": "runtime.prism_stats_ext", "tableKinds": ["column", "grouped"], "params": ["alpha", "controlGroupId"], "phase": 2, "note": "Dunnett vs 指定对照组；纯标准库多元 t 数值积分或明确标注参考临界值策略，不伪造未验精确值" },
+      "kruskal_wallis": { "status": "extend_in_runtime", "module": "runtime.prism_stats_ext", "tableKinds": ["column", "grouped"], "params": ["alpha", "dunnCorrection"], "phase": 2, "note": "Kruskal-Wallis H（含并列校正、χ² 近似 p 值，复用标准库不完全 gamma）+ Dunn 两两秩和多重比较（Holm/Bonferroni）" },
+      "linear_regression": { "status": "extend_in_runtime", "module": "runtime.prism_stats_ext", "tableKinds": ["xy"], "params": ["alpha", "seriesIds", "forceOrigin"], "phase": 2, "note": "普通最小二乘：斜率/截距/SE/R²/调整 R²/F/t/P、95% 置信带点集与残差列表" },
+      "four_pl": { "status": "extend_in_runtime", "module": "runtime.prism_stats_ext", "tableKinds": ["xy"], "params": ["logX", "bottomFixed", "topFixed", "maxIter"], "phase": 2, "note": "4PL (Bottom/Top/logIC50/IC50/HillSlope) 纯标准库 Levenberg-Marquardt 拟合，返回收敛状态、迭代数、R²、AICc、曲线采样点；不收敛时返回 diagnostic error 不伪造 IC50" }
+    },
+    "graphs": {
+      "single_graph_model": { "status": "reuse", "module": "editors.prism.graph.GraphModel", "note": "复用系列点形/颜色/尺寸/线宽与 dataVersion/inputDigest 同步" },
+      "single_graph_svg": { "status": "extend_in_runtime", "module": "runtime.prism_svg", "note": "既有 GraphModel.render_svg() 仅为散点小样；新增支持 bar_scatter/scatter_mean/box_whisker/grouped_bar_scatter/xy_line_fit + 期刊调色板 + 防重叠分层显著性括号 + mm 栏宽矢量导出" }
+    },
+    "figures": {
+      "multi_panel_layout": { "status": "reuse", "module": "editors.prism.figure", "note": "复用 build_figure / update_figure_title / update_panel_error_bars / update_panel_significance / export_figure_svg" },
+      "panel_embed_wrapper": { "status": "extend_in_runtime", "module": "runtime.prism_svg", "note": "当拼版槽位引用富单图（如箱线/4PL/分组柱）时，按相同矢量坐标变换合并 <g> 子图，确保零栅格/零外部引用/确定性 svgSha256" }
+    }
+  },
+  "journalPalettes": {
+    "nature": {
+      "label": "Nature",
+      "description": "编辑部深蓝/朱红/青绿经典学术配色",
+      "colors": ["#2B4C7E", "#B84231", "#0E7C6B", "#5B4B8A", "#9E6A1A", "#4A6074"]
+    },
+    "science": {
+      "label": "Science",
+      "description": "海军蓝/学术红/森绿高区分配色",
+      "colors": ["#1F4E79", "#A6362E", "#2C7A52", "#6A4C93", "#B86B14", "#475569"]
+    },
+    "cell": {
+      "label": "Cell",
+      "description": "青蓝/陶土/橄榄柔和刊物配色",
+      "colors": ["#0F6270", "#C04B2C", "#4E6B1E", "#7B3E7D", "#B07814", "#4B5563"]
+    },
+    "grayscale": {
+      "label": "黑白灰打印",
+      "description": "灰度期刊投稿安全版（配合点形与填充区分）",
+      "colors": ["#1F2937", "#4B5563", "#6B7280", "#868F9C", "#374151", "#111827"],
+      "pointShapes": ["circle", "square", "triangle", "diamond", "cross", "circle"]
+    },
+    "okabe_ito": {
+      "label": "色盲友好",
+      "description": "改良版 Okabe-Ito（加深至白纸 ≥3:1）",
+      "colors": ["#00629B", "#B85C00", "#007D5C", "#9E3B6E", "#4A6FA5", "#6B5B00"]
+    }
+  },
+  "significanceRules": [
+    { "maxP": 0.0001, "stars": "****", "tone": "highsig", "label": "P < 0.0001" },
+    { "maxP": 0.001, "stars": "***", "tone": "highsig", "label": "P < 0.001" },
+    { "maxP": 0.01, "stars": "**", "tone": "sig", "label": "P < 0.01" },
+    { "maxP": 0.05, "stars": "*", "tone": "sig", "label": "P < 0.05" },
+    { "maxP": 1.0, "stars": "ns", "tone": "ns", "label": "P ≥ 0.05（无显著性）" }
+  ],
+  "stateSchema": {
+    "PrismWorkspaceState": {
+      "schema": "prism-workspace.v2.8",
+      "workspaceVersion": "string (e.g. w1, w2...)",
+      "tables": "PrismTableSummary[]",
+      "analyses": "PrismAnalysisSummary[]",
+      "graphs": "PrismGraphSummary[]",
+      "figures": "PrismFigureSummary[]",
+      "activeSelection": {
+        "group": "table | analysis | graph | figure",
+        "id": "string | null"
+      },
+      "paperBinding": {
+        "analysisId": "string | null",
+        "tableId": "string | null",
+        "resultVersion": "string | null",
+        "inputDigest": "string | null",
+        "pValue": "number | null",
+        "stars": "string | null",
+        "label": "string",
+        "stale": "boolean"
+      },
+      "imageSourceMeta": {
+        "rowCount": "integer",
+        "modes": "string[]",
+        "metricsByMode": "Record<string, string[]>",
+        "timepointsByMode": "Record<string, string[]>",
+        "channelsByMode": "Record<string, string[]>"
+      },
+      "undo": "integer",
+      "redo": "integer",
+      "saveStage": "clean | draft | confirmed"
+    },
+    "PrismTableSummary": {
+      "tableId": "string",
+      "name": "string",
+      "kind": "column | grouped | xy",
+      "source": {
+        "kind": "image | workbook | manual",
+        "mode": "string | null",
+        "metric": "string | null",
+        "timepoint": "string | null",
+        "channel": "string | null",
+        "workbookPath": "string | null",
+        "syncedAt": "string | null"
+      },
+      "documentVersion": "string",
+      "inputDigest": "string",
+      "rowCount": "integer",
+      "validCount": "integer",
+      "excludedCount": "integer",
+      "analysisIds": "string[]",
+      "graphIds": "string[]",
+      "layout": "ColumnLayout | GroupedLayout | XYLayout",
+      "diagnostics": "PrismDiagnostic[]"
+    },
+    "CellState": {
+      "value": "number | string | null",
+      "valueType": "number | text | empty",
+      "state": "value | excluded | empty",
+      "excludedReason": "string | null",
+      "sourceRef": "{ rowId?: string, imageFile?: string, roiId?: string } | null"
+    },
+    "PrismAnalysisRecord": {
+      "analysisId": "string",
+      "tableId": "string",
+      "name": "string",
+      "test": "ttest_independent | ttest_welch | ttest_paired | mann_whitney | one_way_anova | kruskal_wallis | two_way_anova | linear_regression | four_pl",
+      "params": "object",
+      "status": "ok | error | stale",
+      "tableVersion": "string",
+      "inputDigest": "string",
+      "resultDigest": "string | null",
+      "isPaperSource": "boolean",
+      "headline": {
+        "summary": "string (人话结论，如：实验组高于对照组，差异显著)",
+        "statLabel": "string (如：F(2, 15) = 8.42 / t(10) = 2.74 / IC50 = 1.84 μM)",
+        "pValue": "number | null",
+        "pFormatted": "string",
+        "stars": "**** | *** | ** | * | ns | null",
+        "tone": "highsig | sig | ns | err",
+        "effectSizeLabel": "string | null (如：η² = 0.53 / r = 0.62 / R² = 0.94)"
+      },
+      "groupSummaries": "Array<{ groupId, name, n, excludedN, mean, sd, sem, median, q1, q3, ci95Low, ci95High }>",
+      "summaryTable": "Array<{ rowLabel, ss, df, ms, stat, pValue, effectSize, extra }>",
+      "comparisons": "Array<{ comparisonId, groupA, groupB, difference, stat, df, rawPValue, adjustedPValue, stars, reject, method, visibleOnGraph }>",
+      "curveFit": "{ model, equation, parameters, r2, adjR2, ic50, ci95, converged, iterations, curvePoints, residuals } | null",
+      "diagnostics": "PrismDiagnostic[]",
+      "unverifiedExternal": "boolean",
+      "unverifiedNote": "string | null"
+    },
+    "PrismGraphStyle": {
+      "chartType": "bar_scatter | scatter_mean | box_whisker | grouped_bar_scatter | xy_line_fit",
+      "palette": "nature | science | cell | grayscale | okabe_ito",
+      "errorBars": "sd | sem | ci95 | none",
+      "pointShape": "circle | square | triangle | diamond | cross | by_group",
+      "pointSize": "number (1.5 - 8.0, default 3.5)",
+      "pointOpacity": "number (0.2 - 1.0, default 0.85)",
+      "barWidthPct": "number (30 - 90, default 62)",
+      "barFillOpacity": "number (0.15 - 1.0, default 0.85)",
+      "lineWidth": "number (0.8 - 4.0, default 1.8)",
+      "yAxis": { "mode": "auto | manual", "min": "number | null", "max": "number | null", "step": "number | null" },
+      "xAxis": { "mode": "auto | manual", "min": "number | null", "max": "number | null", "logScale": "boolean" },
+      "title": "string",
+      "xLabel": "string",
+      "yLabel": "string",
+      "legendOn": "boolean",
+      "showGrid": "boolean",
+      "showFittedCurve": "boolean",
+      "showConfidenceBand": "boolean",
+      "significanceVisibility": "Record<string, boolean>",
+      "bracketStyle": "stars | p_value | both",
+      "previewTheme": "paper | dark"
+    },
+    "PrismFigureRecord": {
+      "figureId": "string",
+      "figureRevision": "string",
+      "title": "string",
+      "preset": "1x2 | 2x1 | 2x2 | 2x3 | 1x3 | custom",
+      "rows": "integer",
+      "cols": "integer",
+      "widthMm": "number (default 175 for double-col; 85 for single-col)",
+      "heightMm": "number",
+      "gapMm": "number (default 5)",
+      "marginMm": "number (default 6)",
+      "labelStyle": { "case": "upper | lower", "position": "top-left | inside-left", "fontSizePt": "number (default 11)", "bold": "boolean" },
+      "slots": "Array<{ slotId, row, col, label, graphId: string | null }>",
+      "svgSha256": "string | null"
+    }
+  },
+  "methods": [
+    {
+      "method": "prism.workspace",
+      "summary": "读取完整 Prism 三栏工作台状态、目录树、当前激活对象、论文绑定及引擎能力清单",
+      "undoable": false,
+      "implementation": "runtime.prism_workspace",
+      "params": { "includeActiveDetail": "boolean (default true)", "activeGroup": "table|analysis|graph|figure (optional)", "activeId": "string (optional)" },
+      "result": "PrismWorkspaceState + activeTable/activeAnalysis/activeGraph/activeFigure + capabilities"
+    },
+    {
+      "method": "prism.table.create",
+      "summary": "新建 Column / Grouped / XY 数据表并挂载到左栏「数据表」分组",
+      "undoable": true,
+      "implementation": "reuse editors.prism.session.PrismSession.create_table + runtime.prism_workspace",
+      "params": {
+        "kind": "column | grouped | xy",
+        "name": "string (1..80 chars)",
+        "groups": "Array<{ name: string, subcolumns?: Array<string | { name, valueType }> }> (column/grouped)",
+        "xColumn": "{ name: string, valueType: 'number'|'text' } (xy)",
+        "yColumns": "Array<{ name: string, valueType: 'number'|'text' }> (xy)",
+        "initialRows": "integer (default 6, 1..500)"
+      },
+      "result": "{ table: PrismTableSummary, workspace: PrismWorkspaceState }",
+      "errors": ["invalid_table_kind", "invalid_table_name", "duplicate_group_name", "missing_replicate_subcolumn", "invalid_x_column", "invalid_y_series"]
+    },
+    {
+      "method": "prism.table.import_image",
+      "summary": "从第 1 步 gray_records.xlsx 一键同步或更新图像定量同步表",
+      "undoable": true,
+      "implementation": "runtime.prism_workspace (reads MacRuntime._measurement_rows)",
+      "params": {
+        "targetTableId": "string | null (null 时新建或更新默认同步表)",
+        "mode": "wb | wound | transwell | if_ihc",
+        "metric": "string (如 netIntDen / healingRatePct / cellCount / positiveAreaPct)",
+        "timepoint": "string | null (划痕留空时可自动生成 Grouped/XY 多时间点表)",
+        "channel": "string | null",
+        "tableKind": "auto | column | grouped | xy",
+        "replaceExisting": "boolean (default true)"
+      },
+      "result": "{ table: PrismTableSummary, syncedRowCount: integer, skippedExcludedCount: integer, mappingNote: string, workspace: PrismWorkspaceState }",
+      "errors": ["no_image_measurements", "mixed_channels", "mixed_units"]
+    },
+    {
+      "method": "prism.table.paste",
+      "summary": "一键粘贴 Excel/TSV/CSV 文本到数据表（支持从指定锚点格写入或替换整表）",
+      "undoable": true,
+      "implementation": "reuse editors.prism.table.paste_columns (Column) + runtime parser (Grouped/XY)",
+      "params": {
+        "tableId": "string",
+        "text": "string (TSV/CSV multiline)",
+        "anchor": "{ row: integer, columnKey?: string, groupId?: string, subcolumnId?: string, seriesId?: string } | null",
+        "hasHeaderRow": "boolean (default false)",
+        "mode": "overwrite | append"
+      },
+      "result": "{ table: PrismTableSummary, cellsWritten: integer, textCellsKept: integer, autoExpandedGroups: string[], affectedAnalysisIds: string[] }",
+      "errors": ["table_not_found", "empty_paste_payload", "column_overflow", "invalid_row"]
+    },
+    {
+      "method": "prism.table.edit",
+      "summary": "编辑单个或批量单元格（兼容 Excel 键盘流 Tab/Enter/方向键提交）",
+      "undoable": true,
+      "implementation": "reuse ColumnTable / GroupedTable / XYTable setters",
+      "params": {
+        "tableId": "string",
+        "edits": "Array<{ row: integer, columnId?: string, groupId?: string, subcolumnId?: string, seriesId?: string, value: number|string|null, valueType?: 'number'|'text' }>",
+        "recomputeLinked": "boolean (default true)"
+      },
+      "result": "{ table: PrismTableSummary, updatedAnalyses: PrismAnalysisSummary[], workspace: PrismWorkspaceState }",
+      "errors": ["table_not_found", "unknown_group", "unknown_subcolumn", "unknown_xy_column", "invalid_row", "invalid_cell_value"]
+    },
+    {
+      "method": "prism.table.exclude",
+      "summary": "切换单元格三态：排除（保留原值并标红划线）/ 恢复 / 清空",
+      "undoable": true,
+      "implementation": "reuse exclude_cell / include_cell / clear_cell (and subcolumn/xy equivalents)",
+      "params": {
+        "tableId": "string",
+        "action": "exclude | include | clear",
+        "cells": "Array<{ row: integer, columnId?: string, groupId?: string, subcolumnId?: string, seriesId?: string }>",
+        "reason": "string | null (optional note, e.g. 离群点)"
+      },
+      "result": "{ table: PrismTableSummary, changedCount: integer, updatedAnalyses: PrismAnalysisSummary[] }",
+      "errors": ["table_not_found", "cell_empty", "invalid_row"]
+    },
+    {
+      "method": "prism.table.structure",
+      "summary": "增删改表结构：重命名表、增删/重命名组/重复子列/Y series、增删行、删除表",
+      "undoable": true,
+      "implementation": "runtime.prism_workspace",
+      "params": {
+        "tableId": "string",
+        "op": "rename_table | delete_table | add_group | rename_group | remove_group | reorder_groups | add_subcolumn | rename_subcolumn | remove_subcolumn | add_y_series | rename_y_series | remove_y_series | add_rows | remove_row",
+        "payload": "object (operation-specific target IDs, names, counts)"
+      },
+      "result": "{ table: PrismTableSummary | null, workspace: PrismWorkspaceState }",
+      "errors": ["table_not_found", "duplicate_group_name", "missing_replicate_subcolumn", "cannot_delete_last_group", "cannot_delete_last_series"]
+    },
+    {
+      "method": "prism.analysis.run",
+      "summary": "新建或重跑统计分析（覆盖一二期全部 9 类主检验与多重比较），返回人话结论与结构化明细表",
+      "undoable": true,
+      "implementation": "reuse StatsEngine + editors.prism.anova (Phase 1) + runtime.prism_stats_ext (Phase 2)",
+      "params": {
+        "analysisId": "string | null (null 新建；非空覆盖参数重跑)",
+        "tableId": "string",
+        "name": "string | null",
+        "test": "ttest_independent | ttest_welch | ttest_paired | mann_whitney | one_way_anova | kruskal_wallis | two_way_anova | linear_regression | four_pl",
+        "params": {
+          "alpha": "number (default 0.05, 0<alpha<1)",
+          "equalVariance": "boolean (ttest_independent)",
+          "multipleComparison": "none | holm | bonferroni | tukey | dunnett | dunn (default holm)",
+          "controlGroupId": "string | null (Dunnett 必选)",
+          "pairs": "Array<[string, string]> | null (显式子集)",
+          "pairing": "object | null (配对校验参数)",
+          "logX": "boolean (4PL 默认 true)",
+          "forceOrigin": "boolean (linear_regression 默认 false)",
+          "bottomFixed": "number | null (4PL)",
+          "topFixed": "number | null (4PL)",
+          "selectedGroups": "string[] | null",
+          "selectedYSeriesIds": "string[] | null"
+        },
+        "autoCreateGraph": "boolean (default false)"
+      },
+      "result": "{ analysis: PrismAnalysisRecord, createdGraph: PrismGraphSummary | null, workspace: PrismWorkspaceState }",
+      "errors": ["unsupported_table_kind_for_test", "insufficient_samples", "paired_alignment_mismatch", "zero_within_variance", "zero_error_variance", "unequal_replicates", "missing_cell", "missing_control_group", "fit_not_converged", "mixed_units", "invalid_alpha"]
+    },
+    {
+      "method": "prism.analysis.select_for_paper",
+      "summary": "将指定统计分析显式设为第 3 步论文动态 P 值来源（不改变冻结快照）",
+      "undoable": true,
+      "implementation": "runtime.mac_bridge._document_publish_current",
+      "params": { "analysisId": "string", "fieldLabel": "string | null (default P)" },
+      "result": "{ paperBinding: PrismWorkspaceState['paperBinding'], documentDynamicUpdated: boolean, frozenUnchanged: true }",
+      "errors": ["analysis_not_found", "analysis_not_ready", "no_p_value_in_analysis"]
+    },
+    {
+      "method": "prism.graph.render",
+      "summary": "创建或渲染发表级纯矢量单图 SVG（含防重叠分层显著性括号与样式元数据）",
+      "undoable": false,
+      "implementation": "reuse GraphModel + runtime.prism_svg",
+      "params": {
+        "graphId": "string | null (若为 null 则配合 tableId 创建默认单图)",
+        "tableId": "string | null",
+        "analysisId": "string | null",
+        "previewTheme": "paper | dark (default paper)",
+        "widthPx": "number | null"
+      },
+      "result": "{ graph: PrismGraphSummary, svg: string, svgSha256: string, bracketCount: integer, warning: string | null }",
+      "errors": ["graph_not_found", "table_not_found", "empty_graph_data"]
+    },
+    {
+      "method": "prism.graph.update_style",
+      "summary": "更新单图图型、期刊调色板、误差线、点形、坐标轴、标题标签与逐对显著性括号开关",
+      "undoable": true,
+      "implementation": "reuse GraphModel.set_style + runtime.prism_svg",
+      "params": { "graphId": "string", "style": "Partial<PrismGraphStyle>", "name": "string | null" },
+      "result": "{ graph: PrismGraphSummary, svg: string, svgSha256: string }",
+      "errors": ["graph_not_found", "invalid_chart_type", "invalid_palette", "invalid_y_range", "y_range_does_not_cover_data"]
+    },
+    {
+      "method": "prism.graph.export_svg",
+      "summary": "按期刊栏宽（单栏 85mm / 双栏 175mm / 自定义 mm）导出纯矢量单图 SVG",
+      "undoable": false,
+      "implementation": "runtime.prism_svg",
+      "params": { "graphId": "string", "widthMm": "number (20..420, default 85)", "dpiRef": "integer (default 96, 仅供 mm→px 比例换算)", "writeToProject": "boolean (default true)", "filename": "string | null" },
+      "result": "{ svg: string, svgSha256: string, widthMm: number, heightMm: number, savedPath: string | null, originalsUnchanged: true }",
+      "errors": ["graph_not_found", "invalid_export_width", "permission_denied"]
+    },
+    {
+      "method": "prism.figure.create",
+      "summary": "新建多图拼版（预设 1×2 / 2×1 / 2×2 / 2×3 / 1×3）",
+      "undoable": true,
+      "implementation": "reuse editors.prism.figure.build_figure + runtime.prism_svg",
+      "params": {
+        "title": "string (default Figure 1)",
+        "preset": "1x2 | 2x1 | 2x2 | 2x3 | 1x3 | custom",
+        "rows": "integer | null",
+        "cols": "integer | null",
+        "widthMm": "number (default 175)",
+        "heightMm": "number | null",
+        "slots": "Array<{ row, col, graphId: string | null }> | null"
+      },
+      "result": "{ figure: PrismFigureRecord, svg: string, svgSha256: string, workspace: PrismWorkspaceState }",
+      "errors": ["invalid_panel_count", "panel_too_small", "graph_not_found"]
+    },
+    {
+      "method": "prism.figure.update",
+      "summary": "编辑多图拼版网格、标题、栏宽、间距、子图角标或槽位放入/替换/交换/清空",
+      "undoable": true,
+      "implementation": "reuse editors.prism.figure.update_* + runtime.prism_svg",
+      "params": {
+        "figureId": "string",
+        "op": "update_meta | assign_slot | swap_slots | clear_slot | set_preset | delete_figure",
+        "payload": "object (title/widthMm/heightMm/gapMm/marginMm/labelStyle/slotId/graphId/slotA/slotB/preset)"
+      },
+      "result": "{ figure: PrismFigureRecord | null, svg: string | null, svgSha256: string | null, workspace: PrismWorkspaceState }",
+      "errors": ["figure_not_found", "graph_not_found", "slot_not_found", "invalid_panel_count"]
+    },
+    {
+      "method": "prism.figure.export_svg",
+      "summary": "导出整张多图拼版（含 A/B/C/D 角标）纯矢量 SVG",
+      "undoable": false,
+      "implementation": "reuse editors.prism.figure.export_figure_svg + runtime.prism_svg",
+      "params": { "figureId": "string", "widthMm": "number (default figure.widthMm)", "writeToProject": "boolean (default true)", "filename": "string | null" },
+      "result": "{ svg: string, svgSha256: string, widthMm: number, heightMm: number, panelCount: integer, savedPath: string | null, originalsUnchanged: true }",
+      "errors": ["figure_not_found", "empty_figure_slots", "invalid_export_width", "permission_denied"]
+    }
+  ],
+  "legacyCompat": {
+    "stats.view": "继续返回既有字段形状，内部数据源改为当前 paperBinding（或默认图像同步表/双工作簿），并可附带 prismSummary 提示",
+    "stats.set_welch": "映射到当前 paperBinding 或双组 Column 分析的 equalVariance 参数并刷新",
+    "stats.configure": "映射到 prism.table.import_image / 切换默认工作簿来源，保证既有脚本与第 3 步旧调用不断裂",
+    "history.undo / history.redo": "当 role='data' 或 role='prism' 时路由到 prism_workspace 撤销/重做栈"
+  }
+}

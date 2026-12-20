@@ -1,0 +1,41 @@
+{
+  "ok": false,
+  "contractVersion": "1.1.0",
+  "requestId": "req-resolve-v11",
+  "error": {
+    "code": "ref_invalidated",
+    "message": "Column match is ambiguous after external edit",
+    "scope": {
+      "summary": "ObjectRef range:Raw!B2:B4 at r7",
+      "assetId": "asset:G1:main",
+      "sessionId": "sess-1",
+      "target": {
+        "projectId": "proj:lab:001",
+        "assetId": "asset:G1:main",
+        "objectId": "range:Raw!B2:B4",
+        "kind": "range",
+        "selector": {
+          "kind": "sheet.range",
+          "sheet": "Raw",
+          "range": "B2:B4"
+        },
+        "revision": "r7"
+      }
+    },
+    "recoverable": true,
+    "actions": [
+      "compare",
+      "reload",
+      "reselect"
+    ],
+    "traceId": "trace-0003",
+    "details": {
+      "reason": "ambiguous_column_match",
+      "candidates": [
+        "Raw!B2:B4",
+        "Raw!B2:C4"
+      ]
+    },
+    "docUrl": "https://labarchive.local/contracts/errors#ref_invalidated"
+  }
+}

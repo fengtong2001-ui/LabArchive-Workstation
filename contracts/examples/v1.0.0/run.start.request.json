@@ -1,0 +1,42 @@
+{
+  "contractVersion": "1.0.0",
+  "requestId": "req-run-1",
+  "sessionId": "sess-1",
+  "runId": "run-s1-001",
+  "inputRefs": [
+    {
+      "projectId": "proj:lab:001",
+      "assetId": "asset:G1:main",
+      "objectId": "range:Raw!B2:B4",
+      "kind": "range",
+      "selector": {
+        "kind": "sheet.range",
+        "sheet": "Raw",
+        "range": "B2:B4"
+      },
+      "revision": "r7"
+    },
+    {
+      "projectId": "proj:lab:001",
+      "assetId": "asset:G1:main",
+      "objectId": "range:Raw!C2:C4",
+      "kind": "range",
+      "selector": {
+        "kind": "sheet.range",
+        "sheet": "Raw",
+        "range": "C2:C4"
+      },
+      "revision": "r7"
+    }
+  ],
+  "method": "ttest_independent_two_sample",
+  "params": {
+    "equalVar": true,
+    "twoSided": true,
+    "alpha": 0.05
+  },
+  "resourceBudget": {
+    "maxMemoryMb": 256,
+    "timeoutMs": 30000
+  }
+}

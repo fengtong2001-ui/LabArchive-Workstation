@@ -1,0 +1,239 @@
+{
+  "meta": {
+    "name": "LabArchive Prism UX Refactor Interaction Specification",
+    "ticket": "UI-V2.9-PRISM-UX",
+    "version": "2.9.0",
+    "date": "2026-12-20",
+    "themeBaseline": "V2.6 unified-theme.css (light default + dark) + V2.8 prism-workbench.css",
+    "principle": "按视图显隐、就地直接操作、主次克制减噪、人话命名去重、展示与计算精度分离"
+  },
+  "inspectorVisibilityMatrix": {
+    "table": {
+      "defaultOpen": false,
+      "autoCollapseOnEnter": true,
+      "showToolbarToggle": false,
+      "reason": "表名/列组/增删行列/排除异常值全部就地完成；右栏在数据表态完全多余，腾出 100% 横向画布给表格。",
+      "outlierSurface": "上方极简异常值胶囊条（仅 excludedCount > 0 时显示）+ 点击展开紧凑恢复浮层"
+    },
+    "analysis": {
+      "defaultOpen": true,
+      "autoCollapseOnEnter": false,
+      "showToolbarToggle": true,
+      "toggleLabel": "参数",
+      "contents": ["检验方法参数（α/方差/多重比较/对照）", "纳入组别勾选", "拟合约束（4PL/线性回归）", "显著性星号图例"]
+    },
+    "graph": {
+      "defaultOpen": true,
+      "autoCollapseOnEnter": false,
+      "showToolbarToggle": true,
+      "toggleLabel": "样式",
+      "contents": ["期刊配色预设", "误差线与点/柱样式", "Y/X 轴范围与标签", "显著性括号逐对开关"]
+    },
+    "figure": {
+      "defaultOpen": true,
+      "autoCollapseOnEnter": false,
+      "showToolbarToggle": true,
+      "toggleLabel": "布局",
+      "contents": ["总宽/总高/间距/边距（mm）", "子图角标字号与位置", "删除拼版"]
+    },
+    "legacy": {
+      "defaultOpen": false,
+      "autoCollapseOnEnter": true,
+      "showToolbarToggle": false,
+      "reason": "兼容旧视图保持极简，不干扰主工作流"
+    }
+  },
+  "toolbarByView": {
+    "table": {
+      "left": [
+        { "id": "nav", "label": "目录", "tier": "icon-ghost", "iconOnlyWhenWide": true, "tooltip": "折叠/展开左侧目录" },
+        { "id": "sync", "label": "同步第 1 步", "tier": "secondary", "group": "source" },
+        { "id": "paste", "label": "粘贴 Excel", "tier": "secondary", "group": "source" }
+      ],
+      "right": [
+        { "id": "exclude", "label": "排除", "activeLabel": "恢复", "tier": "ghost", "contextual": true, "tooltip": "将当前选中值标为异常值（不参与统计）或恢复" },
+        { "id": "graph", "label": "生成图", "tier": "ghost", "group": "next" },
+        { "id": "analyze", "label": "运行分析", "tier": "primary", "group": "next", "isUniquePrimary": true }
+      ],
+      "removedFromToolbar": [
+        { "item": "+表", "movedTo": "左侧目录「数据表」分组标题右侧 [＋]" },
+        { "item": "+组 / 列", "movedTo": "表格最右侧列头轻按钮「+ 新增组」" },
+        { "item": "+行", "movedTo": "表格底部全宽轻行按钮「+ 新增一行」" },
+        { "item": "属性", "movedTo": "数据表态彻底取消右栏开关（无幽灵按钮）" }
+      ]
+    },
+    "analysis": {
+      "left": [
+        { "id": "nav", "label": "目录", "tier": "icon-ghost" },
+        { "id": "testSelect", "label": "检验方法", "tier": "control" },
+        { "id": "paramSummary", "label": "α=0.05 · Holm", "tier": "meta-chip" }
+      ],
+      "right": [
+        { "id": "rerun", "label": "重新计算", "tier": "secondary", "highlightWhenStale": true },
+        { "id": "bindPaper", "label": "设为论文来源", "boundLabel": "★ 论文来源", "tier": "ghost" },
+        { "id": "graph", "label": "生成科研图", "tier": "primary", "isUniquePrimary": true },
+        { "id": "insp", "label": "参数", "tier": "ghost" }
+      ]
+    },
+    "graph": {
+      "left": [
+        { "id": "nav", "label": "目录", "tier": "icon-ghost" },
+        { "id": "chartType", "label": "图型选择", "tier": "control" },
+        { "id": "zoom", "label": "适应 / 100% / ±", "tier": "segmented-compact" }
+      ],
+      "right": [
+        { "id": "addToFigure", "label": "加入拼版", "tier": "secondary" },
+        { "id": "exportSvg", "label": "导出 SVG", "tier": "primary", "isUniquePrimary": true, "menu": ["85 mm 单栏", "175 mm 双栏", "自定义尺寸…"] },
+        { "id": "insp", "label": "样式", "tier": "ghost" }
+      ]
+    },
+    "figure": {
+      "left": [
+        { "id": "nav", "label": "目录", "tier": "icon-ghost" },
+        { "id": "preset", "label": "网格预设", "tier": "control" },
+        { "id": "widthMm", "label": "175 mm 双栏", "tier": "control" }
+      ],
+      "right": [
+        { "id": "exportFigureSvg", "label": "导出拼版 SVG", "tier": "primary", "isUniquePrimary": true },
+        { "id": "insp", "label": "布局", "tier": "ghost" }
+      ]
+    }
+  },
+  "inPlaceDirectManipulation": [
+    {
+      "target": "左侧目录项（数据表/分析/图/拼版）",
+      "actions": {
+        "singleClick": "切换并打开该对象",
+        "doubleClickTitle": "就地行内重命名（Enter 提交，Esc 取消，中文 IME 守卫）",
+        "hoverOrRightClick": "显示 ⋯ 菜单：重命名 / 复制 / 删除（被引用时明确提示先解除依赖）"
+      },
+      "replaces": "右栏「表名输入框」与「删除表」按钮"
+    },
+    {
+      "target": "数据表列头（组名 / 重复子列 / Y 系列）",
+      "actions": {
+        "doubleClick": "就地行内重命名组名或子列名",
+        "hoverOrRightClick": "显示 ⋯ 菜单：左移 / 右移 / 新增重复子列（Grouped）/ 删除该列（最后 1 列禁用）",
+        "rightEdgeStub": "表格最右侧 th.prism-col-add 轻按钮「+ 新增组」"
+      },
+      "replaces": "右栏多张「组名/上下移/删列」卡片 + 工具栏「+组 / 列」"
+    },
+    {
+      "target": "数据表行号（td.prism-rn）与表尾",
+      "actions": {
+        "hoverOrRightClickRow": "显示 × / 菜单：上方插行 / 下方插行 / 删除此行",
+        "bottomEdgeRow": "表尾全宽轻行 tr.prism-row-add「+ 新增一行」"
+      },
+      "replaces": "右栏「删除选中行」按钮 + 工具栏「+行」"
+    },
+    {
+      "target": "数据单元格（td.prism-cell）",
+      "actions": {
+        "clickOrEnter": "进入编辑并切换为完整原始高精度浮点值",
+        "hover": "title 提示显示完整原始值与第 1 步来源图像/ROI",
+        "rightClick": "光标锚定精简上下文菜单：排除此值 / 恢复参与统计 / 清空单元格 / 查看原图来源（如有）",
+        "outlierBanner": "table 顶部异常值胶囊条 [已排除 N 个异常值 · 查看清单 ▾ · 全部恢复]"
+      },
+      "replaces": "右栏「异常值 · 点击恢复」大卡片 + 居中弹窗 menu"
+    }
+  ],
+  "leftNavTaxonomy": {
+    "primaryGroups": [
+      { "id": "table", "title": "数据表", "addButton": "＋", "namingRule": "使用科研中文名（如「WB 波峰定量」「划痕愈合率 · 24h」），仅对非 Column 类型显示微角标「G」/「XY」，杜绝把 mode·metric 代码串当标题" },
+      { "id": "analysis", "title": "统计分析", "addButton": "＋", "namingRule": "检验中文短名 + 表短名（如「单因素 ANOVA · WB 波峰」）；徽章仅保留状态「论文」「待重算」「异常」" },
+      { "id": "graph", "title": "科研图表", "addButton": "＋", "namingRule": "图型中文短名 + 表短名（如「柱状散点 · WB 波峰」），隐藏 bar_scatter 等英文枚举" },
+      { "id": "figure", "title": "多图拼版", "addButton": "＋", "namingRule": "Figure 1 / Figure 2（保留简短 2×2 尺寸角标）" }
+    ],
+    "legacyDrawer": {
+      "title": "兼容旧视图",
+      "defaultExpanded": false,
+      "items": ["旧版实验组 / 对照组工作簿", "旧版图像定量原始表"],
+      "helperNote": "仅用于核对早期 Excel 记录；正式分析与成图请使用上方目录。"
+    },
+    "footerCopy": {
+      "forbidden": ["私有草稿 · 撤销 N / 重做 M", "raw method enums"],
+      "format": ["{表型中文} · 有效 {valid} · 排除 {excluded}", "论文：{绑定状态与简洁 P 值}"],
+      "undoRedoLocation": "保留在全局顶栏 ↶ / ↷ 按钮的 title 悬停提示中"
+    }
+  },
+  "wbSyncRules": {
+    "rootCause": "mac_bridge.py 在波峰法（line 1821）写入 primaryMetric='peakAUC' 并同时填充 netIntDen 列；单框 ROI 法（line 2160）写入 primaryMetric='netIntDen'；prism_workspace.py（line 389）在多指标共存且未指定 metric 时默认回退 'netIntDen'，并以 mode+' · '+metric 命名表，导致出现重复的 wb · netIntDen 与截断的 wb · peakAU。",
+    "defaultPriorityByMode": {
+      "wb": ["peakAUC", "normRatio", "ratio", "netIntDen"],
+      "wound": ["healingRatePct", "woundArea", "areaUm2", "areaPx"],
+      "transwell": ["cellCount", "netCount"],
+      "if_ihc": ["positiveAreaPct", "meanIntensity", "mean"]
+    },
+    "dedupRules": [
+      "默认同步只生成 1 张主推荐表：WB 同时存在 peakAUC（泳道波峰法）与 netIntDen（旧单框法）时，默认仅勾选 peakAUC，不静默新建 netIntDen 表。",
+      "若不存在 peakAUC 仅有 netIntDen，才将 netIntDen 作为主指标默认勾选。",
+      "同步弹窗以中文指标名 + 记录条数 + 推荐标记展示，用户明确勾选第二项时才额外生成独立表。",
+      "表名自动去技术前缀：用 metricLabels 的中文名（重名时追加时间点或序号，如「WB 波峰定量 (2)」），绝不再拼 mode+' · '+metric。"
+    ],
+    "metricLabels": {
+      "peakAUC": { "name": "WB 波峰定量", "short": "波峰净面积", "unitFallback": "AU" },
+      "netIntDen": { "name": "WB 灰度积分", "short": "扣背积分", "unitFallback": "intensity·px²" },
+      "ratio": { "name": "WB 相对比值", "short": "相对比值", "unitFallback": "ratio" },
+      "normRatio": { "name": "WB 内参归一化比值", "short": "内参比值", "unitFallback": "ratio" },
+      "healingRatePct": { "name": "划痕愈合率", "short": "愈合率", "unitFallback": "%" },
+      "woundArea": { "name": "划痕面积", "short": "划痕面积", "unitFallback": "px²" },
+      "areaUm2": { "name": "区域面积", "short": "面积", "unitFallback": "μm²" },
+      "areaPx": { "name": "区域面积", "short": "面积", "unitFallback": "px²" },
+      "cellCount": { "name": "Transwell 细胞计数", "short": "净细胞数", "unitFallback": "个/视野" },
+      "netCount": { "name": "Transwell 细胞计数", "short": "净细胞数", "unitFallback": "个/视野" },
+      "positiveAreaPct": { "name": "阳性面积占比", "short": "阳性率", "unitFallback": "%" },
+      "meanIntensity": { "name": "平均荧光强度", "short": "平均强度", "unitFallback": "AU" },
+      "mean": { "name": "灰度均值", "short": "均值", "unitFallback": "AU" }
+    },
+    "methodLabels": {
+      "one_way_anova_fixed_samples": "单因素方差分析",
+      "one_way_anova": "单因素方差分析",
+      "two_way_anova_balanced": "双因素方差分析",
+      "two_way_anova": "双因素方差分析",
+      "ttest_independent_two_sample": "独立双样本 t 检验",
+      "ttest_independent": "独立双样本 t 检验",
+      "ttest_welch": "Welch t 检验",
+      "ttest_paired": "配对 t 检验",
+      "mann_whitney": "Mann–Whitney U 检验",
+      "kruskal_wallis": "Kruskal–Wallis 检验",
+      "linear_regression": "线性回归",
+      "four_pl": "4PL 剂量曲线拟合",
+      "multiple_comparisons_holm": "ANOVA + Holm 多重比较",
+      "multiple_comparisons_bonferroni": "ANOVA + Bonferroni 多重比较",
+      "multiple_comparisons_tukey": "ANOVA + Tukey 多重比较",
+      "multiple_comparisons_dunnett": "ANOVA + Dunnett 多重比较"
+    },
+    "tableKindLabels": {
+      "column": "单因素列",
+      "grouped": "分组重复",
+      "xy": "XY 曲线"
+    }
+  },
+  "numberFormatting": {
+    "invariant": "展示与存储/编辑/计算严格分离：仅在单元格失焦显示态与结果表格式化；聚焦编辑态填入原始完整浮点数；悬停 title 显示完整原始值；统计计算始终使用原始 IEEE-754 双精度浮点值。",
+    "noThousandsSeparatorInEditableCells": true,
+    "cellRules": [
+      { "condition": "integer (abs(v - round(v)) < 1e-12 && abs(v) < 1e12)", "format": "整数（如 142）" },
+      { "condition": "v === 0", "format": "0" },
+      { "condition": "abs(v) >= 1e6 || abs(v) < 1e-3", "format": "科学计数 3 位有效数字（如 4.12e-4）" },
+      { "condition": "abs(v) >= 100", "format": "最多 2 位小数，去尾零（如 1210.36）" },
+      { "condition": "1 <= abs(v) < 100", "format": "最多 3 位小数，去尾零（如 2.452）" },
+      { "condition": "0.001 <= abs(v) < 1", "format": "4 位有效数字，去尾零（如 0.0234）" }
+    ],
+    "unitOverrides": {
+      "%": "固定 1–2 位小数（如 64.28）",
+      "个/视野": "整数优先（仅均值允许 1 位小数）"
+    },
+    "statResultRules": {
+      "pValue": {
+        "lt_0_0001": "< 0.0001（title 悬停显示 toPrecision(12)）",
+        "lt_0_01": "4 位小数（如 0.0012）",
+        "gte_0_01": "4 位小数（如 0.0213）"
+      },
+      "df": "精确整数显示整数（如 15），Welch 小数自由度显示 2 位小数（如 7.42）",
+      "fOrT": "3 位小数（如 18.420 → 18.42，去冗余尾零或固定 2–3 位对齐）",
+      "effectSize": "3 位小数（如 0.711）",
+      "meanAndSd": "随数据量级与 cellRules 一致，至多 3 位小数，严禁再使用 toPrecision(9)"
+    }
+  }
+}

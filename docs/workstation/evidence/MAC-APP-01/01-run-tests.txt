@@ -1,0 +1,19 @@
+MAC-APP-01 offline integration tests: PASS
+Python: Python 3.9.6
+Build exit: 0
+codesign --verify --strict exit: 0
+Node / inline JS: PASS (0 inline blocks)
+Node UI bridge regressions: PASS (4 old failures reproduced, 4 fixed paths verified)
+Swift JSON Lines pipe harness: PASS (short frame, sticky/cross-chunk LF, EOF, 32 MiB cap, reset)
+1 MiB response calls: legacy=1048577, chunked=65; elapsed 1658.03 ms -> 7.72 ms
+Python assertions: 472
+tools/arch/check_deps.py: exit 0 (RESULT: ARCH CHECK PASS)
+ImageJ1 ROI mean=200.0 integratedDensity=1600.0
+ImageJ1 TIFF ROI mean=200.0 integratedDensity=1600.0
+RIS/BibTeX import, DOI duplicate merge/undo, attachment lookup, reference-only workspace version: PASS
+Prism p initial=0.02131164112875673 experiment edit=0.01613008990009254 control edit=0.01323559956368269 Welch df=2.5600000000000005
+Three-step originals unchanged through steps 1 and 2; step 3 batch backup/replace: PASS
+External change block + safe copy + reload: PASS; partial batch write: 0
+Python process and ImageJ Java helper cleanup: PASS
+Protected baseline files checked: 362, changed=0, missing=0
+No visible .app launch or browser was performed.

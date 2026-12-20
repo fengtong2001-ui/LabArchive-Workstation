@@ -1,0 +1,14 @@
+# Local macOS app bundles & build artifacts (never push binaries to git)
+*.app/
+构建/
+build/
+dist/
+
+# Python / Node / macOS temp artifacts
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+*.tmp
+*.log
+user_presets.json

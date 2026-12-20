@@ -1,0 +1,2015 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://labarchive.local/contracts/pact-v1.schema.json",
+  "title": "LabArchive Workstation PACT v1 contract data structures and messages",
+  "description": "Versioned, engine-neutral contract structures for PACT-01 (PLAN sections 06-09 and 11-12). Open by default for additive minor fields; required fields form the frozen v1 core.",
+  "contractVersion": "1.0.0",
+  "$defs": {
+    "Identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+    },
+    "ContractVersion": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+\\.[0-9]+$"
+    },
+    "Fingerprint": {
+      "type": "string",
+      "pattern": "^(sha256:)?[0-9a-f]{64}$"
+    },
+    "Timestamp": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "SheetCellSelector": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "sheet.cell"
+        },
+        "sheet": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cell": {
+          "type": "string",
+          "pattern": "^[A-Z]+[0-9]+$"
+        }
+      },
+      "required": [
+        "kind",
+        "sheet",
+        "cell"
+      ],
+      "additionalProperties": true
+    },
+    "SheetRangeSelector": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "sheet.range"
+        },
+        "sheet": {
+          "type": "string",
+          "minLength": 1
+        },
+        "range": {
+          "type": "string",
+          "pattern": "^[A-Z]+[0-9]+:[A-Z]+[0-9]+$"
+        }
+      },
+      "required": [
+        "kind",
+        "sheet",
+        "range"
+      ],
+      "additionalProperties": true
+    },
+    "DocumentTextSelector": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "document.text"
+        },
+        "paragraphId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "runIndex": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "kind",
+        "paragraphId"
+      ],
+      "additionalProperties": true
+    },
+    "SlideShapeSelector": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "slide.shape"
+        },
+        "slideId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "shapeId": {
+          "$ref": "#/$defs/Identifier"
+        }
+      },
+      "required": [
+        "kind",
+        "slideId",
+        "shapeId"
+      ],
+      "additionalProperties": true
+    },
+    "AnalysisFieldSelector": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "analysis.field"
+        },
+        "runId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "field": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind",
+        "runId",
+        "field"
+      ],
+      "additionalProperties": true
+    },
+    "Selector": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SheetCellSelector"
+        },
+        {
+          "$ref": "#/$defs/SheetRangeSelector"
+        },
+        {
+          "$ref": "#/$defs/DocumentTextSelector"
+        },
+        {
+          "$ref": "#/$defs/SlideShapeSelector"
+        },
+        {
+          "$ref": "#/$defs/AnalysisFieldSelector"
+        }
+      ]
+    },
+    "ObjectRef": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "assetId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "objectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "cell",
+            "range",
+            "paragraph",
+            "textRun",
+            "slide",
+            "shape",
+            "chart",
+            "image",
+            "analysisResult",
+            "dataset",
+            "field"
+          ]
+        },
+        "selector": {
+          "$ref": "#/$defs/Selector"
+        },
+        "revision": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "displayName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "assetId",
+        "objectId",
+        "kind",
+        "selector",
+        "revision"
+      ],
+      "additionalProperties": true
+    },
+    "ChangeScope": {
+      "type": "object",
+      "properties": {
+        "assetId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "range": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selector": {
+          "$ref": "#/$defs/Selector"
+        }
+      },
+      "required": [
+        "assetId",
+        "range"
+      ],
+      "additionalProperties": true
+    },
+    "PatchOperation": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "enum": [
+            "set",
+            "unset"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/ObjectRef"
+        },
+        "value": {},
+        "valueType": {
+          "type": "string",
+          "enum": [
+            "number",
+            "text",
+            "boolean",
+            "formulaText",
+            "date",
+            "null"
+          ]
+        },
+        "previousValue": {}
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "additionalProperties": true
+    },
+    "ApplyOperation": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "enum": [
+            "set",
+            "unset"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/ObjectRef"
+        },
+        "value": {},
+        "valueType": {
+          "type": "string",
+          "enum": [
+            "number",
+            "text",
+            "boolean",
+            "formulaText",
+            "date",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "additionalProperties": true
+    },
+    "Capability": {
+      "type": "object",
+      "properties": {
+        "capabilityId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "required": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "capabilityId",
+        "version"
+      ],
+      "additionalProperties": true
+    },
+    "Asset": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "assetId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fingerprint": {
+          "$ref": "#/$defs/Fingerprint"
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "projectId",
+        "assetId",
+        "locator",
+        "fingerprint"
+      ],
+      "additionalProperties": true
+    },
+    "Revision": {
+      "type": "object",
+      "properties": {
+        "revisionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "assetId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hash": {
+          "$ref": "#/$defs/Fingerprint"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "frozen": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "revisionId",
+        "parent",
+        "hash",
+        "createdAt"
+      ],
+      "additionalProperties": true
+    },
+    "DatasetField": {
+      "type": "object",
+      "properties": {
+        "fieldId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "number",
+            "text",
+            "date",
+            "boolean",
+            "formula"
+          ]
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "missing": {
+          "type": "array"
+        },
+        "rowKey": {
+          "$ref": "#/$defs/Identifier"
+        }
+      },
+      "required": [
+        "fieldId",
+        "type",
+        "unit",
+        "missing",
+        "rowKey"
+      ],
+      "additionalProperties": true
+    },
+    "LinkPolicy": {
+      "type": "object",
+      "properties": {
+        "onInvalid": {
+          "type": "string",
+          "enum": [
+            "markStale",
+            "fail",
+            "skip"
+          ]
+        },
+        "onAmbiguous": {
+          "type": "string",
+          "enum": [
+            "requireReselect",
+            "fail",
+            "skip"
+          ]
+        }
+      },
+      "required": [
+        "onInvalid",
+        "onAmbiguous"
+      ],
+      "additionalProperties": true
+    },
+    "Link": {
+      "type": "object",
+      "properties": {
+        "linkId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "source": {
+          "$ref": "#/$defs/ObjectRef"
+        },
+        "target": {
+          "$ref": "#/$defs/ObjectRef"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "reference",
+            "shared",
+            "frozen"
+          ]
+        },
+        "policy": {
+          "$ref": "#/$defs/LinkPolicy"
+        }
+      },
+      "required": [
+        "linkId",
+        "source",
+        "target",
+        "mode",
+        "policy"
+      ],
+      "additionalProperties": true
+    },
+    "EngineDescriptor": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "additionalProperties": true
+    },
+    "VersionVector": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Identifier"
+      }
+    },
+    "RunOutput": {
+      "type": "object",
+      "properties": {
+        "outputId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {},
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revision": {
+          "$ref": "#/$defs/Identifier"
+        }
+      },
+      "required": [
+        "outputId",
+        "kind",
+        "value"
+      ],
+      "additionalProperties": true
+    },
+    "AnalysisRun": {
+      "type": "object",
+      "properties": {
+        "runId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "inputRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObjectRef"
+          },
+          "minItems": 1
+        },
+        "inputVersions": {
+          "$ref": "#/$defs/VersionVector"
+        },
+        "paramsDigest": {
+          "type": "string",
+          "minLength": 1
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "params": {
+          "type": "object"
+        },
+        "engine": {
+          "$ref": "#/$defs/EngineDescriptor"
+        },
+        "seed": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RunOutput"
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "running",
+            "succeeded",
+            "failed",
+            "cancelled",
+            "stale"
+          ]
+        }
+      },
+      "required": [
+        "runId",
+        "inputRefs",
+        "method",
+        "params",
+        "engine",
+        "seed",
+        "outputs"
+      ],
+      "additionalProperties": true
+    },
+    "ChangeSet": {
+      "type": "object",
+      "properties": {
+        "transactionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "commandId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "baseRev": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "nextRev": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "patch": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PatchOperation"
+          },
+          "minItems": 1
+        },
+        "inverse": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PatchOperation"
+          },
+          "minItems": 1
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "transactionId",
+        "baseRev",
+        "patch",
+        "inverse",
+        "actor"
+      ],
+      "additionalProperties": true
+    },
+    "ErrorScope": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assetId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "target": {
+          "$ref": "#/$defs/ObjectRef"
+        },
+        "affected": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "summary"
+      ],
+      "additionalProperties": true
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "unsupported_version",
+            "unsupported_capability",
+            "unsupported_format",
+            "unsupported_operation",
+            "invalid_request",
+            "invalid_ref",
+            "not_found",
+            "ref_invalidated",
+            "stale_revision",
+            "version_conflict",
+            "frozen_target",
+            "read_only",
+            "permission_denied",
+            "invalid_command",
+            "type_mismatch",
+            "cycle_detected",
+            "run_cancelled",
+            "timeout",
+            "resource_exhausted",
+            "validation_failed",
+            "fingerprint_mismatch",
+            "commit_conflict",
+            "idempotency_conflict",
+            "session_disposed",
+            "internal_error"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "$ref": "#/$defs/ErrorScope"
+        },
+        "recoverable": {
+          "type": "boolean"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "none",
+              "retry",
+              "reload",
+              "compare",
+              "saveAs",
+              "reselect",
+              "cancel",
+              "reconnect"
+            ]
+          },
+          "minItems": 1
+        },
+        "traceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "details": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "scope",
+        "recoverable",
+        "actions",
+        "traceId"
+      ],
+      "additionalProperties": true
+    },
+    "ErrorResponse": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": false
+        },
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "error": {
+          "$ref": "#/$defs/Error"
+        }
+      },
+      "required": [
+        "ok",
+        "contractVersion",
+        "error"
+      ],
+      "additionalProperties": true
+    },
+    "Event": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "eventId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "DatasetChanged",
+            "SelectionChanged",
+            "RunCompleted",
+            "RunStale",
+            "RunCancelled",
+            "LinkChanged",
+            "RevisionCommitted",
+            "SessionDisposed"
+          ]
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "transactionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "assetId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "changedRange": {
+          "$ref": "#/$defs/ChangeScope"
+        },
+        "nextRev": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "runId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "versionVector": {
+          "$ref": "#/$defs/VersionVector"
+        },
+        "payload": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "contractVersion",
+        "eventId",
+        "seq",
+        "type",
+        "sessionId"
+      ],
+      "additionalProperties": true
+    },
+    "FileHandle": {
+      "type": "object",
+      "properties": {
+        "handleId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "access": {
+          "type": "string",
+          "enum": [
+            "read",
+            "readWrite"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locator": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "handleId",
+        "access",
+        "scope"
+      ],
+      "additionalProperties": true
+    },
+    "OpenRequest": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fileHandle": {
+          "$ref": "#/$defs/FileHandle"
+        },
+        "requiredCapabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Capability"
+          }
+        }
+      },
+      "required": [
+        "contractVersion",
+        "requestId",
+        "format",
+        "fileHandle"
+      ],
+      "additionalProperties": true
+    },
+    "OpenResult": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1
+        },
+        "readOnly": {
+          "type": "boolean"
+        },
+        "readOnlyReason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "currentRevision": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Capability"
+          }
+        }
+      },
+      "required": [
+        "ok",
+        "contractVersion",
+        "sessionId",
+        "format",
+        "readOnly",
+        "readOnlyReason",
+        "currentRevision",
+        "capabilities"
+      ],
+      "additionalProperties": true
+    },
+    "ResolveRequest": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "ref": {
+          "$ref": "#/$defs/ObjectRef"
+        }
+      },
+      "required": [
+        "contractVersion",
+        "requestId",
+        "sessionId",
+        "ref"
+      ],
+      "additionalProperties": true
+    },
+    "ResolveResult": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "ref": {
+          "$ref": "#/$defs/ObjectRef"
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coordinates": {
+          "type": "object"
+        },
+        "source": {
+          "type": "object"
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "valid": {
+          "const": true
+        }
+      },
+      "required": [
+        "ok",
+        "contractVersion",
+        "sessionId",
+        "ref",
+        "type",
+        "coordinates",
+        "source",
+        "unit",
+        "valid"
+      ],
+      "additionalProperties": true
+    },
+    "ApplyRequest": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "commandId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "baseRev": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "operation": {
+          "$ref": "#/$defs/ApplyOperation"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "contractVersion",
+        "requestId",
+        "sessionId",
+        "commandId",
+        "baseRev",
+        "operation"
+      ],
+      "additionalProperties": true
+    },
+    "ApplyResult": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "commandId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "transactionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "baseRev": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "nextRev": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "changedRange": {
+          "$ref": "#/$defs/ChangeScope"
+        },
+        "inverse": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PatchOperation"
+          },
+          "minItems": 1
+        },
+        "idempotentReplay": {
+          "type": "boolean"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Event"
+          }
+        }
+      },
+      "required": [
+        "ok",
+        "contractVersion",
+        "sessionId",
+        "commandId",
+        "transactionId",
+        "baseRev",
+        "nextRev",
+        "changedRange",
+        "inverse"
+      ],
+      "additionalProperties": true
+    },
+    "UndoRequest": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "commandId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "baseRev": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "targetTransactionId": {
+          "$ref": "#/$defs/Identifier"
+        }
+      },
+      "required": [
+        "contractVersion",
+        "requestId",
+        "sessionId",
+        "commandId",
+        "baseRev",
+        "targetTransactionId"
+      ],
+      "additionalProperties": true
+    },
+    "UndoResult": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "commandId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "transactionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "undoneTransactionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "baseRev": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "nextRev": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "restoredRange": {
+          "$ref": "#/$defs/ChangeScope"
+        },
+        "inverse": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PatchOperation"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "ok",
+        "contractVersion",
+        "sessionId",
+        "commandId",
+        "transactionId",
+        "undoneTransactionId",
+        "baseRev",
+        "nextRev",
+        "restoredRange",
+        "inverse"
+      ],
+      "additionalProperties": true
+    },
+    "LinkCreateRequest": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "source": {
+          "$ref": "#/$defs/ObjectRef"
+        },
+        "target": {
+          "$ref": "#/$defs/ObjectRef"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "reference",
+            "shared",
+            "frozen"
+          ]
+        },
+        "policy": {
+          "$ref": "#/$defs/LinkPolicy"
+        }
+      },
+      "required": [
+        "contractVersion",
+        "requestId",
+        "sessionId",
+        "source",
+        "target",
+        "mode",
+        "policy"
+      ],
+      "additionalProperties": true
+    },
+    "LinkCreateResult": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "linkId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "affected": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObjectRef"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "ok",
+        "contractVersion",
+        "sessionId",
+        "linkId",
+        "affected"
+      ],
+      "additionalProperties": true
+    },
+    "UnlinkRequest": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "linkId": {
+          "$ref": "#/$defs/Identifier"
+        }
+      },
+      "required": [
+        "contractVersion",
+        "requestId",
+        "sessionId",
+        "linkId"
+      ],
+      "additionalProperties": true
+    },
+    "UnlinkResult": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "linkId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "removed": {
+          "const": true
+        },
+        "affected": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObjectRef"
+          }
+        }
+      },
+      "required": [
+        "ok",
+        "contractVersion",
+        "sessionId",
+        "linkId",
+        "removed",
+        "affected"
+      ],
+      "additionalProperties": true
+    },
+    "ResourceBudget": {
+      "type": "object",
+      "properties": {
+        "maxMemoryMb": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "maxMemoryMb",
+        "timeoutMs"
+      ],
+      "additionalProperties": true
+    },
+    "RunStartRequest": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "runId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "inputRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObjectRef"
+          },
+          "minItems": 1
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "params": {
+          "type": "object"
+        },
+        "resourceBudget": {
+          "$ref": "#/$defs/ResourceBudget"
+        }
+      },
+      "required": [
+        "contractVersion",
+        "requestId",
+        "sessionId",
+        "runId",
+        "inputRefs",
+        "method",
+        "params",
+        "resourceBudget"
+      ],
+      "additionalProperties": true
+    },
+    "Diagnostic": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "info",
+            "warning",
+            "error"
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "severity"
+      ],
+      "additionalProperties": true
+    },
+    "RunResult": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "runId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "running",
+            "succeeded",
+            "failed",
+            "cancelled",
+            "stale"
+          ]
+        },
+        "inputVersions": {
+          "$ref": "#/$defs/VersionVector"
+        },
+        "currentVersions": {
+          "$ref": "#/$defs/VersionVector"
+        },
+        "paramsDigest": {
+          "type": "string",
+          "minLength": 1
+        },
+        "engine": {
+          "$ref": "#/$defs/EngineDescriptor"
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RunOutput"
+          }
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Diagnostic"
+          }
+        },
+        "applied": {
+          "type": "boolean"
+        },
+        "historyOnly": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ok",
+        "contractVersion",
+        "sessionId",
+        "runId",
+        "status",
+        "inputVersions",
+        "engine",
+        "outputs"
+      ],
+      "additionalProperties": true
+    },
+    "RunCancelRequest": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "runId": {
+          "$ref": "#/$defs/Identifier"
+        }
+      },
+      "required": [
+        "contractVersion",
+        "requestId",
+        "sessionId",
+        "runId"
+      ],
+      "additionalProperties": true
+    },
+    "RunCancelResult": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "runId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "cancelled": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "cancelled",
+            "alreadyFinished",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "ok",
+        "contractVersion",
+        "sessionId",
+        "runId",
+        "cancelled",
+        "status"
+      ],
+      "additionalProperties": true
+    },
+    "Candidate": {
+      "type": "object",
+      "properties": {
+        "candidateId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "mediaType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/Fingerprint"
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "candidateId",
+        "mediaType",
+        "sha256",
+        "sizeBytes"
+      ],
+      "additionalProperties": true
+    },
+    "ImpactItem": {
+      "type": "object",
+      "properties": {
+        "assetId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "assetId",
+        "target",
+        "kind"
+      ],
+      "additionalProperties": true
+    },
+    "PrepareRequest": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "assetId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "expectedRevision": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "expectedFingerprint": {
+          "$ref": "#/$defs/Fingerprint"
+        },
+        "candidate": {
+          "$ref": "#/$defs/Candidate"
+        }
+      },
+      "required": [
+        "contractVersion",
+        "requestId",
+        "sessionId",
+        "assetId",
+        "expectedRevision",
+        "expectedFingerprint",
+        "candidate"
+      ],
+      "additionalProperties": true
+    },
+    "PrepareResult": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "assetId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "candidateId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "backupRef": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "impactList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ImpactItem"
+          }
+        }
+      },
+      "required": [
+        "ok",
+        "contractVersion",
+        "sessionId",
+        "assetId",
+        "candidateId",
+        "valid",
+        "issues",
+        "backupRef",
+        "impactList"
+      ],
+      "additionalProperties": true
+    },
+    "CommitRequest": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "assetId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "expectedRevision": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "expectedFingerprint": {
+          "$ref": "#/$defs/Fingerprint"
+        },
+        "candidateId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "contractVersion",
+        "requestId",
+        "sessionId",
+        "assetId",
+        "expectedRevision",
+        "expectedFingerprint",
+        "candidateId",
+        "idempotencyKey"
+      ],
+      "additionalProperties": true
+    },
+    "CommitResult": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "assetId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "transactionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "previousRevision": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "committedRevision": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "backupRef": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "idempotentReplay": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ok",
+        "contractVersion",
+        "sessionId",
+        "assetId",
+        "transactionId",
+        "previousRevision",
+        "committedRevision",
+        "backupRef",
+        "idempotentReplay"
+      ],
+      "additionalProperties": true
+    },
+    "SnapshotRequest": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "version": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "save",
+            "crashRecovery",
+            "close",
+            "manual"
+          ]
+        }
+      },
+      "required": [
+        "contractVersion",
+        "requestId",
+        "sessionId",
+        "version",
+        "reason"
+      ],
+      "additionalProperties": true
+    },
+    "RecoverableView": {
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "revision": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "draftCount": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "sessionId",
+        "revision",
+        "documents",
+        "draftCount"
+      ],
+      "additionalProperties": true
+    },
+    "SnapshotResult": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "snapshotId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "version": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "revision": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "recoverableView": {
+          "$ref": "#/$defs/RecoverableView"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "ok",
+        "contractVersion",
+        "sessionId",
+        "snapshotId",
+        "version",
+        "revision",
+        "recoverableView",
+        "createdAt"
+      ],
+      "additionalProperties": true
+    },
+    "DisposeRequest": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "close",
+            "error",
+            "manual",
+            "crashRecovery"
+          ]
+        },
+        "releaseSubscriptions": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "contractVersion",
+        "requestId",
+        "sessionId",
+        "reason",
+        "releaseSubscriptions"
+      ],
+      "additionalProperties": true
+    },
+    "ReleasedResources": {
+      "type": "object",
+      "properties": {
+        "subscriptions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "handles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timers": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "subscriptions",
+        "handles",
+        "timers"
+      ],
+      "additionalProperties": true
+    },
+    "DisposeResult": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "contractVersion": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "disposed": {
+          "const": true
+        },
+        "released": {
+          "$ref": "#/$defs/ReleasedResources"
+        },
+        "resourcesFreed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "alreadyDisposed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ok",
+        "contractVersion",
+        "sessionId",
+        "disposed",
+        "released",
+        "resourcesFreed"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

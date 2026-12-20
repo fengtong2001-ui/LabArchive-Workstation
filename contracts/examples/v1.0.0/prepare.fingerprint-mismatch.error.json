@@ -1,0 +1,25 @@
+{
+  "ok": false,
+  "contractVersion": "1.0.0",
+  "requestId": "req-prep-2",
+  "error": {
+    "code": "fingerprint_mismatch",
+    "message": "Expected fingerprint does not match current file",
+    "scope": {
+      "summary": "prepare G1.xlsx at r9",
+      "assetId": "asset:G1:main",
+      "sessionId": "sess-1"
+    },
+    "recoverable": true,
+    "actions": [
+      "compare",
+      "reload",
+      "saveAs"
+    ],
+    "traceId": "trace-0008",
+    "details": {
+      "expectedFingerprint": "sha256:144d8c11238851fe0fb2b38c878a38035d5fe7dbaa1d49ad27505cc7bc8ad605",
+      "actualFingerprint": "sha256:cf62335c24eb290f0ff547754f08ea9aac675e91ddbc072855b0a7f526555154"
+    }
+  }
+}

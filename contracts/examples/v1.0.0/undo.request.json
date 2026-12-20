@@ -1,0 +1,8 @@
+{
+  "contractVersion": "1.0.0",
+  "requestId": "req-undo-1",
+  "sessionId": "sess-1",
+  "commandId": "cmd-undo-tx17",
+  "baseRev": "r8",
+  "targetTransactionId": "tx17"
+}

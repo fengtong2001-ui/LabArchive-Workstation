@@ -1,0 +1,236 @@
+{
+  "contractVersion": "1.0.0",
+  "allowedActions": [
+    "none",
+    "retry",
+    "reload",
+    "compare",
+    "saveAs",
+    "reselect",
+    "cancel",
+    "reconnect"
+  ],
+  "actionDocs": {
+    "none": "No automatic action; report the stable error to the caller.",
+    "retry": "Caller may retry within its own cancellation/resource budget.",
+    "reload": "Reload the target/session snapshot before deciding.",
+    "compare": "Show a diff/compare view of local draft vs current revision.",
+    "saveAs": "Do not overwrite target; allow saving a copy under a new path/name.",
+    "reselect": "Require the user to reselect the object or range.",
+    "cancel": "Cancel the pending task/cleanup before continuing.",
+    "reconnect": "Reopen/reconnect a new session; do not reuse disposed session."
+  },
+  "errors": [
+    {
+      "code": "unsupported_version",
+      "recoverable": false,
+      "actions": [
+        "none"
+      ],
+      "description": "Request contractVersion major is not supported by this consumer/service."
+    },
+    {
+      "code": "unsupported_capability",
+      "recoverable": false,
+      "actions": [
+        "none"
+      ],
+      "description": "A required capability or version is unknown; return Unsupported and do not drop required data."
+    },
+    {
+      "code": "unsupported_format",
+      "recoverable": false,
+      "actions": [
+        "none"
+      ],
+      "description": "File format is not supported by the selected adapter/capability set."
+    },
+    {
+      "code": "unsupported_operation",
+      "recoverable": false,
+      "actions": [
+        "reselect"
+      ],
+      "description": "Operation or selector kind is not implemented by this adapter/service."
+    },
+    {
+      "code": "invalid_request",
+      "recoverable": false,
+      "actions": [
+        "none"
+      ],
+      "description": "Request is malformed or missing required fields."
+    },
+    {
+      "code": "invalid_ref",
+      "recoverable": false,
+      "actions": [
+        "reselect"
+      ],
+      "description": "ObjectRef or selector is malformed or points to an unknown shape."
+    },
+    {
+      "code": "not_found",
+      "recoverable": true,
+      "actions": [
+        "reload"
+      ],
+      "description": "Session, object, run, link or target was not found."
+    },
+    {
+      "code": "ref_invalidated",
+      "recoverable": true,
+      "actions": [
+        "compare",
+        "reload",
+        "reselect"
+      ],
+      "description": "Reference is invalidated/ambiguous after rename, delete, unit change or external edit; stop auto-reconnect."
+    },
+    {
+      "code": "stale_revision",
+      "recoverable": true,
+      "actions": [
+        "reload",
+        "compare",
+        "saveAs"
+      ],
+      "description": "Referenced revision is not the current revision for this operation."
+    },
+    {
+      "code": "version_conflict",
+      "recoverable": true,
+      "actions": [
+        "compare",
+        "reload",
+        "saveAs"
+      ],
+      "description": "baseRev does not match current revision; list compare/reload/saveAs paths and do not mutate."
+    },
+    {
+      "code": "frozen_target",
+      "recoverable": false,
+      "actions": [
+        "none"
+      ],
+      "description": "Target is a frozen snapshot/revision and cannot be mutated without explicit upgrade."
+    },
+    {
+      "code": "read_only",
+      "recoverable": false,
+      "actions": [
+        "none"
+      ],
+      "description": "Session or handle is read-only; no write was attempted."
+    },
+    {
+      "code": "permission_denied",
+      "recoverable": false,
+      "actions": [
+        "none"
+      ],
+      "description": "Restricted handle or permission policy refused the action."
+    },
+    {
+      "code": "invalid_command",
+      "recoverable": false,
+      "actions": [
+        "none"
+      ],
+      "description": "commandId/transaction/operation is duplicate or invalid for this state."
+    },
+    {
+      "code": "type_mismatch",
+      "recoverable": false,
+      "actions": [
+        "none"
+      ],
+      "description": "Value type is not allowed for the target object or operation."
+    },
+    {
+      "code": "cycle_detected",
+      "recoverable": false,
+      "actions": [
+        "none"
+      ],
+      "description": "Link would create a cycle; details.path names the concrete path."
+    },
+    {
+      "code": "run_cancelled",
+      "recoverable": true,
+      "actions": [
+        "retry"
+      ],
+      "description": "Run or task was cancelled; no result was applied as current."
+    },
+    {
+      "code": "timeout",
+      "recoverable": true,
+      "actions": [
+        "retry",
+        "cancel"
+      ],
+      "description": "Deadline or time budget exceeded; stop and report partial state."
+    },
+    {
+      "code": "resource_exhausted",
+      "recoverable": true,
+      "actions": [
+        "retry"
+      ],
+      "description": "Memory or resource budget exceeded; result is not current."
+    },
+    {
+      "code": "validation_failed",
+      "recoverable": true,
+      "actions": [
+        "reload"
+      ],
+      "description": "Candidate validation or readback failed; original remains unchanged."
+    },
+    {
+      "code": "fingerprint_mismatch",
+      "recoverable": true,
+      "actions": [
+        "compare",
+        "reload",
+        "saveAs"
+      ],
+      "description": "Expected fingerprint/revision does not match the current target; do not overwrite."
+    },
+    {
+      "code": "commit_conflict",
+      "recoverable": true,
+      "actions": [
+        "compare",
+        "reload",
+        "saveAs"
+      ],
+      "description": "Commit conflicted with a concurrent or moved target; preserve both sides."
+    },
+    {
+      "code": "idempotency_conflict",
+      "recoverable": false,
+      "actions": [
+        "none"
+      ],
+      "description": "Same idempotencyKey was reused with a different candidate or request."
+    },
+    {
+      "code": "session_disposed",
+      "recoverable": false,
+      "actions": [
+        "reconnect"
+      ],
+      "description": "Session was already disposed; reopen or reconnect."
+    },
+    {
+      "code": "internal_error",
+      "recoverable": true,
+      "actions": [
+        "retry"
+      ],
+      "description": "Unexpected internal failure; keep recoverable state and traceId."
+    }
+  ]
+}

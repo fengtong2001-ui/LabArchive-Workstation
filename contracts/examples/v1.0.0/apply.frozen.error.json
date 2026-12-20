@@ -1,0 +1,34 @@
+{
+  "ok": false,
+  "contractVersion": "1.0.0",
+  "requestId": "req-apply-3",
+  "error": {
+    "code": "frozen_target",
+    "message": "Revision r1 is frozen",
+    "scope": {
+      "summary": "apply Raw!B4 on frozen revision r1",
+      "assetId": "asset:G1:main",
+      "sessionId": "sess-1",
+      "target": {
+        "projectId": "proj:lab:001",
+        "assetId": "asset:G1:main",
+        "objectId": "cell:Raw!B4",
+        "kind": "cell",
+        "selector": {
+          "kind": "sheet.cell",
+          "sheet": "Raw",
+          "cell": "B4"
+        },
+        "revision": "r1"
+      }
+    },
+    "recoverable": false,
+    "actions": [
+      "none"
+    ],
+    "traceId": "trace-0005",
+    "details": {
+      "frozenRevision": "r1"
+    }
+  }
+}

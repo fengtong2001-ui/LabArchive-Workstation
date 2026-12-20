@@ -1,0 +1,24 @@
+{
+  "contractVersion": "1.0.0",
+  "requestId": "req-apply-1",
+  "sessionId": "sess-1",
+  "commandId": "cmd-B4-3to6",
+  "baseRev": "r7",
+  "operation": {
+    "op": "set",
+    "target": {
+      "projectId": "proj:lab:001",
+      "assetId": "asset:G1:main",
+      "objectId": "cell:Raw!B4",
+      "kind": "cell",
+      "selector": {
+        "kind": "sheet.cell",
+        "sheet": "Raw",
+        "cell": "B4"
+      },
+      "revision": "r7"
+    },
+    "value": 6,
+    "valueType": "number"
+  }
+}

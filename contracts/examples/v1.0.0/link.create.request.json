@@ -1,0 +1,34 @@
+{
+  "contractVersion": "1.0.0",
+  "requestId": "req-link-1",
+  "sessionId": "sess-1",
+  "source": {
+    "projectId": "proj:lab:001",
+    "assetId": "asset:G1:main",
+    "objectId": "range:Raw!B2:B4",
+    "kind": "range",
+    "selector": {
+      "kind": "sheet.range",
+      "sheet": "Raw",
+      "range": "B2:B4"
+    },
+    "revision": "r7"
+  },
+  "target": {
+    "projectId": "proj:lab:001",
+    "assetId": "asset:G1:main",
+    "objectId": "analysis:run-s1-001:pValue",
+    "kind": "analysisResult",
+    "selector": {
+      "kind": "analysis.field",
+      "runId": "run-s1-001",
+      "field": "pValue"
+    },
+    "revision": "r7"
+  },
+  "mode": "reference",
+  "policy": {
+    "onInvalid": "markStale",
+    "onAmbiguous": "requireReselect"
+  }
+}

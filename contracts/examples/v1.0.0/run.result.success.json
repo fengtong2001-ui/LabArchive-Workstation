@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "contractVersion": "1.0.0",
+  "requestId": "req-run-1",
+  "sessionId": "sess-1",
+  "runId": "run-s1-001",
+  "status": "succeeded",
+  "inputVersions": {
+    "asset:G1:main": "r7"
+  },
+  "currentVersions": {
+    "asset:G1:main": "r7"
+  },
+  "paramsDigest": "10b39e1b90c6af9fbf66a12d2b154ac0a90bfcd95d730da473df8dcb37e06eb2",
+  "engine": {
+    "name": "mock-ttest",
+    "version": "1.0.0"
+  },
+  "outputs": [
+    {
+      "outputId": "pValue",
+      "kind": "number",
+      "value": 0.02131164113,
+      "unit": null
+    },
+    {
+      "outputId": "tStatistic",
+      "kind": "number",
+      "value": -3.674234614175,
+      "unit": null
+    },
+    {
+      "outputId": "df",
+      "kind": "number",
+      "value": 4,
+      "unit": null
+    }
+  ],
+  "diagnostics": [],
+  "applied": true,
+  "historyOnly": false
+}

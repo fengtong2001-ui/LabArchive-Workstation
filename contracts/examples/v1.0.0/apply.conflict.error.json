@@ -1,0 +1,49 @@
+{
+  "ok": false,
+  "contractVersion": "1.0.0",
+  "requestId": "req-apply-2",
+  "error": {
+    "code": "version_conflict",
+    "message": "baseRev r6 does not match current revision r7",
+    "scope": {
+      "summary": "apply Raw!B4 on baseRev r6",
+      "assetId": "asset:G1:main",
+      "sessionId": "sess-1",
+      "target": {
+        "projectId": "proj:lab:001",
+        "assetId": "asset:G1:main",
+        "objectId": "cell:Raw!B4",
+        "kind": "cell",
+        "selector": {
+          "kind": "sheet.cell",
+          "sheet": "Raw",
+          "cell": "B4"
+        },
+        "revision": "r7"
+      }
+    },
+    "recoverable": true,
+    "actions": [
+      "compare",
+      "reload",
+      "saveAs"
+    ],
+    "traceId": "trace-0004",
+    "details": {
+      "baseRev": "r6",
+      "currentRev": "r7",
+      "target": {
+        "projectId": "proj:lab:001",
+        "assetId": "asset:G1:main",
+        "objectId": "cell:Raw!B4",
+        "kind": "cell",
+        "selector": {
+          "kind": "sheet.cell",
+          "sheet": "Raw",
+          "cell": "B4"
+        },
+        "revision": "r7"
+      }
+    }
+  }
+}

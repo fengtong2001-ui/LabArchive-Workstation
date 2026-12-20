@@ -1,0 +1,16 @@
+{
+  "task": "MAC-APP-02-HOTFIX",
+  "scenario": "synthetic built-in WB image through the pre-hotfix packaged bridge",
+  "preHotfixRuntimeSha256": "cc59565210ac706be1fcf841e7600e2528a96b82c723e8e1fe82fad0ff184570",
+  "checks": {
+    "bridgeAvailable": true,
+    "rpcOpenOk": true,
+    "dataUrlDeclaredPng": true,
+    "decodedPayloadHasPngMagic": false,
+    "decodedPayloadLength": 32,
+    "sourceHashUnchanged": true,
+    "bridgeExit": 0,
+    "runtimeCloseOk": true,
+    "syntheticOnly": true
+  }
+}

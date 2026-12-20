@@ -1,0 +1,6 @@
+{
+  "task": "MAC-APP-02",
+  "result": "FAIL",
+  "error": "'previewOutputBitDepth'",
+  "traceback": "Traceback (most recent call last):\n  File \"/Users/fengtong/Documents/实验档案项目开发/tests/mac_app/run_tests.py\", line 1325, in <module>\n    raise SystemExit(main())\n  File \"/Users/fengtong/Documents/实验档案项目开发/tests/mac_app/run_tests.py\", line 1272, in main\n    backend = run_backend_scenarios(Path(temporary))\n  File \"/Users/fengtong/Documents/实验档案项目开发/tests/mac_app/run_tests.py\", line 641, in run_backend_scenarios\n    require(any(item[\"sourceBitDepth\"] == 16 and item[\"previewOutputBitDepth\"] == 16\n  File \"/Users/fengtong/Documents/实验档案项目开发/tests/mac_app/run_tests.py\", line 641, in <genexpr>\n    require(any(item[\"sourceBitDepth\"] == 16 and item[\"previewOutputBitDepth\"] == 16\nKeyError: 'previewOutputBitDepth'\n"
+}

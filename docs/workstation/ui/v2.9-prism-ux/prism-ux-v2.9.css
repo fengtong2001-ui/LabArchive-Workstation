@@ -1,0 +1,519 @@
+/* ============================================================================
+   LabArchive Studio · UI-V2.9-PRISM-UX Incremental Refinement Layer
+   - 挂载顺序：unified-theme.css -> prism-workbench.css -> app.css -> prism-ux-v2.9.css
+   - 核心目标：按视图消灭多余右栏、就地直接操作、工具栏主次分层、目录去噪与友好数值排版
+   - 零覆写 V2.6 全局 token；零 data-scene；零外部 URL/@import；完整支持 light / dark
+   ============================================================================ */
+
+/* ---- 1. V2.9 增量语义变量（浅/深双主题 1:1 对齐） ---- */
+:root,
+html[data-theme="light"] {
+  --pux-banner-bg: #FEF5E7;
+  --pux-banner-bd: #EAC585;
+  --pux-banner-ink: #7F4205;
+  --pux-menu-bg: #FFFFFF;
+  --pux-menu-bd: #BDC7D6;
+  --pux-menu-hover: #EEF3FA;
+  --pux-menu-danger: #B0261E;
+  --pux-menu-danger-bg: #FEECEB;
+  --pux-add-stub-bg: #F6F8FB;
+  --pux-add-stub-hover: #EBF3FB;
+  --pux-add-stub-ink: #434E5E;
+  --pux-add-stub-hover-ink: #1A5FA3;
+  --pux-legacy-bg: #F1F4F8;
+  --pux-legacy-ink: #515D6E;
+  --pux-legacy-bd: #D5DCE6;
+  --pux-hover-ctl-bg: rgba(17, 24, 39, 0.06);
+  --pux-hover-ctl-ink: #374151;
+}
+
+html[data-theme="dark"] {
+  --pux-banner-bg: rgba(252, 211, 77, 0.13);
+  --pux-banner-bd: rgba(252, 211, 77, 0.36);
+  --pux-banner-ink: #FCD34D;
+  --pux-menu-bg: #202630;
+  --pux-menu-bd: #424E63;
+  --pux-menu-hover: #2C3545;
+  --pux-menu-danger: #FF8A80;
+  --pux-menu-danger-bg: rgba(255, 138, 128, 0.14);
+  --pux-add-stub-bg: #1B2029;
+  --pux-add-stub-hover: rgba(99, 176, 255, 0.14);
+  --pux-add-stub-ink: #A8B2C1;
+  --pux-add-stub-hover-ink: #63B0FF;
+  --pux-legacy-bg: #151920;
+  --pux-legacy-ink: #9BA6B6;
+  --pux-legacy-bd: #2C3442;
+  --pux-hover-ctl-bg: rgba(255, 255, 255, 0.08);
+  --pux-hover-ctl-ink: #D8DFE9;
+}
+
+/* ---- 2. 防误选中协同（与 app.css WebKit 规则一致） ---- */
+.prism-workbench .pux-ctx-menu,
+.prism-workbench .pux-outlier-bar,
+.prism-workbench .pux-legacy-fold,
+.prism-workbench .pux-col-add,
+.prism-workbench .pux-row-add,
+.prism-workbench .pux-btn,
+.prism-workbench .pux-tree-more,
+.prism-workbench .pux-th-more {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.prism-workbench .pux-inline-rename,
+.prism-workbench .prism-cell-input,
+.prism-workbench .pux-outlier-val {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* ---- 3. 按视图显隐右侧检查器（数据表态默认彻底隐藏） ---- */
+.prism-workbench[data-view="table"]:not(.is-insp-force-open) .prism-inspector,
+.prism-workbench[data-view="table"]:not(.is-insp-force-open) .prism-resizer-right,
+.prism-workbench[data-view="table"] .pux-insp-toggle,
+.prism-workbench[data-view="legacy"] .prism-inspector,
+.prism-workbench[data-view="legacy"] .prism-resizer-right,
+.prism-workbench[data-view="legacy"] .pux-insp-toggle {
+  display: none;
+}
+
+/* 右栏收窄一点更克制（分析/图/拼版按需展开） */
+.prism-workbench[data-view="analysis"],
+.prism-workbench[data-view="graph"],
+.prism-workbench[data-view="figure"] {
+  --prism-insp-w: 264px;
+}
+
+/* ---- 4. 工具栏视觉层级重构（Primary > Secondary > Ghost） ---- */
+.prism-workbench .prism-toolbar {
+  min-height: 46px;
+  padding: 6px 14px;
+  gap: 10px;
+}
+.pux-tb-zone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.pux-tb-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--bd);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+.pux-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.13s, border-color 0.13s, color 0.13s;
+}
+.pux-btn:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--ink);
+}
+.pux-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* 一级主推动作（每视图工具栏最多 1 个） */
+.pux-btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 600;
+  padding: 0 13px;
+}
+.pux-btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--accent-fg);
+}
+
+/* 二级明确分组动作（如「同步第 1 步」「粘贴 Excel」「加入拼版」） */
+.pux-btn-secondary {
+  background: var(--panel);
+  border-color: var(--bd-strong);
+  color: var(--ink);
+}
+.pux-btn-secondary:hover:not(:disabled) {
+  background: var(--soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* 三级轻量幽灵动作（平时无边框减噪，悬停显底） */
+.pux-btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-2);
+}
+.pux-btn-ghost.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent-bd);
+  color: var(--accent);
+  font-weight: 600;
+}
+.pux-btn-icon {
+  width: 28px;
+  padding: 0;
+}
+
+/* ---- 5. 异常值极简提示条（替代右栏大卡片） ---- */
+.pux-outlier-bar {
+  flex-shrink: 0;
+  padding: 5px 14px;
+  background: var(--pux-banner-bg);
+  border-bottom: 1px solid var(--pux-banner-bd);
+  color: var(--pux-banner-ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.pux-outlier-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pux-outlier-link {
+  border: none;
+  background: transparent;
+  color: var(--pux-banner-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: var(--r-xs);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.pux-outlier-link:hover {
+  background: var(--pux-hover-ctl-bg);
+}
+
+/* ---- 6. 左侧目录降噪、行内改名与「兼容旧视图」折叠抽屉 ---- */
+.prism-workbench .prism-tree-item {
+  position: relative;
+  padding: 6px 26px 6px 8px;
+  gap: 6px;
+}
+.pux-kind-dot {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 0 4px;
+  height: 15px;
+  line-height: 15px;
+  border-radius: 3px;
+  background: var(--soft);
+  color: var(--ink-2);
+  border: 1px solid var(--bd);
+}
+.pux-tree-more {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--pux-hover-ctl-ink);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.prism-workbench .prism-tree-item:hover .pux-tree-more,
+.prism-workbench .prism-tree-item:focus-within .pux-tree-more,
+.prism-workbench .prism-tree-item.is-menu-open .pux-tree-more {
+  opacity: 1;
+}
+.pux-tree-more:hover {
+  background: var(--pux-hover-ctl-bg);
+  color: var(--ink);
+}
+
+.pux-inline-rename {
+  width: 100%;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 4px;
+  border: 1.5px solid var(--accent);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  outline: none;
+}
+
+/* 兼容旧视图折叠收纳区 */
+.pux-legacy-fold {
+  margin-top: 6px;
+  border-top: 1px dashed var(--pux-legacy-bd);
+  padding-top: 6px;
+}
+.pux-legacy-toggle {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--pux-legacy-ink);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: var(--r-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+.pux-legacy-toggle:hover {
+  background: var(--pux-legacy-bg);
+  color: var(--ink-2);
+}
+.pux-legacy-list {
+  margin-top: 2px;
+  padding: 4px;
+  border-radius: var(--r-sm);
+  background: var(--pux-legacy-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pux-legacy-note {
+  padding: 4px 6px 2px;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--pux-legacy-ink);
+}
+
+/* ---- 7. 表格就地直接操作（列头菜单 / +新增组 / +新增行 / 行号删行） ---- */
+.prism-workbench .prism-grid th.pux-editable-th {
+  position: sticky;
+  padding-right: 24px;
+  cursor: pointer;
+}
+.pux-th-more {
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--pux-hover-ctl-ink);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.prism-workbench .prism-grid th.pux-editable-th:hover .pux-th-more,
+.prism-workbench .prism-grid th.pux-editable-th:focus-within .pux-th-more {
+  opacity: 1;
+}
+.pux-th-more:hover {
+  background: var(--pux-hover-ctl-bg);
+  color: var(--ink);
+}
+
+/* 表格右侧「+ 新增组」轻列头 */
+.prism-workbench .prism-grid th.pux-col-add {
+  width: 82px;
+  min-width: 82px;
+  padding: 0;
+  background: var(--pux-add-stub-bg);
+  border-right: none;
+}
+.pux-col-add-btn {
+  width: 100%;
+  height: 100%;
+  min-height: 30px;
+  border: none;
+  background: transparent;
+  color: var(--pux-add-stub-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 0 8px;
+}
+.pux-col-add-btn:hover {
+  background: var(--pux-add-stub-hover);
+  color: var(--pux-add-stub-hover-ink);
+}
+.prism-workbench .prism-grid td.pux-col-add-spacer {
+  background: transparent !important;
+  border-right: none;
+  border-bottom-color: transparent;
+}
+
+/* 表尾「+ 新增一行」轻行 */
+.pux-row-add td {
+  padding: 0;
+  background: var(--pux-add-stub-bg) !important;
+  border-right: none;
+}
+.pux-row-add-btn {
+  width: 100%;
+  height: 29px;
+  border: none;
+  background: transparent;
+  color: var(--pux-add-stub-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: left;
+  padding: 0 12px;
+  cursor: pointer;
+}
+.pux-row-add-btn:hover {
+  background: var(--pux-add-stub-hover);
+  color: var(--pux-add-stub-hover-ink);
+}
+
+/* 行号悬停删行 */
+.pux-row-del {
+  display: none;
+  width: 18px;
+  height: 18px;
+  margin: 0 auto;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--pux-menu-danger);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.prism-workbench .prism-grid tbody tr:hover td.prism-rn .pux-rn-num { display: none; }
+.prism-workbench .prism-grid tbody tr:hover td.prism-rn .pux-row-del { display: inline-flex; align-items: center; justify-content: center; }
+.pux-row-del:hover { background: var(--pux-menu-danger-bg); }
+
+/* 数值友好显示（失焦显示精简等宽小数，聚焦恢复原始高精度浮点） */
+.prism-workbench .prism-cell-input.is-formatted-num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 8. 光标锚定精简右键/操作菜单 ---- */
+.pux-ctx-menu {
+  position: fixed;
+  z-index: 70;
+  min-width: 164px;
+  max-width: 240px;
+  padding: 5px;
+  border-radius: 9px;
+  background: var(--pux-menu-bg);
+  border: 1px solid var(--pux-menu-bd);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.pux-ctx-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pux-ctx-item:hover:not(:disabled) {
+  background: var(--pux-menu-hover);
+}
+.pux-ctx-item:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.pux-ctx-item.is-danger {
+  color: var(--pux-menu-danger);
+}
+.pux-ctx-item.is-danger:hover:not(:disabled) {
+  background: var(--pux-menu-danger-bg);
+}
+.pux-ctx-sep {
+  height: 1px;
+  background: var(--bd);
+  margin: 4px 6px;
+}
+.pux-ctx-hint {
+  padding: 4px 10px;
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+
+/* 同步第 1 步指标去重选项卡片 */
+.pux-sync-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--bd);
+  background: var(--panel);
+  cursor: pointer;
+}
+.pux-sync-option:hover { border-color: var(--bd-strong); }
+.pux-sync-option.is-recommended {
+  border-color: var(--accent-bd);
+  background: var(--accent-soft);
+}
+.pux-sync-option-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--ink);
+}
+.pux-sync-option-sub {
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+/* ---- 9. 响应式收敛 ---- */
+@media (max-width: 980px) {
+  .prism-workbench[data-view="analysis"],
+  .prism-workbench[data-view="graph"],
+  .prism-workbench[data-view="figure"] {
+    --prism-insp-w: 272px;
+  }
+  .pux-tb-divider { display: none; }
+}

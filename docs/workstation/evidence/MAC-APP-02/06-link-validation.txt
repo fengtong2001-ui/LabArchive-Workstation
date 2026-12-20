@@ -1,0 +1,2 @@
+README local links verified: 13/13; broken=[]
+Correct app link: ../../../../构建/mac-app/实验档案工作站.app

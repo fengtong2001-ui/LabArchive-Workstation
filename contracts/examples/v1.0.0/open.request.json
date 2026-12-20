@@ -1,0 +1,11 @@
+{
+  "contractVersion": "1.0.0",
+  "requestId": "req-open-1",
+  "format": "xlsx",
+  "fileHandle": {
+    "handleId": "handle-1",
+    "access": "readWrite",
+    "scope": "project:proj:lab:001",
+    "locator": "fixtures/复制预览.xlsx"
+  }
+}

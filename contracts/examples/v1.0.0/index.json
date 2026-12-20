@@ -1,0 +1,264 @@
+{
+  "contractVersion": "1.0.0",
+  "examples": [
+    {
+      "file": "open.request.json",
+      "def": "OpenRequest",
+      "intent": "capabilities.open",
+      "kind": "request",
+      "description": "Open restricted workbook handle with write access."
+    },
+    {
+      "file": "open.success.json",
+      "def": "OpenResult",
+      "intent": "capabilities.open",
+      "kind": "success",
+      "description": "Session opened read-write with revision r7 and declared capabilities."
+    },
+    {
+      "file": "open.unsupported-capability.error.json",
+      "def": "ErrorResponse",
+      "intent": "capabilities.open",
+      "kind": "error",
+      "description": "Unknown required capability returns Unsupported error instead of silent data loss."
+    },
+    {
+      "file": "resolve.request.json",
+      "def": "ResolveRequest",
+      "intent": "selection.resolve",
+      "kind": "request",
+      "description": "Resolve ObjectRef for Raw!B2:B4 at revision r7."
+    },
+    {
+      "file": "resolve.success.json",
+      "def": "ResolveResult",
+      "intent": "selection.resolve",
+      "kind": "success",
+      "description": "Resolved range coordinates, source asset/revision and unit."
+    },
+    {
+      "file": "resolve.invalidated.error.json",
+      "def": "ErrorResponse",
+      "intent": "selection.resolve",
+      "kind": "error",
+      "description": "Ambiguous/renamed target returns explicit invalidation with reselect path."
+    },
+    {
+      "file": "apply.request.success.json",
+      "def": "ApplyRequest",
+      "intent": "apply",
+      "kind": "request",
+      "description": "ObjectRef + apply request: set Raw!B4 from 3 to 6 on baseRev r7."
+    },
+    {
+      "file": "apply.success.r7-r8.json",
+      "def": "ApplyResult",
+      "intent": "apply",
+      "kind": "success",
+      "description": "Apply success: nextRev r8, changed range Raw!B4, inverse restores 3, DatasetChanged event tx17."
+    },
+    {
+      "file": "event.dataset-changed.json",
+      "def": "Event",
+      "intent": "apply",
+      "kind": "event",
+      "description": "DatasetChanged event broadcast for transaction tx17 with sequence 1."
+    },
+    {
+      "file": "apply.request.conflict.json",
+      "def": "ApplyRequest",
+      "intent": "apply",
+      "kind": "request",
+      "description": "Stale-base apply request: baseRev r6 while current is r7 (ObjectRef at r6)."
+    },
+    {
+      "file": "apply.conflict.error.json",
+      "def": "ErrorResponse",
+      "intent": "apply",
+      "kind": "error",
+      "description": "Apply conflict: baseRev r6 != current r7; no mutation, offers compare/reload/saveAs."
+    },
+    {
+      "file": "apply.frozen.error.json",
+      "def": "ErrorResponse",
+      "intent": "apply",
+      "kind": "error",
+      "description": "Mutation of frozen revision r1 is refused with frozen_target."
+    },
+    {
+      "file": "apply.type-mismatch.error.json",
+      "def": "ErrorResponse",
+      "intent": "apply",
+      "kind": "error",
+      "description": "Number value for text target is rejected with type_mismatch."
+    },
+    {
+      "file": "undo.request.json",
+      "def": "UndoRequest",
+      "intent": "undo",
+      "kind": "request",
+      "description": "Undo transaction tx17 on baseRev r8."
+    },
+    {
+      "file": "undo.success.json",
+      "def": "UndoResult",
+      "intent": "undo",
+      "kind": "success",
+      "description": "Undo success: nextRev r9, Raw!B4 restored to 3, inverse restores 6."
+    },
+    {
+      "file": "link.create.request.json",
+      "def": "LinkCreateRequest",
+      "intent": "link.create",
+      "kind": "request",
+      "description": "Reference link from workbook range to analysis field."
+    },
+    {
+      "file": "link.create.success.json",
+      "def": "LinkCreateResult",
+      "intent": "link.create",
+      "kind": "success",
+      "description": "Link created with edge id and affected endpoints."
+    },
+    {
+      "file": "link.create.cycle.error.json",
+      "def": "ErrorResponse",
+      "intent": "link.create",
+      "kind": "error",
+      "description": "Cycle-forming link is refused with concrete cycle path."
+    },
+    {
+      "file": "unlink.request.json",
+      "def": "UnlinkRequest",
+      "intent": "link.unlink",
+      "kind": "request",
+      "description": "Remove link-1."
+    },
+    {
+      "file": "unlink.success.json",
+      "def": "UnlinkResult",
+      "intent": "link.unlink",
+      "kind": "success",
+      "description": "Link removed; affected endpoints reported."
+    },
+    {
+      "file": "run.start.request.json",
+      "def": "RunStartRequest",
+      "intent": "run.start",
+      "kind": "request",
+      "description": "Start S1 independent two-sample equal-variance t-test on B2:B4 vs C2:C4 at r7."
+    },
+    {
+      "file": "run.start.success.json",
+      "def": "RunResult",
+      "intent": "run.start",
+      "kind": "success",
+      "description": "Run accepted/running with input version vector and engine descriptor."
+    },
+    {
+      "file": "run.result.success.json",
+      "def": "RunResult",
+      "intent": "run.start",
+      "kind": "success",
+      "description": "Run succeeded with structured outputs bound to inputVersions r7."
+    },
+    {
+      "file": "run.result.stale.json",
+      "def": "RunResult",
+      "intent": "run.start",
+      "kind": "stale-result",
+      "description": "Late result computed on r7 after current moved to r8: historyOnly, not applied to current UI."
+    },
+    {
+      "file": "run.cancel.request.json",
+      "def": "RunCancelRequest",
+      "intent": "run.cancel",
+      "kind": "request",
+      "description": "Cancel running run-s1-001."
+    },
+    {
+      "file": "run.cancel.success.json",
+      "def": "RunCancelResult",
+      "intent": "run.cancel",
+      "kind": "success",
+      "description": "Cancel confirmed."
+    },
+    {
+      "file": "prepare.request.json",
+      "def": "PrepareRequest",
+      "intent": "prepare",
+      "kind": "request",
+      "description": "Prepare candidate for G1.xlsx at expectedRevision r9 / expectedFingerprint."
+    },
+    {
+      "file": "prepare.success.json",
+      "def": "PrepareResult",
+      "intent": "prepare",
+      "kind": "success",
+      "description": "Candidate validated, backup reference and impact list returned."
+    },
+    {
+      "file": "prepare.fingerprint-mismatch.error.json",
+      "def": "ErrorResponse",
+      "intent": "prepare",
+      "kind": "error",
+      "description": "External modification detected: fingerprint mismatch refuses commit preparation."
+    },
+    {
+      "file": "commit.request.json",
+      "def": "CommitRequest",
+      "intent": "commit",
+      "kind": "request",
+      "description": "Commit candidate cand-001 with idempotencyKey."
+    },
+    {
+      "file": "commit.success.json",
+      "def": "CommitResult",
+      "intent": "commit",
+      "kind": "success",
+      "description": "Commit accepted: receipt with backup reference and revision transition r9->r10."
+    },
+    {
+      "file": "commit.idempotent-replay.json",
+      "def": "CommitResult",
+      "intent": "commit",
+      "kind": "success",
+      "description": "Repeated idempotencyKey returns the same receipt with idempotentReplay=true and no second revision."
+    },
+    {
+      "file": "prepare.invalid-draft.error.json",
+      "def": "ErrorResponse",
+      "intent": "prepare",
+      "kind": "error",
+      "description": "Candidate has zero bytes; validation fails and original is unchanged."
+    },
+    {
+      "file": "snapshot.request.json",
+      "def": "SnapshotRequest",
+      "intent": "snapshot",
+      "kind": "request",
+      "description": "Request recoverable snapshot at revision r9 before closing."
+    },
+    {
+      "file": "snapshot.success.json",
+      "def": "SnapshotResult",
+      "intent": "snapshot",
+      "kind": "success",
+      "description": "Recoverable view captured with documents, revision and draft count."
+    },
+    {
+      "file": "dispose.request.json",
+      "def": "DisposeRequest",
+      "intent": "dispose",
+      "kind": "request",
+      "description": "Dispose session and release subscriptions/handles/timers."
+    },
+    {
+      "file": "dispose.success.json",
+      "def": "DisposeResult",
+      "intent": "dispose",
+      "kind": "success",
+      "description": "Session disposed; released counts reported."
+    }
+  ]
+}

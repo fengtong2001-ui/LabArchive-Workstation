@@ -1,0 +1,16 @@
+{
+  "projectId": "proj:lab:001",
+  "assetId": "asset:G1:main",
+  "objectId": "cell:Raw!B4",
+  "kind": "cell",
+  "selector": {
+    "kind": "sheet.cell",
+    "sheet": "Raw",
+    "cell": "B4"
+  },
+  "revision": "r7",
+  "displayName": "Raw B4",
+  "metadata": {
+    "source": "ui"
+  }
+}

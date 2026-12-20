@@ -1,0 +1,229 @@
+{
+  "contractVersion": "1.0.0",
+  "families": [
+    "capabilities / open",
+    "selection / resolve",
+    "apply / undo",
+    "link / unlink",
+    "run / cancel",
+    "prepare / commit",
+    "snapshot / dispose"
+  ],
+  "commonRules": {
+    "versionField": "contractVersion",
+    "requestIdField": "requestId",
+    "successMarker": "ok: true",
+    "failureShape": "ErrorResponse with stable error.code, error.scope, error.recoverable, error.actions, error.traceId",
+    "versioning": "Same-major requests accepted; additive optional fields with defaults are minor; breaking changes need new major and ADR; old consumers must ignore unknown optional fields",
+    "unknownRequiredCapability": "unsupported_capability",
+    "unsupportedMajor": "unsupported_version",
+    "idempotency": "apply/undo keyed by commandId within a session; commit keyed by idempotencyKey; duplicate replay returns the same receipt without a second mutation",
+    "events": "Events carry eventId, monotonically increasing seq, sessionId; consumers reconnect with eventsAfter(lastSeq), detect gaps and request snapshot, dedupe by eventId",
+    "noEngineTypes": "Contracts carry no engine SDK types; engine adapters translate at the boundary."
+  },
+  "intents": [
+    {
+      "intent": "capabilities.open",
+      "family": "capabilities / open",
+      "requestDef": "OpenRequest",
+      "resultDef": "OpenResult",
+      "errorResponseDef": "ErrorResponse",
+      "idempotent": false,
+      "errors": [
+        "invalid_request",
+        "unsupported_version",
+        "unsupported_capability",
+        "unsupported_format",
+        "permission_denied"
+      ],
+      "description": "Open a restricted file handle, declare supported capabilities and read-only reasons, return sessionId and current revision."
+    },
+    {
+      "intent": "selection.resolve",
+      "family": "selection / resolve",
+      "requestDef": "ResolveRequest",
+      "resultDef": "ResolveResult",
+      "errorResponseDef": "ErrorResponse",
+      "idempotent": true,
+      "errors": [
+        "invalid_request",
+        "unsupported_version",
+        "invalid_ref",
+        "not_found",
+        "ref_invalidated",
+        "unsupported_operation",
+        "session_disposed"
+      ],
+      "description": "Resolve an engine-neutral ObjectRef/selector to type, coordinates, source, unit or an explicit invalidation reason."
+    },
+    {
+      "intent": "apply",
+      "family": "apply / undo",
+      "requestDef": "ApplyRequest",
+      "resultDef": "ApplyResult",
+      "errorResponseDef": "ErrorResponse",
+      "idempotent": true,
+      "errors": [
+        "invalid_request",
+        "unsupported_version",
+        "invalid_ref",
+        "version_conflict",
+        "stale_revision",
+        "frozen_target",
+        "type_mismatch",
+        "read_only",
+        "session_disposed"
+      ],
+      "description": "Apply a command against baseRev; returns nextRev, changed range, inverse operation and DatasetChanged event, or a version conflict with compare/reload/saveAs actions."
+    },
+    {
+      "intent": "undo",
+      "family": "apply / undo",
+      "requestDef": "UndoRequest",
+      "resultDef": "UndoResult",
+      "errorResponseDef": "ErrorResponse",
+      "idempotent": true,
+      "errors": [
+        "invalid_request",
+        "unsupported_version",
+        "version_conflict",
+        "invalid_command",
+        "frozen_target",
+        "read_only",
+        "session_disposed"
+      ],
+      "description": "Undo a previously applied transaction on baseRev; returns nextRev, restored range and inverse (redo) operation."
+    },
+    {
+      "intent": "link.create",
+      "family": "link / unlink",
+      "requestDef": "LinkCreateRequest",
+      "resultDef": "LinkCreateResult",
+      "errorResponseDef": "ErrorResponse",
+      "idempotent": false,
+      "errors": [
+        "invalid_request",
+        "unsupported_version",
+        "invalid_ref",
+        "ref_invalidated",
+        "cycle_detected",
+        "frozen_target",
+        "session_disposed"
+      ],
+      "description": "Create a reference/shared/frozen link between two ObjectRefs or return the concrete cycle path."
+    },
+    {
+      "intent": "link.unlink",
+      "family": "link / unlink",
+      "requestDef": "UnlinkRequest",
+      "resultDef": "UnlinkResult",
+      "errorResponseDef": "ErrorResponse",
+      "idempotent": true,
+      "errors": [
+        "invalid_request",
+        "unsupported_version",
+        "not_found",
+        "session_disposed"
+      ],
+      "description": "Remove an existing link and report affected endpoints."
+    },
+    {
+      "intent": "run.start",
+      "family": "run / cancel",
+      "requestDef": "RunStartRequest",
+      "resultDef": "RunResult",
+      "errorResponseDef": "ErrorResponse",
+      "idempotent": false,
+      "errors": [
+        "invalid_request",
+        "unsupported_version",
+        "invalid_ref",
+        "unsupported_operation",
+        "resource_exhausted",
+        "session_disposed"
+      ],
+      "description": "Start an analysis run with input refs, params and resource budget; results carry input version vectors and engine version; stale results are history-only."
+    },
+    {
+      "intent": "run.cancel",
+      "family": "run / cancel",
+      "requestDef": "RunCancelRequest",
+      "resultDef": "RunCancelResult",
+      "errorResponseDef": "ErrorResponse",
+      "idempotent": true,
+      "errors": [
+        "invalid_request",
+        "unsupported_version",
+        "not_found",
+        "session_disposed"
+      ],
+      "description": "Request cancellation; return cancelled confirmation and status (cancelled/alreadyFinished/unknown)."
+    },
+    {
+      "intent": "prepare",
+      "family": "prepare / commit",
+      "requestDef": "PrepareRequest",
+      "resultDef": "PrepareResult",
+      "errorResponseDef": "ErrorResponse",
+      "idempotent": false,
+      "errors": [
+        "invalid_request",
+        "unsupported_version",
+        "read_only",
+        "fingerprint_mismatch",
+        "validation_failed",
+        "session_disposed"
+      ],
+      "description": "Validate a candidate against expected revision/fingerprint; return validation report, gap/impact list, backup reference and conflict paths."
+    },
+    {
+      "intent": "commit",
+      "family": "prepare / commit",
+      "requestDef": "CommitRequest",
+      "resultDef": "CommitResult",
+      "errorResponseDef": "ErrorResponse",
+      "idempotent": true,
+      "errors": [
+        "invalid_request",
+        "unsupported_version",
+        "read_only",
+        "fingerprint_mismatch",
+        "commit_conflict",
+        "validation_failed",
+        "idempotency_conflict",
+        "session_disposed"
+      ],
+      "description": "Publish a validated candidate using idempotencyKey; returns receipt; same key repeats same receipt without second mutation."
+    },
+    {
+      "intent": "snapshot",
+      "family": "snapshot / dispose",
+      "requestDef": "SnapshotRequest",
+      "resultDef": "SnapshotResult",
+      "errorResponseDef": "ErrorResponse",
+      "idempotent": true,
+      "errors": [
+        "invalid_request",
+        "unsupported_version",
+        "not_found",
+        "session_disposed"
+      ],
+      "description": "Create a recoverable view of session state at a revision and exit/save reason."
+    },
+    {
+      "intent": "dispose",
+      "family": "snapshot / dispose",
+      "requestDef": "DisposeRequest",
+      "resultDef": "DisposeResult",
+      "errorResponseDef": "ErrorResponse",
+      "idempotent": true,
+      "errors": [
+        "invalid_request",
+        "unsupported_version",
+        "not_found",
+        "session_disposed"
+      ],
+      "description": "Dispose session, release subscriptions/handles/timers and report resource release."
+    }
+  ]
+}

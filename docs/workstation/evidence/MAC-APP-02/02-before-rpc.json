@@ -1,0 +1,53 @@
+{
+  "scenario": "create isolated synthetic project -> open PNG -> rectangular ImageJ1 ROI measurement -> compare step 1/step 2 data",
+  "projectPath": "/private/var/folders/nt/sqv94xy97rv_j7m6bcj5_my40000gn/T/mac-app-02-before-g4ltefhm/实验档案科研示例-20261219-115223",
+  "imageFile": "images/wb-band-01.png",
+  "imageJVersion": "1.54p",
+  "step1": {
+    "workbookPath": "gray_records.xlsx",
+    "rowCount": 2,
+    "lastRow": {
+      "A": {
+        "value": "row-0001",
+        "valueType": "text",
+        "formula": null
+      },
+      "B": {
+        "value": "wb-band-01.png",
+        "valueType": "text",
+        "formula": null
+      },
+      "C": {
+        "value": "roi-workstation",
+        "valueType": "text",
+        "formula": null
+      },
+      "D": {
+        "value": 200.0,
+        "valueType": "number",
+        "formula": null
+      },
+      "E": {
+        "value": 1600.0,
+        "valueType": "number",
+        "formula": null
+      }
+    }
+  },
+  "measurement": {
+    "mean": 200.0,
+    "areaPx": 8,
+    "intDen": 1600.0
+  },
+  "step2": {
+    "defaultWorkbookPath": "实验组/实验组.xlsx",
+    "rowCount": 4,
+    "pValue": 0.02131164112875673
+  },
+  "reproduced": true,
+  "rootCause": "the image measurement appends to role wb / gray_records.xlsx; step 2 defaults to role experiment and _stats_sync only reads experiment and control. No source selector or image-workbook statistics path exists.",
+  "pythonBridgeExitCode": 0,
+  "closeResult": {
+    "closed": true
+  }
+}
