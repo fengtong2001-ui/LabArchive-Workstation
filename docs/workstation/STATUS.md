@@ -2,7 +2,7 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-21。工程任务已验收 43/48。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-21。工程任务已验收 43/50。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
@@ -72,6 +72,8 @@
 | EXT | EXT-G05 | PowerPoint 放映、演讲者视图与备注隔离（G05 扩展） | MOD-G, EXT-G04, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G05-build-01，2026-12-17） |
 | EXT | EXT-G06 | PowerPoint 图片裁切与表格结构编辑（G06 扩展） | MOD-G, EXT-G04, EXT-G05, GAP-01 | DONE | 叮咚鸡 DeepSeek V4.1 Flash 1214（工单 EXT-G06-build-01，2026-12-17） |
 | Mac | V01-RELEASE-FIX | V0.1-RELEASE-FIX 构建 22 | 无 | BLOCKED | 本轮禁止访问原图，真实图片验收未执行。 |
+| Mac | V011-PERF-PEAK | V0.1.1-PERF-PEAK 构建 23 | 无 | BLOCKED | 无获准使用的真实 WB 图副本，合成与无头验证完成。 |
+| Mac | V012-PEAK-ALIGN | V0.1.2-PEAK-ALIGN 构建 24 | 无 | BLOCKED | 无获准使用的真实 WB 图副本，合成与无头验证完成。 |
 
 ## 交付和复验条件
 
@@ -546,3 +548,23 @@ G06 通过：裁切图片并修改表格行列；裁切可恢复，表格结构�
 范围　工作站宿主、WB 计算与记账、Prism 导出和脱敏证据
 
 [evidence/V0.1-RELEASE/README.md](evidence/V0.1-RELEASE/README.md)　[evidence/V0.1-RELEASE/01-run-tests.json](evidence/V0.1-RELEASE/01-run-tests.json)
+
+### V011-PERF-PEAK　V0.1.1-PERF-PEAK 构建 23
+
+无头动作与响应门禁、真实 WB 图和基线复核
+
+接续动作　在允许使用隔离的真实图片副本后复核真实图片扫描和旋转，保留无头与独立剪贴板限制。
+
+范围　波峰分割、默认定位、测量批写、单图处理与全模块响应门禁
+
+[evidence/V0.1.1-PERF-PEAK/README.md](evidence/V0.1.1-PERF-PEAK/README.md)　[evidence/V0.1.1-PERF-PEAK/01-run-tests.json](evidence/V0.1.1-PERF-PEAK/01-run-tests.json)　[evidence/V0.1.1-PERF-PEAK/01-run-tests.txt](evidence/V0.1.1-PERF-PEAK/01-run-tests.txt)
+
+### V012-PEAK-ALIGN　V0.1.2-PEAK-ALIGN 构建 24
+
+Edge 像素门禁、四道净灰度、响应时限与真实图复核
+
+接续动作　在允许使用隔离的真实图片副本后复核真实图片扫描和旋转，保留无头与独立剪贴板限制。
+
+范围　主卡片像素对齐、气泡、旋转保线及自动保存状态
+
+[evidence/V0.1.2-PEAK-ALIGN/README.md](evidence/V0.1.2-PEAK-ALIGN/README.md)　[evidence/V0.1.2-PEAK-ALIGN/01-run-tests.json](evidence/V0.1.2-PEAK-ALIGN/01-run-tests.json)　[evidence/V0.1.2-PEAK-ALIGN/01-run-tests.txt](evidence/V0.1.2-PEAK-ALIGN/01-run-tests.txt)

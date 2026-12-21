@@ -45,19 +45,88 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
     '#0072B2','#D55E00','#009E73','#CC79A7','#E69F00','#56B4E9','#F0E442','#3B82F6','#10B981',
     '#111827','#334155','#64748B','#94A3B8','#CBD5E1','#E2E8F0','#475569','#BE185D','#0F766E'
   ];
-  let w,ui,epoch=0,queue=Promise.resolve(),drag=null,cpDrag=null,gridDrag=null,fillDrag=null,suppressFocusEdit=false,liveTimer=null,livePatch={},liveGraphId=null,figTimer=null,figLiveId=null,figLiveTitle=null;
+  let w,ui,epoch=0,queue=Promise.resolve(),drag=null,cpDrag=null,gridDrag=null,fillDrag=null,directDrag=null,barCtxTarget=null,suppressFocusEdit=false,liveTimer=null,livePatch={},liveExtra={},liveGraphId=null,figTimer=null,figLiveId=null,figLiveTitle=null;
   const clampNum=(v,lo,hi)=>Math.max(lo,Math.min(hi,Number(v)||0));
   function computeCanvasEditPos(rect,role,vw=1360,vh=900){
     const r=rect||{left:vw/2-80,top:vh/3,width:160,height:24};
     const pad=16,maxW=Math.max(220,Math.min(560,vw-pad*2));
     const isY=role==='y-axis-title';
-    const baseW=isY?Math.max(240,Math.min(340,maxW)):Math.max((Number(r.width)||0)+64,240);
-    const width=Math.round(clampNum(baseW,220,maxW));
+    const isCompact=role==='group-label'||role==='y-tick-max';
+    const baseW=isY?Math.max(240,Math.min(340,maxW)):(isCompact?Math.max((Number(r.width)||0)+28,88):Math.max((Number(r.width)||0)+64,240));
+    const width=Math.round(clampNum(baseW,isCompact?76:220,maxW));
     const centerX=(Number(r.left)||0)+(Number(r.width)||0)/2;
     const centerY=(Number(r.top)||0)+(Number(r.height)||0)/2;
     const left=Math.round(clampNum(centerX-width/2,pad,Math.max(pad,vw-width-pad)));
     const top=Math.round(clampNum(isY?centerY-18:(Number(r.top)||0)-4,8,Math.max(8,vh-44)));
     return {left,top,width};
+  }
+  function findCanvasEditNode(ce){
+    if(!ce)return null;
+    const svg=$('stage')?.querySelector?.('.prism-paper-canvas svg');
+    if(!svg)return null;
+    if(ce.role==='group-label'&&ce.groupId){
+      return svg.querySelector?.(`[data-role="group-label"][data-group-id="${ce.groupId}"]`)||null;
+    }
+    return svg.querySelector?.(`[data-role="${ce.role}"]`)||null;
+  }
+  function restoreCanvasEditNode(ce){
+    try{
+      if(ce?.hiddenNode?.style)ce.hiddenNode.style.visibility='';
+      const n=findCanvasEditNode(ce);
+      if(n?.style)n.style.visibility='';
+    }catch(_){}
+  }
+  function applyCanvasEditHidden(ce){
+    if(!ce)return;
+    const n=findCanvasEditNode(ce);
+    if(n?.style){n.style.visibility='hidden';ce.hiddenNode=n;}
+  }
+  function computeSvgTextStyle(node,role){
+    try{
+      const cs=typeof getComputedStyle==='function'&&node?getComputedStyle(node):null;
+      const svg=node?.closest?.('svg');
+      const vb=(svg?.getAttribute?.('viewBox')||'').trim().split(/\s+/).map(Number);
+      const sr=svg?.getBoundingClientRect?.();
+      const scale=(vb.length===4&&vb[2]>0&&sr?.width>0)?(sr.width/vb[2]):1;
+      const rawFs=Number(node?.getAttribute?.('font-size')||parseFloat(cs?.fontSize)||14);
+      const fontSize=Math.max(11,Math.min(34,Math.round(rawFs*scale*10)/10));
+      const fontFamily=cs?.fontFamily||'Helvetica, Arial, sans-serif';
+      const fontWeight=node?.getAttribute?.('font-weight')||cs?.fontWeight||'600';
+      const fill=cs?.fill||node?.getAttribute?.('fill')||'';
+      const color=fill&&fill!=='none'&&fill!=='transparent'?fill:'var(--ink)';
+      const align=role==='y-tick-max'?'right':'center';
+      return {fontFamily,fontSize,fontWeight,color,align};
+    }catch(_){
+      return {fontFamily:'Helvetica, Arial, sans-serif',fontSize:14,fontWeight:'600',color:'var(--ink)',align:'center'};
+    }
+  }
+  function openCanvasEditorForNode(roleNode){
+    if(!roleNode||ui.group!=='graph'||!selected())return false;
+    const role=roleNode.dataset?.role;
+    const obj=selected();
+    let fieldName='',origValue='',extra={};
+    if(role==='chart-title'){fieldName='title';origValue=obj.style.title||'';}
+    else if(role==='x-axis-title'){fieldName='xLabel';origValue=obj.style.xLabel||'';}
+    else if(role==='y-axis-title'){fieldName='yLabel';origValue=obj.style.yLabel||'';}
+    else if(role==='group-label'){
+      fieldName='groupLabel';origValue=roleNode.textContent||'';
+      extra={groupId:roleNode.dataset.groupId||'',groupIndex:Number(roleNode.dataset.groupIndex||0)};
+    }else if(role==='y-tick-max'){
+      fieldName='yMax';
+      const curAxis=obj.style?.yAxis||{};
+      origValue=curAxis.mode==='manual'&&curAxis.max!=null?String(curAxis.max):String((roleNode.textContent||'').trim());
+    }else return false;
+    if(ui.canvasEdit)restoreCanvasEditNode(ui.canvasEdit);
+    const vw=typeof window!=='undefined'&&window.innerWidth>0?window.innerWidth:1360;
+    const vh=typeof window!=='undefined'&&window.innerHeight>0?window.innerHeight:900;
+    const rect=roleNode.getBoundingClientRect?.()||{left:vw/2-80,top:vh/3,width:160,height:24};
+    const typ=computeSvgTextStyle(roleNode,role);
+    if(roleNode.style)roleNode.style.visibility='hidden';
+    ui.canvasEdit={role,field:fieldName,value:origValue,origValue,pos:computeCanvasEditPos(rect,role,vw,vh),typ,hiddenNode:roleNode,...extra};
+    syncCanvasEditorPortal();
+    const ce=$('p-canvas-edit');
+    if(ce){suppressFocusEdit=true;try{ce.focus();ce.select?.();}finally{suppressFocusEdit=false;}}
+    return true;
   }
   function removeCanvasEditorPortal(){
     const host=typeof document!=='undefined'?document.getElementById?.('p-canvas-edit-host'):null;
@@ -65,7 +134,14 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
   }
   function syncCanvasEditorPortal(){
     const ce=ui?.canvasEdit;
-    if(!ce||state.scene!=='data'||ui.group!=='graph'||!selected()){removeCanvasEditorPortal();return;}
+    if(!ce)return removeCanvasEditorPortal();
+    if(state.scene!=='data'||ui.group!=='graph'||!selected()){
+      restoreCanvasEditNode(ce);
+      ui.canvasEdit=null;
+      removeCanvasEditorPortal();
+      return;
+    }
+    applyCanvasEditHidden(ce);
     if(typeof document==='undefined'||!document.body?.appendChild||!document.createElement)return;
     let host=document.getElementById?.('p-canvas-edit-host');
     if(!host){
@@ -77,14 +153,15 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
       document.body.appendChild(host);
     }
     const p=ce.pos||computeCanvasEditPos(null,ce.role);
-    host.innerHTML=`<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="prism-canvas-inline-edit" id="p-canvas-edit" data-pcanvasedit="${esc(ce.field)}" value="${esc(ce.value)}" style="left:${p.left}px;top:${p.top}px;width:${p.width}px" aria-label="编辑图表标题">`;
+    const t=ce.typ||{fontFamily:'Helvetica, Arial, sans-serif',fontSize:14,fontWeight:'600',color:'var(--ink)',align:'center'};
+    const css=`left:${p.left}px;top:${p.top}px;width:${p.width}px;font-family:${t.fontFamily.replace(/"/g,"'")};font-size:${t.fontSize}px;font-weight:${t.fontWeight};color:${t.color};text-align:${t.align}`;
+    host.innerHTML=`<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="prism-canvas-inline-edit" id="p-canvas-edit" data-pcanvasedit="${esc(ce.field)}" value="${esc(ce.value)}" style="${esc(css)}" aria-label="编辑图表文字">`;
   }
   function repositionCanvasEditor(){
     const ce=ui?.canvasEdit;
     if(!ce)return;
     const el=$('p-canvas-edit');
-    const svg=$('stage')?.querySelector?.('.prism-paper-canvas svg');
-    const node=svg?.querySelector?.(`[data-role="${ce.role}"]`);
+    const node=findCanvasEditNode(ce)||ce.hiddenNode;
     if(!el||!node?.getBoundingClientRect)return;
     const vw=typeof window!=='undefined'&&window.innerWidth>0?window.innerWidth:1360;
     const vh=typeof window!=='undefined'&&window.innerHeight>0?window.innerHeight:900;
@@ -92,27 +169,52 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
     ce.pos=pos;
     el.style.left=pos.left+'px';el.style.top=pos.top+'px';el.style.width=pos.width+'px';
   }
-  function closeCanvasEdit(commitChange){
+  function closeCanvasEdit(commitChange,opts={}){
     const ce=ui?.canvasEdit;
     if(!ce)return;
     const liveEl=$('p-canvas-edit');
     const valNow=liveEl&&liveEl.value!==undefined?liveEl.value:ce.value;
     ui.canvasEdit=null;
+    restoreCanvasEditNode(ce);
     removeCanvasEditorPortal();
+    if(!commitChange)return;
     const obj=selected();
-    if(commitChange){
-      if(obj&&(obj.style[ce.field]!==valNow||valNow!==ce.origValue)){
-        obj.style[ce.field]=valNow;
-        return enqueue(()=>style({[ce.field]:valNow},ce.field==='title'?{name:valNow}:{}));
-      }
-      render();
-    }else{
-      if(liveTimer){clearTimeout(liveTimer);liveTimer=null;livePatch={};}
-      if(obj)obj.style[ce.field]=ce.origValue;
-      applyLiveGraphDom('s.'+ce.field,ce.origValue);
-      const inspIn=$('p-s.'+ce.field);if(inspIn)inspIn.value=ce.origValue;
-      render();
+    if(ce.field==='groupLabel'){
+      const clean=String(valNow||'').trim();
+      if(!clean||clean===String(ce.origValue??'').trim())return;
+      const t=table();
+      if(!t||!ce.groupId)return;
+      return enqueue(async()=>{
+        await mutate('prism.table.structure',{tableId:t.tableId,op:'rename_group',payload:{id:ce.groupId,groupId:ce.groupId,name:clean}},true);
+        const rr=await call('prism.graph.render',{graphId:ui.id});
+        if(rr?.svg)ui.svg=rr.svg;
+        render();
+      });
     }
+    if(ce.field==='yMax'){
+      const raw=String(valNow??'').trim();
+      if(raw===String(ce.origValue??'').trim())return;
+      if(raw===''){
+        return enqueue(()=>style({yAxis:{mode:'auto',min:null,max:null,step:null}}));
+      }
+      const nextMax=Number(raw);
+      if(!Number.isFinite(nextMax)){toast('Y 轴上限需为数字，留空可恢复自动');return;}
+      const curAx=obj?.style?.yAxis||{};
+      if(curAx.mode==='manual'&&curAx.max!=null&&Number(curAx.max)===nextMax)return;
+      let curMin=curAx.mode==='manual'&&curAx.min!=null?Number(curAx.min):0;
+      if(curAx.mode!=='manual'){
+        const svg=$('stage')?.querySelector?.('.prism-paper-canvas svg');
+        const tickNums=Array.from(svg?.querySelectorAll?.('text[text-anchor="end"]')||[]).map(n=>Number((n.textContent||'').trim())).filter(Number.isFinite);
+        if(tickNums.length)curMin=Math.min(...tickNums);
+      }
+      if(nextMax<=curMin){toast(`Y 轴上限需大于下限（${curMin}）`);return;}
+      return enqueue(()=>style({yAxis:{mode:'manual',min:curMin,max:nextMax,step:null}}));
+    }
+    if(obj&&valNow!==ce.origValue){
+      obj.style[ce.field]=valNow;
+      return enqueue(()=>style({[ce.field]:valNow},ce.field==='title'?{name:valNow}:{}));
+    }
+    if(!opts.silent)render();
   }
   const clamp01=v=>Math.max(0,Math.min(1,Number(v)||0));
   function hexToHsv(hex){
@@ -162,7 +264,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
       <div class="prism-cp-ft">
         <span class="prism-cp-preview" id="p-cp-preview" style="background:${esc(hex)}"></span>
         <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="prism-cp-hex" id="p-cp-hex" data-pfield="palHex:${cp.idx}" type="text" value="${esc(hex)}" maxlength="7" aria-label="十六进制色值">
-        ${pbtn('pickClose','完成','secondary')}
+        ${cp.quickBar?pbtn('pickApplyBar','应用','primary'):pbtn('pickClose','完成','secondary')}
       </div>
     </div>`;
   }
@@ -171,6 +273,14 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
     if(!cp||!ui.paletteDraft)return;
     const hex=hsvToHex(cp.h,cp.s,cp.v);
     ui.paletteDraft.colors[cp.idx]=hex;
+    if(cp.quickBar){
+      const svg=$('stage')?.querySelector?.('.prism-paper-canvas svg');
+      if(svg){
+        for(const b of svg.querySelectorAll?.(`[data-palette-index="${cp.idx}"]`)||[]){
+          b.setAttribute('fill',hex);b.setAttribute('stroke',hex);
+        }
+      }
+    }
     const pop=$('p-color-popover');
     if(pop){
       const sv=pop.querySelector?.('.prism-cp-sv'),svT=pop.querySelector?.('.prism-cp-sv-thumb');
@@ -190,8 +300,9 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
     epoch++; syncError=null;
     if(liveTimer){clearTimeout(liveTimer);liveTimer=null;}
     if(figTimer){clearTimeout(figTimer);figTimer=null;}
+    if(ui?.canvasEdit)closeCanvasEdit(false,{silent:true});
     removeCanvasEditorPortal();
-    livePatch={};liveGraphId=null;figLiveId=null;figLiveTitle=null;
+    livePatch={};liveExtra={};liveGraphId=null;figLiveId=null;figLiveTitle=null;
     w=null;
     ui={group:'table',id:null,table:null,row:1,col:0,sel:{anchor:{r:1,c:0},focus:{r:1,c:0},editing:false},internalClipboard:'',
         css:{},widths:{},mode:null,modal:null,zoom:0,width:85,dpi:300,lastExport:null,colorPicker:null,
@@ -357,7 +468,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
     if(brTd?.appendChild&&document.createElement&&!ui.sel.editing){
       const fh=document.createElement('span');
       fh.className='prism-fill-handle';
-      fh.dataset={pfillHandle:'1'};
+      if(fh.dataset)fh.dataset.pfillHandle='1';
       fh.setAttribute?.('data-pfill-handle','1');
       fh.title='拖动以自动填充';
       brTd.appendChild(fh);
@@ -413,6 +524,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
     }
   }
   function choose(group,id){
+    if(ui?.canvasEdit)closeCanvasEdit(false,{silent:true});
     ui.group=group; ui.id=id; ui.legacy=false; ui.path=''; ui.modal=null; ui.ctx=null;
     ui.renaming=null; ui.outlierOpen=false; ui.canvasEdit=null; removeCanvasEditorPortal(); ui.svg=''; ui.error='';
     const obj=selected();
@@ -865,7 +977,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
         field('','标注形式',select('s.bracketStyle',{stars:'仅星号',p_value:'仅 P 值',both:'星号与 P 值'},st.bracketStyle))+
         check('s.showNs','显示 ns 括号',st.showNs)+
         (a?.comparisons||[]).map(c=>check('sig.'+c.comparisonId,namesById[c.groupA]+' / '+namesById[c.groupB]+' '+c.stars+' P='+fmtP(c.adjustedPValue),st.significanceVisibility[c.comparisonId]??(c.reject||(st.showNs&&c.stars==='ns')))).join(''));
-    const body=`<div class="prism-svg-stage ${ui.zoom?'is-zoomed':''}" style="position:relative"><div class="prism-paper-canvas ${st.previewTheme==='dark'?'is-dark-preview':''}" style="width:${ui.zoom?Math.round(620*ui.zoom)+'px':'100%'};${ui.zoom?'max-width:none;flex:none':''}">${ui.svg}</div></div>`;
+    const body=`<div class="prism-svg-stage ${ui.zoom?'is-zoomed':''}" style="position:relative"><div class="prism-paper-canvas ${st.previewTheme==='dark'?'is-dark-preview':''}" style="width:${ui.zoom?Math.round(620*ui.zoom)+'px':'100%'};${ui.zoom?'max-width:none;flex:none':''}">${ui.svg}<div class="prism-direct-overlay" id="p-direct-overlay"></div></div></div>`;
     return [tbLeft,tbRight,body,inspector];
   }
   function figureView(f){
@@ -905,6 +1017,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
       <div class="prism-resizer prism-resizer-right" data-rail="insp"></div><aside class="prism-inspector"><div class="prism-pane-hd"><span>${({analysis:'分析参数',graph:'图表样式',figure:'拼版布局'})[vk]||'属性'}</span>${pbtn('insp','×','ghost pux-btn-icon','',false,'收起')}</div><div class="prism-insp-scroll" id="p-insp">${inspector}</div></aside>${modal()}${colorPopoverHtml()}${ctxMenu()}</div>`;
     ['p-tree','p-insp','p-scroll'].forEach((id,i)=>{if($(id))[$(id).scrollTop,$(id).scrollLeft]=offsets[i];});
     if(ui.renaming){const rn=$('p-rename-input');if(rn){rn.focus();rn.select?.();}}
+    syncDirectOverlay();
     syncCanvasEditorPortal();
     if(ui.canvasEdit){const ce=$('p-canvas-edit');if(ce){suppressFocusEdit=true;try{ce.focus();ce.select?.();}finally{suppressFocusEdit=false;}}}
   }
@@ -1012,22 +1125,23 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
     if(liveTimer && liveGraphId!==graphId){clearTimeout(liveTimer);graphFlush();}
     liveGraphId=graphId;
     livePatch={...livePatch,...patch};
+    liveExtra={...liveExtra,...extra};
     if(liveTimer)clearTimeout(liveTimer);
     const rev=epoch;
     graphFlush=()=>{
-      const gid=liveGraphId,payload={...livePatch};
-      liveTimer=null;livePatch={};
+      const gid=liveGraphId,payload={...livePatch},mergedExtra={...liveExtra};
+      liveTimer=null;livePatch={};liveExtra={};
       if(rev!==epoch||!gid)return;
       submitSync(async()=>{
         if(rev!==epoch)return;
         syncError=null;
-        const res=await call('prism.graph.update_style',{graphId:gid,style:payload,...extra});
+        const res=await call('prism.graph.update_style',{graphId:gid,style:payload,...mergedExtra});
         if(rev!==epoch)return;
         w=res.workspace;
         if(ui.group==='graph'&&ui.id===gid){
           ui.svg=res.svg;
           const canvas=$('stage')?.querySelector?.('.prism-paper-canvas');
-          if(canvas){canvas.innerHTML=res.svg;}
+          if(canvas){canvas.innerHTML=res.svg+'<div class="prism-direct-overlay" id="p-direct-overlay"></div>';syncDirectOverlay();applyCanvasEditHidden(ui.canvasEdit);}
           else if(state.scene==='data')render();
         }
       });
@@ -1060,8 +1174,18 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
   }
   const updateFig=(op,payload)=>mutate('prism.figure.update',{figureId:ui.id,op,payload});
   const style=(patch,extra={})=>{
-    if(liveTimer){clearTimeout(liveTimer);liveTimer=null;livePatch={};}
-    return mutate('prism.graph.update_style',{graphId:ui.id,style:patch,...extra},true);
+    let mergedPatch={...patch},mergedExtra={...extra};
+    if(liveTimer){
+      clearTimeout(liveTimer);
+      if(liveGraphId===ui.id){
+        mergedPatch={...livePatch,...patch};
+        mergedExtra={...liveExtra,...extra};
+        liveTimer=null;livePatch={};liveExtra={};
+      }else{
+        graphFlush();
+      }
+    }
+    return mutate('prism.graph.update_style',{graphId:ui.id,style:mergedPatch,...mergedExtra},true);
   };
   const struct=(op,payload,tid=table().tableId)=>mutate('prism.table.structure',{tableId:tid,op,payload});
   async function runHistory(kind){
@@ -1177,8 +1301,98 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
     }
     render();
   }
+  function showDirectPill(text,clientX,clientY){
+    if(typeof document==='undefined'||!document.createElement||!document.body?.appendChild)return;
+    let pill=document.getElementById?.('p-direct-pill');
+    if(!pill){
+      pill=document.createElement('div');
+      pill.id='p-direct-pill';
+      pill.className='prism-direct-pill';
+      document.body.appendChild(pill);
+    }
+    pill.textContent=text;
+    const vw=(typeof window!=='undefined'&&window.innerWidth)||1360;
+    pill.style.left=`${Math.round(clampNum(clientX,56,vw-56))}px`;
+    pill.style.top=`${Math.round(Math.max(28,clientY-14))}px`;
+  }
+  function hideDirectPill(){
+    if(typeof document==='undefined')return;
+    document.getElementById?.('p-direct-pill')?.remove?.();
+  }
+  function svgGeometryInfo(svg){
+    if(!svg?.getBoundingClientRect)return null;
+    const sr=svg.getBoundingClientRect();
+    const vb=(svg.getAttribute?.('viewBox')||'').trim().split(/\s+/).map(Number);
+    if(!(sr.width>0)||!(sr.height>0)||vb.length!==4||!(vb[2]>0)||!(vb[3]>0))return null;
+    return {sr,vbW:vb[2],vbH:vb[3],sx:sr.width/vb[2],sy:sr.height/vb[3]};
+  }
+  function syncDirectOverlay(){
+    if(typeof document==='undefined')return;
+    const canvas=$('stage')?.querySelector?.('.prism-paper-canvas');
+    const ov=$('p-direct-overlay');
+    if(!canvas||!ov||ui.group!=='graph'||!selected())return;
+    const svg=canvas.querySelector?.('svg');
+    const geo=svgGeometryInfo(svg);
+    if(!svg||!geo){ov.innerHTML='';return;}
+    const cr=canvas.getBoundingClientRect?.();
+    if(!cr||!(cr.width>0))return;
+    const rel=r=>({left:r.left-cr.left,top:r.top-cr.top,width:r.width,height:r.height});
+    const parts=[];
+    const bars=Array.from(svg.querySelectorAll?.('rect[data-role="bar"],rect[data-role="box"]')||[]);
+    bars.forEach((b,idx)=>{
+      const r=rel(b.getBoundingClientRect());
+      if(!(r.width>4)||!(r.height>4))return;
+      parts.push(`<span class="prism-direct-handle is-bar-edge" data-direct-handle="bar-left" data-bar-idx="${idx}" style="left:${r.left.toFixed(1)}px;top:${r.top.toFixed(1)}px;height:${r.height.toFixed(1)}px" title="左右拖动调整柱宽"></span>`);
+      parts.push(`<span class="prism-direct-handle is-bar-edge" data-direct-handle="bar-right" data-bar-idx="${idx}" style="left:${(r.left+r.width).toFixed(1)}px;top:${r.top.toFixed(1)}px;height:${r.height.toFixed(1)}px" title="左右拖动调整柱宽"></span>`);
+    });
+    const xAxis=svg.querySelector?.('line[data-role="x-axis"]');
+    const yAxis=svg.querySelector?.('line[data-role="y-axis"]');
+    if(xAxis&&yAxis){
+      const xr=rel(xAxis.getBoundingClientRect());
+      const yr=rel(yAxis.getBoundingClientRect());
+      const xEnd=xr.left+xr.width, yTop=yr.top, yBot=yr.top+yr.height;
+      parts.push(`<span class="prism-direct-handle is-axis-x" data-direct-handle="x-axis-end" style="left:${xEnd.toFixed(1)}px;top:${yBot.toFixed(1)}px" title="左右拖动调整 X 轴长度"></span>`);
+      parts.push(`<span class="prism-direct-handle is-axis-y" data-direct-handle="y-axis-end" style="left:${xr.left.toFixed(1)}px;top:${yTop.toFixed(1)}px" title="上下拖动调整 Y 轴高度"></span>`);
+      parts.push(`<span class="prism-direct-handle is-plot-corner" data-direct-handle="plot-corner" style="left:${xEnd.toFixed(1)}px;top:${yTop.toFixed(1)}px" title="拖动调整坐标系宽高"></span>`);
+    }
+    const sigG=svg.querySelector?.('g[data-role="sig-brackets"]');
+    if(sigG&&sigG.querySelector?.('path')){
+      const br=rel(sigG.getBoundingClientRect());
+      if(br.width>8&&br.height>4){
+        parts.push(`<span class="prism-direct-handle is-sig-bracket" data-direct-handle="sig-bracket" style="left:${br.left.toFixed(1)}px;top:${(br.top+br.height/2).toFixed(1)}px;width:${br.width.toFixed(1)}px" title="上下拖动调整显著性括号高度"></span>`);
+      }
+    }
+    ov.innerHTML=parts.join('');
+  }
+  function closeBarCtxMenu(){
+    barCtxTarget=null;
+    if(typeof document==='undefined')return;
+    document.getElementById?.('p-bar-ctx-menu')?.remove?.();
+  }
+  function openBarCtxMenu(barNode,clientX,clientY){
+    if(typeof document==='undefined'||!document.createElement||!selected())return;
+    closeExportMenus();
+    const gId=barNode.getAttribute?.('data-group-id')||'';
+    const gName=barNode.getAttribute?.('data-group-name')||'此组';
+    const palIdx=Number(barNode.getAttribute?.('data-palette-index')||0);
+    const barRect=barNode.getBoundingClientRect?.()||{left:clientX,top:clientY,right:clientX+24,bottom:clientY+24,width:24,height:24};
+    barCtxTarget={groupId:gId,groupName:gName,palIdx,barRect:{left:barRect.left,top:barRect.top,right:barRect.right,bottom:barRect.bottom,width:barRect.width,height:barRect.height}};
+    const menu=document.createElement('div');
+    menu.id='p-bar-ctx-menu';
+    menu.className='prism-bar-ctx-menu';
+    menu.setAttribute?.('role','menu');
+    menu.innerHTML=`<button type="button" class="prism-export-item" data-pbar-ctx="color"><span>修改「${esc(gName)}」颜色…</span></button>
+      <button type="button" class="prism-export-item" data-pbar-ctx="rename"><span>重命名「${esc(gName)}」</span></button>`;
+    document.body?.appendChild?.(menu);
+    const vw=(typeof window!=='undefined'&&window.innerWidth)||1360;
+    const vh=(typeof window!=='undefined'&&window.innerHeight)||900;
+    const mw=menu.offsetWidth||210,mh=menu.offsetHeight||78;
+    menu.style.left=`${Math.round(clampNum(clientX,8,Math.max(8,vw-mw-8)))}px`;
+    menu.style.top=`${Math.round(clampNum(clientY,8,Math.max(8,vh-mh-8)))}px`;
+  }
   function closeExportMenus(){
     ui.exportMenuOpen=false;ui.paperCtxOpen=false;
+    closeBarCtxMenu();
     if(typeof document==='undefined')return;
     document.getElementById?.('p-export-menu')?.remove?.();
     document.getElementById?.('p-paper-ctx-menu')?.remove?.();
@@ -1382,6 +1596,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
       try{await preview();}catch(e){ui.error=e.message;}
     }else if(cmd==='legacyBind')return configureStats({source:state.statsSource});
     else if(cmd==='legacy'||cmd==='records'){
+      if(ui.canvasEdit)closeCanvasEdit(false,{silent:true});
       ui.ctx=null;ui.legacy=true;ui.legacyOpen=true;
       if(cmd==='legacy')state.gridRole='experiment';
       return configureStats({source:cmd==='legacy'?'workbook':'image',keepBinding:true});
@@ -1432,9 +1647,17 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
       if(ui.colorPicker&&ui.paletteDraft&&/^#[0-9a-fA-F]{6}$/.test(arg)){
         ui.paletteDraft.colors[ui.colorPicker.idx]=arg.toUpperCase();
         Object.assign(ui.colorPicker,hexToHsv(arg));
+        updateColorLiveDom();
       }
     }else if(cmd==='pickClose'){
       ui.colorPicker=null;
+    }else if(cmd==='pickApplyBar'){
+      if(!ui.paletteDraft)return;
+      const out=await call('presets.palette',{action:'save',id:ui.paletteDraft.id||undefined,label:ui.paletteDraft.label,colors:ui.paletteDraft.colors});
+      w.capabilities.palettes={...w.capabilities.palettes,...Object.fromEntries(out.presets.customPalettes.map(p=>[p.id,p]))};
+      ui.paletteDraft=null;ui.colorPicker=null;
+      toast('已更新分组配色并保存到自定义配色');
+      return style({palette:out.paletteId});
     }else if(cmd==='palDelColor'){
       if(ui.paletteDraft&&ui.paletteDraft.colors.length>1){ui.paletteDraft.colors.splice(Number(arg),1);ui.colorPicker=null;}
     }else if(cmd==='palSave'){
@@ -1593,6 +1816,28 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
     render();
   }
   document.addEventListener('click',event=>{
+    const barCtxBtn=event.target.closest?.('[data-pbar-ctx]');
+    if(barCtxBtn&&barCtxTarget){
+      const act=barCtxBtn.dataset.pbarCtx;
+      const target=barCtxTarget;
+      closeBarCtxMenu();
+      if(act==='rename'){
+        const svg=$('stage')?.querySelector?.('.prism-paper-canvas svg');
+        const labelNode=svg?.querySelector?.(`[data-role="group-label"][data-group-id="${target.groupId}"]`);
+        if(labelNode)openCanvasEditorForNode(labelNode);
+        else toast('当前图型不支持直接重命名该组');
+      }else if(act==='color'&&selected()){
+        const st=selected().style;
+        const curPal=w.capabilities.palettes[st.palette]||w.capabilities.palettes.nature;
+        const colors=[...(curPal?.colors||['#2B4C7E','#B84231','#0E7C6B'])];
+        const idx=Math.abs(target.palIdx||0)%Math.max(1,colors.length);
+        ui.paletteDraft={id:curPal?.custom?st.palette:'',label:curPal?.custom?curPal.label:(curPal?.label||'自定义')+' · 自定义',colors};
+        const hsv=hexToHsv(colors[idx]||'#2B4C7E');
+        ui.colorPicker={idx,rect:target.barRect,quickBar:true,...hsv};
+        render();
+      }
+      return;
+    }
     const dpiBtn=event.target.closest?.('[data-pexport-dpi]');
     if(dpiBtn){
       ui.dpi=Number(dpiBtn.dataset.pexportDpi)>=450?600:300;
@@ -1616,7 +1861,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
       if(ui.ctx&&!event.target.closest?.('#p-ctx-menu')&&!['itemMenu','colMenu'].includes(el.dataset.pcmd))ui.ctx=null;
       return enqueue(()=>command(el.dataset.pcmd,el.dataset.arg||'',event));
     }
-    if(!event.target.closest?.('#p-export-menu')&&!event.target.closest?.('#p-paper-ctx-menu')&&!event.target.closest?.('#p-paper-ctx-sub'))closeExportMenus();
+    if(!event.target.closest?.('#p-export-menu')&&!event.target.closest?.('#p-paper-ctx-menu')&&!event.target.closest?.('#p-paper-ctx-sub')&&!event.target.closest?.('#p-bar-ctx-menu'))closeExportMenus();
     if(ui.ctx&&!event.target.closest?.('#p-ctx-menu')){ui.ctx=null;render();}
   });
   document.addEventListener('pointerover',event=>{
@@ -1643,18 +1888,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
     }
     const roleNode=event.target.closest?.('[data-role]');
     if(roleNode&&ui.group==='graph'&&selected()){
-      const role=roleNode.dataset.role;
-      const map={'chart-title':'title','x-axis-title':'xLabel','y-axis-title':'yLabel'};
-      const fieldName=map[role];
-      if(fieldName){
-        const origValue=selected().style[fieldName]||'';
-        const vw=typeof window!=='undefined'&&window.innerWidth>0?window.innerWidth:1360;
-        const vh=typeof window!=='undefined'&&window.innerHeight>0?window.innerHeight:900;
-        const rect=roleNode.getBoundingClientRect?.()||{left:vw/2-80,top:vh/3,width:160,height:24};
-        ui.canvasEdit={role,field:fieldName,value:origValue,origValue,pos:computeCanvasEditPos(rect,role,vw,vh)};
-        render();
-        return;
-      }
+      if(openCanvasEditorForNode(roleNode))return;
     }
     const cellTd=event.target.closest?.('[data-pcell-td]')||event.target.closest?.('[data-pcell]');
     if(cellTd&&ui.group==='table'&&table()){
@@ -1666,12 +1900,13 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
     if(state.scene!=='data'||!w)return;
     const el=e.target;
     if(el?.dataset?.pcanvasedit&&ui.group==='graph'&&selected()){
-      const fld=el.dataset.pcanvasedit;
-      selected().style[fld]=el.value;
-      ui.canvasEdit.value=el.value;
-      applyLiveGraphDom('s.'+fld,el.value);
-      const inspIn=$('p-s.'+fld);if(inspIn)inspIn.value=el.value;
-      scheduleGraphSync(ui.id,{[fld]:el.value},fld==='title'?{name:el.value}:{});
+      if(ui.canvasEdit){
+        ui.canvasEdit.value=el.value;
+        const fs=ui.canvasEdit.typ?.fontSize||14;
+        const vw=typeof window!=='undefined'&&window.innerWidth>0?window.innerWidth:1360;
+        const nextW=Math.round(clampNum(Math.max(el.value.length*fs*1.02+28,76),76,Math.min(560,vw-32)));
+        el.style.width=nextW+'px';
+      }
       return;
     }
     const key=el?.dataset?.pfield;
@@ -1818,6 +2053,12 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
       ui.ctx={scope:'cell',row:r,col:c,x:e.clientX,y:e.clientY};render();return;
     }
     if((ui.group==='graph'||ui.group==='figure')&&!ui.canvasEdit&&e.target.closest?.('.prism-paper-canvas')){
+      const barNode=ui.group==='graph'?e.target.closest?.('[data-role="bar"],[data-role="box"]'):null;
+      if(barNode){
+        e.preventDefault();
+        openBarCtxMenu(barNode,e.clientX,e.clientY);
+        return;
+      }
       e.preventDefault();
       openPaperCtxMenu(e.clientX,e.clientY);
     }
@@ -1944,6 +2185,80 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
         return;
       }
     }
+    const dHandle=e.target.closest?.('[data-direct-handle]');
+    if(dHandle&&ui.group==='graph'&&selected()&&e.button===0){
+      const canvas=$('stage')?.querySelector?.('.prism-paper-canvas');
+      const svg=canvas?.querySelector?.('svg');
+      const geo=svgGeometryInfo(svg);
+      const st=selected().style;
+      const kind=dHandle.dataset.directHandle;
+      if(svg&&geo&&beginDrag(e,dHandle,completed=>{
+        const d=directDrag;directDrag=null;
+        canvas?.classList?.remove('is-direct-dragging');
+        dHandle.classList?.remove('is-active');
+        hideDirectPill();
+        if(!completed||!d||!d.moved){
+          if(d?.snap){
+            for(const b of d.snap.bars){
+              if(b.x!=null)b.el.setAttribute('x',b.x);
+              if(b.width!=null)b.el.setAttribute('width',b.width);
+            }
+            if(d.xAxis&&d.snap.x2!=null)d.xAxis.setAttribute('x2',d.snap.x2);
+            if(d.yAxis&&d.snap.y1!=null)d.yAxis.setAttribute('y1',d.snap.y1);
+            if(d.sigG){
+              if(d.snap.sigTransform!=null)d.sigG.setAttribute('transform',d.snap.sigTransform);
+              else d.sigG.removeAttribute?.('transform');
+            }
+            const sl=$('p-s.barWidthPct');if(sl&&d.snap.barSliderVal!=null)sl.value=d.snap.barSliderVal;
+            const pv=$('pv-s-barWidthPct');if(pv&&d.snap.barReadoutTxt!=null)pv.textContent=d.snap.barReadoutTxt;
+          }
+          return;
+        }
+        if(d.kind==='bar-left'||d.kind==='bar-right'){
+          if(d.nextPct!=null)void enqueue(()=>style({barWidthPct:d.nextPct}));
+        }else if(d.kind==='x-axis-end'){
+          if(d.nextPlotW!=null)void enqueue(()=>style({plotWidth:d.nextPlotW}));
+        }else if(d.kind==='y-axis-end'){
+          if(d.nextPlotH!=null)void enqueue(()=>style({plotHeight:d.nextPlotH}));
+        }else if(d.kind==='plot-corner'){
+          const patch={};
+          if(d.nextPlotW!=null)patch.plotWidth=d.nextPlotW;
+          if(d.nextPlotH!=null)patch.plotHeight=d.nextPlotH;
+          if(Object.keys(patch).length)void enqueue(()=>style(patch));
+        }else if(d.kind==='sig-bracket'){
+          if(d.nextSigY!=null)void enqueue(()=>style({sigOffsetY:d.nextSigY}));
+        }
+      })){
+        canvas?.classList?.add('is-direct-dragging');
+        dHandle.classList?.add('is-active');
+        const xAxis=svg.querySelector?.('line[data-role="x-axis"]');
+        const yAxis=svg.querySelector?.('line[data-role="y-axis"]');
+        const basePlotW=st.plotWidth!=null?Number(st.plotWidth):(xAxis?Number(xAxis.getAttribute('x2'))-Number(xAxis.getAttribute('x1')):geo.vbW-132);
+        const basePlotH=st.plotHeight!=null?Number(st.plotHeight):(yAxis?Number(yAxis.getAttribute('y2'))-Number(yAxis.getAttribute('y1')):300);
+        const bars=Array.from(svg.querySelectorAll?.('rect[data-role="bar"],rect[data-role="box"]')||[]).map(el=>({
+          el,x:Number(el.getAttribute('x')),w:Number(el.getAttribute('width')),cx:Number(el.getAttribute('x'))+Number(el.getAttribute('width'))/2
+        }));
+        const sigG=svg.querySelector?.('g[data-role="sig-brackets"]');
+        const snap={
+          bars:bars.map(b=>({el:b.el,x:b.el.getAttribute('x'),width:b.el.getAttribute('width')})),
+          x2:xAxis?xAxis.getAttribute('x2'):null,
+          y1:yAxis?yAxis.getAttribute('y1'):null,
+          sigTransform:sigG?sigG.getAttribute('transform'):null,
+          barSliderVal:$('p-s.barWidthPct')?.value??null,
+          barReadoutTxt:$('pv-s-barWidthPct')?.textContent??null,
+        };
+        directDrag={
+          id:e.pointerId,kind,svg,geo,startX:e.clientX,startY:e.clientY,moved:false,
+          basePct:Number(st.barWidthPct??62),basePlotW,basePlotH,
+          baseSigY:Number(st.sigOffsetY||0),
+          baseX2:xAxis?Number(xAxis.getAttribute('x2')):null,
+          baseY1:yAxis?Number(yAxis.getAttribute('y1')):null,
+          xAxis,yAxis,bars,sigG,snap,
+          nextPct:null,nextPlotW:null,nextPlotH:null,nextSigY:null,
+        };
+      }
+      return;
+    }
     const sv=e.target.closest?.('[data-cp-sv]');
     if(sv&&ui.colorPicker&&beginDrag(e,sv,()=>{cpDrag=null;})){
       const r=sv.getBoundingClientRect();
@@ -1966,6 +2281,45 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
     drag={side,id:e.pointerId};
   });
   document.addEventListener('pointermove',e=>{
+    if(directDrag&&directDrag.id===e.pointerId){
+      const d=directDrag;
+      const dxPx=e.clientX-d.startX,dyPx=e.clientY-d.startY;
+      if(Math.hypot(dxPx,dyPx)>=1)d.moved=true;
+      const dxSvg=dxPx/d.geo.sx,dySvg=dyPx/d.geo.sy;
+      if(d.kind==='bar-left'||d.kind==='bar-right'){
+        const sign=d.kind==='bar-right'?1:-1;
+        const deltaPct=(sign*dxSvg*2)/Math.max(20,d.basePlotW/Math.max(1,d.bars.length))*100;
+        const nextPct=Math.round(clampNum(d.basePct+deltaPct,25,95));
+        d.nextPct=nextPct;
+        const ratio=nextPct/Math.max(1,d.basePct);
+        for(const b of d.bars){
+          const nw=b.w*ratio;
+          b.el.setAttribute('x',(b.cx-nw/2).toFixed(2));
+          b.el.setAttribute('width',nw.toFixed(2));
+        }
+        const sl=$('p-s.barWidthPct');if(sl)sl.value=String(nextPct);
+        const pv=$('pv-s-barWidthPct');if(pv)pv.textContent=String(nextPct);
+        showDirectPill(`柱宽 ${nextPct}%`,e.clientX,e.clientY);
+      }else if(d.kind==='x-axis-end'||d.kind==='y-axis-end'||d.kind==='plot-corner'){
+        const nw=d.kind==='y-axis-end'?Math.round(d.basePlotW):Math.round(clampNum(d.basePlotW+dxSvg,240,760));
+        const nh=d.kind==='x-axis-end'?Math.round(d.basePlotH):Math.round(clampNum(d.basePlotH-dySvg,160,540));
+        if(d.kind!=='y-axis-end'){
+          d.nextPlotW=nw;
+          if(d.xAxis&&d.baseX2!=null)d.xAxis.setAttribute('x2',String(Math.round(d.baseX2+(nw-d.basePlotW))));
+        }
+        if(d.kind!=='x-axis-end'){
+          d.nextPlotH=nh;
+          if(d.yAxis&&d.baseY1!=null)d.yAxis.setAttribute('y1',String(Math.round(d.baseY1-(nh-d.basePlotH))));
+        }
+        showDirectPill(`轴长 ${nw} × ${nh} px`,e.clientX,e.clientY);
+      }else if(d.kind==='sig-bracket'){
+        const nextY=Math.round(clampNum(d.baseSigY+dySvg,-120,120));
+        d.nextSigY=nextY;
+        if(d.sigG)d.sigG.setAttribute('transform',`translate(0 ${(nextY-d.baseSigY).toFixed(1)})`);
+        showDirectPill(`显著性偏移 ${nextY>=0?'+':''}${nextY} px`,e.clientX,e.clientY);
+      }
+      return;
+    }
     if(fillDrag&&fillDrag.id===e.pointerId&&table()){
       const hit=document.elementFromPoint?.(e.clientX,e.clientY)?.closest?.('[data-pcell-td]');
       if(!hit?.dataset?.pcellTd)return;
@@ -2008,7 +2362,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
     ui.widths[drag.side]=key+':'+size+'px';el.style.setProperty(key,size+'px');
   });
   if(typeof window!=='undefined'&&window.addEventListener){
-    window.addEventListener('resize',()=>{repositionCanvasEditor();closeExportMenus();});
+    window.addEventListener('resize',()=>{repositionCanvasEditor();syncDirectOverlay();closeExportMenus();});
   }
   document.addEventListener('scroll',repositionCanvasEditor,true);
   function bindingStatus(){
@@ -2027,5 +2381,5 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,configureStat
     ui.legacy=false;
     return preview();
   }
-  return {load,reset,active,render:paint,bindingStatus,historyHint,fmtCell,fmtP,openTarget,computePopoverPos,hexToHsv,hsvToHex,computeCanvasEditPos,selectionToTsv,parseTabular,computeFillEdits,computeSelectionStats};
+  return {load,reset,active,render:paint,bindingStatus,historyHint,fmtCell,fmtP,openTarget,computePopoverPos,hexToHsv,hsvToHex,computeCanvasEditPos,selectionToTsv,parseTabular,computeFillEdits,computeSelectionStats,syncDirectOverlay};
 };

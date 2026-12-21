@@ -77,8 +77,13 @@ async function run(scriptPath, storage) {
   const calls = [];
   const toasts = [];
   const elements = new Map();
+  let docRef = null;
   const getElement = id => {
-    if (!elements.has(id)) elements.set(id, new Element(id));
+    if (!elements.has(id)) {
+      const node = new Element(id);
+      if (docRef) node.owner = docRef;
+      elements.set(id, node);
+    }
     return elements.get(id);
   };
   const themeButtons = ['light', 'dark'].map(value => { const e = new Element(`theme-${value}`); e.dataset.themeValue = value; return e; });
@@ -98,6 +103,8 @@ async function run(scriptPath, storage) {
     createElement: tag => new Element(tag),
     addEventListener(type, fn) { (listeners[type] ||= []).push(fn); }
   };
+  docRef = document;
+  getElement('body').owner = document;
   // Materialize interactive tags from the generated HTML, with row ancestry
   // for delegation. Keep canvas fixture identities for the zoom/drag replay.
   const stage = getElement('stage');
@@ -160,6 +167,7 @@ async function run(scriptPath, storage) {
   };
   document.createElement = tag => {
     const node = new Element(tag);
+    node.owner = document;
     node.querySelector = () => node;
     return node;
   };
@@ -300,7 +308,7 @@ async function run(scriptPath, storage) {
   vm.runInNewContext(script,sandbox,{filename:scriptPath});
   if (!hooked) throw new Error('application did not expose the no-UI test hook');
   await hooked.startup;
-  return { hooked,document,elements,calls,toasts,window,themeButtons,controls,current:()=>current };
+  return { hooked,document,elements,calls,toasts,window,themeButtons,controls,sandbox,current:()=>current };
 }
 
 
@@ -716,7 +724,7 @@ async function replayPrism(scriptPath,storage){
   try{
     const created=await send({id:-1,method:'project.create_demo',params:{parent:tmp}});
     check(created.ok,'packaged demo');
-    const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
+    const {hooked:h,document:d,controls:c,window:win,sandbox:sb}=await run(path.join(resources,'Web/app.js'),storage);
     win.webkit.messageHandlers.labarchive.postMessage=m=>send(m).then(r=>win.__labReply(r.id,r));
     h.state.project=created.result;h.state.files=created.result.files;h.state.scene='data';
     await h.refreshActiveScene();
@@ -1132,7 +1140,7 @@ async function replayMac07(scriptPath,storage){
   try{
     const created=await send('project.create_demo',{parent:tmp});
     check(created.ok,'demo project');
-    const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
+    const {hooked:h,document:d,controls:c,window:win,sandbox:sb}=await run(path.join(resources,'Web/app.js'),storage);
     const hostCalls=[];
     win.webkit.messageHandlers.labarchive.postMessage=m=>{
       if(m.method==='host.exportPdfFromSvg'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{pdfBase64:''}}));}
@@ -1301,7 +1309,7 @@ async function replayMac08(scriptPath,storage){
   try{
     const created=await send('project.create_demo',{parent:tmp});
     check(created.ok,'demo project');
-    const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
+    const {hooked:h,document:d,controls:c,window:win,sandbox:sb}=await run(path.join(resources,'Web/app.js'),storage);
     const hostCalls=[];
     win.webkit.messageHandlers.labarchive.postMessage=m=>{
       if(m.method==='host.exportPdfFromSvg'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{pdfBase64:''}}));}
@@ -1454,7 +1462,7 @@ async function replayMac09(scriptPath,storage){
     fs.writeFileSync(path.join(rootDir,'images/Bax_wb.png'),makePng(28,8));
     fs.writeFileSync(path.join(rootDir,'images/p-AKT_wb.png'),makePng(18,10));
     fs.writeFileSync(path.join(rootDir,'images/Total-AKT_wb.png'),makePng(36,4));
-    const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
+    const {hooked:h,document:d,controls:c,window:win,sandbox:sb}=await run(path.join(resources,'Web/app.js'),storage);
     const hostCalls=[];
     win.webkit.messageHandlers.labarchive.postMessage=m=>{
       if(m.method==='host.exportPdfFromSvg'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{pdfBase64:''}}));}
@@ -1602,7 +1610,7 @@ async function replayMac09A(scriptPath,storage){
     const rootDir=created.result.projectPath;
     fs.writeFileSync(path.join(rootDir,'images/bf_wb.png'),makeFullFieldPng(false));
     fs.writeFileSync(path.join(rootDir,'images/db_wb.png'),makeFullFieldPng(true));
-    const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
+    const {hooked:h,document:d,controls:c,window:win,sandbox:sb}=await run(path.join(resources,'Web/app.js'),storage);
     const hostCalls=[];
     win.webkit.messageHandlers.labarchive.postMessage=m=>{
       if(m.method==='host.exportPdfFromSvg'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{pdfBase64:''}}));}
@@ -1757,7 +1765,7 @@ async function replayMac10(scriptPath,storage){
     return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ihdr),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]);
   };
   try{
-    const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
+    const {hooked:h,document:d,controls:c,window:win,sandbox:sb}=await run(path.join(resources,'Web/app.js'),storage);
     // 1. P0-2: Cold start welcome page — zero null, zero fake error toasts, recent projects rendered.
     await h.startup.catch(()=>{});
     h.state.project=null;
@@ -1900,7 +1908,7 @@ async function replayMac11(scriptPath,storage){
     fs.writeFileSync(path.join(rootDir,'images/int7_wb.png'),makeStripPng(7));
     fs.writeFileSync(path.join(rootDir,'images/tgt6_wb.png'),makeStripPng(6));
     created.result.files.push({path:'images/int7_wb.png',extension:'.png',bytes:100},{path:'images/tgt6_wb.png',extension:'.png',bytes:100});
-    const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
+    const {hooked:h,document:d,controls:c,window:win,sandbox:sb}=await run(path.join(resources,'Web/app.js'),storage);
     await h.startup.catch(()=>{});
     const hostCalls=[];
     win.webkit.messageHandlers.labarchive.postMessage=m=>{
@@ -2054,19 +2062,17 @@ async function replayMac11A(scriptPath,storage){
     fs.writeFileSync(path.join(rootDir,'images/tgt_11a.png'),makeFullFieldPng());
     fs.writeFileSync(path.join(rootDir,'images/gapdh_11a.png'),makeFullFieldPng());
     created.result.files.push({path:'images/tgt_11a.png',extension:'.png',bytes:100},{path:'images/gapdh_11a.png',extension:'.png',bytes:100});
-    const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
+    const {hooked:h,document:d,controls:c,window:win,sandbox:sb}=await run(path.join(resources,'Web/app.js'),storage);
     await h.startup.catch(()=>{});
     win.webkit.messageHandlers.labarchive.postMessage=m=>send(m.method,m.params).then(r=>win.__labReply(m.id,r));
     h.acceptProject(created.result);
     h.state.scene='wb';
     h.state.quant.wbLayout='notebook';
-    // 1. Default wbAutoCrop is false; toggle renders unchecked; 4:3 image opens uncropped.
     const pr0=await send('presets.get',{});
-    check(pr0.ok&&pr0.result.wbAutoCrop===false,'presets.get defaults wbAutoCrop=false');
-    h.state.userPresets=pr0.result;
+    check(pr0.ok&&pr0.result.wbAutoCrop===true,'presets.get defaults wbAutoCrop=true');
+    h.state.userPresets=(await send('presets.settings',{wbAutoCrop:false})).result;
     h.render();
-    const acEl=d.getElementById('nb-auto-crop-toggle');
-    check(!!acEl&&!acEl.checked,'auto-crop toggle renders unchecked by default');
+    check(!d.getElementById('stage').innerHTML.includes('nb-auto-crop-toggle'),'no topbar auto-crop toggle');
     await h.nbOpenStripImage('blot-1-target-1','images/tgt_11a.png',{initialEmpty:false});
     const nb=h.ensureNotebook(), st=nb.blots[0].strips.find(x=>x.slotId==='blot-1-target-1');
     check(st&&st.cropRoi===null&&!st.autoCropped&&st.previewWidth===960,'4:3 image stays full uncropped when auto-crop is off');
@@ -2270,7 +2276,7 @@ async function replayMac11B(scriptPath,storage){
     const stats=pUtil.computeSelectionStats(sampleT,{rMin:1,rMax:2,cMin:0,cMax:1});
     check(stats.count===4&&stats.sum===13&&Math.abs(stats.mean-3.25)<1e-9,'selection stats count/sum/mean exact');
     // 3. Full DOM integration against live packaged bridge.
-    const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
+    const {hooked:h,document:d,controls:c,window:win,sandbox:sb}=await run(path.join(resources,'Web/app.js'),storage);
     await h.startup.catch(()=>{});
     win.webkit.messageHandlers.labarchive.postMessage=m=>send(m.method,m.params).then(r=>win.__labReply(m.id,r));
     h.acceptProject(created.result);
@@ -2443,7 +2449,7 @@ async function replayMac12(scriptPath,storage){
     fs.writeFileSync(path.join(rootDir,'images/gapdh_12.png'),makeTiltedStripPng(4,5,-1,[110,110,110,110]));
     fs.writeFileSync(path.join(rootDir,'images/tgt_12.png'),makeTiltedStripPng(4,0,2,[70,90,180,130]));
     created.result.files.push({path:'images/gapdh_12.png',extension:'.png',bytes:100},{path:'images/tgt_12.png',extension:'.png',bytes:100});
-    const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
+    const {hooked:h,document:d,controls:c,window:win,sandbox:sb}=await run(path.join(resources,'Web/app.js'),storage);
     await h.startup.catch(()=>{});
     win.webkit.messageHandlers.labarchive.postMessage=m=>send(m.method,m.params).then(r=>win.__labReply(m.id,r));
     h.acceptProject(created.result);
@@ -2592,7 +2598,7 @@ async function replayMac12A(scriptPath,storage){
     fs.writeFileSync(path.join(rootDir,'images/gapdh_12a.png'),makeStripPng(4,[100,100,100,100]));
     fs.writeFileSync(path.join(rootDir,'images/tgt_12a.png'),makeStripPng(4,[60,90,120,150]));
     created.result.files.push({path:'images/gapdh_12a.png',extension:'.png',bytes:100},{path:'images/tgt_12a.png',extension:'.png',bytes:100});
-    const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
+    const {hooked:h,document:d,controls:c,window:win,sandbox:sb}=await run(path.join(resources,'Web/app.js'),storage);
     await h.startup.catch(()=>{});
     win.webkit.messageHandlers.labarchive.postMessage=m=>send(m.method,m.params).then(r=>win.__labReply(m.id,r));
     h.acceptProject(created.result);
@@ -2782,7 +2788,7 @@ async function replayMac12B(scriptPath,storage){
     const rootDir=created.result.projectPath;
     fs.writeFileSync(path.join(rootDir,'images/b12b.png'),makeStripPng());
     created.result.files.push({path:'images/b12b.png',extension:'.png',bytes:100});
-    const {hooked:h,document:d,controls:c,window:win}=await run(path.join(resources,'Web/app.js'),storage);
+    const {hooked:h,document:d,controls:c,window:win,sandbox:sb}=await run(path.join(resources,'Web/app.js'),storage);
     await h.startup.catch(()=>{});
     win.webkit.messageHandlers.labarchive.postMessage=m=>send(m.method,m.params).then(r=>win.__labReply(m.id,r));
     h.acceptProject(created.result);
@@ -2857,6 +2863,102 @@ async function replayMac12B(scriptPath,storage){
     const jsSrc=fs.readFileSync(scriptPath,'utf8');
     check(!/\b(const|let|var)\s+bands\b/.test(jsSrc),'zero local bands variable shadowing in app.js');
     check(jsSrc.includes('const nbClearBoxesBtn')&&jsSrc.includes("toast('操作失败：'")&&jsSrc.includes('nbSlotReqSeq'),'nbClearBoxesBtn rename, click try/catch boundary & reqSeq guard present');
+    // 8. V0.2.0-P1-POLISH (build 26): P1-1 stale rotation reqSeq dropped & decode error rollback.
+    await h.nbOpenStripImage('blot-1-internal-1','images/b12b.png',{initialEmpty:false});
+    const origImage=sb.Image, origRAF=sb.requestAnimationFrame;
+    const prevSavedUrl=sI.previewDataURL;
+    const saveCalls=[];
+    const p1RealPost=win.webkit.messageHandlers.labarchive.postMessage;
+    let releaseDecode1=null, rafQueue=[];
+    let decodeMode='hold';
+    sb.Image=function FakeImage(){
+      this.src='';
+      this.decode=()=>new Promise((res,rej)=>{
+        if(decodeMode==='hold'){decodeMode='resolve';releaseDecode1=res;}
+        else if(decodeMode==='reject'){rej(new Error('bad png'));}
+        else res();
+      });
+    };
+    sb.requestAnimationFrame=cb=>{rafQueue.push(cb);return rafQueue.length;};
+    win.webkit.messageHandlers.labarchive.postMessage=m=>{
+      if(m.method==='wb_notebook.save')saveCalls.push(m.params);
+      return p1RealPost(m);
+    };
+    const r1=h.nbUpdateStrip('blot-1-internal-1',{rotationDeg:2.5});
+    for(let i=0;i<60&&!releaseDecode1;i++)await new Promise(r=>setTimeout(r,15));
+    check(typeof releaseDecode1==='function','P1-1 fake Image.decode intercepted first rotation response');
+    const r2=h.nbUpdateStrip('blot-1-internal-1',{rotationDeg:5.0});
+    for(let i=0;i<60&&rafQueue.length===0;i++)await new Promise(r=>setTimeout(r,15));
+    const savesBeforeStale=saveCalls.length;
+    releaseDecode1();
+    await r1;
+    for(const cb of rafQueue.splice(0))cb();
+    await r2;
+    check(Math.abs(sI.rotationDeg-5.0)<1e-6 && saveCalls.length===savesBeforeStale,'P1-1 stale rotation reqSeq dropped without mutating state or saving');
+    const goodUrl=sI.previewDataURL;
+    decodeMode='reject';
+    const failCardImg={style:{transform:'rotate(9.00deg)'},getAttribute:()=>goodUrl,setAttribute(){}};
+    const origGetElP1=d.getElementById;
+    d.getElementById=id=>id==='nb-img-blot-1-internal-1'?failCardImg:origGetElP1(id);
+    await h.nbUpdateStrip('blot-1-internal-1',{rotationDeg:7.5});
+    check(sI.previewDataURL===goodUrl && Math.abs(sI.rotationDeg-5.0)<1e-6 && failCardImg.style.transform==='','P1-1 decode failure preserves last image and clears stale transform');
+    d.getElementById=origGetElP1;
+    if(origImage===undefined)delete sb.Image;else sb.Image=origImage;
+    if(origRAF===undefined)delete sb.requestAnimationFrame;else sb.requestAnimationFrame=origRAF;
+    win.webkit.messageHandlers.labarchive.postMessage=p1RealPost;
+    // 9. V0.2.0-P1-POLISH (build 26): P1-3 builtin '对照组' -> 'NC' migrates nb.controlGroup, new blot inherits 'NC', fold-change normalizes to 'NC', RPC failure rolls back.
+    const nbP1=h.ensureNotebook();
+    nbP1.controlGroup='';
+    nbP1.blots[0].lanes=[{laneIndex:1,group:'对照组',included:true},{laneIndex:2,group:'Ctrl',included:true},{laneIndex:3,group:'实验组',included:true}];
+    await h.nbOpenStripImage('blot-1-target-1','images/b12b.png',{initialEmpty:false});
+    // Ensure a Ctrl preset exists alongside builtin 对照组 before renaming
+    await send('presets.wb_group',{action:'upsert',name:'Ctrl'});
+    const preList=(await send('presets.get')).result;
+    h.state.userPresets=preList;
+    const renOk=await h.nbRenameGroup('对照组','NC');
+    check(renOk===true && nbP1.controlGroup==='NC','P1-3 renaming builtin 对照组 -> NC migrates nb.controlGroup');
+    // Check fold-change chooses renamed NC over Ctrl when both exist
+    const freshBlot={id:'blot-p1',name:'第 P1 块胶',lanes:[{laneIndex:1,group:'Ctrl',included:true},{laneIndex:2,group:'NC',included:true},{laneIndex:3,group:'TreatP1',included:true}],strips:[]};
+    nbP1.blots.push(freshBlot);
+    nbP1.activeBlotId=freshBlot.id;
+    nbP1.mergeBlotIds=[freshBlot.id];
+    const tmpTarget={slotId:'blot-p1-target-1',role:'target',proteinName:'P1T',path:'images/b12b.png',imageFile:'b12b.png',
+      profile:{quantMethod:'uniform_box',peakCount:3,bands:[{number:1,netArea:100},{number:2,netArea:200},{number:3,netArea:300}]}};
+    const tmpInt={slotId:'blot-p1-internal-1',role:'internal',proteinName:'P1I',path:'images/b12b.png',imageFile:'b12b.png',
+      profile:{quantMethod:'uniform_box',peakCount:3,bands:[{number:1,netArea:100},{number:2,netArea:100},{number:3,netArea:100}]}};
+    freshBlot.strips=[tmpInt,tmpTarget];
+    await h.nbRenameGroup('实验组','TreatP1');
+    const savedCtrlTmp=nbP1.controlGroup;
+    nbP1.controlGroup='';
+    const resP1=h.nbComputeResults();
+    check(resP1.controlGroup==='NC','P1-3 default control prefers renamed builtin NC over Ctrl');
+    nbP1.controlGroup=savedCtrlTmp;
+    const ncRow=resP1.rows.find(r=>r.group==='NC');
+    // Check default lane assignment on empty blot via nbEnsureLanesForCount by triggering nbComputeResults after rename? No, check via nb-add-blot or nbToggleMarker path:
+    // Use real nbUpdateStrip on a fresh blot or verify nbHydrate/default lane via a quick check of nbEnsureLanesForCount via nbRenameGroup + RPC failure rollback below.
+    nbP1.blots=nbP1.blots.filter(b=>b.id!=='blot-p1');
+    nbP1.activeBlotId=nbP1.blots[0].id;
+    nbP1.mergeBlotIds=[nbP1.blots[0].id];
+    const p1Blot=nbP1.blots[0];
+    p1Blot.lanes=[];
+    await h.nbOpenStripImage('blot-1-internal-1','images/b12b.png',{initialEmpty:false});
+    check(p1Blot.lanes.length>0 && p1Blot.lanes[0].group==='NC' && p1Blot.lanes[p1Blot.lanes.length-1].group==='TreatP1',
+      'P1-3 new blot default lanes inherit renamed builtin NC and TreatP1');
+    // Check fold-change normalization = 1.0 on NC rows
+    const fcRows=h.nbComputeResults();
+    const ncMean=fcRows.groups.find(g=>g.name==='NC')?.mean;
+    check(fcRows.controlGroup==='NC' && Math.abs((ncMean||0)-1.0)<1e-6,'P1-3 fold-change normalizes to NC=1.0');
+    // RPC failure rollback test
+    win.webkit.messageHandlers.labarchive.postMessage=m=>m.method==='presets.wb_group'
+      ? Promise.resolve().then(()=>win.__labReply(m.id,{ok:false,error:{message:'模拟重命名失败'}})):p1RealPost(m);
+    const failRen=await h.nbRenameGroup('NC','BadRename');
+    check(failRen===false && nbP1.controlGroup==='NC' && p1Blot.lanes[0].group==='NC' &&
+      h.state.userPresets.wbGroups.some(g=>g.name==='NC'),'P1-3 RPC failure rolls back rename cleanly and returns false');
+    win.webkit.messageHandlers.labarchive.postMessage=p1RealPost;
+    // Restore original builtin names so nothing leaks
+    await h.nbRenameGroup('NC','对照组');
+    await h.nbRenameGroup('TreatP1','实验组');
+    await send('presets.wb_group',{action:'delete',name:'Ctrl'});
     check(errors.length===0,'MAC-APP-12B Node zero unexpected RPC errors');
     return {checks};
   }finally{

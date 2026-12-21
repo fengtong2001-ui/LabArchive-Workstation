@@ -51,8 +51,8 @@ cat > "$CONTENTS/Info.plist" <<'PLIST'
   <key>CFBundleIdentifier</key><string>org.labarchive.workstation</string>
   <key>CFBundleName</key><string>实验档案工作站</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.1.0</string>
-  <key>CFBundleVersion</key><string>22</string>
+  <key>CFBundleShortVersionString</key><string>0.2.0</string>
+  <key>CFBundleVersion</key><string>26</string>
   <key>LSMinimumSystemVersion</key><string>12.0</string>
   <key>NSHighResolutionCapable</key><true/>
 </dict>
@@ -60,7 +60,7 @@ cat > "$CONTENTS/Info.plist" <<'PLIST'
 PLIST
 
 cat > "$RES/build-provenance.json" <<'JSON'
-{"task":"V0.1-RELEASE","source":"offline-local-worktree","runtime":"python3","ui":"V0.1.0","imageEngine":"ImageJ1 1.54p","wbProfile":"Minimal Right-Click Pan & Nested Menu + 0ms Optimistic Box Edits + Zero-Reencode Fast Path + Latency Gates","export":"Unified Export Menu + White-Paper Context Menu + Native Vector(PDF+SVG+PNG) & Bitmap(PNG+TIFF+pHYs) Clipboard","table":"Fixed-Anchor Title Editor + Excel-Grade Continuous Grid","rotation":"PIL/numpy fast bilinear (fallback sips/pure-py) + box preservation"}
+{"task":"V0.2.0-DIRECT-UX","source":"offline-local-worktree","runtime":"python3","ui":"V0.2.0","imageEngine":"ImageJ1 1.54p","wbProfile":"Zero-Flash Rotation + Peak Draggable Big ROI Box + Group Chip Inline Rename + Right-Click Pan & Nested Menu + 0ms Optimistic Box Edits","export":"Unified Export Menu + White-Paper Context Menu + Native Vector(PDF+SVG+PNG) & Bitmap(PNG+TIFF+pHYs) Clipboard","table":"Seamless In-Chart Text Edit + Direct Canvas Manipulation + Excel-Grade Continuous Grid","rotation":"PIL/numpy fast bilinear (fallback sips/pure-py) + box preservation + offscreen decode"}
 JSON
 
 /usr/bin/codesign --force --deep --sign - --timestamp=none "$APP"
@@ -68,7 +68,7 @@ JSON
 
 if [ -e "$OUTPUT" ]; then
   if [ ! -f "$OUTPUT/Contents/Resources/build-provenance.json" ] || \
-    ! /usr/bin/grep -Eq '"task":"(V0[.]1-RELEASE|MAC-APP-(0([123]|3B|4A|5|5A|6|7|8|9|9A)|1[01][AB]?|12[ABC]?|13))"' "$OUTPUT/Contents/Resources/build-provenance.json"; then
+    ! /usr/bin/grep -Eq '"task":"(V0[.]2[.]0-DIRECT-UX|V0[.]1[.]2-PEAK-ALIGN|V0[.]1[.]1-PERF-PEAK|V0[.]1-RELEASE|MAC-APP-(0([123]|3B|4A|5|5A|6|7|8|9|9A)|1[01][AB]?|12[ABC]?|13))"' "$OUTPUT/Contents/Resources/build-provenance.json"; then
     echo "Refusing to replace an application without this task's provenance: $OUTPUT" >&2
     exit 4
   fi

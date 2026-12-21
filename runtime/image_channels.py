@@ -27,6 +27,29 @@ def _paeth(a, b, c):
     return a if pa <= pb and pa <= pc else (b if pb <= pc else c)
 
 
+try:
+    import io
+    import numpy as np
+    from PIL import Image
+except ImportError:
+    Image = None
+
+
+def _fast_gray(raw):
+    if Image is None:
+        return None
+    try:
+        with Image.open(io.BytesIO(raw)) as im:
+            if im.mode not in ("L", "I;16", "I;16B") or im.width * im.height > 100_000_000:
+                return None
+            bpc = 1 if im.mode == "L" else 2
+            buf = np.asarray(im, dtype="u1" if bpc == 1 else ">u2").tobytes()
+            stride = im.width * bpc
+            return im.width, im.height, bpc*8, 1, bpc, [buf[i:i+stride] for i in range(0,len(buf),stride)]
+    except (OSError, ValueError):
+        return None
+
+
 def _decode_png(data):
     if not data.startswith(b"\x89PNG\r\n\x1a\n"):
         raise ImageConversionError("invalid_png", "Input is not a PNG image")
@@ -59,6 +82,10 @@ def _decode_png(data):
         raise ImageConversionError("unsupported_png", "PNG must be non-interlaced 8/16-bit grayscale/RGB/RGBA",
                                   {"bitDepth": depth, "colorType": color_type,
                                    "interlace": interlace})
+    if color_type == 0:
+        gray = _fast_gray(data)
+        if gray:
+            return gray
     channels = {0: 1, 2: 3, 4: 2, 6: 4}[color_type]
     bpc = depth // 8
     bpp = channels * bpc
@@ -141,7 +168,8 @@ def threshold_crop_png(path, roi, low, high):
     temp_dir = None
     try:
         raw = source.read_bytes()
-        if not raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        gray = _fast_gray(raw)
+        if gray is None and not raw.startswith(b"\x89PNG\r\n\x1a\n"):
             if not os.path.exists("/usr/bin/sips"):
                 raise ImageConversionError("sips_unavailable", "ROI threshold needs /usr/bin/sips for this format")
             temp_dir = tempfile.mkdtemp(prefix="labarchive-threshold-crop-")
@@ -152,7 +180,7 @@ def threshold_crop_png(path, roi, low, high):
                 raise ImageConversionError("image_decode_failed", "sips could not decode the ROI source",
                                            {"stderr": proc.stderr[-1000:]})
             raw = Path(decoded_path).read_bytes()
-        decoded = _decode_png(raw)
+        decoded = gray or _decode_png(raw)
         width, height, depth, channels, bpc, rows = decoded
         if channels not in (1, 2):
             raise ImageConversionError("threshold_requires_gray", "ROI threshold input must be a selected grayscale channel")
@@ -175,6 +203,11 @@ def threshold_crop_png(path, roi, low, high):
             outside_value = max_value
         else:
             outside_value = 0
+        if Image is not None and kind == "rectangle" and channels == 1:
+            arr = np.frombuffer(b"".join(rows), dtype="u1" if depth == 8 else ">u2").reshape(height,width)
+            out = io.BytesIO()
+            Image.fromarray(arr[y0:y1,x0:x1].astype(np.uint8 if depth == 8 else np.uint16)).save(out, format="PNG", compress_level=1)
+            return out.getvalue()
         values = bytearray()
         for cy in range(crop_h):
             row = rows[y0 + cy]
@@ -249,6 +282,14 @@ def prepare_image(path, channel="gray"):
     if channel not in ("gray", "r", "g", "b"):
         raise ImageConversionError("invalid_channel", "Channel must be gray, r, g or b")
     decoded = None
+    if channel == "gray" and source.suffix.lower() in (".tif", ".tiff"):
+        gray = _fast_gray(original)
+        if gray:
+            return str(source), {"originalSha256": source_sha, "channel": channel,
+                                 "convertedWidth": gray[0], "convertedHeight": gray[1],
+                                 "convertedBitDepth": gray[2], "conversion": "none",
+                                 "precisionLimit": "original grayscale pixels passed to ImageJ1 unchanged",
+                                 "temporaryDirectory": None, "alreadyGrayscale": True}
     converter = "python-png"
     if original.startswith(b"\x89PNG\r\n\x1a\n"):
         try:
@@ -335,7 +376,11 @@ def prepare_image_8bit(path, channel="gray"):
     output_dir = None
     try:
         raw = source.read_bytes()
-        if raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        gray = _fast_gray(raw) if channel == "gray" else None
+        if gray:
+            decoded = gray
+            converter = "Pillow"
+        elif raw.startswith(b"\x89PNG\r\n\x1a\n"):
             decoded = _decode_png(raw)
             converter = "python-png"
         else:

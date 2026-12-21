@@ -37,7 +37,7 @@
       wbLayout: 'notebook',
       wbMeta: { wbBlots: [], wbSuggestedPairs: [], blotLaneTemplates: {} } },
     wbNotebook: null,
-    userPresets: { wbGroups: [{ name: '对照组', color: '#1A5FA3', builtin: true }, { name: '实验组', color: '#0D7A5F', builtin: true }], customPalettes: [], wbAutoCrop: false },
+    userPresets: { wbGroups: [{ name: '对照组', color: '#1A5FA3', builtin: true }, { name: '实验组', color: '#0D7A5F', builtin: true }], customPalettes: [], wbAutoCrop: true },
     statsSource: 'workbook', transwellMarkers: [], lastMeasurement: null };
   const $ = id => document.getElementById(id);
   let imageEpoch = 0;
@@ -276,6 +276,7 @@
     state.lastBatchWrite = null;
     state.quant.wbMeta = { wbBlots: [], wbSuggestedPairs: [], blotLaneTemplates: {} };
     state.wbNotebook = null;
+    ++nbSaveRevision;
     if (nbSaveTimer) { clearTimeout(nbSaveTimer); nbSaveTimer = null; }
     state.project = project;
     state.files = project.files || [];
@@ -782,7 +783,8 @@
     finish(e.type === 'pointerup', e);
   }
   function cancelDrag() { if (dragLock) endDrag({type:'cancel'}); }
-  for (const type of ['pointerup','pointercancel','lostpointercapture']) document.addEventListener(type, endDrag);
+  for (const type of ['pointerup','pointercancel']) document.addEventListener(type, endDrag);
+  document.addEventListener('lostpointercapture', event => { if (!nbSplitDrag) endDrag(event); });
   window.addEventListener?.('blur', cancelDrag);
   document.addEventListener('mousedown', e => {
     if (dragLock && e.button === 0) e.preventDefault();
@@ -869,6 +871,12 @@
       ? state.userPresets.wbGroups
       : [{ name: '对照组', color: '#1A5FA3', builtin: true }, { name: '实验组', color: '#0D7A5F', builtin: true }];
   }
+  function wbGroupByBuiltin(builtinKey, fallback) {
+    const hit = savedWbGroups().find(g => (g.builtinKey || (g.builtin ? g.name : '')) === builtinKey);
+    return hit ? hit.name : fallback;
+  }
+  function defaultControlGroupName() { return wbGroupByBuiltin('对照组', '对照组'); }
+  function defaultExperimentGroupName() { return wbGroupByBuiltin('实验组', '实验组'); }
   function groupChoices() {
     const adHoc = [...groupNames(), ...bands().map(b => b.group.trim()).filter(Boolean)];
     const saved = savedWbGroups().map(g => g.name);
@@ -1050,11 +1058,12 @@
     if (clr) clr.hidden = q.referencePeak == null;
   }
   // ===== MAC-APP-09 / 09A (v2.12.1): Scheme B One-Page WB Notebook =====
-  let nbSaveTimer = null;
+  let nbSaveTimer = null, nbSaveRevision = 0;
   let nbDrag = null;
   let nbSplitDrag = null;
   let nbRoiDrag = null;
   let nbBoxDrag = null;
+  let nbPeakRoiDrag = null;
   let nbRotPending = new Map();
   const nbRollback = new WeakMap();
   let nbSlotReqSeq = new Map();
@@ -1124,31 +1133,25 @@
       height: Number(strip?.sourceHeight || p.height || strip?.previewHeight || 1),
     };
     const start = axis === 'y' ? Number(r.y || 0) : Number(r.x || 0);
-    const span = Math.max(1, axis === 'y' ? Number(r.height || 1) : Number(r.width || 1));
-    return { axis, roi: r, start, span, end: start + span - 1 };
+    const span = Math.max(1, Number(axis === 'y' ? r.height : r.width) - 1);
+    return { axis, roi: r, start, span, end: start + span };
   }
   function nbStripImgXSpan(strip) {
     const r = strip?.profile?.roi || strip?.cropRoi || { x: 0, width: Number(strip?.sourceWidth || strip?.profile?.width || strip?.previewWidth || 1) };
-    return { x0: Number(r.x || 0), w: Math.max(1, Number(r.width || 1)) };
+    return { x0: Number(r.x || 0), w: Math.max(1, Number(r.width || 1) - 1) };
   }
   function nbAlignBubblesToImage() {
     if (typeof document === 'undefined' || !document.querySelectorAll) return;
     document.querySelectorAll('.wb-nb-strip-canvas[data-nb-canvas]').forEach(canvas => {
-      const slotId = canvas.dataset.nbCanvas;
-      const hit = nbFindStrip(slotId);
-      if (!hit) return;
-      const stage = canvas.querySelector('.wb-nb-strip-stage');
       const img = canvas.querySelector('img');
       const layer = canvas.querySelector('.wb-nb-bubble-layer');
-      if (!stage || !img || !layer) return;
-      const box = stage.getBoundingClientRect?.();
-      const natW = img.naturalWidth || hit.strip.previewWidth || 0;
-      const natH = img.naturalHeight || hit.strip.previewHeight || 0;
-      if (box?.width > 0 && box?.height > 0 && natW > 0 && natH > 0) {
-        const rect = computeContainRect(box.width, box.height, natW, natH);
-        const stagePad = Number(stage.offsetLeft || 0);
-        layer.style.left = `${(stagePad + rect.left).toFixed(1)}px`;
-        layer.style.width = `${rect.width.toFixed(1)}px`;
+      if (!img || !layer) return;
+      if (!img.complete) img.addEventListener?.('load', nbAlignBubblesToImage, { once: true });
+      const rect = img.getBoundingClientRect?.();
+      const parent = layer.parentElement?.getBoundingClientRect?.();
+      if (rect?.width > 0 && parent) {
+        layer.style.left = `${rect.left - parent.left}px`;
+        layer.style.width = `${rect.width}px`;
         layer.style.right = 'auto';
       }
     });
@@ -1159,7 +1162,7 @@
     const cur = (p.boundaries || []).map(Number).filter(Number.isFinite);
     const { start, end } = nbStripRoiSpan(strip);
     const lo = start + 2, hi = end - 2;
-    const outer = [cur.length ? Math.min(...cur) : start, cur.length ? Math.max(...cur) : end];
+    const outer = [start, end];
     let inner = cur.slice(1, -1);
     if (action === 'add') {
       const clamped = Math.max(lo, Math.min(hi, Math.round(Number(pos))));
@@ -1193,6 +1196,7 @@
     const next = nbNextSplitBoundaries(hit.strip, 'add', pos);
     if (next.length === cur.length) return;
     hit.strip.selectedSplit = Math.round(Number(pos));
+    ensureNotebook().selectedBoxSlotId = null;
     ensureNotebook().selectedSplitSlotId = slotId;
     await nbUpdateStrip(slotId, { boundaries: next });
   }
@@ -1258,7 +1262,7 @@
     if (!state.wbNotebook || !Array.isArray(state.wbNotebook.blots) || !state.wbNotebook.blots.length) {
       const b1 = makeEmptyBlot(1);
       state.wbNotebook = {
-        blots: [b1], activeBlotId: b1.id, activeBrushGroup: '对照组',
+        blots: [b1], activeBlotId: b1.id, activeBrushGroup: defaultControlGroupName(),
         normMode: 'fold_change_per_blot', controlGroup: '', mergeBlotIds: [b1.id],
         activeTargetKey: '', renamingSlotId: null, sendingToPrism: false,
         syncStatus: 'idle', advancedOpen: false, lastCopiedTsv: '',
@@ -1281,13 +1285,15 @@
   function nbEnsureLanesForCount(blot, count) {
     const n = Math.max(0, Math.min(24, Number(count) || 0));
     if (!n) return;
+    const ctrlName = defaultControlGroupName();
+    const expName = defaultExperimentGroupName();
     if (!blot.lanes.length) {
       const half = Math.ceil(n / 2);
       blot.lanes = Array.from({ length: n }, (_, i) => ({
-        laneIndex: i + 1, group: i < half ? '对照组' : '实验组', included: true,
+        laneIndex: i + 1, group: i < half ? ctrlName : expName, included: true,
       }));
     } else if (n > blot.lanes.length) {
-      const lastGrp = blot.lanes[blot.lanes.length - 1]?.group || '实验组';
+      const lastGrp = blot.lanes[blot.lanes.length - 1]?.group || expName;
       for (let i = blot.lanes.length + 1; i <= n; i++) {
         blot.lanes.push({ laneIndex: i, group: lastGrp, included: true });
       }
@@ -1332,6 +1338,9 @@
   }
   function nbDefaultControl(groups) {
     if (!groups.length) return '';
+    const curBuiltin = defaultControlGroupName().trim().toLowerCase();
+    const builtinHit = groups.find(g => g.trim().toLowerCase() === curBuiltin);
+    if (builtinHit) return builtinHit;
     for (const c of ['对照组', 'ctrl', 'control', 'nc', 'mock']) {
       const hit = groups.find(g => g.trim().toLowerCase() === c.toLowerCase());
       if (hit) return hit;
@@ -1373,7 +1382,7 @@
       const laneMap = new Map(blot.lanes.map(l => [Number(l.laneIndex), l]));
       const dMap = new Map(dBands.map(b => [Number(b.laneIndex), b]));
       for (const tb of tBands) {
-        const laneInfo = laneMap.get(Number(tb.laneIndex)) || { laneIndex: tb.laneIndex, group: '对照组', included: true };
+        const laneInfo = laneMap.get(Number(tb.laneIndex)) || { laneIndex: tb.laneIndex, group: defaultControlGroupName(), included: true };
         const excluded = laneInfo.included === false;
         const db = dStrip ? dMap.get(Number(tb.laneIndex)) : null;
         if (dStrip && !db) {
@@ -1390,7 +1399,7 @@
         alignedCount++;
         const rawRatio = dStrip ? Number(tb.netArea) / Number(db.netArea) : Number(tb.netArea);
         rawRows.push({
-          blotId: blot.name, laneIndex: Number(tb.laneIndex), group: laneInfo.group || '对照组',
+          blotId: blot.name, laneIndex: Number(tb.laneIndex), group: laneInfo.group || defaultControlGroupName(),
           excluded, targetProtein: activeTarget, targetValue: Number(tb.netArea),
           internalProtein: dStrip ? (dStrip.proteinName || dStrip.imageFile || '内参').trim() : '',
           internalValue: dStrip ? Number(db.netArea) : null,
@@ -1472,7 +1481,7 @@
       activeTargetKey: nb.activeTargetKey || '',
       blots: nb.blots.map(b => ({
         id: b.id, name: b.name,
-        lanes: (b.lanes || []).map(l => ({ laneIndex: Number(l.laneIndex), group: l.group || '对照组', included: l.included !== false })),
+        lanes: (b.lanes || []).map(l => ({ laneIndex: Number(l.laneIndex), group: l.group || defaultControlGroupName(), included: l.included !== false })),
         strips: (b.strips || []).map(s => ({
           slotId: s.slotId, role: s.role, proteinName: s.proteinName || '',
           denominatorSlotId: s.denominatorSlotId, path: s.path || '', imageFile: s.imageFile || '',
@@ -1505,7 +1514,7 @@
       const id = b.id || `blot-${bi + 1}`;
       return {
         id, name: b.name || `第 ${bi + 1} 块胶`,
-        lanes: Array.isArray(b.lanes) ? b.lanes.map(l => ({ laneIndex: Number(l.laneIndex), group: l.group || '对照组', included: l.included !== false })) : [],
+        lanes: Array.isArray(b.lanes) ? b.lanes.map(l => ({ laneIndex: Number(l.laneIndex), group: l.group || defaultControlGroupName(), included: l.included !== false })) : [],
         strips: Array.isArray(b.strips) && b.strips.length ? b.strips.map((s, si) => ({
           ...makeEmptyStrip(id, s.role === 'internal' ? 'internal' : 'target', si + 1),
           slotId: s.slotId || `${id}-${s.role || 'target'}-${si + 1}`,
@@ -1537,7 +1546,7 @@
     state.wbNotebook = {
       blots,
       activeBlotId: blots.some(b => b.id === saved.activeBlotId) ? saved.activeBlotId : blots[0].id,
-      activeBrushGroup: saved.activeBrushGroup || '对照组',
+      activeBrushGroup: saved.activeBrushGroup || defaultControlGroupName(),
       normMode: saved.normMode || 'fold_change_per_blot',
       controlGroup: saved.controlGroup || '',
       mergeBlotIds: Array.isArray(saved.mergeBlotIds) && saved.mergeBlotIds.length ? saved.mergeBlotIds : [blots[0].id],
@@ -1656,11 +1665,22 @@
     });
     return { blotId: blot.name, strips };
   }
+  function nbSaveHint(nb) {
+    return nb.syncStatus === 'saving' ? ' · 正在自动保存…' : nb.syncStatus === 'saved' ? ' · 已自动存盘' : nb.syncStatus === 'error' ? ' · 自动保存失败' : '';
+  }
   function nbScheduleSave() {
     const nb = ensureNotebook();
-    nb.syncStatus = 'saving';
-    if (nbSaveTimer) clearTimeout(nbSaveTimer);
+    const revision = ++nbSaveRevision;
     const projectId = state.project?.projectId;
+    const current = () => revision === nbSaveRevision && projectId === state.project?.projectId;
+    function status(value) {
+      if (!current()) return;
+      nb.syncStatus = value;
+      const st = $('nb-status');
+      if (st) st.textContent = nbComputeResults().statusText + nbSaveHint(nb);
+    }
+    status('saving');
+    if (nbSaveTimer) clearTimeout(nbSaveTimer);
     nbSaveTimer = setTimeout(async () => {
       nbSaveTimer = null;
       if (!state.project || state.project.projectId !== projectId) return;
@@ -1668,16 +1688,17 @@
       const payload = nbSyncPayload(blot);
       try {
         await request('wb_notebook.save', { wbNotebook: nbSerialize() });
-        if (!payload.strips.length) { nb.syncStatus = 'saved'; return; }
+        if (!current()) return;
+        if (!payload.strips.length) { status('saved'); return; }
         const out = await request('wb_slot.sync_blot', payload);
-        if (state.project?.projectId !== projectId) return;
-        nb.syncStatus = 'saved';
+        if (!current()) return;
+        status('saved');
         if (out.wbMeta) state.quant.wbMeta = out.wbMeta;
         if (out.grid) state.wbGrid = out.grid;
         if (out.stats) state.stats = out.stats;
         if (out.projectSaveStage) state.project.saveStage = out.projectSaveStage;
       } catch (_) {
-        nb.syncStatus = 'error';
+        status('error');
       }
     }, 320);
   }
@@ -1757,54 +1778,99 @@
     }
     // Drop stale out-of-order responses so rapid deletes/edits never resurrect old boxes.
     if (!current()) return;
-    nbRollback.delete(strip);
-    strip.previewVersion = out.previewVersion;
-    const keepPreview = out.previewUnchanged === true && !!strip.previewDataURL;
-    Object.assign(strip, {
-      channel: out.channel, rotationDeg: out.rotationDeg, padColor: out.padColor,
-      previewDataURL: keepPreview ? strip.previewDataURL : (out.previewDataURL || strip.previewDataURL),
-      previewWidth: keepPreview ? (strip.previewWidth || out.previewWidth) : out.previewWidth,
-      previewHeight: keepPreview ? (strip.previewHeight || out.previewHeight) : out.previewHeight,
-      fullPreviewDataURL: keepPreview ? strip.fullPreviewDataURL : (out.fullPreviewDataURL || strip.fullPreviewDataURL || out.previewDataURL),
-      sourceWidth: out.sourceWidth || strip.sourceWidth || out.previewWidth,
-      sourceHeight: out.sourceHeight || strip.sourceHeight || out.previewHeight,
-      cropRoi: 'cropRoi' in out ? (out.cropRoi || null) : strip.cropRoi,
-      autoCropped: 'autoCropped' in out ? !!out.autoCropped : strip.autoCropped,
-      boxKind: out.boxKind || strip.boxKind || 'already_cropped',
-      quantMethod: out.quantMethod || out.profile?.quantMethod || strip.quantMethod || 'uniform_box',
-      bitDepth: out.bitDepth || out.profile?.bitDepth || strip.bitDepth || 8,
-      maxVal: out.maxVal || out.profile?.maxVal || strip.maxVal || 255,
-      profile: out.profile,
-      polarity: out.profile?.polarity || strip.polarity,
-      baseline: out.profile?.baseline || strip.baseline,
-      smoothing: out.profile?.smoothing || strip.smoothing,
-      sensitivity: out.profile?.sensitivity ?? strip.sensitivity,
-    });
-    if ('boxW' in patch) strip.boxW = patch.boxW;
-    if ('boxH' in patch) strip.boxH = patch.boxH;
-    if ('bgBandPx' in patch) strip.bgBandPx = patch.bgBandPx;
-    if ('bgMethod' in patch) strip.bgMethod = patch.bgMethod;
-    if ('customBoxes' in patch) strip.customBoxes = patch.customBoxes;
-    if ('firstLaneMarker' in patch) strip.firstLaneMarker = !!patch.firstLaneMarker;
-    if (patch.resetBoxes || patch.autoDetectBoxes) { strip.customBoxes = null; strip.boxW = null; strip.boxH = null; strip.selectedBoxNum = null; }
-    if (Array.isArray(patch.customBoxes) && patch.customBoxes.length === 0) {
-      strip.boxW = null; strip.boxH = null; strip.selectedBoxNum = null; strip.markerBandNumbers = [];
-    } else if (patch.rotationDeg != null && out.profile?.quantMethod === 'uniform_box' && Array.isArray(out.profile.bands)) {
-      if (out.profile.bands.length === 0) { strip.customBoxes = []; strip.boxW = null; strip.boxH = null; }
-      else { strip.customBoxes = out.profile.bands.map(b => ({ cx: b.cx, cy: b.cy })); }
+    const prevUrl = strip.previewDataURL;
+    const nextUrl = out.previewDataURL;
+    const keepPreview = out.previewUnchanged === true && !!prevUrl;
+    if (!keepPreview && nextUrl && nextUrl !== prevUrl && typeof Image === 'function') {
+      let decodeFailed = false;
+      try {
+        const pre = new Image();
+        pre.src = nextUrl;
+        if (typeof pre.decode === 'function') await pre.decode();
+      } catch (_) {
+        decodeFailed = true;
+      }
+      if (!current()) return;
+      if (decodeFailed) {
+        const prior = nbRollback.get(strip);
+        if (prior) Object.assign(strip, prior);
+        nbRollback.delete(strip);
+        nbPreviewRotate(slotId, strip.rotationDeg);
+        if (!nbPatchStripCard(slotId)) nbPreserveScroll(renderWbNotebook);
+        else nbPatchResults();
+        toast('条带预览解码失败，已保留上次结果，请重试');
+        return;
+      }
     }
-    if (out.profile?.quantMethod === 'uniform_box' && Array.isArray(out.profile.bands) && out.profile.bands.length > 0) {
-      strip.boxW = out.profile.boxW || strip.boxW;
-      strip.boxH = out.profile.boxH || strip.boxH;
+    const commitSwap = () => {
+      if (!current()) return;
+      nbRollback.delete(strip);
+      strip.previewVersion = out.previewVersion;
+      Object.assign(strip, {
+        channel: out.channel, rotationDeg: out.rotationDeg, padColor: out.padColor,
+        previewDataURL: keepPreview ? strip.previewDataURL : (out.previewDataURL || strip.previewDataURL),
+        previewWidth: keepPreview ? (strip.previewWidth || out.previewWidth) : out.previewWidth,
+        previewHeight: keepPreview ? (strip.previewHeight || out.previewHeight) : out.previewHeight,
+        fullPreviewDataURL: keepPreview ? strip.fullPreviewDataURL : (out.fullPreviewDataURL || strip.fullPreviewDataURL || out.previewDataURL),
+        sourceWidth: out.sourceWidth || strip.sourceWidth || out.previewWidth,
+        sourceHeight: out.sourceHeight || strip.sourceHeight || out.previewHeight,
+        cropRoi: 'cropRoi' in out ? (out.cropRoi || null) : strip.cropRoi,
+        autoCropped: 'autoCropped' in out ? !!out.autoCropped : strip.autoCropped,
+        boxKind: out.boxKind || strip.boxKind || 'already_cropped',
+        quantMethod: out.quantMethod || out.profile?.quantMethod || strip.quantMethod || 'uniform_box',
+        bitDepth: out.bitDepth || out.profile?.bitDepth || strip.bitDepth || 8,
+        maxVal: out.maxVal || out.profile?.maxVal || strip.maxVal || 255,
+        profile: out.profile,
+        polarity: out.profile?.polarity || strip.polarity,
+        baseline: out.profile?.baseline || strip.baseline,
+        smoothing: out.profile?.smoothing || strip.smoothing,
+        sensitivity: out.profile?.sensitivity ?? strip.sensitivity,
+      });
+      if ('cropRoi' in patch || patch.peakRedrawDone) strip.peakDrawMode = false;
+      if ('boxW' in patch) strip.boxW = patch.boxW;
+      if ('boxH' in patch) strip.boxH = patch.boxH;
+      if ('bgBandPx' in patch) strip.bgBandPx = patch.bgBandPx;
+      if ('bgMethod' in patch) strip.bgMethod = patch.bgMethod;
+      if ('customBoxes' in patch) strip.customBoxes = patch.customBoxes;
+      if ('firstLaneMarker' in patch) strip.firstLaneMarker = !!patch.firstLaneMarker;
+      if (patch.resetBoxes || patch.autoDetectBoxes) { strip.customBoxes = null; strip.boxW = null; strip.boxH = null; strip.selectedBoxNum = null; }
+      if (Array.isArray(patch.customBoxes) && patch.customBoxes.length === 0) {
+        strip.boxW = null; strip.boxH = null; strip.selectedBoxNum = null; strip.markerBandNumbers = [];
+      } else if (patch.rotationDeg != null && out.profile?.quantMethod === 'uniform_box' && Array.isArray(out.profile.bands)) {
+        if (out.profile.bands.length === 0) { strip.customBoxes = []; strip.boxW = null; strip.boxH = null; }
+        else { strip.customBoxes = out.profile.bands.map(b => ({ cx: b.cx, cy: b.cy })); }
+      }
+      if (out.profile?.quantMethod === 'uniform_box' && Array.isArray(out.profile.bands) && out.profile.bands.length > 0) {
+        strip.boxW = out.profile.boxW || strip.boxW;
+        strip.boxH = out.profile.boxH || strip.boxH;
+      }
+      if (patch.quantMethod === 'profile_peak') {
+        strip.expanded = true;
+        strip.drawerTab = 'splits';
+      }
+      if (patch.equalSplitCount) strip._keepEmptySegments = true;
+      if (patch.resetSplits) { strip.selectedSplit = null; strip._keepEmptySegments = false; strip._savedBoundaries = null; strip._savedManualSplits = false; }
+      if (!blot.lanes.length && (out.profile?.peakCount || 0) > 0) nbEnsureLanesForCount(blot, out.profile.peakCount);
+      nbScheduleSave();
+      const pendingRot = nbRotPending.get(slotId);
+      if (!keepPreview && nextUrl && nextUrl !== prevUrl && !pendingRot?.timer) {
+        for (const imgId of [`nb-img-${slotId}`, `nb-drawer-img-${slotId}`]) {
+          const imgEl = $(imgId);
+          if (imgEl && imgEl.getAttribute?.('src') !== nextUrl) {
+            imgEl.setAttribute?.('src', nextUrl);
+            if (imgEl.style) imgEl.style.transform = '';
+          }
+        }
+      }
+      if (!nbPatchStripCard(slotId)) nbPreserveScroll(renderWbNotebook);
+      else nbPatchResults();
+      if (pendingRot) nbPreviewRotate(slotId, pendingRot.targetDeg);
+    };
+    if (!keepPreview && nextUrl && nextUrl !== prevUrl && typeof requestAnimationFrame === 'function') {
+      await new Promise(resolve => requestAnimationFrame(() => { commitSwap(); resolve(); }));
+    } else {
+      commitSwap();
     }
-    if (patch.equalSplitCount) strip._keepEmptySegments = true;
-    if (patch.resetSplits) { strip.selectedSplit = null; strip._keepEmptySegments = false; strip._savedBoundaries = null; strip._savedManualSplits = false; }
-    if (!blot.lanes.length && (out.profile?.peakCount || 0) > 0) nbEnsureLanesForCount(blot, out.profile.peakCount);
-    nbScheduleSave();
-    if (!nbPatchStripCard(slotId)) nbPreserveScroll(renderWbNotebook);
-    else nbPatchResults();
-    const pendingRot = nbRotPending.get(slotId);
-    if (pendingRot) nbPreviewRotate(slotId, pendingRot.targetDeg);
   }
   async function nbSendToPrism() {
     const nb = ensureNotebook();
@@ -1966,7 +2032,7 @@
   }
   function nbStripOverlayHtml(strip) {
     const profile = strip.profile;
-    if (!profile?.boundaries?.length) return '';
+    if (!profile) return '';
     const { start, span } = nbStripRoiSpan(strip);
     const sid = esc(strip.slotId);
     const sel = strip.selectedSplit;
@@ -1976,6 +2042,17 @@
       return `<div class="wb-nb-strip-overlay-line ${isSel ? 'is-selected' : ''}" data-nb-split-drag="${pos}" data-nb-slot="${sid}" style="left:${pct.toFixed(2)}%"><button type="button" class="wb-nb-strip-overlay-del" data-nb-split-del="${pos}" data-nb-slot="${sid}" aria-label="删除分割线">×</button></div>`;
     }).join('');
     return `<div class="wb-nb-strip-overlay" data-nb-strip-overlay="${sid}" data-min-x="${start}" data-span-x="${span}"><div class="wb-nb-strip-ghost" data-nb-strip-ghost="${sid}" hidden></div>${lines}</div>`;
+  }
+  function nbPeakRoiBoxHtml(strip) {
+    if (!strip?.profile || strip.profile?.quantMethod !== 'profile_peak') return '';
+    const sid = esc(strip.slotId);
+    if (strip.peakDrawMode) {
+      return `<div class="wb-nb-peak-roi-box is-draw-mode" data-nb-peak-draw="${sid}"><div class="wb-nb-peak-roi-draft" data-nb-peak-draft="${sid}" hidden></div><span class="wb-nb-peak-pill" data-nb-peak-pill="${sid}">按住左键拉出波峰测区大方框（Esc 取消）</span></div>`;
+    }
+    const handles = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].map(d =>
+      `<span class="wb-nb-peak-handle" data-nb-peak-handle="${d}" data-nb-slot="${sid}" title="拖拉调整波峰测区大方框"></span>`
+    ).join('');
+    return `<div class="wb-nb-peak-roi-box" data-nb-peak-roi="${sid}">${handles}<span class="wb-nb-peak-pill" data-nb-peak-pill="${sid}" hidden></span></div>`;
   }
   function nbGetRoi(strip) {
     const p = strip?.profile || {};
@@ -2264,6 +2341,87 @@
     document.getElementById?.('wb-nb-ctx-menu')?.remove?.();
     document.getElementById?.('wb-nb-ctx-sub')?.remove?.();
   }
+  function nbOpenGroupCtxMenu(groupName, clientX, clientY) {
+    if (typeof document === 'undefined' || !document.createElement) return false;
+    nbCloseCtxMenu();
+    const meta = savedWbGroups().find(g => g.name.toLowerCase() === String(groupName || '').trim().toLowerCase());
+    const canDel = !!(meta && !meta.builtin);
+    nbCtxState = { slotId: '__group__', groupName: String(groupName || ''), x: clientX, y: clientY };
+    const menu = document.createElement('div');
+    menu.id = 'wb-nb-ctx-menu';
+    menu.className = 'wb-nb-ctx-menu';
+    menu.setAttribute?.('role', 'menu');
+    menu.innerHTML = `<button type="button" class="wb-nb-ctx-item" data-nb-grp-ctx="rename">重命名分组</button>
+      <button type="button" class="wb-nb-ctx-item is-danger" data-nb-grp-ctx="delete" ${canDel ? '' : 'disabled'}>删除分组</button>`;
+    document.body?.appendChild?.(menu);
+    const vw = (typeof window !== 'undefined' && window.innerWidth) || 1280;
+    const vh = (typeof window !== 'undefined' && window.innerHeight) || 800;
+    const mw = menu.offsetWidth || 168, mh = menu.offsetHeight || 76;
+    menu.style.left = `${Math.round(Math.max(8, Math.min(vw - mw - 8, Number(clientX || 0))))}px`;
+    menu.style.top = `${Math.round(Math.max(8, Math.min(vh - mh - 8, Number(clientY || 0))))}px`;
+    return true;
+  }
+  async function nbRenameGroup(oldName, newName) {
+    const oldClean = String(oldName || '').trim();
+    const newClean = String(newName || '').trim();
+    const nb = ensureNotebook();
+    nb.renamingGroup = null;
+    if (!oldClean || !newClean || newClean === oldClean) { render(); return false; }
+    if (newClean.length > 40) { toast('分组名称需为 1–40 个字符'); render(); return false; }
+    const dup = groupChoices().some(g => g.toLowerCase() !== oldClean.toLowerCase() && g.toLowerCase() === newClean.toLowerCase());
+    if (dup) { toast(`分组「${newClean}」已存在`); render(); return false; }
+    const oldLow = oldClean.toLowerCase();
+    const saved = savedWbGroups().find(g => g.name.toLowerCase() === oldLow);
+    const isBuiltinCtrl = (saved?.builtinKey || (saved?.builtin ? saved.name : '')) === '对照组';
+    const prevLaneGroups = [];
+    for (const blot of nb.blots) {
+      for (const lane of blot.lanes || []) {
+        prevLaneGroups.push({ lane, group: lane.group });
+      }
+    }
+    const prevBrush = nb.activeBrushGroup;
+    const prevCtrl = nb.controlGroup;
+    const prevQuantGroup = state.quant.group;
+    const prevGroupList = state.quant.groupList;
+    const prevBandGroups = bands().map(b => ({ b, group: b.group }));
+    const prevPresets = state.userPresets;
+    for (const blot of nb.blots) {
+      for (const lane of blot.lanes || []) {
+        if (String(lane.group || '').trim().toLowerCase() === oldLow) lane.group = newClean;
+      }
+    }
+    if (String(nb.activeBrushGroup || '').trim().toLowerCase() === oldLow) nb.activeBrushGroup = newClean;
+    const curCtrlLow = String(nb.controlGroup || '').trim().toLowerCase();
+    if (curCtrlLow === oldLow || (!curCtrlLow && isBuiltinCtrl)) nb.controlGroup = newClean;
+    if (String(state.quant.group || '').trim().toLowerCase() === oldLow) state.quant.group = newClean;
+    const parts = groupNames();
+    if (parts.some(p => p.toLowerCase() === oldLow)) {
+      state.quant.groupList = parts.map(p => p.toLowerCase() === oldLow ? newClean : p).join(', ');
+    }
+    for (const b of bands()) {
+      if (String(b.group || '').trim().toLowerCase() === oldLow) b.group = newClean;
+    }
+    try {
+      const out = saved
+        ? await request('presets.wb_group', { action: 'rename', oldName: saved.name, newName: newClean })
+        : await request('presets.wb_group', { action: 'upsert', name: newClean });
+      if (out && Array.isArray(out.wbGroups)) state.userPresets = out;
+    } catch (err) {
+      for (const item of prevLaneGroups) item.lane.group = item.group;
+      nb.activeBrushGroup = prevBrush;
+      nb.controlGroup = prevCtrl;
+      state.quant.group = prevQuantGroup;
+      state.quant.groupList = prevGroupList;
+      for (const item of prevBandGroups) item.b.group = item.group;
+      state.userPresets = prevPresets;
+      toast(err?.message || '重命名分组失败，已恢复原名称');
+      render();
+      return false;
+    }
+    nbScheduleSave();
+    render();
+    return true;
+  }
   function nbRenderCtxSubmenu(anchorEl) {
     if (typeof document === 'undefined' || !nbCtxState || !document.createElement) return;
     document.getElementById?.('wb-nb-ctx-sub')?.remove?.();
@@ -2293,6 +2451,7 @@
     if (!hit?.strip?.profile) return false;
     nbCloseCtxMenu();
     const s = hit.strip;
+    const curQm = s.profile.quantMethod === 'profile_peak' ? 'profile_peak' : 'uniform_box';
     const allBands = s.profile.bands || [];
     const hasBoxes = allBands.length > 0;
     const bNum = bandNumber != null ? Number(bandNumber) : null;
@@ -2302,16 +2461,23 @@
     menu.id = 'wb-nb-ctx-menu';
     menu.className = 'wb-nb-ctx-menu';
     menu.setAttribute?.('role', 'menu');
-    const boxItems = bNum != null
-      ? `<button type="button" class="wb-nb-ctx-item is-danger" data-nb-ctx="delete-box">删除此框</button>
-         <button type="button" class="wb-nb-ctx-item" data-nb-ctx="toggle-marker">${isMarker ? '取消 Marker' : '标为 Marker（忽略）'}</button>
-         <div class="wb-nb-ctx-sep"></div>` : '';
-    menu.innerHTML = `${boxItems}
-      <button type="button" class="wb-nb-ctx-item" data-nb-ctx="clear-boxes" ${hasBoxes ? '' : 'disabled'}>清空全部框</button>
-      <button type="button" class="wb-nb-ctx-item" data-nb-ctx="auto-detect">自动找条带</button>
-      <button type="button" class="wb-nb-ctx-item" data-nb-ctx-sub="qmethod"><span>切换测量方式</span><span class="wb-nb-ctx-arrow">▸</span></button>
-      <div class="wb-nb-ctx-sep"></div>
-      <button type="button" class="wb-nb-ctx-item" data-nb-ctx="reset-zoom">复位缩放 100%</button>`;
+    if (curQm === 'profile_peak') {
+      menu.innerHTML = `<button type="button" class="wb-nb-ctx-item" data-nb-ctx="peak-redraw">重画波峰大方框</button>
+        <button type="button" class="wb-nb-ctx-item" data-nb-ctx="peak-reset-roi" ${s.cropRoi ? '' : 'disabled'}>复位波峰测区为全图</button>
+        <div class="wb-nb-ctx-sep"></div>
+        <button type="button" class="wb-nb-ctx-item" data-nb-ctx-sub="qmethod"><span>切换测量方式</span><span class="wb-nb-ctx-arrow">▸</span></button>`;
+    } else {
+      const boxItems = bNum != null
+        ? `<button type="button" class="wb-nb-ctx-item is-danger" data-nb-ctx="delete-box">删除此框</button>
+           <button type="button" class="wb-nb-ctx-item" data-nb-ctx="toggle-marker">${isMarker ? '取消 Marker' : '标为 Marker（忽略）'}</button>
+           <div class="wb-nb-ctx-sep"></div>` : '';
+      menu.innerHTML = `${boxItems}
+        <button type="button" class="wb-nb-ctx-item" data-nb-ctx="clear-boxes" ${hasBoxes ? '' : 'disabled'}>清空全部框</button>
+        <button type="button" class="wb-nb-ctx-item" data-nb-ctx="auto-detect">自动找条带</button>
+        <button type="button" class="wb-nb-ctx-item" data-nb-ctx-sub="qmethod"><span>切换测量方式</span><span class="wb-nb-ctx-arrow">▸</span></button>
+        <div class="wb-nb-ctx-sep"></div>
+        <button type="button" class="wb-nb-ctx-item" data-nb-ctx="reset-zoom">复位缩放 100%</button>`;
+    }
     document.body?.appendChild?.(menu);
     const vw = (typeof window !== 'undefined' && window.innerWidth) || 1280;
     const vh = (typeof window !== 'undefined' && window.innerHeight) || 800;
@@ -2443,7 +2609,7 @@
     const sec = $('nb-results-section');
     if (!sec || !('innerHTML' in sec)) return false;
     const nb = ensureNotebook(), blot = nbActiveBlot(), res = nbComputeResults();
-    const saveHint = nb.syncStatus === 'saving' ? ' · 正在自动保存…' : nb.syncStatus === 'saved' ? ' · 已自动存盘' : nb.syncStatus === 'error' ? ' · 自动存盘重试中' : '';
+    const saveHint = nbSaveHint(nb);
     sec.innerHTML = nbResultsInnerHtml(nb, blot, res);
     const st = $('nb-status');
     if (st) { st.textContent = res.statusText + saveHint; st.className = `wb-nb-status is-${res.statusTone}`; }
@@ -2471,13 +2637,18 @@
     const nextEl = tmp.firstElementChild || tmp.firstChild;
     if (!nextEl) return false;
     // Reuse unchanged <img> DOM elements to eliminate async decode flicker & scroll collapse.
+    const expectedCardSrc = (strip.profile?.quantMethod === 'profile_peak' && strip.peakDrawMode)
+      ? (strip.fullPreviewDataURL || strip.previewDataURL)
+      : strip.previewDataURL;
     const nextCardImg = nextEl.querySelector?.(`#nb-img-${slotId}`);
-    if (oldCardImg && nextCardImg && oldCardImg.getAttribute?.('src') === strip.previewDataURL) {
+    const nextCardSrc = nextCardImg?.getAttribute?.('src') || expectedCardSrc;
+    if (oldCardImg && nextCardImg && nextCardSrc && oldCardImg.getAttribute?.('src') === nextCardSrc) {
       oldCardImg.style.cssText = nextCardImg.style.cssText;
       nextCardImg.replaceWith(oldCardImg);
     }
     const nextDrawerImg = nextEl.querySelector?.(`#nb-drawer-img-${slotId}`);
-    if (oldDrawerImg && nextDrawerImg && oldDrawerImg.getAttribute?.('src') === strip.previewDataURL) {
+    const nextDrawerSrc = nextDrawerImg?.getAttribute?.('src') || strip.previewDataURL;
+    if (oldDrawerImg && nextDrawerImg && nextDrawerSrc && oldDrawerImg.getAttribute?.('src') === nextDrawerSrc) {
       oldDrawerImg.style.cssText = nextDrawerImg.style.cssText;
       nextDrawerImg.replaceWith(oldDrawerImg);
     }
@@ -2488,6 +2659,8 @@
     const savedRoiSL = oldRoiVp ? Number(oldRoiVp.scrollLeft || 0) : 0;
     const savedRoiST = oldRoiVp ? Number(oldRoiVp.scrollTop || 0) : 0;
     oldEl.replaceWith(nextEl);
+    const toggles = document.querySelectorAll?.('[data-auto-crop-toggle]') || [];
+    Array.from(toggles).forEach((el, i) => { el.id = i ? 'nb-auto-crop-toggle-' + i : 'nb-auto-crop-toggle'; });
     const newCardVp = nextEl.querySelector?.(`[data-nb-card-viewport="${slotId}"]`);
     if (newCardVp && (savedCardSL || savedCardST)) { newCardVp.scrollLeft = savedCardSL; newCardVp.scrollTop = savedCardST; }
     const newRoiVp = nextEl.querySelector?.(`[data-roi-viewport="${slotId}"]`);
@@ -2527,8 +2700,10 @@
     const allBands = nbAllStripBands(strip);
     const { x0: roiX, w: roiW } = nbStripImgXSpan(strip);
     const bubbles = allBands.map(b => {
-      const rel = ((b.left + b.right) / 2 - roiX) / roiW;
-      const pct = Math.max(1.5, Math.min(98.5, rel * 100));
+      const rel = qMethod === 'uniform_box' && b.box
+        ? (b.box.x + b.box.width / 2 - roiX) / (roiW + 1)
+        : ((b.left + b.right) / 2 - roiX) / roiW;
+      const pct = Math.max(0, Math.min(100, rel * 100));
       if (b.isMarker) {
         return `<span class="wb-nb-bubble is-marker" data-nb-bubble-marker="${b.number}" data-nb-rel="${rel.toFixed(4)}" style="left:${pct.toFixed(2)}%" title="Marker（已忽略，不编号不参与计算）">M</span>`;
       }
@@ -2626,7 +2801,10 @@
       ${visualBar}
       <div class="wb-nb-marker-bar"><span>点此忽略蛋白 Marker（其余自动从 L1 顺排）：</span>${markerPills}</div>
       ${interactiveCanvas}`;
+    const autoCropOn = state.userPresets?.wbAutoCrop !== false;
+    const firstDrawer = blot.strips.find(s => s.expanded && s.path);
     const drawer = strip.expanded ? `<div class="wb-nb-drawer" id="nb-drawer-${slotId}">
+      <label class="wb-nb-autocrop-toggle" title="开启后导入 4:3 大图会自动聚焦膜区；关闭则保留完整原图由你手动框选"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="checkbox" data-auto-crop-toggle id="nb-auto-crop-toggle${firstDrawer === strip ? '' : '-' + slotId}" ${autoCropOn ? 'checked' : ''}><span>自动框选条带</span></label>
       <div class="wb-nb-drawer-tabs" role="tablist" aria-label="微调工具切换">
         <button type="button" class="wb-nb-drawer-tab ${activeDrawerTab === 'splits' ? 'is-active' : ''}" data-nb-drawer-tab="${slotId}|splits">① 调分割线与波峰</button>
         <button type="button" class="wb-nb-drawer-tab ${activeDrawerTab === 'crop' ? 'is-active' : ''}" data-nb-drawer-tab="${slotId}|crop">② 重新框选原图区域</button>
@@ -2651,15 +2829,16 @@
     const cardDispH = Math.max(96, Math.round(roiInfo.height * cardScale));
     const cardWorldW = Math.max(1, Math.round(cardDispW * cZoom));
     const cardWorldH = Math.max(1, Math.round(cardDispH * cZoom));
+    const bandStrip = `<div class="wb-nb-band-strip"><div class="wb-nb-bubble-layer">${bubbles}</div></div>`;
     const cardCanvasHtml = qMethod === 'uniform_box'
       ? `<div class="wb-nb-card-viewport ${spaceHeld ? 'is-space-pan' : ''}" data-nb-card-viewport="${slotId}" data-nb-canvas="${slotId}" data-base-w="${cardDispW}" data-base-h="${cardDispH}">
           <div class="wb-nb-card-world" data-nb-card-world="${slotId}" data-base-w="${cardDispW}" data-base-h="${cardDispH}" style="width:${cardWorldW}px;height:${cardWorldH}px">
             <div class="wb-nb-strip-img-stage" data-nb-img-stage="${slotId}">
               <img id="nb-img-${slotId}" draggable="false" src="${strip.previewDataURL}" style="${visFilter}" alt="${esc(strip.proteinName || strip.imageFile)}">${cardBoxOverlay}
-            </div>
+            </div>${bubbles ? bandStrip : ''}
           </div>
         </div>`
-      : `<div class="wb-nb-strip-canvas" data-nb-canvas="${slotId}"><div class="wb-nb-strip-stage ${strip.cropRoi ? '' : 'is-tight'}" style="position:relative"><img id="nb-img-${slotId}" draggable="false" src="${strip.previewDataURL}" style="${visFilter}" alt="${esc(strip.proteinName || strip.imageFile)}">${cardBoxOverlay}</div><div class="wb-nb-band-strip"><div class="wb-nb-bubble-layer">${bubbles}</div></div></div>`;
+      : `<div class="wb-nb-strip-canvas" data-nb-canvas="${slotId}"><div class="wb-nb-strip-stage ${strip.cropRoi && !strip.peakDrawMode ? '' : 'is-tight'}" style="position:relative"><img id="nb-img-${slotId}" draggable="false" src="${strip.peakDrawMode ? (strip.fullPreviewDataURL || strip.previewDataURL) : strip.previewDataURL}" style="${visFilter}" alt="${esc(strip.proteinName || strip.imageFile)}">${strip.peakDrawMode ? '' : nbStripOverlayHtml(strip)}${nbPeakRoiBoxHtml(strip)}</div>${bandStrip}</div>`;
     return `<div class="wb-nb-strip ${isInternal ? 'is-internal' : 'is-target'} ${mismatch ? 'is-mismatch' : ''}" data-nb-strip="${slotId}">
       <div class="wb-nb-strip-hd">
         <div class="wb-nb-strip-meta"><span class="wb-nb-role-tag">${roleTag}</span>${nameHtml}${cropBadge}${bitBadge}${markerBadge}${satStripBadge}${quickChips}
@@ -2687,7 +2866,11 @@
     const modeTabs = Object.keys(modeTabLabels).map(mode => `<button class="mode-btn ${state.quant.mode === mode ? 'is-active' : ''}" data-quant-mode="${mode}">${modeTabLabels[mode]}</button>`).join('');
     const blotTabs = nb.blots.map(b => `<button type="button" class="wb-nb-blot-tab ${b.id === blot.id ? 'is-active' : ''}" data-nb-blot="${esc(b.id)}">${esc(b.name)}</button>`).join('');
     const loadedStrips = blot.strips.filter(s => s.path && s.profile);
-    const brushChips = choices.slice(0, 5).map(name => `<button type="button" class="wb-nb-brush ${nb.activeBrushGroup === name ? 'is-active' : ''}" data-nb-brush="${esc(name)}" style="--group-color:${colorFor(name, choices)}"><i></i>${esc(name)}</button>`).join('');
+    const brushChips = choices.slice(0, 5).map(name =>
+      nb.renamingGroup === name
+        ? `<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="wb-nb-brush-rename" id="nb-group-rename-input" data-nb-group-rename="${esc(name)}" value="${esc(name)}" aria-label="重命名分组">`
+        : `<button type="button" class="wb-nb-brush ${nb.activeBrushGroup === name ? 'is-active' : ''}" data-nb-brush="${esc(name)}" style="--group-color:${colorFor(name, choices)}" title="单击选画笔 · 双击或右键改名"><i></i>${esc(name)}</button>`
+    ).join('');
     const lanesHtml = blot.lanes.length ? `<div class="wb-nb-lane-rail">${blot.lanes.map(l => {
       const excl = l.included === false;
       return `<div class="wb-nb-lane-card ${excl ? 'is-excluded' : ''}" data-nb-lane="${l.laneIndex}" style="--group-color:${colorFor(l.group, choices)}">
@@ -2697,13 +2880,13 @@
       </div>`;
     }).join('')}</div>` : '<div class="work-muted" style="font-size:12px">放入第一张条带图后，自动按检出条带数生成 L1…LN 上样孔位。</div>';
     const legacyRows = quantImageRows();
-    const saveHint = nb.syncStatus === 'saving' ? ' · 正在自动保存…' : nb.syncStatus === 'saved' ? ' · 已自动存盘' : nb.syncStatus === 'error' ? ' · 自动存盘重试中' : '';
-    const autoCropOn = !!state.userPresets?.wbAutoCrop;
+    const saveHint = nbSaveHint(nb);
+
     $('stage').innerHTML = `<div class="work-content"><div class="quant-head"><div class="mode-seg">${modeTabs}</div><span class="pill p-info">一页式 WB 实验记录本 · ImageJ 金标准等宽框</span></div>
       <div class="wb-nb" id="wb-notebook">
         <div class="wb-nb-topbar">
           <div class="wb-nb-blots">${blotTabs}<button type="button" class="btn btn-sm" id="nb-add-blot" data-action="nb-add-blot">＋ 加一块重复胶</button>
-            <label class="wb-nb-autocrop-toggle" title="开启后导入 4:3 大图会自动聚焦膜区；关闭则保留完整原图由你手动框选"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="checkbox" id="nb-auto-crop-toggle" ${autoCropOn ? 'checked' : ''}><span>自动框选条带</span></label></div>
+            </div>
           <div class="wb-nb-top-right">
             <span class="wb-nb-status is-${res.statusTone}" id="nb-status">${esc(res.statusText + saveHint)}</span>
             <button type="button" class="btn btn-primary" id="nb-send-prism-top" data-action="nb-send-prism" ${res.ok && !nb.sendingToPrism ? '' : 'disabled'}>${nb.sendingToPrism ? '正在送达 Prism…' : '送到 Prism 精修与出图 →'}</button>
@@ -2743,15 +2926,14 @@
         });
       }
     }
-    if (typeof document.querySelectorAll === 'function') {
-      document.querySelectorAll('.wb-nb-strip-stage img').forEach(img => {
-        if (!img.complete) img.addEventListener?.('load', nbAlignBubblesToImage, { once: true });
-      });
-    }
     nbAlignBubblesToImage();
     if (nb.renamingSlotId) {
       const inp = $('nb-rename-input');
       if (inp) { inp.focus(); inp.select?.(); }
+    }
+    if (nb.renamingGroup) {
+      const ginp = $('nb-group-rename-input');
+      if (ginp) { ginp.focus(); ginp.select?.(); }
     }
   }
   function wbBlotSummaryHtml() {
@@ -3537,9 +3719,10 @@
       else if (el.dataset.action === 'image-select' && el.value) await openImage(el.value, state.quant.channel);
       else if (el.id === 'quant-channel' && el.value) await openImage(state.image?.path, el.value);
       else if (el.id === 'quant-group') state.quant.group = el.value;
-      else if (el.id === 'nb-auto-crop-toggle') {
+      else if (el.id === 'nb-auto-crop-toggle' || el.hasAttribute?.('data-auto-crop-toggle')) {
         const out = await call('presets.settings', { wbAutoCrop: !!el.checked });
         if (out && typeof out === 'object') state.userPresets = out;
+        for (const control of document.querySelectorAll?.('[data-auto-crop-toggle]') || []) control.checked = !!out.wbAutoCrop;
         toast(el.checked ? '已开启自动框选：导入新 4:3 大图将自动聚焦膜区' : '已关闭自动框选：导入新图将保留完整原图');
       }
       else if (el.dataset.nbPickImage && el.value) await nbOpenStripImage(el.dataset.nbPickImage, el.value);
@@ -3712,6 +3895,9 @@
     }
   });
   document.addEventListener('blur', event => {
+    if (event.target?.dataset?.nbGroupRename && !composing && ensureNotebook().renamingGroup) {
+      void nbRenameGroup(event.target.dataset.nbGroupRename, event.target.value);
+    }
     if (event.target.id === 'rotation-number') window.getSelection?.()?.removeAllRanges();
     if (event.target.id === 'rotation-number' && !composing) return submitRotation(event.target);
   }, true);
@@ -3737,6 +3923,25 @@
         return;
       }
       return;
+    }
+    if (el?.dataset?.nbGroupRename) {
+      if (key === 'Enter') {
+        event.preventDefault();
+        return void nbRenameGroup(el.dataset.nbGroupRename, el.value);
+      } else if (key === 'Escape') {
+        event.preventDefault();
+        ensureNotebook().renamingGroup = null;
+        render();
+      }
+      return;
+    }
+    if (key === 'Escape' && state.scene === 'wb' && state.quant.mode === 'wb') {
+      const drawingStrip = nbActiveBlot()?.strips?.find?.(s => s.peakDrawMode);
+      if (drawingStrip) {
+        drawingStrip.peakDrawMode = false;
+        if (!nbPatchStripCard(drawingStrip.slotId)) nbPreserveScroll(renderWbNotebook);
+        return;
+      }
     }
     if (el?.dataset?.nbRename) {
       if (key === 'Enter') {
@@ -3809,7 +4014,14 @@
     const nbBlotTab = event.target.closest('[data-nb-blot]');
     if (nbBlotTab) { ensureNotebook().activeBlotId = nbBlotTab.dataset.nbBlot; render(); return; }
     const nbBrush = event.target.closest('[data-nb-brush]');
-    if (nbBrush) { ensureNotebook().activeBrushGroup = nbBrush.dataset.nbBrush; render(); return; }
+    if (nbBrush) {
+      const picked = nbBrush.dataset.nbBrush;
+      ensureNotebook().activeBrushGroup = picked;
+      for (const b of document.querySelectorAll?.('[data-nb-brush]') || []) {
+        b.classList?.toggle('is-active', b.dataset.nbBrush === picked);
+      }
+      return;
+    }
     const nbNorm = event.target.closest('[data-nb-norm]');
     if (nbNorm) { ensureNotebook().normMode = nbNorm.dataset.nbNorm; render(); return; }
     const nbTargetTab = event.target.closest('[data-nb-target-tab]');
@@ -3861,6 +4073,21 @@
       nbRenderCtxSubmenu(ctxSubBtn);
       return;
     }
+    const grpCtxItem = event.target.closest?.('[data-nb-grp-ctx]');
+    if (grpCtxItem && nbCtxState?.slotId === '__group__') {
+      const gName = nbCtxState.groupName;
+      const gAct = grpCtxItem.dataset.nbGrpCtx;
+      nbCloseCtxMenu();
+      if (gAct === 'rename') { ensureNotebook().renamingGroup = gName; render(); }
+      else if (gAct === 'delete') {
+        try {
+          const out = await call('presets.wb_group', { action: 'delete', name: gName });
+          if (out && Array.isArray(out.wbGroups)) state.userPresets = out;
+          render();
+        } catch (err) { toast(err?.message || '无法删除该分组'); }
+      }
+      return;
+    }
     const ctxItem = event.target.closest?.('[data-nb-ctx]');
     if (ctxItem && nbCtxState) {
       const ctx = nbCtxState;
@@ -3873,6 +4100,15 @@
       else if (act === 'qmethod|uniform_box') await nbUpdateStrip(ctx.slotId, { quantMethod: 'uniform_box' });
       else if (act === 'qmethod|profile_peak') await nbUpdateStrip(ctx.slotId, { quantMethod: 'profile_peak' });
       else if (act === 'reset-zoom') nbSetCardZoom(ctx.slotId, 1);
+      else if (act === 'peak-redraw') {
+        const hit = nbFindStrip(ctx.slotId);
+        if (hit?.strip) {
+          hit.strip.peakDrawMode = true;
+          if (!nbPatchStripCard(ctx.slotId)) nbPreserveScroll(renderWbNotebook);
+        }
+      } else if (act === 'peak-reset-roi') {
+        await nbUpdateStrip(ctx.slotId, { cropRoi: null, autoCrop: false, resetSplits: true });
+      }
       return;
     }
     const nbAutoDetect = event.target.closest('[data-nb-auto-detect]');
@@ -4199,6 +4435,13 @@
       <div>当前工作区：${esc(LABELS[state.scene] || state.scene)} · 存储阶段：${esc(humanSaveStage(state.project?.saveStage || 'clean'))}</div>`;
   }
   document.addEventListener('dblclick', event => {
+    const brushChip = event.target.closest?.('[data-nb-brush]');
+    if (brushChip && state.scene === 'wb' && state.quant.mode === 'wb') {
+      event.preventDefault?.();
+      ensureNotebook().renamingGroup = brushChip.dataset.nbBrush;
+      render();
+      return;
+    }
     const rn = event.target.closest?.('[data-nb-dbl-rename]');
     if (rn) { ensureNotebook().renamingSlotId = rn.dataset.nbDblRename; render(); return; }
     const sp = event.target.closest?.('[data-nb-split-drag], [data-nb-split-group]');
@@ -4231,6 +4474,12 @@
     }
   });
   document.addEventListener('contextmenu', event => {
+    const brushChip = event.target.closest?.('[data-nb-brush]');
+    if (brushChip && state.scene === 'wb' && state.quant.mode === 'wb') {
+      event.preventDefault?.();
+      nbOpenGroupCtxMenu(brushChip.dataset.nbBrush, event.clientX, event.clientY);
+      return;
+    }
     const prevSvg = event.target.closest?.('.wb-nb-preview-svg');
     if (prevSvg) {
       event.preventDefault?.();
@@ -4257,6 +4506,12 @@
       const sid = sp.dataset.nbSlot;
       const pos = Number(sp.dataset.nbSplitDrag ?? sp.dataset.nbSplitGroup);
       if (sid && Number.isFinite(pos)) nbDeleteSplit(sid, pos).catch(() => {});
+      return;
+    }
+    const peakCanvas = event.target.closest?.('.wb-nb-strip-canvas[data-nb-canvas]');
+    if (peakCanvas) {
+      event.preventDefault?.();
+      nbOpenCtxMenu(peakCanvas.dataset.nbCanvas, null, event.clientX, event.clientY);
     }
   });
   document.addEventListener('pointerover', event => {
@@ -4556,6 +4811,64 @@
       }
       return;
     }
+    // Peak mode full-image big-box redraw.
+    const peakDraw = event.target.closest?.('[data-nb-peak-draw]');
+    if (peakDraw && event.button === 0) {
+      const sid = peakDraw.dataset.nbPeakDraw, hit = nbFindStrip(sid);
+      const stageEl = peakDraw.closest?.('.wb-nb-strip-stage');
+      if (hit?.strip && stageEl && beginDrag(event, peakDraw, completed => {
+        const d = nbPeakRoiDrag; nbPeakRoiDrag = null;
+        if (!d) return;
+        d.boxEl?.classList?.remove('is-dragging');
+        if (completed && d.curRoi && d.curRoi.width >= 12 && d.curRoi.height >= 12) {
+          void nbUpdateStrip(d.slotId, { cropRoi: d.curRoi, quantMethod: 'profile_peak', resetSplits: true, peakRedrawDone: true });
+        }
+      })) {
+        const imgEl = stageEl.querySelector?.(`#nb-img-${sid}`);
+        const imgSrc = imgEl?.getAttribute?.('src') || '';
+        const srcW = Math.max(1, Number(hit.strip.sourceWidth || hit.strip.profile?.width || 1));
+        const srcH = Math.max(1, Number(hit.strip.sourceHeight || hit.strip.profile?.height || 1));
+        const showingFull = !hit.strip.cropRoi || (!!hit.strip.fullPreviewDataURL && imgSrc === hit.strip.fullPreviewDataURL);
+        const drawBase = showingFull ? { x: 0, y: 0, width: srcW, height: srcH } : nbGetRoi(hit.strip);
+        const rect = stageEl.getBoundingClientRect?.() || { left: 0, top: 0, width: 1, height: 1 };
+        const x0 = drawBase.x + Math.max(0, Math.min(1, (event.clientX - rect.left) / Math.max(1, rect.width))) * drawBase.width;
+        const y0 = drawBase.y + Math.max(0, Math.min(1, (event.clientY - rect.top) / Math.max(1, rect.height))) * drawBase.height;
+        peakDraw.classList?.add('is-dragging');
+        nbPeakRoiDrag = { mode: 'draw', pointerId: event.pointerId, slotId: sid, stageEl, boxEl: peakDraw, srcW, srcH, baseRoi: drawBase, startX: x0, startY: y0, curRoi: null, moved: false };
+      }
+      return;
+    }
+    // Peak mode draggable big ROI box edge/corner handles.
+    const peakHandle = event.target.closest?.('[data-nb-peak-handle]');
+    if (peakHandle && event.button === 0) {
+      const sid = peakHandle.dataset.nbSlot, handle = peakHandle.dataset.nbPeakHandle;
+      const boxEl = peakHandle.closest?.('[data-nb-peak-roi]');
+      const stageEl = peakHandle.closest?.('.wb-nb-strip-stage');
+      const hit = nbFindStrip(sid);
+      if (hit?.strip?.profile && boxEl && stageEl && beginDrag(event, peakHandle, completed => {
+        const d = nbPeakRoiDrag; nbPeakRoiDrag = null;
+        if (!d) return;
+        d.boxEl?.classList?.remove('is-dragging');
+        d.stageEl?.classList?.remove('is-peak-resizing');
+        if (completed && d.moved && d.curRoi && d.curRoi.width >= 12 && d.curRoi.height >= 12) {
+          void nbUpdateStrip(d.slotId, { cropRoi: d.curRoi, quantMethod: 'profile_peak', resetSplits: false });
+        } else {
+          if (d.boxEl?.style) { d.boxEl.style.left = '0'; d.boxEl.style.top = '0'; d.boxEl.style.right = '0'; d.boxEl.style.bottom = '0'; d.boxEl.style.width = ''; d.boxEl.style.height = ''; }
+          const pill = d.boxEl?.querySelector?.(`[data-nb-peak-pill="${d.slotId}"]`);
+          if (pill) { pill.hidden = true; pill.setAttribute?.('hidden', ''); }
+        }
+      })) {
+        const roi = nbGetRoi(hit.strip);
+        const srcW = Math.max(1, Number(hit.strip.sourceWidth || hit.strip.profile?.width || roi.width));
+        const srcH = Math.max(1, Number(hit.strip.sourceHeight || hit.strip.profile?.height || roi.height));
+        boxEl.classList?.add('is-dragging');
+        stageEl.classList?.add('is-peak-resizing');
+        nbPeakRoiDrag = { mode: 'resize', handle, pointerId: event.pointerId, slotId: sid, stageEl, boxEl, srcW, srcH, baseRoi: { ...roi }, curRoi: { ...roi }, moved: false };
+        const pill = boxEl.querySelector?.(`[data-nb-peak-pill="${sid}"]`);
+        if (pill) { pill.textContent = `${Math.round(roi.width)} × ${Math.round(roi.height)} px`; pill.hidden = false; pill.removeAttribute?.('hidden'); }
+      }
+      return;
+    }
     const splitHit = event.target.closest?.('[data-nb-split-drag]');
     if (splitHit && !event.target.closest?.('[data-nb-split-del]') && event.button === 0) {
       const sid = splitHit.dataset.nbSlot, origPos = Number(splitHit.dataset.nbSplitDrag);
@@ -4571,8 +4884,10 @@
           const next = nbNextSplitBoundaries(h2.strip, 'move', d.curPos, d.origPos);
           h2.strip.selectedSplit = d.curPos;
           void nbUpdateStrip(d.slotId, { boundaries: next });
+        } else if (d.moved) {
+          nbPatchStripCard(d.slotId);
         } else {
-          render();
+          splitHit.closest?.('.wb-split-group')?.classList.remove('is-dragging');
         }
       })) {
         const { start, end } = nbStripRoiSpan(hit.strip);
@@ -4584,7 +4899,11 @@
           host, minX, maxX, lo, hi, origPos, curPos: origPos, startX: event.clientX, moved: false,
         };
         hit.strip.selectedSplit = origPos;
+        ensureNotebook().selectedBoxSlotId = null;
         ensureNotebook().selectedSplitSlotId = sid;
+        for (const node of document.querySelectorAll?.('.wb-split-group.is-selected, [data-nb-split-drag].is-selected') || []) {
+          node.classList.remove('is-selected');
+        }
         splitHit.closest?.('.wb-split-group')?.classList.add('is-dragging', 'is-selected');
         splitHit.classList?.add('is-selected');
       }
@@ -4724,6 +5043,51 @@
         }
       }
     }
+    if (nbPeakRoiDrag && nbPeakRoiDrag.pointerId === event.pointerId) {
+      const d = nbPeakRoiDrag;
+      const sr = d.stageEl?.getBoundingClientRect?.() || { left: 0, top: 0, width: 1, height: 1 };
+      const rawNx = (event.clientX - sr.left) / Math.max(1, sr.width);
+      const rawNy = (event.clientY - sr.top) / Math.max(1, sr.height);
+      const nx = d.mode === 'draw' ? Math.max(0, Math.min(1, rawNx)) : rawNx;
+      const ny = d.mode === 'draw' ? Math.max(0, Math.min(1, rawNy)) : rawNy;
+      const b = d.baseRoi;
+      const px = b.x + nx * b.width, py = b.y + ny * b.height;
+      let x0 = b.x, y0 = b.y, x1 = b.x + b.width, y1 = b.y + b.height;
+      if (d.mode === 'draw') {
+        x0 = Math.min(d.startX, px); x1 = Math.max(d.startX, px);
+        y0 = Math.min(d.startY, py); y1 = Math.max(d.startY, py);
+        const draft = d.boxEl?.querySelector?.(`[data-nb-peak-draft="${d.slotId}"]`);
+        if (draft) {
+          draft.style.left = `${((x0 - b.x) / Math.max(1, b.width) * 100).toFixed(2)}%`;
+          draft.style.top = `${((y0 - b.y) / Math.max(1, b.height) * 100).toFixed(2)}%`;
+          draft.style.width = `${Math.max(0.5, (x1 - x0) / Math.max(1, b.width) * 100).toFixed(2)}%`;
+          draft.style.height = `${Math.max(0.5, (y1 - y0) / Math.max(1, b.height) * 100).toFixed(2)}%`;
+          draft.hidden = false; draft.removeAttribute?.('hidden');
+        }
+      } else {
+        if (d.handle.includes('w')) x0 = Math.max(0, Math.min(b.x + b.width - 12, px));
+        if (d.handle.includes('e')) x1 = Math.min(d.srcW, Math.max(b.x + 12, px));
+        if (d.handle.includes('n')) y0 = Math.max(0, Math.min(b.y + b.height - 12, py));
+        if (d.handle.includes('s')) y1 = Math.min(d.srcH, Math.max(b.y + 12, py));
+        if (d.boxEl?.style) {
+          d.boxEl.style.left = `${((x0 - b.x) / Math.max(1, b.width) * 100).toFixed(2)}%`;
+          d.boxEl.style.top = `${((y0 - b.y) / Math.max(1, b.height) * 100).toFixed(2)}%`;
+          d.boxEl.style.width = `${((x1 - x0) / Math.max(1, b.width) * 100).toFixed(2)}%`;
+          d.boxEl.style.height = `${((y1 - y0) / Math.max(1, b.height) * 100).toFixed(2)}%`;
+          d.boxEl.style.right = 'auto';
+          d.boxEl.style.bottom = 'auto';
+        }
+      }
+      d.curRoi = {
+        x: Math.round(Math.max(0, x0)), y: Math.round(Math.max(0, y0)),
+        width: Math.round(Math.max(1, Math.min(d.srcW - Math.round(Math.max(0, x0)), x1 - x0))),
+        height: Math.round(Math.max(1, Math.min(d.srcH - Math.round(Math.max(0, y0)), y1 - y0))),
+      };
+      d.moved = true;
+      const pill = d.boxEl?.querySelector?.(`[data-nb-peak-pill="${d.slotId}"]`);
+      if (pill) { pill.textContent = `${d.curRoi.width} × ${d.curRoi.height} px`; pill.hidden = false; pill.removeAttribute?.('hidden'); }
+      return;
+    }
     if (nbSplitDrag && nbSplitDrag.pointerId === event.pointerId) {
       const d = nbSplitDrag;
       const { pos: rawPos } = nbClientToSplitPos(d.host, d.mode, d.minX, d.maxX, event.clientX);
@@ -4743,9 +5107,9 @@
         if (c) c.setAttribute('cx', px.toFixed(1));
         if (tx) tx.setAttribute('x', px.toFixed(1));
       }
-      const ovEl = document.querySelector?.(`[data-nb-strip-overlay="${d.slotId}"]`);
-      const ovLine = ovEl?.querySelector?.(`[data-nb-split-drag="${d.origPos}"]`);
-      if (ovLine) ovLine.style.left = `${pct}%`;
+      for (const node of document.querySelectorAll?.(`[data-nb-strip-overlay="${d.slotId}"] [data-nb-split-drag="${d.origPos}"]`) || []) {
+        node.style.left = `${pct}%`;
+      }
       return;
     }
     if (nbRoiDrag && nbRoiDrag.pointerId === event.pointerId) {
@@ -4844,6 +5208,6 @@
       nbPatchStripCard, nbPatchResults, nbPreserveScroll, nbVisualFilterStyle, nbUniformBoxOverlayHtml,
       computeUniformResize, nbBoxStagePoint, nbSetCardZoom, nbApplyBoxLayout, nbClearBoxes, nbDeleteBox, nbGetRefStripForCopy,
       nbPreviewRotate, nbScheduleRotate, nbSetCardTool,
-      nbApplyOptimisticBoxes, nbOpenCtxMenu, nbCloseCtxMenu });
+      nbApplyOptimisticBoxes, nbOpenCtxMenu, nbCloseCtxMenu, nbRenameGroup, nbPeakRoiBoxHtml, nbOpenGroupCtxMenu });
   }
 })();

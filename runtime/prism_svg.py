@@ -61,6 +61,7 @@ STYLE=dict(palette="nature",errorBars="sd",errorBarDirection="auto",errorBarWidt
            pointShape="by_group",pointSize=3.6,pointOpacity=.85,
            barWidthPct=62,barFillOpacity=.75,barStrokeWidth=1.2,lineWidth=1.8,
            titleFontSize=18,axisLabelFontSize=14,
+           plotWidth=None,plotHeight=None,sigOffsetY=0.0,
            yAxis=dict(mode="auto"),xAxis=dict(mode="auto"),
            xLabel="",yLabel="",legendOn=True,showGrid=False,showNs=False,
            showFittedCurve=True,showConfidenceBand=True,
@@ -91,8 +92,8 @@ def text(g,x,y,value,size=14,anchor="middle",**attrs):
     node(g,"text",x=x,y=y,font_size=size,text_anchor=anchor,**attrs).text=str(value)
 
 
-def line(g,x,y,u,v,color=INK,w=1.4):
-    node(g,"line",x1=x,y1=y,x2=u,y2=v,stroke=color,stroke_width=w)
+def line(g,x,y,u,v,color=INK,w=1.4,**attrs):
+    node(g,"line",x1=x,y1=y,x2=u,y2=v,stroke=color,stroke_width=w,**attrs)
 
 
 def points(xy):
@@ -196,6 +197,13 @@ def validate(st,kind):
             raise ValueError("invalid_"+k)
     if st["pointShape"] not in ALL_POINT_SHAPES:
         raise ValueError("invalid_point_shape")
+    for k,lo,hi in (("plotWidth",240.0,760.0),("plotHeight",160.0,540.0)):
+        val=st.get(k)
+        if val is not None and (not isinstance(val,(int,float)) or isinstance(val,bool) or not lo<=val<=hi):
+            raise ValueError("invalid_"+k)
+    sig_off=st.get("sigOffsetY",0.0)
+    if sig_off is not None and (not isinstance(sig_off,(int,float)) or isinstance(sig_off,bool) or not -120.0<=sig_off<=120.0):
+        raise ValueError("invalid_sigOffsetY")
 
 
 def draw(s,graph):
@@ -293,29 +301,38 @@ def draw(s,graph):
             shape=shapes[i%len(shapes)] if st["pointShape"]=="by_group" else st["pointShape"]
             series.append((name,dict(pointShape=shape,pointSize=st["pointSize"],color=p_colors[i%len(p_colors)],lineWidth=st["lineWidth"]),by_row[i],[]))
     count=len(ids)
-    width=max(640,124+(count*(max(116,60*len(series)) if grouped else 132) if not xy else 0))
-    x0,x1=96,width-36
+    pw=float(st["plotWidth"]) if st.get("plotWidth") is not None else None
+    ph=float(st["plotHeight"]) if st.get("plotHeight") is not None else 300.0
+    sig_off=float(st.get("sigOffsetY") or 0.0)
+    if pw is not None:
+        x0,x1=96,96+pw
+        width=x1+36
+    else:
+        width=max(640,124+(count*(max(116,60*len(series)) if grouped else 132) if not xy else 0))
+        x0,x1=96,width-36
     pitch=(x1-x0)/count
     slot=pitch/len(series) if grouped else pitch
     show_legend=bool(st["legendOn"])
     top=68+22*nlevels+(24*math.ceil(len(series)/4) if show_legend else 0)
-    bottom=top+300
+    bottom=top+ph
     height=bottom+78
     def y(v):
-        return bottom-(v-low)/(high-low)*300
+        return bottom-(v-low)/(high-low)*ph
     def center(i):
         return x0+pitch*(i+.5)
     root=ET.Element("g",fill=INK,attrib={"font-family":"Helvetica, Arial, sans-serif"})
     text(root,width/2,28,st["title"],st["titleFontSize"],font_weight="bold",data_role="chart-title",style="cursor:text")
+    max_tick=max(ticks) if ticks else None
     for tick in ticks:
         pos=y(tick)
         if st["showGrid"]:
             line(root,x0,pos,x1,pos,"#e3e8f0",1)
         line(root,x0-6,pos,x0,pos,INK,1.4)
-        text(root,x0-10,pos+4.5,"%.5g"%tick,12.5,"end")
+        extra_tick={"data_role":"y-tick-max","style":"cursor:text"} if (max_tick is not None and abs(tick-max_tick)<=1e-9) else {}
+        text(root,x0-10,pos+4.5,"%.5g"%tick,12.5,"end",**extra_tick)
     # Classic GraphPad Prism open L-shaped axes (left Y + bottom X, no outer box)
-    line(root,x0,top,x0,bottom,INK,1.5)
-    line(root,x0,bottom,x1,bottom,INK,1.5)
+    line(root,x0,top,x0,bottom,INK,1.5,data_role="y-axis")
+    line(root,x0,bottom,x1,bottom,INK,1.5,data_role="x-axis")
     text(root,(x0+x1)/2,height-14,st["xLabel"],st["axisLabelFontSize"],font_weight="600",data_role="x-axis-title",style="cursor:text")
     text(root,0,0,st["yLabel"],st["axisLabelFontSize"],font_weight="600",data_role="y-axis-title",style="cursor:text",transform=f"translate(22 {(top+bottom)/2}) rotate(-90)")
     if xy:
@@ -342,7 +359,7 @@ def draw(s,graph):
         for i,name in enumerate(labels):
             cx=center(i)
             line(root,cx,bottom,cx,bottom+6,INK,1.4)
-            text(root,cx,bottom+23,name,13,font_weight="600")
+            text(root,cx,bottom+23,name,13,font_weight="600",data_role="group-label",data_group_id=ids[i],data_group_index=i,style="cursor:text")
     eb_dir=st.get("errorBarDirection","auto")
     eb_w=st.get("errorBarWidth",1.4)
     eb_cap=st.get("errorBarCapWidth",7)
@@ -370,15 +387,17 @@ def draw(s,graph):
             mid=x(key) if xy else center(key)+(i-(len(series)-1)/2)*slot if grouped else center(i)
             m=d["mean"]
             w=slot*st["barWidthPct"]/100
+            gi=key if (grouped and isinstance(key,int)) else i
+            g_attrs={"data_group_id":ids[gi],"data_group_name":labels[gi],"data_group_index":gi,"data_palette_index":i%len(p_colors)} if (not xy and 0<=gi<len(ids)) else {}
             if bar:
                 node(root,"rect",x=mid-w/2,y=min(y(m),y(0)),width=w,height=abs(y(m)-y(0)),
-                     fill=color,fill_opacity=st["barFillOpacity"],stroke=color,stroke_width=bs_w,data_role="bar")
+                     fill=color,fill_opacity=st["barFillOpacity"],stroke=color,stroke_width=bs_w,data_role="bar",**g_attrs)
             if box:
                 line(eb_group,mid,y(min(vals)),mid,y(max(vals)),color,eb_w)
                 for v in (min(vals),max(vals)):
                     line(eb_group,mid-min(w/4,eb_cap*1.4),y(v),mid+min(w/4,eb_cap*1.4),y(v),color,eb_w)
                 node(root,"rect",x=mid-w/2,y=y(d["q3"]),width=w,height=max(1,y(d["q1"])-y(d["q3"])),
-                     fill=color,fill_opacity=st["barFillOpacity"],stroke=color,stroke_width=max(0.8,bs_w),data_role="box")
+                     fill=color,fill_opacity=st["barFillOpacity"],stroke=color,stroke_width=max(0.8,bs_w),data_role="box",**g_attrs)
                 line(root,mid-w/2,y(d["median"]),mid+w/2,y(d["median"]),INK,max(1.6,bs_w+0.4))
                 if shape!="none":
                     offsets=_beeswarm_offsets(vals,y,min(w*0.34,22),style["pointSize"])
@@ -402,11 +421,15 @@ def draw(s,graph):
                 for off,v in zip(offsets,vals):
                     mark(pts_group,mid+off,y(v),style["pointSize"],shape,color,st["pointOpacity"],lw,role="point")
     sig_group=node(root,"g",data_role="sig-brackets")
-    for i,j,level,label in bars:
-        yy=top-14-level*22
-        left,right=center(i),center(j)
-        node(sig_group,"path",d=f"M{left} {yy+6}V{yy}H{right}v6",stroke=INK,stroke_width=1.25,fill="none",data_layer=level)
-        text(sig_group,(left+right)/2,yy-4,label,12.5,font_weight="600")
+    if bars:
+        max_level=max(level for _,_,level,_ in bars)
+        min_allowed_off=24.0-(top-14-max_level*22)
+        eff_sig_off=max(sig_off,min_allowed_off)
+        for i,j,level,label in bars:
+            yy=top-14-level*22+eff_sig_off
+            left,right=center(i),center(j)
+            node(sig_group,"path",d=f"M{left} {yy+6}V{yy}H{right}v6",stroke=INK,stroke_width=1.25,fill="none",data_layer=level)
+            text(sig_group,(left+right)/2,yy-4,label,12.5,font_weight="600")
     return root,width,height,len(bars),extent
 
 

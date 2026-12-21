@@ -9,6 +9,11 @@ from __future__ import annotations
 
 import math
 
+try:
+    import numpy as np
+except ImportError:
+    np = None
+
 
 def _clamp(value, low, high):
     return max(low, min(high, value))
@@ -70,22 +75,31 @@ def detect_wb_crop_roi(width, height, pixels):
     ar = width / float(max(1, height))
     sy = max(1, height // 120)
     sx = max(1, width // 160)
-    border = sorted(
-        pixels[y * width + x]
-        for y in range(0, height, sy)
-        for x in range(0, width, sx)
-        if x < width * 0.06 or x > width * 0.94 or y < height * 0.06 or y > height * 0.94
-    )
+    arr = np.frombuffer(pixels, dtype=np.uint8).reshape(height, width) if np is not None and isinstance(pixels, (bytes, bytearray)) else None
+    if arr is not None:
+        y, x = np.ogrid[:height:sy, :width:sx]
+        mask = (x < width*.06) | (x > width*.94) | (y < height*.06) | (y > height*.94)
+        border = sorted(arr[::sy, ::sx][mask].tolist())
+    else:
+        border = sorted(
+            pixels[y * width + x]
+            for y in range(0, height, sy)
+            for x in range(0, width, sx)
+            if x < width * 0.06 or x > width * 0.94 or y < height * 0.06 or y > height * 0.94
+        )
     if not border:
         return {"needsCrop": False, "cropRoi": None, "detectedPolarity": "dark_bands", "boxKind": "uniform"}
     bg = border[len(border) // 2]
     b_mean = sum(border) / float(len(border))
     b_std = (sum((v - b_mean) ** 2 for v in border) / float(len(border))) ** 0.5
     diff_thr = max(12.0, min(60.0, b_std * 3.5 + 10.0))
-    row_frac = []
-    for y in range(height):
-        row = pixels[y * width:(y + 1) * width:sx]
-        row_frac.append(sum(1 for v in row if abs(v - bg) > diff_thr) / float(len(row)))
+    if arr is not None:
+        row_frac = (np.abs(arr[:, ::sx].astype(np.int16)-bg) > diff_thr).mean(axis=1).tolist()
+    else:
+        row_frac = []
+        for y in range(height):
+            row = pixels[y * width:(y + 1) * width:sx]
+            row_frac.append(sum(1 for v in row if abs(v - bg) > diff_thr) / float(len(row)))
     ys = _best_span(row_frac, 0.025, min_len=max(8, height // 80), max_gap=max(6, height // 40))
     if ar >= 2.6 and (not ys or (ys[1] - ys[0] + 1) / float(height) > 0.65):
         return {"needsCrop": False, "cropRoi": None,
@@ -97,10 +111,13 @@ def detect_wb_crop_roi(width, height, pixels):
                 "boxKind": "uniform"}
     y0, y1 = ys
     csy = max(1, (y1 - y0) // 60)
-    col_frac = []
-    for x in range(width):
-        col = [pixels[y * width + x] for y in range(y0, y1 + 1, csy)]
-        col_frac.append(sum(1 for v in col if abs(v - bg) > diff_thr) / float(len(col)))
+    if arr is not None:
+        col_frac = (np.abs(arr[y0:y1+1:csy].astype(np.int16)-bg) > diff_thr).mean(axis=0).tolist()
+    else:
+        col_frac = []
+        for x in range(width):
+            col = [pixels[y * width + x] for y in range(y0, y1 + 1, csy)]
+            col_frac.append(sum(1 for v in col if abs(v - bg) > diff_thr) / float(len(col)))
     xs = _best_span(col_frac, 0.04, min_len=max(12, width // 60), max_gap=max(64, width // 8))
     x0, x1 = xs if xs else (0, width - 1)
     box_kind = "brightfield_white_bg" if bg >= 150 else "darkfield_glow"
@@ -260,11 +277,30 @@ def safe_relative_ratio(area, reference_area):
     return float(area) / float(reference_area)
 
 
+def project_roi(width, height, pixels, px0, px1, py0, py1, axis, invert, intensity_limit):
+    """Sum native samples before division so both implementations round identically."""
+    cross_section = py1 - py0 if axis == "x" else px1 - px0
+    if np is not None:
+        arr = (np.frombuffer(pixels, dtype=np.uint8) if isinstance(pixels, (bytes, bytearray))
+               else np.asarray(pixels)).reshape(height, width)[py0:py1, px0:px1]
+        sums = arr.sum(axis=0 if axis == "x" else 1, dtype=np.int64)
+        if invert:
+            sums = cross_section * intensity_limit - sums
+        raw = (sums / cross_section).tolist()
+    else:
+        raw = []
+        for i in (range(px0, px1) if axis == "x" else range(py0, py1)):
+            total = (sum(pixels[y * width + i] for y in range(py0, py1)) if axis == "x"
+                     else sum(pixels[i * width + px0:i * width + px1]))
+            raw.append((cross_section * intensity_limit - total if invert else total) / cross_section)
+    return raw
+
+
 def analyze_pixels(width, height, pixels, roi=None, polarity="dark_bands", axis="auto",
                    smoothing=3, sensitivity=0.65, min_prominence=0.0,
                    min_peak_distance=0, baseline="local", boundaries=None,
                    band_metadata=None, reference_peak=None, target_count=None,
-                   trim_edges_pct=0.0, keep_empty_segments=False):
+                   trim_edges_pct=0.0, keep_empty_segments=False, intensity_limit=255, projection_cache=None):
     """Build and quantify a 1D lane profile from a grayscale pixel buffer."""
     width, height = int(width), int(height)
     if width < 1 or height < 1 or len(pixels) != width * height:
@@ -293,19 +329,15 @@ def analyze_pixels(width, height, pixels, roi=None, polarity="dark_bands", axis=
             dt = int(roi_width * trim)
             px0, px1 = x0 + dt, max(x0 + dt + 1, x1 - dt)
     invert = polarity == "dark_bands"
-    raw = []
-    if axis == "x":
-        for x in range(x0, x1):
-            vals = [pixels[y * width + x] for y in range(py0, py1)]
-            raw.append(sum((255 - v if invert else v) for v in vals) / len(vals))
-        offset = x0
-        cross_section = py1 - py0
-    else:
-        for y in range(y0, y1):
-            vals = [pixels[y * width + x] for x in range(px0, px1)]
-            raw.append(sum((255 - v if invert else v) for v in vals) / len(vals))
-        offset = y0
-        cross_section = px1 - px0
+    offset = x0 if axis == "x" else y0
+    cross_section = py1 - py0 if axis == "x" else px1 - px0
+    key = (px0, px1, py0, py1, axis, invert, intensity_limit)
+    raw = projection_cache.get(key) if projection_cache is not None else None
+    if raw is None:
+        raw = project_roi(width, height, pixels, px0, px1, py0, py1, axis, invert, intensity_limit)
+        if projection_cache is not None:
+            projection_cache.clear()
+            projection_cache[key] = raw
     smoothed = _smooth(raw, smoothing)
     # A roughly one-twelfth profile span suppresses texture-scale shoulders
     # while leaving room for dense lanes; users can lower this in the UI.

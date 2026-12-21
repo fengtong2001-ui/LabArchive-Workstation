@@ -1979,88 +1979,6 @@
         "defaultReferencePeak": null,
         "positiveNetAucCount": 8,
         "allNetAreasPositive": true,
-        "imagejNetIntDenReconciliation": [
-          {
-            "band": 1,
-            "widthPx": 243,
-            "heightPx": 149,
-            "auc1D": 21501.53,
-            "netIntDen2D": 3203728.0,
-            "imagejBgSub": 3202273.0,
-            "ratioIJto2D": 0.9995,
-            "ratioIJto1D": 148.93
-          },
-          {
-            "band": 2,
-            "widthPx": 241,
-            "heightPx": 149,
-            "auc1D": 19545.64,
-            "netIntDen2D": 2912300.67,
-            "imagejBgSub": 2910890.17,
-            "ratioIJto2D": 0.9995,
-            "ratioIJto1D": 148.93
-          },
-          {
-            "band": 3,
-            "widthPx": 218,
-            "heightPx": 149,
-            "auc1D": 16162.06,
-            "netIntDen2D": 2408146.34,
-            "imagejBgSub": 2410146.33,
-            "ratioIJto2D": 1.0008,
-            "ratioIJto1D": 149.12
-          },
-          {
-            "band": 4,
-            "widthPx": 237,
-            "heightPx": 149,
-            "auc1D": 17351.63,
-            "netIntDen2D": 2585392.49,
-            "imagejBgSub": 2584148.0,
-            "ratioIJto2D": 0.9995,
-            "ratioIJto1D": 148.93
-          },
-          {
-            "band": 5,
-            "widthPx": 245,
-            "heightPx": 149,
-            "auc1D": 16005.42,
-            "netIntDen2D": 2384807.68,
-            "imagejBgSub": 2386699.17,
-            "ratioIJto2D": 1.0008,
-            "ratioIJto1D": 149.12
-          },
-          {
-            "band": 6,
-            "widthPx": 225,
-            "heightPx": 149,
-            "auc1D": 17128.14,
-            "netIntDen2D": 2552093.0,
-            "imagejBgSub": 2551732.5,
-            "ratioIJto2D": 0.9999,
-            "ratioIJto1D": 148.98
-          },
-          {
-            "band": 7,
-            "widthPx": 240,
-            "heightPx": 149,
-            "auc1D": 17900.61,
-            "netIntDen2D": 2667190.68,
-            "imagejBgSub": 2666629.0,
-            "ratioIJto2D": 0.9998,
-            "ratioIJto1D": 148.97
-          },
-          {
-            "band": 8,
-            "widthPx": 267,
-            "heightPx": 149,
-            "auc1D": 18540.54,
-            "netIntDen2D": 2762539.97,
-            "imagejBgSub": 2764248.0,
-            "ratioIJto2D": 1.0006,
-            "ratioIJto1D": 149.09
-          }
-        ],
         "rotations": [
           {
             "requestedDeg": 0.5,
@@ -2081,7 +1999,12 @@
         "temporaryCopyHashConsistent": true,
         "originalPathRecorded": false,
         "pixelsOrDerivedImageRecorded": false,
-        "temporaryCopyCleaned": true
+        "temporaryCopyCleaned": true,
+        "imagejNetIntDenReconciliationSummary": {
+          "status": "PASS",
+          "bandCount": 8,
+          "allWithin1Pct": true
+        }
       },
       "prismWB": {
         "batch": 8,

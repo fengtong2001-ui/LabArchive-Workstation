@@ -19,7 +19,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from runtime.gel_profile import analyze_pixels, infer_roi_polarity
+from runtime.gel_profile import analyze_pixels, infer_roi_polarity, project_roi
 from runtime.image_channels import ImageConversionError, _decode_png, _png_gray_depth
 
 
@@ -276,15 +276,7 @@ def _vertical_track_and_fwhm(w, h, pixels, cx, ry0, ry1, half_probe, polarity, m
     x1 = min(w, int(round(cx)) + half_probe + 1)
     if x1 <= x0 or ry1 <= ry0:
         return (ry0 + ry1) / 2.0, max(10.0, (ry1 - ry0) * 0.35)
-    col_n = float(x1 - x0)
-    prof = []
-    for y in range(ry0, ry1):
-        roff = y * w
-        s = 0.0
-        for x in range(x0, x1):
-            v = int(pixels[roff + x])
-            s += (max_val - v) if dark else v
-        prof.append(s / col_n)
+    prof = project_roi(w, h, pixels, x0, x1, ry0, ry1, "y", dark, max_val)
     # Robust local baseline from lower 20% quantile.
     sp = sorted(prof)
     base = sp[max(0, min(len(sp) - 1, int(len(sp) * 0.2)))]
@@ -322,14 +314,7 @@ def _horizontal_track_center_and_fwhm(w, h, pixels, left_x, right_x, cy, half_h,
     x1 = _clamp(int(round(right_x)), x0 + 1, w)
     y0 = _clamp(int(round(cy - half_h)), 0, max(0, h - 1))
     y1 = _clamp(int(round(cy + half_h)) + 1, y0 + 1, h)
-    row_n = float(y1 - y0)
-    prof = []
-    for x in range(x0, x1):
-        s = 0.0
-        for y in range(y0, y1):
-            v = int(pixels[y * w + x])
-            s += (max_val - v) if dark else v
-        prof.append(s / row_n)
+    prof = project_roi(w, h, pixels, x0, x1, y0, y1, "x", dark, max_val)
     # Subtract linear baseline between segment edges so gradient cannot skew center.
     n = len(prof)
     if n < 3:
@@ -375,13 +360,7 @@ def native_profile(width, height, pixels, *, bit_depth, polarity, **options):
     if polarity not in ("dark_bands", "bright_bands"):
         raise ValueError("invalid polarity")
     limit = (1 << bit_depth) - 1
-    if bit_depth == 16:
-        if polarity == "dark_bands":
-            pixels = array.array("H", (limit - v for v in pixels))
-        # The shared integrator's dark-band inversion is specific to 8-bit input.
-        result = analyze_pixels(width, height, pixels, polarity="bright_bands", **options)
-    else:
-        result = analyze_pixels(width, height, pixels, polarity=polarity, **options)
+    result = analyze_pixels(width, height, pixels, polarity=polarity, intensity_limit=limit, **options)
     result["preprocessing"] = result["preprocessing"].replace("8-bit", f"{bit_depth}-bit", 1)
     result.update(polarity=polarity, bitDepth=bit_depth, maxVal=limit)
     return result

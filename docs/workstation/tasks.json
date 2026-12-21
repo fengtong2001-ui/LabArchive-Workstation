@@ -1661,6 +1661,44 @@
         "evidence/V0.1-RELEASE/01-run-tests.json"
       ],
       "reviewer": ""
+    },
+    {
+      "id": "V011-PERF-PEAK",
+      "phase": "Mac",
+      "title": "V0.1.1-PERF-PEAK 构建 23",
+      "depends": [],
+      "role": "发布工程",
+      "scope": "波峰分割、默认定位、测量批写、单图处理与全模块响应门禁",
+      "accept": "无头动作与响应门禁、真实 WB 图和基线复核",
+      "resume": "在允许使用隔离的真实图片副本后复核真实图片扫描和旋转，保留无头与独立剪贴板限制。",
+      "state": "BLOCKED",
+      "owner": "Orca 施工会话",
+      "blocker": "无获准使用的真实 WB 图副本，合成与无头验证完成。",
+      "evidence": [
+        "evidence/V0.1.1-PERF-PEAK/README.md",
+        "evidence/V0.1.1-PERF-PEAK/01-run-tests.json",
+        "evidence/V0.1.1-PERF-PEAK/01-run-tests.txt"
+      ],
+      "reviewer": ""
+    },
+    {
+      "id": "V012-PEAK-ALIGN",
+      "phase": "Mac",
+      "title": "V0.1.2-PEAK-ALIGN 构建 24",
+      "depends": [],
+      "role": "发布工程",
+      "scope": "主卡片像素对齐、气泡、旋转保线及自动保存状态",
+      "accept": "Edge 像素门禁、四道净灰度、响应时限与真实图复核",
+      "resume": "在允许使用隔离的真实图片副本后复核真实图片扫描和旋转，保留无头与独立剪贴板限制。",
+      "state": "BLOCKED",
+      "owner": "Orca 施工会话",
+      "blocker": "无获准使用的真实 WB 图副本，合成与无头验证完成。",
+      "evidence": [
+        "evidence/V0.1.2-PEAK-ALIGN/README.md",
+        "evidence/V0.1.2-PEAK-ALIGN/01-run-tests.json",
+        "evidence/V0.1.2-PEAK-ALIGN/01-run-tests.txt"
+      ],
+      "reviewer": ""
     }
   ]
 }

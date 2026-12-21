@@ -38,7 +38,7 @@ def _default_state():
         "schema": SCHEMA,
         "wbGroups": deepcopy(BUILTIN_WB_GROUPS),
         "customPalettes": [],
-        "wbAutoCrop": False,
+        "wbAutoCrop": True,
     }
 
 
@@ -47,6 +47,8 @@ def _normalize(raw):
     if not isinstance(raw, dict):
         return state
     seen = {}
+    builtin_names = {b["name"] for b in BUILTIN_WB_GROUPS}
+    satisfied_builtins = set()
     for item in raw.get("wbGroups") or []:
         if not isinstance(item, dict):
             continue
@@ -56,14 +58,22 @@ def _normalize(raw):
         color = str(item.get("color") or "").strip()
         if not HEX_RE.match(color):
             color = GROUP_COLOR_POOL[len(seen) % len(GROUP_COLOR_POOL)]
-        builtin = any(b["name"] == name for b in BUILTIN_WB_GROUPS)
+        builtin_key = str(item.get("builtinKey") or "").strip()
+        if builtin_key not in builtin_names:
+            builtin_key = name if name in builtin_names else ""
+        builtin = bool(builtin_key)
+        if builtin_key:
+            satisfied_builtins.add(builtin_key)
         try:
             used = float(item.get("lastUsedAt", 0.0))
         except (TypeError, ValueError):
             used = 0.0
-        seen[name.casefold()] = {"name": name, "color": color, "builtin": builtin, "lastUsedAt": used}
+        entry = {"name": name, "color": color, "builtin": builtin, "lastUsedAt": used}
+        if builtin_key and builtin_key != name:
+            entry["builtinKey"] = builtin_key
+        seen[name.casefold()] = entry
     for b in BUILTIN_WB_GROUPS:
-        if b["name"].casefold() not in seen:
+        if b["name"].casefold() not in seen and b["name"] not in satisfied_builtins:
             seen[b["name"].casefold()] = deepcopy(b)
     groups = sorted(seen.values(), key=lambda g: (-g["lastUsedAt"], g["name"]))
     palettes = []
@@ -84,7 +94,7 @@ def _normalize(raw):
         })
     state["wbGroups"] = groups
     state["customPalettes"] = palettes
-    state["wbAutoCrop"] = bool(raw.get("wbAutoCrop", False))
+    state["wbAutoCrop"] = bool(raw.get("wbAutoCrop", True))
     return state
 
 
@@ -160,6 +170,27 @@ def delete_wb_group(name):
     if target.get("builtin"):
         raise ValueError("默认内置分组不可删除")
     state["wbGroups"] = [g for g in state["wbGroups"] if g is not target]
+    return save_presets(state)
+
+
+def rename_wb_group(old_name, new_name):
+    old_clean = str(old_name or "").strip()
+    new_clean = str(new_name or "").strip()
+    if not new_clean or len(new_clean) > 40:
+        raise ValueError("分组名称需为 1–40 个字符")
+    state = load_presets()
+    groups = state["wbGroups"]
+    target = next((g for g in groups if g["name"].casefold() == old_clean.casefold()), None)
+    if not target:
+        raise ValueError("未找到该分组")
+    if target["name"] == new_clean:
+        return state
+    conflict = next((g for g in groups if g is not target and g["name"].casefold() == new_clean.casefold()), None)
+    if conflict:
+        raise ValueError("分组名称已存在")
+    if target.get("builtin"):
+        target["builtinKey"] = target.get("builtinKey") or target["name"]
+    target["name"] = new_clean
     return save_presets(state)
 
 

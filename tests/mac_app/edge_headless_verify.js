@@ -25,7 +25,7 @@ const MIME = {
   '.svg': 'image/svg+xml',
 };
 
-function makeWbStripPng(w = 800, h = 220) {
+function makeWbStripPng(w = 800, h = 220, equal = false) {
   const raw = Buffer.alloc((w + 1) * h);
   const centers = [160, 320, 480, 640];
   for (let y = 0; y < h; y++) {
@@ -38,6 +38,10 @@ function makeWbStripPng(w = 800, h = 220) {
         if (dx < 34 && dy < 20) {
           v -= Math.round((110 + i * 12) * (1 - dx / 40) * (1 - dy / 26));
         }
+      }
+      if (equal) {
+        v = x >= 120 && x < 650 && y >= 80 && y < 300 ? 236 : 0;
+        if (y >= 170 && y < 210 && [193,321,449,577].some(c => x >= c-30 && x < c+30)) v = 50;
       }
       raw[y * (w + 1) + 1 + x] = Math.max(0, Math.min(255, v));
     }
@@ -204,11 +208,18 @@ async function runEdgeVerify(appPath = DEFAULT_APP) {
   const bridgeShim = `<script>
 window.__edgeHook = null;
 window.__hostCopies = [];
+window.__rpcMethods = [];
 window.__MAC_APP_TEST_HOOK__ = h => { window.__edgeHook = h; };
 window.webkit = {
   messageHandlers: {
     labarchive: {
       postMessage(msg) {
+        if (msg && msg.method) window.__rpcMethods.push(msg.method);
+        if (window.__failNextSync && msg.method === 'wb_slot.sync_blot') {
+          window.__failNextSync=false;
+          Promise.resolve().then(()=>window.__labReply(msg.id,{ok:false,error:{message:'simulated save failure'}}));
+          return;
+        }
         if (msg && msg.method === 'host.copyToClipboard') {
           window.__hostCopies.push({ t: performance.now(), params: msg.params || {} });
           if (msg.id) {
@@ -284,6 +295,8 @@ window.webkit = {
     if (!created.ok) throw new Error('project.create_demo failed');
     const rootDir = created.result.projectPath;
     fs.writeFileSync(path.join(rootDir, 'images/edge_wb.png'), makeWbStripPng(800, 220));
+    fs.writeFileSync(path.join(rootDir, 'images/align.png'), makeWbStripPng(800,600,true));
+    created.result.files.push({ path: 'images/align.png', extension: '.png', bytes: 100 });
     created.result.files.push({ path: 'images/edge_wb.png', extension: '.png', bytes: 100 });
 
     edge = spawn(EDGE_PATH, [
@@ -447,10 +460,151 @@ window.webkit = {
       return r ? { x: r.left+r.width/2, y: r.top+r.height/2 } : null;
     })()`);
     assertCheck(!!ppBtn, 'edge hovering 切换测量方式 opens nested submenu');
-    await cdp.clickAt(ppBtn.x, ppBtn.y, 'left');
-    await cdp.eval(`(async () => { const s = window.__edgeHook.ensureNotebook().blots[0].strips[0]; for (let i=0;i<60&&s.quantMethod!=='profile_peak';i++) await new Promise(r=>setTimeout(r,20)); })()`);
-    const qmAfter1 = await cdp.eval(`window.__edgeHook.ensureNotebook().blots[0].strips[0].quantMethod`);
-    assertCheck(qmAfter1 === 'profile_peak', 'edge submenu switches to profile_peak');
+    const switchStart = performance.now();
+    await cdp.clickAt(ppBtn.x, ppBtn.y);
+    const card = '[data-nb-canvas="blot-1-internal-1"] [data-nb-strip-overlay]';
+    const curve = '[data-nb-profile-svg="blot-1-internal-1"]';
+    const line = card + ' [data-nb-split-drag]';
+    const hit = curve + ' .wb-split-hit';
+    const strip = 'window.__edgeHook.ensureNotebook().blots[0].strips[0]';
+    const lines = () => cdp.eval(strip + '.profile.boundaries.slice(1,-1)');
+    const point = (sel, ratio=.5) => cdp.eval(`(() => {
+      const el=document.querySelector(${JSON.stringify(sel)});
+      if (!el) throw Error('Missing '+${JSON.stringify(sel)});
+      el.scrollIntoView({block:'center'});
+      const r=el.getBoundingClientRect();
+      return [r.left+r.width*${ratio},r.top+r.height*.57];
+    })()`);
+    async function until(test, label) {
+      for (let i=0;i<100;i++) {
+        if (await test()) return;
+        await sleep(3);
+      }
+      throw Error('No response: '+label+' '+JSON.stringify(await lines()));
+    }
+    await until(()=>cdp.eval(strip+'.quantMethod==="profile_peak"'), 'peak switch');
+    const peakMs = {switch:performance.now()-switchStart};
+    assertCheck(peakMs.switch<100 && await cdp.eval(`['${curve}','${card}'].every(s=>document.querySelector(s)?.offsetHeight>0 || document.querySelector(s)?.getBoundingClientRect().height>0)`),'edge visible peak editors <100ms',JSON.stringify(peakMs));
+    assertCheck(await cdp.eval('window.__edgeHook.state.userPresets.wbAutoCrop===true && !document.querySelector(".wb-nb-topbar #nb-auto-crop-toggle") && document.querySelector(".wb-nb-drawer #nb-auto-crop-toggle").checked'), 'edge default auto-crop in drawer');
+    await cdp.clickAt(...await point('#nb-auto-crop-toggle'));
+    await until(()=>cdp.eval('window.__edgeHook.state.userPresets.wbAutoCrop===false'),'disable auto-crop');
+    assertCheck(true,'edge drawer disables auto-crop');
+    const count = async n => until(async()=> (await lines()).length===n,'line count '+n);
+    const initial = await lines();
+    const pos = await point(card,.055);
+    const startAdd = performance.now();
+    await cdp.clickAt(...pos);
+    await count(initial.length+1);
+    peakMs.add=performance.now()-startAdd;
+    assertCheck(peakMs.add<50,'edge add <50ms',JSON.stringify(peakMs));
+    async function dragPeak(sel) {
+      const before=await lines();
+      const [x,y]=await point(sel);
+      await cdp.drag(x,y,x+40,y,6);
+      await until(async()=> (await lines())[0]>before[0],'drag '+sel);
+      const after=await lines();
+      assertCheck(after.length===before.length && after[0]>before[0],'edge drag +40px '+sel);
+    }
+    await dragPeak(line);
+    const doubleDelete=async()=>{
+      const n=(await lines()).length;
+      const [x,y]=await point(hit);
+      await cdp.clickAt(x,y);
+      await cdp.mouse('mousePressed',x,y,'left',1,2);
+      await cdp.mouse('mouseReleased',x,y,'left',0,2);
+      await count(n-1);
+    };
+    await doubleDelete();
+    assertCheck(true,'edge double-click deletes SVG line');
+    for(let n=initial.length;n>1;n--){
+      await cdp.clickAt(...await point(line),'right');
+      await count(n-1);
+    }
+    if ((await lines()).length) await doubleDelete();
+    await count(0);
+    await cdp.clickAt(...await point(curve+' [data-nb-surface]',.35));
+    await count(1);
+    assertCheck(true,'edge zero internal lines and re-add');
+    await dragPeak(hit);
+    const manual = await lines();
+    for(const [key,value] of [['baseline','none'],['sensitivity',.4]]) {
+      await cdp.eval(`(() => { const el=document.querySelector('[data-nb-opt$="|${key}"]'); el.value='${value}'; el.dispatchEvent(new Event('change',{bubbles:true})); })()`);
+      await until(()=>cdp.eval(strip+'.profile.'+key+'==='+JSON.stringify(value)),key);
+      assertCheck(JSON.stringify(await lines())===JSON.stringify(manual),'edge preserves manual line '+key);
+    }
+    for (const key of ['Delete','Backspace']) {
+      await cdp.clickAt(...await point(hit));
+      await cdp.send('Input.dispatchKeyEvent',{type:'keyDown',key,code:key,windowsVirtualKeyCode:key==='Delete'?46:8});
+      await cdp.send('Input.dispatchKeyEvent',{type:'keyUp',key,code:key,windowsVirtualKeyCode:key==='Delete'?46:8});
+      await count(0);
+      assertCheck(true,'edge selected line '+key);
+      await cdp.clickAt(...await point(card,.35));
+      await count(1);
+    }
+    await cdp.clickAt(...await point(curve+' .wb-split-del-hit'));
+    await count(0);
+    assertCheck(true,'edge top delete control');
+    const rotation = await cdp.eval(`(async () => {
+      const h=window.__edgeHook, id='blot-1-internal-1';
+      await h.nbOpenStripImage(id,'images/align.png',{autoCrop:true,quantMethod:'profile_peak',padColor:'000000'});
+      await h.nbUpdateStrip(id,{equalSplitCount:4});
+      const read=()=>{const s=${strip}; return {roi:s.cropRoi,auto:s.autoCropped,angle:s.rotationDeg,
+        cuts:s.profile.boundaries,areas:s.profile.bands.map(b=>b.netArea)};};
+      const ref=read();
+      await h.nbUpdateStrip(id,{rotationDeg:-3});
+      await document.getElementById('nb-img-'+id).decode();
+      return [ref,read()];
+    })()`);
+    const [ref,moved]=rotation;
+    assertCheck(ref.auto && moved.auto && moved.angle===-3 && ref.roi.x!==moved.roi.x &&
+      moved.cuts.length===5 && moved.cuts.every((x,i)=>Math.abs(x-moved.roi.x-i*(moved.roi.width-1)/4)<=1) &&
+      moved.areas.length===4 && ref.areas.length===4 && moved.areas.every((a,i)=>Math.abs(a/ref.areas[i]-1)<.1),
+      'auto crop rotation retains equal bands',JSON.stringify(rotation));
+    const geometry=()=>cdp.eval(`(() => {
+      const img=document.getElementById('nb-img-blot-1-internal-1'), c=img.closest('[data-nb-canvas]');
+      const rect=e=>e.getBoundingClientRect(), r=rect(img);
+      const delta=sel=>{const b=rect(c.querySelector(sel));return ['left','width','top','height'].map(k=>b[k]-r[k]);};
+      const center=e=>rect(e).left+rect(e).width/2;
+      const xs=[r.left,...Array.from(c.querySelectorAll('[data-nb-split-drag]'),e=>{
+        const style=getComputedStyle(e,'::before');
+        return rect(e).left+parseFloat(style.left)+new DOMMatrix(style.transform).m41+parseFloat(style.borderLeftWidth)/2;
+      }),r.right];
+      const bubbles=Array.from(c.querySelectorAll('.wb-nb-bubble'),center);
+      return {width:r.width,canvas:rect(c).width,overlay:c.querySelector('.wb-nb-strip-overlay')?delta('.wb-nb-strip-overlay'):[],layer:delta('.wb-nb-bubble-layer').slice(0,2),
+        xs,bubbles,inside:bubbles.length===xs.length-1 && bubbles.every((b,i)=>xs[i]<b && b<xs[i+1])};
+    })()`);
+    const g=await geometry();
+    assertCheck(g.canvas>1000 && g.width>300 && g.width<600 && g.overlay.every(d=>Math.abs(d)<=1),'peak overlay pixels',JSON.stringify(g));
+    assertCheck(g.layer.every(d=>Math.abs(d)<=1),'peak bubble pixels',JSON.stringify(g));
+    assertCheck(g.inside,'peak bubbles between cuts',JSON.stringify(g));
+    const click=await point('#nb-img-blot-1-internal-1',.35);
+    await cdp.clickAt(...click);
+    await count(4);
+    const added=(await lines()).filter(x=>!moved.cuts.includes(x));
+    const ratio=(added[0]-moved.roi.x)/(moved.roi.width-1);
+    const post=await geometry();
+    const error=Math.abs(post.xs[2]-click[0]);
+    assertCheck(added.length===1 && Math.abs(ratio-.35)<=.01 && error<=3 && post.inside,'peak real click',JSON.stringify({added,ratio,error,post}));
+    await cdp.eval("window.__statusBefore=document.getElementById('nb-status'); void 0");
+    await sleep(500);
+    const saved=await cdp.eval("window.__statusBefore===document.getElementById('nb-status') && /已自动存盘/.test(window.__statusBefore.textContent) && !/正在自动保存/.test(window.__statusBefore.textContent)");
+    assertCheck(saved,'peak saved locally after 500ms');
+    await cdp.send('Emulation.setDeviceMetricsOverride',{width:1120,height:900,deviceScaleFactor:1,mobile:false});
+    await sleep(100);
+    const resized=await geometry();
+    assertCheck(resized.canvas!==g.canvas && [...resized.overlay,...resized.layer].every(d=>Math.abs(d)<=1) && resized.inside,
+      'peak resize alignment',JSON.stringify(resized));
+    await cdp.send('Emulation.setDeviceMetricsOverride',{width:1360,height:960,deviceScaleFactor:1,mobile:false});
+    await cdp.eval(`(async()=>{
+      window.__failNextSync=true;
+      await window.__edgeHook.nbUpdateStrip('blot-1-internal-1',{sensitivity:.5});
+      window.__statusBefore=document.getElementById('nb-status');
+    })()`);
+    await sleep(500);
+    const errorShown=await cdp.eval("!window.__failNextSync && window.__statusBefore===document.getElementById('nb-status') && /自动保存失败/.test(window.__statusBefore.textContent)");
+    assertCheck(errorShown,'simulated sync error updates only status');
+    const alignment={rotation,g,ratio,error,post,saved,resized,errorShown};
+    await cdp.eval(`window.__edgeHook.nbOpenStripImage('blot-1-internal-1','images/edge_wb.png',{quantMethod:'profile_peak',padColor:'FFFFFF'})`);
     // Switch back to uniform_box via right-click menu on blank canvas.
     const blankPos = await cdp.eval(`(() => {
       const st = document.querySelector('[data-nb-canvas="blot-1-internal-1"]');
@@ -463,6 +617,9 @@ window.webkit = {
     await cdp.eval(`(async () => { const s = window.__edgeHook.ensureNotebook().blots[0].strips[0]; for (let i=0;i<60&&(s.quantMethod!=='uniform_box'||s.profile.bands.length<3);i++) await new Promise(r=>setTimeout(r,20)); })()`);
     const qmBack = await cdp.eval(`({ qm: window.__edgeHook.ensureNotebook().blots[0].strips[0].quantMethod, n: window.__edgeHook.ensureNotebook().blots[0].strips[0].profile.bands.length })`);
     assertCheck(qmBack.qm === 'uniform_box' && qmBack.n >= 3, 'edge switched back to uniform_box with boxes', JSON.stringify(qmBack));
+    const uniform=await geometry();
+    assertCheck(uniform.layer.every(d=>Math.abs(d)<=1) && uniform.bubbles.length===qmBack.n,'uniform bubble alignment',JSON.stringify(uniform));
+    alignment.uniformLayer=uniform.layer;
 
     // 5. Real click corner X delete latency: DOM < 50ms & RPC < 100ms, rapid double delete with ZERO resurrection!
     const rpcIdxBeforeDel = rpcTimings.length;
@@ -515,7 +672,7 @@ window.webkit = {
 
     // 7. Drawer hides baseline select in uniform_box; +0.5° gives 0ms CSS preview & stays 0 boxes!
     const drawerPos = await cdp.eval(`(() => { const b = document.querySelector('[data-nb-toggle-drawer="blot-1-internal-1"]'); b.scrollIntoView({block:'center'}); const r = b.getBoundingClientRect(); return { x: r.left+r.width/2, y: r.top+r.height/2 }; })()`);
-    await cdp.clickAt(drawerPos.x, drawerPos.y);
+    if (!await cdp.eval(strip+'.expanded')) await cdp.clickAt(drawerPos.x, drawerPos.y);
     await sleep(60);
     const hasBaseline = await cdp.eval(`!!document.querySelector('[data-nb-opt="blot-1-internal-1|baseline"]')`);
     assertCheck(!hasBaseline, 'edge uniform_box drawer hides unused baseline select');
@@ -656,12 +813,396 @@ window.webkit = {
     const scVec = await cdp.eval(`(async () => { for (let i=0;i<100&&window.__hostCopies.length<1;i++) await new Promise(r=>setTimeout(r,15)); return window.__hostCopies[0]?.params?.mode || null; })()`);
     assertCheck(scVec === 'vector', 'edge Cmd+Shift+C shortcut copies vector');
 
+    // 8B. V0.2.0-DIRECT-UX checks: Prism direct manipulation, seamless in-chart edit, bar ctx menu, Excel border fix!
+    // (a) Zero data-direct-handle inside <svg>, HTML overlay handles present outside SVG.
+    const directGeom = await cdp.eval(`(() => {
+      const svg = document.querySelector('.prism-paper-canvas svg');
+      const ov = document.getElementById('p-direct-overlay');
+      const svgHandles = svg ? svg.querySelectorAll('[data-direct-handle]').length : -1;
+      const ovHandles = ov ? ov.querySelectorAll('[data-direct-handle]').length : 0;
+      const hasBar = !!ov?.querySelector('[data-direct-handle="bar-right"]');
+      const hasX = !!ov?.querySelector('[data-direct-handle="x-axis-end"]');
+      const hasY = !!ov?.querySelector('[data-direct-handle="y-axis-end"]');
+      const hasCorner = !!ov?.querySelector('[data-direct-handle="plot-corner"]');
+      const restOpacity = hasBar ? parseFloat(getComputedStyle(ov.querySelector('[data-direct-handle="bar-right"]')).opacity) : -1;
+      return { svgHandles, ovHandles, hasBar, hasX, hasY, hasCorner, restOpacity };
+    })()`);
+    assertCheck(directGeom.svgHandles === 0 && directGeom.ovHandles >= 4 && directGeom.hasBar && directGeom.hasX && directGeom.hasY && directGeom.hasCorner && directGeom.restOpacity === 0,
+      'edge V0.2.0 zero SVG handles, HTML overlay handles hidden at rest', JSON.stringify(directGeom));
+
+    // (b) Seamless in-chart title edit hides underlying <text>, transparent dashed input, restores visibility on Enter.
+    const titlePos = await cdp.eval(`(() => {
+      const n = document.querySelector('.prism-paper-canvas svg [data-role="chart-title"]');
+      n.scrollIntoView({ block: 'center' });
+      const r = n.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, orig: n.textContent };
+    })()`);
+    await cdp.mouse('mousePressed', titlePos.x, titlePos.y, 'left', 1, 2);
+    await cdp.mouse('mouseReleased', titlePos.x, titlePos.y, 'left', 0, 2);
+    await sleep(60);
+    const titleEditInfo = await cdp.eval(`(() => {
+      const inp = document.getElementById('p-canvas-edit');
+      const n = document.querySelector('.prism-paper-canvas svg [data-role="chart-title"]');
+      if (!inp || !n) return null;
+      const cs = getComputedStyle(inp);
+      return {
+        hiddenText: n.style.visibility,
+        bg: cs.backgroundColor,
+        borderStyle: cs.borderTopStyle,
+        boxShadow: cs.boxShadow,
+        fs: parseFloat(cs.fontSize),
+        val: inp.value,
+      };
+    })()`);
+    assertCheck(titleEditInfo && titleEditInfo.hiddenText === 'hidden' &&
+      (titleEditInfo.bg === 'rgba(0, 0, 0, 0)' || titleEditInfo.bg === 'transparent') &&
+      titleEditInfo.borderStyle === 'dashed' && titleEditInfo.boxShadow === 'none' && titleEditInfo.fs >= 11,
+      'edge V0.2.0 seamless in-chart title hides underlying SVG text with transparent dashed input', JSON.stringify(titleEditInfo));
+    await cdp.eval(`(() => {
+      const inp = document.getElementById('p-canvas-edit');
+      inp.value = 'V020 无缝标题';
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    })()`);
+    await sleep(160);
+    const titleAfter = await cdp.eval(`(() => {
+      const n = document.querySelector('.prism-paper-canvas svg [data-role="chart-title"]');
+      return { vis: n ? n.style.visibility : null, txt: n ? n.textContent : '', open: !!document.getElementById('p-canvas-edit') };
+    })()`);
+    assertCheck(!titleAfter.open && titleAfter.vis !== 'hidden' && titleAfter.txt === 'V020 无缝标题',
+      'edge V0.2.0 seamless title edit commits & restores visibility', JSON.stringify(titleAfter));
+
+    // (c) Direct drag bar-right edge updates barWidthPct & syncs inspector slider; drag x-axis-end updates plotWidth.
+    const barHandlePt = await cdp.eval(`(() => {
+      const h = document.querySelector('#p-direct-overlay [data-direct-handle="bar-right"]');
+      h.scrollIntoView({ block: 'center' });
+      const r = h.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, slider0: Number(document.getElementById('p-s.barWidthPct')?.value || 62) };
+    })()`);
+    await cdp.drag(barHandlePt.x, barHandlePt.y, barHandlePt.x + 26, barHandlePt.y, 6);
+    await sleep(200);
+    const barAfter = await cdp.eval(`Number(document.getElementById('p-s.barWidthPct')?.value || 0)`);
+    assertCheck(barAfter !== barHandlePt.slider0 && barAfter >= 25 && barAfter <= 95,
+      'edge V0.2.0 dragging bar edge updates barWidthPct & inspector slider', JSON.stringify({ before: barHandlePt.slider0, after: barAfter }));
+
+    const xHandlePt = await cdp.eval(`(() => {
+      const svg = document.querySelector('.prism-paper-canvas svg');
+      const h = document.querySelector('#p-direct-overlay [data-direct-handle="x-axis-end"]');
+      h.scrollIntoView({ block: 'center' });
+      const r = h.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, vb0: svg.getAttribute('viewBox') };
+    })()`);
+    await cdp.drag(xHandlePt.x, xHandlePt.y, xHandlePt.x + 48, xHandlePt.y, 6);
+    await sleep(220);
+    const vbAfter = await cdp.eval(`document.querySelector('.prism-paper-canvas svg')?.getAttribute('viewBox') || ''`);
+    assertCheck(vbAfter && vbAfter !== xHandlePt.vb0,
+      'edge V0.2.0 dragging X-axis endpoint updates SVG plotWidth viewBox', JSON.stringify({ before: xHandlePt.vb0, after: vbAfter }));
+
+    // (d) Right-click bar opens bar-specific menu (color + rename), NOT blank-paper export menu; color item opens #p-color-popover!
+    const barCenter = await cdp.eval(`(() => {
+      const b = document.querySelector('.prism-paper-canvas svg rect[data-role="bar"]');
+      b.scrollIntoView({ block: 'center' });
+      const r = b.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, name: b.getAttribute('data-group-name') };
+    })()`);
+    await cdp.clickAt(barCenter.x, barCenter.y, 'right');
+    await sleep(60);
+    const barMenuInfo = await cdp.eval(`(() => {
+      const m = document.getElementById('p-bar-ctx-menu');
+      const paper = document.getElementById('p-paper-ctx-menu');
+      return { open: !!m, paperOpen: !!paper, txt: m ? m.textContent : '' };
+    })()`);
+    assertCheck(barMenuInfo.open && !barMenuInfo.paperOpen && barMenuInfo.txt.includes('颜色') && barMenuInfo.txt.includes('重命名'),
+      'edge V0.2.0 right-click bar opens bar color/rename menu', JSON.stringify(barMenuInfo));
+    await cdp.eval(`document.querySelector('#p-bar-ctx-menu [data-pbar-ctx="color"]').click()`);
+    await sleep(60);
+    const colorPopOpen = await cdp.eval(`!!document.getElementById('p-color-popover')`);
+    assertCheck(colorPopOpen, 'edge V0.2.0 bar context menu opens anchored color popover');
+    await cdp.eval(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+    await sleep(40);
+
+    // (e) Double-click X-axis group label renames group seamlessly; double-click y-tick-max edits max.
+    const glPos = await cdp.eval(`(() => {
+      const n = document.querySelector('.prism-paper-canvas svg text[data-role="group-label"]');
+      if (!n) return null;
+      n.scrollIntoView({ block: 'center' });
+      const r = n.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, orig: n.textContent };
+    })()`);
+    assertCheck(!!glPos, 'edge V0.2.0 SVG exposes group-label for double-click rename');
+    await cdp.mouse('mousePressed', glPos.x, glPos.y, 'left', 1, 2);
+    await cdp.mouse('mouseReleased', glPos.x, glPos.y, 'left', 0, 2);
+    await sleep(60);
+    const glHidden = await cdp.eval(`document.querySelector('.prism-paper-canvas svg text[data-role="group-label"]')?.style.visibility === 'hidden'`);
+    await cdp.eval(`(() => {
+      const inp = document.getElementById('p-canvas-edit');
+      inp.value = 'VehicleGrp';
+      inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    })()`);
+    await sleep(220);
+    const glRenamed = await cdp.eval(`Array.from(document.querySelectorAll('.prism-paper-canvas svg text[data-role="group-label"]')).map(n => n.textContent)`);
+    assertCheck(glHidden && glRenamed.includes('VehicleGrp'), 'edge V0.2.0 X-axis group-label rename updates table & SVG', JSON.stringify({ glHidden, glRenamed }));
+
+    // (e2) V0.2.0-P1-POLISH (build 26): P1-4 unchanged y-tick-max blur stays auto; Esc zero residual draft; SVG redraw re-hides <text>.
+    const yTickPos = await cdp.eval(`(() => {
+      const n = document.querySelector('.prism-paper-canvas svg text[data-role="y-tick-max"]');
+      if (!n) return null;
+      n.scrollIntoView({ block: 'center' });
+      const r = n.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, rpcLen: window.__rpcMethods.length };
+    })()`);
+    assertCheck(!!yTickPos, 'edge P1-4 y-tick-max node present');
+    await cdp.mouse('mousePressed', yTickPos.x, yTickPos.y, 'left', 1, 2);
+    await cdp.mouse('mouseReleased', yTickPos.x, yTickPos.y, 'left', 0, 2);
+    await sleep(50);
+    await cdp.eval(`document.getElementById('p-canvas-edit')?.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))`);
+    await sleep(140);
+    const yBlurCheck = await cdp.eval(`({
+      rpcs: window.__rpcMethods.slice(${yTickPos.rpcLen}).filter(m => m === 'prism.graph.update_style').length,
+      rangeVal: document.getElementById('p-range')?.value || '',
+    })`);
+    assertCheck(yBlurCheck.rpcs === 0 && yBlurCheck.rangeVal === 'auto',
+      'edge P1-4 unchanged y-tick-max blur sends zero RPC and stays auto', JSON.stringify(yBlurCheck));
+
+    const escTitlePos = await cdp.eval(`(() => {
+      const n = document.querySelector('.prism-paper-canvas svg [data-role="chart-title"]');
+      n.scrollIntoView({ block: 'center' });
+      const r = n.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, orig: n.textContent, rpcLen: window.__rpcMethods.length };
+    })()`);
+    await cdp.mouse('mousePressed', escTitlePos.x, escTitlePos.y, 'left', 1, 2);
+    await cdp.mouse('mouseReleased', escTitlePos.x, escTitlePos.y, 'left', 0, 2);
+    await sleep(50);
+    await cdp.eval(`(() => {
+      const inp = document.getElementById('p-canvas-edit');
+      inp.value = '不应保存草稿';
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    })()`);
+    await sleep(250);
+    const escMidRpcs = await cdp.eval(`window.__rpcMethods.slice(${escTitlePos.rpcLen}).filter(m => m === 'prism.graph.update_style').length`);
+    await cdp.eval(`document.getElementById('p-canvas-edit').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))`);
+    await sleep(120);
+    const escAfter = await cdp.eval(`({
+      open: !!document.getElementById('p-canvas-edit'),
+      txt: document.querySelector('.prism-paper-canvas svg [data-role="chart-title"]')?.textContent || '',
+      rpcs: window.__rpcMethods.slice(${escTitlePos.rpcLen}).filter(m => m === 'prism.graph.update_style').length,
+    })`);
+    assertCheck(escMidRpcs === 0 && !escAfter.open && escAfter.txt === escTitlePos.orig && escAfter.rpcs === 0,
+      'edge P1-4 Esc cancels canvas edit with zero RPC and zero residual draft', JSON.stringify({ escMidRpcs, escAfter, orig: escTitlePos.orig }));
+
+    // Trigger 180ms opacity redraw, immediately double-click title, verify freshly swapped SVG still hides chart-title!
+    await cdp.eval(`(() => {
+      const op = document.getElementById('p-s.barFillOpacity');
+      op.value = '0.55';
+      op.dispatchEvent(new Event('input', { bubbles: true }));
+    })()`);
+    await cdp.mouse('mousePressed', escTitlePos.x, escTitlePos.y, 'left', 1, 2);
+    await cdp.mouse('mouseReleased', escTitlePos.x, escTitlePos.y, 'left', 0, 2);
+    await sleep(280);
+    const redrawVis = await cdp.eval(`({
+      open: !!document.getElementById('p-canvas-edit'),
+      vis: document.querySelector('.prism-paper-canvas svg [data-role="chart-title"]')?.style.visibility || '',
+    })`);
+    await cdp.eval(`document.getElementById('p-canvas-edit')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))`);
+    await sleep(60);
+    assertCheck(redrawVis.open && redrawVis.vis === 'hidden',
+      'edge P1-4 SVG redraw while editing keeps chart-title hidden (zero ghosting)', JSON.stringify(redrawVis));
+
+    // (e3) V0.2.0-P1-POLISH (build 26): P1-5 cancelled drag restores SVG & inspector slider; opacity + drag within 180ms preserves opacity!
+    const snapDrag = await cdp.eval(`(() => {
+      const h = document.querySelector('#p-direct-overlay [data-direct-handle="bar-right"]');
+      const bar = document.querySelector('.prism-paper-canvas svg rect[data-role="bar"]');
+      h.scrollIntoView({ block: 'center' });
+      const r = h.getBoundingClientRect();
+      return {
+        x: r.left + r.width / 2, y: r.top + r.height / 2,
+        w0: bar.getAttribute('width'), x0: bar.getAttribute('x'),
+        sl0: document.getElementById('p-s.barWidthPct')?.value || '',
+        pv0: document.getElementById('pv-s-barWidthPct')?.textContent || '',
+      };
+    })()`);
+    await cdp.mouse('mousePressed', snapDrag.x, snapDrag.y, 'left', 1, 1);
+    await cdp.mouse('mouseMoved', snapDrag.x + 28, snapDrag.y, 'left', 1, 0);
+    await sleep(25);
+    await cdp.eval(`document.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1, bubbles: true }))`);
+    await sleep(60);
+    const snapAfter = await cdp.eval(`(() => {
+      const bar = document.querySelector('.prism-paper-canvas svg rect[data-role="bar"]');
+      return {
+        w1: bar.getAttribute('width'), x1: bar.getAttribute('x'),
+        sl1: document.getElementById('p-s.barWidthPct')?.value || '',
+        pv1: document.getElementById('pv-s-barWidthPct')?.textContent || '',
+      };
+    })()`);
+    assertCheck(snapAfter.w1 === snapDrag.w0 && snapAfter.x1 === snapDrag.x0 &&
+      snapAfter.sl1 === snapDrag.sl0 && snapAfter.pv1 === snapDrag.pv0,
+      'edge P1-5 cancelled bar drag restores SVG attrs and inspector slider/readout', JSON.stringify({ snapDrag, snapAfter }));
+
+    const mergePt = await cdp.eval(`(() => {
+      const h = document.querySelector('#p-direct-overlay [data-direct-handle="x-axis-end"]');
+      const svg = document.querySelector('.prism-paper-canvas svg');
+      h.scrollIntoView({ block: 'center' });
+      const r = h.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, vb0: svg.getAttribute('viewBox') };
+    })()`);
+    await cdp.eval(`(() => {
+      const op = document.getElementById('p-s.barFillOpacity');
+      op.value = '0.4';
+      op.dispatchEvent(new Event('input', { bubbles: true }));
+    })()`);
+    await cdp.drag(mergePt.x, mergePt.y, mergePt.x + 36, mergePt.y, 4);
+    await sleep(260);
+    const mergeAfter = await cdp.eval(`(() => {
+      const svg = document.querySelector('.prism-paper-canvas svg');
+      const bar = svg?.querySelector('rect[data-role="bar"]');
+      return { vb1: svg?.getAttribute('viewBox') || '', opacity: bar?.getAttribute('fill-opacity') || '' };
+    })()`);
+    assertCheck(mergeAfter.vb1 !== mergePt.vb0 && mergeAfter.opacity === '0.4',
+      'edge P1-5 opacity change + axis drag within 180ms preserves both opacity and plotWidth', JSON.stringify({ mergePt, mergeAfter }));
+
+    // (f) Excel data table split-border root fix: full-bleed borderless input inside td with single 2px focus ring & 34px row height.
+    await cdp.eval(`document.querySelector('[data-pcmd="go"][data-arg^="table:"]').click()`);
+    await sleep(120);
+    const cellPt = await cdp.eval(`(() => {
+      const td = document.getElementById('pctd-1:0');
+      if (!td) return null;
+      td.scrollIntoView({ block: 'center' });
+      const r = td.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    })()`);
+    await cdp.mouse('mousePressed', cellPt.x, cellPt.y, 'left', 1, 2);
+    await cdp.mouse('mouseReleased', cellPt.x, cellPt.y, 'left', 0, 2);
+    await sleep(60);
+    const excelCheck = await cdp.eval(`(() => {
+      const td = document.getElementById('pctd-1:0');
+      const inp = document.getElementById('pc-1:0');
+      const tr = td.getBoundingClientRect(), ir = inp.getBoundingClientRect();
+      const ics = getComputedStyle(inp), tcs = getComputedStyle(td);
+      return {
+        tdW: tr.width, inpW: ir.width, tdH: tr.height,
+        inpBorderTop: ics.borderTopWidth, inpBorderRight: ics.borderRightWidth,
+        tdShadow: tcs.boxShadow,
+      };
+    })()`);
+    assertCheck(excelCheck.inpBorderTop === '0px' && excelCheck.inpBorderRight === '0px' &&
+      excelCheck.inpW >= excelCheck.tdW - 2 && excelCheck.tdH >= 33 && excelCheck.tdShadow !== 'none',
+      'edge V0.2.0 Excel cell input full-bleed borderless with single td focus ring', JSON.stringify(excelCheck));
+
+    // (g) WB notebook group chip inline rename + profile_peak green dashed ROI box & right-click menu!
+    await cdp.eval(`document.querySelector('[data-scene-go="wb"]').click()`);
+    await sleep(140);
+    const chipPt = await cdp.eval(`(() => {
+      const c = document.querySelector('[data-nb-brush="实验组"]');
+      if (!c) return null;
+      c.scrollIntoView({ block: 'center' });
+      const r = c.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    })()`);
+    assertCheck(!!chipPt, 'edge V0.2.0 WB group brush chip present');
+    await cdp.mouse('mousePressed', chipPt.x, chipPt.y, 'left', 1, 2);
+    await cdp.mouse('mouseReleased', chipPt.x, chipPt.y, 'left', 0, 2);
+    await sleep(60);
+    const grpInpOpen = await cdp.eval(`!!document.getElementById('nb-group-rename-input')`);
+    await cdp.eval(`(() => {
+      const inp = document.getElementById('nb-group-rename-input');
+      inp.value = '给药组';
+      inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    })()`);
+    await sleep(160);
+    const grpRenamed = await cdp.eval(`({
+      hasNewChip: !!document.querySelector('[data-nb-brush="给药组"]'),
+      hasOldChip: !!document.querySelector('[data-nb-brush="实验组"]'),
+      laneGroups: window.__edgeHook.ensureNotebook().blots[0].lanes.map(l => l.group),
+    })`);
+    assertCheck(grpInpOpen && grpRenamed.hasNewChip && !grpRenamed.hasOldChip && grpRenamed.laneGroups.includes('给药组'),
+      'edge V0.2.0 WB group chip double-click inline rename propagates to lanes & chips', JSON.stringify(grpRenamed));
+    // Rename back cleanly
+    await cdp.eval(`window.__edgeHook.nbRenameGroup('给药组', '实验组')`);
+    await sleep(120);
+
+    // Peak big green dashed ROI box & right-click menu
+    await cdp.eval(`window.__edgeHook.nbUpdateStrip('blot-1-internal-1', { quantMethod: 'profile_peak' })`);
+    await sleep(140);
+    const peakBoxCheck = await cdp.eval(`(() => {
+      const box = document.querySelector('[data-nb-peak-roi="blot-1-internal-1"]');
+      if (!box) return null;
+      const cs = getComputedStyle(box);
+      const handles = box.querySelectorAll('[data-nb-peak-handle]').length;
+      return { borderStyle: cs.borderTopStyle, pe: cs.pointerEvents, handles };
+    })()`);
+    assertCheck(peakBoxCheck && peakBoxCheck.borderStyle === 'dashed' && peakBoxCheck.pe === 'none' && peakBoxCheck.handles === 8,
+      'edge V0.2.0 profile_peak green dashed big ROI box with 8 handles & pass-through interior', JSON.stringify(peakBoxCheck));
+    const peakE = await cdp.eval(`(() => {
+      const h = document.querySelector('[data-nb-peak-roi="blot-1-internal-1"] [data-nb-peak-handle="e"]');
+      h.scrollIntoView({ block: 'center' });
+      const r = h.getBoundingClientRect();
+      const s = window.__edgeHook.ensureNotebook().blots[0].strips[0];
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, w0: s.profile.roi.width };
+    })()`);
+    await cdp.drag(peakE.x, peakE.y, peakE.x - 48, peakE.y, 6);
+    await sleep(180);
+    const peakW1 = await cdp.eval(`window.__edgeHook.ensureNotebook().blots[0].strips[0].profile.roi.width`);
+    assertCheck(peakW1 < peakE.w0, 'edge V0.2.0 dragging peak ROI right handle narrows ROI', JSON.stringify({ w0: peakE.w0, w1: peakW1 }));
+    // P1-2: Drag right handle outward beyond cropped box edge to expand ROI back toward full source width!
+    const peakE2 = await cdp.eval(`(() => {
+      const h = document.querySelector('[data-nb-peak-roi="blot-1-internal-1"] [data-nb-peak-handle="e"]');
+      h.scrollIntoView({ block: 'center' });
+      const r = h.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    })()`);
+    await cdp.drag(peakE2.x, peakE2.y, peakE2.x + 120, peakE2.y, 6);
+    await sleep(180);
+    const peakW2 = await cdp.eval(`window.__edgeHook.ensureNotebook().blots[0].strips[0].profile.roi.width`);
+    assertCheck(peakW2 > peakW1, 'edge P1-2 dragging peak ROI right handle outward expands ROI', JSON.stringify({ w1: peakW1, w2: peakW2 }));
+    // P1-2: Enter redraw mode on cropped strip -> switches <img> src to fullPreviewDataURL and maps full-source coords!
+    const preRedraw = await cdp.eval(`(() => {
+      const s = window.__edgeHook.ensureNotebook().blots[0].strips[0];
+      return { fullLen: (s.fullPreviewDataURL || '').length, cropLen: (s.previewDataURL || '').length, same: s.fullPreviewDataURL === s.previewDataURL, srcW: s.sourceWidth, srcH: s.sourceHeight };
+    })()`);
+    const peakBlankDraw = await cdp.eval(`(() => {
+      const c = document.querySelector('.wb-nb-strip-canvas[data-nb-canvas="blot-1-internal-1"]');
+      c.scrollIntoView({ block: 'center' });
+      const r = c.getBoundingClientRect();
+      return { x: r.left + r.width * 0.9, y: r.top + r.height * 0.2 };
+    })()`);
+    await cdp.clickAt(peakBlankDraw.x, peakBlankDraw.y, 'right');
+    await sleep(60);
+    await cdp.eval(`document.querySelector('[data-nb-ctx="peak-redraw"]').click()`);
+    await sleep(120);
+    const drawImgCheck = await cdp.eval(`(() => {
+      const s = window.__edgeHook.ensureNotebook().blots[0].strips[0];
+      const img = document.getElementById('nb-img-blot-1-internal-1');
+      const box = document.querySelector('[data-nb-peak-draw="blot-1-internal-1"]');
+      const r = box.getBoundingClientRect();
+      return { shownFull: img?.getAttribute('src') === s.fullPreviewDataURL, x0: r.left + r.width * 0.25, x1: r.left + r.width * 0.75, y0: r.top + r.height * 0.2, y1: r.top + r.height * 0.8 };
+    })()`);
+    await cdp.drag(drawImgCheck.x0, drawImgCheck.y0, drawImgCheck.x1, drawImgCheck.y1, 6);
+    await sleep(180);
+    const redrawnRoi = await cdp.eval(`window.__edgeHook.ensureNotebook().blots[0].strips[0].cropRoi`);
+    assertCheck(drawImgCheck.shownFull && redrawnRoi && Math.abs(redrawnRoi.x - preRedraw.srcW * 0.25) < 25 && Math.abs(redrawnRoi.width - preRedraw.srcW * 0.5) < 30,
+      'edge P1-2 cropped profile_peak redraw displays full source & maps coordinates accurately', JSON.stringify({ preRedraw, shownFull: drawImgCheck.shownFull, redrawnRoi }));
+    // Right-click blank peak canvas opens peak menu -> reset ROI!
+    const peakBlank = await cdp.eval(`(() => {
+      const c = document.querySelector('.wb-nb-strip-canvas[data-nb-canvas="blot-1-internal-1"]');
+      const r = c.getBoundingClientRect();
+      return { x: r.left + r.width * 0.9, y: r.top + r.height * 0.2 };
+    })()`);
+    await cdp.clickAt(peakBlank.x, peakBlank.y, 'right');
+    await sleep(60);
+    const peakMenu = await cdp.eval(`document.getElementById('wb-nb-ctx-menu')?.textContent || ''`);
+    assertCheck(peakMenu.includes('重画波峰大方框') && peakMenu.includes('复位波峰测区为全图'),
+      'edge V0.2.0 peak canvas right-click menu exposes redraw & reset ROI', peakMenu);
+    await cdp.eval(`document.querySelector('[data-nb-ctx="peak-reset-roi"]').click()`);
+    await sleep(160);
+    const peakResetW = await cdp.eval(`window.__edgeHook.ensureNotebook().blots[0].strips[0].cropRoi`);
+    assertCheck(peakResetW === null, 'edge V0.2.0 reset ROI clears cropRoi to full image', JSON.stringify(peakResetW));
+
     // 9. Zero exceptions / console errors / RPC errors!
     assertCheck(cdp.exceptions.length === 0, 'edge zero uncaught exceptions', JSON.stringify(cdp.exceptions));
     assertCheck(cdp.consoleErrors.length === 0, 'edge zero console errors', JSON.stringify(cdp.consoleErrors));
     assertCheck(bridgeErrors.length === 0, 'edge zero bridge RPC errors', JSON.stringify(bridgeErrors));
 
-    return { pass: true, browser: 'Microsoft Edge headless=new', checks, zoom4, delLat, delRpcs, clrLat, clrRpcs, rotImmediate, rotFinal, expOpen, vecRes, bmpRes, pCtxOpen };
+    return { pass: true, browser: 'Microsoft Edge headless=new', checks, alignment, peakMs, zoom4, delLat, delRpcs, clrLat, clrRpcs, rotImmediate, rotFinal, expOpen, vecRes, bmpRes, pCtxOpen };
   } finally {
     try { cdp?.close(); } catch (_) {}
     if (edge && edge.exitCode === null) {

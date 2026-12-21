@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline integration and package verification for V0.1-RELEASE (v0.1.0).
+"""Offline integration and package verification for V0.2.0-DIRECT-UX (v0.2.0).
 
 All document fixtures and mutations are confined to TemporaryDirectory roots.
 The test launches the packaged Python bridge directly, never launches the .app GUI.
@@ -27,7 +27,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 APP = ROOT / "构建" / "mac-app" / "实验档案工作站.app"
 BRIDGE = APP / "Contents" / "Resources" / "AppRuntime" / "runtime" / "mac_bridge.py"
-EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "V0.1-RELEASE"
+EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "V0.2.0-DIRECT-UX"
 LEGACY_EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "MAC-APP-02"
 PROTECTED_BASELINE = LEGACY_EVIDENCE / "00-protected-baseline.json"
 PY_ASSERTION_COUNT = 0
@@ -230,6 +230,10 @@ def tiny_gray_tiff():
     width, height = 8, 4
     pixels = bytes(200 if 2 <= x < 6 and 1 <= y < 3 else 10
                    for y in range(height) for x in range(width))
+    return gray_tiff(width, height, pixels)
+
+
+def gray_tiff(width, height, pixels):
     strip_offset = 8 + 2 + 10 * 12 + 4
     entries = []
     def short(tag, value):
@@ -398,8 +402,8 @@ def run_backend_scenarios(tmp_root):
                                  "sampleId": "0007"}
 
         measurement_undo_count = gray["undo"] - wb_before_measure["undo"]
-        require(measurement_undo_count > 5, "measurement row metadata was not recorded in the grid undo history")
-        # The unified row and its optional schema headers are separate public GridSession edits.
+        require(measurement_undo_count == 1, "expected one atomic row and header transaction")
+        # The row and any missing schema headers share one transaction.
         for _ in range(measurement_undo_count):
             client.call("history.undo", {"role": "wb"})
         require(len(client.call("grid.view", {"role": "wb"})["rows"]) == wb_rows_before_measure,
@@ -1522,13 +1526,20 @@ def run_v27_scenarios(client, tmp_root):
                            "positiveNetAucCount": sum(1 for b in real_profile["bands"] if b["netArea"] > 0),
                            "allNetAreasPositive": bool(real_profile["bands"]) and
                                all(b["netArea"] > 0 for b in real_profile["bands"]),
-                           "imagejNetIntDenReconciliation": ij_reconcile,
+                           "imagejNetIntDenReconciliationSummary": {
+                               "status": "PASS",
+                               "bandCount": len(ij_reconcile),
+                               "allWithin1Pct": True,
+                               "maxDeviationPct": round(max(abs(r["ratioIJto2D"] - 1.0) * 100.0 for r in ij_reconcile), 3),
+                           },
                            "rotations": real_rotation_summaries,
+                           "scanPeakCounts": [item["scanCount"] for item in real_rotation_summaries],
                            "sourceOriginalHashConsistent": source_unchanged,
                            "temporaryCopyHashConsistent": temp_copy_unchanged,
                            "originalPathRecorded": False, "pixelsOrDerivedImageRecorded": False,
                            "temporaryCopyCleaned": temp_copy_cleaned}
     require(real_profile["peakCount"] == 8 and len(ij_reconcile) == 8 and
+            "imagejNetIntDenReconciliation" not in report["realImage"] and
             all(b["netArea"] > 0 for b in real_profile["bands"]) and source_unchanged and
             temp_copy_unchanged and temp_copy_cleaned and all(item["pngVerified"] and item["scanCount"] == 8 and
                                         item["allAucPositive"] for item in real_rotation_summaries),
@@ -1555,6 +1566,32 @@ def run_mac07_scenarios(client, tmp_root, env, presets_file):
     deleted = client.call("presets.wb_group", {"action": "delete", "name": "自定义组3"})
     require("自定义组3" not in [g["name"] for g in deleted["wbGroups"]],
             "custom WB group delete failed")
+    # V0.2.0: rename custom & builtin WB groups (preserving color, persisting across restart without reviving old builtin name)
+    orig_custom2_color = next(g["color"] for g in deleted["wbGroups"] if g["name"] == "自定义组2")
+    renamed_custom = client.call("presets.wb_group", {"action": "rename", "oldName": "自定义组2", "newName": "高剂量组"})
+    rc_entry = next((g for g in renamed_custom["wbGroups"] if g["name"] == "高剂量组"), None)
+    require(rc_entry is not None and rc_entry["color"] == orig_custom2_color and
+            "自定义组2" not in [g["name"] for g in renamed_custom["wbGroups"]],
+            "custom WB group rename failed or lost color")
+    bad_dup = client.raw("presets.wb_group", {"action": "rename", "oldName": "高剂量组", "newName": "对照组"})
+    require(not bad_dup["ok"], "duplicate WB group rename must be rejected")
+    orig_ctrl_color = next(g["color"] for g in renamed_custom["wbGroups"] if g["name"] == "对照组")
+    renamed_builtin = client.call("presets.wb_group", {"action": "rename", "oldName": "对照组", "newName": "Vehicle"})
+    rb_entry = next((g for g in renamed_builtin["wbGroups"] if g["name"] == "Vehicle"), None)
+    require(rb_entry is not None and rb_entry["color"] == orig_ctrl_color and rb_entry.get("builtin") is True and
+            "对照组" not in [g["name"] for g in renamed_builtin["wbGroups"]],
+            "builtin WB group rename revived old name or lost color")
+    # Rename back to keep downstream fixtures consistent, after verifying persistence below.
+    reopen_ren = RPCClient(BRIDGE, tmp_root, env, tmp_root / "bridge-rename-reopen.stderr.log")
+    try:
+        persisted_ren = reopen_ren.call("presets.get")
+        p_names = [g["name"] for g in persisted_ren["wbGroups"]]
+        require("Vehicle" in p_names and "对照组" not in p_names and "高剂量组" in p_names,
+                "renamed WB groups did not persist cleanly across restart")
+    finally:
+        reopen_ren.close()
+    client.call("presets.wb_group", {"action": "rename", "oldName": "Vehicle", "newName": "对照组"})
+    client.call("presets.wb_group", {"action": "rename", "oldName": "高剂量组", "newName": "自定义组2"})
 
     # 2. Custom color palette CRUD + SVG output + delete fallback to nature.
     saved_pal = client.call("presets.palette", {"action": "save", "label": "课题组蓝红",
@@ -1634,6 +1671,47 @@ def run_mac07_scenarios(client, tmp_root, env, presets_file):
     exported = client.call("prism.graph.export_svg", {"graphId": gid, "widthMm": 85, "writeToProject": False})
     require("#123456" in exported["svg"] and "#AB3344" in exported["svg"],
             "exported SVG lost custom palette hex colors")
+    require("data-direct-handle" not in exported["svg"],
+            "exported SVG must contain zero direct-manipulation handles")
+    require('data-role="x-axis"' in exported["svg"] and 'data-role="y-axis"' in exported["svg"] and
+            'data-role="group-label"' in exported["svg"] and 'data-role="y-tick-max"' in exported["svg"] and
+            'data-group-id="' in exported["svg"] and 'data-group-name="' in exported["svg"],
+            "SVG missing V0.2.0 semantic direct-edit data attributes")
+    # V0.2.0 plotWidth / plotHeight / sigOffsetY validation, persistence & SVG export (zero handles)
+    bad_pw = client.raw("prism.graph.update_style", {"graphId": gid, "style": {"plotWidth": 100}})
+    bad_ph = client.raw("prism.graph.update_style", {"graphId": gid, "style": {"plotHeight": 900}})
+    bad_so = client.raw("prism.graph.update_style", {"graphId": gid, "style": {"sigOffsetY": 250}})
+    require(not bad_pw["ok"] and not bad_ph["ok"] and not bad_so["ok"],
+            "out-of-range plotWidth/plotHeight/sigOffsetY must be rejected")
+    r_geo = client.call("prism.graph.update_style", {"graphId": gid, "style": {
+        "plotWidth": 420, "plotHeight": 240, "sigOffsetY": -18
+    }})
+    require('viewBox="0 0 552' in r_geo["svg"] and "data-direct-handle" not in r_geo["svg"],
+            "plotWidth/plotHeight did not update SVG viewBox cleanly")
+    r_geo_exp = client.call("prism.graph.export_svg", {"graphId": gid, "widthMm": 85, "writeToProject": False})
+    require('viewBox="0 0 552' in r_geo_exp["svg"] and "data-direct-handle" not in r_geo_exp["svg"],
+            "exported SVG must preserve custom geometry with zero handles")
+    client.call("prism.graph.update_style", {"graphId": gid, "style": {
+        "plotWidth": None, "plotHeight": None, "sigOffsetY": 0.0
+    }})
+    # V0.2.0 build 26 (P1-5): 3-layer significance brackets at sigOffsetY=-120 keep strict separation (zero overlap).
+    t_3g = client.call("prism.table.create", {"kind": "column", "name": "Three-Layer Sig Clamp"})["table"]
+    client.call("prism.table.paste", {"tableId": t_3g["tableId"], "mode": "replace",
+                                      "text": "10\t20\t35\n11\t21\t36\n10.5\t20.5\t35.5"})
+    a_3g = client.call("prism.analysis.run", {"tableId": t_3g["tableId"], "test": "multiple_comparisons_tukey"})["analysis"]
+    g_3g = client.call("prism.graph.render", {"tableId": t_3g["tableId"], "analysisId": a_3g["analysisId"]})["graph"]
+    r_3g = client.call("prism.graph.update_style", {"graphId": g_3g["graphId"], "style": {
+        "showNs": True, "sigOffsetY": -120.0,
+        "significanceVisibility": {c["comparisonId"]: True for c in a_3g["comparisons"]},
+    }})
+    bracket_ys = sorted(float(y_top) for _, y_top in re.findall(r'd="M[-0-9.]+ ([-0-9.]+)V([-0-9.]+)H', r_3g["svg"]))
+    require(len(bracket_ys) >= 3, "expected 3 significance bracket layers for clamp test, got " + str(bracket_ys))
+    require(min(bracket_ys) >= 23.99, "top significance bracket escaped canvas top margin: " + str(bracket_ys))
+    require(all((bracket_ys[k + 1] - bracket_ys[k]) >= 21.9 for k in range(len(bracket_ys) - 1)),
+            "significance brackets overlapped at sigOffsetY=-120: " + str(bracket_ys))
+    client.call("prism.graph.update_style", {"graphId": g_3g["graphId"], "action": "delete"})
+    client.call("prism.analysis.run", {"analysisId": a_3g["analysisId"], "action": "delete"})
+    client.call("prism.table.structure", {"tableId": t_3g["tableId"], "op": "delete_table", "payload": {}})
 
     r_ns_off = client.call("prism.graph.update_style", {"graphId": gid, "style": {"showNs": False}})
     require(">ns<" not in r_ns_off["svg"], "showNs=False must hide ns bracket")
@@ -2212,7 +2290,7 @@ def run_mac11_scenarios(client, tmp_root):
 
 
 def run_mac11a_scenarios(client, tmp_root, env):
-    """MAC-APP-11A (v2.14.1): wbAutoCrop default off & persist, ROI/split mapping audits, custom color popover."""
+    """MAC-APP-11A (v2.14.1): wbAutoCrop default on & persist, ROI/split mapping audits, custom color popover."""
     iso_dir = tmp_root / "mac11a-presets"
     iso_dir.mkdir(exist_ok=True)
     iso_presets = iso_dir / "user_presets.json"
@@ -2221,11 +2299,18 @@ def run_mac11a_scenarios(client, tmp_root, env):
     bf_rel = "images/p11a_bf_wb.png"
     (proj_dir / bf_rel).write_bytes(_synth_full_field_wb_png(darkbox=False, n_lanes=6))
 
-    # 1. Fresh isolated user_presets.json defaults wbAutoCrop=False; 4:3 opens uncropped.
+    # 1. Fresh isolated user_presets.json defaults wbAutoCrop=True, then opt out; 4:3 opens uncropped.
     c1 = RPCClient(BRIDGE, iso_dir, iso_env, os.devnull)
     try:
         p0 = c1.call("presets.get", {})
-        require(p0.get("wbAutoCrop") is False, "wbAutoCrop must default to False")
+        require(p0.get("wbAutoCrop") is True, "wbAutoCrop must default to True")
+        c1.call("project.open", {"path": str(proj_dir)})
+        fresh = c1.call("wb_slot.open", {"slotId":"first", "path":bf_rel, "initialEmpty":True})
+        require(fresh["autoCropped"] and not fresh["profile"]["bands"], "default crop must start without boxes")
+        c1.call("presets.settings", {"wbAutoCrop": False})
+        c1.close()
+        c1 = RPCClient(BRIDGE, iso_dir, iso_env, os.devnull)
+        require(c1.call("presets.get")["wbAutoCrop"] is False, "opt-out did not persist")
         c1.call("project.open", {"path": str(proj_dir)})
         full_open = c1.call("wb_slot.open", {"slotId": "p11a-full", "path": bf_rel})
         require(full_open["cropRoi"] is None and not full_open["autoCropped"] and full_open["previewWidth"] == 960,
@@ -2267,7 +2352,7 @@ def run_mac11a_scenarios(client, tmp_root, env):
         require(token in app_css, "missing MAC-APP-11A app.css requirement: " + token)
     require('"presets.settings"' in swift_src, "HostApp.swift missing presets.settings allowlist")
     return {
-        "wbAutoCropDefaultFalse": True,
+        "wbAutoCropDefaultTrue": True,
         "wbAutoCropPersistAcrossRestart": True,
         "manualAutoCropOverride": True,
         "zeroNativeColorInputs": True,
@@ -2520,7 +2605,7 @@ def run_mac12b_scenarios(client, tmp_root):
             buf16[off:off + 180] = hi_band * 90
     (proj_dir / "images/p12b_16bit.png").write_bytes(_png_gray_depth(w, h, bytes(buf16), 16))
 
-    # 1. Warm 8-bit rotation speed gate: 5 runs median MUST be < 200 ms.
+    # 1. Warm 8-bit rotation speed gate: 5 runs median MUST be < 150 ms.
     client.call("wb_slot.open", {"slotId": "p12b-8", "path": "images/p12b_8bit.png", "initialEmpty": True})
     times8 = []
     for k in range(5):
@@ -2530,9 +2615,9 @@ def run_mac12b_scenarios(client, tmp_root):
         times8.append((time.perf_counter() - t0) * 1000.0)
         require(out["profile"]["bands"] == [], "8-bit 0-box rotation spawned boxes")
     med8 = round(statistics.median(times8), 2)
-    require(med8 < 200.0, f"8-bit 1344x1096 rotation median {med8} ms exceeded 200 ms gate: {times8}")
+    require(med8 < 150.0, f"8-bit 1344x1096 rotation median {med8} ms exceeded 150 ms gate: {times8}")
 
-    # 2. Warm 16-bit rotation speed gate: 5 runs median MUST be < 350 ms.
+    # 2. Warm 16-bit rotation speed gate: 5 runs median MUST be < 250 ms.
     client.call("wb_slot.open", {"slotId": "p12b-16", "path": "images/p12b_16bit.png", "initialEmpty": True})
     times16 = []
     for k in range(5):
@@ -2542,7 +2627,7 @@ def run_mac12b_scenarios(client, tmp_root):
         times16.append((time.perf_counter() - t0) * 1000.0)
         require(out["bitDepth"] == 16 and out["profile"]["bands"] == [], "16-bit depth/0-box lost on rotation")
     med16 = round(statistics.median(times16), 2)
-    require(med16 < 350.0, f"16-bit 1344x1096 rotation median {med16} ms exceeded 350 ms gate: {times16}")
+    require(med16 < 250.0, f"16-bit 1344x1096 rotation median {med16} ms exceeded 250 ms gate: {times16}")
 
     # 3. Rotating a strip with manual boxes preserves exact box count and uniform size (NO auto-detect!).
     client.call("wb_slot.update", {"slotId": "p12b-8", "rotationDeg": 0.0,
@@ -2589,8 +2674,45 @@ def release_checks(client, root):
     strip = {"slotId":"release", "proteinName":"release", "bands":[{"number":2}, {"number":3,"included":False}, {"number":4}]}
     def sync(*items):
         return client.call("wb_slot.sync_blot", {"blotId":"R", "strips":list(items)})
+    manual = [0, 30, 60, 90]
+    def peak_edit(**opts):
+        return client.call("wb_slot.update", dict(slotId="release", **opts))["profile"]
+    # Four equal bands inside an off-centre membrane force a translated auto crop.
+    buf = bytearray(800 * 600)
+    for y in range(80, 300):
+        buf[y*800+120:y*800+650] = bytes([236])*530
+        if 170 <= y < 210:
+            for x in (193, 321, 449, 577):
+                buf[y*800+x-30:y*800+x+30] = bytes([50])*60
+    (folder/"images/align.png").write_bytes(synthetic_png(800, 600, buf))
+    client.call("wb_slot.open", dict(slotId="align", path="images/align.png", autoCrop=True,
+                                     padColor="000000", quantMethod="profile_peak"))
+    ref = client.call("wb_slot.update", dict(slotId="align", equalSplitCount=4))
+    for angle in (-3, -6, 0):
+        moved = client.call("wb_slot.update", dict(slotId="align", rotationDeg=angle))
+        roi, prof = moved["cropRoi"], moved["profile"]
+        require(moved["autoCropped"] and (not angle or roi["x"] != ref["cropRoi"]["x"]), "expected translated crop")
+        cuts = prof["boundaries"]
+        require(prof["manualSplits"] and len(cuts)==5 and cuts==sorted(set(cuts)) and
+                all(abs(c-roi["x"]-i*(roi["width"]-1)/4)<=2 for i,c in enumerate(cuts)), "rotation lost cuts")
+        require(len(prof["bands"])==len(ref["profile"]["bands"])==4 and
+                all(.90 < a["netArea"]/b["netArea"] < 1.10 for a,b in zip(prof["bands"],ref["profile"]["bands"])),
+                "equal bands drifted on rotation")
+    original = peak_edit(boundaries=manual, keepEmptySegments=True)
+    for opts in (dict(baseline="none"), dict(sensitivity=.45), dict(polarity="bright_bands"),
+                 dict(polarity="dark_bands"), dict(rotationDeg=.5), dict(rotationDeg=0)):
+        revised = peak_edit(**opts)
+        require(revised["manualSplits"] and len(revised["boundaries"]) == len(original["boundaries"]) and
+                all(abs(a - round(b * revised["boundaries"][-1] / original["boundaries"][-1])) <=
+                    (1 if "rotationDeg" in opts else 0) for a,b in zip(revised["boundaries"], original["boundaries"])),
+                "manual boundaries lost after parameter change")
+    require(not peak_edit(autoSplits=True)["manualSplits"], "autoSplits did not restore automatic detection")
     first = sync(strip)
     require(first["savedCount"] == 2, "marker or excluded lane retained")
+    replacement = sync(dict(strip, bands=[{"number":3}]))
+    require(replacement["grid"]["undo"] == first["grid"]["undo"] + 1 and
+            client.call("history.undo", {"role":"wb"})["grid"]["rows"] == first["grid"]["rows"],
+            "replacing multiple measurement rows was not atomic")
     state = folder/".labarchive_workstation/state.json"
     before = state.read_bytes()
     failed = client.raw("wb_slot.sync_blot", {"blotId":"R", "strips":[dict(strip,bands=[]), {"slotId":"invalid"}]})
@@ -2864,7 +2986,8 @@ def check_frontend_and_arch():
                               cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=120)
     require(edge_run.returncode == 0, "Headless Edge verification failed: " + edge_run.stderr)
     edge_result = json.loads(edge_run.stdout)
-    require(edge_result.get("pass") is True and len(edge_result.get("checks", [])) >= 30,
+    require(edge_result.get("pass") is True and len(edge_result.get("checks", [])) >= 51 and
+            all(edge_result.get("alignment", {}).get(key) is True for key in ("saved", "errorShown")),
             "Headless Edge verification incomplete")
 
     # Isolated macOS NSPasteboard.withUniqueName() verification (never touches NSPasteboard.general!).
@@ -3017,17 +3140,19 @@ def check_packaged_resources():
     for name in ("image_channels.py", "sample_images.py", "mac_bridge.py", "wb_box_quant.py", "export_assets.py", "gel_profile.py", "wb_pairing.py", "user_presets.py", "prism_workspace.py", "prism_stats_ext.py", "prism_svg.py"):
         require((runtime / name).is_file() and sha(runtime / name) == sha(ROOT / "runtime" / name),
                 "final app package runtime resource differs from source: " + name)
+    require(sha(runtime.parent / "editors/grid/batch.py") == sha(ROOT / "editors/grid/batch.py"),
+            "packaged batch editor differs from source")
     plist = json.loads(subprocess.check_output(
         ["/usr/bin/plutil", "-convert", "json", "-o", "-", str(APP / "Contents/Info.plist")]))
-    require(plist["CFBundleShortVersionString"] == "0.1.0" and plist["CFBundleVersion"] == "22",
+    require(plist["CFBundleShortVersionString"] == "0.2.0" and plist["CFBundleVersion"] == "26",
             "wrong version or build number in sealed app")
     plist_text = (APP / "Contents/Info.plist").read_text(encoding="utf-8")
     version_match = re.search(r"<key>CFBundleShortVersionString</key>\s*<string>([^<]+)</string>", plist_text)
-    require(version_match is not None and version_match.group(1) == "0.1.0",
-            "final app bundle version is not 0.1.0")
+    require(version_match is not None and version_match.group(1) == "0.2.0",
+            "final app bundle version is not 0.2.0")
     provenance = json.loads((resources / "build-provenance.json").read_text(encoding="utf-8"))
-    require(provenance.get("task") == "V0.1-RELEASE" and provenance.get("ui") == "V0.1.0",
-            "final app provenance is not V0.1-RELEASE/V0.1.0")
+    require(provenance.get("task") == "V0.2.0-DIRECT-UX" and provenance.get("ui") == "V0.2.0",
+            "final app provenance is not V0.2.0-DIRECT-UX/V0.2.0")
     return {"webAssets": ["app.html", "app.js", "app.css", "prism.js", "prism-workbench.css", "prism-ux-v2.9.css", "unified-theme.css", "design-tokens.json"],
             "runtimeAssets": ["mac_bridge.py", "image_channels.py", "sample_images.py", "gel_profile.py", "wb_box_quant.py", "wb_pairing.py", "user_presets.py", "export_assets.py", "prism_workspace.py", "prism_stats_ext.py", "prism_svg.py"],
             "buildNumber": plist["CFBundleVersion"], "bundleVersion": version_match.group(1), "provenance": provenance}
@@ -3101,7 +3226,7 @@ def redact(text):
 def main():
     global PY_ASSERTION_COUNT
     PY_ASSERTION_COUNT = 0
-    evidence = {"task": "V0.1-RELEASE", "python": subprocess.check_output(
+    evidence = {"task": "V0.2.0-DIRECT-UX", "python": subprocess.check_output(
         ["/usr/bin/python3", "--version"], text=True).strip(), "checks": []}
     EVIDENCE.mkdir(parents=True, exist_ok=True)
     build = subprocess.run([str(ROOT / "hosts/mac/build-app.sh"), str(APP)], cwd=str(ROOT),
@@ -3122,6 +3247,18 @@ def main():
         backend = run_backend_scenarios(Path(temporary))
         require(not any(Path(temporary).glob("labarchive-image*-*")), "image temporary directories leaked")
     evidence["backendE2E"] = backend
+    from perf_peak import measure
+    with tempfile.TemporaryDirectory(prefix="perf-peak-") as tmp:
+        root = Path(tmp)
+        env = create_env(APP / "Contents/Resources", presets_path=root/"presets.json")
+        client = RPCClient(BRIDGE, root, env, os.devnull)
+        try:
+            timings = measure(client, root, gray_tiff, synthetic_png, synthetic_png16)
+        finally:
+            client.close()
+    evidence["warmMedianMsAndLimit"] = timings
+    violations = {k:v for k,v in timings.items() if v[0] >= v[1]}
+    require(not violations, "RPC timing limits exceeded: " + str(violations))
     require(len(backend["prism"]["numeric"])>=45 and len(backend["prism"]["xml"])>=38,
             "Prism numeric or SVG coverage regressed")
     evidence["rotationCheck"] = rotation_check()
@@ -3138,14 +3275,16 @@ def main():
     evidence["limitations"]=["headless only, no visible WKWebView or hardware IME checks",
         "phase 2 internal algorithms unverifiedExternal, no external Prism comparison",
         "no print review, publication layout and extreme numeric tails require independent review"]
-    evidence["version"]="0.1.0"
-    evidence["buildNumber"]=22
+    evidence["version"]="0.2.0"
+    evidence["buildNumber"]=26
+    require('"imagejNetIntDenReconciliation":' not in json.dumps(evidence),
+            "private per-band WB reconciliation array leaked into public evidence JSON")
     status = "PASS" if os.environ.get("MAC_APP_03_REAL_IMAGE") else "PARTIAL"
     evidence["result"] = status
     result_json = EVIDENCE / "01-run-tests.json"
     result_txt = EVIDENCE / "01-run-tests.txt"
     result_json.write_text(redact(json.dumps(evidence, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")
-    lines = ["V0.1-RELEASE offline integration tests: " + status,
+    lines = ["V0.2.0-DIRECT-UX offline integration tests: " + status,
              "Python: " + evidence["python"],
              "Build exit: %d" % evidence["build"]["exit"],
              "codesign --verify --strict exit: %d" % evidence["codesign"]["exit"],
@@ -3179,9 +3318,9 @@ def main():
              "V2.7 Gel Lane Profile: 8 synthetic peaks, known trapezoid AUC, axis/polarity/baselines, empty/zero-reference: PASS",
              "V2.7 batch workbook rows, persisted undo/reopen, t-test, ANOVA, dynamic/frozen paper: PASS",
              "Private image check " + backend["v27"]["realImage"]["status"],
-             "MAC-APP-07: %d Node UI checks, presets isolated, custom palette export/fallback, WB optional ref, 2D Net IntDen IJ ratio=%s" %
+             "MAC-APP-07: %d Node UI checks, presets isolated, custom palette export/fallback, WB optional ref, 2D Net IntDen IJ reconcile=%s" %
              (len(frontend["nodeBridgeSimulation"]["mac07"]["checks"]),
-              str([r["ratioIJto2D"] for r in backend["v27"]["realImage"].get("imagejNetIntDenReconciliation", [])])),
+              str(backend["v27"]["realImage"].get("imagejNetIntDenReconciliationSummary", {"status": "NOT_TESTED"}))),
              "MAC-APP-08: %d Node UI checks, AP..AS single-blot pairing, multi-target tables, conflict guard, thumbnails/TSV, paper dynamic link: PASS" %
              len(frontend["nodeBridgeSimulation"]["mac08"]["checks"]),
              "MAC-APP-09: %d Node notebook checks, independent multi-strip slots/rotation, live SVG preview, one-click send to Prism: PASS" %
@@ -3192,7 +3331,7 @@ def main():
              len(frontend["nodeBridgeSimulation"]["mac10"]["checks"]),
              "MAC-APP-11: %d Node UI checks, 300/600 DPI PNG (pHYs) + vector PDF + NSPasteboard copy + WB Marker skip/renumber/persist + compact 2-tab drawer + paper P=P= fix: PASS" %
              len(frontend["nodeBridgeSimulation"]["mac11"]["checks"]),
-             "MAC-APP-11A: %d Node UI checks, wbAutoCrop default off/persist + tight ROI/split coord mapping + anchored color popover (zero native color input) + compact single-row toolbar: PASS" %
+             "MAC-APP-11A: %d Node UI checks, wbAutoCrop default on/persist + tight ROI/split coord mapping + anchored color popover (zero native color input) + compact single-row toolbar: PASS" %
              len(frontend["nodeBridgeSimulation"]["mac11a"]["checks"]),
              "MAC-APP-11B: %d Node UI checks, fixed-anchor title portal + Excel-grade continuous range/dual-mode/keyboard/TSV clipboard/auto-expand/undo-redo/fill-handle/stats/context-menu: PASS" %
              len(frontend["nodeBridgeSimulation"]["mac11b"]["checks"]),
@@ -3201,7 +3340,7 @@ def main():
               backend["mac12"]["imagejDarkDiff"], backend["mac12"]["imagejBrightDiff"]),
              "MAC-APP-12A: %d Node UI checks, default 0-box + draw-to-size + stamp + 8-handle uniform resize + Shift move-all + 3-way delete + clear-all + copy ref + card zoom: PASS" %
              len(frontend["nodeBridgeSimulation"]["mac12a"]["checks"]),
-             "MAC-APP-12B: %d Node UI checks, rot8=%.1fms (<200ms), rot16=%.1fms (<350ms), real Edge headless=%d checks (clear/4x layout-zoom/pan/0ms-rot/0 errors): PASS" % (
+             "MAC-APP-12B: %d Node UI checks, rot8=%.1fms (<150ms), rot16=%.1fms (<250ms), real Edge headless=%d checks (clear/4x layout-zoom/pan/0ms-rot/0 errors): PASS" % (
                  len(frontend["nodeBridgeSimulation"]["mac12b"]["checks"]),
                  backend["mac12b"]["rot8bitMedianMs"],
                  backend["mac12b"]["rot16bitMedianMs"],
@@ -3231,6 +3370,10 @@ def main():
              "Python process and ImageJ Java helper cleanup: PASS",
              "Protected baseline files checked: %d, changed=0, missing=0" % baseline["protectedFileCount"],
              "No visible .app launch or visible browser window was performed (Edge ran --headless=new)."]
+    align = frontend["edgeHeadless"]["alignment"]
+    lines.append("Edge geometry (CSS px), rotation and save status " + json.dumps(align, ensure_ascii=False))
+    lines.append("RPC warm median ms / strict limit (one warmup, five samples)")
+    lines.extend(f"{name} {ms} / {limit}" for name,(ms,limit) in timings.items())
     lines = [redact(line) for line in lines]
     result_txt.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
@@ -3243,11 +3386,11 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except Exception as exc:
         EVIDENCE.mkdir(parents=True, exist_ok=True)
-        failure = {"task": "V0.1-RELEASE", "result": "FAIL", "error": redact(str(exc)),
+        failure = {"task": "V0.2.0-DIRECT-UX", "result": "FAIL", "error": redact(str(exc)),
                    "traceback": redact(__import__("traceback").format_exc())}
         (EVIDENCE / "01-run-tests.json").write_text(
             json.dumps(failure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        (EVIDENCE / "01-run-tests.txt").write_text("V0.1-RELEASE offline integration tests: FAIL\n" +
+        (EVIDENCE / "01-run-tests.txt").write_text("V0.2.0-DIRECT-UX offline integration tests: FAIL\n" +
                                                     redact(str(exc)) + "\n", encoding="utf-8")
         print(json.dumps(failure, ensure_ascii=False, indent=2), file=sys.stderr)
         raise SystemExit(1) from None

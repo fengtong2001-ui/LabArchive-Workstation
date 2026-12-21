@@ -50,7 +50,7 @@ from core.links import LinkEngine
 from runtime.export_assets import save_export_asset
 from core.project import ProjectStore
 from editors.document import DocumentSession
-from editors.grid import GridSession
+from editors.grid.batch import BatchGridSession as GridSession
 from editors.prism import ColumnTable, PrismSession
 from editors.prism.anova import compare_means as prism_compare_means
 from editors.prism.anova import one_way_anova as prism_one_way_anova
@@ -1502,7 +1502,11 @@ class MacRuntime:
                 rotation_dir = tempfile.mkdtemp(prefix="labarchive-image-rotation-")
                 rotated = Path(rotation_dir) / "rotated-channel.png"
                 quarter_turns = round(normalized / 90.0)
-                if (quarter_turns % 4) and math.isclose(normalized, quarter_turns * 90.0,
+                if _FAST_IMG_OK:
+                    image = _PILImage.frombytes("L", (prepared["convertedWidth"], prepared["convertedHeight"]), prepared["pixels8"])
+                    image.rotate(-normalized, expand=True, resample=_PILImage.BILINEAR,
+                                 fillcolor=round(self._pad_lum8(pad))).save(rotated, compress_level=1)
+                elif (quarter_turns % 4) and math.isclose(normalized, quarter_turns * 90.0,
                                                         abs_tol=1e-9):
                     width, height = prepared["convertedWidth"], prepared["convertedHeight"]
                     pixels = prepared["pixels8"]
@@ -1680,11 +1684,11 @@ class MacRuntime:
                 raise RuntimeErrorResponse("validation_failed", "16-bit 预览字节数与尺寸不匹配",
                                            "preview_length_mismatch",
                                            {"expectedBytes": pixel_count * 2, "actualBytes": len(raw)})
-            pixels8 = bytes(raw[offset] for offset in range(0, len(raw), 2))
+            pixels8 = raw[::2]
         else:
             raise RuntimeErrorResponse("unsupported_capability", "ImageJ1 预览位深只支持 8/16-bit",
                                        "unsupported_preview_bit_depth", {"outputBitDepth": output_depth})
-        png = _png_gray(width, height, pixels8)
+        png = self._fast_png_gray(width, height, pixels8)
         if not png.startswith(b"\x89PNG\r\n\x1a\n"):
             raise RuntimeErrorResponse("internal_error", "预览 PNG 编码器没有生成 PNG 签名",
                                        "preview_png_encode_failed")
@@ -1770,6 +1774,10 @@ class MacRuntime:
             raise RuntimeErrorResponse("not_found", "当前图像派生文件已失效", "image_pixels_missing")
         temporary = None
         try:
+            if _FAST_IMG_OK:
+                with _PILImage.open(path) as im:
+                    if im.mode == "L":
+                        return im.width, im.height, im.tobytes()
             raw = path.read_bytes()
             if not raw.startswith(b"\x89PNG\r\n\x1a\n"):
                 temporary = tempfile.mkdtemp(prefix="labarchive-profile-decode-")
@@ -1803,7 +1811,7 @@ class MacRuntime:
         source = self.image_profile_source
         try:
             result = analyze_pixels(source["width"], source["height"], source["pixels"],
-                                    roi=options.get("roi"), polarity=options.get("polarity", "dark_bands"),
+                                    roi=options.get("roi"), projection_cache=source.setdefault("_projection", {}), polarity=options.get("polarity", "dark_bands"),
                                     axis=options.get("axis", "auto"),
                                     smoothing=options.get("smoothing", 3),
                                     sensitivity=options.get("sensitivity", 0.65),
@@ -1919,9 +1927,7 @@ class MacRuntime:
                         "message": "「%s」中已存在「%s」的 %d 条旧记录，请选择覆盖更新或另存为新膜组。" % (
                             blot_id, protein_name, len(conflicts)),
                     }
-        for old_id in replaced_row_ids:
-            self.measurement_delete(old_id)
-        saved_rows = []
+        pending = []
         area_width = profile["roi"]["width"]
         area_height = profile["roi"]["height"]
         for seq_idx, band in enumerate(chosen, 1):
@@ -1960,15 +1966,9 @@ class MacRuntime:
                     "proteinRole": protein_role or None,
                     "proteinName": protein_name or None,
                     "blotId": blot_id or None}
-            try:
-                saved_rows.append(self._append_measurement(data))
-            except Exception:
-                for saved in reversed(saved_rows):
-                    try:
-                        self.measurement_delete(saved["rowId"])
-                    except Exception:
-                        pass
-                raise
+            pending.append(data)
+        saved_rows = self._append_rows(pending, replaced_row_ids)
+        self._mark_grid_draft("wb")
         self.image_batch_undo_rows = [item["rowId"] for item in saved_rows]
         self.stats_wb_pair = None
         self.stats_source, self.stats_mode, self.stats_metric = "image", "wb", "peakAUC"
@@ -1981,7 +1981,7 @@ class MacRuntime:
                 "blotId": blot_id or None, "proteinName": protein_name or None,
                 "proteinRole": protein_role or None,
                 "wbMeta": summarize_wb_blots(self._measurement_rows()),
-                "grid": saved_rows[-1]["grid"], "stats": self.stats_view(),
+                "grid": self.grid_view("wb"), "stats": self.stats_view(),
                 "document": self.document_view() if self.document else None, "profileId": profile["profileId"]}
 
     def _wb_thumbnail_data_url(self, image_file, sha_hint="", max_width=640):
@@ -2392,7 +2392,7 @@ class MacRuntime:
         pol = options.get("polarity", slot.get("polarity"))
         if not pol:
             pol = infer_roi_polarity(full_w, full_h, slot["pixels"], use_roi)
-        if options.get("resetSplits"):
+        if options.get("resetSplits") or options.get("autoSplits"):
             bounds = None
             slot["keepEmptySegments"] = False
         elif options.get("equalSplitCount"):
@@ -2406,12 +2406,26 @@ class MacRuntime:
         elif "boundaries" in options:
             bounds = options.get("boundaries")
         else:
+            # Only interior cuts are user lines. Rotation may change both ROI endpoints.
+            manual = slot.get("manualBounds")
             bounds = None
-            slot["keepEmptySegments"] = False
+            if manual is not None:
+                # Manual profiles include the old ROI endpoints, even after pixel reload.
+                axis = options.get("axis", slot.get("axis", "auto"))
+                if axis == "auto":
+                    axis = "x" if use_roi["width"] >= use_roi["height"] else "y"
+                start = use_roi[axis]
+                span = use_roi["width" if axis == "x" else "height"] - 1
+                old_span = max(1, manual[-1] - manual[0])
+                mapped = {start + round((cut - manual[0]) * span / old_span)
+                          for cut in manual[1:-1]}
+                bounds = sorted(cut for cut in mapped if start < cut < start + span)
+        if "keepEmptySegments" in options:
+            slot["keepEmptySegments"] = bool(options["keepEmptySegments"])
         trim_pct = 0.06 if (crop_roi is not None and options.get("trimEdgesPct") is None) else float(options.get("trimEdgesPct") or 0.0)
         if "quantMethod" in options and options.get("quantMethod") in ("uniform_box", "profile_peak"):
             qmethod = options["quantMethod"]
-        elif any(k in options for k in ("boundaries", "equalSplitCount", "resetSplits")):
+        elif any(k in options for k in ("boundaries", "equalSplitCount", "resetSplits", "autoSplits")):
             qmethod = "profile_peak"
         else:
             qmethod = slot.get("quantMethod", "uniform_box")
@@ -2490,7 +2504,7 @@ class MacRuntime:
         else:
             try:
                 result = native_profile(full_w, full_h, slot["pixelsNative"], bit_depth=slot["bitDepth"],
-                                        roi=crop_roi,
+                                        roi=crop_roi, projection_cache=slot.setdefault("_projection", {}),
                                         polarity=pol,
                                         axis=options.get("axis", slot.get("axis", "auto")),
                                         smoothing=int(options.get("smoothing", slot.get("smoothing", 3))),
@@ -2505,6 +2519,7 @@ class MacRuntime:
                                         keep_empty_segments=bool(options.get("keepEmptySegments") or slot.get("keepEmptySegments")))
             except (ValueError, TypeError, OverflowError) as exc:
                 raise RuntimeErrorResponse("validation_failed", "条带波峰参数无效", "invalid_profile_parameters", {"detail": str(exc)})
+            slot["manualBounds"] = result["boundaries"] if bounds is not None else None
             result.update({"quantMethod": "profile_peak", "estimatedTiltDeg": 0.0,
                            "suggestedRotationDeg": 0.0, "saturatedBandCount": 0})
         if profile_id is None:
@@ -2593,11 +2608,14 @@ class MacRuntime:
         pad_color = str(params.get("padColor") or "FFFFFF")
         loaded = self._wb_slot_load_pixels(rel, channel, rotation_deg, pad_color)
         loaded["slotId"] = slot_id
+        # Already-wide strips can contain disconnected lanes. Do not crop them
+        # to the largest connected patch on import. Manual auto-location remains available.
+        loaded["allowAutoCrop"] = params.get("autoCrop", True) and loaded["width"] < 2.6 * loaded["height"]
         opts = dict(params)
         if "cropRoi" not in opts:
             from runtime.user_presets import load_presets
-            use_auto = bool(opts["autoCrop"]) if "autoCrop" in opts else bool(load_presets().get("wbAutoCrop", False))
-            if use_auto:
+            use_auto = bool(opts["autoCrop"]) if "autoCrop" in opts else bool(load_presets().get("wbAutoCrop", True))
+            if use_auto and loaded["allowAutoCrop"]:
                 det = detect_wb_crop_roi(loaded["width"], loaded["height"], loaded["pixels"])
                 loaded["cropRoi"] = det["cropRoi"]
                 loaded["autoCropped"] = bool(det["needsCrop"])
@@ -2634,7 +2652,7 @@ class MacRuntime:
             reloaded = self._wb_slot_load_pixels(slot["path"], new_ch, new_rot, new_pad, src_cache=slot.get("srcCache"))
             reloaded["slotId"] = slot_id
             for k in ("polarity", "axis", "smoothing", "sensitivity", "minProminence", "minPeakDistance",
-                      "baseline", "boxKind", "quantMethod", "boxW", "boxH", "bgBandPx", "bgMethod", "firstLaneMarker"):
+                      "baseline", "allowAutoCrop", "manualBounds", "keepEmptySegments", "boxKind", "quantMethod", "boxW", "boxH", "bgBandPx", "bgMethod", "firstLaneMarker"):
                 if k in slot:
                     reloaded[k] = slot[k]
             delta_rot = new_rot - old_rot
@@ -2662,7 +2680,7 @@ class MacRuntime:
             # Re-locate crop after rotation only if auto-crop was enabled/active.
             if "cropRoi" not in params:
                 from runtime.user_presets import load_presets
-                if slot.get("autoCropped") or (not slot.get("cropRoi") and load_presets().get("wbAutoCrop", False)):
+                if slot.get("autoCropped") or (slot.get("allowAutoCrop", True) and not slot.get("cropRoi") and load_presets().get("wbAutoCrop", True)):
                     det = detect_wb_crop_roi(reloaded["width"], reloaded["height"], reloaded["pixels"])
                     reloaded["cropRoi"] = det["cropRoi"] if slot.get("cropRoi") or det["needsCrop"] else None
                     reloaded["autoCropped"] = bool(det["needsCrop"])
@@ -2687,7 +2705,7 @@ class MacRuntime:
             slot = reloaded
         opts = {}
         for k in ("cropRoi", "polarity", "axis", "smoothing", "sensitivity", "minProminence",
-                  "minPeakDistance", "baseline", "boundaries", "equalSplitCount", "resetSplits",
+                  "minPeakDistance", "baseline", "boundaries", "equalSplitCount", "resetSplits", "autoSplits", "keepEmptySegments",
                   "targetCount", "trimEdgesPct", "quantMethod", "boxW", "boxH", "bgBandPx",
                   "bgMethod", "customBoxes", "resetBoxes", "autoDetectBoxes", "initialEmpty", "firstLaneMarker"):
             if k in params:
@@ -2748,7 +2766,9 @@ class MacRuntime:
         staged = copy.copy(self)
         staged.grid_sessions = self.grid_sessions.copy()
         if "wb" in self.grid_sessions:
-            staged.grid_sessions["wb"] = copy.deepcopy(self.grid_sessions["wb"])
+            grid = self.grid_sessions["wb"]
+            staged.grid_sessions["wb"] = copy.deepcopy(grid, {
+                id(grid.undo_stack): list(grid.undo_stack), id(grid.redo_stack): list(grid.redo_stack)})
         for attr in ("drafts", "draft_paths", "confirmed", "confirmed_paths", "grid_rel_by_role",
                      "file_bytes", "file_fingerprints", "file_errors", "files", "document", "links"):
             setattr(staged, attr, copy.deepcopy(getattr(self, attr)))
@@ -2815,11 +2835,9 @@ class MacRuntime:
                 lbl = str(meta.get("label") or f"{protein_name}-{lane_idx}").strip()
                 chosen.append((b, lane_idx, grp, lbl))
             existing = find_existing_blot_protein_rows(self._measurement_rows(), blot_id, protein_name)
-            for old in existing:
-                if old.get("rowId"):
-                    self.measurement_delete(old["rowId"], staged=True)
+            replace = [old["rowId"] for old in existing if old.get("rowId")]
             area_w, area_h = profile["roi"]["width"], profile["roi"]["height"]
-            row_ids = []
+            pending = []
             for b, lane_idx, grp, lbl in chosen:
                 if profile.get("quantMethod") == "uniform_box" and b.get("box"):
                     bx_d = b["box"]
@@ -2855,7 +2873,8 @@ class MacRuntime:
                     "laneIndex": lane_idx, "proteinRole": protein_role,
                     "proteinName": protein_name, "blotId": blot_id,
                 }
-                row_ids.append(self._append_measurement(data, staged=True)["rowId"])
+                pending.append(data)
+            row_ids = [row["rowId"] for row in self._append_rows(pending, replace)]
             total_rows += len(row_ids)
             saved_strips.append({"slotId": slot_id, "blotId": blot_id, "proteinName": protein_name,
                                  "proteinRole": protein_role, "count": len(row_ids), "rowIds": row_ids})
@@ -3095,27 +3114,35 @@ class MacRuntime:
         markers.extend(p for p in self.transwell_manual if p.get("kind") == "manual-add")
         return markers
 
-    def _ensure_measurement_headers(self):
+    def _append_rows(self, rows, replace=()):
+        if not rows and not replace:
+            return []
         if "wb" not in self.grid_sessions:
             self._create_gray_records()
         grid = self.grid_sessions["wb"]
-        for cell, value in MEASUREMENT_HEADERS.items():
-            current = grid.cell_value(cell)
-            if current in (None, ""):
-                result = grid.set_cell_value(cell, value, "text", command_id="measurement-header-" + secrets.token_hex(3))
-                if not result.get("ok"):
-                    raise RuntimeErrorResponse("validation_failed", "测量工作簿表头无法扩展", "grid_header_failed")
-        return grid
+        cells = grid.snapshot()["sheets"][0]["cells"]
+        wanted = set(replace)
+        removed = [int(addr[1:]) for addr, rec in cells.items()
+                   if re.fullmatch(r"A[0-9]+", addr) and self._record_value(rec) in wanted]
+        if (len(removed) != len(wanted) or
+                {self._record_value(cells["A%d" % row]) for row in removed} != wanted or
+                any(row <= 1 or not self._record_value(cells.get("F%d" % row) or {}) for row in removed)):
+            raise RuntimeErrorResponse("validation_failed", "测量编号缺失或重复，请刷新核对", "invalid_measurement_id")
+        changes = [(cell, value, "text") for cell, value in MEASUREMENT_HEADERS.items()
+                   if grid.cell_value(cell) in (None, "")]
+        last = max([1] + [int(re.search(r"[0-9]+$", addr).group()) for addr in cells])
+        saved = []
+        for row, data in enumerate(rows, last + 1 - len(removed)):
+            saved.append(self._collect_measurement(data, row, changes))
+        result = grid.set_cells_batch(changes, remove_rows=removed, last_column="AS",
+                                      command_id="measurement-rows-" + secrets.token_hex(5))
+        if not result.get("ok"):
+            raise RuntimeErrorResponse("validation_failed", "测量记录无法追加到工作簿",
+                                       "grid_append_failed", result.get("error"))
+        return saved
 
-    def _measurement_next_row(self):
-        grid = self._ensure_measurement_headers()
-        row_nums = [int(match.group(1)) for cell in grid.snapshot()["sheets"][0]["cells"]
-                    if (match := re.match(r"^[A-Z]+([0-9]+)$", cell))]
-        return max(row_nums or [1]) + 1
-
-    def _append_measurement(self, data, *, staged=False):
-        grid = self._ensure_measurement_headers()
-        row = self._measurement_next_row()
+    @staticmethod
+    def _collect_measurement(data, row, changes):
         row_id = "measure-" + secrets.token_hex(8)
         cells = {"A": row_id, "B": data.get("imageFile"), "C": data.get("roiId"),
                  "D": data.get("mean"), "E": data.get("intDen")}
@@ -3127,15 +3154,13 @@ class MacRuntime:
                 continue
             cell = "%s%d" % (column, row)
             typ = "text" if column in text_fields else ("boolean" if column == "U" else "number")
-            result = grid.set_cell_value(cell, value, typ,
-                                         command_id="measurement-row-" + secrets.token_hex(5))
-            if not result.get("ok"):
-                raise RuntimeErrorResponse("validation_failed", "测量记录无法追加到工作簿",
-                                           "grid_append_failed", result.get("error"))
-        if staged:
-            return {"rowId": row_id}
+            changes.append((cell, value, typ))
+        return {"row": row, "rowId": row_id}
+
+    def _append_measurement(self, data):
+        saved = self._append_rows([data])[0]
         self._mark_grid_draft("wb")
-        return {"row": row, "rowId": row_id, "grid": self.grid_view("wb")}
+        return dict(saved, grid=self.grid_view("wb"))
 
     def image_measure(self, params=None):
         if not self.image:
@@ -3653,7 +3678,7 @@ class MacRuntime:
 
     def _presets_call(self, kind, params):
         from runtime.user_presets import (
-            load_presets, upsert_wb_group, delete_wb_group,
+            load_presets, upsert_wb_group, delete_wb_group, rename_wb_group,
             save_custom_palette, delete_custom_palette, set_wb_auto_crop,
         )
         params = dict(params or {})
@@ -3666,6 +3691,8 @@ class MacRuntime:
                     return upsert_wb_group(params.get("name"), params.get("color"))
                 if action == "delete":
                     return delete_wb_group(params.get("name"))
+                if action == "rename":
+                    return rename_wb_group(params.get("oldName"), params.get("newName"))
                 raise ValueError("未知的分组预设操作")
             if kind == "palette":
                 action = params.get("action", "save")
