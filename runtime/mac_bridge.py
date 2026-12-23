@@ -2679,25 +2679,35 @@ class MacRuntime:
         control_group = str(params.get("controlGroup") or "").strip()
         blot_ids = [str(b).strip() for b in (params.get("blotIds") or []) if str(b).strip()]
         excluded_keys = [str(k).strip() for k in (params.get("excludedPairKeys") or []) if str(k).strip()]
+        save_as_new = bool(params.get("saveAsNew", False))
         targets = params.get("targets") or []
         created = []
+        targets_map = {}
+        reused_count = 0
+        created_count = 0
         first_table = first_graph = first_analysis = None
         for t_spec in targets:
             if not isinstance(t_spec, dict):
                 continue
             t_name = str(t_spec.get("targetProtein") or "").strip()
             i_name = str(t_spec.get("internalProtein") or "").strip()
+            hint_table_id = str(t_spec.get("targetTableId") or "").strip() or None
             if not t_name:
                 continue
             if i_name:
-                sync_res = self.prism_call("prism.table.import_image", {
+                imp_params = {
                     "mode": "wb",
+                    "replaceExisting": not save_as_new,
                     "wbPair": {
                         "targetProtein": t_name, "internalProtein": i_name,
                         "blotIds": blot_ids, "normalizationMode": norm_mode,
                         "controlGroup": control_group, "excludedPairKeys": excluded_keys,
                     },
-                })
+                }
+                if not save_as_new and hint_table_id:
+                    if any(v["tableId"] == hint_table_id for v in self.workbench.state["tables"]):
+                        imp_params["targetTableId"] = hint_table_id
+                sync_res = self.prism_call("prism.table.import_image", imp_params)
             else:
                 all_rows = self._measurement_rows()
                 rids = [r["rowId"] for r in all_rows
@@ -2707,12 +2717,18 @@ class MacRuntime:
                         and (not blot_ids or r.get("blotId") in blot_ids)]
                 if not rids:
                     continue
-                sync_res = self.prism_call("prism.table.import_image", {
+                imp_params = {
                     "mode": "wb", "metric": "peakAUC", "rowIds": rids, "tableKind": "column",
-                })
+                    "replaceExisting": not save_as_new,
+                }
+                if not save_as_new and hint_table_id:
+                    if any(v["tableId"] == hint_table_id for v in self.workbench.state["tables"]):
+                        imp_params["targetTableId"] = hint_table_id
+                sync_res = self.prism_call("prism.table.import_image", imp_params)
             tbl = sync_res["table"]
             tid = tbl["tableId"]
             analysis_id = None
+            reused_a = False
             group_counts = {}
             for cid, _cname, _gid, gname in tbl["columns"]:
                 vals = [c for c in (tbl["layout"]["cells"].get(cid) or {}).values()
@@ -2721,19 +2737,47 @@ class MacRuntime:
                     group_counts[gname] = len(vals)
             if len(group_counts) >= 2 and all(n >= 2 for n in group_counts.values()):
                 test = "ttest_welch" if len(group_counts) == 2 else "one_way_anova"
+                a_params = {"tableId": tid, "test": test}
+                if not save_as_new:
+                    existing_analyses = [a for a in self.workbench.state["analyses"] if a.get("tableId") == tid]
+                    match_a = next((a for a in reversed(existing_analyses) if a.get("test") == test), None)
+                    if match_a is None and existing_analyses:
+                        match_a = existing_analyses[-1]
+                    if match_a is not None:
+                        a_params["analysisId"] = match_a["analysisId"]
+                        reused_a = True
                 try:
-                    a_res = self.prism_call("prism.analysis.run", {"tableId": tid, "test": test})
+                    a_res = self.prism_call("prism.analysis.run", a_params)
                     analysis_id = a_res["analysis"]["analysisId"]
                 except Exception:
                     analysis_id = None
-            g_res = self.prism_call("prism.graph.render", {"tableId": tid, "analysisId": analysis_id})
-            gid = g_res["graph"]["graphId"]
+            existing_g = None if save_as_new else next(
+                (g for g in reversed(self.workbench.state["graphs"]) if g.get("tableId") == tid), None)
+            if existing_g is not None:
+                gid = existing_g["graphId"]
+                if analysis_id is not None and existing_g.get("analysisId") != analysis_id:
+                    self.prism_call("prism.graph.update_style", {"graphId": gid, "analysisId": analysis_id})
+                reused_g = True
+            else:
+                g_res = self.prism_call("prism.graph.render", {"tableId": tid, "analysisId": analysis_id})
+                gid = g_res["graph"]["graphId"]
+                reused_g = False
+            is_reused = bool(reused_g or (reused_a and existing_g is not None))
+            if is_reused:
+                reused_count += 1
+            else:
+                created_count += 1
             if first_table is None:
                 first_table, first_graph, first_analysis = tid, gid, analysis_id
-            created.append({"tableId": tid, "tableName": tbl["name"], "analysisId": analysis_id, "graphId": gid})
+            t_key = f"{t_name}::{i_name}"
+            entry = {"tableId": tid, "tableName": tbl["name"], "analysisId": analysis_id,
+                     "graphId": gid, "reused": is_reused}
+            created.append(entry)
+            targets_map[t_key] = {"tableId": tid, "analysisId": analysis_id, "graphId": gid}
         ws = self.prism_call("prism.workspace", {"activeGroup": "graph", "activeId": first_graph} if first_graph else {})
-        return {"ok": bool(created), "created": created, "firstTableId": first_table,
-                "firstGraphId": first_graph, "firstAnalysisId": first_analysis,
+        return {"ok": bool(created), "created": created, "reusedCount": reused_count,
+                "createdCount": created_count, "targetsMap": targets_map,
+                "firstTableId": first_table, "firstGraphId": first_graph, "firstAnalysisId": first_analysis,
                 "workspace": ws, "projectSaveStage": self.save_stage}
 
     def image_measure_batch_undo(self):
@@ -3074,6 +3118,55 @@ class MacRuntime:
         self._load_grid("wb", rel)
         self.grid_rel_by_role["wb"] = rel
         self.gray_rel = rel
+
+    def project_import_docx(self, raw_path):
+        self._require_project()
+        if not isinstance(raw_path, str) or not raw_path.strip():
+            raise RuntimeErrorResponse("invalid_request", "所选论文路径为空", "invalid_docx_path")
+        source = Path(raw_path).expanduser()
+        if not source.is_absolute() or source.is_symlink() or not source.is_file():
+            raise RuntimeErrorResponse("permission_denied", "只接受原生文件面板选中的普通 .docx 文件",
+                                       "invalid_selected_file")
+        if source.suffix.lower() != ".docx":
+            raise RuntimeErrorResponse("unsupported_capability", "仅支持标准 Word .docx 文件（暂不支持旧版 .doc）",
+                                       "unsupported_document_format", {"extension": source.suffix.lower()})
+        data = source.read_bytes()
+        read_docx(data, source.name)
+        stem = source.stem or "manuscript"
+        name = stem + ".docx"
+        ordinal = 2
+        while (self.project_root / name).exists():
+            name = "%s-%d.docx" % (stem, ordinal)
+            ordinal += 1
+        self._write_new(name, data)
+        self._scan_files()
+        self._record_project_asset(name, data)
+        doc = self.document_open(name)
+        return {"imported": [{"path": name, "bytes": len(data), "sha256": _sha(data)}],
+                "document": doc, "project": self.project_summary()}
+
+    def document_create_blank(self, title=None):
+        self._require_project()
+        from editors.document import DocumentSession as _DocSess
+        from adapters.doc_formats import serialize_snapshot as _ser_docx
+        doc_title = str(title or "实验结果对照草稿").strip()[:80] or "实验结果对照草稿"
+        doc = _DocSess("mac-doc-blank-" + self._session_nonce,
+                       document_id="mac-doc-blank-" + self._session_nonce, title=doc_title)
+        doc.insert_paragraph(doc_title, "Title", bookmark="title")
+        doc.insert_paragraph("在此记录实验结果说明；右侧可实时对照并同步第 2 步统计 P 值。", "Normal", bookmark="results")
+        res = _ser_docx(doc.export_snapshot(), "docx")
+        if not res.get("ok"):
+            raise RuntimeErrorResponse("internal_error", "创建空白 .docx 草稿失败", "docx_create_failed")
+        name = "manuscript-draft.docx"
+        ordinal = 2
+        while (self.project_root / name).exists():
+            name = "manuscript-draft-%d.docx" % ordinal
+            ordinal += 1
+        self._write_new(name, res["bytes"])
+        self._scan_files()
+        self._record_project_asset(name, res["bytes"])
+        view = self.document_open(name)
+        return {"path": name, "document": view, "project": self.project_summary()}
 
     def document_view(self):
         if not self.document:
@@ -3493,9 +3586,25 @@ class MacRuntime:
             return result
         return self.analysis_result
 
+    def cloud_call(self, method, params):
+        from runtime import cloud_sync
+        try:
+            return cloud_sync.dispatch(self.project_root, method, params)
+        except Exception as exc:
+            message = str(exc) if isinstance(exc, cloud_sync.CloudError) else "云同步失败，请检查权限、服务器与项目状态"
+            raise RuntimeErrorResponse("cloud_error", message, recoverable=True) from None
+
     def dispatch(self, method, params):
         params = params if isinstance(params, dict) else {}
         routes = {
+            "cloud.detect": lambda: self.cloud_call(method, params),
+            "cloud.status": lambda: self.cloud_call(method, params),
+            "cloud.hydrate": lambda: self.cloud_call(method, params),
+            "cloud.migrate": lambda: self.cloud_call(method, params),
+            "cloud.webdav.test": lambda: self.cloud_call(method, params),
+            "cloud.webdav.configure": lambda: self.cloud_call(method, params),
+            "cloud.webdav.preview": lambda: self.cloud_call(method, params),
+            "cloud.webdav.sync": lambda: self.cloud_call(method, params),
             "ping": lambda: {"ready": True, "pid": os.getpid(), "projectPath": self.project_path},
             "project.open": lambda: self.project_open(params.get("path")),
             "project.create_demo": lambda: self.project_create_demo(params.get("parent")),
@@ -3563,6 +3672,8 @@ class MacRuntime:
             "measurement.delete": lambda: self.measurement_delete(params.get("rowId"), params.get("projectId")),
             "document.view": self.document_view,
             "document.open": lambda: self.document_open(params.get("path")),
+            "document.create_blank": lambda: self.document_create_blank(params.get("title")),
+            "project.import_docx": lambda: self.project_import_docx(params.get("path")),
             "document.insert_text": lambda: self.document_insert_text(params.get("text", "")),
             "document.insert_citation": lambda: self.document_insert_citation(params.get("entryId"), params.get("page")),
             "document.citation_style": lambda: self.document_set_citation_style(params.get("style")),
@@ -3662,6 +3773,29 @@ def _sanitize_wb_notebook(raw):
             "lanes": lanes_out,
             "strips": strips_out,
         })
+    sent_raw = raw.get("sentState")
+    sent_clean = None
+    if isinstance(sent_raw, dict):
+        tmap_clean = {}
+        if isinstance(sent_raw.get("targetsMap"), dict):
+            for tk, tv in list(sent_raw["targetsMap"].items())[:32]:
+                if isinstance(tv, dict):
+                    tmap_clean[str(tk)[:160]] = {
+                        "tableId": str(tv.get("tableId") or "")[:64] or None,
+                        "analysisId": str(tv.get("analysisId") or "")[:64] or None,
+                        "graphId": str(tv.get("graphId") or "")[:64] or None,
+                    }
+        sent_clean = {
+            "digest": str(sent_raw.get("digest") or "")[:128],
+            "firstTableId": str(sent_raw.get("firstTableId") or "")[:64] or None,
+            "firstGraphId": str(sent_raw.get("firstGraphId") or "")[:64] or None,
+            "firstAnalysisId": str(sent_raw.get("firstAnalysisId") or "")[:64] or None,
+            "tableIds": [str(x)[:64] for x in list(sent_raw.get("tableIds") or [])[:32]],
+            "analysisIds": [str(x)[:64] for x in list(sent_raw.get("analysisIds") or [])[:32]],
+            "graphIds": [str(x)[:64] for x in list(sent_raw.get("graphIds") or [])[:32]],
+            "targetsMap": tmap_clean,
+            "sentAt": str(sent_raw.get("sentAt") or "")[:40],
+        }
     return {
         "version": 1,
         "activeBlotId": str(raw.get("activeBlotId") or "")[:64],
@@ -3670,6 +3804,7 @@ def _sanitize_wb_notebook(raw):
         "controlGroup": str(raw.get("controlGroup") or "")[:64],
         "mergeBlotIds": [str(x)[:64] for x in list(raw.get("mergeBlotIds") or [])[:32]],
         "activeTargetKey": str(raw.get("activeTargetKey") or "")[:80],
+        "sentState": sent_clean,
         "blots": blots_out,
     }
 

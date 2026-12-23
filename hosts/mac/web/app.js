@@ -37,6 +37,7 @@
       wbLayout: 'notebook',
       wbMeta: { wbBlots: [], wbSuggestedPairs: [], blotLaneTemplates: {} } },
     wbNotebook: null,
+    modeImageMap: { wb: null, wound: null, transwell: null, if_ihc: null },
     userPresets: { wbGroups: [{ name: '对照组', color: '#1A5FA3', builtin: true }, { name: '实验组', color: '#0D7A5F', builtin: true }], customPalettes: [], wbAutoCrop: true },
     statsSource: 'workbook', transwellMarkers: [], lastMeasurement: null };
   const $ = id => document.getElementById(id);
@@ -283,9 +284,20 @@
     state.lastBatchWrite = null;
     state.quant.wbMeta = { wbBlots: [], wbSuggestedPairs: [], blotLaneTemplates: {} };
     state.wbNotebook = null;
+    state.modeImageMap = { wb: null, wound: null, transwell: null, if_ihc: null };
+    state.quant.roiUndoStack = [];
     ++nbSaveRevision;
     if (nbSaveTimer) { clearTimeout(nbSaveTimer); nbSaveTimer = null; }
     state.project = project;
+    if ($('cloud-badge')) {
+      $('cloud-badge').hidden = false;
+      $('cloud-badge').onclick = async () => {
+        state.scene = 'archive';
+        await refreshActiveScene();
+        $('cloud-panel')?.scrollIntoView?.({block:'nearest'});
+      };
+      cloudStatus();
+    }
     state.files = project.files || [];
     if (project.wbNotebook && Array.isArray(project.wbNotebook.blots) && project.wbNotebook.blots.length) {
       nbHydrateFromSaved(project.wbNotebook);
@@ -352,9 +364,13 @@
       try { state.grid = await request('grid.open', { role: state.gridRole }); }
       catch (error) { state.grid = null; if(error.reason!=='workbook_not_found')showError(error); }
     } else if (state.scene === 'paper') {
+      const pRef = state.project;
       try { state.document = await request('document.view'); } catch (_) { state.document = null; }
       try { state.stats = await request('stats.view'); } catch (_) { state.stats = null; }
       try { state.references = await request('references.view'); } catch (_) { state.references = null; }
+      if (state.project && state.project === pRef && state.scene === 'paper') {
+        try { const ws = await request('prism.workspace'); if (ws?.tables && state.project === pRef) await prism.load(ws, { skipPreview: true }); } catch (_) {}
+      }
     } else if (state.scene === 'archive') {
       try { state.references = await request('references.view'); } catch (_) { state.references = null; }
     }
@@ -363,7 +379,7 @@
       catch (_) { state.wbGrid = null; }
       try { state.stats = await request('stats.view'); } catch (_) {}
       const images = selectFiles(['.png', '.tif', '.tiff', '.jpg', '.jpeg']);
-      if (state.quant.wbLayout === 'legacy' && images.length && (!state.image || !images.some(item => item.path === state.image.path))) {
+      if (state.quant.mode === 'wb' && state.quant.wbLayout === 'legacy' && images.length && (!state.image || !images.some(item => item.path === state.image.path))) {
         const importedFirst = images.find(item => item.path === state.project.roles?.image);
         const preferred = importedFirst || images.find(item => item.path.toLowerCase().includes('wb-band-01')) || images[0];
         try { await openImage(preferred.path, state.quant.channel); }
@@ -376,6 +392,7 @@
     render();
   }
   function renderWelcome() {
+    if ($('cloud-badge')) $('cloud-badge').hidden = true;
     updateShell();
     const recent = Array.isArray(state.recentProjects) ? state.recentProjects.filter(r => r?.path) : [];
     const recentHtml = recent.length ? `<div class="project-empty-recent">
@@ -386,6 +403,7 @@
       <img src="app-icon.png" alt="实验档案" class="brand-icon-img is-welcome" width="48" height="48">
       <h1 class="work-title" style="font-size:20px;margin:0">实验档案工作站</h1>
       <p class="work-muted" style="margin:0">打开或新建本地科研项目文件夹，即可开展 WB 图像定量、Prism 统计绘图、论文动态对照与三步安全归档。</p>
+      <p class="work-muted">打开项目后，可在第 4 步选择系统云盘或 WebDAV 同步。</p>
       <div class="work-actions" style="justify-content:center;margin-top:6px">
         <button class="btn btn-primary" id="welcome-open" data-action="host-open">打开项目文件夹…</button>
         <button class="btn" id="welcome-demo" data-action="host-demo">新建示例项目…</button>
@@ -408,10 +426,10 @@
       state.scene === 'data' ? ' · Prism · SciPy / NumPy' : '');
     $('guide-strip').hidden = !state.guideOn;
     $('guide-strip').innerHTML = state.guideOn ? `<div class="guide-left"><span class="guide-badge">本步指引</span>
-      <span>${esc({ wb: '在真实图像上绘制 ROI，ImageJ1 返回可追溯测量。',
-        data: '选择表格，粘贴或同步定量结果，再分析、绘图和拼版。Prism 自动保存到项目私有目录。',
-        paper: '动态 P 值跟随当前分析；冻结快照只在显式升级后更新。',
-        archive: '保存草稿、确认项目版本，再选择是否安全更新原件。' }[state.scene])}</span></div>
+      <span>${esc({ wb: '目标：框选条带或测区完成定量 → 下一步：核对结果后点底部「生成/更新表和图」 → 完成标志：显示已对齐并自动存盘',
+        data: '目标：整理数据并运行统计绘图 → 下一步：核对 P 值并设为论文来源 → 完成标志：分析与图表显示完整来源',
+        paper: '目标：核对正文引文与 P 值来源 → 下一步：确认「已同步」或点同步到论文 → 完成标志：动态 P 值与第 2 步一致',
+        archive: '目标：安全归档与可选云同步 → 下一步：按 1→2→3 依次执行 → 完成标志：原件已安全更新' }[state.scene])}</span></div>
       <button class="btn btn-ghost btn-sm" id="btn-guide-hide">收起引导 ×</button>` : '';
     $('btn-guide').classList.toggle('is-active', state.guideOn);
     $('btn-split').hidden = state.scene !== 'paper';
@@ -423,18 +441,21 @@
       $('project-path').title = state.project?.projectPath || '';
     }
     const index = ORDER.indexOf(state.scene);
+    const wbNext = (state.project && state.scene === 'wb' && state.quant.mode === 'wb' && state.quant.wbLayout !== 'legacy')
+      ? nbNextActionState(nbComputeResults(), ensureNotebook()) : null;
     $('btn-step-prev').disabled = !state.project || index === 0;
     $('btn-step-next').disabled = !state.project || index === ORDER.length - 1;
     $('btn-step-prev').textContent = index ? `← ${LABELS[ORDER[index - 1]]}` : '← 已是首步';
-    $('btn-step-next').textContent = index < ORDER.length - 1 ? `下一步：${LABELS[ORDER[index + 1]]} →` : '✓ 已是归档终步';
+    $('btn-step-next').textContent = wbNext ? wbNext.footerLabel : (index < ORDER.length - 1 ? `下一步：${LABELS[ORDER[index + 1]]} →` : '✓ 已是归档终步');
     $('foot-status').textContent = state.project ? `${env} · ${state.project.name || state.project.projectPath}` : '尚未打开项目';
     const histTip = state.scene === 'data' && prism.historyHint ? prism.historyHint() : null;
     if ($('btn-undo')) $('btn-undo').title = histTip ? `撤销当前环节修改 (⌘Z) · 可撤销 ${histTip.undo} 步` : '撤销当前环节修改 (⌘Z)';
     if ($('btn-redo')) $('btn-redo').title = histTip ? `重做 (⇧⌘Z) · 可重做 ${histTip.redo} 步` : '重做 (⇧⌘Z)';
+    const dataFoot = state.scene === 'data' && (prism.activeSummary?.() || prism.bindingStatus());
     $('foot-metric').textContent = !state.project ? '请选择或新建本地项目文件夹' :
-      state.scene === 'data' && prism.bindingStatus() ? prism.bindingStatus() :
+      dataFoot ? dataFoot :
       state.scene === 'data' && state.stats?.result?.values ?
-      `${state.stats.result.values.pValue == null ? 'F = ' + Number(state.stats.result.values.fValue).toFixed(3) : 'P = ' + humanP(state.stats.result.values.pValue)} · ${humanMethod(state.stats.result.method)}` :
+      `${state.stats.result.values.pValue == null ? 'F = ' + Number(state.stats.result.values.fValue).toFixed(3) : 'P = ' + humanP(state.stats.result.values.pValue)} · ${humanMethod(state.stats.result.values.method)}` :
       state.scene === 'data' && state.stats?.error ? state.stats.error.message :
       state.scene === 'wb' && state.image ? `${state.image.path} · ImageJ1` :
       `项目文件 ${state.project.fileCount || 0} 个 · ${humanSaveStage(state.project.saveStage)}`;
@@ -456,9 +477,10 @@
   function selectFiles(extension) {
     return state.files.filter(f => extension.includes(f.extension));
   }
-  function fileSelect(id, files, current, action) {
+  function fileSelect(id, files, current, action, placeholder = '') {
+    const emptyOpt = (!current && placeholder) ? `<option value="" selected>${esc(placeholder)}</option>` : '';
     return `<select id="${id}" class="work-select" data-action="${action}">
-      ${files.length ? files.map(f => `<option value="${esc(f.path)}" ${f.path === current ? 'selected' : ''}>${esc(f.path)}</option>`).join('') : '<option value="">项目内无匹配文件</option>'}
+      ${files.length ? emptyOpt + files.map(f => `<option value="${esc(f.path)}" ${f.path === current ? 'selected' : ''}>${esc(f.path)}</option>`).join('') : '<option value="">项目内无匹配文件</option>'}
     </select>`;
   }
   function options(values, selected, labels = {}) {
@@ -1493,6 +1515,17 @@
       controlGroup: nb.controlGroup,
       mergeBlotIds: [...(nb.mergeBlotIds || [])],
       activeTargetKey: nb.activeTargetKey || '',
+      sentState: nb.sentState ? {
+        digest: String(nb.sentState.digest || ''),
+        firstTableId: nb.sentState.firstTableId || null,
+        firstGraphId: nb.sentState.firstGraphId || null,
+        firstAnalysisId: nb.sentState.firstAnalysisId || null,
+        tableIds: [...(nb.sentState.tableIds || [])],
+        analysisIds: [...(nb.sentState.analysisIds || [])],
+        graphIds: [...(nb.sentState.graphIds || [])],
+        targetsMap: { ...(nb.sentState.targetsMap || {}) },
+        sentAt: String(nb.sentState.sentAt || ''),
+      } : null,
       blots: nb.blots.map(b => ({
         id: b.id, name: b.name,
         lanes: (b.lanes || []).map(l => ({ laneIndex: Number(l.laneIndex), group: l.group || defaultControlGroupName(), included: l.included !== false })),
@@ -1568,6 +1601,7 @@
       controlGroup: saved.controlGroup || '',
       mergeBlotIds: Array.isArray(saved.mergeBlotIds) && saved.mergeBlotIds.length ? saved.mergeBlotIds : [blots[0].id],
       activeTargetKey: saved.activeTargetKey || '',
+      sentState: saved.sentState && typeof saved.sentState === 'object' ? { ...saved.sentState } : null,
       renamingSlotId: null, sendingToPrism: false,
       syncStatus: 'idle', advancedOpen: false, lastCopiedTsv: '',
     };
@@ -1907,10 +1941,59 @@
       commitSwap();
     }
   }
-  async function nbSendToPrism() {
+  function nbDataDigest(res) {
+    const nb = ensureNotebook();
+    if (!res?.ok) return '';
+    const blot = nbActiveBlot();
+    const selectedBlots = nb.blots.length > 1 ? nb.blots.filter(b => nb.mergeBlotIds.includes(b.id)) : [blot];
+    const parts = {
+      norm: nb.normMode || 'fold_change_per_blot',
+      ctrl: res.controlGroup || '',
+      blots: selectedBlots.map(b => ({
+        name: b.name,
+        lanes: (b.lanes || []).map(l => [l.laneIndex, l.group, l.included !== false]),
+        strips: (b.strips || []).filter(s => s.path && s.profile).map(s => [
+          s.role, s.proteinName || '', s.denominatorSlotId || '', s.path,
+          (nbStripBands(s) || []).map(bd => [bd.number, Math.round(Number(bd.netIntDen ?? bd.peakAUC ?? 0) * 100)]),
+          s.markerBandNumbers || [],
+        ]),
+      })),
+    };
+    return JSON.stringify(parts);
+  }
+  function nbNextActionState(res, nb) {
+    if (!res?.ok) {
+      return { kind: 'empty', footerLabel: '直接进入数据与统计 →', topLabel: '送到 Prism 精修与出图 →', disabled: true };
+    }
+    const digest = nbDataDigest(res);
+    const sent = nb?.sentState;
+    const hasSent = !!(sent && (sent.firstTableId || sent.firstGraphId));
+    if (!hasSent) {
+      return { kind: 'create', footerLabel: '生成表和图并进入统计 →', topLabel: '生成表和图并进入 →', disabled: false };
+    }
+    if (sent.digest && sent.digest === digest) {
+      return { kind: 'navigate', footerLabel: '进入数据与统计 →', topLabel: '进入已有表图 →', disabled: false };
+    }
+    return { kind: 'update', footerLabel: '更新已有表图并进入 →', topLabel: '更新已有表图 →', disabled: false };
+  }
+  async function nbSendToPrism(opts = {}) {
+    const saveAsNew = !!opts.saveAsNew;
     const nb = ensureNotebook();
     const res = await nbReadyResults();
     if (!res.ok) return toast(res.error || '请先放入至少一张目的蛋白条带图并确保泳道对齐');
+    const actState = nbNextActionState(res, nb);
+    if (!saveAsNew && actState.kind === 'navigate' && nb.sentState) {
+      state.scene = 'data';
+      state.project = await call('project.summary').catch(() => state.project);
+      await prism.load().catch(() => {});
+      const tgtId = nb.sentState.firstGraphId || nb.sentState.firstTableId;
+      const tgtGrp = nb.sentState.firstGraphId ? 'graph' : 'table';
+      if (tgtId) {
+        try { await prism.openTarget(tgtGrp, tgtId); } catch (_) {}
+      }
+      render();
+      return;
+    }
     if (nbSaveTimer) { clearTimeout(nbSaveTimer); nbSaveTimer = null; }
     nb.sendingToPrism = true;
     render();
@@ -1928,7 +2011,13 @@
           if (seen.has(tName)) continue;
           seen.add(tName);
           const dStrip = nbResolveDenom(blot, s);
-          targetSpecs.push({ targetProtein: tName, internalProtein: dStrip ? (dStrip.proteinName || dStrip.imageFile || '内参').trim() : '' });
+          const iName = dStrip ? (dStrip.proteinName || dStrip.imageFile || '内参').trim() : '';
+          const tKey = `${tName}::${iName}`;
+          const prevMapped = (!saveAsNew && nb.sentState?.targetsMap?.[tKey]) || null;
+          targetSpecs.push({
+            targetProtein: tName, internalProtein: iName,
+            ...(prevMapped?.tableId ? { targetTableId: prevMapped.tableId } : {}),
+          });
         }
       }
       const excludedKeys = [];
@@ -1941,14 +2030,28 @@
         syncBlots, blotIds: selectedBlots.map(b => b.name),
         normalizationMode: res.hasDenom ? nb.normMode : 'ratio',
         controlGroup: res.controlGroup, excludedPairKeys: excludedKeys,
-        targets: targetSpecs,
+        targets: targetSpecs, saveAsNew,
       });
       if (!out.ok) return toast('未能生成 Prism 图表，请检查条带对齐情况');
+      nb.sentState = {
+        digest: nbDataDigest(res),
+        firstTableId: out.firstTableId || null,
+        firstGraphId: out.firstGraphId || null,
+        firstAnalysisId: out.firstAnalysisId || null,
+        tableIds: (out.created || []).map(x => x.tableId).filter(Boolean),
+        analysisIds: (out.created || []).map(x => x.analysisId).filter(Boolean),
+        graphIds: (out.created || []).map(x => x.graphId).filter(Boolean),
+        targetsMap: out.targetsMap || {},
+        sentAt: new Date().toISOString(),
+      };
+      await request('wb_notebook.save', { wbNotebook: nbSerialize() }).catch(() => {});
       state.scene = 'data';
       state.project = await call('project.summary');
       await prism.openTarget(out.firstGraphId ? 'graph' : 'table', out.firstGraphId || out.firstTableId, out.workspace);
       render();
-      toast(`已送达 Prism：生成 ${out.created.length} 组数据表与发表级柱状图`);
+      if (out.reusedCount && !out.createdCount) toast(`已就地更新 ${out.reusedCount} 组已有表图（未生成重复副本）`);
+      else if (out.reusedCount && out.createdCount) toast(`已更新 ${out.reusedCount} 组、新建 ${out.createdCount} 组表图`);
+      else toast(`已送达 Prism：生成 ${out.created.length} 组数据表与发表级柱状图`);
     } finally {
       nb.sendingToPrism = false;
     }
@@ -2444,6 +2547,98 @@
       } catch (_) {}
     }, 50);
   }
+  function openModeImgPicker(anchorEl) {
+    if (typeof document === 'undefined' || !document.createElement) return false;
+    if (nbPickerState && nbPickerState.modePick && document.getElementById?.('wb-nb-img-picker')) {
+      nbCloseImgPicker();
+      return false;
+    }
+    nbCloseCtxMenu();
+    nbCloseImgPicker();
+    const curPath = state.image?.path || '';
+    const images = selectFiles(['.png', '.tif', '.tiff', '.jpg', '.jpeg']);
+    const menu = document.createElement('div');
+    menu.id = 'wb-nb-img-picker';
+    menu.className = 'wb-nb-img-picker';
+    menu.setAttribute?.('role', 'menu');
+    const itemsHtml = images.length
+      ? images.map(f => {
+          const base = f.path.split('/').pop();
+          const checked = f.path === curPath;
+          return `<button type="button" class="wb-nb-picker-item ${checked ? 'is-checked' : ''}" role="menuitem" data-mode-pick-item="${esc(f.path)}" data-nb-pick-label="${esc(base)}"><span class="truncate">${checked ? '✓ ' : ''}${esc(base)}</span></button>`;
+        }).join('')
+      : '<div class="wb-nb-picker-empty">当前项目暂无图片</div>';
+    menu.innerHTML = `<div class="wb-nb-picker-list">${itemsHtml}</div>
+      <div class="wb-nb-ctx-sep"></div>
+      <button type="button" class="wb-nb-picker-item is-import" role="menuitem" data-mode-pick-import="1">从访达导入新图…</button>`;
+    document.body?.appendChild?.(menu);
+    const ar = anchorEl?.getBoundingClientRect?.() || { left: 120, top: 120, bottom: 152, width: 140 };
+    const vw = (typeof window !== 'undefined' && window.innerWidth) || 1280;
+    const vh = (typeof window !== 'undefined' && window.innerHeight) || 800;
+    const mw = menu.offsetWidth || 240, mh = menu.offsetHeight || 220;
+    const left = Math.max(8, Math.min(vw - mw - 8, Number(ar.left || 0)));
+    const top = (ar.bottom + 4 + mh <= vh - 8) ? ar.bottom + 4 : Math.max(8, Number(ar.top || 0) - mh - 4);
+    menu.style.left = `${Math.round(left)}px`;
+    menu.style.top = `${Math.round(top)}px`;
+    nbPickerState = { slotId: null, modePick: true, anchorEl, timer: null, activePath: '' };
+    const listBtns = menu.querySelectorAll?.('[data-mode-pick-item]') || [];
+    for (const btn of listBtns) {
+      const p = btn.dataset.modePickItem, lbl = btn.dataset.nbPickLabel || p.split('/').pop();
+      btn.addEventListener?.('mouseenter', () => { void nbPreviewPickerItem(menu, p, lbl); });
+      btn.addEventListener?.('focus', () => { void nbPreviewPickerItem(menu, p, lbl); });
+    }
+    menu.addEventListener?.('mouseleave', () => {
+      if (nbPickerState?.timer) { clearTimeout(nbPickerState.timer); nbPickerState.timer = null; }
+      if (nbPickerState) nbPickerState.activePath = '';
+      nbPickerReqSeq++;
+      document.getElementById?.('wb-nb-thumb-preview')?.remove?.();
+    });
+    return true;
+  }
+  function snapshotModeImage(mode = state.quant.mode) {
+    if (!state.modeImageMap) state.modeImageMap = { wb: null, wound: null, transwell: null, if_ihc: null };
+    state.modeImageMap[mode] = state.image ? {
+      path: state.image.path || '',
+      image: state.image,
+      roi: state.roi ? { ...state.roi } : null,
+      points: (state.quant.points || []).map(p => ({ ...p })),
+      polygonClosed: !!state.quant.polygonClosed,
+      transwellMarkers: (state.transwellMarkers || []).map(m => ({ ...m })),
+      rotationDeg: Number(state.quant.rotationDeg || 0),
+      channel: state.quant.channel || 'gray',
+      roiUndoStack: [...(state.quant.roiUndoStack || [])],
+    } : null;
+  }
+  function restoreModeImage(mode) {
+    const saved = state.modeImageMap?.[mode] || null;
+    if (saved && saved.image && state.files.some(f => f.path === saved.path)) {
+      state.image = saved.image;
+      state.roi = saved.roi ? { ...saved.roi } : null;
+      state.quant.points = (saved.points || []).map(p => ({ ...p }));
+      state.quant.polygonClosed = !!saved.polygonClosed;
+      state.transwellMarkers = (saved.transwellMarkers || []).map(m => ({ ...m }));
+      state.quant.rotationDeg = Number(saved.rotationDeg || 0);
+      state.quant.channel = saved.channel || 'gray';
+      state.quant.roiUndoStack = [...(saved.roiUndoStack || [])];
+    } else {
+      state.image = null;
+      state.roi = null;
+      state.quant.points = [];
+      state.quant.polygonClosed = false;
+      state.transwellMarkers = [];
+      state.quant.rotationDeg = 0;
+      state.quant.roiUndoStack = [];
+    }
+  }
+  function pushRoiUndo() {
+    if (!Array.isArray(state.quant.roiUndoStack)) state.quant.roiUndoStack = [];
+    state.quant.roiUndoStack.push({
+      roi: state.roi ? { ...state.roi } : null,
+      points: (state.quant.points || []).map(p => ({ ...p })),
+      polygonClosed: !!state.quant.polygonClosed,
+    });
+    if (state.quant.roiUndoStack.length > 20) state.quant.roiUndoStack.shift();
+  }
   function nbOpenImgPicker(slotId, anchorEl) {
     if (typeof document === 'undefined' || !document.createElement) return false;
     if (nbPickerState && nbPickerState.slotId === slotId && document.getElementById?.('wb-nb-img-picker')) {
@@ -2762,7 +2957,7 @@
         <span class="work-muted" style="font-size:11.5px">${res.ok ? `共 ${res.rows.filter(r => !r.excluded).length} 个有效泳道 · ${esc(res.unit)} · NumPy ${esc(res.engineProvenance?.versions.numpy)}` : '放入条带图后即可一键导出或送进 Prism'}</span>
         <div class="wb-nb-cta-actions">
           <button type="button" class="btn" id="nb-copy-tsv" data-action="nb-copy-tsv" ${res.ok ? '' : 'disabled'}>复制完整数据（贴进 Excel）</button>
-          <button type="button" class="btn" id="nb-send-prism" data-action="nb-send-prism" ${res.ok && !nb.sendingToPrism ? '' : 'disabled'}>${nb.sendingToPrism ? '正在送达 Prism…' : '送到 Prism 精修与出图 →'}</button>
+          ${(() => { const na = nbNextActionState(res, nb); return `${(na.kind === 'update' || na.kind === 'navigate') ? '<button type="button" class="btn ps5-save-new-btn" id="nb-send-prism-new" data-action="nb-send-prism-new">另存为新表</button>' : ''}<button type="button" class="btn" id="nb-send-prism" data-action="nb-send-prism" ${na.disabled || nb.sendingToPrism ? 'disabled' : ''}>${nb.sendingToPrism ? '正在送达 Prism…' : na.topLabel}</button>`; })()}
         </div>
       </div>`;
   }
@@ -2774,10 +2969,15 @@
     sec.innerHTML = nbResultsInnerHtml(nb, blot, res);
     const st = $('nb-status');
     if (st) { st.textContent = nbFormatTopStatus(res, nb); st.className = `wb-nb-status is-${res.statusTone}`; }
+    const na = nbNextActionState(res, nb);
     const topBtn = $('nb-send-prism-top');
     if (topBtn) {
-      topBtn.disabled = !(res.ok && !nb.sendingToPrism);
-      topBtn.textContent = nb.sendingToPrism ? '正在送达 Prism…' : '送到 Prism 精修与出图 →';
+      topBtn.disabled = na.disabled || !!nb.sendingToPrism;
+      topBtn.textContent = nb.sendingToPrism ? '正在送达 Prism…' : na.topLabel;
+    }
+    const footNext = $('btn-step-next');
+    if (footNext && state.project && state.scene === 'wb') {
+      footNext.textContent = na.footerLabel;
     }
     return true;
   }
@@ -3052,7 +3252,7 @@
             </div>
           <div class="wb-nb-top-right">
             <span class="wb-nb-status is-${res.statusTone}" id="nb-status">${esc(topStatus)}</span>
-            <button type="button" class="btn btn-primary" id="nb-send-prism-top" data-action="nb-send-prism" ${res.ok && !nb.sendingToPrism ? '' : 'disabled'}>${nb.sendingToPrism ? '正在送达 Prism…' : '送到 Prism 精修与出图 →'}</button>
+            ${(() => { const na = nbNextActionState(res, nb); return `${(na.kind === 'update' || na.kind === 'navigate') ? '<button type="button" class="btn btn-sm ps5-save-new-btn" data-action="nb-send-prism-new">另存为新表</button>' : ''}<button type="button" class="btn btn-primary" id="nb-send-prism-top" data-action="nb-send-prism" ${na.disabled || nb.sendingToPrism ? 'disabled' : ''}>${nb.sendingToPrism ? '正在送达 Prism…' : na.topLabel}</button>`; })()}
           </div>
         </div>
         <section class="wb-nb-card">
@@ -3162,7 +3362,17 @@
   function measurementResults() {
     const rows = quantImageRows(), last = state.lastMeasurement || {}, q = state.quant;
     const profile = q.profile, image = state.image;
-    const metricCards = `<div class="metric-grid cols-3"><div class="metric-card"><div class="metric-label">面积 px²</div><div class="metric-value">${fmt(last.areaPx)}</div></div><div class="metric-card"><div class="metric-label">均值 / 峰 AUC</div><div class="metric-value">${fmt(last.primaryValue ?? last.mean)}</div></div><div class="metric-card"><div class="metric-label">峰数 / 净计数</div><div class="metric-value">${fmt(profile?.peakCount ?? last.cellCount)}</div></div><div class="metric-card"><div class="metric-label">峰面积占比</div><div class="metric-value">${fmt(last.peakAreaPct ?? last.healingRatePct ?? last.positiveAreaPct)}%</div></div><div class="metric-card"><div class="metric-label">旋转 / 通道</div><div class="metric-value">${Number(q.rotationDeg).toFixed(1)}° · ${esc(image?.channel || q.channel)}</div></div><div class="metric-card"><div class="metric-label">分组 · 内参比值</div><div class="metric-value">${esc(last.group || q.group)} · ${fmt(last.relativePeakRatio ?? last.ratio)}</div></div></div>`;
+    let metricCards;
+    if (q.mode === 'wound') {
+      const tpSet = [...new Set(rows.filter(r => r.cells?.F?.value === 'wound' && r.cells?.I?.value).map(r => String(r.cells.I.value)))];
+      metricCards = `<div class="metric-grid cols-3"><div class="metric-card"><div class="metric-label">划痕空白面积 px²</div><div class="metric-value">${fmt(last.areaPx)}</div></div><div class="metric-card"><div class="metric-label">当前愈合率</div><div class="metric-value">${last.healingRatePct == null ? '—' : fmt(last.healingRatePct) + '%'}</div></div><div class="metric-card"><div class="metric-label">已测时间点</div><div class="metric-value">${tpSet.length ? esc(tpSet.join(' / ')) : esc(q.timepoint || '0h')}</div></div><div class="metric-card"><div class="metric-label">识别方式</div><div class="metric-value">${q.woundMethod === 'threshold' ? '阈值识别' : '多边形 ROI'}</div></div><div class="metric-card"><div class="metric-label">旋转 / 通道</div><div class="metric-value">${Number(q.rotationDeg).toFixed(1)}° · ${esc(image?.channel || q.channel)}</div></div><div class="metric-card"><div class="metric-label">分组</div><div class="metric-value">${esc(last.group || q.group)}</div></div></div>`;
+    } else if (q.mode === 'transwell') {
+      metricCards = `<div class="metric-grid cols-3"><div class="metric-card"><div class="metric-label">计数区域 px²</div><div class="metric-value">${fmt(last.areaPx)}</div></div><div class="metric-card"><div class="metric-label">平均灰度</div><div class="metric-value">${fmt(last.mean ?? last.primaryValue)}</div></div><div class="metric-card"><div class="metric-label">检出细胞数</div><div class="metric-value">${fmt(last.cellCount)}</div></div><div class="metric-card"><div class="metric-label">阳性面积占比</div><div class="metric-value">${last.positiveAreaPct == null ? '—' : fmt(last.positiveAreaPct) + '%'}</div></div><div class="metric-card"><div class="metric-label">旋转 / 通道</div><div class="metric-value">${Number(q.rotationDeg).toFixed(1)}° · ${esc(image?.channel || q.channel)}</div></div><div class="metric-card"><div class="metric-label">分组</div><div class="metric-value">${esc(last.group || q.group)}</div></div></div>`;
+    } else if (q.mode === 'if_ihc') {
+      metricCards = `<div class="metric-grid cols-3"><div class="metric-card"><div class="metric-label">分析面积 px²</div><div class="metric-value">${fmt(last.areaPx)}</div></div><div class="metric-card"><div class="metric-label">阳性面积占比</div><div class="metric-value">${last.positiveAreaPct == null ? '—' : fmt(last.positiveAreaPct) + '%'}</div></div><div class="metric-card"><div class="metric-label">阳性像素 / 均值</div><div class="metric-value">${fmt(last.mean ?? last.primaryValue)}</div></div><div class="metric-card"><div class="metric-label">比例尺标定</div><div class="metric-value">${esc(q.pixelWidth)} μm/px</div></div><div class="metric-card"><div class="metric-label">旋转 / 通道</div><div class="metric-value">${Number(q.rotationDeg).toFixed(1)}° · ${esc(image?.channel || q.channel)}</div></div><div class="metric-card"><div class="metric-label">分组</div><div class="metric-value">${esc(last.group || q.group)}</div></div></div>`;
+    } else {
+      metricCards = `<div class="metric-grid cols-3"><div class="metric-card"><div class="metric-label">面积 px²</div><div class="metric-value">${fmt(last.areaPx)}</div></div><div class="metric-card"><div class="metric-label">均值 / 峰 AUC</div><div class="metric-value">${fmt(last.primaryValue ?? last.mean)}</div></div><div class="metric-card"><div class="metric-label">峰数 / 净计数</div><div class="metric-value">${fmt(profile?.peakCount ?? last.cellCount)}</div></div><div class="metric-card"><div class="metric-label">峰面积占比</div><div class="metric-value">${fmt(last.peakAreaPct ?? last.healingRatePct ?? last.positiveAreaPct)}%</div></div><div class="metric-card"><div class="metric-label">旋转 / 通道</div><div class="metric-value">${Number(q.rotationDeg).toFixed(1)}° · ${esc(image?.channel || q.channel)}</div></div><div class="metric-card"><div class="metric-label">分组 · 内参比值</div><div class="metric-value">${esc(last.group || q.group)} · ${fmt(last.relativePeakRatio ?? last.ratio)}</div></div></div>`;
+    }
     return `<h3 class="work-title">实时指标</h3>${metricCards}${wbBlotSummaryHtml()}<h3 class="work-title result-table-title">测量结果表 · 直连第 2 步</h3><p class="work-muted">${esc(state.project.roles?.grayRecords || 'gray_records.xlsx')} · 记录先进入项目草稿；第 2 步按相同主指标计算统计。</p>${quantRowsHtml(rows)}`;
   }
   function renderWB(keepToolbar = false) {
@@ -3173,9 +3383,18 @@
     const points = q.points || [], displayPoints = points.map(p => sourcePointToDisplay(p.x, p.y));
     const shownRoi = sourceRectToDisplay(state.roi);
     const polygon = displayPoints.length >= 2 ? `<svg class="quant-overlay-svg" viewBox="0 ${0} ${geometry.width || 1} ${geometry.height || 1}" preserveAspectRatio="none"><polyline class="roi-polyline-draft" points="${displayPoints.map(p => `${p.x},${p.y}`).join(' ')}"/>${displayPoints.length >= 3 ? `<polygon class="roi-polygon" points="${displayPoints.map(p => `${p.x},${p.y}`).join(' ')}"/>` : ''}</svg>` : '';
-    const rectOverlay = `<div class="roi-overlay" id="roi-overlay" style="display:${shownRoi ? 'block' : 'none'};left:${geometry.width && shownRoi ? shownRoi.x / geometry.width * 100 : 0}%;top:${geometry.height && shownRoi ? shownRoi.y / geometry.height * 100 : 0}%;width:${geometry.width && shownRoi ? shownRoi.width / geometry.width * 100 : 0}%;height:${geometry.height && shownRoi ? shownRoi.height / geometry.height * 100 : 0}%"></div>`;
+    const rectOverlay = `<div class="roi-overlay" id="roi-overlay" style="display:${shownRoi ? 'block' : 'none'};left:${geometry.width && shownRoi ? shownRoi.x / geometry.width * 100 : 0}%;top:${geometry.height && shownRoi ? shownRoi.y / geometry.height * 100 : 0}%;width:${geometry.width && shownRoi ? shownRoi.width / geometry.width * 100 : 0}%;height:${geometry.height && shownRoi ? shownRoi.height / geometry.height * 100 : 0}%">${q.mode !== 'wb' && shownRoi ? ['nw','n','ne','e','se','s','sw','w'].map(h => `<span class="roi-handle" data-roi-handle="${h}" aria-label="调整测区大小"></span>`).join('') : ''}</div>`;
     const highlight = '<div class="peak-highlight" id="peak-highlight" style="display:none"></div>';
     const markers = state.transwellMarkers.map(marker => { const p = sourcePointToDisplay(marker.x, marker.y); return `<span class="cell-marker ${marker.kind === 'manual-add' ? 'is-manual' : ''} ${marker.excluded ? 'is-deleted' : ''}" style="left:${geometry.width ? p.x / geometry.width * 100 : 0}%;top:${geometry.height ? p.y / geometry.height * 100 : 0}%">${marker.excluded ? '×' : marker.kind === 'manual-add' ? '+' : ''}</span>`; }).join('');
+    const modeFullLabels = { wb: 'WB 定量', wound: '划痕愈合', transwell: 'Transwell', if_ihc: 'IF-IHC' };
+    const modeEmptyCard = `<div class="ps5-mode-empty" data-mode-empty="${esc(q.mode)}">
+      <h3 class="ps5-mode-empty-title">尚未选择【${esc(modeFullLabels[q.mode] || q.mode)}】图片</h3>
+      <p class="ps5-mode-empty-desc">当前为【${esc(modeFullLabels[q.mode] || q.mode)}】模式，请先选择对应实验图片（不会自动沿用 WB 图像）。</p>
+      <div class="work-actions" style="justify-content:center;flex-wrap:wrap">
+        <button type="button" class="btn btn-primary" data-mode-pick-open="1">从项目图片选择 ▾</button>
+        <button type="button" class="btn" data-action="import-images">从访达导入新图…</button>
+      </div>
+    </div>`;
     const preview = image?.previewDataURL ? `<div class="img-canvas-mat"><div class="canvas-hud"><div class="canvas-tools">
       <button class="tool-btn ${q.tool === 'rect' ? 'is-active' : ''}" data-quant-tool="rect">▭ 选框</button>
       <button class="tool-btn ${q.tool === 'polygon' ? 'is-active' : ''}" data-quant-tool="polygon">⌁ 多边形</button>
@@ -3191,7 +3410,7 @@
       <button class="tool-btn" data-action="rotate-large-left">−90°</button>
       <button class="tool-btn" data-action="rotate-large-right">+90°</button>
       <span class="canvas-status" id="rotation-status">原图只读 · ${esc(image.channel || q.channel)}</span></div>
-      <div class="canvas-viewport" id="canvas-viewport"><div class="image-frame ${q.alignGrid ? 'show-align-grid' : ''}" id="image-frame" data-tool="${esc(q.tool)}"><img id="wb-image" draggable="false" src="${image.previewDataURL}" alt="${esc(image.path || '项目图像')}">${rectOverlay}${highlight}${polygon}${markers}</div></div></div>` : `<div class="img-canvas-mat"><div class="canvas-viewport"><div class="error-line">${esc(image?.previewError?.message || '选择项目内 PNG、TIFF 或 JPG 图像；原图只读。')}</div></div></div>`;
+      <div class="canvas-viewport" id="canvas-viewport"><div class="image-frame ${q.alignGrid ? 'show-align-grid' : ''}" id="image-frame" data-tool="${esc(q.tool)}"><img id="wb-image" draggable="false" src="${image.previewDataURL}" alt="${esc(image.path || '项目图像')}">${rectOverlay}${highlight}${polygon}${markers}</div></div></div>` : (q.mode !== 'wb' ? modeEmptyCard : `<div class="img-canvas-mat"><div class="canvas-viewport"><div class="error-line">${esc(image?.previewError?.message || '选择项目内 PNG、TIFF 或 JPG 图像；原图只读。')}</div></div></div>`);
     const modeTabLabels = { wb: 'WB', wound: '划痕', transwell: 'Transwell', if_ihc: 'IF-IHC' };
     const modeTabs = Object.keys(modeTabLabels).map(mode => `<button class="mode-btn ${q.mode === mode ? 'is-active' : ''}" data-quant-mode="${mode}">${modeTabLabels[mode]}</button>`).join('');
     const wbMode = `<div class="mode-seg wb-mode-tabs"><button class="mode-btn ${q.wbMode === 'batch' ? 'is-active' : ''}" data-wb-measure-mode="batch">波峰批量测多条带</button><button class="mode-btn ${q.wbMode === 'single' ? 'is-active' : ''}" data-wb-measure-mode="single">单框精测</button><button class="mode-btn" type="button" data-action="nb-back-notebook">← 返回一页式记录本</button></div>`;
@@ -3217,13 +3436,36 @@
       <label class="meta-field">蛋白名 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="wb-protein-name" value="${esc(q.proteinName)}" placeholder="${q.proteinRole === 'internal' ? '如 GAPDH' : '如 CD146'}"></label>
       ${q.proteinRole === 'internal' ? `<span class="wb-protein-chips">${WB_INTERNAL_PRESETS.map(p => `<button type="button" class="btn btn-xs" data-preset-protein="${esc(p)}">${esc(p)}</button>`).join('')}</span>` : ''}
     </div>` : '';
+    const nonWb = q.mode !== 'wb';
+    const curBaseName = image?.path ? image.path.split('/').pop() : '';
+    const modeHeaderBadge = nonWb && image?.path
+      ? `<span class="ps5-mode-badge">当前模式：${esc(modeFullLabels[q.mode] || q.mode)} · ${esc(curBaseName)}</span><button type="button" class="btn btn-sm" data-mode-pick-open="1">更换图片 ▾</button>`
+      : (nonWb ? `<span class="ps5-mode-badge">当前模式：${esc(modeFullLabels[q.mode] || q.mode)} · 未选图</span>` : '');
+    const roiUndoLen = (q.roiUndoStack || []).length;
+    const hasRoiOrPts = !!(state.roi || (q.points || []).length);
+    const sideParamsPanel = nonWb ? `<aside class="ps5-side-params" id="non-wb-params-panel">
+      <div class="ps5-roi-actions-bar">
+        <strong style="font-size:13px">${esc(modeFullLabels[q.mode] || q.mode)}参数</strong>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn btn-sm" id="btn-roi-undo" data-action="roi-undo" ${roiUndoLen ? '' : 'disabled'}>撤销 ROI</button>
+          <button type="button" class="btn btn-sm" id="btn-roi-reset" data-action="roi-reset" ${hasRoiOrPts ? '' : 'disabled'}>重置测区</button>
+        </div>
+      </div>
+      <div class="quant-param-grid">${params}</div>
+      <div class="work-actions" style="margin-top:12px;flex-wrap:wrap">
+        <button class="btn btn-primary" data-action="quant-measure" ${image?.previewDataURL ? '' : 'disabled'}>${q.mode === 'wound' ? '计算划痕面积与愈合率' : q.mode === 'transwell' ? '保存当前视野计数' : '测量 ROI 并追加记录'}</button>
+        ${q.mode === 'transwell' ? '<button class="btn" data-action="quant-auto-count" ' + (image?.previewDataURL ? '' : 'disabled') + '>ImageJ 一键数细胞</button>' : ''}
+        ${q.mode === 'if_ihc' ? '<button class="btn" data-action="quant-calibrate" ' + (image?.previewDataURL ? '' : 'disabled') + '>应用比例尺标定</button>' : ''}
+      </div>
+      <p class="status-line">${q.mode === 'wound' ? '分别测完 0h 与 24h 后自动配对计算愈合率。' : '提示：调参时左图保持同屏可见；测量记录先入草稿，不修改原图。'}</p>
+    </aside>` : '';
     const content = `<div class="work-content"><div class="quant-head"><div class="mode-seg">${modeTabs}</div><span class="pill p-info">ImageJ1 1.54p · 离线分析</span></div>
-      <div class="quant-meta-bar"><label class="meta-field">图像 ${fileSelect('wb-image-select', images, image?.path, 'image-select')}</label><button class="btn btn-sm" data-action="import-images">导入图片…</button><label class="meta-field">分组 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-group" value="${esc(q.group)}"></label><label class="meta-field">样本/视野 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-sample" value="${esc(q.sample)}"></label><label class="meta-field">时间点 <select id="quant-timepoint" class="work-select">${options(['0h','12h','24h','48h'], q.timepoint)}</select></label><label class="meta-field">通道 <select id="quant-channel" class="work-select">${options(['gray','r','g','b'], q.channel, {gray:'灰阶',r:'R',g:'G',b:'B'})}</select></label></div>${wbBlotBar}
-      <div class="image-layout"><section class="work-card image-work-card"><div class="work-row"><div><h2 class="work-title">${modeLabels[q.mode]}</h2><p class="work-muted">${esc(image?.path || '尚未选择')} · 原图 SHA-256 ${esc(image?.originalSha256 || '—')}</p></div>${q.mode === 'wb' ? wbMode : ''}</div>${preview}
+      <div class="quant-meta-bar"><label class="meta-field">图像 ${fileSelect('wb-image-select', images, image?.path || '', 'image-select', nonWb ? '— 请选择图片 —' : '')}</label><button class="btn btn-sm" data-action="import-images">导入图片…</button><label class="meta-field">分组 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-group" value="${esc(q.group)}"></label><label class="meta-field">样本/视野 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-sample" value="${esc(q.sample)}"></label><label class="meta-field">时间点 <select id="quant-timepoint" class="work-select">${options(['0h','12h','24h','48h'], q.timepoint)}</select></label><label class="meta-field">通道 <select id="quant-channel" class="work-select">${options(['gray','r','g','b'], q.channel, {gray:'灰阶',r:'R',g:'G',b:'B'})}</select></label></div>${wbBlotBar}
+      <div class="image-layout${nonWb ? ' is-side-by-side' : ''}"><section class="work-card image-work-card"><div class="work-row"><div><h2 class="work-title">${modeLabels[q.mode]}</h2><p class="work-muted">${esc(image?.path || '尚未选择')} · 原图 SHA-256 ${esc(image?.originalSha256 || '—')}</p></div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${q.mode === 'wb' ? wbMode : modeHeaderBadge}</div></div>${preview}
+        ${nonWb ? `<div class="ps5-roi-cue"><span>拖出测区 → 拖角微调（手柄热区已放大）→ 点右侧执行测量</span>${image?.previewDataURL ? `<span>${state.roi ? `当前测区：${state.roi.width} × ${state.roi.height} px` : '未框选时将按整图或已点多边形测算'}</span>` : ''}</div>` : ''}
         ${q.mode === 'wb' && q.wbMode === 'single' ? `<div class="quant-param-grid">${params}</div><div class="work-actions"><button class="btn btn-primary" data-action="quant-measure" ${image?.previewDataURL ? '' : 'disabled'}>单框精测并追加记录</button></div>` : ''}
-        ${q.mode !== 'wb' ? `<div class="quant-param-grid">${params}</div><div class="work-actions"><button class="btn btn-primary" data-action="quant-measure" ${image?.previewDataURL ? '' : 'disabled'}>${q.mode === 'wound' ? '计算划痕面积与愈合率' : q.mode === 'transwell' ? '保存当前视野计数' : '测量 ROI 并追加记录'}</button>${q.mode === 'transwell' ? '<button class="btn" data-action="quant-auto-count">ImageJ 一键数细胞</button>' : ''}${q.mode === 'if_ihc' ? '<button class="btn" data-action="quant-calibrate">应用比例尺标定</button>' : ''}</div>` : ''}
         <div class="status-line">拖动画布创建大选框；当前图像为从原图一次性派生的 ${Number(q.rotationDeg).toFixed(1)}° 预览。${esc(image?.precisionLimit || '')}</div></section>
-      ${profileControls}<section class="work-card result-work-card">${measurementResults()}</section></div>${wbConflictModalHtml()}${wbPairModalHtml()}</div>`;
+      ${sideParamsPanel}${profileControls}<section class="work-card result-work-card">${measurementResults()}</section></div>${wbConflictModalHtml()}${wbPairModalHtml()}</div>`;
     // Keep the live stepper and any text being typed during the RPC.
     const stage = $('stage');
     if (keepToolbar && stage.querySelector?.('.canvas-hud')) {
@@ -3307,6 +3549,7 @@
   function cleanPaperDisplay(text) {
     return String(text == null ? '' : text)
       .replace(/P\s*=\s*P\s*=/g, 'P =')
+      .replace(/([\u4e00-\u9fa5])(P\s*=)/g, '$1 $2')
       .replace(/P\s*=\s*(\d+\.\d{5,})/g, (_, num) => {
         const v = Number(num);
         if (!Number.isFinite(v)) return 'P = ' + num;
@@ -3316,22 +3559,174 @@
   function renderPaper() {
     const d = state.document;
     const paragraphs = d?.blocks || [];
-    const paper = `<div class="doc-paper">${paragraphs.map(p => `<p class="doc-block" data-block-id="${esc(p.id)}">${esc(cleanPaperDisplay(p.text))}</p>`).join('') || '<p class="work-muted">文档无段落或格式不在支持子集中。</p>'}</div>`;
+    const docxFiles = selectFiles(['.docx']);
+    const legacyDocFiles = selectFiles(['.doc']);
+    const docErrors = Object.entries(state.project?.fileErrors || {}).filter(([p]) => /\.(docx|doc)$/i.test(p));
+    let paperEmptyHtml = '';
+    if (!paragraphs.length) {
+      if (!docxFiles.length && (legacyDocFiles.length || docErrors.length)) {
+        const errText = docErrors.map(([p, e]) => `${p}（${e.message || e.code || '解析失败'}）`).join('；') ||
+          `检测到旧版 ${legacyDocFiles.map(f => f.path).join('、')}，暂不支持直接解析旧版 .doc，请另存为标准 .docx 后导入。`;
+        paperEmptyHtml = `<div class="ps5-doc-empty" data-doc-empty="unsupported">
+          <h4>文档格式不支持或解析失败</h4>
+          <p>${esc(errText)}</p>
+          <div class="work-actions" style="justify-content:center">
+            <button type="button" class="btn btn-primary" data-action="import-docx">导入标准 .docx 替换…</button>
+            <button type="button" class="btn" data-action="create-blank-docx">新建空白对照草稿</button>
+          </div></div>`;
+      } else if (!docxFiles.length) {
+        paperEmptyHtml = `<div class="ps5-doc-empty" data-doc-empty="missing">
+          <h4>项目中尚未找到 .docx 论文文件</h4>
+          <p>支持标准 Word .docx 格式（暂不直接解析旧版 .doc）。可导入现有论文，或先新建一份空白对照草稿。</p>
+          <div class="work-actions" style="justify-content:center">
+            <button type="button" class="btn btn-primary" data-action="import-docx">从访达导入 .docx 论文…</button>
+            <button type="button" class="btn" data-action="create-blank-docx">新建空白对照草稿</button>
+          </div></div>`;
+      } else if (!d) {
+        const errMsg = docErrors.map(([p, e]) => `${p}：${e.message || e.code || '解析失败'}`).join('；') || '当前 .docx 文档无法解析，可能含不支持的复杂结构。';
+        paperEmptyHtml = `<div class="ps5-doc-empty" data-doc-empty="unsupported">
+          <h4>文档格式不支持或解析失败</h4>
+          <p>${esc(errMsg)}</p>
+          <div class="work-actions" style="justify-content:center">
+            <button type="button" class="btn btn-primary" data-action="import-docx">导入标准 .docx 替换…</button>
+            <button type="button" class="btn" data-action="create-blank-docx">新建空白对照草稿</button>
+          </div></div>`;
+      } else {
+        paperEmptyHtml = `<div class="ps5-doc-empty" data-doc-empty="blank">
+          <h4>该 .docx 文件当前暂无正文段落</h4>
+          <p>可以直接在下方输入插入正文，或重新选择其他论文文件。</p>
+          <div class="work-actions" style="justify-content:center">
+            <button type="button" class="btn" data-action="paper-focus-file">重新选择文件</button>
+            <button type="button" class="btn" data-action="import-docx">从访达导入 .docx 论文…</button>
+          </div></div>`;
+      }
+    }
+    const paper = `<div class="doc-paper">${paragraphs.map(p => `<p class="doc-block" data-block-id="${esc(p.id)}">${esc(cleanPaperDisplay(p.text))}</p>`).join('') || paperEmptyHtml}</div>`;
     const refs = state.references?.entries || [];
     const citationList = (d?.citations || []).map(c => `<div class="file-item copy-text"><span>${esc(c.displayText || c.entryId)}</span><span class="work-muted">${esc(c.pageLabel || '')}</span></div>`).join('');
     const bibliography = (d?.bibliography || []).map(item => `<div class="file-item copy-text">${esc(typeof item === 'string' ? item : item.text)}</div>`).join('');
     const stats = state.stats?.result?.values || {};
-    $('stage').innerHTML = `<div class="work-content"><div class="work-row" style="margin:0 0 10px"><strong>打开 DOCX</strong>${fileSelect('document-file', selectFiles(['.docx']), d?.path, 'document-file')}<span class="work-muted">${esc(d?.path || '无可读 DOCX')}</span></div><div class="work-grid ${state.splitPaper ? '' : 'is-solo'}">
-      <section>${paper}<div class="work-actions"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="paper-text" placeholder="插入一段正文…"><button class="btn" data-action="document-insert">插入正文</button></div></section>
-      ${state.splitPaper ? `<aside class="work-card"><h3 class="work-title">实时结果对照</h3><div class="metric-card"><div class="metric-label">动态 P 值</div><div class="metric-value copy-text">${stats.pValue == null || d?.dynamic?.stale ? '—' : humanP(stats.pValue)}</div><div class="status-line paper-source-status">${d?.dynamic?.stale ? '当前分析样本不足或来源已变化；动态字段已标为待刷新。' : `版本 ${esc(d?.dynamic?.bindingVersion || d?.dynamic?.documentVersion || '—')} · 同步`}</div></div>
-        <div class="metric-card" style="margin-top:8px"><div class="metric-label">冻结快照</div><div class="metric-value copy-text">${esc(cleanPaperDisplay(d?.frozen?.display || '—'))}</div><div class="status-line">${esc(d?.frozen?.bindingVersion || '固定版本')} · 显式升级前保持不变</div></div>
-        <div class="work-actions"><button class="btn" data-action="upgrade-frozen">显式升级冻结快照</button></div>
+    const syncInfo = prism.paperSyncInfo ? prism.paperSyncInfo() : { bound: null, latest: null, stale: false, outOfSync: false, analyses: [] };
+    const bound = syncInfo.bound;
+    const latest = syncInfo.latest;
+    const curSelVal = bound?.analysisId || '__legacy__';
+    const fmtAnaLabel = a => !a ? '' : (a.tableName && !String(a.label || '').includes(a.tableName) ? `${a.label} · ${a.tableName}` : a.label);
+    const optHtml = [
+      ...(syncInfo.analyses || []).map(a => `<option value="${esc(a.analysisId)}" ${a.analysisId === curSelVal ? 'selected' : ''}>${esc(fmtAnaLabel(a))} · P = ${esc(a.pFormatted)}${a.status !== 'ok' ? '（待重算）' : ''}</option>`),
+      `<option value="__legacy__" ${curSelVal === '__legacy__' ? 'selected' : ''}>旧版统计来源（工作簿/原始表）</option>`,
+    ].join('');
+    const boundLabel = bound ? `「${fmtAnaLabel(bound)}」` : '旧版统计来源';
+    const boundPText = stats.pValue == null || d?.dynamic?.stale ? '—' : humanP(stats.pValue);
+    let syncBadgeHtml = '';
+    if (syncInfo.stale) {
+      syncBadgeHtml = `<span class="ps5-sync-pill is-warn">当前绑定分析待重算</span>`;
+    } else if (syncInfo.outOfSync && latest) {
+      syncBadgeHtml = `<span class="ps5-sync-pill is-warn">第 2 步有更新结果「${esc(fmtAnaLabel(latest))}」（P = ${esc(latest.pFormatted)}）</span><button type="button" class="btn btn-primary btn-sm" id="btn-paper-sync-latest" data-action="paper-sync-latest">同步到论文</button>`;
+    } else if (bound) {
+      syncBadgeHtml = `<span class="ps5-sync-pill is-ok">已与第 2 步 ${esc(boundLabel)} 同步 · P = ${esc(boundPText)}</span>`;
+    } else {
+      syncBadgeHtml = `<span class="ps5-sync-pill is-ok">当前使用旧版统计来源 · P = ${esc(boundPText)}</span>`;
+    }
+    const syncBar = `<div class="ps5-paper-sync-bar ${syncInfo.outOfSync || syncInfo.stale ? 'is-stale' : 'is-synced'}" id="paper-sync-bar">
+      <span class="ps5-sync-label">当前绑定统计来源</span>
+      <select class="work-select ps5-sync-select" id="paper-stat-source" aria-label="当前绑定统计来源">${optHtml}</select>
+      ${syncBadgeHtml}
+    </div>`;
+    $('stage').innerHTML = `<div class="work-content">${syncBar}<div class="work-row" style="margin:0 0 10px"><strong>打开 DOCX</strong>${fileSelect('document-file', docxFiles, d?.path || '', 'document-file', '— 请选择 .docx —')}<span class="work-muted">${esc(d?.path || '尚未打开 .docx')}</span><button type="button" class="btn btn-sm" data-action="import-docx">导入 .docx…</button></div><div class="work-grid ${state.splitPaper ? '' : 'is-solo'}">
+      <section>${paper}<div class="work-actions"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="paper-text" placeholder="插入一段正文…"><button class="btn" data-action="document-insert" ${d ? '' : 'disabled'}>插入正文</button></div></section>
+      ${state.splitPaper ? `<aside class="work-card"><h3 class="work-title">实时结果对照</h3><div class="metric-card"><div class="metric-label">动态 P 值 · ${bound ? esc(bound.label) : '旧版来源'}</div><div class="metric-value copy-text">${boundPText}</div><div class="status-line paper-source-status">${d?.dynamic?.stale ? '当前分析样本不足或来源已变化；动态字段已标为待刷新。' : `来源：${esc(bound ? fmtAnaLabel(bound) : '旧版工作簿/原始表')}（动态联动 · 版本 ${esc(d?.dynamic?.bindingVersion || d?.dynamic?.documentVersion || '—')}）`}</div></div>
+        <div class="metric-card" style="margin-top:8px"><div class="metric-label">冻结快照 · 已锁定</div><div class="metric-value copy-text">${esc(cleanPaperDisplay(d?.frozen?.display || '—'))}</div><div class="status-line">已锁定的旧稿数值，不点下方按钮不会自动改动原稿</div></div>
+        <div class="work-actions"><button class="btn" data-action="upgrade-frozen">将锁定值更新为最新 P 值</button></div>
         <h3 class="work-title" style="margin-top:16px">正文引文</h3><div>${citationList || '<p class="work-muted">尚未插入引文</p>'}</div>
         <div class="work-row" style="margin-top:10px"><select class="work-select" id="citation-style"><option value="numeric" ${d?.style === 'numeric' ? 'selected' : ''}>数字型</option><option value="author-year" ${d?.style === 'author-year' ? 'selected' : ''}>作者-年份</option></select>
-          <select class="work-select" id="citation-ref">${refs.map(r => `<option value="${esc(r.entryId)}">${esc(r.title)}</option>`).join('')}</select><button class="btn btn-primary" data-action="insert-citation" ${refs.length ? '' : 'disabled'}>插入引文</button></div>
+          <select class="work-select" id="citation-ref">${refs.map(r => `<option value="${esc(r.entryId)}">${esc(r.title)}</option>`).join('')}</select><button class="btn btn-primary" data-action="insert-citation" ${refs.length && d ? '' : 'disabled'}>插入引文</button></div>
         <h3 class="work-title" style="margin-top:14px">参考文献表</h3>${bibliography || '<p class="work-muted">插入引文后生成。</p>'}</aside>` : ''}
       </div><p class="status-line">文档：${esc(d?.path || '不可用')} · 存储：${esc(humanSaveStage(d?.saveStage || 'clean'))}</p></div>`;
   }
+  async function cloudStatus(panel) {
+    const badge = $('cloud-badge'), project = state.project?.projectPath;
+    if (!badge || !project) return;
+    try {
+      const s = await request('cloud.status');
+      if (project !== state.project?.projectPath) return;
+      const cfg = s.webdav, warnings = s.conflicts.length + s.placeholders.length;
+      badge.textContent = warnings ? '云盘 · 待处理 ' + warnings : s.provider || (cfg.url ? 'WebDAV' : '本地项目');
+      badge.title = '打开归档与云同步';
+      if (!panel?.isConnected) return;
+      const button = (id, label, primary = false) => `<button type="button" class="btn ${primary?'btn-primary':''}" data-cloud="${id}">${label}</button>`;
+      panel.innerHTML = `<section class="work-card">
+        <div class="work-row"><h3 class="work-title">系统云盘</h3>${button('refresh','重新检测')}</div>
+        <p>${esc(s.provider || '项目位于本机')} · ${s.conflicts.length} 个冲突副本 · ${s.placeholders.length} 个待下载</p>
+        <div class="file-list">${s.conflicts.map(p=>`<div>${esc(p)}</div>`).join('')}
+        ${s.placeholders.map((p,i)=>`<div>${esc(p)} ${button('hydrate-'+i,'请求下载')}</div>`).join('')}</div>
+        <p class="work-muted">由云盘客户端自动同步。复制后会完整保留本机原件作备份，下次请直接打开云盘里的新项目文件夹继续工作。</p>
+        ${s.providers.length ? `<select aria-label="目标云盘">${s.providers.map(d=>`<option value="${esc(d.path)}">${esc(d.name)}</option>`).join('')}</select> ${button('copy','复制到云盘')}` : '未检测到云盘，请先在系统中登录云盘客户端。'}
+        </section><section class="work-card"><h3 class="work-title">WebDAV 手动同步</h3>
+        <p class="work-muted">使用项目专属目录。密码只存入本机钥匙串。局域网 HTTP 会明文传输，请优先使用 HTTPS。</p>
+        <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="服务器地址" placeholder="https://服务器/项目/" value="${esc(cfg.url||'')}">
+        <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="用户名" placeholder="用户名" value="${esc(cfg.username||'')}">
+        <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="密码" type="password" placeholder="密码">
+        <div class="work-actions">${button('test','测试连接')}${button('configure','验证并保存')}${cfg.url ? button('forget','移除配置') : ''}</div>
+        <p>${cfg.lastSync ? '上次同步 '+new Date(cfg.lastSync*1000).toLocaleString() : '尚未同步'} · 冲突时保留本地并另存远端副本</p>
+        <div class="work-actions"><select id="cloud-mode" aria-label="同步方向"><option value="both">双向同步</option><option value="push">仅推送</option><option value="pull">仅拉取</option></select>
+        ${button('preview','预览变更')}${button('sync','执行同步',true)}</div></section>
+        <pre role="status" style="grid-column:1/-1;white-space:pre-wrap;overflow-wrap:anywhere"></pre>`;
+      const out = panel.querySelector('pre'), mode = $('cloud-mode');
+      const [url, username, password] = panel.querySelectorAll('input');
+      const run = panel.querySelector('[data-cloud="sync"]'), preview = panel.querySelector('[data-cloud="preview"]');
+      let token;
+      const reset = () => {
+        token = null;
+        run.disabled = true;
+        preview.disabled = !cfg.url || cfg.url !== url.value || cfg.username !== username.value || !!password.value;
+        out.textContent = '';
+      };
+      panel.oninput = reset;
+      reset();
+      panel.onclick = async e => {
+        const op = e.target.closest('[data-cloud]')?.dataset.cloud;
+        if (!op || panel.inert || project !== state.project?.projectPath) return;
+        panel.inert = true;
+        out.textContent = '正在处理…';
+        try {
+          let message = '';
+          if (op === 'copy') {
+            const result = await request('cloud.migrate', {destination:panel.querySelector('select').value});
+            message = '已校验副本。复制后会完整保留本机原件作备份，下次请直接打开云盘里的新项目文件夹继续工作：'+result.path;
+          } else if (op.startsWith('hydrate-')) {
+            await request('cloud.hydrate',{path:s.placeholders[Number(op.slice(8))]});
+            message = '已请求下载，稍后请重新检测。';
+          } else if (op === 'test' || op === 'configure') {
+            const params = {url:url.value, username:username.value, password:password.value};
+            password.value = '';
+            if (op === 'test') await request('cloud.webdav.test', params);
+            else await request('cloud.webdav.configure', params);
+            if (op === 'test') { out.textContent = '连接成功'; return; }
+            message = '配置已保存';
+          } else if (op === 'forget') {
+            await request('cloud.webdav.configure',{forget:true});
+            message = '已移除配置与本机凭据';
+          } else if (op === 'preview' || op === 'sync') {
+            const result = op === 'preview' ? await request('cloud.webdav.preview',{mode:mode.value})
+              : await request('cloud.webdav.sync',{mode:mode.value,token});
+            const labels = {push:'上传',pull:'下载',conflict:'另存冲突副本',skip:'跳过'};
+            const lines = result.changes.map(c=>labels[c.action]+'  '+(c.saved||c.path)).join('\n');
+            if (op === 'preview') {
+              token = result.token;
+              run.disabled = false;
+              out.textContent = lines || '内容一致，可执行同步以记录基线。';
+              return;
+            }
+            message = '同步完成，下载后请重新打开项目。\n'+lines;
+          }
+          await cloudStatus(panel);
+          panel.querySelector('pre').textContent = message;
+        } catch (error) { reset(); out.textContent = error.message; }
+        finally { panel.inert = false; }
+      };
+    } catch (error) { badge.textContent = '云盘检测失败'; if (panel) panel.textContent = error.message; }
+  }
+
   function renderArchive() {
     const r = state.references;
     const entries = r?.entries || [];
@@ -3341,6 +3736,11 @@
     const entryRows = entries.map(e => `<div class="file-item copy-text"><span>${esc(e.title || '无题')} · ${esc(e.year || '')}</span><span class="work-muted">${esc(e.entryId)}</span></div>`).join('');
     const attachmentRows = attachments.map(a => `<div class="file-item"><span>${esc(a.path)}</span><span>${a.exists ? '存在' : '缺失'}</span></div>`).join('');
     const stage = state.project?.saveStage || 'clean';
+    const step1State = stage === 'dirty' ? 'is-current' : 'is-done';
+    const step2State = stage === 'draft' ? 'is-current' : (stage === 'confirmed' ? 'is-done' : 'is-locked');
+    const step3State = stage === 'confirmed' ? 'is-current' : 'is-locked';
+    const stepBadge = st => st === 'is-done' ? '已完成 ✓' : (st === 'is-current' ? '当前可执行 ●' : '需先完成上一步 ○');
+    const stepIcon = (n, st) => st === 'is-done' ? '✓' : (st === 'is-current' ? '●' : String(n));
     $('stage').innerHTML = `<div class="work-content"><div class="work-grid">
       <section class="work-card"><div class="work-row"><h2 class="work-title">文献与归档</h2>${fileSelect('reference-file', selectFiles(['.ris', '.bib']), r?.path, 'reference-file')}</div>
         <p class="work-muted">RIS / BibTeX 由 references 会话读取；查重与合并可撤销。</p>
@@ -3351,14 +3751,28 @@
       <aside class="work-card"><h3 class="work-title">三步安全归档</h3>
         <div class="status-line">项目：${esc(state.project?.projectPath)}</div>
         <div class="status-line">当前阶段：${esc(humanSaveStage(stage))}${Object.keys(state.project?.fileErrors || {}).length === 0 ? '' : ' · 有格式读取限制'}</div>
-        <div class="work-actions"><button class="btn" data-action="save-draft" ${stage === 'clean' ? 'disabled' : ''}>1 保存工作站草稿</button>
-          <button class="btn" data-action="confirm-version" ${stage !== 'draft' ? 'disabled' : ''}>2 确认项目版本</button>
-          <button class="btn btn-primary" data-action="commit-original" ${stage !== 'confirmed' ? 'disabled' : ''}>3 自动备份并原子更新原件</button></div>
-        <p class="work-muted">前两步只写入项目内 <code>.labarchive_workstation</code>；第三步逐文件核对原件 SHA-256，不匹配时停止。</p>
+        <ol class="ps5-archive-steps" aria-label="三步安全归档步骤">
+          <li class="ps5-archive-step ${step1State}">
+            <div class="ps5-archive-step-hd"><span class="ps5-archive-step-title"><span class="ps5-step-icon">${stepIcon(1, step1State)}</span>1 保存工作站草稿</span><span class="ps5-archive-step-state">${stage === 'clean' ? '暂无待存改动 ✓' : stepBadge(step1State)}</span></div>
+            <div class="ps5-archive-step-meta"><strong>前置：</strong>存在未保存修改时可用。<strong>改动：</strong>仅保存到工作站草稿区，绝不改动原始图片与论文。</div>
+            <div class="ps5-archive-step-act"><button class="btn ${step1State === 'is-current' ? 'btn-primary' : ''}" data-action="save-draft" ${stage === 'clean' ? 'disabled' : ''}>保存工作站草稿</button></div>
+          </li>
+          <li class="ps5-archive-step ${step2State}">
+            <div class="ps5-archive-step-hd"><span class="ps5-archive-step-title"><span class="ps5-step-icon">${stepIcon(2, step2State)}</span>2 确认项目版本</span><span class="ps5-archive-step-state">${stepBadge(step2State)}</span></div>
+            <div class="ps5-archive-step-meta"><strong>前置：</strong>先完成第 1 步。<strong>改动：</strong>锁定当前草稿版本，仍不改动原文件。</div>
+            <div class="ps5-archive-step-act"><button class="btn ${step2State === 'is-current' ? 'btn-primary' : ''}" data-action="confirm-version" ${stage !== 'draft' ? 'disabled' : ''}>确认项目版本</button></div>
+          </li>
+          <li class="ps5-archive-step ${step3State}">
+            <div class="ps5-archive-step-hd"><span class="ps5-archive-step-title"><span class="ps5-step-icon">${stepIcon(3, step3State)}</span>3 备份并安全更新原件</span><span class="ps5-archive-step-state">${stepBadge(step3State)}</span></div>
+            <div class="ps5-archive-step-meta"><strong>前置：</strong>先完成第 2 步且原文件未被其他软件改动。<strong>改动：</strong>先自动备份原件，再安全更新表格与论文。</div>
+            <div class="ps5-archive-step-act"><button class="btn btn-primary" data-action="commit-original" ${stage !== 'confirmed' ? 'disabled' : ''}>备份并安全更新原件</button></div>
+          </li>
+        </ol>
         <h3 class="work-title" style="margin-top:18px">项目文件与格式限制</h3>
-        <div class="file-list">${(state.project?.files || []).map(f => `<div class="file-item"><span>${esc(f.path)}</span><span class="work-muted">${esc(f.extension)} · ${esc(f.bytes)} B</span></div>`).join('')}</div>
+        <div class="file-list ps5-archive-files">${(state.project?.files || []).map(f => `<div class="file-item"><span>${esc(f.path)}</span><span class="work-muted">${esc(f.extension)} · ${esc(f.bytes)} B</span></div>`).join('')}</div>
         ${Object.entries(state.project?.fileErrors || {}).map(([path, error]) => `<div class="error-line">${esc(path)} · ${esc(error.message || error.code)} · 原件保留</div>`).join('')}
-      </aside></div></div>`;
+      </aside></div><div id="cloud-panel">正在检测云盘…</div></div>`;
+    cloudStatus($('cloud-panel'));
   }
   async function refreshAll() {
     if (!state.project) return;
@@ -3391,8 +3805,6 @@
     frame.addEventListener('pointerdown', event => {
       if (rotationJob || openingImage || (event.button != null && event.button !== 0)) return;
       event.preventDefault();
-      if (state.quant.mode === 'transwell' && ['add-point', 'del-point'].includes(state.quant.tool)) return;
-      if (state.quant.mode === 'wound' && state.quant.tool === 'polygon') return;
       const rect = img.getBoundingClientRect();
       const geometry = imagePreviewGeometry();
       if (!(rect.width > 0 && rect.height > 0 && geometry.width > 0 && geometry.height > 0)) {
@@ -3400,6 +3812,20 @@
         return;
       }
       const overlay = $('roi-overlay'), previous = overlay?.style.cssText;
+      const handleEl = event.target?.closest?.('[data-roi-handle]');
+      if (handleEl && state.roi && state.quant.mode !== 'wb') {
+        event.stopPropagation();
+        const dir = handleEl.dataset.roiHandle;
+        const startRoi = { ...state.roi };
+        if (!beginDrag(event, frame, committed => {
+          if (!committed && overlay) overlay.style.cssText = previous;
+          state.dragging = null;
+        })) return;
+        state.dragging = { id: event.pointerId, resizeHandle: dir, startRoi, rect, startX: event.clientX, startY: event.clientY, currentX: event.clientX, currentY: event.clientY };
+        return;
+      }
+      if (state.quant.mode === 'transwell' && ['add-point', 'del-point'].includes(state.quant.tool)) return;
+      if (state.quant.mode === 'wound' && state.quant.tool === 'polygon') return;
       if (!beginDrag(event, frame, committed => {
         if (!committed && overlay) overlay.style.cssText = previous;
         state.dragging = null;
@@ -3412,12 +3838,44 @@
       event.preventDefault();
       state.dragging.currentX = event.clientX;
       state.dragging.currentY = event.clientY;
+      if (state.dragging.resizeHandle) {
+        const d = state.dragging, r = d.rect, geometry = imagePreviewGeometry(), ov = $('roi-overlay');
+        if (ov && r.width > 0 && r.height > 0 && geometry.width > 0 && geometry.height > 0) {
+          const dx = (event.clientX - d.startX) * geometry.width / r.width;
+          const dy = (event.clientY - d.startY) * geometry.height / r.height;
+          let x0 = d.startRoi.x, y0 = d.startRoi.y, x1 = d.startRoi.x + d.startRoi.width, y1 = d.startRoi.y + d.startRoi.height;
+          if (d.resizeHandle.includes('w')) x0 = Math.max(0, Math.min(x1 - 6, Math.round(x0 + dx)));
+          if (d.resizeHandle.includes('e')) x1 = Math.min(geometry.width, Math.max(x0 + 6, Math.round(x1 + dx)));
+          if (d.resizeHandle.includes('n')) y0 = Math.max(0, Math.min(y1 - 6, Math.round(y0 + dy)));
+          if (d.resizeHandle.includes('s')) y1 = Math.min(geometry.height, Math.max(y0 + 6, Math.round(y1 + dy)));
+          d.nextRoi = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+          ov.style.left = `${x0 / geometry.width * 100}%`;
+          ov.style.top = `${y0 / geometry.height * 100}%`;
+          ov.style.width = `${(x1 - x0) / geometry.width * 100}%`;
+          ov.style.height = `${(y1 - y0) / geometry.height * 100}%`;
+          ov.style.display = 'block';
+        }
+        return;
+      }
       paintRoiPreview(img);
     });
     frame.addEventListener('pointerup', async event => {
       if (state.dragging?.id !== event.pointerId) return;
       const drag = state.dragging;
       endDrag(event);
+      if (drag.resizeHandle) {
+        if (!drag.nextRoi || openingImage || rotationJob) return;
+        const epoch = imageEpoch;
+        pushRoiUndo();
+        try {
+          await call('image.roi', drag.nextRoi);
+          if (epoch !== imageEpoch || rotationJob) return;
+          state.roi = drag.nextRoi;
+          snapshotModeImage();
+          render();
+        } catch (_) {}
+        return;
+      }
       const r = drag.rect;
       const geometry = imagePreviewGeometry();
       if (!(r.width > 0 && r.height > 0 && geometry.width > 0 && geometry.height > 0)) return;
@@ -3434,9 +3892,10 @@
       const roi = displayRectToSource(displayX0, displayY0, displayX1, displayY1);
       const epoch = imageEpoch;
       if (openingImage || rotationJob) return;
+      pushRoiUndo();
       try { await call('image.roi', roi);
         if (epoch !== imageEpoch || rotationJob) return;
-        state.roi = roi; render(); await refreshProfile(); render(); }
+        state.roi = roi; snapshotModeImage(); render(); await refreshProfile(); render(); }
       catch (_) {}
     });
     frame.addEventListener('click', async event => {
@@ -3449,8 +3908,10 @@
           state.quant.polygonClosed = true;
           try { await call('image.roi', { kind: 'polygon', points: prior.map(p => [p.x, p.y]) }); } catch (_) {}
         } else {
+          pushRoiUndo();
           state.quant.points = [...prior, { x: point.x, y: point.y }];
           state.quant.polygonClosed = false;
+          snapshotModeImage();
         }
         render();
         return;
@@ -3530,6 +3991,8 @@
       q.points = [];
       q.polygonClosed = false;
       state.transwellMarkers = [];
+      q.roiUndoStack = [];
+      snapshotModeImage(q.mode);
     } finally {
       if (epoch === imageEpoch) {
         openingImage = false;
@@ -3579,6 +4042,51 @@
     if (action === 'host-open') return native('host.openProject');
     if (action === 'host-demo') return native('host.newDemo');
     if (action === 'import-images') return native('host.importImages');
+    if (action === 'import-docx') return native('host.importDocx');
+    if (action === 'create-blank-docx') {
+      const out = await call('document.create_blank');
+      state.project = out.project || await call('project.summary');
+      state.files = state.project.files || [];
+      state.document = out.document;
+      render();
+      toast(`已创建空白对照草稿：${out.path}`);
+      return;
+    }
+    if (action === 'paper-focus-file') { $('document-file')?.focus?.(); return; }
+    if (action === 'paper-sync-latest') {
+      const syncInfo = prism.paperSyncInfo?.();
+      if (!syncInfo?.latest?.analysisId) return toast('当前没有可同步的 Prism 统计分析');
+      await prism.selectForPaper(syncInfo.latest.analysisId);
+      state.stats = await call('stats.view');
+      state.document = await request('document.view').catch(() => state.document);
+      render();
+      toast(`已同步至「${syncInfo.latest.tableName && !String(syncInfo.latest.label || '').includes(syncInfo.latest.tableName) ? `${syncInfo.latest.label} · ${syncInfo.latest.tableName}` : syncInfo.latest.label}」（P = ${syncInfo.latest.pFormatted}）`);
+      return;
+    }
+    if (action === 'roi-undo') {
+      const stack = state.quant.roiUndoStack || [];
+      if (!stack.length) return;
+      const prev = stack.pop();
+      state.roi = prev.roi ? { ...prev.roi } : null;
+      state.quant.points = (prev.points || []).map(p => ({ ...p }));
+      state.quant.polygonClosed = !!prev.polygonClosed;
+      if (state.roi && state.image) {
+        try { await call('image.roi', state.roi); } catch (_) {}
+      }
+      snapshotModeImage();
+      render();
+      return;
+    }
+    if (action === 'roi-reset') {
+      if (!state.roi && !(state.quant.points || []).length) return;
+      pushRoiUndo();
+      state.roi = null;
+      state.quant.points = [];
+      state.quant.polygonClosed = false;
+      snapshotModeImage();
+      render();
+      return;
+    }
     if (action === 'zoom-in') {
       const current = Number(state.quant.zoomScale) > 0 ? state.quant.zoomScale : state.quant.fitScale;
       state.quant.zoomScale = Math.min(8, Math.max(.05, current * 1.25));
@@ -3645,6 +4153,7 @@
       toast(`已复制 ${res.tsv.split('\n').length - 1} 行完整数据，可直接粘贴进 Excel`); return;
     }
     if (action === 'nb-send-prism') return nbSendToPrism();
+    if (action === 'nb-send-prism-new') return nbSendToPrism({ saveAsNew: true });
     if (action === 'nb-open-legacy') { state.quant.wbLayout = 'legacy'; render(); return; }
     if (action === 'nb-back-notebook') { state.quant.wbLayout = 'notebook'; render(); return; }
     if (action === 'profile-write' || action === 'wb-conflict-replace' || action === 'wb-conflict-new-blot') {
@@ -4017,6 +4526,17 @@
       else if (el.id === 'stats-channel') await configureStats({ source: 'image', mode: state.stats.mode, metric: state.stats.metric, timepoint: state.stats.timepoint || '', channel: el.value });
       else if (el.dataset.action === 'reference-file' && el.value) { state.references = await call('references.open', { path: el.value }); state.project = await call('project.summary'); render(); }
       else if (el.dataset.action === 'document-file' && el.value) { state.document = await call('document.open', { path: el.value }); state.project = await call('project.summary'); render(); }
+      else if (el.id === 'paper-stat-source') {
+        if (el.value === '__legacy__') {
+          await configureStats({ source: state.statsSource });
+          await prism.load().catch(() => {});
+        } else if (el.value) {
+          await prism.selectForPaper(el.value);
+          state.stats = await call('stats.view');
+          state.document = await request('document.view').catch(() => state.document);
+        }
+        render();
+      }
       else if (el.id === 'citation-style') { state.document = await call('document.citation_style', { style: el.value }); state.project = await call('project.summary'); render(); }
     } catch (_) {}
   });
@@ -4190,6 +4710,25 @@
       const sid = pickImportBtn.dataset.nbPickImport;
       nbCloseImgPicker();
       state.quant.pendingImportSlotId = sid;
+      await action('import-images');
+      return;
+    }
+    const modePickOpen = event.target.closest?.('[data-mode-pick-open]');
+    if (modePickOpen) {
+      event.stopPropagation?.();
+      openModeImgPicker(modePickOpen);
+      return;
+    }
+    const modePickItem = event.target.closest?.('[data-mode-pick-item]');
+    if (modePickItem) {
+      const rel = modePickItem.dataset.modePickItem;
+      nbCloseImgPicker();
+      if (rel) await openImage(rel, state.quant.channel);
+      return;
+    }
+    const modePickImport = event.target.closest?.('[data-mode-pick-import]');
+    if (modePickImport) {
+      nbCloseImgPicker();
       await action('import-images');
       return;
     }
@@ -4531,19 +5070,28 @@
       return;
     }
     const mode = event.target.closest('[data-quant-mode]'); if (mode) {
-      state.quant.mode = mode.dataset.quantMode;
+      const prevMode = state.quant.mode;
+      const nextMode = mode.dataset.quantMode;
+      if (prevMode !== nextMode) snapshotModeImage(prevMode);
+      state.quant.mode = nextMode;
       profileMetadata(); state.quant.profile = null; state.quant.profileRequestSeq++; state.quant.scanning = false;
-      state.quant.points = [];
-      state.roi = null;
-      state.quant.tool = state.quant.mode === 'wound' ? 'polygon' : 'rect';
+      if (nextMode === 'wb') {
+        restoreModeImage('wb');
+      } else {
+        restoreModeImage(nextMode);
+      }
+      state.quant.tool = nextMode === 'wound' ? (state.quant.woundMethod === 'threshold' ? 'rect' : 'polygon') : 'rect';
       render();
-      if (state.quant.mode === 'wb' && state.quant.wbMode === 'batch' && !state.quant.profile) {
+      if (nextMode === 'wb' && state.quant.wbLayout === 'legacy' && state.quant.wbMode === 'batch' && state.image && !state.quant.profile) {
         await refreshProfile(); render();
       }
       return;
     }
     const tool = event.target.closest('[data-quant-tool]'); if (tool) {
       state.quant.tool = tool.dataset.quantTool;
+      if (state.quant.mode === 'wound' && (state.quant.tool === 'polygon' || state.quant.tool === 'rect')) {
+        state.quant.woundMethod = state.quant.tool === 'polygon' ? 'polygon' : 'threshold';
+      }
       render();
       return;
     }

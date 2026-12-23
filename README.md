@@ -1,26 +1,27 @@
-# 实验档案科研工作站（LabArchive Workstation）— 正式版 v0.4
+# 实验档案科研工作站（LabArchive Workstation）— 正式版 v0.5
 
-面向科研实验日常的一体化桌面工作站（macOS 原生桌面端，离线本地运行）：在同一工作区内打通 **WB 图像定量 → 数据表格与统计绘图 → 论文动态字段对照 → 文献与档案归档**。
+面向科研实验日常的一体化桌面工作站（macOS 原生桌面端，离线本地运行）：在同一工作区内打通 **WB/划痕/Transwell/IF-IHC 图像定量 → 数据表格与 Prism 9 级科研绘图 → 论文动态字段对照 → 安全归档与双通道云同步**。
 
 > **版本里程碑**：
-> - **`v0.4`（`0.4.4`，构建号 `35`）**：100% 权威科学开源引擎零自写算法（`NIH ImageJ 1.54p` + `SciPy / statsmodels / scikit-posthocs / NumPy`）+ GraphPad Prism 9 深度 1:1 作图工作台（7 层视觉解耦、默认白柱黑框对照、SCI 经典黑白发表一键预设、两段断轴/对数轴/45° 倾斜/小提琴图/跨软件无损携带字体）+ 全文件系统导出加固 + 全新微笑档案烧瓶 Mac 应用图标。
-> - **`v0.2`（`0.2.0`，构建号 `26`）**：全软件 42+ 项核心操作压进 `< 30 ms` 极速引擎 + 波峰法主图大方框与像素级对齐 + 所见即所得画布直操 + Excel 表格美颜。
-> - **`v0.1`（`0.1.0`，构建号 `22`）**：首个正式发布基线（此前所有早期迭代归为前期构思）。
+> - **`v0.5`（`0.5.2`，构建号 `38`）**：双通道云同步引擎（本地云盘同步目录适配 + 纯标准库 WebDAV 直连与 macOS 钥匙串隔离 + 三路冲突保双副本）+ 全链路新手易用性大打磨（按模式隔离选图、WB 下一步就地更新零重复、中文分析目录与汇总表、第 2/3 步 P 值来源严格对齐、划痕左图右参同屏、全面去工程黑话）。
+> - **`v0.4`（`0.4.4`，构建号 `35`）**：100% 权威科学开源引擎零自写算法（`NIH ImageJ 1.54p` + `SciPy / statsmodels / scikit-posthocs / NumPy`）+ GraphPad Prism 9 深度 1:1 作图工作台 + 全文件系统导出加固 + 全新微笑档案烧瓶 Mac 应用图标。
+> - **`v0.2`（`0.2.0`，构建号 `26`）**：全软件 42+ 项核心操作 `< 30 ms` 极速引擎 + 波峰法主图大方框 + 画布直操。
+> - **`v0.1`（`0.1.0`，构建号 `22`）**：首个正式发布基线。
 
-## v0.4 核心能力与升级
+## v0.5 核心能力与升级
 
-1. **100% 学界权威引擎，零自写测量与统计算法（全程来源透明展示）**
-   - **图像测量与处理 100% 交回官方 `NIH ImageJ 1.54p`**：新增常驻无头引擎 `runtime/imagej_v2/ImageJHelperV2.java`，全链路调用 `Opener`、`ChannelSplitter`、`ImageProcessor.rotate(double)`（完整保留 8-bit/16-bit 动态范围与浮点小数角旋转）、单次批量 `ImageStatistics.getStatistics`、`ProfilePlot`、`BackgroundSubtracter`（滚动球）、`AutoThresholder` 与 `ParticleAnalyzer`，独立直调官方 `ij-1.54p.jar` 对拍误差 `0.0`。
-   - **统计分析与 1D 波峰/密度估计 100% 交回 `SciPy 1.13.1 / statsmodels 0.14.6 / scikit-posthocs 0.19.0 / NumPy 2.0.2`**：涵盖 t 检验、Welch、Mann-Whitney、单/双因素 ANOVA、Tukey HSD（指纹缓存）、Dunnett（固定种子可复现）、Kruskal-Wallis、Dunn、Shapiro-Wilk、Levene、Bartlett、Pearson/Spearman、Wilcoxon、线性回归/置信带、4PL 拟合、WB 1D 寻峰与梯形积分及小提琴图 `gaussian_kde`；前端彻底零自算。
-2. **GraphPad Prism 9 深度 1:1 作图工作台与「SCI 黑白发表」一键质感**
-   - **7 层视觉完全解耦 + 三层样式继承**：柱填充色、填充图案（斜纹/网格/横竖纹/圆点，防碰撞短哈希 ID）、边框色/粗细/虚实、散点形状/填充/描边/排布/图层、误差棒颜色/方向/粗细/宽帽、坐标轴与文本完全独立；默认采用 **「对照组白柱黑框 + 实验组有色黑框」**，单组覆写绝不污染其他图表。
-   - **一键「SCI 黑白发表（Prism）」发表级预设**：紧凑竖长比例、纯黑 `#000000` 粗轴长刻度、`0.0 / 0.2 / 0.4` 统一小数位、纯白/纯黑满色柱、宽帽 T 型误差棒、**柱顶误差棒正上方无括号直标 `*`**、右上 `2:1` 宽矩形常规字重图例与 45° 加粗 Times New Roman X 轴标签、一键隐藏顶部多余主标题。
-   - **「点谁改谁」现代零弹窗画布 & 坐标轴专业能力**：入页自动适应视口完整展示全图；图例默认右上垂直排布零重叠；支持框架样式（L 形/方框/偏移）、刻度内外方向与次刻度、**Y 轴对数刻度（Log10/Log2）**、**Y 轴两段断轴（`//`）**、组顺序重排/隐藏/分组竖隔线、样式魔杖一键套用到同项目其他图、以及纯柱/小提琴/前后配对/水平横柱全图型覆盖。
-   - **跨软件无损携带字体与原生剪贴板双通道**：首屏一键切换 11 套本机真实中英科研字体（含 `Arial`、`Helvetica`、`Times New Roman`、`宋体`、`Times + 宋体` 等），支持 `^{上标}` / `_{下标}` 真矢量 `<tspan>` 与希腊字母微浮条；导出 SVG 与 `OffscreenPdfExporter` 矢量 PDF / 剪贴板全面清除浏览器私有字体名并显式内联规范字体，直接 `⌘⇧C` 贴进 Adobe Illustrator 可二次编辑或贴进 PowerPoint/Word。
-3. **WB 一页式实验记录本、全文件系统导出加固与全新 Mac 图标**
-   - WB 波峰模式支持直接拉大方框、单图极简卡片、选图菜单悬停缩略预览；全软件 42+ 项热态速度门禁全绿（WB 增删改框 `1.1 ms`、绘图/改样式/导出 `2.3–2.8 ms`）。
-   - PNG / PDF / SVG 导出全面移除 `os.link` 改用跨文件系统原子独占创建写入，兼容本地盘、iCloud/网盘同步目录与外接硬盘，报错清晰透出中文原因，修齐 `..` 标题清洗与 SVG「在访达中显示」相对路径。
-   - 接入全新 Apple HIG 连续超椭圆规范 macOS 应用图标（`AppIcon.icns`）与软件顶栏/欢迎页品牌徽标。
+1. **双通道科研数据云同步（离线优先、零丢数据）**
+   - **通道 1 · 系统云盘同步目录深度适配**：自动识别本机 `iCloud Drive`、`Google Drive`、`OneDrive`、`Dropbox`、坚果云与国内网盘本地同步目录；支持一键「复制到云盘」（逐文件 SHA-256 核对、**完整保留本地原件做备份**），自动扫描网盘冲突副本与 macOS `.icloud` 云端占位文件并支持按需拉取；顶栏常驻低调位置徽标直达同步面板。
+   - **通道 2 · 纯标准库 RFC 4918 WebDAV 通用直连**：零新增第三方依赖，直连坚果云、实验室群晖/威联通 NAS、Nextcloud 与 Alist 等标准服务；强制 HTTPS（仅允许本机/私网局域网 HTTP 并明示提醒）；**密码经 macOS `Security.framework` 直存本机钥匙串，绝不写入项目目录或日志**；支持先预览再同步（双向 / 仅上传 / 仅拉取），三路冲突自动保留本地原件与 `.remote-<时间戳>` 远端副本，绝不悄悄覆盖实验数据。
+2. **全链路新手友好与信息透明升级（经外部盲测 + 2 名低思考新手盲走复验）**
+   - **图像模式严格隔离 & 左图右参同屏**：WB / 划痕 / Transwell / IF-IHC 各自独立记忆图像（切模式绝不悄悄带入 WB 图）；非 WB 模式升级宽屏左图右参同屏布局、工具栏与识别方式双向联动、放大 8 方向 ROI 热区手柄（`≥18×18 px`）配撤销/重置与模式专属实时指标。
+   - **WB → Prism 透明就地更新（零重复造表）**：底栏按钮按实际状态直白显示「生成表和图并进入 / 进入数据与统计 / 更新已有表图并进入」，默认就地更新既有表图（另留「另存为新表」可选）。
+   - **中文统计目录、分析汇总表与论文 P 值严格对齐**：左侧目录显示中文分析名 + 数据源与时间副标题 + 实时筛选框 + 安全删除确认；分析汇总表全汉化并带真实组名，P 值统一 4 位小数，极小非零方差以科学计数精准呈现（不再误显 `0`）；第 3 步论文页顶部提供「当前绑定统计来源」下拉与绿色同步状态条，一眼核对与第 2 步严格一致的 P 值，DOCX 细分三类空态并支持直接导入/新建草稿。
+   - **全面去除工程黑话**：第 3 步锁定值按钮改为「将锁定值更新为最新 P 值」，第 4 步三步归档以通俗步骤条明示状态、前置条件与预期改动，Toast 移至右上防遮挡按钮。
+3. **完整继承 v0.4 全部硬核底座**
+   - **100% 权威引擎零自写算法**：图像测量全走官方 `NIH ImageJ 1.54p`（`ImageJHelperV2`），统计与小提琴图 KDE 全走 `SciPy 1.13.1 / statsmodels 0.14.6 / scikit-posthocs 0.19.0 / NumPy 2.0.2`；
+   - **GraphPad Prism 9 1:1 作图工作台**：7 层视觉解耦、默认对照组白柱黑框 + 一键「SCI 黑白发表（Prism）」质感、柱顶无括号直标 `*`、两段断轴/对数轴/45° 倾斜、11 套本机字体跨软件（AI/PPT/Word）无损携带；
+   - **全文件系统安全导出 & 全新 Mac 图标**：移除 `os.link` 改独占写入兼容各类盘符/同步盘，内置 Apple HIG 连续超椭圆 `AppIcon.icns`。
 
 ## 本地构建与验证（macOS）
 
@@ -30,9 +31,10 @@
 # 1. 构建并签名 macOS 本地桌面应用（产物默认生成在 构建/mac-app/实验档案工作站.app）
 bash hosts/mac/build-app.sh
 
-# 2. 运行架构、看板、权威引擎与语法检查
+# 2. 运行架构、看板、云同步、导出与权威引擎检查
 python3 tools/arch/check_deps.py
 python3 docs/workstation/check.py
+PYTHONPATH=. python3 tests/mac_app/cloud_sync_checks.py
 PYTHONPATH=. python3 tests/mac_app/export_fix_checks.py
 PYTHONPATH=. python3 tests/mac_app/authoritative_checks.py
 node --check hosts/mac/web/app.js hosts/mac/web/prism.js tests/mac_app/node_ui_harness.js tests/mac_app/edge_headless_verify.js
@@ -40,8 +42,7 @@ node --check hosts/mac/web/app.js hosts/mac/web/prism.js tests/mac_app/node_ui_h
 
 ## 文档与验证证据
 
-- [正式 v0.4 图标与收口证据](docs/workstation/evidence/V0.4.4-APP-ICON/README.md)（6,904 项 Python 断言、102 项真无头 Edge 端到端校验、42/42 性能红线、5/5 导出专项、ImageJ 1.54p & SciPy 权威核验、隔离 `NSPasteboard` 双通道核验、362 项受保护基线零变动）
-- [v0.4.3 跨文件系统导出修复](docs/workstation/evidence/V0.4.3-EXPORT-FIX/README.md) · [v0.4.2 SCI 黑白发表复刻](docs/workstation/evidence/V0.4.2-SCI-PRISM-LOOK/README.md) · [v0.4.1 自动适应/右上图例/跨软件字体](docs/workstation/evidence/V0.4.1-FIT-LEGEND-FONT/README.md) · [v0.4.0 Prism 9 作图大升级](docs/workstation/evidence/V0.4.0-PRISM9-STUDIO/README.md)
-- [v0.3.1 NIH ImageJ 1.54p 全面替换](docs/workstation/evidence/V0.3.1-AUTH-IMAGEJ/README.md) · [v0.3.0 SciPy 权威统计替换](docs/workstation/evidence/V0.3.0-AUTH-STATS/README.md)
-- [v0.2 证据](docs/workstation/evidence/V0.2.0-DIRECT-UX/README.md) · [v0.1 首发证据](docs/workstation/evidence/V0.1-RELEASE/README.md)
+- [正式 v0.5 收口与盲测打磨证据](docs/workstation/evidence/V0.5.2-BLIND-POLISH/README.md)（6,985 项 Python 断言、115 项真无头 Edge 端到端实测、42/42 性能红线、双机回环 WebDAV 专项、5/5 导出专项、ImageJ 1.54p & SciPy 权威核验、隔离 `NSPasteboard` 双通道核验、362 项受保护基线零变动）
+- [v0.5.1 4P1+5P2 易用性打磨](docs/workstation/evidence/V0.5.1-UX-CLARITY/README.md) · [v0.5.0 双通道云同步](docs/workstation/evidence/V0.5.0-CLOUD-SYNC/README.md)
+- [正式 v0.4 证据](docs/workstation/evidence/V0.4.4-APP-ICON/README.md) · [v0.2 证据](docs/workstation/evidence/V0.2.0-DIRECT-UX/README.md) · [v0.1 首发证据](docs/workstation/evidence/V0.1-RELEASE/README.md)
 - [项目规划书](docs/workstation/PLAN.md) · [开发进度](docs/workstation/STATUS.md) · [任务表](docs/workstation/tasks.json) · [Agent 接手入口](AGENTS.md)

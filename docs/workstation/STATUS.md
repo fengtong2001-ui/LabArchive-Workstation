@@ -2,7 +2,7 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-21。工程任务已验收 43/52。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-23。工程任务已验收 43/53。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
@@ -16,7 +16,7 @@
 
 通过条件　两平台独立跑 S1–S5；WinUI、安装、中文输入和路径均有实机证据
 
-其他可推进项　STAB-01
+其他可推进项　STAB-01、V050-CLOUD-SYNC
 
 直接后续项（仍需核对全部依赖）　REL-01
 
@@ -76,6 +76,7 @@
 | Mac | V012-PEAK-ALIGN | V0.1.2-PEAK-ALIGN 构建 24 | 无 | BLOCKED | 无获准使用的真实 WB 图副本，合成与无头验证完成。 |
 | Mac | V030-AUTH-STATS | V0.3.0-AUTH-STATS 构建 29 | 无 | BLOCKED | 无获准的真实 WB 图片副本，离线验证 PARTIAL。 |
 | Mac | V031-AUTH-IMAGEJ | V0.3.1-AUTH-IMAGEJ 构建 30 | 无 | BLOCKED | 本轮仅允许合成夹具与无头验证，真实图及剪贴板未验。 |
+| Mac | V050-CLOUD-SYNC | V0.5.0-CLOUD-SYNC 构建 36 | 无 | REVIEW | Orca 施工会话 |
 
 ## 交付和复验条件
 
@@ -590,3 +591,13 @@ Edge 像素门禁、四道净灰度、响应时限与真实图复核
 范围　ImageJ1 常驻 helper、原位深、剖面、批量测量、引擎来源
 
 [evidence/V0.3.1-AUTH-IMAGEJ/README.md](evidence/V0.3.1-AUTH-IMAGEJ/README.md)　[evidence/V0.3.1-AUTH-IMAGEJ/01-run-tests.json](evidence/V0.3.1-AUTH-IMAGEJ/01-run-tests.json)　[evidence/V0.3.1-AUTH-IMAGEJ/01-run-tests.txt](evidence/V0.3.1-AUTH-IMAGEJ/01-run-tests.txt)　[evidence/V0.3.1-AUTH-IMAGEJ/02-imagej.json](evidence/V0.3.1-AUTH-IMAGEJ/02-imagej.json)　[evidence/V0.3.1-AUTH-IMAGEJ/03-library.json](evidence/V0.3.1-AUTH-IMAGEJ/03-library.json)　[evidence/V0.3.1-AUTH-IMAGEJ/04-verification.txt](evidence/V0.3.1-AUTH-IMAGEJ/04-verification.txt)
+
+### V050-CLOUD-SYNC　V0.5.0-CLOUD-SYNC 构建 36
+
+隔离双端闭环、冲突双副本、基线回归、无头截图与签名
+
+接续动作　复核回环证据，另获授权后验证真实云盘、钥匙串和外部服务。
+
+范围　本地云盘复制校验、WebDAV 三路同步、凭据隔离、归档页和打包
+
+[evidence/V0.5.0-CLOUD-SYNC/README.md](evidence/V0.5.0-CLOUD-SYNC/README.md)　[evidence/V0.5.0-CLOUD-SYNC/cloud.json](evidence/V0.5.0-CLOUD-SYNC/cloud.json)　[evidence/V0.5.0-CLOUD-SYNC/01-run-tests.txt](evidence/V0.5.0-CLOUD-SYNC/01-run-tests.txt)　[evidence/V0.5.0-CLOUD-SYNC/protected.log](evidence/V0.5.0-CLOUD-SYNC/protected.log)　[evidence/V0.5.0-CLOUD-SYNC/edge.log](evidence/V0.5.0-CLOUD-SYNC/edge.log)

@@ -64,6 +64,36 @@ def digest(obj):
     return hashlib.sha256(json.dumps(obj, sort_keys=True, allow_nan=False).encode()).hexdigest()
 
 
+def now_iso():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+
+
+TEST_LABELS = {
+    "one_way_anova_fixed_samples": "单因素方差分析",
+    "one_way_anova": "单因素方差分析",
+    "two_way_anova_balanced": "双因素方差分析",
+    "two_way_anova": "双因素方差分析",
+    "ttest_independent_two_sample": "独立样本 t 检验",
+    "ttest_independent": "独立样本 t 检验",
+    "ttest_welch": "Welch t 检验",
+    "ttest_paired": "配对 t 检验",
+    "mann_whitney": "Mann–Whitney U 检验",
+    "kruskal_wallis": "Kruskal–Wallis 检验",
+    "linear_regression": "线性回归",
+    "four_pl": "4PL 剂量曲线拟合",
+    "multiple_comparisons_holm": "ANOVA + Holm 多重比较",
+    "multiple_comparisons_bonferroni": "ANOVA + Bonferroni 多重比较",
+    "multiple_comparisons_tukey": "ANOVA + Tukey 多重比较",
+    "multiple_comparisons_dunnett": "ANOVA + Dunnett 多重比较",
+    "shapiro": "Shapiro–Wilk 正态性检验",
+    "levene": "Levene 方差齐性检验",
+    "bartlett": "Bartlett 方差齐性检验",
+    "pearson": "Pearson 相关分析",
+    "spearman": "Spearman 相关分析",
+    "wilcoxon": "Wilcoxon 符号秩检验",
+}
+
+
 def uid(k):
     return k+"-"+secrets.token_hex(8)
 
@@ -108,7 +138,7 @@ def create(p):
     else:
         raise ValueError("invalid_kind")
     return dict(tableId=args[0], name=name, kind=k, layout=table.snapshot(), rowCount=p.get("initialRows",6),
-                source=dict(kind="manual"), diagnostics=[])
+                source=dict(kind="manual"), diagnostics=[], updatedAt=now_iso())
 
 
 def finish(t):
@@ -523,7 +553,7 @@ def _sync_wb_pair(s,p,rows,out):
     t["sourceGroupIds"]={g["name"]:g["id"] for g in l["columns"]}
     l["cells"]={c[0]:{} for c in columns(l)}
     t.update(layout=l,source=dict(source,syncedAt=datetime.datetime.now(datetime.timezone.utc).isoformat(),unit=paired["unit"]),
-             refs={},reasons={},rowLabels={},rowCount=0)
+             refs={},reasons={},rowLabels={},rowCount=0,updatedAt=now_iso())
     for g in l["columns"]:
         items=data[g["name"]]
         for i,item in enumerate(items,1):
@@ -663,11 +693,13 @@ def update(s,k,op,p,rows,out,root):
             dup["analysisIds"]=[]
             dup["graphIds"]=[]
             finish(dup)
+            dup["updatedAt"]=now_iso()
             tables.append(dup)
             out.update(updatedAnalyses=[],affectedAnalysisIds=[])
             return dup,True
         if op!="import_image":
             edit(t,op,p,out)
+        t["updatedAt"]=now_iso()
         finish(t)
         for a in linked:
             try:
@@ -688,6 +720,7 @@ def update(s,k,op,p,rows,out,root):
             if not isinstance(new_name,str) or not new_name.strip() or len(new_name)>80:
                 raise ValueError("invalid_table_name")
             a["name"]=new_name.strip()
+            a["updatedAt"]=now_iso()
             return a,True
         if action=="duplicate":
             if not a:
@@ -696,6 +729,7 @@ def update(s,k,op,p,rows,out,root):
             dup["analysisId"]=uid("analysis")
             dup["name"]=_unique_name(analyses,a["name"]+" 副本","name")
             dup["isPaperSource"]=False
+            dup["updatedAt"]=now_iso()
             analyses.append(dup)
             t=find(tables,"tableId",dup["tableId"])
             t["analysisIds"]=[v["analysisId"] for v in analyses if v["tableId"]==t["tableId"]]
@@ -727,18 +761,23 @@ def update(s,k,op,p,rows,out,root):
                 analyses.append(a)
             if a["tableId"]!=t["tableId"]:
                 raise ValueError("analysis_table_mismatch")
-            a.update(name=p.get("name") or p["test"],test=p["test"],params=p.get("params") or {})
+            default_a_name=f"{TEST_LABELS.get(p['test'], p['test'])} · {t['name']}"
+            a.update(name=p.get("name") or default_a_name,test=p["test"],params=p.get("params") or {},updatedAt=now_iso())
             compute(t,a)
             out["createdGraph"]=None
             if p.get("autoCreateGraph"):
                 from runtime.prism_svg import chart
                 out["createdGraph"]=chart(s,"graph","render",a,{},root)[0]
+                if out["createdGraph"]:
+                    out["createdGraph"]["updatedAt"]=now_iso()
         obj=a
     else:
         from runtime.prism_svg import chart
         obj,change=chart(s,k,op,p,out,root)
         if not change:
             return obj,False
+        if obj is not None:
+            obj["updatedAt"]=now_iso()
     if k=="table" or (k=="analysis" and op=="run"):
         from runtime.prism_svg import draw
         for g in s["graphs"]:

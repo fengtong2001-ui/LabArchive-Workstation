@@ -345,8 +345,15 @@ async function replay271(script,storage) {
   h.state.quant.wbLayout = 'legacy';
   h.state.scene = 'wb';
   await h.refreshActiveScene();
+  const demoImgPath = h.state.image?.path || h.state.files?.find(f => ['.png','.tif','.tiff','.jpg','.jpeg'].includes(f.extension))?.path;
   for (const mode of ['wound','transwell','if_ihc','wb']) {
     await click('quantMode',mode);
+    if (mode !== 'wb') {
+      const emptyHtml = get('stage').innerHTML;
+      check(emptyHtml.includes('不会自动沿用 WB 图像') && emptyHtml.includes(`data-mode-empty="${mode}"`),
+        mode+' isolates from WB image until selected');
+      if (demoImgPath) await type('wb-image-select', demoImgPath, 'change');
+    }
     const html = get('stage').innerHTML;
     const hud = html.slice(html.indexOf('class="canvas-hud"'),html.indexOf('class="canvas-viewport"'));
     check(hud.includes('rotation-stepper') && hud.includes('rotation-number') &&
@@ -816,6 +823,8 @@ async function replayPrism(scriptPath,storage){
     check((await ws()).tables.length===2,'duplicate table');
     const dupTid = (await ws()).activeTable.tableId;
     await click('itemMenu','table:'+dupTid);
+    await click('askDelItem','table:'+dupTid);
+    check(html().includes('确认删除'),'safe delete confirmation modal shown');
     await click('delItem','table:'+dupTid);
     check((await ws()).tables.length===1,'delete unreferenced duplicate table');
     // Clean up seeded wb rows before continuing existing table tests.
@@ -823,6 +832,7 @@ async function replayPrism(scriptPath,storage){
       await send({id:-11,method:'measurement.delete',params:{rowId:id,projectId:created.result.projectId}});
     }
     await click('itemMenu','table:'+wbTid);
+    await click('askDelItem','table:'+wbTid);
     await click('delItem','table:'+wbTid);
     void demoPath;
     for(const k of ['xy','grouped','column']){
@@ -863,6 +873,7 @@ async function replayPrism(scriptPath,storage){
     const refTid = (await ws()).activeAnalysis.tableId;
     const errCountBefore = errors.length;
     await click('itemMenu','table:'+refTid);
+    await click('askDelItem','table:'+refTid);
     await click('delItem','table:'+refTid);
     check((await ws()).tables.some(x=>x.tableId===refTid) && html().includes('引用'),'referenced table delete blocked');
     check(errors.length===errCountBefore+1 && errors[errors.length-1].message.includes('引用'),'expected dependency error captured');
@@ -1809,7 +1820,7 @@ async function replayMac10(scriptPath,storage){
     h.state.scene='archive';
     await h.refreshActiveScene();
     const archHtml=d.getElementById('stage').innerHTML;
-    check(archHtml.includes('文献与归档')&&archHtml.includes('三步安全归档')&&archHtml.includes('<code>.labarchive_workstation</code>')&&!archHtml.includes('id="wb-notebook"'),'P0-1: WB with expanded drawer switches cleanly to archive');
+    check(archHtml.includes('文献与归档')&&archHtml.includes('三步安全归档')&&archHtml.includes('仅保存到工作站草稿区')&&archHtml.includes('备份并安全更新原件')&&!archHtml.includes('id="wb-notebook"'),'P0-1: WB with expanded drawer switches cleanly to archive');
     check(!archHtml.includes('当前阶段：clean'),'archive save stage translated to Chinese');
     // 4. Roundtrip WB -> Paper -> Data -> Archive -> WB.
     for(const sc of ['paper','data','archive','wb']){h.state.scene=sc;await h.refreshActiveScene();}

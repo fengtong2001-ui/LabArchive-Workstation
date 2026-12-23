@@ -314,6 +314,10 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
             chooseImagesForImport(id: id)
             return
         }
+        if method == "host.importDocx" {
+            chooseDocxForImport(id: id)
+            return
+        }
         if method == "host.getRecentProjects" {
             deliver(id: id, response: ["id": id, "ok": true, "result": ["projects": validRecentProjects()], "error": NSNull()])
             return
@@ -340,6 +344,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
             return
         }
         let allowed: Set<String> = [
+            "cloud.detect", "cloud.status", "cloud.hydrate", "cloud.migrate", "cloud.webdav.test", "cloud.webdav.configure", "cloud.webdav.preview", "cloud.webdav.sync",
             "ping", "project.summary", "project.files", "grid.open", "grid.view", "grid.edit",
             "prism.selection_stats",
             "wb.notebook.compute",
@@ -367,7 +372,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
             "export.save_asset",
             "image.roi", "image.measure",
             "image.threshold", "image.particles", "image.calibration", "measurement.point", "measurement.delete",
-            "document.view", "document.open", "document.insert_text", "document.insert_citation",
+            "document.view", "document.open", "document.create_blank", "project.import_docx", "document.insert_text", "document.insert_citation",
             "document.citation_style", "document.upgrade_frozen", "references.view", "references.open",
             "references.merge", "history.undo", "history.redo", "files.save_draft", "files.confirm",
             "files.commit", "files.save_as", "files.reload"
@@ -379,7 +384,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
                                                  "actions": ["none"]]])
             return
         }
-        bridge.request(id: id, method: method, params: params) { [weak self] response in
+        bridge.request(id: id, method: method, params: params, timeoutSeconds: method.hasPrefix("cloud.") ? 600 : 45) { [weak self] response in
             DispatchQueue.main.async { self?.deliver(id: id, response: response) }
         }
     }
@@ -560,6 +565,34 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
                 return
             }
             self.bridge.request(id: id, method: "project.import_images", params: ["paths": paths]) {
+                [weak self] response in
+                DispatchQueue.main.async {
+                    self?.deliver(id: id, response: response, projectOpened: true)
+                }
+            }
+        }
+    }
+
+    private func chooseDocxForImport(id: Any) {
+        let panel = NSOpenPanel()
+        panel.title = "导入标准 Word 论文（.docx）"
+        panel.prompt = "导入论文"
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        if let docxType = UTType(filenameExtension: "docx") {
+            panel.allowedContentTypes = [docxType]
+        }
+        panel.begin { [weak self] result in
+            guard let self = self else { return }
+            guard result == .OK, let url = panel.url else {
+                self.deliver(id: id, response: ["id": id, "ok": false, "result": NSNull(),
+                                                 "error": ["code": "run_cancelled", "message": "已取消导入论文",
+                                                           "reason": "user_cancelled", "recoverable": true,
+                                                           "actions": ["retry"]]])
+                return
+            }
+            self.bridge.request(id: id, method: "project.import_docx", params: ["path": url.path]) {
                 [weak self] response in
                 DispatchQueue.main.async {
                     self?.deliver(id: id, response: response, projectOpened: true)

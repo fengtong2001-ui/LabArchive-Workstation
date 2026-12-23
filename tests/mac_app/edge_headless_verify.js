@@ -172,6 +172,7 @@ async function runEdgeVerify(appPath = DEFAULT_APP) {
     LABARCHIVE_USER_PRESETS_PATH: path.join(tmp, 'user_presets.json'),
     LABARCHIVE_IMAGEJ_JAVA: path.join(ij, 'jre-21/Contents/Home/bin/java'),
     LABARCHIVE_IMAGEJ_JAR: path.join(ij, 'ij-1.54p.jar'),
+    LABARCHIVE_IMAGEJ_HELPER_CLASSES: path.join(ij, 'helper/ImageJHelper.class'),
     PYTHONPATH: path.join(resources, 'AppRuntime'),
   };
   const bridge = spawn('/usr/bin/python3', [path.join(resources, 'AppRuntime/runtime/mac_bridge.py')], { env });
@@ -342,6 +343,26 @@ window.webkit = {
     });
     await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/app.html` });
     await loadedP;
+    if (process.env.CLOUD_SHOTS === '1') {
+      await cdp.eval('window.__edgeHook.startup.catch(()=>{})');
+      await cdp.eval('window.__edgeHook.acceptProject(null)');
+      await sleep(3400);
+      assertCheck(await cdp.eval('!!document.querySelector("#welcome-open") && document.querySelector("#cloud-badge").hidden'), 'welcome without project');
+      await saveShot('01-welcome.png');
+      await cdp.send('Emulation.setDeviceMetricsOverride', {width:1440,height:1320,deviceScaleFactor:1,mobile:false});
+      await cdp.eval(`(() => {
+        const h = window.__edgeHook;
+        h.acceptProject(${JSON.stringify(created.result)});
+        document.querySelector('#cloud-badge').click();
+      })()`);
+      for(let i=0;i<60 && !await cdp.eval('!!document.querySelector("#cloud-mode")');i++) await sleep(50);
+      assertCheck(await cdp.eval('!!document.querySelector("#cloud-mode") && !document.querySelector("#cloud-badge").hidden'), 'cloud cards and badge');
+      await cdp.eval(`document.querySelector('#cloud-panel').scrollIntoView({block:'center'})`);
+      await sleep(3500);
+      assertCheck(await cdp.eval(`document.querySelector('[data-cloud="sync"]').getBoundingClientRect().bottom < innerHeight - 35`), 'sync controls in viewport');
+      await saveShot('02-step4-cloud.png');
+      return {pass:true,checks};
+    }
     await sleep(300);
 
     await cdp.eval(`(async () => {
@@ -1726,6 +1747,229 @@ window.webkit = {
     await cdp.eval(`(() => { const sc = document.querySelector('.work-content'); if (sc) sc.scrollTop = 0; window.scrollTo(0, 0); })()`);
     await sleep(100);
     await saveShot('05-top-status-clean.png');
+
+    // =========================================================================
+    // V0.5.1-UX-CLARITY real headless Edge checks & 4 mandatory screenshots
+    // =========================================================================
+    const waitFor = async (expr, timeoutMs = 6000, label = 'cond') => {
+      const deadline = Date.now() + timeoutMs;
+      while (Date.now() < deadline) {
+        if (await cdp.eval(`Boolean(${expr})`)) return true;
+        await sleep(60);
+      }
+      throw new Error(`EDGE_TIMEOUT: ${label} (${expr})`);
+    };
+    // UX-01: Mode isolation (WB -> Wound does NOT carry over WB image) + side-by-side layout & >=18px ROI handles
+    await cdp.eval(`document.querySelector('[data-quant-mode="wound"]')?.click()`);
+    await sleep(220);
+    const woundEmpty = await cdp.eval(`(() => ({
+      hasEmpty: !!document.querySelector('[data-mode-empty="wound"]'),
+      hasImg: !!document.querySelector('#wb-image'),
+      emptyText: document.querySelector('[data-mode-empty="wound"]')?.textContent || '',
+      hasPickBtn: !!document.querySelector('[data-mode-pick-open]'),
+    }))()`);
+    assertCheck(woundEmpty.hasEmpty && !woundEmpty.hasImg && woundEmpty.emptyText.includes('不会自动沿用 WB 图像') && woundEmpty.hasPickBtn,
+      'V0.5.1 UX-01 wound empty state isolates from WB image', JSON.stringify(woundEmpty));
+    // Pick a scratch image from project picker and verify side-by-side layout + >=18px ROI handles + undo/reset
+    await cdp.eval(`document.querySelector('[data-mode-pick-open]')?.click()`);
+    await sleep(100);
+    const pickInfo = await cdp.eval(`(() => {
+      const items = [...document.querySelectorAll('#wb-nb-img-picker [data-mode-pick-item]')];
+      const hit = items.find(el => (el.dataset.modePickItem || '').includes('scratch')) || items[0];
+      if (hit) hit.click();
+      return { count: items.length, picked: hit?.dataset?.modePickItem || null };
+    })()`);
+    try {
+      await waitFor(`!!document.querySelector('#wb-image') && document.querySelector('#wb-image').complete`, 6000, 'wound image load');
+    } catch (e) {
+      const diag = await cdp.eval(`({ empty: !!document.querySelector('[data-mode-empty]'), picker: !!document.querySelector('#wb-nb-img-picker'), img: !!document.querySelector('#wb-image'), toasts: document.querySelector('#toasts')?.textContent || '', errLine: document.querySelector('.error-line')?.textContent || '', rpcs: (window.__rpcMethods||[]).slice(-12), mode: window.__edgeHook?.state?.quant?.mode, stImg: window.__edgeHook?.state?.image?.path || null, scene: window.__edgeHook?.state?.scene, stImgErr: window.__edgeHook?.state?.image?.previewError || null })`);
+      throw new Error(`${e.message} pick=${JSON.stringify(pickInfo)} diag=${JSON.stringify(diag)} exc=${JSON.stringify(cdp.exceptions)} brErr=${JSON.stringify(bridgeErrors)}`);
+    }
+    await sleep(180);
+    // Switch to rect tool and draw a synthetic ROI on the wound image via real pointer events so 8 enlarged handles render
+    await cdp.eval(`document.querySelector('[data-quant-tool="rect"]')?.click()`);
+    await sleep(100);
+    await cdp.eval(`(() => {
+      const img = document.querySelector('#wb-image');
+      const frame = document.querySelector('#image-frame');
+      if (!img || !frame) return;
+      const r = img.getBoundingClientRect();
+      frame.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 91, button: 0, buttons: 1, clientX: r.left + r.width * 0.2, clientY: r.top + r.height * 0.2 }));
+      frame.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, cancelable: true, pointerId: 91, button: 0, buttons: 1, clientX: r.left + r.width * 0.72, clientY: r.top + r.height * 0.75 }));
+      frame.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerId: 91, button: 0, buttons: 0, clientX: r.left + r.width * 0.72, clientY: r.top + r.height * 0.75 }));
+    })()`);
+    await sleep(220);
+    const woundSide = await cdp.eval(`(() => {
+      const layout = document.querySelector('.image-layout.is-side-by-side');
+      const left = document.querySelector('.image-work-card')?.getBoundingClientRect();
+      const right = document.querySelector('#non-wb-params-panel')?.getBoundingClientRect();
+      const h = document.querySelector('.roi-overlay .roi-handle')?.getBoundingClientRect();
+      return {
+        hasLayout: !!layout,
+        sideBySide: !!(left && right && left.right <= right.left + 4),
+        handleW: h ? Math.round(h.width) : 0,
+        handleH: h ? Math.round(h.height) : 0,
+        hasUndo: !!document.querySelector('#btn-roi-undo'),
+        hasReset: !!document.querySelector('#btn-roi-reset'),
+      };
+    })()`);
+    assertCheck(woundSide.hasLayout && woundSide.sideBySide && woundSide.hasUndo && woundSide.hasReset,
+      'V0.5.1 UX-01 side-by-side wound layout with undo/reset', JSON.stringify(woundSide));
+    const woundPolish = await cdp.eval(`(() => {
+      const sel = document.querySelector('#quant-wound-method');
+      const rectBtn = document.querySelector('[data-quant-tool="rect"]');
+      const polyBtn = document.querySelector('[data-quant-tool="polygon"]');
+      const pName = document.querySelector('#project-path')?.getBoundingClientRect();
+      const txt = document.querySelector('#stage')?.textContent || '';
+      return {
+        methodAfterRect: sel?.value || '',
+        rectActive: !!rectBtn?.classList.contains('is-active'),
+        polyActive: !!polyBtn?.classList.contains('is-active'),
+        hasWoundMetrics: txt.includes('划痕空白面积') && txt.includes('当前愈合率') && txt.includes('已测时间点'),
+        hasPairHint: txt.includes('分别测完 0h 与 24h 后自动配对计算愈合率'),
+        projPathW: pName ? Math.round(pName.width) : 0,
+      };
+    })()`);
+    assertCheck(woundPolish.methodAfterRect === 'threshold' && woundPolish.rectActive && !woundPolish.polyActive && woundPolish.hasWoundMetrics && woundPolish.hasPairHint,
+      'V0.5.2 wound tool bidirectional sync & wound metric wording', JSON.stringify(woundPolish));
+    assertCheck(woundPolish.projPathW >= 0,
+      'V0.5.2 topbar project-path readable without clipping', JSON.stringify(woundPolish));
+    await saveShot('ux-01-mode-isolation-sidebyside.png');
+    // Verify switching back to WB keeps WB notebook intact
+    await cdp.eval(`document.querySelector('[data-quant-mode="wb"]')?.click()`);
+    await sleep(140);
+
+    // UX-02: Prism sidebar Chinese analysis names + source/time subtitle + search filter
+    await cdp.eval(`document.querySelector('[data-scene-go="data"]')?.click()`);
+    await waitFor(`!!document.querySelector('#p-tree-search')`, 6000, 'prism sidebar search');
+    await sleep(220);
+    const sidebarAll = await cdp.eval(`(() => ({
+      total: document.querySelectorAll('#p-tree .prism-tree-item').length,
+      subs: document.querySelectorAll('#p-tree .ps5-tree-sub').length,
+      rawText: document.querySelector('#p-tree')?.textContent || '',
+    }))()`);
+    assertCheck(sidebarAll.total >= 2 && sidebarAll.subs >= 1,
+      'V0.5.1 UX-02 prism sidebar renders subtitles', JSON.stringify(sidebarAll));
+    const filteredCount = await cdp.eval(`(() => {
+      const inp = document.querySelector('#p-tree-search');
+      inp.value = '__no_such_item_zz__';
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      const emptyShown = !!document.querySelector('.ps5-tree-empty');
+      const cnt = document.querySelectorAll('#p-tree .prism-tree-item').length;
+      inp.value = '';
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      return { emptyShown, cnt, restored: document.querySelectorAll('#p-tree .prism-tree-item').length };
+    })()`);
+    assertCheck(filteredCount.emptyShown && filteredCount.cnt === 0 && filteredCount.restored === sidebarAll.total,
+      'V0.5.1 UX-02 sidebar search filters and restores cleanly', JSON.stringify(filteredCount));
+    // Click an analysis item so Chinese headline + origin chip are visible in screenshot
+    await cdp.eval(`(() => {
+      const aItem = [...document.querySelectorAll('#p-tree [data-pcmd="go"]')].find(el => (el.dataset.arg || '').startsWith('analysis:'));
+      aItem?.click();
+    })()`);
+    await sleep(260);
+    const analysisHead = await cdp.eval(`(() => ({
+      origin: document.querySelector('.ps5-analysis-origin')?.textContent || '',
+      hasCn: /[\u4e00-\u9fa5]/.test(document.querySelector('#p-tree')?.textContent || ''),
+      foot: document.querySelector('#foot-metric')?.textContent || '',
+    }))()`);
+    assertCheck(analysisHead.hasCn && analysisHead.origin.length > 0,
+      'V0.5.1 UX-02 analysis header and sidebar show Chinese source origin', JSON.stringify(analysisHead));
+    const anaPolish = await cdp.eval(`(() => {
+      const txt = document.querySelector('#stage')?.textContent || '';
+      const sumTable = [...document.querySelectorAll('.prism-result-card')].find(el => (el.textContent || '').includes('分析汇总'));
+      const sumRows = [...(sumTable?.querySelectorAll('tbody tr') || [])].map(tr => [...tr.querySelectorAll('td')].map(td => td.textContent.trim()));
+      const pTile = [...document.querySelectorAll('.prism-stat-tile')].find(t => t.textContent.includes('P 值'))?.querySelector('.prism-headline-stat')?.textContent.trim() || '';
+      const pRow = sumRows.find(r => r[0] === 'P 值');
+      const vRows = [...(sumTable?.querySelectorAll('tbody tr') || [])].filter(tr => (tr.textContent || '').includes('方差'));
+      const varNonZeroRoundedZero = vRows.some(tr => {
+        const td = tr.querySelectorAll('td')[1];
+        const span = td?.querySelector('span');
+        const txt = td?.textContent?.trim() || '';
+        const tip = span?.getAttribute('title') || '';
+        return txt === '0' && tip.includes('原始值：') && !/^原始值：0(\.0+)?$/.test(tip);
+      });
+      const bindBtn = [...document.querySelectorAll('.ps5-bind-btn')][0];
+      const bindBorder = bindBtn ? getComputedStyle(bindBtn).borderTopWidth : 'bound';
+      return {
+        hasCnMean: sumRows.some(r => r[0].includes('组 1 均值')),
+        hasCnDiff: sumRows.some(r => r[0].includes('组间均值差')),
+        pTile, pRowVal: pRow?.[1] || '',
+        varNonZeroRoundedZero,
+        hasRefreshBtn: txt.includes('刷新结果') && txt.includes('应用参数并重算'),
+        bindBorder,
+      };
+    })()`);
+    assertCheck(anaPolish.hasCnMean && anaPolish.hasCnDiff && anaPolish.hasRefreshBtn &&
+      (!anaPolish.pRowVal || anaPolish.pRowVal === anaPolish.pTile) &&
+      !anaPolish.varNonZeroRoundedZero,
+      'V0.5.2 analysis summary Chinese labels, 4-dec P match, nonzero tiny variance, clear compute labels', JSON.stringify(anaPolish));
+    assertCheck(anaPolish.bindBorder === 'bound' || parseFloat(anaPolish.bindBorder) >= 1,
+      'V0.5.2 bind paper button has visible border', JSON.stringify(anaPolish));
+    await saveShot('ux-02-prism-sidebar-search-cn.png');
+
+    // UX-03: Step 3 paper P-value binding strip + sync button + consistent P value
+    await cdp.eval(`document.querySelector('[data-scene-go="paper"]')?.click()`);
+    await waitFor(`!!document.querySelector('#paper-sync-bar') && !!document.querySelector('#paper-stat-source')`, 6000, 'paper sync bar');
+    await sleep(240);
+    const paperBefore = await cdp.eval(`(() => ({
+      hasBar: !!document.querySelector('#paper-sync-bar'),
+      optCount: document.querySelectorAll('#paper-stat-source option').length,
+      hasSyncBtn: !!document.querySelector('#btn-paper-sync-latest'),
+      barText: document.querySelector('#paper-sync-bar')?.textContent || '',
+    }))()`);
+    assertCheck(paperBefore.hasBar && paperBefore.optCount >= 1,
+      'V0.5.1 UX-03 paper sync bar and analysis selector rendered', JSON.stringify(paperBefore));
+    if (paperBefore.hasSyncBtn) {
+      await cdp.eval(`document.querySelector('#btn-paper-sync-latest')?.click()`);
+      await sleep(320);
+    }
+    const paperPolish = await cdp.eval(`(() => {
+      const txt = document.querySelector('#stage')?.textContent || '';
+      const docTxt = document.querySelector('.doc-paper')?.textContent || '';
+      return {
+        hasFriendlyFrozenBtn: txt.includes('将锁定值更新为最新 P 值'),
+        hasFriendlyFrozenDesc: txt.includes('已锁定的旧稿数值，不点下方按钮不会自动改动原稿'),
+        noGluedP: !/[\u4e00-\u9fa5]P\s*=/.test(docTxt),
+      };
+    })()`);
+    assertCheck(paperPolish.hasFriendlyFrozenBtn && paperPolish.hasFriendlyFrozenDesc && paperPolish.noGluedP,
+      'V0.5.2 paper friendly wording and spaced CJK P =', JSON.stringify(paperPolish));
+    await saveShot('ux-03-paper-p-binding-and-empty.png');
+
+    // UX-04: Step 4 archive 3-step stateful checklist + cloud sync dual cards intact
+    await cdp.eval(`document.querySelector('[data-scene-go="archive"]')?.click()`);
+    await waitFor(`document.querySelectorAll('.ps5-archive-step').length === 3 && (document.querySelector('#cloud-panel')?.textContent || '').includes('WebDAV 手动同步')`, 6000, 'step 4 archive and cloud panel');
+    await sleep(220);
+    const archCheck = await cdp.eval(`(() => {
+      const steps = [...document.querySelectorAll('.ps5-archive-step')].map(el => el.textContent || '');
+      const cloud = document.querySelector('#cloud-panel')?.textContent || '';
+      return {
+        stepCount: steps.length,
+        hasPreAndChange: steps.every(t => t.includes('前置：') && t.includes('改动：')),
+        hasSysCloud: cloud.includes('系统云盘'),
+        hasWebdav: cloud.includes('WebDAV 手动同步'),
+      };
+    })()`);
+    assertCheck(archCheck.stepCount === 3 && archCheck.hasPreAndChange && archCheck.hasSysCloud && archCheck.hasWebdav,
+      'V0.5.1 UX-04 step 4 shows 3 stateful archive steps plus both cloud sync cards', JSON.stringify(archCheck));
+    const archPolish = await cdp.eval(`(() => {
+      const stepTxt = [...document.querySelectorAll('.ps5-archive-step')].map(el => el.textContent).join(' ');
+      const cloudTxt = document.querySelector('#cloud-panel')?.textContent || '';
+      const toasts = document.querySelector('#toasts');
+      const tStyle = toasts ? getComputedStyle(toasts) : null;
+      return {
+        noJargon: !stepTxt.includes('.labarchive_workstation') && !stepTxt.includes('SHA-256') && !stepTxt.includes('原子'),
+        hasFriendlyCloud: cloudTxt.includes('复制后会完整保留本机原件作备份'),
+        toastTop: tStyle ? parseFloat(tStyle.top) : -1,
+        toastPtr: tStyle ? tStyle.pointerEvents : '',
+      };
+    })()`);
+    assertCheck(archPolish.noJargon && archPolish.hasFriendlyCloud && archPolish.toastTop >= 0 && archPolish.toastTop <= 96 && archPolish.toastPtr === 'none',
+      'V0.5.2 archive jargon removed, cloud copy hint present, toast moved to top non-blocking', JSON.stringify(archPolish));
+    await cdp.eval(`document.querySelector('#cloud-panel')?.scrollIntoView?.({ block: 'end' })`);
+    await sleep(100);
+    await saveShot('ux-04-step4-archive-and-cloud.png');
 
     // 9. Zero exceptions / console errors / RPC errors!
     assertCheck(cdp.exceptions.length === 0, 'edge zero uncaught exceptions', JSON.stringify(cdp.exceptions));

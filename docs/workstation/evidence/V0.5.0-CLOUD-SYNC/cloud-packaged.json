@@ -1,0 +1,18 @@
+{
+  "result": "PASS",
+  "transport": "localhost",
+  "devices": 2,
+  "routes": 8,
+  "requests": {
+    "GET": 20,
+    "MKCOL": 1,
+    "PROPFIND": 34,
+    "PUT": 3
+  },
+  "keychain": "mock",
+  "hydrate": "mock",
+  "conflict": "local + remote verified",
+  "stalePreview": "rejected",
+  "migration": "SHA-256",
+  "unauthorized": 401
+}

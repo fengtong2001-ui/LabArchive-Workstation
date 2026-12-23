@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline integration and package verification for V0.4.4-APP-ICON (v0.4.4).
+"""Offline integration and package verification for V0.5.2-BLIND-POLISH (v0.5.2).
 
 All document fixtures and mutations are confined to TemporaryDirectory roots.
 The test launches the packaged Python bridge directly, never launches the .app GUI.
@@ -27,7 +27,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 APP = ROOT / "构建" / "mac-app" / "实验档案工作站.app"
 BRIDGE = APP / "Contents" / "Resources" / "AppRuntime" / "runtime" / "mac_bridge.py"
-EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "V0.4.4-APP-ICON"
+EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "V0.5.2-BLIND-POLISH"
 LEGACY_EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "MAC-APP-02"
 PROTECTED_BASELINE = LEGACY_EVIDENCE / "00-protected-baseline.json"
 PY_ASSERTION_COUNT = 0
@@ -617,6 +617,7 @@ def run_backend_scenarios(tmp_root):
         record["mac12b"]=run_mac12b_scenarios(client,tmp_root)
         record["mac12c"]=run_mac12c_scenarios(client,tmp_root)
         record["v021"]=run_v021_thumbnail_scenarios(client,tmp_root)
+        record["v051"]=run_v051_ux_clarity_scenarios(client,tmp_root)
         record["release"] = release_checks(client, tmp_root)
         preview_dims = {(item["width"], item["height"]) for item in client.preview_verifications}
         require(any(item["sourceBitDepth"] == 16 and item["previewOutputBitDepth"] == 16
@@ -2419,7 +2420,7 @@ def run_mac10_scenarios(client, tmp_root):
         require(token in app_css, "missing MAC-APP-10 CSS rule: " + token)
     app_js = (ROOT / "hosts/mac/web/app.js").read_text(encoding="utf-8")
     require("`.labarchive_workstation`" not in app_js, "accidental tagged template literal in renderArchive must be gone")
-    require("<code>.labarchive_workstation</code>" in app_js, "renderArchive code tag missing")
+    require("仅保存到工作站草稿区" in app_js and "备份并安全更新原件" in app_js, "renderArchive human-friendly wording missing")
     require('stroke="#172033"' not in app_js, "nbPreviewSvg hardcoded dark error bar color must be replaced")
 
     swift_src = (ROOT / "hosts/mac/HostApp.swift").read_text(encoding="utf-8")
@@ -3088,6 +3089,73 @@ def run_v021_thumbnail_scenarios(client, tmp_root):
             "thumbW": out["width"], "thumbH": out["height"], "pathSafety": "PASS"}
 
 
+def run_v051_ux_clarity_scenarios(client, tmp_root):
+    """Verify V0.5.1 backend guarantees: in-place WB->Prism send, Chinese analysis name, blank DOCX, sentState."""
+    proj = Path(client.call("project.create_demo", {"parent": str(tmp_root)})["projectPath"])
+    # 1. Verify blank DOCX creation does not overwrite existing drafts
+    b1 = client.call("document.create_blank", {"title": "草稿一"})
+    b2 = client.call("document.create_blank", {"title": "草稿二"})
+    require(b1["path"] != b2["path"] and (proj / b1["path"]).is_file() and (proj / b2["path"]).is_file(),
+            "document.create_blank must create distinct non-overwriting .docx files")
+    require(len(b2["document"]["blocks"]) >= 1, "created blank .docx must be readable with blocks")
+    # 2. Verify prism.analysis.run defaults to readable Chinese name + updatedAt
+    tbl = client.call("prism.table.create", {"kind": "column", "name": "UXTestTbl"})["table"]
+    c1, c2 = tbl["columns"][0][0], tbl["columns"][1][0]
+    client.call("prism.table.edit", {"tableId": tbl["tableId"], "edits": [
+        {"row": 1, "columnId": c1, "value": 1.0}, {"row": 2, "columnId": c1, "value": 1.1},
+        {"row": 1, "columnId": c2, "value": 2.4}, {"row": 2, "columnId": c2, "value": 2.6},
+    ]})
+    a_res = client.call("prism.analysis.run", {"tableId": tbl["tableId"], "test": "ttest_welch"})["analysis"]
+    require("Welch" in a_res["name"] and "UXTestTbl" in a_res["name"],
+            f"default analysis name must be human-readable Chinese with table name, got: {a_res['name']}")
+    require(bool(a_res.get("updatedAt")), "analysis must record updatedAt timestamp")
+    # 3. Verify wb_slot.send_to_prism reuses table/analysis/graph on repeat send & clones only when saveAsNew=True
+    (proj / "images/ux_t.png").write_bytes(synthetic_lane_png(amplitude_start=20, amplitude_step=12)[0])
+    (proj / "images/ux_i.png").write_bytes(synthetic_lane_png(amplitude_start=40, amplitude_step=5)[0])
+    si = client.call("wb_slot.open", {"slotId": "ux-i", "path": "images/ux_i.png", "quantMethod": "profile_peak"})
+    st = client.call("wb_slot.open", {"slotId": "ux-t", "path": "images/ux_t.png", "quantMethod": "profile_peak"})
+    def _mk_strip(slot, role, pname):
+        bands = [{"number": b["number"], "laneIndex": b["number"], "included": True,
+                  "group": "Ctrl" if b["number"] <= 4 else "Treat", "label": f"{pname}-L{b['number']}"}
+                 for b in slot["profile"]["bands"]]
+        return {"slotId": slot["slotId"], "role": role, "proteinName": pname, "bands": bands}
+    sync_blots = [{"blotId": "B1", "strips": [_mk_strip(si, "internal", "GAPDH"), _mk_strip(st, "target", "PARP")]}]
+    targets = [{"targetProtein": "PARP", "internalProtein": "GAPDH"}]
+    s1 = client.call("wb_slot.send_to_prism", {"syncBlots": sync_blots, "blotIds": ["B1"], "normalizationMode": "fold_change_per_blot", "controlGroup": "Ctrl", "targets": targets})
+    ws1 = s1["workspace"]
+    t_cnt1, a_cnt1, g_cnt1 = len(ws1["tables"]), len(ws1["analyses"]), len(ws1["graphs"])
+    # Repeat with edited value (change lane inclusion/group) and saveAsNew=False -> zero duplicates!
+    sync_blots[0]["strips"][1]["bands"][-1]["included"] = False
+    s2 = client.call("wb_slot.send_to_prism", {"syncBlots": sync_blots, "blotIds": ["B1"], "normalizationMode": "fold_change_per_blot", "controlGroup": "Ctrl", "targets": targets, "saveAsNew": False})
+    ws2 = s2["workspace"]
+    require(len(ws2["tables"]) == t_cnt1 and len(ws2["analyses"]) == a_cnt1 and len(ws2["graphs"]) == g_cnt1,
+            f"repeat in-place WB send must not duplicate objects: {(t_cnt1, a_cnt1, g_cnt1)} -> {(len(ws2['tables']), len(ws2['analyses']), len(ws2['graphs']))}")
+    require(s2["firstTableId"] == s1["firstTableId"] and s2["firstAnalysisId"] == s1["firstAnalysisId"] and s2["firstGraphId"] == s1["firstGraphId"],
+            "repeat in-place WB send must reuse tableId/analysisId/graphId")
+    require(s2.get("reusedCount") == 1, "repeat in-place WB send must report reusedCount=1")
+    # Explicit saveAsNew=True -> creates a fresh table & graph
+    s3 = client.call("wb_slot.send_to_prism", {"syncBlots": sync_blots, "blotIds": ["B1"], "normalizationMode": "fold_change_per_blot", "controlGroup": "Ctrl", "targets": targets, "saveAsNew": True})
+    ws3 = s3["workspace"]
+    require(len(ws3["tables"]) == t_cnt1 + 1 and len(ws3["graphs"]) == g_cnt1 + 1,
+            "saveAsNew=True must create a distinct new table and graph")
+    # 4. Verify wb_notebook.save preserves sentState
+    client.call("wb_notebook.save", {"wbNotebook": {
+        "version": 1, "activeBlotId": "blot-1", "activeBrushGroup": "Ctrl", "normMode": "fold_change_per_blot",
+        "controlGroup": "Ctrl", "mergeBlotIds": ["blot-1"], "activeTargetKey": "",
+        "sentState": {"digest": "abc123", "firstTableId": s1["firstTableId"], "firstGraphId": s1["firstGraphId"],
+                      "firstAnalysisId": s1["firstAnalysisId"], "tableIds": [s1["firstTableId"]],
+                      "analysisIds": [s1["firstAnalysisId"]], "graphIds": [s1["firstGraphId"]],
+                      "targetsMap": {"PARP::GAPDH": {"tableId": s1["firstTableId"], "analysisId": s1["firstAnalysisId"], "graphId": s1["firstGraphId"]}},
+                      "sentAt": "2026-12-23T05:00:00Z"},
+        "blots": [],
+    }})
+    nb_res = client.call("project.summary")
+    require(nb_res.get("wbNotebook", {}).get("sentState", {}).get("digest") == "abc123",
+            "wb_notebook.save must preserve sentState")
+    return {"inPlaceReused": True, "saveAsNewCloned": True, "chineseDefaultName": a_res["name"],
+            "blankDocxPaths": [b1["path"], b2["path"]], "sentStatePersisted": True}
+
+
 def check_selection_and_inputs(web):
     """Audit all shipped sheets in link order, including the immutable Prism sheet."""
     html = (web / "app.html").read_text()
@@ -3425,14 +3493,14 @@ def check_packaged_resources():
     require(not (resources / "ImageJ" / "jdk-21").exists(), "packaged app must NOT bundle jdk-21")
     require(sha(web / "prism-ux-v2.9.css") == sha(ROOT / "docs/workstation/ui/v2.9-prism-ux/prism-ux-v2.9.css"),
             "packaged prism-ux-v2.9.css differs from design source")
-    for name in ("image_channels.py", "sample_images.py", "mac_bridge.py", "wb_box_quant.py", "export_assets.py", "gel_profile.py", "wb_pairing.py", "user_presets.py", "prism_workspace.py", "prism_stats_ext.py", "authoritative_stats.py", "prism_svg.py"):
+    for name in ("image_channels.py", "sample_images.py", "mac_bridge.py", "wb_box_quant.py", "export_assets.py", "gel_profile.py", "wb_pairing.py", "user_presets.py", "prism_workspace.py", "prism_stats_ext.py", "authoritative_stats.py", "prism_svg.py", "cloud_sync.py", "webdav_sync.py"):
         require((runtime / name).is_file() and sha(runtime / name) == sha(ROOT / "runtime" / name),
                 "final app package runtime resource differs from source: " + name)
     require(sha(runtime.parent / "editors/grid/batch.py") == sha(ROOT / "editors/grid/batch.py"),
             "packaged batch editor differs from source")
     plist = json.loads(subprocess.check_output(
         ["/usr/bin/plutil", "-convert", "json", "-o", "-", str(APP / "Contents/Info.plist")]))
-    require(plist["CFBundleShortVersionString"] == "0.4.4" and plist["CFBundleVersion"] == "35",
+    require(plist["CFBundleShortVersionString"] == "0.5.2" and plist["CFBundleVersion"] == "38",
             "wrong version or build number in sealed app")
     require(plist.get("CFBundleIconFile") == "AppIcon",
             "CFBundleIconFile must be AppIcon in Info.plist")
@@ -3440,11 +3508,11 @@ def check_packaged_resources():
             "CFBundleIconName must be AppIcon in Info.plist")
     plist_text = (APP / "Contents/Info.plist").read_text(encoding="utf-8")
     version_match = re.search(r"<key>CFBundleShortVersionString</key>\s*<string>([^<]+)</string>", plist_text)
-    require(version_match is not None and version_match.group(1) == "0.4.4",
-            "final app bundle version is not 0.4.4")
+    require(version_match is not None and version_match.group(1) == "0.5.2",
+            "final app bundle version is not 0.5.2")
     provenance = json.loads((resources / "build-provenance.json").read_text(encoding="utf-8"))
-    require(provenance.get("task") == "V0.4.4-APP-ICON" and provenance.get("ui") == "V0.4.4",
-            "final app provenance is not V0.4.4-APP-ICON/V0.4.4")
+    require(provenance.get("task") == "V0.5.2-BLIND-POLISH" and provenance.get("ui") == "V0.5.2",
+            "final app provenance is not V0.5.2-BLIND-POLISH/V0.5.2")
     return {"webAssets": ["app.html", "app.js", "app.css", "app-icon.png", "prism.js", "prism-workbench.css", "prism-ux-v2.9.css", "prism-studio-v4.css", "unified-theme.css", "design-tokens.json"],
             "appIconIcnsBytes": icns.stat().st_size, "appIconMagic": "icns",
             "bundleIconFile": plist.get("CFBundleIconFile"), "webIconSize": [icon_w, icon_h],
@@ -3521,7 +3589,7 @@ def redact(text):
 def main():
     global PY_ASSERTION_COUNT
     PY_ASSERTION_COUNT = 0
-    evidence = {"task": "V0.4.4-APP-ICON", "python": subprocess.check_output(
+    evidence = {"task": "V0.5.2-BLIND-POLISH", "python": subprocess.check_output(
         ["/usr/bin/python3", "--version"], text=True).strip(), "checks": []}
     EVIDENCE.mkdir(parents=True, exist_ok=True)
     build = subprocess.run([str(ROOT / "hosts/mac/build-app.sh"), str(APP)], cwd=str(ROOT),
@@ -3582,8 +3650,8 @@ def main():
     evidence["limitations"]=["headless only, no visible WKWebView or hardware IME checks",
         "scientific Python runtime, no external Prism comparison",
         "no print review, publication layout and extreme numeric tails require independent review"]
-    evidence["version"]="0.4.4"
-    evidence["buildNumber"]=35
+    evidence["version"]="0.5.2"
+    evidence["buildNumber"]=38
     require('"imagejNetIntDenReconciliation":' not in json.dumps(evidence),
             "private per-band WB reconciliation array leaked into public evidence JSON")
     if frontend["clipboardHarness"]["result"] != "PASS":
@@ -3596,8 +3664,9 @@ def main():
     result_json = EVIDENCE / "01-run-tests.json"
     result_txt = EVIDENCE / "01-run-tests.txt"
     result_json.write_text(redact(json.dumps(evidence, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")
-    lines = ["V0.4.4-APP-ICON offline integration tests: " + status,
-             "Version 0.4.4 / build 35",
+    lines = ["V0.5.2-BLIND-POLISH offline integration tests: " + status,
+             "Version 0.5.2 / build 38",
+             "V0.5.2-BLIND-POLISH backend: in-place WB->Prism reuse, saveAsNew clone, Chinese default analysis name, blank DOCX, sentState: PASS",
              "export_fix_checks.py: PASS (exit %d)" % evidence["exportFix"]["exit"],
              "Python: " + evidence["python"],
              "Build exit: %d" % evidence["build"]["exit"],
@@ -3699,11 +3768,11 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except Exception as exc:
         EVIDENCE.mkdir(parents=True, exist_ok=True)
-        failure = {"task": "V0.4.4-APP-ICON", "version": "0.4.4", "buildNumber": 35, "result": "FAIL", "error": redact(str(exc)),
+        failure = {"task": "V0.5.2-BLIND-POLISH", "version": "0.5.2", "buildNumber": 38, "result": "FAIL", "error": redact(str(exc)),
                    "traceback": redact(__import__("traceback").format_exc())}
         (EVIDENCE / "01-run-tests.json").write_text(
             json.dumps(failure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        (EVIDENCE / "01-run-tests.txt").write_text("V0.4.4-APP-ICON offline integration tests: FAIL\n" +
+        (EVIDENCE / "01-run-tests.txt").write_text("V0.5.2-BLIND-POLISH offline integration tests: FAIL\n" +
                                                     redact(str(exc)) + "\n", encoding="utf-8")
         print(json.dumps(failure, ensure_ascii=False, indent=2), file=sys.stderr)
         raise SystemExit(1) from None

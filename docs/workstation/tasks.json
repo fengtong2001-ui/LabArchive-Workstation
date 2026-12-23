@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-21",
+  "updated": "2026-12-23",
   "current": "WIN-01",
   "handoff": "HANDOFF.md",
   "tasks": [
@@ -1739,6 +1739,27 @@
         "evidence/V0.3.1-AUTH-IMAGEJ/02-imagej.json",
         "evidence/V0.3.1-AUTH-IMAGEJ/03-library.json",
         "evidence/V0.3.1-AUTH-IMAGEJ/04-verification.txt"
+      ],
+      "reviewer": ""
+    },
+    {
+      "id": "V050-CLOUD-SYNC",
+      "phase": "Mac",
+      "title": "V0.5.0-CLOUD-SYNC 构建 36",
+      "depends": [],
+      "role": "项目归档与云同步",
+      "scope": "本地云盘复制校验、WebDAV 三路同步、凭据隔离、归档页和打包",
+      "accept": "隔离双端闭环、冲突双副本、基线回归、无头截图与签名",
+      "resume": "复核回环证据，另获授权后验证真实云盘、钥匙串和外部服务。",
+      "state": "REVIEW",
+      "owner": "Orca 施工会话",
+      "blocker": "",
+      "evidence": [
+        "evidence/V0.5.0-CLOUD-SYNC/README.md",
+        "evidence/V0.5.0-CLOUD-SYNC/cloud.json",
+        "evidence/V0.5.0-CLOUD-SYNC/01-run-tests.txt",
+        "evidence/V0.5.0-CLOUD-SYNC/protected.log",
+        "evidence/V0.5.0-CLOUD-SYNC/edge.log"
       ],
       "reviewer": ""
     }
