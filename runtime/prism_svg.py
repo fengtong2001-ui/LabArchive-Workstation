@@ -1,72 +1,244 @@
 """Deterministic XML geometry. No user strings become markup or paint URLs."""
 from copy import deepcopy
 import hashlib
+import json
 import math
-import os
+from pathlib import Path
+from runtime.export_assets import _sanitize_stem, _publish
 import re
 from xml.etree import ElementTree as ET
+
+import numpy as np
+from scipy import stats
+
+from runtime.authoritative_stats import provenance
 from editors.prism.graph import GraphModel, POINT_SHAPES
 from editors.prism.figure import nice_axis, build_figure, update_figure_title, export_figure_svg
 from runtime.prism_workspace import find, uid, KINDS
 from runtime.prism_stats_ext import groups, summary
 
-PALETTES = {'nature': {'label': 'Nature',
-            'description': '编辑部深蓝/朱红/青绿经典学术配色',
-            'colors': ['#2B4C7E',
-                       '#B84231',
-                       '#0E7C6B',
-                       '#5B4B8A',
-                       '#9E6A1A',
-                       '#4A6074']},
- 'science': {'label': 'Science',
-             'description': '海军蓝/学术红/森绿高区分配色',
-             'colors': ['#1F4E79',
-                        '#A6362E',
-                        '#2C7A52',
-                        '#6A4C93',
-                        '#B86B14',
-                        '#475569']},
- 'cell': {'label': 'Cell',
-          'description': '青蓝/陶土/橄榄柔和刊物配色',
-          'colors': ['#0F6270',
-                     '#C04B2C',
-                     '#4E6B1E',
-                     '#7B3E7D',
-                     '#B07814',
-                     '#4B5563']},
- 'grayscale': {'label': '黑白灰打印',
-               'description': '灰度期刊投稿安全版（配合点形与填充区分）',
-               'colors': ['#1F2937',
-                          '#4B5563',
-                          '#6B7280',
-                          '#868F9C',
-                          '#374151',
-                          '#111827'],
-               'pointShapes': ['circle',
-                               'square',
-                               'triangle',
-                               'diamond',
-                               'cross',
-                               'circle']},
- 'okabe_ito': {'label': '色盲友好',
-               'description': '改良版 Okabe-Ito（加深至白纸 ≥3:1）',
-               'colors': ['#00629B',
-                          '#B85C00',
-                          '#007D5C',
-                          '#9E3B6E',
-                          '#4A6FA5',
-                          '#6B5B00']}}
-INK="#172033"
-STYLE=dict(palette="nature",errorBars="sd",errorBarDirection="auto",errorBarWidth=1.4,errorBarCapWidth=7,
-           pointShape="by_group",pointSize=3.6,pointOpacity=.85,
-           barWidthPct=62,barFillOpacity=.75,barStrokeWidth=1.2,lineWidth=1.8,
-           titleFontSize=18,axisLabelFontSize=14,
-           plotWidth=None,plotHeight=None,sigOffsetY=0.0,
-           yAxis=dict(mode="auto"),xAxis=dict(mode="auto"),
-           xLabel="",yLabel="",legendOn=True,showGrid=False,showNs=False,
-           showFittedCurve=True,showConfidenceBand=True,
-           significanceVisibility={},bracketStyle="stars",previewTheme="paper")
+PALETTES = {
+    'sci_bw': {
+        'label': 'SCI 黑白发表（Prism）',
+        'description': '经典顶刊黑白柱 + 纯黑粗轴 + 柱顶直标星号 + 宽矩形图例',
+        'colors': ['#FFFFFF', '#000000', '#6B7280', '#D1D5DB', '#374151', '#9CA3AF'],
+        'patterns': ['none', 'none', 'none', 'none', 'hatch_right', 'crosshatch'],
+    },
+    'journal_control_white': {
+        'label': '白柱黑框经典',
+        'description': '对照白底黑框 + 实验组顶刊蓝红青高对比配色',
+        'colors': ['#FFFFFF', '#2B4C7E', '#B84231', '#0E7C6B', '#5B4B8A', '#9E6A1A'],
+    },
+    'journal_bw_print': {
+        'label': '黑白印刷斜纹',
+        'description': '灰度印刷友好（自动搭配不同填充斜纹区分组别）',
+        'colors': ['#FFFFFF', '#D1D5DB', '#9CA3AF', '#6B7280', '#374151', '#111827'],
+        'patterns': ['none', 'hatch_right', 'crosshatch', 'horizontal', 'dots', 'vertical'],
+    },
+    'nature': {
+        'label': 'Nature',
+        'description': '编辑部深蓝/朱红/青绿经典学术配色',
+        'colors': ['#2B4C7E', '#B84231', '#0E7C6B', '#5B4B8A', '#9E6A1A', '#4A6074'],
+    },
+    'science': {
+        'label': 'Science',
+        'description': '海军蓝/学术红/森绿高区分配色',
+        'colors': ['#1F4E79', '#A6362E', '#2C7A52', '#6A4C93', '#B86B14', '#475569'],
+    },
+    'cell': {
+        'label': 'Cell',
+        'description': '青蓝/陶土/橄榄柔和刊物配色',
+        'colors': ['#0F6270', '#C04B2C', '#4E6B1E', '#7B3E7D', '#B07814', '#4B5563'],
+    },
+    'grayscale': {
+        'label': '黑白灰打印',
+        'description': '灰度期刊投稿安全版（配合点形与填充区分）',
+        'colors': ['#1F2937', '#4B5563', '#6B7280', '#868F9C', '#374151', '#111827'],
+        'pointShapes': ['circle', 'square', 'triangle', 'diamond', 'cross', 'circle'],
+    },
+    'okabe_ito': {
+        'label': '色盲友好',
+        'description': '改良版 Okabe-Ito（加深至白纸 ≥3:1）',
+        'colors': ['#00629B', '#B85C00', '#007D5C', '#9E3B6E', '#4A6FA5', '#6B5B00'],
+    },
+}
+
+INK = "#172033"
+_CONTROL_NAME_RE = re.compile(r"^(?:对照组|control|ctrl|vehicle|wt|nc|mock|sham)$", re.IGNORECASE)
+_HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+_RICH_RE = re.compile(r"(\^\{([^{}]+)\}|_\{([^{}]+)\})")
+
 ALL_POINT_SHAPES = POINT_SHAPES + ("hollow_circle", "by_group", "none")
+BAR_PATTERNS = ("none", "hatch_right", "hatch_left", "crosshatch", "horizontal", "vertical", "dots")
+BORDER_STYLES = ("solid", "dashed", "dotted")
+JITTER_MODES = ("beeswarm", "aligned", "random")
+SCATTER_LAYERS = ("above", "below")
+BAR_ORIENTATIONS = ("vertical", "horizontal")
+FRAME_STYLES = ("open_L", "closed_box", "offset_xy", "left_only", "none")
+TICK_DIRECTIONS = ("out", "in", "both", "none")
+GRID_STYLES = ("dashed", "solid", "dotted")
+LEGEND_POSITIONS = ("top_right", "top", "bottom", "right", "inside")
+LEGEND_SWATCH_SHAPES = ("square", "rect")
+SIG_LAYOUTS = ("brackets", "above_bar")
+ASPECT_PRESETS = ("standard", "compact_sci", "wide")
+FONT_FAMILIES = (
+    "Arial",
+    "Helvetica",
+    "Times New Roman",
+    "Georgia",
+    "Courier New",
+    "PingFang SC",
+    "Songti SC",
+    "Heiti SC",
+    "Kaiti SC",
+    "Arial, Songti SC",
+    "Times New Roman, Songti SC",
+)
+_LEGACY_FONT_MAP = {
+    "Helvetica Neue": "Helvetica",
+    "Arial, Helvetica, sans-serif": "Arial",
+    "Helvetica, Arial, sans-serif": "Helvetica",
+    "'Helvetica Neue', Helvetica, Arial, sans-serif": "Helvetica",
+    "'Times New Roman', Times, serif": "Times New Roman",
+    "'PingFang SC', 'Hiragino Sans GB', Arial, sans-serif": "PingFang SC",
+    "Times New Roman, Times, serif": "Times New Roman",
+    "PingFang SC, Arial, sans-serif": "PingFang SC",
+}
+OVERRIDE_KEYS = (
+    "fillColor", "fillOpacity", "pattern", "patternColor",
+    "borderColor", "borderWidth", "borderStyle",
+    "pointShape", "pointSize", "pointOpacity", "pointFillColor", "pointBorderColor", "pointBorderWidth",
+    "errorBarColor", "errorBarWidth", "visible",
+)
+
+STYLE = dict(
+    palette="nature",
+    controlWhiteBar=True,
+    errorBars="sd",
+    errorBarDirection="auto",
+    errorBarColor=INK,
+    errorBarWidth=1.4,
+    errorBarCapWidth=7,
+    pointShape="by_group",
+    pointSize=3.6,
+    pointOpacity=0.85,
+    pointFillColor=None,
+    pointBorderColor=INK,
+    pointBorderWidth=0.8,
+    jitterMode="beeswarm",
+    scatterLayer="above",
+    barWidthPct=62,
+    barFillOpacity=0.85,
+    barPattern="none",
+    barPatternColor=INK,
+    barBaseline=0.0,
+    barOrientation="vertical",
+    barBorderColor=INK,
+    barStrokeWidth=1.5,
+    barBorderStyle="solid",
+    lineWidth=1.8,
+    groupOrder=[],
+    hiddenGroups=[],
+    groupDividers=[],
+    seriesOverrides={},
+    frameStyle="open_L",
+    axisLineColor=INK,
+    axisLineWidth=1.4,
+    tickDirection="out",
+    tickLength=5,
+    minorTickCount=0,
+    gridColor="#E2E8F0",
+    gridStyle="dashed",
+    fontFamily="Arial",
+    titleVisible=True,
+    titleBold=True,
+    axisLabelBold=True,
+    tickBold=False,
+    legendBold=False,
+    titleFontSize=18,
+    axisLabelFontSize=14,
+    tickFontSize=12,
+    groupLabelFontSize=13,
+    titleColor=INK,
+    axisColor=INK,
+    aspectPreset="standard",
+    sigLayout="brackets",
+    plotWidth=None,
+    plotHeight=None,
+    sigOffsetY=0.0,
+    yAxis=dict(mode="auto", scale="linear", tickDecimals="auto", breakEnabled=False, breakFrom=None, breakTo=None, breakGapPct=8),
+    xAxis=dict(mode="auto", labelAngle=0),
+    xLabel="",
+    yLabel="",
+    legendOn=True,
+    legendPosition="top_right",
+    legendSwatchShape="square",
+    legendOffsetX=0.0,
+    legendOffsetY=0.0,
+    showGrid=False,
+    showNs=False,
+    showFittedCurve=True,
+    showConfidenceBand=True,
+    significanceVisibility={},
+    bracketStyle="stars",
+    previewTheme="paper",
+)
+
+
+def _norm_hex(val, field, allow_none=False, allow_special=()):
+    if val is None and allow_none:
+        return None
+    if not isinstance(val, str):
+        raise ValueError("invalid_" + field)
+    v = val.strip()
+    if v in allow_special:
+        return v
+    if not _HEX_RE.match(v):
+        raise ValueError("invalid_" + field)
+    return v.upper()
+
+
+def _dash_attr(style_name):
+    if style_name == "dashed":
+        return {"stroke_dasharray": "5,3"}
+    if style_name == "dotted":
+        return {"stroke_dasharray": "2,2.5"}
+    return {}
+
+
+def _font_stack(family):
+    clean = _LEGACY_FONT_MAP.get(str(family or "").strip(), str(family or "").strip())
+    if clean in FONT_FAMILIES:
+        return clean
+    return "Arial"
+
+
+def _estimate_text_w(s, font_size):
+    total = 0.0
+    for ch in str(s or ""):
+        if ord(ch) > 127:
+            total += font_size * 1.05
+        elif ch.isupper():
+            total += font_size * 0.70
+        elif ch.isdigit():
+            total += font_size * 0.60
+        else:
+            total += font_size * 0.56
+    return total
+
+
+def _is_control_name(name):
+    return bool(_CONTROL_NAME_RE.match(str(name or "").strip()))
+
+
+def _contrast_point_color(fill_hex):
+    if not isinstance(fill_hex, str) or not _HEX_RE.match(fill_hex):
+        return INK
+    r = int(fill_hex[1:3], 16)
+    g = int(fill_hex[3:5], 16)
+    b = int(fill_hex[5:7], 16)
+    lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
+    return INK if lum > 0.42 else fill_hex
 
 
 def all_palettes():
@@ -84,63 +256,139 @@ def _resolve_palette(pid):
     return PALETTES["nature"], "nature"
 
 
-def node(parent,tag,**attrs):
-    return ET.SubElement(parent,tag,{k.replace('_','-'):str(v) for k,v in attrs.items()})
+def node(parent, tag, **attrs):
+    return ET.SubElement(parent, tag, {k.replace('_', '-'): str(v) for k, v in attrs.items()})
 
 
-def text(g,x,y,value,size=14,anchor="middle",**attrs):
-    node(g,"text",x=x,y=y,font_size=size,text_anchor=anchor,**attrs).text=str(value)
+def rich_text(g, x, y, value, size=14, anchor="middle", **attrs):
+    """Render plain text with safe ^{sup} / _{sub} <tspan> support (zero raw markup)."""
+    s = str(value if value is not None else "")
+    el = node(g, "text", x=x, y=y, font_size=size, text_anchor=anchor, **attrs)
+    if "^{" not in s and "_{" not in s:
+        el.text = s
+        return el
+    pos = 0
+    for m in _RICH_RE.finditer(s):
+        if m.start() > pos:
+            sp = ET.SubElement(el, "tspan")
+            sp.text = s[pos:m.start()]
+        is_sup = m.group(2) is not None
+        content = m.group(2) if is_sup else m.group(3)
+        sp = ET.SubElement(el, "tspan", {
+            "font-size": f"{max(7.0, float(size) * 0.72):.2f}",
+            "baseline-shift": "super" if is_sup else "sub",
+        })
+        sp.text = content
+        pos = m.end()
+    if pos < len(s):
+        sp = ET.SubElement(el, "tspan")
+        sp.text = s[pos:]
+    return el
 
 
-def line(g,x,y,u,v,color=INK,w=1.4,**attrs):
-    node(g,"line",x1=x,y1=y,x2=u,y2=v,stroke=color,stroke_width=w,**attrs)
+def text(g, x, y, value, size=14, anchor="middle", **attrs):
+    return rich_text(g, x, y, value, size=size, anchor=anchor, **attrs)
+
+
+def line(g, x, y, u, v, color=INK, w=1.4, **attrs):
+    node(g, "line", x1=x, y1=y, x2=u, y2=v, stroke=color, stroke_width=w, **attrs)
 
 
 def points(xy):
-    return " ".join("%.6f,%.6f"%z for z in xy)
+    return " ".join("%.6f,%.6f" % z for z in xy)
 
 
-def mark(g,x,y,s,shape,color,opacity=1,line_width=1.8,role=None):
-    if shape=="none" or opacity<=0:
+def _ensure_pattern(defs_el, graph_id, group_key, pattern, fg_color, bg_color, cache):
+    if not pattern or pattern == "none":
+        return None
+    raw_key = f"{graph_id}|{group_key}|{pattern}|{fg_color}|{bg_color}"
+    pid = "pat-" + hashlib.sha256(raw_key.encode("utf-8")).hexdigest()[:10]
+    if pid in cache:
+        return pid
+    cache.add(pid)
+    pat = ET.SubElement(defs_el, "pattern", {
+        "id": pid, "width": "8", "height": "8", "patternUnits": "userSpaceOnUse",
+    })
+    ET.SubElement(pat, "rect", {"width": "8", "height": "8", "fill": bg_color})
+    if pattern == "hatch_right":
+        ET.SubElement(pat, "path", {"d": "M0,8 L8,0 M-2,2 L2,-2 M6,10 L10,6", "stroke": fg_color, "stroke-width": "1.3"})
+    elif pattern == "hatch_left":
+        ET.SubElement(pat, "path", {"d": "M0,0 L8,8 M-2,6 L2,10 M6,-2 L10,2", "stroke": fg_color, "stroke-width": "1.3"})
+    elif pattern == "crosshatch":
+        ET.SubElement(pat, "path", {"d": "M0,8 L8,0 M0,0 L8,8", "stroke": fg_color, "stroke-width": "1.0"})
+    elif pattern == "horizontal":
+        ET.SubElement(pat, "path", {"d": "M0,4 L8,4", "stroke": fg_color, "stroke-width": "1.2"})
+    elif pattern == "vertical":
+        ET.SubElement(pat, "path", {"d": "M4,0 L4,8", "stroke": fg_color, "stroke-width": "1.2"})
+    elif pattern == "dots":
+        ET.SubElement(pat, "circle", {"cx": "2", "cy": "2", "r": "1.1", "fill": fg_color})
+        ET.SubElement(pat, "circle", {"cx": "6", "cy": "6", "r": "1.1", "fill": fg_color})
+    return pid
+
+
+def mark(g, x, y, s, shape, fill_color, opacity=1, line_width=1.8, role=None,
+         border_color=INK, border_width=0.8, extra_attrs=None):
+    if shape == "none" or opacity <= 0:
         return
-    extra = {"data_role": role} if role else {}
-    if shape=="hollow_circle":
-        node(g,"circle",cx=x,cy=y,r=s,fill="#ffffff",fill_opacity=opacity,stroke=color,stroke_width=max(1.2,line_width*0.85),stroke_opacity=opacity,**extra)
+    extra = dict(extra_attrs or {})
+    if role:
+        extra["data_role"] = role
+    if shape == "hollow_circle":
+        sc = border_color if border_color else fill_color
+        node(g, "circle", cx=x, cy=y, r=s, fill="#ffffff", fill_opacity=opacity,
+             stroke=sc, stroke_width=max(1.0, border_width if border_width > 0 else line_width * 0.85),
+             stroke_opacity=opacity, **extra)
         return
-    if shape=="cross":
-        node(g,"path",d=f"M{x-s} {y-s}l{2*s} {2*s}m0 {-2*s}l{-2*s} {2*s}",stroke=color,stroke_width=max(1.4,line_width),stroke_opacity=opacity,fill="none",**extra)
+    if shape == "cross":
+        sc = fill_color if fill_color != "#FFFFFF" else (border_color or INK)
+        node(g, "path", d=f"M{x-s} {y-s}l{2*s} {2*s}m0 {-2*s}l{-2*s} {2*s}",
+             stroke=sc, stroke_width=max(1.4, line_width), stroke_opacity=opacity, fill="none", **extra)
         return
-    attrs=dict(fill=color,fill_opacity=opacity,stroke="#ffffff",stroke_width=.7,stroke_opacity=min(1,opacity+0.1),**extra)
-    if shape=="circle":
-        node(g,"circle",cx=x,cy=y,r=s,**attrs)
-    elif shape=="square":
-        node(g,"rect",x=x-s,y=y-s,width=2*s,height=2*s,**attrs)
+    sw = max(0.0, float(border_width))
+    sc = border_color if sw > 0 else "none"
+    attrs = dict(fill=fill_color, fill_opacity=opacity, stroke=sc,
+                 stroke_width=sw, stroke_opacity=min(1, opacity + 0.1) if sw > 0 else 0, **extra)
+    if shape == "circle":
+        node(g, "circle", cx=x, cy=y, r=s, **attrs)
+    elif shape == "square":
+        node(g, "rect", x=x - s, y=y - s, width=2 * s, height=2 * s, **attrs)
     else:
-        xy=[(x,y-s*1.3),(x+s,y+s),(x-s,y+s)] if shape=="triangle" else [(x,y-s*1.4),(x+s,y),(x,y+s*1.4),(x-s,y)]
-        node(g,"polygon",points=points(xy),**attrs)
+        xy = [(x, y - s * 1.3), (x + s, y + s), (x - s, y + s)] if shape == "triangle" else \
+             [(x, y - s * 1.4), (x + s, y), (x, y + s * 1.4), (x - s, y)]
+        node(g, "polygon", points=points(xy), **attrs)
 
 
-def _beeswarm_offsets(vals, y_fn, max_spread, point_size):
-    """Deterministic Y-aware horizontal fan so replicates never pile on one vertical line."""
-    if not vals:
-        return []
+def _jitter_offsets(vals, coord_fn, max_spread, point_size, mode, seed_key):
+    """Deterministic beeswarm / aligned / seeded-random offsets."""
+    n = len(vals)
+    if n == 0 or mode == "aligned":
+        return [0.0] * n
+    if mode == "random":
+        out = []
+        for idx in range(n):
+            h = hashlib.sha256(f"{seed_key}|{idx}|{vals[idx]:.8g}".encode("utf-8")).digest()
+            u = int.from_bytes(h[:4], "big") / 0xFFFFFFFF
+            out.append((u * 2.0 - 1.0) * max_spread)
+        return out
     tol = max(6.0, point_size * 2.15)
     step = max(point_size * 2.15, 5.5)
-    indexed = sorted(enumerate(vals), key=lambda item: (y_fn(item[1]), item[0]))
-    offsets = [0.0] * len(vals)
+    indexed = sorted(enumerate(vals), key=lambda item: (coord_fn(item[1]), item[0]))
+    offsets = [0.0] * n
     cluster = []
+
     def flush(bucket):
-        n = len(bucket)
-        if n == 1:
+        m = len(bucket)
+        if m == 1:
             offsets[bucket[0][0]] = 0.0
             return
-        span = min(max_spread * 2, (n - 1) * step)
-        actual_step = span / max(1, n - 1)
+        span = min(max_spread * 2, (m - 1) * step)
+        actual_step = span / max(1, m - 1)
         for rank, (orig_i, _) in enumerate(bucket):
             offsets[orig_i] = -span / 2.0 + rank * actual_step
+
     for item in indexed:
-        py = y_fn(item[1])
-        if not cluster or abs(py - y_fn(cluster[0][1])) <= tol:
+        py = coord_fn(item[1])
+        if not cluster or abs(py - coord_fn(cluster[0][1])) <= tol:
             cluster.append(item)
         else:
             flush(cluster)
@@ -149,528 +397,1370 @@ def _beeswarm_offsets(vals, y_fn, max_spread, point_size):
     return offsets
 
 
-def brackets(a,ids,st):
-    layers=[]
-    result=[]
-    visibility=st["significanceVisibility"]
-    show_ns=bool(st.get("showNs",False))
-    candidates=[]
-    for c in a.get("comparisons",[]):
-        default_vis = bool(c["reject"]) or (show_ns and c.get("stars")=="ns")
+def brackets(a, ids, st):
+    layers = []
+    result = []
+    visibility = st["significanceVisibility"]
+    show_ns = bool(st.get("showNs", False))
+    candidates = []
+    for c in a.get("comparisons", []):
+        default_vis = bool(c["reject"]) or (show_ns and c.get("stars") == "ns")
         if not visibility.get(c["comparisonId"], default_vis):
             continue
         if c["groupA"] in ids and c["groupB"] in ids:
-            i,j=sorted((ids.index(c["groupA"]),ids.index(c["groupB"])))
-            candidates.append((j-i,i,j,c))
-    for _,i,j,c in sorted(candidates,key=lambda z:z[:3]):
-        level=next((n for n,blocks in enumerate(layers) if all(b+.15<i or a>j+.15 for a,b in blocks)),len(layers))
-        if level==len(layers):
+            i, j = sorted((ids.index(c["groupA"]), ids.index(c["groupB"])))
+            candidates.append((j - i, i, j, c))
+    for _, i, j, c in sorted(candidates, key=lambda z: z[:3]):
+        level = next((n for n, blocks in enumerate(layers) if all(b + .15 < i or a0 > j + .15 for a0, b in blocks)), len(layers))
+        if level == len(layers):
             layers.append([])
-        layers[level].append((i,j))
-        pv="P<0.0001" if c["adjustedPValue"]<0.0001 else "P=%.3g"%c["adjustedPValue"]
-        label=dict(stars=c["stars"],both=c["stars"]+" "+pv,p_value=pv)[st["bracketStyle"]]
-        result.append((i,j,level,label))
-    return result,len(layers)
+        layers[level].append((i, j))
+        pv = "P<0.0001" if c["adjustedPValue"] < 0.0001 else "P=%.3g" % c["adjustedPValue"]
+        label = dict(stars=c["stars"], both=c["stars"] + " " + pv, p_value=pv)[st["bracketStyle"]]
+        result.append((i, j, level, label))
+    return result, len(layers)
 
 
-def validate(st,kind):
-    allowed={"xy":["xy_line_fit"],"grouped":["grouped_bar_scatter","bar_scatter","scatter_mean","box_whisker"],
-             "column":["bar_scatter","scatter_mean","box_whisker"]}
-    for key,default in STYLE.items():
+def _validate_override(ov):
+    if not isinstance(ov, dict):
+        raise ValueError("invalid_seriesOverrides")
+    cleaned = {}
+    for k, v in ov.items():
+        if k not in OVERRIDE_KEYS:
+            raise ValueError("invalid_seriesOverrides")
+        if v is None:
+            continue
+        if k in ("fillColor", "patternColor", "errorBarColor"):
+            cleaned[k] = _norm_hex(v, k)
+        elif k == "borderColor":
+            cleaned[k] = _norm_hex(v, k, allow_special=("match_fill",))
+        elif k == "pointFillColor":
+            cleaned[k] = _norm_hex(v, k, allow_none=True, allow_special=("match_bar",))
+        elif k == "pointBorderColor":
+            cleaned[k] = _norm_hex(v, k)
+        elif k == "pattern":
+            if v not in BAR_PATTERNS:
+                raise ValueError("invalid_barPattern")
+            cleaned[k] = v
+        elif k == "borderStyle":
+            if v not in BORDER_STYLES:
+                raise ValueError("invalid_barBorderStyle")
+            cleaned[k] = v
+        elif k == "pointShape":
+            if v not in ALL_POINT_SHAPES:
+                raise ValueError("invalid_point_shape")
+            cleaned[k] = v
+        elif k == "visible":
+            if not isinstance(v, bool):
+                raise ValueError("invalid_seriesOverrides")
+            cleaned[k] = v
+        else:
+            bounds = {
+                "fillOpacity": (0.0, 1.0),
+                "borderWidth": (0.0, 4.0),
+                "pointSize": (1.0, 10.0),
+                "pointOpacity": (0.0, 1.0),
+                "pointBorderWidth": (0.0, 3.0),
+                "errorBarWidth": (0.6, 4.0),
+            }
+            lo, hi = bounds[k]
+            if not isinstance(v, (int, float)) or isinstance(v, bool) or not lo <= v <= hi:
+                raise ValueError("invalid_" + k)
+            cleaned[k] = float(v)
+    return cleaned
+
+
+def validate(st, kind):
+    allowed = {
+        "xy": ["xy_line_fit"],
+        "grouped": ["grouped_bar_scatter", "bar_scatter", "bar_only", "scatter_mean", "box_whisker", "violin", "before_after"],
+        "column": ["bar_scatter", "bar_only", "scatter_mean", "box_whisker", "violin", "before_after"],
+    }
+    for key, default in STYLE.items():
         if key not in st:
-            st[key]=deepcopy(default)
-    if not all(isinstance(st[k],str) for k in ("title","xLabel","yLabel")):
+            st[key] = deepcopy(default)
+    for key, default in STYLE["yAxis"].items():
+        if key not in st["yAxis"]:
+            st["yAxis"][key] = deepcopy(default)
+    for key, default in STYLE["xAxis"].items():
+        if key not in st["xAxis"]:
+            st["xAxis"][key] = deepcopy(default)
+    if not all(isinstance(st[k], str) for k in ("title", "xLabel", "yLabel")):
         raise ValueError("invalid_graph_label")
-    if any(re.search(r"[\x00-\x08\x0b-\x0c\x0e-\x1f]",st[k]) for k in ("title","xLabel","yLabel")):
+    if any(re.search(r"[\x00-\x08\x0b-\x0c\x0e-\x1f]", st[k]) for k in ("title", "xLabel", "yLabel")):
         raise ValueError("invalid_graph_label")
     if st["chartType"] not in allowed[kind]:
         raise ValueError("invalid_chart_type")
-    if st["errorBars"] not in ("none","sd","sem","ci95"):
+    if st["errorBars"] not in ("none", "sd", "sem", "ci95"):
         raise ValueError("invalid_palette")
-    if st.get("errorBarDirection","auto") not in ("auto","up","both"):
+    if st.get("errorBarDirection", "auto") not in ("auto", "up", "both", "down"):
         raise ValueError("invalid_error_direction")
-    for k,lo,hi in (("pointSize",1.0,10.0),("pointOpacity",0.0,1.0),("barWidthPct",25,95),
-                    ("barFillOpacity",0.0,1.0),("barStrokeWidth",0.0,4.0),("lineWidth",0.6,4.5),
-                    ("errorBarWidth",0.6,4.0),("errorBarCapWidth",0.0,16.0),
-                    ("titleFontSize",10,28),("axisLabelFontSize",9,24)):
-        if not isinstance(st[k],(int,float)) or isinstance(st[k],bool) or not lo<=st[k]<=hi:
-            raise ValueError("invalid_"+k)
+    for k, lo, hi in (
+        ("pointSize", 1.0, 10.0), ("pointOpacity", 0.0, 1.0), ("pointBorderWidth", 0.0, 3.0),
+        ("barWidthPct", 25, 95), ("barFillOpacity", 0.0, 1.0), ("barStrokeWidth", 0.0, 4.0),
+        ("lineWidth", 0.6, 4.5), ("errorBarWidth", 0.6, 4.0), ("errorBarCapWidth", 0.0, 36.0),
+        ("titleFontSize", 10, 28), ("axisLabelFontSize", 9, 24),
+        ("tickFontSize", 8, 22), ("groupLabelFontSize", 9, 24),
+        ("axisLineWidth", 0.5, 4.0), ("tickLength", 3, 12),
+        ("legendOffsetX", -400.0, 400.0), ("legendOffsetY", -400.0, 400.0),
+    ):
+        val = st[k]
+        if not isinstance(val, (int, float)) or isinstance(val, bool) or not lo <= val <= hi:
+            raise ValueError("invalid_" + k)
+    if not isinstance(st["minorTickCount"], int) or isinstance(st["minorTickCount"], bool) or not 0 <= st["minorTickCount"] <= 9:
+        raise ValueError("invalid_minorTickCount")
+    if not isinstance(st["barBaseline"], (int, float)) or isinstance(st["barBaseline"], bool) or not math.isfinite(st["barBaseline"]):
+        raise ValueError("invalid_barBaseline")
+    for k in ("controlWhiteBar", "titleVisible", "titleBold", "axisLabelBold", "tickBold", "legendBold", "showGrid", "legendOn", "showNs", "showFittedCurve", "showConfidenceBand"):
+        if not isinstance(st[k], bool):
+            raise ValueError("invalid_" + k)
     if st["pointShape"] not in ALL_POINT_SHAPES:
         raise ValueError("invalid_point_shape")
-    for k,lo,hi in (("plotWidth",240.0,760.0),("plotHeight",160.0,540.0)):
-        val=st.get(k)
-        if val is not None and (not isinstance(val,(int,float)) or isinstance(val,bool) or not lo<=val<=hi):
-            raise ValueError("invalid_"+k)
-    sig_off=st.get("sigOffsetY",0.0)
-    if sig_off is not None and (not isinstance(sig_off,(int,float)) or isinstance(sig_off,bool) or not -120.0<=sig_off<=120.0):
+    if st["barPattern"] not in BAR_PATTERNS:
+        raise ValueError("invalid_barPattern")
+    if st["barBorderStyle"] not in BORDER_STYLES:
+        raise ValueError("invalid_barBorderStyle")
+    if st["jitterMode"] not in JITTER_MODES:
+        raise ValueError("invalid_jitterMode")
+    if st["scatterLayer"] not in SCATTER_LAYERS:
+        raise ValueError("invalid_scatterLayer")
+    if st["barOrientation"] not in BAR_ORIENTATIONS:
+        raise ValueError("invalid_barOrientation")
+    if st["frameStyle"] not in FRAME_STYLES:
+        raise ValueError("invalid_frameStyle")
+    if st["tickDirection"] not in TICK_DIRECTIONS:
+        raise ValueError("invalid_tickDirection")
+    if st["gridStyle"] not in GRID_STYLES:
+        raise ValueError("invalid_gridStyle")
+    if st["legendPosition"] not in LEGEND_POSITIONS:
+        raise ValueError("invalid_legendPosition")
+    if st["legendSwatchShape"] not in LEGEND_SWATCH_SHAPES:
+        raise ValueError("invalid_legendSwatchShape")
+    if st["sigLayout"] not in SIG_LAYOUTS:
+        raise ValueError("invalid_sigLayout")
+    if st["aspectPreset"] not in ASPECT_PRESETS:
+        raise ValueError("invalid_aspectPreset")
+    raw_ff = str(st["fontFamily"] or "").strip() if isinstance(st["fontFamily"], str) else st["fontFamily"]
+    if isinstance(raw_ff, str) and raw_ff in _LEGACY_FONT_MAP:
+        st["fontFamily"] = _LEGACY_FONT_MAP[raw_ff]
+    if st["fontFamily"] not in FONT_FAMILIES:
+        raise ValueError("invalid_fontFamily")
+    st["barBorderColor"] = _norm_hex(st["barBorderColor"], "barBorderColor", allow_special=("match_fill",))
+    st["barPatternColor"] = _norm_hex(st["barPatternColor"], "barPatternColor")
+    st["pointFillColor"] = _norm_hex(st["pointFillColor"], "pointFillColor", allow_none=True, allow_special=("match_bar",))
+    st["pointBorderColor"] = _norm_hex(st["pointBorderColor"], "pointBorderColor")
+    st["errorBarColor"] = _norm_hex(st["errorBarColor"], "errorBarColor")
+    st["axisLineColor"] = _norm_hex(st["axisLineColor"], "axisLineColor")
+    st["gridColor"] = _norm_hex(st["gridColor"], "gridColor")
+    st["titleColor"] = _norm_hex(st["titleColor"], "titleColor")
+    st["axisColor"] = _norm_hex(st["axisColor"], "axisColor")
+    for k in ("groupOrder", "hiddenGroups", "groupDividers"):
+        val = st[k]
+        if not isinstance(val, list) or any(not isinstance(x, str) or len(x) > 80 for x in val):
+            raise ValueError("invalid_" + k)
+    if not isinstance(st["seriesOverrides"], dict):
+        raise ValueError("invalid_seriesOverrides")
+    cleaned_ov = {}
+    for gkey, ov in st["seriesOverrides"].items():
+        if not isinstance(gkey, str) or not gkey or len(gkey) > 80:
+            raise ValueError("invalid_seriesOverrides")
+        if ov is None:
+            continue
+        c_ov = _validate_override(ov)
+        if c_ov:
+            cleaned_ov[gkey] = c_ov
+    st["seriesOverrides"] = cleaned_ov
+    ya = st["yAxis"]
+    if ya.get("scale", "linear") not in ("linear", "log10", "log2"):
+        raise ValueError("invalid_yScale")
+    td = ya.get("tickDecimals", "auto")
+    if td != "auto" and (not isinstance(td, int) or isinstance(td, bool) or td not in (0, 1, 2, 3)):
+        raise ValueError("invalid_tickDecimals")
+    if not isinstance(ya.get("breakEnabled", False), bool):
+        raise ValueError("invalid_breakEnabled")
+    gap_pct = ya.get("breakGapPct", 8)
+    if not isinstance(gap_pct, (int, float)) or isinstance(gap_pct, bool) or not 4 <= gap_pct <= 18:
+        raise ValueError("invalid_breakGapPct")
+    if ya.get("breakEnabled"):
+        bf, bt = ya.get("breakFrom"), ya.get("breakTo")
+        if bf is not None and (not isinstance(bf, (int, float)) or isinstance(bf, bool) or not math.isfinite(bf)):
+            raise ValueError("invalid_breakFrom")
+        if bt is not None and (not isinstance(bt, (int, float)) or isinstance(bt, bool) or not math.isfinite(bt)):
+            raise ValueError("invalid_breakTo")
+        if bf is not None and bt is not None and bf >= bt:
+            raise ValueError("invalid_yBreakRange")
+    xa = st["xAxis"]
+    if xa.get("labelAngle", 0) not in (0, 45, 90):
+        raise ValueError("invalid_labelAngle")
+    for k, lo, hi in (("plotWidth", 240.0, 760.0), ("plotHeight", 160.0, 540.0)):
+        val = st.get(k)
+        if val is not None and (not isinstance(val, (int, float)) or isinstance(val, bool) or not lo <= val <= hi):
+            raise ValueError("invalid_" + k)
+    sig_off = st.get("sigOffsetY", 0.0)
+    if sig_off is not None and (not isinstance(sig_off, (int, float)) or isinstance(sig_off, bool) or not -120.0 <= sig_off <= 120.0):
         raise ValueError("invalid_sigOffsetY")
 
 
-def draw(s,graph):
-    t=find(s["tables"],"tableId",graph["tableId"])
-    st=graph["style"]
-    validate(st,t["kind"])
-    a=find(s["analyses"],"analysisId",graph["analysisId"]) if graph.get("analysisId") else {}
-    if a and a["tableId"]!=t["tableId"]:
+def _resolve_series_style(st, palette, pal_idx, group_key, group_name, is_first_orig, is_bar_like, grouped_mode=False):
+    p_colors = palette["colors"]
+    ov = st["seriesOverrides"].get(group_key) or {}
+    is_ctrl = bool(st.get("controlWhiteBar", True)) and not grouped_mode and (is_first_orig or _is_control_name(group_name))
+    base_fill = "#FFFFFF" if is_ctrl else p_colors[pal_idx % len(p_colors)]
+    fill_color = ov.get("fillColor", base_fill).upper()
+    if "fillOpacity" in ov:
+        fill_opacity = ov["fillOpacity"]
+    elif is_ctrl and fill_color == "#FFFFFF" and abs(st["barFillOpacity"] - 0.85) < 1e-9:
+        fill_opacity = 1.0
+    else:
+        fill_opacity = st["barFillOpacity"]
+    pal_patterns = palette.get("patterns")
+    base_pat = pal_patterns[pal_idx % len(pal_patterns)] if pal_patterns else st["barPattern"]
+    pattern = ov.get("pattern", base_pat)
+    pattern_color = ov.get("patternColor", st["barPatternColor"])
+    raw_bc = ov.get("borderColor", st["barBorderColor"])
+    border_color = fill_color if raw_bc == "match_fill" else raw_bc
+    if border_color == "#FFFFFF" and fill_color == "#FFFFFF" and "borderColor" not in ov:
+        border_color = INK
+    border_width = ov.get("borderWidth", st["barStrokeWidth"])
+    border_style = ov.get("borderStyle", st["barBorderStyle"])
+    raw_shape = ov.get("pointShape", st["pointShape"])
+    if raw_shape == "by_group":
+        shapes = palette.get("pointShapes", POINT_SHAPES)
+        point_shape = shapes[pal_idx % len(shapes)]
+    else:
+        point_shape = raw_shape
+    point_size = ov.get("pointSize", st["pointSize"])
+    point_opacity = ov.get("pointOpacity", st["pointOpacity"])
+    raw_pfc = ov.get("pointFillColor", st["pointFillColor"])
+    if raw_pfc is None:
+        point_fill = _contrast_point_color(fill_color) if is_bar_like else fill_color
+    elif raw_pfc == "match_bar":
+        point_fill = INK if fill_color == "#FFFFFF" else fill_color
+    else:
+        point_fill = raw_pfc
+    point_border = ov.get("pointBorderColor", st["pointBorderColor"])
+    point_bw = ov.get("pointBorderWidth", st["pointBorderWidth"])
+    if not is_bar_like and "pointBorderColor" not in ov:
+        point_border = "#FFFFFF"
+    eb_color = ov.get("errorBarColor", st["errorBarColor"])
+    eb_width = ov.get("errorBarWidth", st["errorBarWidth"])
+    return dict(
+        fillColor=fill_color,
+        fillOpacity=fill_opacity,
+        pattern=pattern,
+        patternColor=pattern_color,
+        borderColor=border_color,
+        borderWidth=border_width,
+        borderStyle=border_style,
+        pointShape=point_shape,
+        pointSize=point_size,
+        pointOpacity=point_opacity,
+        pointFillColor=point_fill,
+        pointBorderColor=point_border,
+        pointBorderWidth=point_bw,
+        errorBarColor=eb_color,
+        errorBarWidth=eb_width,
+        isControl=is_ctrl,
+        hasOverride=bool(ov),
+    )
+
+
+def _format_power_tick(base, exp_int):
+    if base == 10:
+        if -2 <= exp_int <= 4:
+            return "%g" % (10 ** exp_int)
+        return f"10^{{{exp_int}}}"
+    return f"2^{{{exp_int}}}"
+
+
+def _infer_tick_decimals(ticks, setting="auto"):
+    if isinstance(setting, int) and not isinstance(setting, bool) and setting in (0, 1, 2, 3):
+        return setting
+    if len(ticks) < 2:
+        return 0
+    steps = [abs(ticks[i + 1] - ticks[i]) for i in range(len(ticks) - 1) if abs(ticks[i + 1] - ticks[i]) > 1e-12]
+    if not steps:
+        return 0
+    step = min(steps)
+    for d in range(5):
+        if abs(step * (10 ** d) - round(step * (10 ** d))) < 1e-7:
+            return d
+    return 2
+
+
+def _fmt_tick_val(val, decimals):
+    if abs(val) < 1e-12:
+        val = 0.0
+    if decimals == 0:
+        return "%d" % round(val)
+    return f"{val:.{decimals}f}"
+
+
+def _build_axis_scale(extent, ya, p_len, p_start, p_end, invert=True):
+    """Build linear / log10 / log2 / 2-segment broken axis mapper."""
+    notices = []
+    scale = ya.get("scale", "linear")
+    if scale in ("log10", "log2") and min(extent) <= 0:
+        notices.append("数据包含 ≤ 0 的值，Y 轴已自动回退为线性刻度")
+        scale = "linear"
+    if scale in ("log10", "log2"):
+        base = 10.0 if scale == "log10" else 2.0
+        lfn = math.log10 if scale == "log10" else math.log2
+        p_lo = int(math.floor(lfn(min(extent))))
+        p_hi = int(math.ceil(lfn(max(extent))))
+        if ya.get("mode") == "manual" and ya.get("min") is not None and ya.get("max") is not None:
+            if ya["min"] > 0 and ya["max"] > ya["min"]:
+                p_lo = int(math.floor(lfn(ya["min"])))
+                p_hi = int(math.ceil(lfn(ya["max"])))
+        if p_hi <= p_lo:
+            p_hi = p_lo + 1
+        span = float(p_hi - p_lo)
+
+        def mapper(v):
+            vv = max(base ** p_lo, float(v)) if v > 0 else base ** p_lo
+            frac = (lfn(vv) - p_lo) / span
+            return (p_end - frac * p_len) if invert else (p_start + frac * p_len)
+
+        ticks = [base ** k for k in range(p_lo, p_hi + 1)]
+        tick_labels = {t: _format_power_tick(int(base), k) for k, t in zip(range(p_lo, p_hi + 1), ticks)}
+        minor_vals = []
+        if scale == "log10":
+            for k in range(p_lo, p_hi):
+                for m in range(2, 10):
+                    minor_vals.append((10 ** k) * m)
+        return dict(
+            scale=scale, low=base ** p_lo, high=base ** p_hi, ticks=ticks,
+            tickLabels=tick_labels, minorTicks=minor_vals, map=mapper,
+            broken=False, breakInfo=None, notices=notices, baseVal=base ** p_lo,
+        )
+
+    low, high, ticks = nice_axis(min(extent), max(extent))
+    if ya.get("mode") == "manual":
+        low, high = ya.get("min"), ya.get("max")
+        if low is None or high is None or low >= high:
+            raise ValueError("invalid_y_range")
+        if min(extent) < low or max(extent) > high:
+            raise ValueError("y_range_does_not_cover_data")
+        step = ya.get("step") if ya.get("step") is not None else (high - low) / 5
+        if step <= 0 or (high - low) / step > 50:
+            raise ValueError("invalid_y_range")
+        ticks = [low + j * step for j in range(int((high - low) / step + 1e-9) + 1)]
+    if high == low:
+        low, high = min(extent), max(extent)
+        ticks = [low, high]
+
+    bf, bt = ya.get("breakFrom"), ya.get("breakTo")
+    use_break = bool(ya.get("breakEnabled")) and bf is not None and bt is not None and low < bf < bt < high
+    if ya.get("breakEnabled") and not use_break:
+        notices.append("断轴区间不在当前数据范围内，已忽略断轴")
+
+    if use_break:
+        gap_px = p_len * float(ya.get("breakGapPct", 8)) / 100.0
+        usable = max(40.0, p_len - gap_px)
+        low_span = bf - low
+        high_span = high - bt
+        raw_low_px = usable * (low_span / max(1e-9, low_span + high_span))
+        h_low = max(usable * 0.25, min(usable * 0.75, raw_low_px))
+        h_high = usable - h_low
+        if invert:
+            y_low_top = p_end - h_low
+            y_high_bot = y_low_top - gap_px
+
+            def mapper(v):
+                if v <= bf:
+                    return p_end - (v - low) / max(1e-9, low_span) * h_low
+                if v >= bt:
+                    return y_high_bot - (v - bt) / max(1e-9, high_span) * h_high
+                return (y_low_top + y_high_bot) / 2.0
+
+            b_info = dict(gapPx=gap_px, lowEdge=y_low_top, highEdge=y_high_bot, bf=bf, bt=bt)
+        else:
+            x_low_end = p_start + h_low
+            x_high_start = x_low_end + gap_px
+
+            def mapper(v):
+                if v <= bf:
+                    return p_start + (v - low) / max(1e-9, low_span) * h_low
+                if v >= bt:
+                    return x_high_start + (v - bt) / max(1e-9, high_span) * h_high
+                return (x_low_end + x_high_start) / 2.0
+
+            b_info = dict(gapPx=gap_px, lowEdge=x_low_end, highEdge=x_high_start, bf=bf, bt=bt)
+
+        _, _, lt = nice_axis(low, bf)
+        _, _, ut = nice_axis(bt, high)
+        lo_ticks = [t for t in lt if low - 1e-9 <= t <= bf + 1e-9]
+        hi_ticks = [t for t in ut if bt - 1e-9 <= t <= high + 1e-9]
+
+        def prune(tlist):
+            kept = []
+            for tv in tlist:
+                pos = mapper(tv)
+                if not kept or abs(pos - mapper(kept[-1])) >= 16.0:
+                    kept.append(tv)
+            return kept
+
+        lo_ticks = prune(lo_ticks) or [low, bf]
+        hi_ticks = prune(hi_ticks) or [bt, high]
+        all_t = sorted(set(lo_ticks + hi_ticks))
+        td_lo = _infer_tick_decimals(lo_ticks, ya.get("tickDecimals", "auto"))
+        td_hi = _infer_tick_decimals(hi_ticks, ya.get("tickDecimals", "auto"))
+        td_all = max(td_lo, td_hi) if ya.get("tickDecimals", "auto") != "auto" else td_lo
+        labels_map = {t: _fmt_tick_val(t, td_lo if t <= bf + 1e-9 else td_hi) for t in all_t}
+        return dict(
+            scale="linear", low=low, high=high, ticks=all_t,
+            tickLabels=labels_map, minorTicks=[], map=mapper,
+            broken=True, breakInfo=b_info, notices=notices, baseVal=low,
+        )
+
+    def mapper(v):
+        frac = (v - low) / max(1e-9, high - low)
+        return (p_end - frac * p_len) if invert else (p_start + frac * p_len)
+
+    td = _infer_tick_decimals(ticks, ya.get("tickDecimals", "auto"))
+    return dict(
+        scale="linear", low=low, high=high, ticks=ticks,
+        tickLabels={t: _fmt_tick_val(t, td) for t in ticks}, minorTicks=[], map=mapper,
+        broken=False, breakInfo=None, notices=notices, baseVal=0.0,
+    )
+
+
+def _draw_break_slashes(parent, cx, cy, is_horizontal=False, half_len=6.5, color=INK, stroke_w=1.4):
+    """Prism-style crisp // double-slash break mark."""
+    if not is_horizontal:
+        for dy in (-2.5, 2.5):
+            line(parent, cx - half_len, cy + dy + 2.5, cx + half_len, cy + dy - 2.5, color, stroke_w)
+    else:
+        for dx in (-2.5, 2.5):
+            line(parent, cx + dx - 2.5, cy - half_len, cx + dx + 2.5, cy + half_len, color, stroke_w)
+
+
+def _tick_offsets(direction, length):
+    if direction == "none":
+        return (0.0, 0.0)
+    if direction == "in":
+        return (0.0, length)
+    if direction == "both":
+        return (-length * 0.6, length * 0.6)
+    return (-length, 0.0)
+
+
+def _render_frame(parent, x0, x1, top, bottom, frame_style, color, width, broken_info=None, horiz=False):
+    if frame_style == "none":
+        return
+    off = 6.0 if frame_style == "offset_xy" else 0.0
+    cap = {"stroke_linecap": "round"} if width >= 2.0 else {}
+    if not broken_info:
+        line(parent, x0, top, x0, bottom - off if (frame_style == "offset_xy" and not horiz) else bottom,
+             color, width, data_role="y-axis", **cap)
+    elif not horiz:
+        line(parent, x0, top, x0, broken_info["highEdge"], color, width, data_role="y-axis", **cap)
+        line(parent, x0, broken_info["lowEdge"], x0, bottom, color, width, **cap)
+        _draw_break_slashes(parent, x0, (broken_info["lowEdge"] + broken_info["highEdge"]) / 2.0, False, 6.5, color, width)
+    else:
+        line(parent, x0, top, x0, bottom, color, width, data_role="y-axis", **cap)
+    if frame_style == "left_only":
+        return
+    if not broken_info or not horiz:
+        line(parent, x0 + off if (frame_style == "offset_xy" and not horiz) else x0, bottom, x1, bottom,
+             color, width, data_role="x-axis", **cap)
+    else:
+        line(parent, x0, bottom, broken_info["lowEdge"], bottom, color, width, data_role="x-axis", **cap)
+        line(parent, broken_info["highEdge"], bottom, x1, bottom, color, width, **cap)
+        _draw_break_slashes(parent, (broken_info["lowEdge"] + broken_info["highEdge"]) / 2.0, bottom, True, 6.5, color, width)
+    if frame_style == "closed_box":
+        line(parent, x0, top, x1, top, color, width, **cap)
+        line(parent, x1, top, x1, bottom, color, width, **cap)
+
+
+def _draw_legend_swatch(parent, x, y, rs, shape_kind, is_bar_like, defs_el, graph_id, gkey, pat_cache, point_lw):
+    fill = rs["fillColor"]
+    if is_bar_like:
+        sw_w = 34 if shape_kind == "rect" else 11
+        sw_h = 17 if shape_kind == "rect" else 11
+        fill_ref = fill
+        if rs["pattern"] != "none":
+            pid = _ensure_pattern(defs_el, graph_id, gkey, rs["pattern"], rs["patternColor"], fill, pat_cache)
+            if pid:
+                fill_ref = f"url(#{pid})"
+        node(parent, "rect", x=x - sw_w / 2.0, y=y - sw_h / 2.0, width=sw_w, height=sw_h,
+             fill=fill_ref, fill_opacity=max(0.2, rs["fillOpacity"]) if rs["fillOpacity"] > 0 else 0.0,
+             stroke=rs["borderColor"], stroke_width=1.1 if shape_kind == "rect" else max(0.9, rs["borderWidth"] if rs["borderWidth"] > 0 else 0.9),
+             **_dash_attr(rs["borderStyle"]))
+    else:
+        leg_shape = "circle" if rs["pointShape"] == "none" else rs["pointShape"]
+        mark(parent, x, y, 4.6, leg_shape, rs["pointFillColor"], max(0.35, rs["pointOpacity"]),
+             point_lw, border_color=rs["pointBorderColor"], border_width=rs["pointBorderWidth"])
+
+
+def _violin_path(vals, mid, y_fn, max_half_w):
+    """Build symmetric SVG path from SciPy gaussian_kde strictly clipped to [min, max]."""
+    arr = np.asarray(vals, dtype=float)
+    kde = stats.gaussian_kde(arr)
+    v_lo, v_hi = float(np.min(arr)), float(np.max(arr))
+    ys = np.linspace(v_lo, v_hi, 48)
+    ds = kde(ys)
+    d_max = float(np.max(ds))
+    if d_max <= 0 or not math.isfinite(d_max):
+        return None
+    half_ws = ds / d_max * max_half_w
+    right_pts = [(mid + float(hw), float(y_fn(float(yv)))) for yv, hw in zip(ys, half_ws)]
+    left_pts = [(mid - float(hw), float(y_fn(float(yv)))) for yv, hw in zip(reversed(ys), reversed(half_ws))]
+    cmds = [f"M{right_pts[0][0]:.2f},{right_pts[0][1]:.2f}"]
+    cmds.extend(f"L{px:.2f},{py:.2f}" for px, py in right_pts[1:])
+    cmds.extend(f"L{px:.2f},{py:.2f}" for px, py in left_pts)
+    cmds.append("Z")
+    return " ".join(cmds)
+
+
+def draw(s, graph):
+    t = find(s["tables"], "tableId", graph["tableId"])
+    st = graph["style"]
+    validate(st, t["kind"])
+    a = find(s["analyses"], "analysisId", graph["analysisId"]) if graph.get("analysisId") else {}
+    if a and a["tableId"] != t["tableId"]:
         raise ValueError("analysis_table_mismatch")
-    graph["warning"]="分析失效，仅显示数据 · "+", ".join(a["diagnostics"]) if a and a["status"]!="ok" else None
-    model=GraphModel(graph["graphId"],st["title"])
-    model.sync_from_table(KINDS[t["kind"]].from_snapshot(t["layout"]),[c[0] for c in t["columns"]],
-                          t["documentVersion"],t["inputDigest"],a.get("resultVersion"))
-    graph.update(inputDigest=model.input_digest,dataVersion=model.data_version,resultVersion=model.result_version)
-    palette,resolved_pid=_resolve_palette(st["palette"])
-    st["palette"]=resolved_pid
-    data=groups(t)
-    typ=st["chartType"]
-    xy=typ=="xy_line_fit"
-    grouped=typ=="grouped_bar_scatter"
-    box=typ=="box_whisker"
-    bar="bar" in typ
-    xdata=data.pop(next(iter(data)))["points"] if xy else {}
-    ids=list(data)
-    rows=sorted({r for g in data.values() for r,_ in g["points"]})
-    bars,nlevels=brackets(a,ids,st) if not xy else ([],0)
-    fits={f["seriesId"]:f["curvePoints"] for f in (a.get("curveFit") or {}).get("seriesFits",[]) if st["showFittedCurve"]}
-    series=[]
-    extent=[]
-    xs=[]
-    p_colors=palette["colors"]
-    for i,(gid,g) in enumerate(data.items()):
-        color=p_colors[i%len(p_colors)]
-        shape=st["pointShape"]
-        if shape=="by_group":
-            shapes=palette.get("pointShapes",POINT_SHAPES)
-            shape=shapes[i%len(shapes)]
+    notices = []
+    if a and a["status"] != "ok":
+        notices.append("分析失效，仅显示数据 · " + ", ".join(a["diagnostics"]))
+
+    model = GraphModel(graph["graphId"], st["title"])
+    model.sync_from_table(KINDS[t["kind"]].from_snapshot(t["layout"]), [c[0] for c in t["columns"]],
+                          t["documentVersion"], t["inputDigest"], a.get("resultVersion"))
+    graph.update(inputDigest=model.input_digest, dataVersion=model.data_version, resultVersion=model.result_version)
+
+    palette, resolved_pid = _resolve_palette(st["palette"])
+    st["palette"] = resolved_pid
+    data = groups(t)
+    typ = st["chartType"]
+    xy = typ == "xy_line_fit"
+    grouped = typ == "grouped_bar_scatter"
+    box = typ == "box_whisker"
+    violin = typ == "violin"
+    paired = typ == "before_after"
+    bar_only = typ == "bar_only"
+    bar = ("bar" in typ) and not paired
+    horiz = (st.get("barOrientation") == "horizontal") and bar and not grouped and not xy
+    if st.get("barOrientation") == "horizontal" and not horiz:
+        notices.append("当前图型暂不支持水平方向，已按纵向显示")
+
+    xdata = data.pop(next(iter(data)))["points"] if xy else {}
+    orig_ids = list(data)
+    orig_pos = {gid: i for i, gid in enumerate(orig_ids)}
+    # Apply non-destructive groupOrder & hiddenGroups for plotting only.
+    if not xy and orig_ids:
+        ordered = [gid for gid in st["groupOrder"] if gid in data]
+        for gid in orig_ids:
+            if gid not in ordered:
+                ordered.append(gid)
+        hidden_set = set(st["hiddenGroups"])
+        visible_ids = [gid for gid in ordered if gid not in hidden_set]
+        if not visible_ids:
+            notices.append("不能隐藏全部组别，已自动保留首组")
+            visible_ids = [ordered[0]]
+        ids = visible_ids
+    else:
+        ids = orig_ids
+    data_ordered = {gid: data[gid] for gid in ids}
+    rows = sorted({r for g in data_ordered.values() for r, _ in g["points"]})
+    bars_sig, nlevels = brackets(a, ids, st) if not xy else ([], 0)
+    fits = {f["seriesId"]: f["curvePoints"] for f in (a.get("curveFit") or {}).get("seriesFits", []) if st["showFittedCurve"]}
+
+    series = []
+    extent = []
+    xs = []
+    baseline_val = float(st.get("barBaseline", 0.0))
+    for i, (gid, g) in enumerate(data_ordered.items()):
+        oi = orig_pos[gid]
+        rs = _resolve_series_style(st, palette, oi, gid, g["name"], oi == 0, bar or box or violin, grouped_mode=grouped)
         for cid in g["ids"]:
-            model.set_style(cid,pointShape="circle" if shape in ("none","hollow_circle") else shape,color=color,pointSize=st["pointSize"],lineWidth=st["lineWidth"])
-        buckets={}
-        for pos,v in g["points"].items():
+            model.set_style(cid, pointShape="circle" if rs["pointShape"] in ("none", "hollow_circle") else rs["pointShape"],
+                            color=rs["fillColor"] if rs["fillColor"] != "#FFFFFF" else rs["borderColor"],
+                            pointSize=rs["pointSize"], lineWidth=st["lineWidth"])
+        buckets = {}
+        for pos, v in g["points"].items():
             if xy and pos not in xdata:
                 continue
-            key=xdata[pos] if xy else rows.index(pos[0]) if grouped else i
-            buckets.setdefault(key,[]).append(v)
-        marks=[]
-        for key,vals in sorted(buckets.items()):
-            info=summary(vals)
-            m=info["mean"]
-            e=(info["ci95High"]-m if len(vals)>1 else 0) if st["errorBars"]=="ci95" else info.get(st["errorBars"]) or 0
+            key = xdata[pos] if xy else rows.index(pos[0]) if grouped else i
+            buckets.setdefault(key, []).append(v)
+        marks = []
+        for key, vals in sorted(buckets.items()):
+            info = summary(vals)
+            m = info["mean"]
+            e = (info["ci95High"] - m if len(vals) > 1 else 0) if st["errorBars"] == "ci95" else (info.get(st["errorBars"]) or 0)
             extent.extend(vals)
-            if not box:
-                err_dir=st.get("errorBarDirection","auto")
-                if err_dir=="up" or (err_dir=="auto" and bar and m>=0):
-                    extent.append(m+e)
+            if not box and not violin and not paired and not xy:
+                err_dir = st.get("errorBarDirection", "auto")
+                if err_dir == "up" or (err_dir == "auto" and bar and m >= baseline_val):
+                    extent.append(m + e)
+                elif err_dir == "down":
+                    extent.append(m - e)
                 else:
-                    extent.extend([m-e,m+e])
-            marks.append((key,vals,info,e))
+                    extent.extend([m - e, m + e])
+            elif xy and e:
+                extent.extend([m - e, m + e])
+            marks.append((key, vals, info, e, g["points"]))
             xs.append(key)
-        curve=fits.get(gid,[])
+        curve = fits.get(gid, [])
         for c in curve:
             extent.append(c["y"])
             if st["showConfidenceBand"] and "low" in c:
-                extent.extend([c["low"],c["high"]])
-        series.append((g["name"],dict(pointShape=shape,color=color,pointSize=st["pointSize"],lineWidth=st["lineWidth"]),marks,curve))
+                extent.extend([c["low"], c["high"]])
+        series.append((gid, g["name"], rs, marks, curve))
+
     if not extent:
         raise ValueError("empty_graph_data")
-    if bar:
-        extent.append(0)
-    low,high,ticks=nice_axis(min(extent),max(extent))
-    axis=st["yAxis"]
-    if axis.get("mode")=="manual":
-        low,high=axis.get("min"),axis.get("max")
-        if low is None or high is None or low>=high:
-            raise ValueError("invalid_y_range")
-        if min(extent)<low or max(extent)>high:
-            raise ValueError("y_range_does_not_cover_data")
-        step=axis.get("step") if axis.get("step") is not None else (high-low)/5
-        if step<=0 or (high-low)/step>50:
-            raise ValueError("invalid_y_range")
-        ticks=[low+j*step for j in range(int((high-low)/step+1e-9)+1)]
-    if high==low:
-        low,high=min(extent),max(extent)
-        ticks=[low,high]
-    labels=[g["name"] for g in data.values()]
+    if bar and (st["yAxis"].get("scale", "linear") == "linear" or (min(extent) > 0 and baseline_val > 0)):
+        extent.append(baseline_val)
+
+    labels = [g["name"] for g in data_ordered.values()]
     if grouped:
-        by_row=[[] for r in rows]
-        for group_index,(_,_,marks,_) in enumerate(series):
-            for row,values,info,error in marks:
-                by_row[row].append((group_index,values,info,error))
-        series=[]
-        shapes=palette.get("pointShapes",POINT_SHAPES)
-        for i,row in enumerate(rows):
-            name=t.get("rowLabels",{}).get(str(row),"行 "+str(row))
-            shape=shapes[i%len(shapes)] if st["pointShape"]=="by_group" else st["pointShape"]
-            series.append((name,dict(pointShape=shape,pointSize=st["pointSize"],color=p_colors[i%len(p_colors)],lineWidth=st["lineWidth"]),by_row[i],[]))
-    count=len(ids)
-    pw=float(st["plotWidth"]) if st.get("plotWidth") is not None else None
-    ph=float(st["plotHeight"]) if st.get("plotHeight") is not None else 300.0
-    sig_off=float(st.get("sigOffsetY") or 0.0)
+        by_row = [[] for _ in rows]
+        for group_index, (gid, _, _, marks, _) in enumerate(series):
+            for row, values, info, error, pts_map in marks:
+                by_row[row].append((group_index, values, info, error, pts_map))
+        series = []
+        for i, row in enumerate(rows):
+            name = t.get("rowLabels", {}).get(str(row), "行 " + str(row))
+            rs = _resolve_series_style(st, palette, i, f"row:{row}", name, False, True, grouped_mode=True)
+            series.append((f"row:{row}", name, rs, by_row[i], []))
+
+    count = len(ids)
+    pw = float(st["plotWidth"]) if st.get("plotWidth") is not None else None
+    ph = float(st["plotHeight"]) if st.get("plotHeight") is not None else 300.0
+    sig_off = float(st.get("sigOffsetY") or 0.0)
+    sig_layout = st.get("sigLayout", "brackets")
+    show_title = bool(st.get("titleVisible", True)) and bool(str(st.get("title") or "").strip())
+    sw_shape = st.get("legendSwatchShape", "square")
+    is_rect_leg = (sw_shape == "rect")
+    leg_fs = 15.5 if is_rect_leg else 12.0
+    leg_sw_w = 34.0 if is_rect_leg else 11.0
+    leg_row_step = 32 if is_rect_leg else 22
+    leg_gap_x = 28.0 if is_rect_leg else 22.0
+    show_legend = bool(st["legendOn"])
+    leg_pos = st.get("legendPosition", "top_right")
+    if leg_pos in ("top_right", "right") and show_legend and series:
+        max_leg_w = max((_estimate_text_w(nm, leg_fs) for _, nm, _, _, _ in series), default=48.0)
+        right_leg_w = int(math.ceil(max(132.0, leg_gap_x + leg_sw_w + 12.0 + max_leg_w + 22.0)))
+    else:
+        right_leg_w = 0
+    bottom_leg_h = (leg_row_step * math.ceil(len(series) / 4) + 10) if (show_legend and leg_pos == "bottom") else 0
+    top_leg_h = (leg_row_step * math.ceil(len(series) / 4)) if (show_legend and leg_pos == "top") else 0
+
+    label_angle = int(st["xAxis"].get("labelAngle", 0))
+    max_lbl_len = max((len(str(lb)) for lb in labels), default=4)
+    g_fs = float(st["groupLabelFontSize"])
+    extra_bottom = 0
+    if not horiz and not xy:
+        if label_angle == 45:
+            extra_bottom = int(min(108, max(36, max_lbl_len * g_fs * 0.56)))
+        elif label_angle == 90:
+            extra_bottom = int(min(120, max(40, max_lbl_len * g_fs * 0.68)))
+
+    left_margin = 96
+    if horiz:
+        left_margin = int(max(108, min(200, 32 + max_lbl_len * g_fs * 0.72)))
+    aspect = st.get("aspectPreset", "standard")
     if pw is not None:
-        x0,x1=96,96+pw
-        width=x1+36
+        x0, x1 = left_margin, left_margin + pw
+        width = x1 + (28 if aspect == "compact_sci" else 36) + right_leg_w + (26 * nlevels if horiz else 0)
+    elif aspect == "compact_sci" and not xy and not horiz:
+        plot_w = max(210, min(680, 44 + count * 98))
+        x0, x1 = left_margin, left_margin + plot_w
+        width = x1 + 26 + right_leg_w
+    elif aspect == "wide" and not xy and not horiz:
+        base_w = max(780, left_margin + 36 + count * 176)
+        width = base_w + right_leg_w
+        x0, x1 = left_margin, width - 36 - right_leg_w
     else:
-        width=max(640,124+(count*(max(116,60*len(series)) if grouped else 132) if not xy else 0))
-        x0,x1=96,width-36
-    pitch=(x1-x0)/count
-    slot=pitch/len(series) if grouped else pitch
-    show_legend=bool(st["legendOn"])
-    top=68+22*nlevels+(24*math.ceil(len(series)/4) if show_legend else 0)
-    bottom=top+ph
-    height=bottom+78
-    def y(v):
-        return bottom-(v-low)/(high-low)*ph
+        base_w = max(640, left_margin + 36 + (count * (max(116, 60 * len(series)) if grouped else 132) if (not xy and not horiz) else 460))
+        width = base_w + right_leg_w + (26 * nlevels if horiz else 0)
+        x0, x1 = left_margin, width - 36 - right_leg_w - (26 * nlevels if horiz else 0)
+
+    bracket_headroom = 0 if (horiz or sig_layout == "above_bar") else 22 * nlevels
+    base_top = 68 if show_title else 24
+    top = base_top + bracket_headroom + top_leg_h
+    bottom = top + ph
+    height = bottom + (70 if not st["xLabel"] else 78) + extra_bottom + bottom_leg_h
+    if show_legend and leg_pos in ("top_right", "right") and series:
+        leg_need_h = top + 14 + len(series) * leg_row_step + 12
+        if leg_need_h > height:
+            height = leg_need_h
+
+    # Build value axis scale (vertical Y for normal plots, horizontal X for horiz bars).
+    if horiz:
+        axis_info = _build_axis_scale(extent, st["yAxis"], x1 - x0, x0, x1, invert=False)
+    else:
+        axis_info = _build_axis_scale(extent, st["yAxis"], ph, top, bottom, invert=True)
+    notices.extend(axis_info["notices"])
+
+    val_map = axis_info["map"]
+    ticks = axis_info["ticks"]
+    tick_labels = axis_info["tickLabels"]
+    minor_ticks = axis_info["minorTicks"]
+    broken_info = axis_info["breakInfo"]
+    val_base = max(axis_info["low"], baseline_val) if axis_info["scale"] in ("log10", "log2") else baseline_val
+    if axis_info["scale"] in ("log10", "log2"):
+        val_base = axis_info["baseVal"]
+
+    # Group spacing with optional dividers adding extra visual gap.
+    divider_set = set(st.get("groupDividers") or [])
+    div_extra = 22.0
+    div_indices = [i for i in range(1, count) if not xy and ids[i] in divider_set]
+    total_div_gap = div_extra * len(div_indices)
+    axis_span = (ph if horiz else (x1 - x0))
+    pitch = (axis_span - total_div_gap) / max(1, count)
+    slot = pitch / len(series) if grouped else pitch
+
     def center(i):
-        return x0+pitch*(i+.5)
-    root=ET.Element("g",fill=INK,attrib={"font-family":"Helvetica, Arial, sans-serif"})
-    text(root,width/2,28,st["title"],st["titleFontSize"],font_weight="bold",data_role="chart-title",style="cursor:text")
-    max_tick=max(ticks) if ticks else None
-    for tick in ticks:
-        pos=y(tick)
-        if st["showGrid"]:
-            line(root,x0,pos,x1,pos,"#e3e8f0",1)
-        line(root,x0-6,pos,x0,pos,INK,1.4)
-        extra_tick={"data_role":"y-tick-max","style":"cursor:text"} if (max_tick is not None and abs(tick-max_tick)<=1e-9) else {}
-        text(root,x0-10,pos+4.5,"%.5g"%tick,12.5,"end",**extra_tick)
-    # Classic GraphPad Prism open L-shaped axes (left Y + bottom X, no outer box)
-    line(root,x0,top,x0,bottom,INK,1.5,data_role="y-axis")
-    line(root,x0,bottom,x1,bottom,INK,1.5,data_role="x-axis")
-    text(root,(x0+x1)/2,height-14,st["xLabel"],st["axisLabelFontSize"],font_weight="600",data_role="x-axis-title",style="cursor:text")
-    text(root,0,0,st["yLabel"],st["axisLabelFontSize"],font_weight="600",data_role="y-axis-title",style="cursor:text",transform=f"translate(22 {(top+bottom)/2}) rotate(-90)")
-    if xy:
-        ax=st["xAxis"]
-        logscale=ax.get("logScale")
-        transform=math.log10 if logscale else float
-        if logscale and min(xs)<=0:
-            raise ValueError("logX 要求正剂量")
-        mn,mx=transform(min(xs)),transform(max(xs))
-        if ax.get("mode")=="manual" and ax.get("min") is not None and ax.get("max") is not None:
-            mn,mx=transform(ax["min"]),transform(ax["max"])
-            if mn>transform(min(xs)) or mx<transform(max(xs)) or mn>=mx:
-                raise ValueError("invalid_x_range")
-        if mx==mn:
-            mn,mx=mn-1,mx+1
-        def x(u):
-            return x0+12+(x1-x0-24)*(transform(u)-mn)/(mx-mn)
-        for i in range(6):
-            val=mn+(mx-mn)*i/5
-            u=10**val if logscale else val
-            line(root,x(u),bottom,x(u),bottom+6,INK,1.4)
-            text(root,x(u),bottom+22,"%.4g"%u,12.5)
+        prior_divs = sum(1 for di in div_indices if di <= i)
+        if horiz:
+            return top + prior_divs * div_extra + pitch * (i + 0.5)
+        return x0 + prior_divs * div_extra + pitch * (i + 0.5)
+
+    def divider_pos(di):
+        prior_divs = sum(1 for d in div_indices if d < di)
+        if horiz:
+            return top + prior_divs * div_extra + pitch * di + div_extra / 2.0
+        return x0 + prior_divs * div_extra + pitch * di + div_extra / 2.0
+
+    font_stack = _font_stack(st["fontFamily"])
+    root = ET.Element("g", fill=st["axisColor"], attrib={"font-family": font_stack})
+    defs_el = ET.Element("defs")
+    pat_cache = set()
+    gid_self = graph["graphId"]
+
+    if show_title:
+        title_cx = (x0 + x1) / 2.0 if (show_legend and leg_pos in ("top_right", "right")) else width / 2.0
+        text(root, title_cx, 28, st["title"], st["titleFontSize"],
+             fill=st["titleColor"], font_weight="bold" if st["titleBold"] else "normal",
+             data_role="chart-title", style="cursor:text")
+
+    ax_color = st["axisLineColor"]
+    ax_w = st["axisLineWidth"]
+    ax_cap = {"stroke_linecap": "round"} if ax_w >= 2.0 else {}
+    tick_weight = "bold" if st.get("tickBold", False) else "normal"
+    t_out, t_in = _tick_offsets(st["tickDirection"], float(st["tickLength"]))
+    t_fs = st["tickFontSize"]
+    g_w_attrs = _dash_attr(st["gridStyle"])
+
+    # Value ticks & gridlines.
+    max_tick = max(ticks) if ticks else None
+    if horiz:
+        for tick in ticks:
+            px = val_map(tick)
+            if st["showGrid"]:
+                line(root, px, top, px, bottom, st["gridColor"], 1.0, **g_w_attrs)
+            line(root, px, bottom - t_in, px, bottom - t_out, ax_color, ax_w, **ax_cap)
+            extra_tick = {"data_role": "y-tick-max", "style": "cursor:text"} if (max_tick is not None and abs(tick - max_tick) <= 1e-9) else {}
+            text(root, px, bottom + max(18, t_fs + 6), tick_labels[tick], t_fs, "middle", fill=st["axisColor"], font_weight=tick_weight, **extra_tick)
     else:
-        for i,name in enumerate(labels):
-            cx=center(i)
-            line(root,cx,bottom,cx,bottom+6,INK,1.4)
-            text(root,cx,bottom+23,name,13,font_weight="600",data_role="group-label",data_group_id=ids[i],data_group_index=i,style="cursor:text")
-    eb_dir=st.get("errorBarDirection","auto")
-    eb_w=st.get("errorBarWidth",1.4)
-    eb_cap=st.get("errorBarCapWidth",7)
-    bs_w=st.get("barStrokeWidth",1.2)
-    pts_group=node(root,"g",data_role="points")
-    eb_group=node(root,"g",data_role="error-bars")
-    for i,(name,style,marks,curve) in enumerate(series):
-        color,shape,lw=style["color"],style["pointShape"],style["lineWidth"]
-        if show_legend:
-            xx,yy=x0+(i%4)*(x1-x0)/4,50+24*(i//4)
-            leg_shape="circle" if shape=="none" else shape
-            if bar:
-                node(root,"rect",x=xx-6,y=yy-5,width=12,height=10,fill=color,fill_opacity=max(0.2,st["barFillOpacity"]),stroke=color,stroke_width=max(0.8,bs_w))
+        for tick in ticks:
+            py = val_map(tick)
+            if st["showGrid"]:
+                line(root, x0, py, x1, py, st["gridColor"], 1.0, **g_w_attrs)
+            line(root, x0 + t_out, py, x0 + t_in, py, ax_color, ax_w, **ax_cap)
+            extra_tick = {"data_role": "y-tick-max", "style": "cursor:text"} if (max_tick is not None and abs(tick - max_tick) <= 1e-9) else {}
+            text(root, x0 - max(10, abs(t_out) + 5), py + t_fs * 0.35, tick_labels[tick], t_fs, "end", fill=st["axisColor"], font_weight=tick_weight, **extra_tick)
+        # Minor ticks (linear or log10 sub-decades).
+        if axis_info["scale"] == "log10" and st["minorTickCount"] > 0:
+            for mv in minor_ticks:
+                py = val_map(mv)
+                line(root, x0 + t_out * 0.55, py, x0 + t_in * 0.55, py, ax_color, max(0.8, ax_w * 0.75))
+        elif st["minorTickCount"] > 0 and not broken_info and len(ticks) >= 2:
+            mt_n = st["minorTickCount"]
+            for idx_t in range(len(ticks) - 1):
+                a_t, b_t = ticks[idx_t], ticks[idx_t + 1]
+                for sub_i in range(1, mt_n + 1):
+                    mv = a_t + (b_t - a_t) * sub_i / (mt_n + 1)
+                    py = val_map(mv)
+                    line(root, x0 + t_out * 0.55, py, x0 + t_in * 0.55, py, ax_color, max(0.8, ax_w * 0.75))
+
+    # Axis titles.
+    ax_weight = "bold" if st["axisLabelBold"] else "normal"
+    if horiz:
+        text(root, (x0 + x1) / 2, height - 14 - bottom_leg_h, st["yLabel"], st["axisLabelFontSize"],
+             fill=st["axisColor"], font_weight=ax_weight, data_role="y-axis-title", style="cursor:text")
+        text(root, 0, 0, st["xLabel"], st["axisLabelFontSize"],
+             fill=st["axisColor"], font_weight=ax_weight, data_role="x-axis-title", style="cursor:text",
+             transform=f"translate(22 {(top + bottom) / 2}) rotate(-90)")
+    else:
+        text(root, (x0 + x1) / 2, height - 14 - bottom_leg_h, st["xLabel"], st["axisLabelFontSize"],
+             fill=st["axisColor"], font_weight=ax_weight, data_role="x-axis-title", style="cursor:text")
+        text(root, 0, 0, st["yLabel"], st["axisLabelFontSize"],
+             fill=st["axisColor"], font_weight=ax_weight, data_role="y-axis-title", style="cursor:text",
+             transform=f"translate(24 {(top + bottom) / 2}) rotate(-90)")
+
+    # Group dividers (faint dashed lines left of marked groups).
+    for di in div_indices:
+        dp = divider_pos(di)
+        if horiz:
+            line(root, x0, dp, x1, dp, "#CBD5E1", 1.0, stroke_dasharray="4,4", data_role="group-divider")
+        else:
+            line(root, dp, top, dp, bottom, "#CBD5E1", 1.0, stroke_dasharray="4,4", data_role="group-divider")
+
+    # Category / X ticks & labels.
+    x_fn = None
+    if xy:
+        ax = st["xAxis"]
+        logscale = ax.get("logScale")
+        transform = math.log10 if logscale else float
+        if logscale and min(xs) <= 0:
+            raise ValueError("logX 要求正剂量")
+        mn, mx = transform(min(xs)), transform(max(xs))
+        if ax.get("mode") == "manual" and ax.get("min") is not None and ax.get("max") is not None:
+            mn, mx = transform(ax["min"]), transform(ax["max"])
+            if mn > transform(min(xs)) or mx < transform(max(xs)) or mn >= mx:
+                raise ValueError("invalid_x_range")
+        if mx == mn:
+            mn, mx = mn - 1, mx + 1
+
+        def x_fn(u):
+            return x0 + 12 + (x1 - x0 - 24) * (transform(u) - mn) / (mx - mn)
+
+        for i in range(6):
+            val = mn + (mx - mn) * i / 5
+            u = 10 ** val if logscale else val
+            px = x_fn(u)
+            line(root, px, bottom - t_in, px, bottom - t_out, ax_color, ax_w, **ax_cap)
+            text(root, px, bottom + max(18, t_fs + 6), "%.4g" % u, t_fs, fill=st["axisColor"], font_weight=tick_weight)
+    elif horiz:
+        for i, name in enumerate(labels):
+            cy = center(i)
+            line(root, x0 + t_out, cy, x0 + t_in, cy, ax_color, ax_w, **ax_cap)
+            text(root, x0 - max(10, abs(t_out) + 5), cy + g_fs * 0.35, name, g_fs, "end",
+                 fill=st["axisColor"], font_weight="bold" if st.get("tickBold") else "600",
+                 data_role="group-label", data_group_id=ids[i], data_group_index=i, style="cursor:text")
+    else:
+        lbl_weight = "bold" if st.get("tickBold") else "600"
+        for i, name in enumerate(labels):
+            cx = center(i)
+            line(root, cx, bottom - t_in, cx, bottom - t_out, ax_color, ax_w, **ax_cap)
+            if label_angle == 45:
+                ly_rot = bottom + max(18, abs(t_out) + 11)
+                text(root, cx + 4, ly_rot, name, g_fs, "end",
+                     fill=st["axisColor"], font_weight=lbl_weight,
+                     transform=f"rotate(-45 {cx + 4:.2f} {ly_rot:.2f})",
+                     data_role="group-label", data_group_id=ids[i], data_group_index=i, style="cursor:text")
+            elif label_angle == 90:
+                text(root, cx + g_fs * 0.35, bottom + max(16, abs(t_out) + 8), name, g_fs, "end",
+                     fill=st["axisColor"], font_weight=lbl_weight,
+                     transform=f"rotate(-90 {cx + g_fs * 0.35:.2f} {bottom + max(16, abs(t_out) + 8):.2f})",
+                     data_role="group-label", data_group_id=ids[i], data_group_index=i, style="cursor:text")
             else:
-                mark(root,xx,yy,4.8,leg_shape,color,max(0.25,st["pointOpacity"]),lw)
-            text(root,xx+11,yy+4.5,name,12.5,"start")
+                text(root, cx, bottom + max(20, abs(t_out) + g_fs + 4), name, g_fs, "middle",
+                     fill=st["axisColor"], font_weight=lbl_weight,
+                     data_role="group-label", data_group_id=ids[i], data_group_index=i, style="cursor:text")
+
+    eb_dir = st.get("errorBarDirection", "auto")
+    eb_cap = st.get("errorBarCapWidth", 7)
+    lw = st["lineWidth"]
+    pts_group = node(root, "g", data_role="points")
+    bars_group = node(root, "g", data_role="series-bars")
+    eb_group = node(root, "g", data_role="error-bars")
+    # Control paint z-order: scatterLayer="below" puts points behind bars/boxes!
+    if st.get("scatterLayer", "above") == "below":
+        root.remove(pts_group)
+        idx_bars = list(root).index(bars_group)
+        root.insert(idx_bars, pts_group)
+
+    # Paired lines layer for before_after.
+    if paired and len(series) >= 2:
+        pair_g = node(bars_group, "g", data_role="pair-lines")
+        row_keys = sorted({pos[0] for gid in ids for pos in data_ordered[gid]["points"]})
+        for rk in row_keys:
+            pts_seq = []
+            for i, gid in enumerate(ids):
+                g_pts = data_ordered[gid]["points"]
+                matches = [v for (r_i, _), v in g_pts.items() if r_i == rk]
+                if matches:
+                    pts_seq.append((center(i), val_map(matches[0])))
+            if len(pts_seq) >= 2:
+                node(pair_g, "path", d="M" + " L".join(f"{px:.2f},{py:.2f}" for px, py in pts_seq),
+                     stroke="#64748B", stroke_opacity="0.7", stroke_width=max(1.0, lw * 0.72), fill="none",
+                     data_role="pair-line")
+
+    violin_fallback_warned = False
+    cap_top_by_idx = {}
+    for i, (gkey, name, rs, marks, curve) in enumerate(series):
         if xy:
             if curve and st["showConfidenceBand"] and "low" in curve[0]:
-                band=[(x(z["x"]),y(z["low"])) for z in curve]+[(x(z["x"]),y(z["high"])) for z in reversed(curve)]
-                node(root,"polygon",points=points(band),fill=color,fill_opacity=.14)
-            path=[(x(c["x"]),y(c["y"])) for c in curve] or [(x(key),y(d["mean"])) for key,_,d,_ in marks]
-            if path:
-                node(root,"path",d="M"+" L".join(points([pt]) for pt in path),stroke=color,stroke_width=lw,fill="none")
-        for key,vals,d,e in marks:
-            mid=x(key) if xy else center(key)+(i-(len(series)-1)/2)*slot if grouped else center(i)
-            m=d["mean"]
-            w=slot*st["barWidthPct"]/100
-            gi=key if (grouped and isinstance(key,int)) else i
-            g_attrs={"data_group_id":ids[gi],"data_group_name":labels[gi],"data_group_index":gi,"data_palette_index":i%len(p_colors)} if (not xy and 0<=gi<len(ids)) else {}
+                band = [(x_fn(z["x"]), val_map(z["low"])) for z in curve] + [(x_fn(z["x"]), val_map(z["high"])) for z in reversed(curve)]
+                node(bars_group, "polygon", points=points(band), fill=rs["fillColor"], fill_opacity=.14)
+            path_pts = [(x_fn(c["x"]), val_map(c["y"])) for c in curve] or [(x_fn(key), val_map(d["mean"])) for key, _, d, _, _ in marks]
+            if path_pts:
+                node(bars_group, "path", d="M" + " L".join(points([pt]) for pt in path_pts),
+                     stroke=rs["fillColor"], stroke_width=lw, fill="none")
+        for key, vals, d, e, _ in marks:
+            mid = x_fn(key) if xy else (center(key) + (i - (len(series) - 1) / 2) * slot if grouped else center(i))
+            m = d["mean"]
+            w_bar = slot * st["barWidthPct"] / 100.0
+            eff_cap = min(eb_cap, w_bar * 0.44) if eb_cap > 12 else eb_cap
+            gi = key if (grouped and isinstance(key, int)) else i
+            g_attrs = {"data_group_id": ids[gi], "data_group_name": labels[gi], "data_group_index": gi,
+                       "data_palette_index": orig_pos[ids[gi]] % len(palette["colors"])} if (not xy and 0 <= gi < len(ids)) else {}
+            fill_ref = rs["fillColor"]
+            if (bar or box or violin) and rs["pattern"] != "none":
+                pat_id = _ensure_pattern(defs_el, gid_self, gkey, rs["pattern"], rs["patternColor"], rs["fillColor"], pat_cache)
+                if pat_id:
+                    fill_ref = f"url(#{pat_id})"
+            bs_w = rs["borderWidth"]
+            bs_dash = _dash_attr(rs["borderStyle"])
+            stroke_col = rs["borderColor"] if bs_w > 0 else "none"
+
             if bar:
-                node(root,"rect",x=mid-w/2,y=min(y(m),y(0)),width=w,height=abs(y(m)-y(0)),
-                     fill=color,fill_opacity=st["barFillOpacity"],stroke=color,stroke_width=bs_w,data_role="bar",**g_attrs)
+                if horiz:
+                    bx = min(val_map(m), val_map(val_base))
+                    bw = abs(val_map(m) - val_map(val_base))
+                    node(bars_group, "rect", x=bx, y=mid - w_bar / 2, width=max(0.5, bw), height=w_bar,
+                         fill=fill_ref, fill_opacity=rs["fillOpacity"],
+                         stroke=stroke_col, stroke_width=bs_w, **bs_dash, data_role="bar", **g_attrs)
+                    if broken_info and min(bx, bx + bw) < broken_info["lowEdge"] and max(bx, bx + bw) > broken_info["highEdge"]:
+                        node(bars_group, "rect", x=broken_info["lowEdge"], y=mid - w_bar / 2 - 1,
+                             width=broken_info["gapPx"], height=w_bar + 2, fill="#FFFFFF", stroke="none")
+                        _draw_break_slashes(bars_group, (broken_info["lowEdge"] + broken_info["highEdge"]) / 2.0, mid, True, min(w_bar * 0.45, 7), rs["borderColor"], max(1.0, bs_w * 0.85))
+                else:
+                    by = min(val_map(m), val_map(val_base))
+                    bh = abs(val_map(m) - val_map(val_base))
+                    node(bars_group, "rect", x=mid - w_bar / 2, y=by, width=w_bar, height=max(0.5, bh),
+                         fill=fill_ref, fill_opacity=rs["fillOpacity"],
+                         stroke=stroke_col, stroke_width=bs_w, **bs_dash, data_role="bar", **g_attrs)
+                    if broken_info and by < broken_info["highEdge"] and (by + bh) > broken_info["lowEdge"]:
+                        node(bars_group, "rect", x=mid - w_bar / 2 - 1, y=broken_info["highEdge"],
+                             width=w_bar + 2, height=broken_info["gapPx"], fill="#FFFFFF", stroke="none")
+                        _draw_break_slashes(bars_group, mid, (broken_info["lowEdge"] + broken_info["highEdge"]) / 2.0, False, min(w_bar * 0.45, 7), rs["borderColor"], max(1.0, bs_w * 0.85))
+                if e:
+                    up_only = (eb_dir == "up" or (eb_dir == "auto" and m >= val_base))
+                    down_only = (eb_dir == "down")
+                    if up_only:
+                        lo_v, hi_v = (m - e, m) if m < val_base else (m, m + e)
+                        caps = [lo_v] if m < val_base else [hi_v]
+                    elif down_only:
+                        lo_v, hi_v = (m, m + e) if m < val_base else (m - e, m)
+                        caps = [hi_v] if m < val_base else [lo_v]
+                    else:
+                        lo_v, hi_v = m - e, m + e
+                        caps = [lo_v, hi_v]
+                    if horiz:
+                        line(eb_group, val_map(lo_v), mid, val_map(hi_v), mid, rs["errorBarColor"], rs["errorBarWidth"], stroke_linecap="round")
+                        for cv in caps:
+                            line(eb_group, val_map(cv), mid - eff_cap, val_map(cv), mid + eff_cap, rs["errorBarColor"], rs["errorBarWidth"], stroke_linecap="round")
+                    else:
+                        line(eb_group, mid, val_map(lo_v), mid, val_map(hi_v), rs["errorBarColor"], rs["errorBarWidth"], stroke_linecap="round")
+                        for cv in caps:
+                            line(eb_group, mid - eff_cap, val_map(cv), mid + eff_cap, val_map(cv), rs["errorBarColor"], rs["errorBarWidth"], stroke_linecap="round")
+                    if not horiz and not grouped:
+                        cap_top_by_idx[gi] = val_map(max(hi_v, m))
+                elif not horiz and not grouped:
+                    cap_top_by_idx[gi] = val_map(m)
+
             if box:
-                line(eb_group,mid,y(min(vals)),mid,y(max(vals)),color,eb_w)
-                for v in (min(vals),max(vals)):
-                    line(eb_group,mid-min(w/4,eb_cap*1.4),y(v),mid+min(w/4,eb_cap*1.4),y(v),color,eb_w)
-                node(root,"rect",x=mid-w/2,y=y(d["q3"]),width=w,height=max(1,y(d["q1"])-y(d["q3"])),
-                     fill=color,fill_opacity=st["barFillOpacity"],stroke=color,stroke_width=max(0.8,bs_w),data_role="box",**g_attrs)
-                line(root,mid-w/2,y(d["median"]),mid+w/2,y(d["median"]),INK,max(1.6,bs_w+0.4))
-                if shape!="none":
-                    offsets=_beeswarm_offsets(vals,y,min(w*0.34,22),style["pointSize"])
-                    for off,v in zip(offsets,vals):
-                        mark(pts_group,mid+off,y(v),style["pointSize"],shape,color,st["pointOpacity"],lw,role="point")
-                continue
-            if not bar and not xy:
-                line(root,mid-w/2,y(m),mid+w/2,y(m),color,max(2.0,lw))
-            if e:
-                up_only=(eb_dir=="up" or (eb_dir=="auto" and bar and m>=0))
-                lo_v = m if up_only else (m - e)
-                hi_v = (m - e) if (up_only and m < 0) else (m + e)
-                if up_only and m < 0:
-                    lo_v, hi_v = m - e, m
-                line(eb_group,mid,y(lo_v),mid,y(hi_v),INK,eb_w)
-                caps = [lo_v] if (up_only and m < 0) else ([hi_v] if up_only else [lo_v, hi_v])
-                for v in caps:
-                    line(eb_group,mid-eb_cap,y(v),mid+eb_cap,y(v),INK,eb_w)
-            if shape!="none":
-                offsets=[0.0]*len(vals) if xy else _beeswarm_offsets(vals,y,min(w*0.36,26),style["pointSize"])
-                for off,v in zip(offsets,vals):
-                    mark(pts_group,mid+off,y(v),style["pointSize"],shape,color,st["pointOpacity"],lw,role="point")
-    sig_group=node(root,"g",data_role="sig-brackets")
-    if bars:
-        max_level=max(level for _,_,level,_ in bars)
-        min_allowed_off=24.0-(top-14-max_level*22)
-        eff_sig_off=max(sig_off,min_allowed_off)
-        for i,j,level,label in bars:
-            yy=top-14-level*22+eff_sig_off
-            left,right=center(i),center(j)
-            node(sig_group,"path",d=f"M{left} {yy+6}V{yy}H{right}v6",stroke=INK,stroke_width=1.25,fill="none",data_layer=level)
-            text(sig_group,(left+right)/2,yy-4,label,12.5,font_weight="600")
-    return root,width,height,len(bars),extent
+                line(eb_group, mid, val_map(min(vals)), mid, val_map(max(vals)), rs["errorBarColor"], rs["errorBarWidth"])
+                for cv in (min(vals), max(vals)):
+                    line(eb_group, mid - min(w_bar / 4, eb_cap * 1.4), val_map(cv), mid + min(w_bar / 4, eb_cap * 1.4), val_map(cv), rs["errorBarColor"], rs["errorBarWidth"])
+                node(bars_group, "rect", x=mid - w_bar / 2, y=val_map(d["q3"]), width=w_bar, height=max(1.0, val_map(d["q1"]) - val_map(d["q3"])),
+                     fill=fill_ref, fill_opacity=rs["fillOpacity"],
+                     stroke=stroke_col, stroke_width=max(0.8, bs_w), **bs_dash, data_role="box", **g_attrs)
+                line(bars_group, mid - w_bar / 2, val_map(d["median"]), mid + w_bar / 2, val_map(d["median"]), INK, max(1.6, bs_w + 0.4))
+
+            if violin:
+                arr = np.asarray(vals, dtype=float)
+                if len(arr) >= 3 and float(np.ptp(arr)) > 1e-12:
+                    v_d = _violin_path(arr, mid, val_map, min(w_bar * 0.48, 38.0))
+                    if v_d:
+                        node(bars_group, "path", d=v_d, fill=fill_ref, fill_opacity=rs["fillOpacity"],
+                             stroke=stroke_col, stroke_width=max(0.8, bs_w), **bs_dash, data_role="violin", **g_attrs)
+                        q1, med, q3 = [float(x) for x in np.percentile(arr, [25, 50, 75])]
+                        line(eb_group, mid, val_map(q1), mid, val_map(q3), rs["errorBarColor"], max(2.2, rs["errorBarWidth"] + 0.8))
+                        node(eb_group, "circle", cx=mid, cy=val_map(med), r=3.0, fill="#FFFFFF", stroke=rs["errorBarColor"], stroke_width=1.2)
+                    else:
+                        violin_fallback_warned = True
+                else:
+                    if not violin_fallback_warned:
+                        notices.append("小提琴图有分组样本量 < 3 或零方差，已降级为散点 + 中位数")
+                        violin_fallback_warned = True
+                    line(bars_group, mid - w_bar * 0.34, val_map(d["median"]), mid + w_bar * 0.34, val_map(d["median"]),
+                         rs["borderColor"], max(2.0, bs_w + 0.5), data_role="violin-fallback", **g_attrs)
+
+            if not bar and not box and not violin and not xy and not paired:
+                line(bars_group, mid - w_bar / 2, val_map(m), mid + w_bar / 2, val_map(m),
+                     rs["borderColor"] if rs["fillColor"] == "#FFFFFF" else rs["fillColor"], max(2.0, lw))
+                if e:
+                    up_only = (eb_dir == "up")
+                    down_only = (eb_dir == "down")
+                    lo_v = m if up_only else (m - e)
+                    hi_v = m if down_only else (m + e)
+                    line(eb_group, mid, val_map(lo_v), mid, val_map(hi_v), rs["errorBarColor"], rs["errorBarWidth"])
+                    caps = [hi_v] if up_only else ([lo_v] if down_only else [lo_v, hi_v])
+                    for cv in caps:
+                        line(eb_group, mid - eb_cap, val_map(cv), mid + eb_cap, val_map(cv), rs["errorBarColor"], rs["errorBarWidth"])
+
+            if not bar_only and rs["pointShape"] != "none":
+                p_off = [0.0] * len(vals) if (xy or paired) else _jitter_offsets(
+                    vals, val_map, min(w_bar * 0.36, 26.0), rs["pointSize"], st["jitterMode"], f"{gid_self}|{gkey}|{key}"
+                )
+                pt_extra = {"data_group_id": ids[gi], "data_group_index": gi} if (not xy and 0 <= gi < len(ids)) else None
+                for off, v in zip(p_off, vals):
+                    if horiz:
+                        mark(pts_group, val_map(v), mid + off, rs["pointSize"], rs["pointShape"],
+                             rs["pointFillColor"], rs["pointOpacity"], lw, role="point",
+                             border_color=rs["pointBorderColor"], border_width=rs["pointBorderWidth"], extra_attrs=pt_extra)
+                    else:
+                        mark(pts_group, mid + off, val_map(v), rs["pointSize"], rs["pointShape"],
+                             rs["pointFillColor"], rs["pointOpacity"], lw, role="point",
+                             border_color=rs["pointBorderColor"], border_width=rs["pointBorderWidth"], extra_attrs=pt_extra)
+
+    # Render axes frame after bars so thick bottom X-axis seals cleanly over white bar bottom edges.
+    _render_frame(root, x0, x1, top, bottom, st["frameStyle"], ax_color, ax_w, broken_info, horiz=horiz)
+
+    # Legend rendering with resolved swatch fill, pattern & border.
+    if show_legend and series:
+        leg_g = node(root, "g", data_role="legend", data_legend_pos=leg_pos)
+        is_bar_leg = bar or box or violin
+        leg_weight = "bold" if st.get("legendBold", False) else "normal"
+        sw_half = leg_sw_w / 2.0
+        txt_off = leg_sw_w + (12.0 if is_rect_leg else 9.0)
+        if leg_pos == "top_right":
+            lx = x1 + (26 * nlevels if horiz else 0) + leg_gap_x
+            ly0 = top + (14 if not is_rect_leg else 10)
+            for i, (gkey, name, rs, _, _) in enumerate(series):
+                ly = ly0 + i * leg_row_step
+                _draw_legend_swatch(leg_g, lx + sw_half, ly, rs, sw_shape, is_bar_leg, defs_el, gid_self, gkey, pat_cache, lw)
+                text(leg_g, lx + txt_off, ly + leg_fs * 0.34, name, leg_fs, "start", fill=st["axisColor"], font_weight=leg_weight)
+        elif leg_pos == "right":
+            lx = x1 + (26 * nlevels if horiz else 0) + leg_gap_x
+            block_h = max(0, (len(series) - 1) * leg_row_step)
+            ly0 = max(top + 14, (top + bottom - block_h) / 2.0)
+            for i, (gkey, name, rs, _, _) in enumerate(series):
+                ly = ly0 + i * leg_row_step
+                _draw_legend_swatch(leg_g, lx + sw_half, ly, rs, sw_shape, is_bar_leg, defs_el, gid_self, gkey, pat_cache, lw)
+                text(leg_g, lx + txt_off, ly + leg_fs * 0.34, name, leg_fs, "start", fill=st["axisColor"], font_weight=leg_weight)
+        elif leg_pos == "bottom":
+            col_w = (x1 - x0) / min(4, max(1, len(series)))
+            for i, (gkey, name, rs, _, _) in enumerate(series):
+                lx = x0 + (i % 4) * col_w
+                ly = height - bottom_leg_h + 10 + leg_row_step * (i // 4)
+                _draw_legend_swatch(leg_g, lx + sw_half, ly, rs, sw_shape, is_bar_leg, defs_el, gid_self, gkey, pat_cache, lw)
+                text(leg_g, lx + txt_off, ly + leg_fs * 0.34, name, leg_fs, "start", fill=st["axisColor"], font_weight=leg_weight)
+        elif leg_pos == "inside":
+            ox, oy = float(st.get("legendOffsetX") or 0.0), float(st.get("legendOffsetY") or 0.0)
+            lx = x1 - 122 + ox
+            ly0 = top + 16 + oy
+            leg_g.set("style", "cursor:grab")
+            node(leg_g, "rect", x=lx - 8, y=ly0 - 12, width=124, height=len(series) * 20 + 10,
+                 fill="#FFFFFF", fill_opacity="0.88", stroke="#E2E8F0", stroke_width="0.9", rx="4")
+            for i, (gkey, name, rs, _, _) in enumerate(series):
+                ly = ly0 + i * 20
+                _draw_legend_swatch(leg_g, lx + 6, ly, rs, sw_shape, is_bar_leg, defs_el, gid_self, gkey, pat_cache, lw)
+                text(leg_g, lx + 18, ly + 4, name, 11.5, "start", fill=st["axisColor"], font_weight=leg_weight)
+        else:
+            for i, (gkey, name, rs, _, _) in enumerate(series):
+                xx = x0 + (i % 4) * (x1 - x0) / 4
+                yy = (50 if show_title else 18) + leg_row_step * (i // 4)
+                _draw_legend_swatch(leg_g, xx + (sw_half if is_rect_leg else 0), yy, rs, sw_shape, is_bar_leg, defs_el, gid_self, gkey, pat_cache, lw)
+                text(leg_g, xx + (txt_off if is_rect_leg else 12), yy + 4.5, name, 12.5, "start", fill=st["axisColor"], font_weight=leg_weight)
+
+    # Significance annotations: classic brackets OR direct-above-bar stars (no bracket!).
+    sig_group = node(root, "g", data_role="sig-brackets", data_sig_layout=sig_layout)
+    if bars_sig:
+        if sig_layout == "above_bar" and not horiz and not grouped:
+            ctrl_i = next((k for k, nm in enumerate(labels) if _is_control_name(nm)), 0)
+            stack_counts = {}
+            for i, j, level, label in bars_sig:
+                tgt = j if i == ctrl_i else (i if j == ctrl_i else j)
+                if tgt not in cap_top_by_idx:
+                    continue
+                sk = stack_counts.get(tgt, 0)
+                stack_counts[tgt] = sk + 1
+                is_stars_only = (st.get("bracketStyle") == "stars")
+                sy = cap_top_by_idx[tgt] + (1.0 if is_stars_only else -5.0) - sk * (16.0 if is_stars_only else 14.0) + sig_off
+                sy = max(14.0, sy)
+                text(sig_group, center(tgt), sy, label, 20.0 if is_stars_only else 12.0,
+                     fill=st["errorBarColor"], font_weight="bold", data_role="sig-star", data_group_index=tgt)
+        elif horiz:
+            for i, j, level, label in bars_sig:
+                xx = x1 + 14 + level * 22
+                y_a, y_b = center(i), center(j)
+                node(sig_group, "path", d=f"M{xx - 6} {y_a}H{xx}V{y_b}h-6", stroke=st["errorBarColor"], stroke_width=1.25, fill="none", data_layer=level)
+                text(sig_group, xx + 6, (y_a + y_b) / 2 + 4, label, 11.5, "start", fill=st["errorBarColor"], font_weight="bold")
+        else:
+            max_level = max(level for _, _, level, _ in bars_sig)
+            min_allowed_off = 24.0 - (top - 14 - max_level * 22)
+            eff_sig_off = max(sig_off, min_allowed_off)
+            for i, j, level, label in bars_sig:
+                yy = top - 14 - level * 22 + eff_sig_off
+                left, right = center(i), center(j)
+                node(sig_group, "path", d=f"M{left} {yy + 6}V{yy}H{right}v6", stroke=INK, stroke_width=1.25, fill="none", data_layer=level)
+                text(sig_group, (left + right) / 2, yy - 4, label, 12.5, fill=INK, font_weight="600")
+
+    if pat_cache:
+        root.insert(0, defs_el)
+    # Guarantee every <text> / <tspan> carries an explicit inline canonical font-family for AI/PPT/Keynote import.
+    for _el in root.iter():
+        if _el.tag in ("text", "tspan"):
+            _el.set("font-family", font_stack)
+    graph["notices"] = notices
+    graph["warning"] = " · ".join(notices) if notices else None
+    source = a.get("engineProvenance") if a.get("status") == "ok" else None
+    prov_meta = source or provenance("scipy.stats.gaussian_kde+numpy.percentile" if violin else "numpy.mean/std", ddof=1)
+    ET.SubElement(root, "metadata").text = json.dumps({"engineProvenance": prov_meta, "notices": notices}, ensure_ascii=False)
+    return root, width, height, len(bars_sig), extent
 
 
-def sheet(s,f):
-    parts=[]
-    available=[]
-    total=0
+def sheet(s, f):
+    parts = []
+    available = []
+    total = 0
     for slot in f["slots"]:
         if slot["graphId"]:
-            graph=find(s["graphs"],"graphId",slot["graphId"])
-            part=draw(s,graph)
+            graph = find(s["graphs"], "graphId", slot["graphId"])
+            part = draw(s, graph)
             available.extend(part[4])
             parts.append(part)
-            total+=part[3]
+            total += part[3]
         else:
             parts.append(None)
-    scale=min(12,4800/max(f["widthMm"],f["heightMm"]))
-    w,h=f["widthMm"]*scale,f["heightMm"]*scale
-    title=f["title"]
-    root=ET.Element("g",fill=INK)
+    scale = min(12, 4800 / max(f["widthMm"], f["heightMm"]))
+    w, h = f["widthMm"] * scale, f["heightMm"] * scale
+    title = f["title"]
+    root = ET.Element("g", fill=INK, attrib={"font-family": "Arial"})
     if not available:
-        text(root,w/2,24,title,20)
-        return root,w,h,0,[]
-    # C06 requires real nonempty points for every layout slot. Empty slots share
-    # the sheet extent for geometry only and emit no observations.
-    panels=[dict(points=[min(p[4]),max(p[4])] if p else [min(available),max(available)]) for p in parts]
-    record=build_figure(panels,None,{},width=w,height=h,rows=f["rows"],cols=f["cols"],
-                        margin=f["marginMm"]*scale,gap=f["gapMm"]*scale,figure_id=f["figureId"])
-    record=update_figure_title(record,title or "Figure")
-    export=export_figure_svg(record)
-    text(root,w/2,24,title,22,font_weight="bold")
-    style=f["labelStyle"]
-    size=style["fontSizePt"]*25.4/72*scale
-    for slot,panel,part in zip(f["slots"],record["panels"],parts):
+        text(root, w / 2, 24, title, 20, font_family="Arial")
+        return root, w, h, 0, []
+    panels = [dict(points=[min(p[4]), max(p[4])] if p else [min(available), max(available)]) for p in parts]
+    record = build_figure(panels, None, {}, width=w, height=h, rows=f["rows"], cols=f["cols"],
+                          margin=f["marginMm"] * scale, gap=f["gapMm"] * scale, figure_id=f["figureId"])
+    record = update_figure_title(record, title or "Figure")
+    export = export_figure_svg(record)
+    text(root, w / 2, 24, title, 22, font_weight="bold", font_family="Arial")
+    style = f["labelStyle"]
+    size = style["fontSizePt"] * 25.4 / 72 * scale
+    for slot, panel, part in zip(f["slots"], record["panels"], parts):
         if not part:
             continue
-        rect=panel["rect"]
-        x,y=rect["x"],rect["y"]
-        inset=size if style["position"]=="top-left" else 0
-        factor=min((rect["width"]-inset)/part[1],rect["height"]/part[2])
-        if factor<=0:
+        rect = panel["rect"]
+        x, y = rect["x"], rect["y"]
+        inset = size if style["position"] == "top-left" else 0
+        factor = min((rect["width"] - inset) / part[1], rect["height"] / part[2])
+        if factor <= 0:
             raise ValueError("panel_too_small")
-        dx=x+inset+(rect["width"]-inset-part[1]*factor)/2
-        dy=y+(rect["height"]-part[2]*factor)/2
-        node(root,"g",transform=f"translate({dx} {dy}) scale({factor})").append(part[0])
-        text(root,x,y+size,slot["label"],size,"start",font_weight="bold" if style["bold"] else "normal")
-    return root,export["width"],export["height"],total,available
+        dx = x + inset + (rect["width"] - inset - part[1] * factor) / 2
+        dy = y + (rect["height"] - part[2] * factor) / 2
+        node(root, "g", transform=f"translate({dx} {dy}) scale({factor})").append(part[0])
+        text(root, x, y + size, slot["label"], size, "start", font_weight="bold" if style["bold"] else "normal", font_family="Arial")
+    return root, export["width"], export["height"], total, available
 
 
-def layout(f,p):
-    preset=p.get("preset",f.get("preset","2x2"))
-    r,c=(p.get("rows"),p.get("cols")) if preset=="custom" else map(int,preset.split("x"))
-    if min(r,c)<1 or not 2<=r*c<=12:
+def layout(f, p):
+    preset = p.get("preset", f.get("preset", "2x2"))
+    r, c = (p.get("rows"), p.get("cols")) if preset == "custom" else map(int, preset.split("x"))
+    if min(r, c) < 1 or not 2 <= r * c <= 12:
         raise ValueError("invalid_panel_count")
-    prev=f.get("slots",[])
-    if any(v["graphId"] for v in prev[r*c:]):
+    prev = f.get("slots", [])
+    if any(v["graphId"] for v in prev[r * c:]):
         raise ValueError("请先清空超出新网格的槽位")
-    slots=[]
-    for i in range(r*c):
-        label=chr(65+i)
-        slots.append(dict(slotId=label,label=label,row=i//c+1,col=i%c+1,graphId=prev[i]["graphId"] if i<len(prev) else None))
+    slots = []
+    for i in range(r * c):
+        label = chr(65 + i)
+        slots.append(dict(slotId=label, label=label, row=i // c + 1, col=i % c + 1, graphId=prev[i]["graphId"] if i < len(prev) else None))
     for v in p.get("slots") or []:
-        find(slots,"slotId",v.get("slotId") or chr(65+(v["row"]-1)*c+v["col"]-1))["graphId"]=v["graphId"]
-    f.update(preset=preset,rows=r,cols=c,slots=slots,heightMm=p.get("heightMm") or 95*r)
+        find(slots, "slotId", v.get("slotId") or chr(65 + (v["row"] - 1) * c + v["col"] - 1))["graphId"] = v["graphId"]
+    f.update(preset=preset, rows=r, cols=c, slots=slots, heightMm=p.get("heightMm") or 95 * r)
 
 
-def change_figure(s,op,p):
-    if op=="create":
-        f=dict(figureId=uid("figure"),title=p.get("title") or "Figure "+str(len(s["figures"])+1),
-               widthMm=p.get("widthMm") or 175,gapMm=5,marginMm=6,
-               labelStyle=dict(case="upper",position="top-left",fontSizePt=11,bold=True))
-        layout(f,p)
+def change_figure(s, op, p):
+    if op == "create":
+        f = dict(figureId=uid("figure"), title=p.get("title") or "Figure " + str(len(s["figures"]) + 1),
+                 widthMm=p.get("widthMm") or 175, gapMm=5, marginMm=6,
+                 labelStyle=dict(case="upper", position="top-left", fontSizePt=11, bold=True))
+        layout(f, p)
         s["figures"].append(f)
     else:
-        f=find(s["figures"],"figureId",p["figureId"])
-        if op!="update":
+        f = find(s["figures"], "figureId", p["figureId"])
+        if op != "update":
             return f
-        q=p.get("payload",{})
-        action=p["op"]
+        q = p.get("payload", {})
+        action = p["op"]
+
         def slot(key):
-            return find(f["slots"],"slotId",q[key])
-        if action=="delete_figure":
+            return find(f["slots"], "slotId", q[key])
+
+        if action == "delete_figure":
             s["figures"].remove(f)
             return None
-        elif action=="duplicate_figure":
-            dup=deepcopy(f)
-            dup["figureId"]=uid("figure")
-            existing={x.get("title") for x in s["figures"]}
-            base=(f["title"]+" 副本")[:72]
-            name=base
-            idx=2
+        elif action == "duplicate_figure":
+            dup = deepcopy(f)
+            dup["figureId"] = uid("figure")
+            existing = {x.get("title") for x in s["figures"]}
+            base = (f["title"] + " 副本")[:72]
+            name = base
+            idx = 2
             while name in existing:
-                name=f"{base} ({idx})"[:80]
-                idx+=1
-            dup["title"]=name
+                name = f"{base} ({idx})"[:80]
+                idx += 1
+            dup["title"] = name
             s["figures"].append(dup)
             return dup
-        elif action=="update_meta":
-            for key in ("title","widthMm","heightMm","gapMm","marginMm"):
+        elif action == "update_meta":
+            for key in ("title", "widthMm", "heightMm", "gapMm", "marginMm"):
                 if key in q:
-                    f[key]=q[key]
-            f["labelStyle"].update(q.get("labelStyle",{}))
-        elif action=="set_preset":
-            layout(f,q)
-        elif action=="swap_slots":
-            a,b=slot("slotA"),slot("slotB")
-            a["graphId"],b["graphId"]=b["graphId"],a["graphId"]
-        elif action in ("clear_slot","assign_slot"):
-            slot("slotId")["graphId"]=None if action=="clear_slot" else q["graphId"]
+                    f[key] = q[key]
+            f["labelStyle"].update(q.get("labelStyle", {}))
+        elif action == "set_preset":
+            layout(f, q)
+        elif action == "swap_slots":
+            a, b = slot("slotA"), slot("slotB")
+            a["graphId"], b["graphId"] = b["graphId"], a["graphId"]
+        elif action in ("clear_slot", "assign_slot"):
+            slot("slotId")["graphId"] = None if action == "clear_slot" else q["graphId"]
         else:
             raise ValueError("invalid_figure_operation")
-    if not 20<=f["widthMm"]<=420 or not 20<=f["heightMm"]<=1000 or not 4<=f["labelStyle"]["fontSizePt"]<=36:
+    if not 20 <= f["widthMm"] <= 420 or not 20 <= f["heightMm"] <= 1000 or not 4 <= f["labelStyle"]["fontSizePt"] <= 36:
         raise ValueError("invalid_figure_size")
     for z in f["slots"]:
-        z["label"]=z["slotId"].lower() if f["labelStyle"]["case"]=="lower" else z["slotId"]
-    f["figureRevision"]="f"+str(int(f.get("figureRevision","f0")[1:])+1)
+        z["label"] = z["slotId"].lower() if f["labelStyle"]["case"] == "lower" else z["slotId"]
+    f["figureRevision"] = "f" + str(int(f.get("figureRevision", "f0")[1:]) + 1)
     return f
 
 
-def write(root,name,blob):
-    directory=root/"exports"
-    if root.resolve()!=root or directory.is_symlink():
+def write(root, name, blob):
+    directory = root / "exports"
+    if root.resolve() != root or directory.is_symlink():
         raise ValueError("symlink_not_allowed")
-    directory.mkdir(exist_ok=True)
-    stem=re.sub(r'[^\w .−-]',"_",re.sub(r'(?i)\.svg$',"",name)).strip(". ")[:70] or "Figure"
-    fd=os.open(directory,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
-    try:
-        for i in range(1,10001):
-            filename=stem+("-"+str(i) if i>1 else "")+".svg"
-            try:
-                fp=os.open(filename,os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_WRONLY,0o600,dir_fd=fd)
-            except FileExistsError:
-                continue
-            with os.fdopen(fp,"wb") as f:
-                f.write(blob)
-            return str(directory/filename)
-        raise ValueError("filename_conflict")
-    finally:
-        os.close(fd)
+    stem = _sanitize_stem(re.sub(r"(?i)\.svg$", "", name) or "Figure")
+    return str(_publish(directory, stem, ".svg", blob))
 
 
-def chart(s,k,op,p,out,root):
-    change=op in ("create","update","update_style")
-    if k=="figure":
-        obj=change_figure(s,op,p)
+def _merge_style_patch(style_obj, patch):
+    for field, value in patch.items():
+        if field in ("xAxis", "yAxis", "significanceVisibility") and isinstance(value, dict):
+            style_obj[field] = {**style_obj.get(field, {}), **value}
+        elif field == "seriesOverrides" and isinstance(value, dict):
+            cur = deepcopy(style_obj.get("seriesOverrides") or {})
+            for gkey, ov in value.items():
+                if ov is None:
+                    cur.pop(gkey, None)
+                    continue
+                if not isinstance(ov, dict):
+                    raise ValueError("invalid_seriesOverrides")
+                merged_g = dict(cur.get(gkey) or {})
+                for ok, ovar in ov.items():
+                    if ovar is None:
+                        merged_g.pop(ok, None)
+                    else:
+                        merged_g[ok] = ovar
+                if merged_g:
+                    cur[gkey] = merged_g
+                else:
+                    cur.pop(gkey, None)
+            style_obj["seriesOverrides"] = cur
+        else:
+            style_obj[field] = deepcopy(value)
+
+
+def chart(s, k, op, p, out, root):
+    change = op in ("create", "update", "update_style")
+    if k == "figure":
+        obj = change_figure(s, op, p)
         if obj is None:
-            out.update(svg=None,svgSha256=None)
-            return None,True
-        part=sheet(s,obj)
-        out["panelCount"]=sum(bool(v["graphId"]) for v in obj["slots"])
-        if not out["panelCount"] and op=="export_svg" and p.get("writeToProject",True):
+            out.update(svg=None, svgSha256=None)
+            return None, True
+        part = sheet(s, obj)
+        out["panelCount"] = sum(bool(v["graphId"]) for v in obj["slots"])
+        if not out["panelCount"] and op == "export_svg" and p.get("writeToProject", True):
             raise ValueError("empty_figure_slots")
-        name=obj["title"]
+        name = obj["title"]
     else:
-        if op!="render" and not p.get("graphId"):
+        if op != "render" and not p.get("graphId"):
             raise ValueError("graph_not_found")
         if p.get("graphId"):
-            obj=find(s["graphs"],"graphId",p["graphId"])
-            g_action=p.get("action")
-            if g_action=="delete":
-                used=sum(1 for f in s["figures"] if any(z["graphId"]==obj["graphId"] for z in f["slots"]))
+            obj = find(s["graphs"], "graphId", p["graphId"])
+            g_action = p.get("action")
+            if g_action == "delete":
+                used = sum(1 for f in s["figures"] if any(z["graphId"] == obj["graphId"] for z in f["slots"]))
                 if used:
                     raise ValueError(f"该图表仍被 {used} 个多图拼版引用，请先从拼版槽位移除")
                 s["graphs"].remove(obj)
-                out.update(svg=None,svgSha256=None)
-                return None,True
-            if g_action=="duplicate":
-                dup=deepcopy(obj)
-                dup["graphId"]=uid("graph")
-                existing={x.get("name") for x in s["graphs"]}
-                base=(obj["name"]+" 副本")[:72]
-                name=base
-                idx=2
+                out.update(svg=None, svgSha256=None)
+                return None, True
+            if g_action == "duplicate":
+                dup = deepcopy(obj)
+                dup["graphId"] = uid("graph")
+                existing = {x.get("name") for x in s["graphs"]}
+                base = (obj["name"] + " 副本")[:72]
+                name = base
+                idx = 2
                 while name in existing:
-                    name=f"{base} ({idx})"[:80]
-                    idx+=1
-                dup["name"]=name
+                    name = f"{base} ({idx})"[:80]
+                    idx += 1
+                dup["name"] = name
                 s["graphs"].append(dup)
-                part=draw(s,dup)
-                content,w,h,n,_=part
-                doc=ET.Element("svg",xmlns="http://www.w3.org/2000/svg",viewBox=f"0 0 {w} {h}",width="85mm",height=f"{85*h/w:.9g}mm")
-                node(doc,"title").text=dup["style"]["title"]
-                node(doc,"desc").text="Prism · "+dup["style"]["chartType"]
-                node(doc,"rect",width=w,height=h,fill="white")
+                part = draw(s, dup)
+                content, w, h, n, _ = part
+                doc = ET.Element("svg", xmlns="http://www.w3.org/2000/svg", viewBox=f"0 0 {w} {h}", width="85mm", height=f"{85 * h / w:.9g}mm")
+                node(doc, "title").text = dup["style"]["title"]
+                node(doc, "desc").text = "Prism · " + dup["style"]["chartType"]
+                node(doc, "rect", width=w, height=h, fill="white")
                 doc.append(content)
-                svg=ET.tostring(doc,encoding="unicode").replace("http:","&#104;ttp:").replace("https:","&#104;ttps:")
-                dup["svgSha256"]=hashlib.sha256(svg.encode()).hexdigest()
-                out.update(svg=svg,svgSha256=dup["svgSha256"],bracketCount=n,widthMm=85,heightMm=85*h/w,warning=dup.get("warning"),savedPath=None,originalsUnchanged=True)
-                return dup,True
-            if g_action=="rename":
-                new_name=p.get("name","")
-                if not isinstance(new_name,str) or not new_name.strip() or len(new_name)>80:
+                svg = ET.tostring(doc, encoding="unicode").replace("http:", "&#104;ttp:").replace("https:", "&#104;ttps:")
+                dup["svgSha256"] = hashlib.sha256(svg.encode()).hexdigest()
+                out.update(svg=svg, svgSha256=dup["svgSha256"], bracketCount=n, widthMm=85, heightMm=85 * h / w,
+                           warning=dup.get("warning"), notices=dup.get("notices", []), savedPath=None, originalsUnchanged=True)
+                return dup, True
+            if g_action == "rename":
+                new_name = p.get("name", "")
+                if not isinstance(new_name, str) or not new_name.strip() or len(new_name) > 80:
                     raise ValueError("invalid_table_name")
-                obj["name"]=new_name.strip()
-                part=draw(s,obj)
-                name=obj["style"]["title"]
-                change=True
+                obj["name"] = new_name.strip()
+                part = draw(s, obj)
+                name = obj["style"]["title"]
+                change = True
         else:
-            t=find(s["tables"],"tableId",p["tableId"])
-            typ=dict(column="bar_scatter",grouped="grouped_bar_scatter",xy="xy_line_fit")[t["kind"]]
-            obj=dict(graphId=uid("graph"),tableId=t["tableId"],analysisId=p.get("analysisId"),name=t["name"],
-                     style=dict(STYLE,chartType=typ,title=t["name"]))
+            t = find(s["tables"], "tableId", p["tableId"])
+            typ = dict(column="bar_scatter", grouped="grouped_bar_scatter", xy="xy_line_fit")[t["kind"]]
+            st0 = deepcopy(STYLE)
+            st0["chartType"] = typ
+            st0["title"] = t["name"]
+            obj = dict(graphId=uid("graph"), tableId=t["tableId"], analysisId=p.get("analysisId"), name=t["name"], style=st0)
             s["graphs"].append(obj)
-            change=True
+            change = True
         if p.get("previewTheme"):
-            obj["style"]["previewTheme"]=p["previewTheme"]
-        if op=="update_style" or change:
-            for field,value in p.get("style",{}).items():
-                if field in ("xAxis","yAxis","significanceVisibility"):
-                    value={**obj["style"][field],**value}
-                obj["style"][field]=value
+            obj["style"]["previewTheme"] = p["previewTheme"]
+        if op == "update_style" or change:
+            _merge_style_patch(obj["style"], p.get("style", {}))
             if p.get("name"):
-                obj["name"]=p["name"]
+                obj["name"] = p["name"]
             if "analysisId" in p:
-                obj["analysisId"]=p["analysisId"]
-        part=draw(s,obj)
-        name=obj["style"]["title"]
-    content,w,h,n,_=part
-    mm=p.get("widthMm") if p.get("widthMm") is not None else obj.get("widthMm",85)
-    px=p.get("widthPx")
-    if not 20<=mm<=420 or (px is not None and not 20<=px<=20000):
+                obj["analysisId"] = p["analysisId"]
+        part = draw(s, obj)
+        name = obj["style"]["title"]
+    content, w, h, n, _ = part
+    mm = p.get("widthMm") if p.get("widthMm") is not None else obj.get("widthMm", 85)
+    px = p.get("widthPx")
+    if not 20 <= mm <= 420 or (px is not None and not 20 <= px <= 20000):
         raise ValueError("invalid_export_width")
     if px is not None:
-        if p.get("dpiRef",96)<=0:
+        if p.get("dpiRef", 96) <= 0:
             raise ValueError("invalid_export_width")
-        mm=px*25.4/p.get("dpiRef",96)
-    width=px if px is not None else mm
-    unit="px" if px is not None else "mm"
-    doc=ET.Element("svg",xmlns="http://www.w3.org/2000/svg",viewBox=f"0 0 {w} {h}",width=f"{width:g}{unit}",height=f"{width*h/w:.9g}{unit}")
-    node(doc,"title").text=name
-    node(doc,"desc").text="Prism · "+(obj.get("style",{}).get("chartType") or obj.get("preset",""))
-    node(doc,"rect",width=w,height=h,fill="white")
+        mm = px * 25.4 / p.get("dpiRef", 96)
+    width = px if px is not None else mm
+    unit = "px" if px is not None else "mm"
+    root_ff = _font_stack((obj.get("style") or {}).get("fontFamily", "Arial")) if k != "figure" else "Arial"
+    doc = ET.Element("svg", xmlns="http://www.w3.org/2000/svg", viewBox=f"0 0 {w} {h}", width=f"{width:g}{unit}", height=f"{width * h / w:.9g}{unit}", attrib={"font-family": root_ff})
+    node(doc, "title").text = name
+    node(doc, "desc").text = "Prism · " + (obj.get("style", {}).get("chartType") or obj.get("preset", ""))
+    node(doc, "rect", width=w, height=h, fill="white")
     doc.append(content)
-    # Encode the mandatory namespace URI as an XML character reference.
-    svg=ET.tostring(doc,encoding="unicode").replace("http:","&#104;ttp:").replace("https:","&#104;ttps:")
+    svg = ET.tostring(doc, encoding="unicode").replace("http:", "&#104;ttp:").replace("https:", "&#104;ttps:")
     ET.fromstring(svg)
-    blob=svg.encode()
-    checksum=hashlib.sha256(blob).hexdigest()
-    out.update(svg=svg,svgSha256=checksum,bracketCount=n,widthMm=mm,heightMm=mm*h/w,warning=obj.get("warning"),savedPath=None,originalsUnchanged=True)
-    if change or op=="render":
-        obj["svgSha256"]=checksum
-    if op=="export_svg" and p.get("writeToProject",True):
-        out["savedPath"]=write(root,p.get("filename") or name,blob)
-    return obj,change
+    blob = svg.encode()
+    checksum = hashlib.sha256(blob).hexdigest()
+    out.update(svg=svg, svgSha256=checksum, bracketCount=n, widthMm=mm, heightMm=mm * h / w,
+               warning=obj.get("warning"), notices=obj.get("notices", []), savedPath=None, originalsUnchanged=True)
+    if change or op == "render":
+        obj["svgSha256"] = checksum
+    if op == "export_svg" and p.get("writeToProject", True):
+        out["savedPath"] = write(root, p.get("filename") or name, blob)
+        out["path"] = out["savedPath"]
+        out["relativePath"] = "exports/" + Path(out["savedPath"]).name
+    return obj, change

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline integration and package verification for V0.2.0-DIRECT-UX (v0.2.0).
+"""Offline integration and package verification for V0.4.4-APP-ICON (v0.4.4).
 
 All document fixtures and mutations are confined to TemporaryDirectory roots.
 The test launches the packaged Python bridge directly, never launches the .app GUI.
@@ -27,7 +27,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 APP = ROOT / "构建" / "mac-app" / "实验档案工作站.app"
 BRIDGE = APP / "Contents" / "Resources" / "AppRuntime" / "runtime" / "mac_bridge.py"
-EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "V0.2.0-DIRECT-UX"
+EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "V0.4.4-APP-ICON"
 LEGACY_EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "MAC-APP-02"
 PROTECTED_BASELINE = LEGACY_EVIDENCE / "00-protected-baseline.json"
 PY_ASSERTION_COUNT = 0
@@ -616,6 +616,7 @@ def run_backend_scenarios(tmp_root):
         record["mac12a"]=run_mac12a_scenarios(client,tmp_root)
         record["mac12b"]=run_mac12b_scenarios(client,tmp_root)
         record["mac12c"]=run_mac12c_scenarios(client,tmp_root)
+        record["v021"]=run_v021_thumbnail_scenarios(client,tmp_root)
         record["release"] = release_checks(client, tmp_root)
         preview_dims = {(item["width"], item["height"]) for item in client.preview_verifications}
         require(any(item["sourceBitDepth"] == 16 and item["previewOutputBitDepth"] == 16
@@ -849,7 +850,7 @@ def run_v26_scenarios(client, tmp_root):
     before_rotate_measure = client.call("image.measure")["measurement"]
     preview90 = client.call("image.set_display", {"rotation": 90})
     w90, h90, pixels90 = decoded_preview_pixels(preview90)
-    require((w90, h90) == (3, 2) and pixels90 == [191, 64, 0, 32, 128, 255] and
+    require((w90, h90) == (3, 2) and preview90["summary"]["bitDepth"] == 16 and pixels90 == [192, 64, 0, 32, 128, 255] and
             preview90["previewRotation"] == 90 and
             preview90["previewRawPixelHash"] != preview0["previewRawPixelHash"],
             "90-degree derived preview dimensions/pixel order are wrong")
@@ -859,9 +860,9 @@ def run_v26_scenarios(client, tmp_root):
             "rotation carried a stale pre-rotation ROI into the newly derived image")
     client.call("image.roi", {"x": 0, "y": 0, "width": 1, "height": 1})
     after_rotate_measure = client.call("image.measure")["measurement"]
-    require(after_rotate_measure["mean"] == 191.0 and after_rotate_measure["areaPx"] == 1 and
+    require(after_rotate_measure["mean"] == 49152.0 and after_rotate_measure["areaPx"] == 1 and
             before_rotate_measure["mean"] == 0.0 and sha(color_root / sixteen_rel) == sixteen_source_sha,
-            "ImageJ did not measure the selected 8-bit rotated channel or the source bytes changed")
+            "ImageJ did not measure the selected native 16-bit rotated channel or the source bytes changed")
     report["displayPreview"] = {"sourceBitDepth": 16, "outputBitDepth": 8,
                                  "pngBitDepth": 8, "rotation0": {"width": w0, "height": h0, "pixels": pixels0},
                                  "rotation90": {"width": w90, "height": h90, "pixels": pixels90},
@@ -1196,7 +1197,7 @@ def run_v27_scenarios(client, tmp_root):
         require(out["previewRotation"] == angle and
                 abs(float(out["rotationNormalizedDeg"]) - norm) < 1e-9 and
                 out["rotationAppliedToPixels"] is True,
-                "float rotation did not preserve signed angle and positive sips normalization")
+                "float rotation did not preserve signed angle and positive angle normalization")
         rotation_responses[angle] = out
         report["rotations"].append({"requestedDeg": angle, "normalizedDeg": norm,
                                     "dimensions": [out["previewWidth"], out["previewHeight"]],
@@ -1648,7 +1649,7 @@ def run_mac07_scenarios(client, tmp_root, env, presets_file):
     gid = g_col["graphId"]
 
     r_custom = client.call("prism.graph.update_style", {"graphId": gid, "style": {
-        "palette": pid, "barFillOpacity": 0.45, "barStrokeWidth": 2.4, "barWidthPct": 78,
+        "palette": pid, "controlWhiteBar": False, "barFillOpacity": 0.45, "barStrokeWidth": 2.4, "barWidthPct": 78,
         "pointShape": "circle", "pointSize": 5.5, "pointOpacity": 0.35,
         "errorBarDirection": "up", "errorBarWidth": 2.2, "errorBarCapWidth": 12,
         "titleFontSize": 22, "axisLabelFontSize": 16, "legendOn": True, "showNs": True,
@@ -1684,7 +1685,7 @@ def run_mac07_scenarios(client, tmp_root, env, presets_file):
     require(not bad_pw["ok"] and not bad_ph["ok"] and not bad_so["ok"],
             "out-of-range plotWidth/plotHeight/sigOffsetY must be rejected")
     r_geo = client.call("prism.graph.update_style", {"graphId": gid, "style": {
-        "plotWidth": 420, "plotHeight": 240, "sigOffsetY": -18
+        "legendPosition": "top", "plotWidth": 420, "plotHeight": 240, "sigOffsetY": -18
     }})
     require('viewBox="0 0 552' in r_geo["svg"] and "data-direct-handle" not in r_geo["svg"],
             "plotWidth/plotHeight did not update SVG viewBox cleanly")
@@ -1692,7 +1693,7 @@ def run_mac07_scenarios(client, tmp_root, env, presets_file):
     require('viewBox="0 0 552' in r_geo_exp["svg"] and "data-direct-handle" not in r_geo_exp["svg"],
             "exported SVG must preserve custom geometry with zero handles")
     client.call("prism.graph.update_style", {"graphId": gid, "style": {
-        "plotWidth": None, "plotHeight": None, "sigOffsetY": 0.0
+        "legendPosition": "top_right", "plotWidth": None, "plotHeight": None, "sigOffsetY": 0.0
     }})
     # V0.2.0 build 26 (P1-5): 3-layer significance brackets at sigOffsetY=-120 keep strict separation (zero overlap).
     t_3g = client.call("prism.table.create", {"kind": "column", "name": "Three-Layer Sig Clamp"})["table"]
@@ -1758,6 +1759,204 @@ def run_mac07_scenarios(client, tmp_root, env, presets_file):
     r_fallback = client.call("prism.graph.render", {"graphId": gid})
     require("#123456" not in r_fallback["svg"], "deleted custom palette still rendered")
 
+    # 5. V0.4.0-PRISM9-STUDIO comprehensive backend checks (7-layer decoupling, white control, patterns, break/log, violin, before_after, horizontal, academic sub/sup).
+    t_v4 = client.call("prism.table.create", {
+        "kind": "column", "name": "Prism9 Studio Audit",
+        "groups": [{"name": "对照组"}, {"name": "低剂量组"}, {"name": "高剂量组"}],
+    })["table"]
+    client.call("prism.table.paste", {"tableId": t_v4["tableId"], "mode": "replace",
+                                      "text": "10\t22\t120\n11\t25\t135\n9.5\t24\t128\n10.4\t21\t140"})
+    g_v4 = client.call("prism.graph.render", {"tableId": t_v4["tableId"]})["graph"]
+    gid4 = g_v4["graphId"]
+    r_def = client.call("prism.graph.render", {"graphId": gid4})
+    svg_def = r_def["svg"]
+    require('fill="#FFFFFF"' in svg_def and 'stroke="#172033"' in svg_def and 'data-role="legend"' in svg_def,
+            "default controlWhiteBar must render white fill, #172033 border and legend swatch")
+    require("prism-direct-select-ring" not in svg_def and "data-direct-handle" not in svg_def,
+            "SVG must never contain selection rings or handles")
+
+    # Per-series override isolation: modifying gid4 group 0 fill must NOT alter border, scatter, or sibling graph g_v4b!
+    g_v4b = client.call("prism.graph.render", {"tableId": t_v4["tableId"]})["graph"]
+    g0_id = t_v4["columns"][0][2]
+    g1_id = t_v4["columns"][1][2]
+    g2_id = t_v4["columns"][2][2]
+    r_ov = client.call("prism.graph.update_style", {"graphId": gid4, "style": {
+        "seriesOverrides": {g0_id: {"fillColor": "#FFE4E6", "borderColor": "#111827", "pattern": "hatch_right", "pointShape": "square"}}
+    }})
+    require('fill="url(#pat-' in r_ov["svg"] and 'stroke="#111827"' in r_ov["svg"],
+            "seriesOverrides hatch_right pattern or border missing")
+    r_sib = client.call("prism.graph.render", {"graphId": g_v4b["graphId"]})
+    require("#FFE4E6" not in r_sib["svg"] and "pat-" not in r_sib["svg"],
+            "seriesOverrides leaked to sibling graph sharing the same palette")
+    r_ov_clr = client.call("prism.graph.update_style", {"graphId": gid4, "style": {"seriesOverrides": {g0_id: None}}})
+    require("pat-" not in r_ov_clr["svg"] and 'fill="#FFFFFF"' in r_ov_clr["svg"],
+            "seriesOverrides null clear failed")
+
+    # Multi-panel pattern IDs must never collide across panels!
+    client.call("prism.graph.update_style", {"graphId": gid4, "style": {"barPattern": "hatch_right"}})
+    client.call("prism.graph.update_style", {"graphId": g_v4b["graphId"], "style": {"barPattern": "hatch_right"}})
+    fig_p = client.call("prism.figure.create", {"preset": "1x2", "slots": [
+        {"row": 1, "col": 1, "graphId": gid4}, {"row": 1, "col": 2, "graphId": g_v4b["graphId"]}
+    ]})["figure"]
+    fig_svg = client.call("prism.figure.export_svg", {"figureId": fig_p["figureId"], "writeToProject": False})["svg"]
+    pat_ids = re.findall(r'<pattern id="(pat-[0-9a-f]+)"', fig_svg)
+    require(len(pat_ids) >= 2 and len(pat_ids) == len(set(pat_ids)),
+            "pattern IDs collided in multi-panel figure SVG: " + str(pat_ids))
+    client.call("prism.figure.update", {"figureId": fig_p["figureId"], "op": "delete_figure", "payload": {}})
+
+    # groupOrder (non-destructive), hiddenGroups, groupDividers.
+    orig_col_names = [c[3] for c in client.call("prism.workspace")["tables"][-1]["columns"]]
+    r_ord = client.call("prism.graph.update_style", {"graphId": gid4, "style": {
+        "groupOrder": [g2_id, g0_id, g1_id], "hiddenGroups": [], "groupDividers": [g1_id]
+    }})
+    require('data-role="group-divider"' in r_ord["svg"], "groupDividers dashed line missing")
+    after_col_names = [c[3] for c in client.call("prism.workspace")["tables"][-1]["columns"]]
+    require(orig_col_names == after_col_names, "groupOrder must never mutate underlying table columns")
+    r_hid = client.call("prism.graph.update_style", {"graphId": gid4, "style": {"hiddenGroups": [g2_id]}})
+    require(r_hid["svg"].count('data-role="bar"') == 2, "hiddenGroups did not hide group from plot")
+    client.call("prism.graph.update_style", {"graphId": gid4, "style": {"hiddenGroups": [], "groupOrder": [], "groupDividers": [], "barPattern": "none"}})
+
+    # Axes: frameStyle, tickDirection, minorTickCount, labelAngle=45/90, log10/log2, <=0 fallback, 2-segment break.
+    r_ang0 = client.call("prism.graph.update_style", {"graphId": gid4, "style": {"xAxis": {"labelAngle": 0}}})
+    r_ang45 = client.call("prism.graph.update_style", {"graphId": gid4, "style": {"xAxis": {"labelAngle": 45}, "frameStyle": "closed_box", "tickDirection": "both", "minorTickCount": 3, "showGrid": True, "gridStyle": "dashed"}})
+    h0 = float(re.search(r'viewBox="0 0 [0-9.]+ ([0-9.]+)"', r_ang0["svg"]).group(1))
+    h45 = float(re.search(r'viewBox="0 0 [0-9.]+ ([0-9.]+)"', r_ang45["svg"]).group(1))
+    require("rotate(-45" in r_ang45["svg"] and h45 > h0, "45deg X-axis labels must expand canvas height")
+    r_log = client.call("prism.graph.update_style", {"graphId": gid4, "style": {"yAxis": {"scale": "log10"}, "xAxis": {"labelAngle": 0}}})
+    require(r_log["svg"].count('data-role="y-axis"') == 1 and "已自动回退" not in (r_log.get("warning") or ""),
+            "positive bar chart on log10 must not falsely fall back due to zero baseline")
+    r_brk = client.call("prism.graph.update_style", {"graphId": gid4, "style": {
+        "yAxis": {"scale": "linear", "breakEnabled": True, "breakFrom": 32, "breakTo": 100, "breakGapPct": 10}
+    }})
+    require(r_brk["svg"].count("<line ") > 10 and "断轴区间" not in (r_brk.get("warning") or ""),
+            "2-segment Y-axis break failed to render cleanly")
+    # Academic ^{} / _{} rich text & XSS safety.
+    r_acad = client.call("prism.graph.update_style", {"graphId": gid4, "style": {
+        "title": "CO_{2} & R^{2} <script>alert(1)</script> μM",
+        "fontFamily": "Times New Roman", "titleBold": True, "axisLabelBold": False,
+        "yAxis": {"breakEnabled": False},
+    }})
+    require('baseline-shift="sub"' in r_acad["svg"] and 'baseline-shift="super"' in r_acad["svg"] and
+            "<script>" not in r_acad["svg"] and "&lt;script&gt;" in r_acad["svg"],
+            "academic sub/sup tspan rendering or XSS escaping failed")
+
+    # 4 new chart types: bar_only, violin (SciPy KDE + numpy.percentile), before_after, horizontal bar.
+    r_bonly = client.call("prism.graph.update_style", {"graphId": gid4, "style": {"chartType": "bar_only"}})
+    require('data-role="bar"' in r_bonly["svg"] and 'data-role="point"' not in r_bonly["svg"],
+            "bar_only must hide scatter points")
+    t_vio0 = time.perf_counter()
+    r_vio = client.call("prism.graph.update_style", {"graphId": gid4, "style": {"chartType": "violin", "pointShape": "circle"}})
+    vio_ms = (time.perf_counter() - t_vio0) * 1000
+    require('data-role="violin"' in r_vio["svg"] and "gaussian_kde" in r_vio["svg"],
+            "violin plot must use scipy.stats.gaussian_kde and emit data-role=violin")
+    r_ba = client.call("prism.graph.update_style", {"graphId": gid4, "style": {"chartType": "before_after"}})
+    require('data-role="pair-line"' in r_ba["svg"], "before_after must render paired connecting lines")
+    r_hz = client.call("prism.graph.update_style", {"graphId": gid4, "style": {"chartType": "bar_scatter", "barOrientation": "horizontal"}})
+    require('data-role="bar"' in r_hz["svg"] and "rotate(-45" not in r_hz["svg"], "horizontal bar chart failed")
+
+    # Graceful fallbacks: <=0 log10 fallback & violin n<3 fallback.
+    t_neg = client.call("prism.table.create", {"kind": "column", "name": "Edge Fallbacks"})["table"]
+    client.call("prism.table.paste", {"tableId": t_neg["tableId"], "mode": "replace", "text": "0\t2\n-1\t2"})
+    g_neg = client.call("prism.graph.render", {"tableId": t_neg["tableId"]})["graph"]
+    r_nlog = client.call("prism.graph.update_style", {"graphId": g_neg["graphId"], "style": {"yAxis": {"scale": "log10"}}})
+    require("回退" in (r_nlog.get("warning") or ""), "log10 with <=0 data must emit Chinese fallback notice")
+    r_nvio = client.call("prism.graph.update_style", {"graphId": g_neg["graphId"], "style": {"chartType": "violin", "yAxis": {"scale": "linear"}}})
+    require("降级" in (r_nvio.get("warning") or "") and 'data-role="violin-fallback"' in r_nvio["svg"],
+            "violin with n<3 must degrade gracefully with Chinese notice")
+
+    # Reject invalid enums / hex / out-of-range style fields.
+    require(not client.raw("prism.graph.update_style", {"graphId": gid4, "style": {"barBorderColor": "red"}})["ok"],
+            "invalid hex color must be rejected")
+    require(not client.raw("prism.graph.update_style", {"graphId": gid4, "style": {"barPattern": "rainbow"}})["ok"],
+            "invalid barPattern must be rejected")
+    require(not client.raw("prism.graph.update_style", {"graphId": gid4, "style": {"yAxis": {"breakEnabled": True, "breakFrom": 50, "breakTo": 20}}})["ok"],
+            "inverted breakFrom>=breakTo must be rejected")
+
+    # 6. V0.4.1-FIT-LEGEND-FONT checks: default top_right vertical legend & inline cross-app fonts on 100% of <text>/<tspan>.
+    t_v41 = client.call("prism.table.create", {
+        "kind": "column", "name": "Legend Font Audit",
+        "groups": [{"name": "对照组"}, {"name": "低剂量 10 μM 处理组"}, {"name": "OE-WFS1 高剂量组"}],
+    })["table"]
+    client.call("prism.table.paste", {"tableId": t_v41["tableId"], "mode": "replace",
+                                      "text": "10\t24\t80\n11\t26\t88\n9.5\t23\t85"})
+    g_v41 = client.call("prism.graph.render", {"tableId": t_v41["tableId"]})["graph"]
+    require(g_v41["style"]["legendPosition"] == "top_right",
+            "new graph must default legendPosition to top_right, got " + str(g_v41["style"].get("legendPosition")))
+    r_v41_def = client.call("prism.graph.render", {"graphId": g_v41["graphId"]})
+    svg_v41 = r_v41_def["svg"]
+    vb_w41 = float(re.search(r'viewBox="0 0 ([0-9.]+) ', svg_v41).group(1))
+    x_ax_m = re.search(r'data-role="x-axis"[^>]*x2="([0-9.]+)"|x2="([0-9.]+)"[^>]*data-role="x-axis"', svg_v41)
+    require(x_ax_m is not None, "missing x-axis x2 in top_right legend SVG")
+    x1_val = float(x_ax_m.group(1) or x_ax_m.group(2))
+    require('data-legend-pos="top_right"' in svg_v41 and vb_w41 > x1_val + 140,
+            f"top_right legend must expand right canvas margin for long labels: vbW={vb_w41}, x1={x1_val}")
+    for ff in ("Times New Roman", "Songti SC", "Times New Roman, Songti SC"):
+        r_ff = client.call("prism.graph.update_style", {"graphId": g_v41["graphId"], "style": {"fontFamily": ff, "title": "CO_{2} 表达量"}})
+        r_ff_exp = client.call("prism.graph.export_svg", {"graphId": g_v41["graphId"], "widthMm": 85, "writeToProject": False})
+        for tag_svg in (r_ff["svg"], r_ff_exp["svg"]):
+            require("-apple-system" not in tag_svg and "BlinkMacSystemFont" not in tag_svg and "system-ui" not in tag_svg and "var(--" not in tag_svg,
+                    "browser-private font token leaked into exported SVG for " + ff)
+            require(re.search(r'^<svg[^>]*font-family="' + re.escape(ff) + r'"', tag_svg) is not None,
+                    f"root <svg> missing font-family={ff}")
+            txt_tags = re.findall(r'<(?:text|tspan)\b[^>]*>', tag_svg)
+            require(len(txt_tags) >= 6 and all(f'font-family="{ff}"' in tg for tg in txt_tags),
+                    f"not all <text>/<tspan> carry explicit inline font-family={ff}")
+    # Legacy font string mapping (Helvetica Neue -> Helvetica)
+    r_leg_ff = client.call("prism.graph.update_style", {"graphId": g_v41["graphId"], "style": {"fontFamily": "Helvetica Neue"}})
+    require(r_leg_ff["graph"]["style"]["fontFamily"] == "Helvetica" and 'font-family="Helvetica"' in r_leg_ff["svg"],
+            "legacy fontFamily Helvetica Neue must map cleanly to Helvetica")
+    # HostApp OffscreenPdfExporter must NOT inject -apple-system or BlinkMacSystemFont!
+    host_swift = (ROOT / "hosts/mac/HostApp.swift").read_text(encoding="utf-8")
+    pdf_block = host_swift.split("private final class OffscreenPdfExporter", 1)[1].split("@main", 1)[0]
+    require("-apple-system" not in pdf_block and "BlinkMacSystemFont" not in pdf_block and "font-family:" not in pdf_block,
+            "OffscreenPdfExporter must not inject browser-private font-family overriding SVG fonts")
+
+    # 7. SCI Prism look backend checks: above_bar stars, 0.0 aligned decimals, compact_sci, pure #000000 chunky axes, 2:1 rect legend, hidden title.
+    t_sci = client.call("prism.table.create", {
+        "kind": "column", "name": "SCI BW Replica",
+        "groups": [{"name": "Control"}, {"name": "Treatment"}],
+    })["table"]
+    client.call("prism.table.paste", {"tableId": t_sci["tableId"], "mode": "replace",
+                                      "text": "0.42\t0.16\n0.52\t0.22\n0.62\t0.28"})
+    a_sci = client.call("prism.analysis.run", {"tableId": t_sci["tableId"], "test": "ttest_independent"})["analysis"]
+    require(a_sci["headline"]["stars"] == "*", "expected single-star fixture for SCI replica, got " + str(a_sci["headline"]))
+    g_sci = client.call("prism.graph.render", {"tableId": t_sci["tableId"], "analysisId": a_sci["analysisId"]})["graph"]
+    r_sci = client.call("prism.graph.update_style", {"graphId": g_sci["graphId"], "style": {
+        "palette": "sci_bw", "chartType": "bar_only", "controlWhiteBar": True,
+        "barFillOpacity": 1.0, "barBorderColor": "#000000", "barStrokeWidth": 1.2, "barWidthPct": 60,
+        "axisLineColor": "#000000", "axisColor": "#000000", "titleColor": "#000000",
+        "axisLineWidth": 2.5, "tickLength": 8, "tickDirection": "out", "tickBold": True,
+        "axisLabelBold": True, "legendBold": False, "fontFamily": "Times New Roman",
+        "titleVisible": False, "yLabel": "Relative cell growth", "xLabel": "",
+        "tickFontSize": 14, "groupLabelFontSize": 14.5, "axisLabelFontSize": 17,
+        "xAxis": {"labelAngle": 45},
+        "yAxis": {"mode": "manual", "min": 0.0, "max": 0.8, "step": 0.2, "tickDecimals": "auto"},
+        "legendPosition": "top_right", "legendSwatchShape": "rect",
+        "errorBars": "sd", "errorBarColor": "#000000", "errorBarWidth": 1.8, "errorBarCapWidth": 16,
+        "errorBarDirection": "up", "sigLayout": "above_bar", "bracketStyle": "stars",
+        "aspectPreset": "compact_sci",
+    }})
+    s_sci = r_sci["svg"]
+    for tok in (">0.0<", ">0.2<", ">0.4<", ">0.6<", ">0.8<"):
+        require(tok in s_sci, "SCI aligned decimal tick missing: " + tok)
+    require('data-sig-layout="above_bar"' in s_sci and 'data-role="sig-star"' in s_sci and ">*<" in s_sci,
+            "above_bar direct significance star missing")
+    sig_inner = re.search(r'<g[^>]*data-role="sig-brackets"[^>]*>(.*?)</g>', s_sci, re.S)
+    require(sig_inner is not None and "<path " not in sig_inner.group(1),
+            "above_bar mode must emit zero bracket <path> lines")
+    require('data-role="chart-title"' not in s_sci, "titleVisible=False must omit chart title")
+    require('stroke="#000000"' in s_sci and 'stroke-width="2.5"' in s_sci and 'stroke-linecap="round"' in s_sci,
+            "SCI chunky pure-black rounded axes missing")
+    require('fill="#FFFFFF"' in s_sci and 'fill="#000000"' in s_sci and ('fill-opacity="1.0"' in s_sci or 'fill-opacity="1"' in s_sci),
+            "SCI white control bar & solid black bar missing")
+    require('width="34" height="17"' in s_sci, "SCI 2:1 wide rectangle legend swatch missing")
+    require(not client.raw("prism.graph.update_style", {"graphId": g_sci["graphId"], "style": {"sigLayout": "floating"}})["ok"],
+            "invalid sigLayout must be rejected")
+    require(not client.raw("prism.graph.update_style", {"graphId": g_sci["graphId"], "style": {"aspectPreset": "huge"}})["ok"],
+            "invalid aspectPreset must be rejected")
+    require(not client.raw("prism.graph.update_style", {"graphId": g_sci["graphId"], "style": {"yAxis": {"tickDecimals": 9}}})["ok"],
+            "invalid tickDecimals must be rejected")
+
     return {
         "presetsFileIsolated": presets_file.is_file(),
         "wbMruOrderVerified": True,
@@ -1765,10 +1964,19 @@ def run_mac07_scenarios(client, tmp_root, env, presets_file):
         "customPaletteHexExported": True,
         "customPaletteDeleteFallback": True,
         "wbNoRefBatchVerified": True,
+        "prism9StudioAudited": True,
+        "v041FitLegendFontAudited": True,
+        "v042SciPrismLookAudited": True,
+        "violinRenderMs": round(vio_ms, 2),
         "graphControlsAudited": [
+            "controlWhiteBar(default)", "seriesOverrides(isolated+null-clear)", "barPattern(unique-multi-panel-ids)",
+            "groupOrder(non-destructive)", "hiddenGroups", "groupDividers",
+            "frameStyle", "tickDirection", "minorTickCount", "labelAngle(45)",
+            "yAxis(log10+<=0-fallback+2seg-break)", "academic(sub/sup+xss-escape)",
+            "bar_only", "violin(scipy-gaussian_kde+n<3-fallback)", "before_after", "horizontal",
             "barFillOpacity(0..1)", "barStrokeWidth", "barWidthPct",
             "pointShape(none|circle|hollow_circle|by_group)", "pointSize", "pointOpacity(0..1)",
-            "errorBarDirection(up|both)", "errorBarWidth", "errorBarCapWidth",
+            "errorBarDirection(up|both|down)", "errorBarWidth", "errorBarCapWidth",
             "titleFontSize", "axisLabelFontSize", "legendOn(column)", "showNs",
             "box_whisker(opacity+points)", "grouped(grayscale pointShapes)", "xAxis(manual)",
             "data-role live hooks"
@@ -1956,7 +2164,7 @@ def run_mac09_scenarios(client, tmp_root):
 
     # 1. Open internal + two targets simultaneously in independent slots.
     s_gap = client.call("wb_slot.open", {"slotId": "b1-internal", "path": img_gap, "quantMethod": "profile_peak"})
-    s_cd = client.call("wb_slot.open", {"slotId": "b1-target1", "path": img_cd, "quantMethod": "profile_peak"})
+    s_cd = client.call("wb_slot.open", {"slotId": "b1-cd146", "path": img_cd, "quantMethod": "profile_peak"})
     s_bax = client.call("wb_slot.open", {"slotId": "b1-bax", "path": img_bax, "quantMethod": "profile_peak"})
     require(s_gap["inferredProtein"]["proteinRole"] == "internal" and s_gap["inferredProtein"]["proteinName"] == "GAPDH",
             "wb_slot.open must infer GAPDH internal role")
@@ -1966,13 +2174,13 @@ def run_mac09_scenarios(client, tmp_root):
 
     # 2. Rotate internal +0.5° and target -0.5° independently without cross-contamination.
     r_gap = client.call("wb_slot.update", {"slotId": "b1-internal", "rotationDeg": 0.5})
-    r_cd = client.call("wb_slot.update", {"slotId": "b1-target1", "rotationDeg": -0.5})
+    r_cd = client.call("wb_slot.update", {"slotId": "b1-cd146", "rotationDeg": -0.5})
     require(abs(r_gap["rotationDeg"] - 0.5) < 1e-9 and abs(r_cd["rotationDeg"] + 0.5) < 1e-9 and
             r_gap["previewDataURL"] != r_cd["previewDataURL"],
             "independent slot rotations must not overwrite each other")
     # Reset back to 0° for exact math check.
     r_gap = client.call("wb_slot.update", {"slotId": "b1-internal", "rotationDeg": 0.0})
-    r_cd = client.call("wb_slot.update", {"slotId": "b1-target1", "rotationDeg": 0.0})
+    r_cd = client.call("wb_slot.update", {"slotId": "b1-cd146", "rotationDeg": 0.0})
     require(r_gap["originalSha256"] == s_gap["originalSha256"] and r_cd["originalSha256"] == s_cd["originalSha256"],
             "slot rotation must preserve read-only original SHA-256")
 
@@ -2820,11 +3028,71 @@ def run_mac12c_scenarios(client, tmp_root):
     }
 
 
+def run_v021_thumbnail_scenarios(client, tmp_root):
+    """V0.2.1-PEAK-UX-THUMB: image.thumbnail security, format & latency gates (<15ms warm / <2ms cached)."""
+    import statistics
+    from runtime.image_channels import _png_gray_depth
+    swift_src = (ROOT / "hosts/mac/HostApp.swift").read_text(encoding="utf-8")
+    require('"image.thumbnail"' in swift_src, "HostApp.swift missing image.thumbnail allowlist")
+    proj_dir = Path(client.call("project.create_demo", {"parent": str(tmp_root)})["projectPath"])
+    w, h = 1344, 1096
+    buf8 = bytearray(bytes([236] * w) * h)
+    for i in range(4):
+        cx = 260 + i * 270
+        for y in range(520, 576):
+            off = y * w + cx - 45
+            buf8[off:off + 90] = bytes([80 + i * 10] * 90)
+    (proj_dir / "images/thumb_test.png").write_bytes(_png_gray_depth(w, h, bytes(buf8), 8))
+    (proj_dir / "notes.txt").write_text("not an image", encoding="utf-8")
+    outside = tmp_root / "outside_secret.png"
+    outside.write_bytes(_png_gray_depth(32, 32, bytes([128] * 1024), 8))
+    sym = proj_dir / "images/link_outside.png"
+    sym.symlink_to(outside)
+
+    # Path safety rejections
+    for bad in ("../outside_secret.png", "/etc/hosts", "images\\thumb_test.png", "images/link_outside.png",
+                "images/missing_file.png", "notes.txt", ""):
+        resp = client.raw("image.thumbnail", {"path": bad})
+        require(not resp["ok"], f"image.thumbnail must reject unsafe/invalid path: {bad!r}")
+
+    # Correctness & PNG magic
+    out = client.call("image.thumbnail", {"path": "images/thumb_test.png", "maxW": 240, "maxH": 160})
+    require(out["dataURL"].startswith("data:image/png;base64,"), "thumbnail must be PNG dataURL")
+    raw_png = base64.b64decode(out["dataURL"].split(",", 1)[1])
+    require(raw_png[:8] == b"\x89PNG\r\n\x1a\n", "thumbnail PNG magic mismatch")
+    require(out["width"] <= 240 and out["height"] <= 160 and out["origWidth"] == w and out["origHeight"] == h,
+            f"unexpected thumbnail dimensions: {out}")
+
+    # Warm uncached latency (<15ms) using distinct maxW keys so each sample bypasses LRU cache.
+    client.call("image.thumbnail", {"path": "images/thumb_test.png", "maxW": 241, "maxH": 160})  # warmup
+    warm_samples = []
+    for k in range(5):
+        t0 = time.perf_counter()
+        client.call("image.thumbnail", {"path": "images/thumb_test.png", "maxW": 230 + k, "maxH": 160})
+        warm_samples.append((time.perf_counter() - t0) * 1000.0)
+    warm_med = round(statistics.median(warm_samples), 3)
+    require(warm_med < 15.0, f"image.thumbnail warm uncached median {warm_med} ms >= 15 ms gate: {warm_samples}")
+
+    # Cache-hit latency (<2ms)
+    hit_samples = []
+    for _ in range(5):
+        t0 = time.perf_counter()
+        client.call("image.thumbnail", {"path": "images/thumb_test.png", "maxW": 240, "maxH": 160})
+        hit_samples.append((time.perf_counter() - t0) * 1000.0)
+    hit_med = round(statistics.median(hit_samples), 3)
+    require(hit_med < 2.0, f"image.thumbnail cache-hit median {hit_med} ms >= 2 ms gate: {hit_samples}")
+
+    # Clean symlink so nothing external lingers
+    sym.unlink()
+    return {"warmUncachedMedianMs": warm_med, "cacheHitMedianMs": hit_med,
+            "thumbW": out["width"], "thumbH": out["height"], "pathSafety": "PASS"}
+
+
 def check_selection_and_inputs(web):
     """Audit all shipped sheets in link order, including the immutable Prism sheet."""
     html = (web / "app.html").read_text()
     order = re.findall(r'<link rel="stylesheet" href="([^"]+)"', html)
-    require(order == ["unified-theme.css", "app.css", "prism-workbench.css", "prism-ux-v2.9.css"], "unexpected stylesheet cascade")
+    require(order == ["unified-theme.css", "app.css", "prism-workbench.css", "prism-ux-v2.9.css", "prism-studio-v4.css"], "unexpected stylesheet cascade")
     none = {"html", "body", "body *", ".shell", ".stage", "table", "tr", "th", "td", "canvas", "svg",
             "button", 'input[type="checkbox"]', ".prism-workbench .prism-result-table td"}
     editable = {"input:not([type])", 'input[type="text"]', 'input[type="number"]', 'input[type="search"]',
@@ -2990,23 +3258,24 @@ def check_frontend_and_arch():
             all(edge_result.get("alignment", {}).get(key) is True for key in ("saved", "errorShown")),
             "Headless Edge verification incomplete")
 
-    # Isolated macOS NSPasteboard.withUniqueName() verification (never touches NSPasteboard.general!).
-    with tempfile.TemporaryDirectory(prefix="mac-app-clipboard-") as tmp_cb:
-        cb_bin = Path(tmp_cb) / "clipboard-harness"
-        compile_cb = subprocess.run(
-            ["/usr/bin/swiftc", "-parse-as-library", "-framework", "AppKit", "-framework", "Foundation",
-             str(ROOT / "hosts/mac/ClipboardWriter.swift"),
-             str(ROOT / "tests/mac_app/clipboard_harness.swift"), "-o", str(cb_bin)],
-            cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        require(compile_cb.returncode == 0, "Swift clipboard harness compile failed: " + compile_cb.stdout)
-        cb_run = subprocess.run([str(cb_bin)], cwd=str(ROOT),
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=30)
-        require(cb_run.returncode == 0, "Swift clipboard harness failed: " + cb_run.stderr)
-        cb_result = json.loads(cb_run.stdout)
-        require(cb_result.get("result") == "PASS" and cb_result.get("isolated") is True and
-                cb_result.get("vectorHasTiff") is False and cb_result.get("bitmapHasPdf") is False,
-                "Isolated NSPasteboard check failed")
-
+    cb_result = {"result":"SKIPPED","reason":"clipboard excluded"}
+    if os.environ.get("LABARCHIVE_TEST_ISOLATED_PASTEBOARD") == "1":
+        # Isolated macOS NSPasteboard.withUniqueName() verification (never touches NSPasteboard.general!).
+        with tempfile.TemporaryDirectory(prefix="mac-app-clipboard-") as tmp_cb:
+            cb_bin = Path(tmp_cb) / "clipboard-harness"
+            compile_cb = subprocess.run(
+                ["/usr/bin/swiftc", "-parse-as-library", "-framework", "AppKit", "-framework", "Foundation",
+                 str(ROOT / "hosts/mac/ClipboardWriter.swift"),
+                 str(ROOT / "tests/mac_app/clipboard_harness.swift"), "-o", str(cb_bin)],
+                cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            require(compile_cb.returncode == 0, "Swift clipboard harness compile failed: " + compile_cb.stdout)
+            cb_run = subprocess.run([str(cb_bin)], cwd=str(ROOT),
+                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=30)
+            require(cb_run.returncode == 0, "Swift clipboard harness failed: " + cb_run.stderr)
+            cb_result = json.loads(cb_run.stdout)
+            require(cb_result.get("result") == "PASS" and cb_result.get("isolated") is True and
+                    cb_result.get("vectorHasTiff") is False and cb_result.get("bitmapHasPdf") is False,
+                    "Isolated NSPasteboard check failed")
     with tempfile.TemporaryDirectory(prefix="mac-app-swift-reader-") as tmp:
         reader_bin = Path(tmp) / "line-reader-harness"
         compile_reader = subprocess.run(
@@ -3047,7 +3316,9 @@ def check_frontend_and_arch():
     routes={m["method"] for m in contract["methods"]}
     def prism_names(source):
         return set(re.findall(r"prism\.[a-z_]+(?:\.[a-z_]+)?",source))
-    require(len(routes)==15 and routes==prism_names(allowed_match.group(1))==prism_names(prismjs.read_text())==
+    require("wb.notebook.compute" in route_names and "wb.notebook.compute" in allowed_match.group(1)
+            and "wb.notebook.compute" in js, "missing WB scientific RPC")
+    require(len(routes)==15 and routes | {"prism.selection_stats"}==prism_names(allowed_match.group(1))==prism_names(prismjs.read_text())==
             {r for r in route_names if r.startswith("prism.")},"Prism JSON/Swift/Python/JS route mismatch")
     require(sha(spec/"prism-workbench.css")==sha(prismjs.with_name("prism-workbench.css")) and
             sha(ROOT/"docs/workstation/ui/v2.9-prism-ux/prism-ux-v2.9.css")==sha(prismjs.with_name("prism-ux-v2.9.css")) and
@@ -3132,29 +3403,53 @@ def check_packaged_resources():
         source = ROOT / "docs/workstation/ui/v2.6-unified" / name
         require(packaged.is_file() and sha(packaged) == sha(source),
                 "final app package does not contain the official V2.6 resource: " + name)
-    for name in ("app.html", "app.js", "app.css", "prism.js", "prism-workbench.css", "prism-ux-v2.9.css"):
+    for name in ("app.html", "app.js", "app.css", "app-icon.png", "prism.js", "prism-workbench.css", "prism-ux-v2.9.css", "prism-studio-v4.css"):
         require((web / name).is_file() and sha(web / name) == sha(ROOT / "hosts/mac/web" / name),
                 "final app package web resource differs from source: " + name)
+    icns = resources / "AppIcon.icns"
+    require(icns.is_file() and icns.stat().st_size > 50_000 and icns.read_bytes()[:4] == b"icns",
+            "packaged AppIcon.icns missing, too small, or invalid icns header")
+    web_icon_bytes = (web / "app-icon.png").read_bytes()
+    require(web_icon_bytes[:8] == b"\x89PNG\r\n\x1a\n" and web_icon_bytes[12:16] == b"IHDR",
+            "packaged web app-icon.png has invalid PNG signature or IHDR")
+    icon_w, icon_h = struct.unpack(">II", web_icon_bytes[16:24])
+    require(icon_w == 128 and icon_h == 128,
+            f"packaged web app-icon.png unexpected dimensions: {icon_w}x{icon_h}")
+    # Verify PNG decodes cleanly through macOS sips (no corrupted IDAT/CRC)
+    sips_out = subprocess.check_output(
+        ["/usr/bin/sips", "-g", "pixelWidth", "-g", "pixelHeight", str(web / "app-icon.png")],
+        text=True, stderr=subprocess.STDOUT)
+    require("pixelWidth: 128" in sips_out and "pixelHeight: 128" in sips_out,
+            "sips failed to verify packaged web app-icon.png: " + sips_out)
+    require((resources / "ImageJ" / "helper-v2").is_dir(), "packaged app missing ImageJ helper-v2")
+    require(not (resources / "ImageJ" / "jdk-21").exists(), "packaged app must NOT bundle jdk-21")
     require(sha(web / "prism-ux-v2.9.css") == sha(ROOT / "docs/workstation/ui/v2.9-prism-ux/prism-ux-v2.9.css"),
             "packaged prism-ux-v2.9.css differs from design source")
-    for name in ("image_channels.py", "sample_images.py", "mac_bridge.py", "wb_box_quant.py", "export_assets.py", "gel_profile.py", "wb_pairing.py", "user_presets.py", "prism_workspace.py", "prism_stats_ext.py", "prism_svg.py"):
+    for name in ("image_channels.py", "sample_images.py", "mac_bridge.py", "wb_box_quant.py", "export_assets.py", "gel_profile.py", "wb_pairing.py", "user_presets.py", "prism_workspace.py", "prism_stats_ext.py", "authoritative_stats.py", "prism_svg.py"):
         require((runtime / name).is_file() and sha(runtime / name) == sha(ROOT / "runtime" / name),
                 "final app package runtime resource differs from source: " + name)
     require(sha(runtime.parent / "editors/grid/batch.py") == sha(ROOT / "editors/grid/batch.py"),
             "packaged batch editor differs from source")
     plist = json.loads(subprocess.check_output(
         ["/usr/bin/plutil", "-convert", "json", "-o", "-", str(APP / "Contents/Info.plist")]))
-    require(plist["CFBundleShortVersionString"] == "0.2.0" and plist["CFBundleVersion"] == "26",
+    require(plist["CFBundleShortVersionString"] == "0.4.4" and plist["CFBundleVersion"] == "35",
             "wrong version or build number in sealed app")
+    require(plist.get("CFBundleIconFile") == "AppIcon",
+            "CFBundleIconFile must be AppIcon in Info.plist")
+    require(plist.get("CFBundleIconName") == "AppIcon",
+            "CFBundleIconName must be AppIcon in Info.plist")
     plist_text = (APP / "Contents/Info.plist").read_text(encoding="utf-8")
     version_match = re.search(r"<key>CFBundleShortVersionString</key>\s*<string>([^<]+)</string>", plist_text)
-    require(version_match is not None and version_match.group(1) == "0.2.0",
-            "final app bundle version is not 0.2.0")
+    require(version_match is not None and version_match.group(1) == "0.4.4",
+            "final app bundle version is not 0.4.4")
     provenance = json.loads((resources / "build-provenance.json").read_text(encoding="utf-8"))
-    require(provenance.get("task") == "V0.2.0-DIRECT-UX" and provenance.get("ui") == "V0.2.0",
-            "final app provenance is not V0.2.0-DIRECT-UX/V0.2.0")
-    return {"webAssets": ["app.html", "app.js", "app.css", "prism.js", "prism-workbench.css", "prism-ux-v2.9.css", "unified-theme.css", "design-tokens.json"],
-            "runtimeAssets": ["mac_bridge.py", "image_channels.py", "sample_images.py", "gel_profile.py", "wb_box_quant.py", "wb_pairing.py", "user_presets.py", "export_assets.py", "prism_workspace.py", "prism_stats_ext.py", "prism_svg.py"],
+    require(provenance.get("task") == "V0.4.4-APP-ICON" and provenance.get("ui") == "V0.4.4",
+            "final app provenance is not V0.4.4-APP-ICON/V0.4.4")
+    return {"webAssets": ["app.html", "app.js", "app.css", "app-icon.png", "prism.js", "prism-workbench.css", "prism-ux-v2.9.css", "prism-studio-v4.css", "unified-theme.css", "design-tokens.json"],
+            "appIconIcnsBytes": icns.stat().st_size, "appIconMagic": "icns",
+            "bundleIconFile": plist.get("CFBundleIconFile"), "webIconSize": [icon_w, icon_h],
+            "runtimeAssets": ["mac_bridge.py", "image_channels.py", "sample_images.py", "gel_profile.py", "wb_box_quant.py", "wb_pairing.py", "user_presets.py", "export_assets.py", "prism_workspace.py", "prism_stats_ext.py", "authoritative_stats.py", "prism_svg.py"],
+            "helperV2Packaged": True, "jdk21Excluded": True,
             "buildNumber": plist["CFBundleVersion"], "bundleVersion": version_match.group(1), "provenance": provenance}
 
 
@@ -3226,7 +3521,7 @@ def redact(text):
 def main():
     global PY_ASSERTION_COUNT
     PY_ASSERTION_COUNT = 0
-    evidence = {"task": "V0.2.0-DIRECT-UX", "python": subprocess.check_output(
+    evidence = {"task": "V0.4.4-APP-ICON", "python": subprocess.check_output(
         ["/usr/bin/python3", "--version"], text=True).strip(), "checks": []}
     EVIDENCE.mkdir(parents=True, exist_ok=True)
     build = subprocess.run([str(ROOT / "hosts/mac/build-app.sh"), str(APP)], cwd=str(ROOT),
@@ -3235,6 +3530,15 @@ def main():
                          "exit": build.returncode, "output": build.stdout[-4000:]}
     require(build.returncode == 0, "offline app build failed: " + build.stdout[-3000:])
     evidence["packagedResources"] = check_packaged_resources()
+    export = subprocess.run(
+        [sys.executable, str(ROOT / "tests/mac_app/export_fix_checks.py")],
+        cwd=ROOT, env=dict(os.environ, PYTHONPATH=str(ROOT), PYTHONDONTWRITEBYTECODE="1"),
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    require(export.returncode == 0, "export_fix_checks.py failed: " + export.stdout[-3000:])
+    evidence["exportFix"] = {"exit": export.returncode, "output": export.stdout.strip()}
+    evidence["imageJV2"] = json.loads(subprocess.check_output(
+        [sys.executable, str(ROOT/"tests/mac_app/imagej_v2_checks.py")],
+        cwd=ROOT, env=dict(os.environ,PYTHONPATH=str(ROOT),PYTHONDONTWRITEBYTECODE="1"), text=True))
     verify = subprocess.run(["/usr/bin/codesign", "--verify", "--strict", str(APP)], cwd=str(ROOT),
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     evidence["codesign"] = {"command": "codesign --verify --strict", "exit": verify.returncode,
@@ -3272,19 +3576,29 @@ def main():
     evidence["baseline"] = baseline
     evidence["pythonAssertionCount"] = PY_ASSERTION_COUNT
     evidence["prismRoutes"]=15
+    evidence["addedRoutes"]=["prism.selection_stats","wb.notebook.compute"]
+    from runtime.authoritative_stats import VERSIONS
+    evidence["scientificLibraries"]=VERSIONS
     evidence["limitations"]=["headless only, no visible WKWebView or hardware IME checks",
-        "phase 2 internal algorithms unverifiedExternal, no external Prism comparison",
+        "scientific Python runtime, no external Prism comparison",
         "no print review, publication layout and extreme numeric tails require independent review"]
-    evidence["version"]="0.2.0"
-    evidence["buildNumber"]=26
+    evidence["version"]="0.4.4"
+    evidence["buildNumber"]=35
     require('"imagejNetIntDenReconciliation":' not in json.dumps(evidence),
             "private per-band WB reconciliation array leaked into public evidence JSON")
-    status = "PASS" if os.environ.get("MAC_APP_03_REAL_IMAGE") else "PARTIAL"
+    if frontend["clipboardHarness"]["result"] != "PASS":
+        evidence["limitations"].append("NSPasteboard excluded")
+    if not os.environ.get("MAC_APP_03_REAL_IMAGE"):
+        evidence["limitations"].append("synthetic images only")
+    status = "PASS" if (os.environ.get("MAC_APP_03_REAL_IMAGE") and
+                        frontend["clipboardHarness"]["result"] == "PASS") else "PARTIAL"
     evidence["result"] = status
     result_json = EVIDENCE / "01-run-tests.json"
     result_txt = EVIDENCE / "01-run-tests.txt"
     result_json.write_text(redact(json.dumps(evidence, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")
-    lines = ["V0.2.0-DIRECT-UX offline integration tests: " + status,
+    lines = ["V0.4.4-APP-ICON offline integration tests: " + status,
+             "Version 0.4.4 / build 35",
+             "export_fix_checks.py: PASS (exit %d)" % evidence["exportFix"]["exit"],
              "Python: " + evidence["python"],
              "Build exit: %d" % evidence["build"]["exit"],
              "codesign --verify --strict exit: %d" % evidence["codesign"]["exit"],
@@ -3314,7 +3628,7 @@ def main():
              "16-bit preview high-byte conversion and 90-degree pixel order: %s" %
              (str(backend["v26"]["displayPreview"]["rotation90"]["pixels"])),
              "1919x149 RGBA image-only project edge ROI and step 2 row: PASS",
-             "V2.7 floating rotation, positive sips normalization, direct-source rerotation and original hash: PASS",
+             "V2.7 floating rotation, positive angle normalization, direct-source rerotation and original hash: PASS",
              "V2.7 Gel Lane Profile: 8 synthetic peaks, known trapezoid AUC, axis/polarity/baselines, empty/zero-reference: PASS",
              "V2.7 batch workbook rows, persisted undo/reopen, t-test, ANOVA, dynamic/frozen paper: PASS",
              "Private image check " + backend["v27"]["realImage"]["status"],
@@ -3352,12 +3666,11 @@ def main():
                  backend["mac12c"]["moveResizeMedianMs"],
                  backend["mac12c"]["clearAllMedianMs"],
                  backend["mac12c"]["fastVsOrigMaxDiff"]),
-             "MAC-APP-13: isolated NSPasteboard vector=%s(no TIFF, pHYs=%d) bitmap=%s(no PDF, pHYs=%d), Edge %d checks (导出▾/右键/⌘⇧C/WB预览SVG右键/时限): PASS" % (
-                 str(frontend["clipboardHarness"]["vectorTypes"]),
-                 frontend["clipboardHarness"]["vector300Ppm"],
-                 str(frontend["clipboardHarness"]["bitmapTypes"]),
-                 frontend["clipboardHarness"]["bitmap600Ppm"],
-                 len(frontend["edgeHeadless"]["checks"])),
+             "MAC-APP-13: isolated NSPasteboard " + frontend["clipboardHarness"]["result"],
+             "V0.2.1-PEAK-UX-THUMB: image.thumbnail warm=%.2fms (<15ms), cache=%.2fms (<2ms), pathSafety=PASS, single-img peak card + direct-draw + hover thumb preview + clean #nb-status: PASS" % (
+                 backend["v021"]["warmUncachedMedianMs"],
+                 backend["v021"]["cacheHitMedianMs"]),
+             "SCI BW Prism 1:1 look, above-bar star, aligned decimals, compact aspect, 2:1 rect legend, headless Edge: PASS",
              "Native import core collision rename/cancel/source symlink/project symlink tests: PASS",
              "Image measurements: 2-group t-test + 3-group Prism ANOVA and Holm comparisons: PASS",
              "Image source SVG, paper dynamic/frozen link, row edit/delete/reopen persistence: PASS",
@@ -3386,11 +3699,11 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except Exception as exc:
         EVIDENCE.mkdir(parents=True, exist_ok=True)
-        failure = {"task": "V0.2.0-DIRECT-UX", "result": "FAIL", "error": redact(str(exc)),
+        failure = {"task": "V0.4.4-APP-ICON", "version": "0.4.4", "buildNumber": 35, "result": "FAIL", "error": redact(str(exc)),
                    "traceback": redact(__import__("traceback").format_exc())}
         (EVIDENCE / "01-run-tests.json").write_text(
             json.dumps(failure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        (EVIDENCE / "01-run-tests.txt").write_text("V0.2.0-DIRECT-UX offline integration tests: FAIL\n" +
+        (EVIDENCE / "01-run-tests.txt").write_text("V0.4.4-APP-ICON offline integration tests: FAIL\n" +
                                                     redact(str(exc)) + "\n", encoding="utf-8")
         print(json.dumps(failure, ensure_ascii=False, indent=2), file=sys.stderr)
         raise SystemExit(1) from None

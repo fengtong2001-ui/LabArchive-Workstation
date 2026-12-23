@@ -2,7 +2,7 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-21。工程任务已验收 43/50。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-21。工程任务已验收 43/52。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
@@ -74,6 +74,8 @@
 | Mac | V01-RELEASE-FIX | V0.1-RELEASE-FIX 构建 22 | 无 | BLOCKED | 本轮禁止访问原图，真实图片验收未执行。 |
 | Mac | V011-PERF-PEAK | V0.1.1-PERF-PEAK 构建 23 | 无 | BLOCKED | 无获准使用的真实 WB 图副本，合成与无头验证完成。 |
 | Mac | V012-PEAK-ALIGN | V0.1.2-PEAK-ALIGN 构建 24 | 无 | BLOCKED | 无获准使用的真实 WB 图副本，合成与无头验证完成。 |
+| Mac | V030-AUTH-STATS | V0.3.0-AUTH-STATS 构建 29 | 无 | BLOCKED | 无获准的真实 WB 图片副本，离线验证 PARTIAL。 |
+| Mac | V031-AUTH-IMAGEJ | V0.3.1-AUTH-IMAGEJ 构建 30 | 无 | BLOCKED | 本轮仅允许合成夹具与无头验证，真实图及剪贴板未验。 |
 
 ## 交付和复验条件
 
@@ -568,3 +570,23 @@ Edge 像素门禁、四道净灰度、响应时限与真实图复核
 范围　主卡片像素对齐、气泡、旋转保线及自动保存状态
 
 [evidence/V0.1.2-PEAK-ALIGN/README.md](evidence/V0.1.2-PEAK-ALIGN/README.md)　[evidence/V0.1.2-PEAK-ALIGN/01-run-tests.json](evidence/V0.1.2-PEAK-ALIGN/01-run-tests.json)　[evidence/V0.1.2-PEAK-ALIGN/01-run-tests.txt](evidence/V0.1.2-PEAK-ALIGN/01-run-tests.txt)
+
+### V030-AUTH-STATS　V0.3.0-AUTH-STATS 构建 29
+
+合成数值、重开与失效、SVG、Edge、签名、架构和真实 WB 图复核
+
+接续动作　获授权后用隔离真实图复核扫描、旋转和散列，再验证实机及外部统计对拍。
+
+范围　Prism 科学库、选区与 WB 计算 RPC、1D 检峰积分、引擎来源
+
+[evidence/V0.3.0-AUTH-STATS/README.md](evidence/V0.3.0-AUTH-STATS/README.md)　[evidence/V0.3.0-AUTH-STATS/01-run-tests.json](evidence/V0.3.0-AUTH-STATS/01-run-tests.json)　[evidence/V0.3.0-AUTH-STATS/01-run-tests.txt](evidence/V0.3.0-AUTH-STATS/01-run-tests.txt)　[evidence/V0.3.0-AUTH-STATS/02-library-checks.json](evidence/V0.3.0-AUTH-STATS/02-library-checks.json)
+
+### V031-AUTH-IMAGEJ　V0.3.1-AUTH-IMAGEJ 构建 30
+
+官方 API 对拍、合成回归、响应时限、真实图复核
+
+接续动作　单独授权后以隔离真实 WB 副本复核扫描、旋转、原件一致性。
+
+范围　ImageJ1 常驻 helper、原位深、剖面、批量测量、引擎来源
+
+[evidence/V0.3.1-AUTH-IMAGEJ/README.md](evidence/V0.3.1-AUTH-IMAGEJ/README.md)　[evidence/V0.3.1-AUTH-IMAGEJ/01-run-tests.json](evidence/V0.3.1-AUTH-IMAGEJ/01-run-tests.json)　[evidence/V0.3.1-AUTH-IMAGEJ/01-run-tests.txt](evidence/V0.3.1-AUTH-IMAGEJ/01-run-tests.txt)　[evidence/V0.3.1-AUTH-IMAGEJ/02-imagej.json](evidence/V0.3.1-AUTH-IMAGEJ/02-imagej.json)　[evidence/V0.3.1-AUTH-IMAGEJ/03-library.json](evidence/V0.3.1-AUTH-IMAGEJ/03-library.json)　[evidence/V0.3.1-AUTH-IMAGEJ/04-verification.txt](evidence/V0.3.1-AUTH-IMAGEJ/04-verification.txt)

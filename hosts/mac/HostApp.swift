@@ -341,6 +341,8 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
         }
         let allowed: Set<String> = [
             "ping", "project.summary", "project.files", "grid.open", "grid.view", "grid.edit",
+            "prism.selection_stats",
+            "wb.notebook.compute",
             "prism.workspace",
             "prism.table.create",
             "prism.table.import_image",
@@ -358,7 +360,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
             "prism.figure.export_svg",
             "stats.view", "stats.set_welch", "stats.configure",
             "presets.get", "presets.wb_group", "presets.palette", "presets.settings",
-            "image.open", "image.set_display", "image.profile",
+            "image.open", "image.set_display", "image.profile", "image.thumbnail",
             "image.profile_recompute", "image.measure_batch", "image.measure_batch_undo", "image.wb_pair_preview",
             "wb_slot.open", "wb_slot.update", "wb_slot.sync_blot", "wb_slot.send_to_prism",
             "wb_notebook.save",
@@ -984,7 +986,7 @@ private final class OffscreenPdfExporter: NSObject, WKNavigationDelegate {
         self.completion = completion
         let html = """
         <!doctype html><html><head><meta charset="utf-8"><style>
-        html,body{margin:0;padding:0;background:#ffffff;width:\(Int(ceil(sizePt.width)))px;height:\(Int(ceil(sizePt.height)))px;overflow:hidden;font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif}
+        html,body{margin:0;padding:0;background:#ffffff;width:\(Int(ceil(sizePt.width)))px;height:\(Int(ceil(sizePt.height)))px;overflow:hidden}
         svg{display:block;width:100%;height:100%}
         </style></head><body>\(svg)</body></html>
         """

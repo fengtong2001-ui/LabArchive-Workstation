@@ -7,35 +7,22 @@ directory explicitly selected by the native host.
 """
 from __future__ import annotations
 
-import array
 import base64
 import copy
 import hashlib
-import io
-import struct
 import json
+import errno
 import os
 import re
 import secrets
 import sys
 import math
 import shutil
-import subprocess
 import tempfile
 import time
 import traceback
+from collections import OrderedDict
 from pathlib import Path
-
-try:
-    import numpy as _np
-    from PIL import Image as _PILImage
-    _PIL_BILINEAR = getattr(_PILImage, "Resampling", _PILImage).BILINEAR
-    _FAST_IMG_OK = True
-except ImportError:
-    _np = None
-    _PILImage = None
-    _PIL_BILINEAR = None
-    _FAST_IMG_OK = False
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -51,22 +38,19 @@ from runtime.export_assets import save_export_asset
 from core.project import ProjectStore
 from editors.document import DocumentSession
 from editors.grid.batch import BatchGridSession as GridSession
-from editors.prism import ColumnTable, PrismSession
-from editors.prism.anova import compare_means as prism_compare_means
-from editors.prism.anova import one_way_anova as prism_one_way_anova
+from runtime import authoritative_stats as auth
+from runtime.prism_workspace import digest
 from editors.references.citation_port import CitationPort
 from editors.references.session import ReferenceSession
 from hosts.fileio import FileTransactionManager
-from workers.stats import StatsEngine
-from runtime.image_channels import (ImageConversionError, dispose_prepared, prepare_image,
-                                    prepare_image_8bit, threshold_crop_png, _png_gray,
-                                    _decode_png, _channel_pixels)
+from runtime.imagej_v2 import client as ij
+from runtime.image_channels import ImageConversionError, dispose_prepared, prepare_image, _png_gray
 from runtime.gel_profile import (analyze_pixels, detect_wb_crop_roi, equal_lane_boundaries,
                                  infer_roi_polarity, safe_relative_ratio)
 from runtime.wb_box_quant import (decode_gray_native, detect_uniform_boxes, native_profile,
-                                  measure_box_with_ring, _estimate_tilt_deg,
+                                  measure_centers, _estimate_tilt_deg,
                                   _vertical_track_and_fwhm,
-                                  rotate_native_bilinear, rotate_native_quarter_turns,
+                                  rotate_native_bilinear,
                                   write_native_gray_png)
 from runtime.wb_pairing import (find_existing_blot_protein_rows, infer_protein_from_filename,
                                 next_blot_id, pair_normalize_wb, summarize_wb_blots)
@@ -163,6 +147,7 @@ class MacRuntime:
         self.image_profile_sequence = 0
         self.wb_slots = {}
         self.wb_notebook_state = None
+        self._thumb_cache = OrderedDict()
         self.workspace_warnings = []
         self.image_batch_undo_rows = []
         self.image_threshold_result = None
@@ -418,6 +403,7 @@ class MacRuntime:
                 "bibliography": self.citation_port.bibliography}
 
     def _close_sessions(self):
+        ij.close()
         if self._rotation_base:
             dispose_prepared(self._rotation_base[2])
             self._rotation_base = None
@@ -445,6 +431,7 @@ class MacRuntime:
         self.image_profile_sequence = 0
         self.wb_slots = {}
         self.wb_notebook_state = None
+        self._thumb_cache = OrderedDict()
         self.image_batch_undo_rows = []
         self.image_source_sha256 = None
         self.image_conversion = None
@@ -924,8 +911,7 @@ class MacRuntime:
     def _sample_sd(values):
         if len(values) < 2:
             return None
-        mean = sum(values) / len(values)
-        return math.sqrt(sum((v - mean) ** 2 for v in values) / (len(values) - 1))
+        return auth.summary(values)["sd"]
 
     def _image_groups_for_stats(self):
         rows = self._measurement_rows()
@@ -991,7 +977,7 @@ class MacRuntime:
         values = [v for g in groups for v in g.get("values", [])]
         if not values:
             return '<svg class="stats-svg" viewBox="0 0 520 250" role="img" aria-label="暂无可绘制数据"></svg>'
-        means = [sum(g["values"]) / len(g["values"]) for g in groups]
+        means = [float(auth.np.mean(g["values"])) for g in groups]
         sds = [MacRuntime._sample_sd(g["values"]) or 0.0 for g in groups]
         low = min(min(values), min(m - s for m, s in zip(means, sds)))
         high = max(max(values), max(m + s for m, s in zip(means, sds)))
@@ -1052,48 +1038,35 @@ class MacRuntime:
                                     "message": "每组至少需要 2 个有效样本，当前记录不会复用旧 P 值"}
             self.analysis_result = None
             return None
-        if len(groups) == 2:
-            table = ColumnTable("table:" + self.project_id, "按组比较")
-            table.ensure_column("experiment", groups[0]["name"])
-            table.ensure_column("control", groups[1]["name"])
-            for i, value in enumerate(groups[0]["values"], 1):
-                table.set_cell_value("experiment", i, value, "number")
-            for i, value in enumerate(groups[1]["values"], 1):
-                table.set_cell_value("control", i, value, "number")
-            self.prism = PrismSession("prism:" + self.project_id, table=table,
-                                      stats_engine=StatsEngine(),
-                                      analysis_columns=["experiment", "control"])
-            self.prism.run_analysis(equal_variance=not self.welch, alternative="two-sided", alpha=0.05)
-            self.analysis_result = self.prism.result_public()
+        try:
+            key = digest([groups, self.welch])
+            if len(groups) == 2:
+                values = auth.ttest(*(g["values"] for g in groups), equal=not self.welch)
+                self.analysis_result = dict(ok=True, method="ttest_independent_two_sample",
+                    methodLabel="Welch t" if self.welch else "Student t", values=values,
+                    groups=[dict(g, **auth.summary(g["values"])) for g in groups],
+                    parameters=dict(equal_variance=not self.welch, alternative="two-sided", alpha=.05),
+                    engineProvenance=auth.provenance("scipy.stats.ttest_ind", equal_var=not self.welch, alpha=.05))
+            else:
+                record, comparisons = auth.one_way(groups, "holm")
+                entries = [dict(groupA=next(g for g in groups if g["groupId"]==a),
+                                groupB=next(g for g in groups if g["groupId"]==b),
+                                meanDifference=d,t=t,df=df,rawPValue=raw,adjustedPValue=adj,reject=adj<.05)
+                           for a,b,d,t,df,raw,adj in comparisons]
+                self.analysis_result = dict(ok=True,method="one_way_anova_fixed_samples",methodLabel="One-way ANOVA",
+                    values=dict(fValue=record["F"],pValue=record["pValue"],df1=record["dfBetween"],
+                                df2=record["dfWithin"],etaSquared=record["etaSquared"]),
+                    groups=[dict(g, **auth.summary(g["values"])) for g in groups],anova=record,
+                    multipleComparisons=dict(correctionMethod="holm", comparisons=entries),comparisonError=None,
+                    engineProvenance=auth.provenance("scipy.stats.f_oneway", correction="holm",alpha=.05))
+            self.analysis_result.update(inputDigest=key,resultVersion="r"+key[:16])
             if self.stats_source == "image":
-                self.analysis_result["source"] = {"kind": "image_measurements", "mode": self.stats_mode,
-                                                  "metric": self.stats_metric, "timepoint": self.stats_timepoint,
-                                                  "unit": (samples[0].get("unit") if samples else None),
-                                                  "rowIds": [r.get("rowId") for r in samples]}
-        else:
-            anova = prism_one_way_anova(groups=groups,
-                                        source={"kind": "image_measurements", "mode": self.stats_mode,
-                                                "metric": self.stats_metric, "timepoint": self.stats_timepoint})
-            if not anova.get("ok"):
-                self.analysis_result = None
-                self.stats_error = anova.get("error")
-                return None
-            comparisons = prism_compare_means(source=anova, method="holm", alpha=0.05)
-            record = anova["result"]
-            self.analysis_result = {"ok": True, "method": record["method"],
-                                    "methodLabel": record["methodLabel"],
-                                    "inputDigest": record["inputDigest"],
-                                    "resultVersion": "r%d" % (len(samples) + 1),
-                                    "values": {"fValue": record["F"], "pValue": record["pValue"],
-                                               "df1": record["dfBetween"], "df2": record["dfWithin"],
-                                               "etaSquared": record["etaSquared"]},
-                                    "groups": record["groups"], "anova": record,
-                                    "multipleComparisons": comparisons.get("result") if comparisons.get("ok") else None,
-                                    "comparisonError": comparisons.get("error") if not comparisons.get("ok") else None,
-                                    "source": {"kind": "image_measurements", "mode": self.stats_mode,
-                                               "metric": self.stats_metric, "timepoint": self.stats_timepoint,
-                                               "unit": (samples[0].get("unit") if samples else None),
-                                               "rowIds": [r.get("rowId") for r in samples]}}
+                self.analysis_result["source"] = dict(kind="image_measurements",mode=self.stats_mode,
+                    metric=self.stats_metric,timepoint=self.stats_timepoint,unit=samples[0].get("unit") if samples else None,
+                    rowIds=[r.get("rowId") for r in samples])
+        except ValueError as exc:
+            self.stats_error = dict(reason=str(exc), message="样本方差不足，无法统计")
+            return None
         self.stats_error = None
         return self.analysis_result
 
@@ -1335,7 +1308,7 @@ class MacRuntime:
         exp, exp_rows = self._grid_values("experiment")
         ctrl, ctrl_rows = self._grid_values("control")
         group_summaries = [{"name": g["name"], "n": len(g["values"]),
-                            "mean": sum(g["values"]) / len(g["values"]) if g["values"] else None,
+                            "mean": float(auth.np.mean(g["values"])) if g["values"] else None,
                             "sd": self._sample_sd(g["values"])} for g in self.stats_groups]
         image_rows = self._measurement_rows() if self.stats_source == "image" else []
         modes = sorted({r["mode"] for r in image_rows if r.get("mode")})
@@ -1467,7 +1440,7 @@ class MacRuntime:
 
     def _open_image_at_rotation(self, rotation_deg, pad_color, channel, profile,
                                 restore_calibration=None):
-        """Rebuild the selected 8-bit channel from the read-only source at one total angle."""
+        """Rebuild the selected native channel from the read-only source at one total angle."""
         angle = float(rotation_deg)
         if not math.isfinite(angle) or abs(angle) > 360.0:
             raise RuntimeErrorResponse("validation_failed", "旋转角度必须在 -360° 到 +360° 之间",
@@ -1489,8 +1462,7 @@ class MacRuntime:
         if using_base:
             prepared_path, prepared = base[1:]
         else:
-            prepare = prepare_image_8bit if normalized else prepare_image
-            prepared_path, prepared = prepare(source, channel)
+            prepared_path, prepared = prepare_image(source, channel)
         profile_source = None
         opened = None
         rotation_dir = None
@@ -1501,50 +1473,11 @@ class MacRuntime:
             if normalized != 0.0:
                 rotation_dir = tempfile.mkdtemp(prefix="labarchive-image-rotation-")
                 rotated = Path(rotation_dir) / "rotated-channel.png"
-                quarter_turns = round(normalized / 90.0)
-                if _FAST_IMG_OK:
-                    image = _PILImage.frombytes("L", (prepared["convertedWidth"], prepared["convertedHeight"]), prepared["pixels8"])
-                    image.rotate(-normalized, expand=True, resample=_PILImage.BILINEAR,
-                                 fillcolor=round(self._pad_lum8(pad))).save(rotated, compress_level=1)
-                elif (quarter_turns % 4) and math.isclose(normalized, quarter_turns * 90.0,
-                                                        abs_tol=1e-9):
-                    width, height = prepared["convertedWidth"], prepared["convertedHeight"]
-                    pixels = prepared["pixels8"]
-                    turns = quarter_turns % 4
-                    out_width, out_height = ((height, width) if turns in (1, 3)
-                                             else (width, height))
-                    out = bytearray(out_width * out_height)
-                    for y in range(height):
-                        for x in range(width):
-                            if turns == 1:
-                                nx, ny = height - 1 - y, x
-                            elif turns == 2:
-                                nx, ny = width - 1 - x, height - 1 - y
-                            else:
-                                nx, ny = y, width - 1 - x
-                            out[ny * out_width + nx] = pixels[y * width + x]
-                    rotated.write_bytes(_png_gray(out_width, out_height, bytes(out)))
-                else:
-                    angle_arg = ("%.6f" % normalized).rstrip("0").rstrip(".")
-                    proc = subprocess.run(["/usr/bin/sips", "-r", angle_arg, "--padColor", pad,
-                                           str(prepared_path), "--out", str(rotated)],
-                                          stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                          text=True, timeout=90)
-                    if proc.returncode != 0 or not rotated.is_file():
-                        raise ImageConversionError("rotation_failed", "sips 无法生成精细旋转派生图",
-                                                   {"exit": proc.returncode,
-                                                    "stderr": proc.stderr[-1000:]})
-                raw = rotated.read_bytes()
-                if len(raw) < 33 or raw[:16] != b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR":
-                    raise ImageConversionError("rotation_failed", "旋转派生图头无效")
-                width, height = struct.unpack_from(">II", raw, 16)
-                if not width or not height or width * height > 200_000_000:
-                    raise ImageConversionError("rotation_failed", "旋转派生图尺寸无效")
-                # Quantify the actual file, independent of display LUT or contrast.
-                w, h, pixels = _channel_pixels(_decode_png(raw), "gray")
-                if (w, h) != (width, height):
-                    raise ImageConversionError("rotation_failed", "派生图尺寸不一致")
-                profile_source = dict(width=w, height=h, pixels=pixels)
+                depth = prepared["convertedBitDepth"]
+                w,h,pixels = rotate_native_bilinear(prepared["convertedWidth"],prepared["convertedHeight"],
+                                                    prepared["pixelsNative"],depth,normalized,pad)
+                write_native_gray_png(rotated,w,h,pixels,depth)
+                profile_source = dict(width=w,height=h,pixels=pixels,depth=depth)
                 derived_path = str(rotated)
             from editors.image import ImageSession
             self._image_index += 1
@@ -1586,7 +1519,7 @@ class MacRuntime:
                 self._rotation_base = (key, prepared_path, prepared)
                 if not normalized:
                     profile_source = dict(width=prepared["convertedWidth"], height=prepared["convertedHeight"],
-                                          pixels=prepared["pixels8"])
+                                          pixels=prepared["pixelsNative"], depth=prepared["convertedBitDepth"])
                 self.image_conversion_temp = None
             else:
                 self.image_conversion_temp = prepared.get("temporaryDirectory")
@@ -1772,31 +1705,8 @@ class MacRuntime:
         path = Path(self.image_quant_path or "")
         if not path.is_file():
             raise RuntimeErrorResponse("not_found", "当前图像派生文件已失效", "image_pixels_missing")
-        temporary = None
-        try:
-            if _FAST_IMG_OK:
-                with _PILImage.open(path) as im:
-                    if im.mode == "L":
-                        return im.width, im.height, im.tobytes()
-            raw = path.read_bytes()
-            if not raw.startswith(b"\x89PNG\r\n\x1a\n"):
-                temporary = tempfile.mkdtemp(prefix="labarchive-profile-decode-")
-                decoded_path = Path(temporary) / "decoded.png"
-                proc = subprocess.run(["/usr/bin/sips", "-s", "format", "png", str(path), "--out",
-                                       str(decoded_path)], stdout=subprocess.PIPE,
-                                      stderr=subprocess.PIPE, text=True, timeout=90)
-                if proc.returncode != 0 or not decoded_path.is_file():
-                    raise RuntimeErrorResponse("unsupported_capability", "无法解码当前图像通道用于波峰分析",
-                                               "profile_decode_failed", {"exit": proc.returncode})
-                raw = decoded_path.read_bytes()
-            decoded = _decode_png(raw)
-            width, height, pixels = _channel_pixels(decoded, "gray")
-            return width, height, pixels
-        except ImageConversionError as exc:
-            raise RuntimeErrorResponse("unsupported_capability", str(exc), exc.reason, exc.details)
-        finally:
-            if temporary:
-                shutil.rmtree(temporary, ignore_errors=True)
+        plane = decode_gray_native(path)
+        return plane["width"],plane["height"],plane["pixelsNative"]
 
     def _check_profile_source(self):
         if self.image and _sha(self._project_child(self.image_rel).read_bytes()) != self.image_source_sha256:
@@ -1810,7 +1720,8 @@ class MacRuntime:
             self.image_profile_source = {"width": width, "height": height, "pixels": pixels}
         source = self.image_profile_source
         try:
-            result = analyze_pixels(source["width"], source["height"], source["pixels"],
+            result = native_profile(source["width"], source["height"], source["pixels"], bit_depth=source.get("depth", 16 if getattr(source["pixels"],"itemsize",1)==2 else 8),
+                                    rolling_radius=options.get("rollingBallRadius",0),
                                     roi=options.get("roi"), projection_cache=source.setdefault("_projection", {}), polarity=options.get("polarity", "dark_bands"),
                                     axis=options.get("axis", "auto"),
                                     smoothing=options.get("smoothing", 3),
@@ -1841,7 +1752,7 @@ class MacRuntime:
             raise RuntimeErrorResponse("not_found", "请先打开图像", "image_not_open")
         params = dict(params or {})
         options = {key: params.get(key) for key in
-                   ("roi", "polarity", "axis", "smoothing", "sensitivity", "minProminence",
+                   ("roi", "polarity", "axis", "smoothing", "sensitivity", "minProminence", "rollingBallRadius",
                     "minPeakDistance", "baseline", "referencePeak", "bandMetadata") if key in params}
         result = self._analyze_current_profile(options)
         return result
@@ -1852,11 +1763,11 @@ class MacRuntime:
         if not current or params.get("profileId") != current.get("profileId"):
             raise RuntimeErrorResponse("conflict", "图像或波峰结果已变化，请重新扫描", "stale_profile")
         options = {key: current.get(key) for key in
-                   ("roi", "polarity", "axis", "smoothing", "sensitivity", "minProminence",
+                   ("roi", "polarity", "axis", "smoothing", "sensitivity", "minProminence", "rollingBallRadius",
                     "minPeakDistance", "baseline", "referencePeak")}
         # Keep user-facing source options alongside the result arrays.
         options.update({key: current.get(key) for key in ("smoothing", "polarity", "axis", "baseline")})
-        for key in ("boundaries", "bandMetadata", "baseline", "referencePeak"):
+        for key in ("boundaries", "bandMetadata", "baseline", "referencePeak", "rollingBallRadius"):
             if key in params:
                 options[key] = params[key]
         return self._analyze_current_profile(options, current["profileId"])
@@ -1930,6 +1841,18 @@ class MacRuntime:
         pending = []
         area_width = profile["roi"]["width"]
         area_height = profile["roi"]["height"]
+        # Raw rectangle statistics stay separate from baseline-corrected peak integrals.
+        boxes = []
+        for band in chosen:
+            box = dict(profile["roi"])
+            start = int(band["left"])
+            length = max(1, int(band["right"]) - start)
+            if profile["axis"] == "x":
+                box.update(x=start, width=length)
+            else:
+                box.update(y=start, height=length)
+            boxes.append(box)
+        raw_stats = ij.file_call("measure", self.image_quant_path, boxes=boxes)
         for seq_idx, band in enumerate(chosen, 1):
             meta = selected.get(int(band["number"])) or {}
             raw_lane = meta.get("laneIndex")
@@ -1977,6 +1900,7 @@ class MacRuntime:
         self._document_publish_current()
         self._save_workspace_state()
         return {"rowIds": self.image_batch_undo_rows, "count": len(saved_rows),
+                "imageJStatistics": raw_stats, "engineProvenance": profile.get("engineProvenance"),
                 "replacedCount": len(replaced_row_ids),
                 "blotId": blot_id or None, "proteinName": protein_name or None,
                 "proteinRole": protein_role or None,
@@ -2006,34 +1930,42 @@ class MacRuntime:
         target = candidate or fallback
         if target is None:
             return None
-        meta = None
         try:
-            _, meta = prepare_image_8bit(target, channel="gray")
-            w, h = int(meta["convertedWidth"]), int(meta["convertedHeight"])
-            px = meta["pixels8"]
-            if w > max_width:
-                scale = max_width / float(w)
-                nw = max(1, int(round(w * scale)))
-                nh = max(1, int(round(h * scale)))
-                small = bytearray(nw * nh)
-                for y in range(nh):
-                    sy = min(h - 1, int(y * h / nh))
-                    row_off = sy * w
-                    dst_off = y * nw
-                    for x in range(nw):
-                        sx = min(w - 1, int(x * w / nw))
-                        small[dst_off + x] = px[row_off + sx]
-                w, h, px = nw, nh, bytes(small)
-            png = _png_gray(w, h, px)
-            return "data:image/png;base64," + base64.b64encode(png).decode("ascii")
-        except Exception:
+            data, _, _ = ij.file_call("display", target, mw=max_width)
+            return "data:image/png;base64," + data
+        except (ValueError,OSError):
             return None
-        finally:
-            if meta is not None:
-                try:
-                    dispose_prepared(meta)
-                except Exception:
-                    pass
+
+    def image_thumbnail(self, params=None):
+        """Fast project-confined thumbnail preview (<=240x160 default) with LRU cache."""
+        self._require_project()
+        params = dict(params or {})
+        rel = str(params.get("path") or "").strip()
+        if not rel:
+            raise RuntimeErrorResponse("invalid_request", "缺少图片路径", "invalid_path")
+        max_w = max(32, min(480, int(params.get("maxW") or 240)))
+        max_h = max(32, min(320, int(params.get("maxH") or 160)))
+        target = self._project_child(rel)
+        if target.suffix.lower() not in (".png", ".tif", ".tiff", ".jpg", ".jpeg"):
+            raise RuntimeErrorResponse("validation_failed", "不支持的图片格式", "unsupported_image")
+        st = target.stat()
+        key = (str(target), st.st_mtime_ns, st.st_size, max_w, max_h)
+        cached = self._thumb_cache.get(key)
+        if cached is not None:
+            self._thumb_cache.move_to_end(key)
+            return cached
+        data,tw,th = ij.file_call("display",target,mw=max_w,mh=max_h)
+        orig_w,orig_h,_ = ij.file_call("size",target)
+        data_url = "data:image/png;base64,"+data
+        result = {
+            "dataURL": data_url, "width": tw, "height": th,
+            "origWidth": orig_w, "origHeight": orig_h,
+        }
+        self._thumb_cache[key] = result
+        self._thumb_cache.move_to_end(key)
+        while len(self._thumb_cache) > 128:
+            self._thumb_cache.popitem(last=False)
+        return result
 
     def image_wb_pair_preview(self, params=None):
         self._require_project()
@@ -2057,12 +1989,7 @@ class MacRuntime:
 
     @staticmethod
     def _fast_png_gray(w, h, pixels8):
-        if _FAST_IMG_OK:
-            arr = _np.frombuffer(pixels8, dtype=_np.uint8).reshape((int(h), int(w)))
-            buf = io.BytesIO()
-            _PILImage.fromarray(arr).save(buf, format="PNG", compress_level=1)
-            return buf.getvalue()
-        return _png_gray(w, h, pixels8)
+        return _png_gray(w,h,pixels8)
 
     @staticmethod
     def _pad_lum8(pad_hex):
@@ -2081,43 +2008,6 @@ class MacRuntime:
         ny = (float(new_h) - 1.0) / 2.0 + dx * s + dy * c
         return max(0.0, min(float(new_w) - 1.0, nx)), max(0.0, min(float(new_h) - 1.0, ny))
 
-    @staticmethod
-    def _fast_decode_gray_native(source, channel):
-        if _FAST_IMG_OK and channel == "gray" and Path(source).suffix.lower() in (".png", ".tif", ".tiff"):
-            try:
-                with _PILImage.open(source) as im:
-                    if im.mode == "L":
-                        arr = _np.asarray(im, dtype=_np.uint8)
-                        if arr.ndim == 2:
-                            arr_c = _np.ascontiguousarray(arr)
-                            h, w = arr_c.shape
-                            return {"width": int(w), "height": int(h), "bitDepth": 8, "maxVal": 255,
-                                    "pixelsNative": arr_c.tobytes(), "npArray": arr_c}
-                    elif im.mode in ("I;16", "I;16B", "I;16L"):
-                        arr = _np.asarray(im, dtype=_np.uint16)
-                        if arr.ndim == 2:
-                            arr_c = _np.ascontiguousarray(arr)
-                            h, w = arr_c.shape
-                            px = array.array("H")
-                            px.frombytes(arr_c.tobytes())
-                            return {"width": int(w), "height": int(h), "bitDepth": 16, "maxVal": 65535,
-                                    "pixelsNative": px, "npArray": arr_c}
-            except Exception:
-                pass
-        native = decode_gray_native(source, channel)
-        w0, h0 = int(native["width"]), int(native["height"])
-        bd0, mv0 = int(native["bitDepth"]), int(native["maxVal"])
-        px0 = native["pixelsNative"]
-        np0 = None
-        if _FAST_IMG_OK:
-            if bd0 == 16:
-                np0 = _np.frombuffer(px0, dtype=_np.uint16).reshape((h0, w0)).copy()
-            else:
-                raw_b = px0 if isinstance(px0, (bytes, bytearray)) else bytes(px0)
-                np0 = _np.frombuffer(raw_b, dtype=_np.uint8).reshape((h0, w0)).copy()
-        return {"width": w0, "height": h0, "bitDepth": bd0, "maxVal": mv0,
-                "pixelsNative": px0, "npArray": np0}
-
     def _wb_slot_load_pixels(self, rel, channel, rotation_deg, pad_color, src_cache=None):
         source = self._project_child(rel)
         if Path(rel).suffix.lower() not in (".png", ".tif", ".tiff", ".jpg", ".jpeg"):
@@ -2131,151 +2021,29 @@ class MacRuntime:
         normalized = angle % 360.0
         if math.isclose(normalized, 360.0, abs_tol=1e-9) or math.isclose(normalized, 0.0, abs_tol=1e-9):
             normalized = 0.0
-        if src_cache and src_cache.get("path") == rel and src_cache.get("channel") == channel:
-            cache = src_cache
+        src_sha = _sha(source.read_bytes())
+        cache = dict(path=rel,channel=channel,srcSha=src_sha)
+        if not src_cache or src_cache.get("srcSha") != src_sha:
+            cache["depth"] = ij.file_call("size",source,channel)[2]
         else:
-            src_sha = _sha(source.read_bytes())
-            native = self._fast_decode_gray_native(source, channel)
-            cache = {"path": rel, "channel": channel, "srcSha": src_sha,
-                     "width": native["width"], "height": native["height"],
-                     "bitDepth": native["bitDepth"], "maxVal": native["maxVal"],
-                     "pixelsNative": native["pixelsNative"], "npArray": native["npArray"]}
-        src_sha = cache["srcSha"]
-        w, h = cache["width"], cache["height"]
-        bit_depth, max_val = cache["bitDepth"], cache["maxVal"]
-        px_native = cache["pixelsNative"]
-        np_arr = cache.get("npArray")
-        rot_dir = None
-        try:
-            pixels8 = None
-            if normalized != 0.0:
-                quarter = round(normalized / 90.0)
-                if (quarter % 4) and math.isclose(normalized, quarter * 90.0, abs_tol=1e-9):
-                    if _FAST_IMG_OK and np_arr is not None:
-                        rarr = _np.ascontiguousarray(_np.rot90(np_arr, k=-(quarter % 4)))
-                        h, w = rarr.shape
-                        if bit_depth == 16:
-                            px_native = array.array("H")
-                            px_native.frombytes(rarr.tobytes())
-                            pixels8 = (rarr >> 8).astype(_np.uint8).tobytes()
-                        else:
-                            pixels8 = rarr.tobytes()
-                            px_native = pixels8
-                    else:
-                        w, h, px_native = rotate_native_quarter_turns(w, h, px_native, bit_depth, quarter)
-                elif _FAST_IMG_OK and np_arr is not None:
-                    lum8 = self._pad_lum8(pad)
-                    if bit_depth == 16:
-                        pad_f = float(max(0, min(65535, int(round(lum8 * 257.0)))))
-                        # Use mode='F' float32 to avoid Pillow I;16 bilinear wrap bug.
-                        rf = _PILImage.fromarray(np_arr.astype(_np.float32)).rotate(
-                            -normalized, resample=_PIL_BILINEAR, expand=True, fillcolor=pad_f)
-                        rarr = _np.clip(_np.rint(_np.asarray(rf)), 0, 65535).astype(_np.uint16)
-                        h, w = rarr.shape
-                        px_native = array.array("H")
-                        px_native.frombytes(rarr.tobytes())
-                        pixels8 = (rarr >> 8).astype(_np.uint8).tobytes()
-                    else:
-                        pad8 = int(max(0, min(255, int(round(lum8)))))
-                        r8 = _PILImage.fromarray(np_arr).rotate(
-                            -normalized, resample=_PIL_BILINEAR, expand=True, fillcolor=pad8)
-                        rarr = _np.asarray(r8, dtype=_np.uint8)
-                        h, w = rarr.shape
-                        pixels8 = rarr.tobytes()
-                        px_native = pixels8
-                elif bit_depth == 16:
-                    w, h, px_native = rotate_native_bilinear(w, h, px_native, 16, normalized, pad)
-                else:
-                    rot_dir = tempfile.mkdtemp(prefix="labarchive-wb-slot-")
-                    src_tmp = Path(rot_dir) / "src.png"
-                    rotated = Path(rot_dir) / "rot.png"
-                    write_native_gray_png(src_tmp, w, h, px_native, 8)
-                    angle_arg = ("%.6f" % normalized).rstrip("0").rstrip(".")
-                    proc = subprocess.run(["/usr/bin/sips", "-r", angle_arg, "--padColor", pad,
-                                           str(src_tmp), "--out", str(rotated)],
-                                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=90)
-                    if proc.returncode != 0 or not rotated.is_file():
-                        raise RuntimeErrorResponse("internal_error", "无法旋转条带图；原图未改动", "slot_rotation_failed")
-                    rot_dec = decode_gray_native(rotated, "gray")
-                    w, h, px_native = int(rot_dec["width"]), int(rot_dec["height"]), rot_dec["pixelsNative"]
-                    bit_depth, max_val = int(rot_dec["bitDepth"]), int(rot_dec["maxVal"])
-            if pixels8 is None:
-                if _FAST_IMG_OK and bit_depth == 16 and normalized == 0.0 and np_arr is not None:
-                    pixels8 = (np_arr >> 8).astype(_np.uint8).tobytes()
-                elif bit_depth == 16:
-                    pixels8 = bytes(max(0, min(255, int(v) >> 8)) for v in px_native)
-                else:
-                    pixels8 = px_native if isinstance(px_native, bytes) else bytes(px_native)
-            png = self._fast_png_gray(w, h, pixels8)
-            return {
-                "path": rel, "imageFile": Path(rel).name, "originalSha256": src_sha,
-                "channel": channel, "rotationDeg": angle, "padColor": pad,
-                "width": w, "height": h, "pixels": pixels8,
-                "pixelsNative": px_native, "bitDepth": bit_depth, "maxVal": max_val,
-                "srcCache": cache,
-                "previewDataURL": "data:image/png;base64," + base64.b64encode(png).decode("ascii"),
-            }
-        finally:
-            if rot_dir:
-                shutil.rmtree(rot_dir, ignore_errors=True)
+            cache["depth"] = src_cache["depth"]
+        plane = decode_gray_native(source,channel,angle=normalized,
+                                   pad=round(self._pad_lum8(pad)*(257 if cache["depth"]==16 else 1)))
+        preview = _png_gray(plane["width"],plane["height"],plane["pixels8"])
+        return dict(path=rel,imageFile=Path(rel).name,originalSha256=src_sha,
+                    channel=channel,rotationDeg=angle,padColor=pad,srcCache=cache,
+                    pixels=plane.pop("pixels8"),previewDataURL="data:image/png;base64,"+
+                    base64.b64encode(preview).decode(),**plane)
 
     @classmethod
-    def _crop_png_data_url(cls, width, height, pixels, roi=None, max_width=1200):
-        w, h = int(width), int(height)
-        if _FAST_IMG_OK:
-            arr = _np.frombuffer(pixels, dtype=_np.uint8).reshape((h, w))
-            if roi:
-                x0 = max(0, min(w - 1, int(roi.get("x", 0))))
-                y0 = max(0, min(h - 1, int(roi.get("y", 0))))
-                x1 = max(x0 + 1, min(w, x0 + max(1, int(roi.get("width", w)))))
-                y1 = max(y0 + 1, min(h, y0 + max(1, int(roi.get("height", h)))))
-                arr = arr[y0:y1, x0:x1]
-                h, w = arr.shape
-            im = _PILImage.fromarray(arr)
-            if w > max_width:
-                scale = max_width / float(w)
-                nw = max(1, int(round(w * scale)))
-                nh = max(1, int(round(h * scale)))
-                im = im.resize((nw, nh), _PIL_BILINEAR)
-                w, h = nw, nh
-            buf = io.BytesIO()
-            im.save(buf, format="PNG", compress_level=1)
-            return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii"), w, h
-        if roi:
-            x0 = max(0, min(w - 1, int(roi.get("x", 0))))
-            y0 = max(0, min(h - 1, int(roi.get("y", 0))))
-            x1 = max(x0 + 1, min(w, x0 + max(1, int(roi.get("width", w)))))
-            y1 = max(y0 + 1, min(h, y0 + max(1, int(roi.get("height", h)))))
-            cw, ch = x1 - x0, y1 - y0
-            buf = bytearray(cw * ch)
-            for dy in range(ch):
-                src_off = (y0 + dy) * w + x0
-                dst_off = dy * cw
-                buf[dst_off:dst_off + cw] = pixels[src_off:src_off + cw]
-            w, h, px = cw, ch, bytes(buf)
-        else:
-            px = pixels
-        if w > max_width:
-            scale = max_width / float(w)
-            nw = max(1, int(round(w * scale)))
-            nh = max(1, int(round(h * scale)))
-            small = bytearray(nw * nh)
-            for y in range(nh):
-                sy = min(h - 1, int(y * h / nh))
-                roff = sy * w
-                doff = y * nw
-                for x in range(nw):
-                    sx = min(w - 1, int(x * w / nw))
-                    small[doff + x] = px[roff + sx]
-            w, h, px = nw, nh, bytes(small)
-        png = _png_gray(w, h, px)
-        return "data:image/png;base64," + base64.b64encode(png).decode("ascii"), w, h
+    def _crop_png_data_url(cls,width,height,pixels,roi=None,max_width=1200):
+        return ij.display(width,height,pixels,roi,max_width)
 
     @staticmethod
     def _measure_custom_boxes_fast(w, h, pixels_native, roi, polarity, bit_depth, max_val,
                                    box_w, box_h, bg_band_px, bg_method, smoothing,
                                    custom_boxes, first_lane_marker=False):
-        """Fast custom-box integration reusing wb_box_quant.measure_box_with_ring without full analyze_pixels."""
+        """Batch all manual boxes without redetecting lanes."""
         if roi:
             rx = max(0, min(w - 1, int(roi.get("x", 0))))
             ry = max(0, min(h - 1, int(roi.get("y", 0))))
@@ -2322,14 +2090,9 @@ class MacRuntime:
         suggested_rot = round(-tilt_deg, 2) if abs(tilt_deg) >= 0.3 else 0.0
         bands = []
         total_net = 0.0
-        for idx, (cx_v, cy_v) in enumerate(raw_centers, 1):
-            bx = max(0, min(max(0, w - uni_w), int(round(cx_v - uni_w / 2.0))))
-            by = max(0, min(max(0, h - uni_h), int(round(cy_v - uni_h / 2.0))))
-            m = measure_box_with_ring(
-                w, h, pixels_native,
-                {"x": bx, "y": by, "width": uni_w, "height": uni_h},
-                polarity=polarity, bg_band_px=bg_px, bg_method=bg_m, max_val=max_val,
-            )
+        measures = measure_centers(w,h,pixels_native,raw_centers,uni_w,uni_h,polarity,bg_px,bg_m,max_val)
+        for idx, ((cx_v, cy_v), m) in enumerate(zip(raw_centers, measures), 1):
+            bx, by = m["box"]["x"], m["box"]["y"]
             total_net += m["netIntDen"]
             norm_cx = (cx_v - rx) / float(max(1, rw))
             bands.append({
@@ -2356,6 +2119,7 @@ class MacRuntime:
         else:
             bnds = []
         return {
+            "engineProvenance": auth.provenance("ImageJ1.ImageStatistics/scipy.stats.linregress", imageJ=ij.call("version")),
             "width": w, "height": h, "axis": "x", "polarity": polarity,
             "baseline": "local", "smoothing": int(smoothing or 3),
             "positions": [], "raw": [], "smoothed": [],
@@ -2504,6 +2268,7 @@ class MacRuntime:
         else:
             try:
                 result = native_profile(full_w, full_h, slot["pixelsNative"], bit_depth=slot["bitDepth"],
+                                        rolling_radius=options.get("rollingBallRadius",slot.get("rollingBallRadius",0)),
                                         roi=crop_roi, projection_cache=slot.setdefault("_projection", {}),
                                         polarity=pol,
                                         axis=options.get("axis", slot.get("axis", "auto")),
@@ -2519,6 +2284,7 @@ class MacRuntime:
                                         keep_empty_segments=bool(options.get("keepEmptySegments") or slot.get("keepEmptySegments")))
             except (ValueError, TypeError, OverflowError) as exc:
                 raise RuntimeErrorResponse("validation_failed", "条带波峰参数无效", "invalid_profile_parameters", {"detail": str(exc)})
+            slot["rollingBallRadius"] = result["rollingBallRadius"]
             slot["manualBounds"] = result["boundaries"] if bounds is not None else None
             result.update({"quantMethod": "profile_peak", "estimatedTiltDeg": 0.0,
                            "suggestedRotationDeg": 0.0, "saturatedBandCount": 0})
@@ -2733,6 +2499,29 @@ class MacRuntime:
         self._save_workspace_state()
         return {"ok": True, "blotCount": len(clean.get("blots") or [])}
 
+    @staticmethod
+    def _export_error(exc):
+        reason = {
+            errno.EACCES: "没有写入权限，请检查项目目录权限",
+            errno.EPERM: "系统不允许写入，请检查项目目录权限",
+            errno.ENOSPC: "磁盘空间不足，请清理空间后重试",
+            errno.EROFS: "项目所在磁盘为只读，请移至可写位置",
+            errno.ENAMETOOLONG: "文件名或路径过长，请缩短标题或项目路径",
+            errno.ELOOP: "导出路径含符号链接，已拒绝写入",
+            errno.ENOTDIR: "exports 已存在但不是目录，请移走同名文件后重试",
+            errno.EEXIST: "同名导出文件过多，请修改标题后重试",
+        }.get(exc.errno, "无法写入项目的 exports 目录，请检查磁盘和目录权限")
+        code = errno.errorcode.get(exc.errno, "UNKNOWN")
+        print("export_write_failed errno=" + code, file=sys.stderr)
+        return RuntimeErrorResponse("internal_error", "写入导出文件失败：" + reason,
+                                    "export_write_failed", {"detail": reason, "errno": code})
+
+    def _exports_dir(self):
+        directory = self._project_child("exports", allow_missing=True)
+        if directory.exists() and not directory.is_dir():
+            raise NotADirectoryError(errno.ENOTDIR, "exports")
+        return directory
+
     def export_save_asset(self, params=None):
         self._require_project()
         params = dict(params or {})
@@ -2744,16 +2533,14 @@ class MacRuntime:
         width_mm = float(params.get("widthMm") or 85.0)
         svg_text = str(params.get("svg") or "")
         data_b64 = str(params.get("dataBase64") or "")
-        exports_dir = self._project_child("exports", allow_missing=True)
-        if exports_dir.is_symlink():
-            raise RuntimeErrorResponse("permission_denied", "导出目录不能是符号链接", "symlink_not_allowed")
         try:
+            exports_dir = self._exports_dir()
             result = save_export_asset(exports_dir, fmt=fmt, name=name, dpi=dpi,
                                        width_mm=width_mm, svg_text=svg_text, data_base64=data_b64)
         except ValueError as exc:
             raise RuntimeErrorResponse("validation_failed", "导出文件无效：%s" % str(exc), "export_failed")
         except OSError as exc:
-            raise RuntimeErrorResponse("internal_error", "写入导出文件失败", "export_write_failed", {"detail": str(exc)[:200]})
+            raise self._export_error(exc) from None
         self._scan_files()
         return result
 
@@ -3008,52 +2795,16 @@ class MacRuntime:
             raise RuntimeErrorResponse("invalid_request", "请先在画布上选择测量 ROI", "roi_required")
         roi = active.get("roi") or {}
         try:
-            cropped = threshold_crop_png(self.image_quant_path, roi, float(low), float(high))
-        except ImageConversionError as exc:
-            raise RuntimeErrorResponse("unsupported_capability", str(exc), exc.reason, exc.details,
-                                       recoverable=True, actions=["reselect"])
-        image_id = "threshold-roi-" + secrets.token_hex(5)
-        opened = self.image_engine.open_image_bytes(cropped, image_id, display_name="threshold-roi.png")
-        if not opened.get("ok"):
-            error = opened.get("error") or {}
-            raise RuntimeErrorResponse(error.get("code", "internal_error"),
-                                       error.get("message", "ImageJ1 无法打开 ROI 阈值图"),
-                                       error.get("reason"), error.get("details"))
-        try:
-            result = self.image_engine.threshold(image_id, float(low), float(high))
-            if not result.get("ok"):
-                error = result.get("error") or {}
-                raise RuntimeErrorResponse(error.get("code", "validation_failed"),
-                                           error.get("message", "ROI 阈值计算失败"),
-                                           error.get("reason"), error.get("details"))
-            threshold = result.get("threshold") or {}
-            max_value = 255 if int(self.image.summary().get("bitDepth", 8)) <= 8 else 65535
-            roi_count = int(roi_area_px or 0)
-            if float(low) <= 0 and float(high) >= max_value:
-                inside_count = roi_count
-            else:
-                inside_count = int(threshold.get("insideCount", 0))
-                if inside_count > roi_count:
-                    raise RuntimeErrorResponse("validation_failed",
-                                               "阈值掩膜包含 ROI 外像素，已拒绝返回阳性占比",
-                                               "roi_mask_out_of_bounds",
-                                               {"thresholdInsideCount": inside_count,
-                                                "imageJRoiAreaPx": roi_count,
-                                                "roiKind": roi.get("kind")})
-            return {"threshold": {"low": float(low), "high": float(high),
-                                  "insideCount": inside_count, "outsideCount": max(0, int(roi_area_px or 0) - inside_count),
-                                  "totalPixels": int(roi_area_px or 0),
-                                  "insideFraction": (float(inside_count) / float(roi_area_px)
-                                                     if roi_area_px else 0.0),
-                                  "insideMean": threshold.get("insideMean"),
-                                  "outsideMean": threshold.get("outsideMean"),
-                                  "rawPixelHash": threshold.get("rawPixelHash"),
-                                  "thresholdDomain": "selected-roi", "roiKind": roi.get("kind")}}
-        finally:
-            try:
-                self.image_engine.close_image(image_id)
-            except Exception:
-                pass
+            threshold = ij.file_call("limit",self.image_quant_path,roi=roi,low=low,high=high)
+        except ValueError as exc:
+            raise RuntimeErrorResponse("validation_failed","ImageJ1 ROI 阈值计算失败","invalid_threshold") from exc
+        count = threshold["insideCount"]
+        total = int(roi_area_px or 0)
+        if count > total:
+            raise RuntimeErrorResponse("validation_failed","阈值掩膜超出 ROI","roi_mask_out_of_bounds")
+        threshold.update(totalPixels=total,outsideCount=total-count,insideFraction=count/total if total else 0,
+                         thresholdDomain="selected-roi",roiKind=roi.get("kind"))
+        return {"threshold":threshold}
 
     def image_particle_analysis(self, low, high, min_size=0.0, max_size=None):
         if not self.image:
@@ -3206,8 +2957,6 @@ class MacRuntime:
                                kind=roi_kind)
         threshold = None
         wound_threshold = mode == "wound" and params.get("woundMethod") == "threshold"
-        if wound_threshold:
-            threshold = self.image_threshold(params.get("thresholdLow", 220), params.get("thresholdHigh", 255))
         if wound_threshold and not params.get("points") and not all(k in params for k in ("x", "y", "width", "height")):
             self.image_roi(0, 0, self.image.width, self.image.height, kind="rectangle")
         measured = self.image.measure(label=Path(self.image_rel).name)
@@ -3220,7 +2969,8 @@ class MacRuntime:
         area_px = values.get("areaPx")
         area_um2 = values.get("areaUm2")
         int_den = values.get("intDen")
-        if wound_threshold and threshold:
+        if wound_threshold:
+            threshold = self._threshold_roi(None if params.get("autoThreshold") else params.get("thresholdLow", 220), params.get("thresholdHigh", (1 << self.image.summary()["bitDepth"])-1), area_px)
             threshold_stats = threshold.get("threshold") or {}
             area_px = int(threshold_stats.get("insideCount", 0))
             calibration = self.image.calibration
@@ -3240,8 +2990,8 @@ class MacRuntime:
         sample = str(params.get("sample") or Path(self.image_rel).stem).strip()
         timepoint = str(params.get("timepoint") or "").strip()
         mode = mode if mode in ("wb", "wound", "if_ihc") else "wb"
-        if mode == "if_ihc" and params.get("thresholdLow") is not None:
-            threshold = self._threshold_roi(params["thresholdLow"], params.get("thresholdHigh", 255), area_px)
+        if mode == "if_ihc" and (params.get("autoThreshold") or params.get("thresholdLow") is not None):
+            threshold = self._threshold_roi(None if params.get("autoThreshold") else params["thresholdLow"], params.get("thresholdHigh", (1 << self.image.summary()["bitDepth"])-1), area_px)
         threshold_data = (threshold or {}).get("threshold") if threshold else None
         positive_pct = None
         if threshold_data and threshold_data.get("totalPixels"):
@@ -3276,7 +3026,7 @@ class MacRuntime:
                 "originalSha256": self.image_source_sha256,
                 "method": ("ImageJ1.threshold" if wound_threshold else row.get("method", "ImageJ1 measure_roi")),
                 "healingRatePct": healing_rate, "baselineAreaPx": baseline,
-                "thresholdRange": ("%s-%s" % (params.get("thresholdLow"), params.get("thresholdHigh"))
+                "thresholdRange": ("%s-%s" % (threshold_data["low"], threshold_data["high"])
                                    if threshold_data else ""),
                 "imageFile": Path(self.image_rel).name, "roiId": row.get("roiId"),
                 "mean": values.get("mean"), "intDen": int_den}
@@ -3717,9 +3467,14 @@ class MacRuntime:
 
     def prism_call(self, method, params):
         self._require_project()
+        writing = method in ("prism.figure.export_svg", "prism.graph.export_svg") and params.get("writeToProject", True)
         try:
+            if writing:
+                self._exports_dir()
             result = self.workbench.call(method, params, self._measurement_rows())
         except (ValueError, KeyError, IndexError, TypeError, ArithmeticError, OSError) as exc:
+            if writing and isinstance(exc, OSError):
+                raise self._export_error(exc) from None
             raise RuntimeErrorResponse("validation_failed", str(exc), getattr(exc, "reason", None) or str(exc).split(" · ")[0], recoverable=True)
         if result.pop("publish", False):
             self._document_publish_current()
@@ -3731,7 +3486,11 @@ class MacRuntime:
 
     def paper_result(self):
         if getattr(self, "workbench", None) and self.workbench.state["paperBinding"].get("analysisId"):
-            return self.workbench.paper()
+            result = self.workbench.paper()
+            if result:
+                result["engineProvenance"] = next((a.get("engineProvenance") for a in self.workbench.state["analyses"]
+                    if a["analysisId"] == result["analysisId"]), None)
+            return result
         return self.analysis_result
 
     def dispatch(self, method, params):
@@ -3747,6 +3506,8 @@ class MacRuntime:
             "grid.view": lambda: self.grid_view(params.get("role")),
             "grid.edit": lambda: self.grid_edit(params.get("role", "experiment"), params.get("cell"),
                                                    params.get("value", ""), params.get("valueType")),
+            "prism.selection_stats": lambda: auth.selection_stats(params.get("values", [])),
+            "wb.notebook.compute": lambda: auth.notebook(params.get("rows", []), params.get("controlGroup", ""), params.get("useFold", False)),
             "prism.workspace": lambda: self.prism_call(method, params),
             "prism.table.create": lambda: self.prism_call(method, params),
             "prism.table.import_image": lambda: self.prism_call(method, params),
@@ -3777,6 +3538,7 @@ class MacRuntime:
             "image.set_display": lambda: self.image_set_display(params),
             "image.profile": lambda: self.image_profile_compute(params),
             "image.profile_recompute": lambda: self.image_profile_recompute(params),
+            "image.thumbnail": lambda: self.image_thumbnail(params),
             "image.measure_batch": lambda: self.image_measure_batch(params),
             "image.measure_batch_undo": self.image_measure_batch_undo,
             "image.wb_pair_preview": lambda: self.image_wb_pair_preview(params),

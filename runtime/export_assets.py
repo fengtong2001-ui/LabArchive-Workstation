@@ -8,7 +8,8 @@ import base64
 import math
 import io
 import os
-import tempfile
+import errno
+import stat
 import re
 import struct
 import zlib
@@ -18,23 +19,50 @@ import xml.etree.ElementTree as ET
 
 def _sanitize_stem(raw_name):
     cleaned = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', '-', str(raw_name or "prism-figure")).strip(" .-")
-    return (cleaned[:72] or "prism-figure")
+    cleaned = re.sub(r"\.{2,}", "_", cleaned)
+    return cleaned.encode("utf-8")[:160].decode("utf-8", "ignore").rstrip(" .") or "prism-figure"
 
 
 def _publish(directory, stem, suffix, data):
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(dir=directory, prefix=".export-") as tmp:
-        tmp.write(data)
-        tmp.flush()
-        os.fsync(tmp.fileno())
+    fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
         for n in range(1, 10001):
-            target = directory / (stem + ("" if n == 1 else "-%d" % n) + suffix)
+            name = stem + ("" if n == 1 else "-%d" % n) + suffix
             try:
-                os.link(tmp.name, target)
-                return target
+                fp = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                             0o600, dir_fd=fd)
             except FileExistsError:
+                try:
+                    existing = os.stat(name, dir_fd=fd, follow_symlinks=False)
+                except FileNotFoundError:
+                    continue
+                if stat.S_ISLNK(existing.st_mode):
+                    raise OSError(errno.ELOOP, "拒绝导出到符号链接")
                 continue
-    raise FileExistsError("同名导出文件过多")
+            identity = None
+            try:
+                with os.fdopen(fp, "wb") as stream:
+                    identity = os.fstat(fp)
+                    stream.write(data)
+                    stream.flush()
+                    try:
+                        os.fsync(fp)
+                    except OSError as exc:
+                        if exc.errno not in (errno.EINVAL, errno.ENOTSUP):
+                            raise
+            except BaseException:
+                try:
+                    current = os.stat(name, dir_fd=fd, follow_symlinks=False)
+                    if identity is not None and os.path.samestat(identity, current):
+                        os.unlink(name, dir_fd=fd)
+                except FileNotFoundError:
+                    pass
+                raise
+            return directory / name
+        raise FileExistsError(errno.EEXIST, "同名导出文件过多")
+    finally:
+        os.close(fd)
 
 
 def _validate_png(data):

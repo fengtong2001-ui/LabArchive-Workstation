@@ -1,18 +1,18 @@
 """ImageJ-style lane profiles and local-baseline peak integration.
 
-The profile is the mean 8-bit density across the short ROI dimension. Peak
+The profile is the mean native density across the short ROI dimension. Peak
 boundaries use minima between retained maxima (or supplied manual boundaries),
 and AUC uses trapezoidal integration of positive signal above a selected
-baseline. This intentionally stays dependency-free and deterministic.
+baseline. Detection and integration use SciPy.
 """
 from __future__ import annotations
 
 import math
+from scipy import signal, integrate
+from runtime.authoritative_stats import provenance
 
-try:
-    import numpy as np
-except ImportError:
-    np = None
+import numpy as np
+from runtime.imagej_v2 import client as ij
 
 
 def _clamp(value, low, high):
@@ -51,15 +51,9 @@ def infer_roi_polarity(width, height, pixels, roi=None):
     y0 = _clamp(int(roi.get("y", 0)), 0, height - 1)
     x1 = _clamp(x0 + max(1, int(roi.get("width", width))), x0 + 1, width)
     y1 = _clamp(y0 + max(1, int(roi.get("height", height))), y0 + 1, height)
-    sy = max(1, (y1 - y0) // 48)
-    sx = max(1, (x1 - x0) // 64)
-    sample = sorted(pixels[y * width + x] for y in range(y0, y1, sy) for x in range(x0, x1, sx))
-    if not sample:
-        return "dark_bands"
-    n = len(sample)
-    med = sample[n // 2]
-    p10 = sample[int(n * 0.10)]
-    p90 = sample[int(n * 0.90)]
+    roi = dict(x=x0,y=y0,width=x1-x0,height=y1-y0)
+    cumulative = np.cumsum(ij.plane("hist",width,height,pixels,roi=roi))
+    p10, med, p90 = np.searchsorted(cumulative, cumulative[-1]*np.array([.1,.5,.9]),side="right")
     if med >= 120:
         return "dark_bands" if (med - p10) >= (p90 - med) * 0.55 else "bright_bands"
     if med <= 95:
@@ -73,33 +67,7 @@ def detect_wb_crop_roi(width, height, pixels):
     if width < 16 or height < 16 or len(pixels) != width * height:
         return {"needsCrop": False, "cropRoi": None, "detectedPolarity": "dark_bands", "boxKind": "too_small"}
     ar = width / float(max(1, height))
-    sy = max(1, height // 120)
-    sx = max(1, width // 160)
-    arr = np.frombuffer(pixels, dtype=np.uint8).reshape(height, width) if np is not None and isinstance(pixels, (bytes, bytearray)) else None
-    if arr is not None:
-        y, x = np.ogrid[:height:sy, :width:sx]
-        mask = (x < width*.06) | (x > width*.94) | (y < height*.06) | (y > height*.94)
-        border = sorted(arr[::sy, ::sx][mask].tolist())
-    else:
-        border = sorted(
-            pixels[y * width + x]
-            for y in range(0, height, sy)
-            for x in range(0, width, sx)
-            if x < width * 0.06 or x > width * 0.94 or y < height * 0.06 or y > height * 0.94
-        )
-    if not border:
-        return {"needsCrop": False, "cropRoi": None, "detectedPolarity": "dark_bands", "boxKind": "uniform"}
-    bg = border[len(border) // 2]
-    b_mean = sum(border) / float(len(border))
-    b_std = (sum((v - b_mean) ** 2 for v in border) / float(len(border))) ** 0.5
-    diff_thr = max(12.0, min(60.0, b_std * 3.5 + 10.0))
-    if arr is not None:
-        row_frac = (np.abs(arr[:, ::sx].astype(np.int16)-bg) > diff_thr).mean(axis=1).tolist()
-    else:
-        row_frac = []
-        for y in range(height):
-            row = pixels[y * width:(y + 1) * width:sx]
-            row_frac.append(sum(1 for v in row if abs(v - bg) > diff_thr) / float(len(row)))
+    bg,row_frac = ij.plane("membrane",width,height,pixels,axis="y")
     ys = _best_span(row_frac, 0.025, min_len=max(8, height // 80), max_gap=max(6, height // 40))
     if ar >= 2.6 and (not ys or (ys[1] - ys[0] + 1) / float(height) > 0.65):
         return {"needsCrop": False, "cropRoi": None,
@@ -110,42 +78,23 @@ def detect_wb_crop_roi(width, height, pixels):
                 "detectedPolarity": infer_roi_polarity(width, height, pixels),
                 "boxKind": "uniform"}
     y0, y1 = ys
-    csy = max(1, (y1 - y0) // 60)
-    if arr is not None:
-        col_frac = (np.abs(arr[y0:y1+1:csy].astype(np.int16)-bg) > diff_thr).mean(axis=0).tolist()
-    else:
-        col_frac = []
-        for x in range(width):
-            col = [pixels[y * width + x] for y in range(y0, y1 + 1, csy)]
-            col_frac.append(sum(1 for v in col if abs(v - bg) > diff_thr) / float(len(col)))
+    strip = dict(x=0,y=y0,width=width,height=y1-y0+1)
+    _,col_frac = ij.plane("membrane",width,height,pixels,axis="x",roi=strip)
     xs = _best_span(col_frac, 0.04, min_len=max(12, width // 60), max_gap=max(64, width // 8))
     x0, x1 = xs if xs else (0, width - 1)
     box_kind = "brightfield_white_bg" if bg >= 150 else "darkfield_glow"
     if bg < 100:
-        inner_sample = sorted(
-            pixels[y * width + x]
-            for y in range(y0, y1 + 1, max(1, (y1 - y0) // 40))
-            for x in range(x0, x1 + 1, max(1, (x1 - x0) // 60))
-        )
-        bright_frac = sum(1 for v in inner_sample if v > 140) / float(max(1, len(inner_sample)))
-        if inner_sample and inner_sample[int(len(inner_sample) * 0.75)] > 150 and bright_frac > 0.35:
+        inner = dict(x=x0,y=y0,width=x1-x0+1,height=y1-y0+1)
+        hist = ij.plane("hist",width,height,pixels,roi=inner)
+        if sum(hist[151:]) > sum(hist)*.25 and sum(hist[141:]) > sum(hist)*.35:
             box_kind = "darkbox_bright_membrane"
-            xs_step = max(1, (x1 - x0) // 50)
-            ys_step = max(1, (y1 - y0) // 40)
-            def _row_med(yy):
-                vs = sorted(pixels[yy * width + x] for x in range(x0, x1 + 1, xs_step))
-                return vs[len(vs) // 2]
-            def _col_med(xx):
-                vs = sorted(pixels[y * width + xx] for y in range(y0, y1 + 1, ys_step))
-                return vs[len(vs) // 2]
-            while y0 < y1 - 20 and _row_med(y0) < 120:
-                y0 += 1
-            while y1 > y0 + 20 and _row_med(y1) < 120:
-                y1 -= 1
-            while x0 < x1 - 40 and _col_med(x0) < 120:
-                x0 += 1
-            while x1 > x0 + 40 and _col_med(x1) < 120:
-                x1 -= 1
+            # Trim tilted black corners at the half-coverage crossings.
+            for fractions,axis in ((row_frac,"y"),(col_frac,"x")):
+                span = _best_span(fractions,.5*max(fractions),min_len=8)
+                if span and axis=="y":
+                    y0,y1 = max(span[0],y0), min(span[1],y1)
+                elif span:
+                    x0,x1 = max(span[0],x0), min(span[1],x1)
             inset = max(4, min(14, int(min(x1 - x0, y1 - y0) * 0.04)))
             x0, x1 = x0 + inset, x1 - inset
             y0, y1 = y0 + inset, y1 - inset
@@ -181,30 +130,17 @@ def _smooth(values, window):
         window = 3
     if window == 1 or len(values) < 3:
         return list(values)
-    radius = window // 2
-    return [sum(values[max(0, i - radius):min(len(values), i + radius + 1)]) /
-            len(values[max(0, i - radius):min(len(values), i + radius + 1)])
-            for i in range(len(values))]
+    kernel = np.ones(window)
+    return (signal.convolve(values, kernel, mode="same") /
+            signal.convolve(np.ones(len(values)), kernel, mode="same")).tolist()
 
 
 def _local_maxima(values):
-    maxima = []
-    i = 1
-    while i < len(values) - 1:
-        start = i
-        while i + 1 < len(values) and values[i + 1] == values[start]:
-            i += 1
-        if i + 1 < len(values) and values[start] > values[start - 1] and values[i] > values[i + 1]:
-            maxima.append((start + i) // 2)
-        i += 1
-    return maxima
+    return signal.find_peaks(values)[0].tolist()
 
 
 def _prominence(values, peak, radius):
-    lo, hi = max(0, peak - radius), min(len(values) - 1, peak + radius)
-    left = min(values[lo:peak + 1]) if peak > lo else values[peak]
-    right = min(values[peak:hi + 1]) if hi > peak else values[peak]
-    return values[peak] - max(left, right)
+    return float(signal.peak_prominences(values, [peak], wlen=2*radius+1)[0][0])
 
 
 def _separated_peaks(values, sensitivity, min_prominence, min_distance):
@@ -217,14 +153,8 @@ def _separated_peaks(values, sensitivity, min_prominence, min_distance):
     radius = max(min_distance * 2, len(values) // 12, 3)
     sensitivity = _clamp(float(sensitivity), 0.0, 1.0)
     threshold = max(float(min_prominence), span * (0.035 + (1.0 - sensitivity) * 0.09))
-    candidates = [(p, _prominence(values, p, radius)) for p in _local_maxima(values)]
-    candidates = [(p, prom) for p, prom in candidates if prom >= threshold]
-    candidates.sort(key=lambda item: (-item[1], -values[item[0]], item[0]))
-    kept = []
-    for peak, _prom in candidates:
-        if all(abs(peak - prior) >= min_distance for prior in kept):
-            kept.append(peak)
-    return sorted(kept)
+    return signal.find_peaks(values, prominence=threshold, distance=min_distance,
+                             wlen=2*radius+1)[0].tolist()
 
 
 def _auto_bounds(values, peaks):
@@ -253,15 +183,10 @@ def _integrate_segment(values, left, right, baseline_mode):
     if baseline_mode == "global_min":
         baseline_start = baseline_end = min(values)
     peak_index = max(range(left, right + 1), key=lambda i: (values[i], -i))
-    net_area = total_area = 0.0
-    for i in range(left, right):
-        t0 = (i - left) / max(1, right - left)
-        t1 = (i + 1 - left) / max(1, right - left)
-        b0 = baseline_start + (baseline_end - baseline_start) * t0
-        b1 = baseline_start + (baseline_end - baseline_start) * t1
-        y0, y1 = values[i], values[i + 1]
-        total_area += (y0 + y1) * 0.5
-        net_area += (max(0.0, y0 - b0) + max(0.0, y1 - b1)) * 0.5
+    segment = np.asarray(values[left:right+1], dtype=float)
+    line = np.linspace(baseline_start, baseline_end, len(segment))
+    total_area = float(integrate.trapezoid(segment))
+    net_area = float(integrate.trapezoid(np.maximum(0, segment-line)))
     t_peak = (peak_index - left) / max(1, right - left)
     peak_baseline = baseline_start + (baseline_end - baseline_start) * t_peak
     return {"netArea": net_area, "totalArea": total_area,
@@ -277,30 +202,17 @@ def safe_relative_ratio(area, reference_area):
     return float(area) / float(reference_area)
 
 
-def project_roi(width, height, pixels, px0, px1, py0, py1, axis, invert, intensity_limit):
-    """Sum native samples before division so both implementations round identically."""
-    cross_section = py1 - py0 if axis == "x" else px1 - px0
-    if np is not None:
-        arr = (np.frombuffer(pixels, dtype=np.uint8) if isinstance(pixels, (bytes, bytearray))
-               else np.asarray(pixels)).reshape(height, width)[py0:py1, px0:px1]
-        sums = arr.sum(axis=0 if axis == "x" else 1, dtype=np.int64)
-        if invert:
-            sums = cross_section * intensity_limit - sums
-        raw = (sums / cross_section).tolist()
-    else:
-        raw = []
-        for i in (range(px0, px1) if axis == "x" else range(py0, py1)):
-            total = (sum(pixels[y * width + i] for y in range(py0, py1)) if axis == "x"
-                     else sum(pixels[i * width + px0:i * width + px1]))
-            raw.append((cross_section * intensity_limit - total if invert else total) / cross_section)
-    return raw
+def project_roi(width, height, pixels, px0, px1, py0, py1, axis, invert, intensity_limit, radius=0):
+    roi = dict(x=px0,y=py0,width=px1-px0,height=py1-py0)
+    values = ij.plane("profile",width,height,pixels,16 if intensity_limit>255 else 8,roi=roi,axis=axis,radius=radius,dark=invert)
+    return [intensity_limit-v for v in values] if invert else values
 
 
 def analyze_pixels(width, height, pixels, roi=None, polarity="dark_bands", axis="auto",
                    smoothing=3, sensitivity=0.65, min_prominence=0.0,
                    min_peak_distance=0, baseline="local", boundaries=None,
                    band_metadata=None, reference_peak=None, target_count=None,
-                   trim_edges_pct=0.0, keep_empty_segments=False, intensity_limit=255, projection_cache=None):
+                   trim_edges_pct=0.0, keep_empty_segments=False, intensity_limit=255, projection_cache=None, rolling_radius=0):
     """Build and quantify a 1D lane profile from a grayscale pixel buffer."""
     width, height = int(width), int(height)
     if width < 1 or height < 1 or len(pixels) != width * height:
@@ -331,10 +243,13 @@ def analyze_pixels(width, height, pixels, roi=None, polarity="dark_bands", axis=
     invert = polarity == "dark_bands"
     offset = x0 if axis == "x" else y0
     cross_section = py1 - py0 if axis == "x" else px1 - px0
-    key = (px0, px1, py0, py1, axis, invert, intensity_limit)
+    radius = float(rolling_radius or 0)
+    if not math.isfinite(radius) or not 0 <= radius <= 2048:
+        raise ValueError("invalid rolling ball radius")
+    key = (px0, px1, py0, py1, axis, invert, intensity_limit, radius)
     raw = projection_cache.get(key) if projection_cache is not None else None
     if raw is None:
-        raw = project_roi(width, height, pixels, px0, px1, py0, py1, axis, invert, intensity_limit)
+        raw = project_roi(width, height, pixels, px0, px1, py0, py1, axis, invert, intensity_limit, radius)
         if projection_cache is not None:
             projection_cache.clear()
             projection_cache[key] = raw
@@ -420,7 +335,10 @@ def analyze_pixels(width, height, pixels, roi=None, polarity="dark_bands", axis=
                       "included": bool(meta.get("included", True)),
                       "group": str(meta.get("group", "实验组")),
                       "label": str(meta.get("label", "条带%d" % index))})
-    return {"width": width, "height": height, "roi": {"x": x0, "y": y0,
+    return {"engineProvenance": provenance("ImageJ1.ProfilePlot/scipy.signal.find_peaks/scipy.integrate.trapezoid", imageJ=ij.call("version"),rollingBallRadius=radius,
+            smoothing=smoothing, sensitivity=sensitivity, minProminence=min_prominence, minDistance=eff_dist,
+            baseline=baseline, axis=axis, polarity=polarity, manual=boundaries is not None),
+            "rollingBallRadius": radius, "width": width, "height": height, "roi": {"x": x0, "y": y0,
             "width": roi_width, "height": roi_height}, "axis": axis,
             "crossSectionPx": cross_section,
             "polarity": polarity, "smoothing": int(smoothing), "baseline": baseline,

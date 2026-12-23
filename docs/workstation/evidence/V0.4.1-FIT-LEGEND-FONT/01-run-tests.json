@@ -1,0 +1,5041 @@
+{
+  "task": "V0.4.1-FIT-LEGEND-FONT",
+  "python": "Python 3.9.6",
+  "checks": [],
+  "build": {
+    "command": "hosts/mac/build-app.sh <default app path>",
+    "exit": 0,
+    "output": "<repo>/hosts/mac/HostApp.swift:107:9: warning: result of 'try?' is unused [#NoUsage]\n 105 |         }\n 106 |         let errHandle = try FileHandle(forWritingTo: logURL)\n 107 |         try? errHandle.seekToEnd()\n     |         `- warning: result of 'try?' is unused [#NoUsage]\n 108 | \n 109 |         let inPipe = Pipe()\n\n<repo>/hosts/mac/HostApp.swift:829:67: warning: 'activateIgnoringOtherApps' was deprecated in macOS 14.0: ignoringOtherApps is deprecated in macOS 14 and will have no effect. [#DeprecatedDeclaration]\n 827 |                 .filter { $0.processIdentifier != me && !$0.isTerminated }\n 828 |             if let existing = others.first {\n 829 |                 existing.activate(options: [.activateAllWindows, .activateIgnoringOtherApps])\n     |                                                                   `- warning: 'activateIgnoringOtherApps' was deprecated in macOS 14.0: ignoringOtherApps is deprecated in macOS 14 and will have no effect. [#DeprecatedDeclaration]\n 830 |                 let alert = NSAlert()\n 831 |                 alert.messageText = \"实验档案工作站已在运行\"\n\n[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>\n[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>\n<local> replacing existing signature\n<local> valid on disk\n<local> satisfies its Designated Requirement\n<repo>/构建/mac-app/实验档案工作站.app: valid on disk\n<repo>/构建/mac-app/实验档案工作站.app: satisfies its Designated Requirement\nAPP_PATH=<repo>/构建/mac-app/实验档案工作站.app\n"
+  },
+  "packagedResources": {
+    "webAssets": [
+      "app.html",
+      "app.js",
+      "app.css",
+      "prism.js",
+      "prism-workbench.css",
+      "prism-ux-v2.9.css",
+      "prism-studio-v4.css",
+      "unified-theme.css",
+      "design-tokens.json"
+    ],
+    "runtimeAssets": [
+      "mac_bridge.py",
+      "image_channels.py",
+      "sample_images.py",
+      "gel_profile.py",
+      "wb_box_quant.py",
+      "wb_pairing.py",
+      "user_presets.py",
+      "export_assets.py",
+      "prism_workspace.py",
+      "prism_stats_ext.py",
+      "authoritative_stats.py",
+      "prism_svg.py"
+    ],
+    "helperV2Packaged": true,
+    "jdk21Excluded": true,
+    "buildNumber": "32",
+    "bundleVersion": "0.4.1",
+    "provenance": {
+      "task": "V0.4.1-FIT-LEGEND-FONT",
+      "source": "offline-local-worktree",
+      "runtime": "python3",
+      "ui": "V0.4.1",
+      "imageEngine": "ImageJ1 1.54p",
+      "prismEngine": "Prism9 7-Layer Studio + Auto-Fit Viewport + Top-Right Legend + Inline Cross-App Font Carryover",
+      "wbProfile": "Unified Zoomable Peak/Box Canvas + Unclipped Hint Bar + Clean Draw Mode + Compact Drawer Toggle + Hover Thumbnail Picker",
+      "export": "Unified Export Menu + White-Paper Context Menu + Native Vector(PDF+SVG+PNG) & Bitmap(PNG+TIFF+pHYs) Clipboard",
+      "table": "Seamless In-Chart Text Edit + Direct Canvas Manipulation + Excel-Grade Continuous Grid",
+      "rotation": "ImageProcessor.rotate(double) + native channel"
+    }
+  },
+  "imageJV2": {
+    "result": "PASS",
+    "version": "1.54p",
+    "restart": true,
+    "survivingHelpers": 0,
+    "autoThresholdDepths": [
+      8,
+      16
+    ],
+    "batchRPCs": 1,
+    "sourceUnchanged": true,
+    "oracleIntDen": 640064.0,
+    "oracleProfile": 10001.0,
+    "oracleRotatedPixel": 13107.0,
+    "nativeDepth": 16,
+    "repeatRotation": true,
+    "jdkPackaged": false
+  },
+  "codesign": {
+    "command": "codesign --verify --strict",
+    "exit": 0,
+    "output": ""
+  },
+  "frontendAndArchitecture": {
+    "selectionAndInputs": {
+      "loadedSheets": [
+        "unified-theme.css",
+        "app.css",
+        "prism-workbench.css",
+        "prism-ux-v2.9.css",
+        "prism-studio-v4.css"
+      ],
+      "defaultNone": [
+        ".prism-workbench .prism-result-table td",
+        ".shell",
+        ".stage",
+        "body",
+        "body *",
+        "button",
+        "canvas",
+        "html",
+        "input[type=\"checkbox\"]",
+        "svg",
+        "table",
+        "td",
+        "th",
+        "tr"
+      ],
+      "editable": [
+        "[contenteditable=\"true\"]",
+        "[contenteditable=\"true\"] *",
+        "input:not([type])",
+        "input[type=\"number\"]",
+        "input[type=\"search\"]",
+        "input[type=\"text\"]",
+        "textarea"
+      ],
+      "explicitCopy": [
+        ".copy-text",
+        ".copy-text *",
+        ".doc-paper",
+        ".doc-paper *",
+        ".prism-code-out",
+        ".prism-headline-stat",
+        ".prism-headline-text",
+        ".prism-selectable"
+      ],
+      "dragLock": [
+        "body.drag-lock",
+        "body.drag-lock *"
+      ],
+      "inputTemplateCounts": {
+        "app.html": 1,
+        "app.js": 46,
+        "prism.js": 17
+      },
+      "datalistCount": 0,
+      "resultCellOverride": "0,2,1 none wins over 0,1,1 text"
+    },
+    "hudContrast": [
+      {
+        "pair": [
+          "#f5f8ff",
+          "#181b20"
+        ],
+        "ratio": 16.24,
+        "threshold": 4.5
+      },
+      {
+        "pair": [
+          "#f5f8ff",
+          "#303946"
+        ],
+        "ratio": 10.98,
+        "threshold": 4.5
+      },
+      {
+        "pair": [
+          "#f5f8ff",
+          "#445164"
+        ],
+        "ratio": 7.58,
+        "threshold": 4.5
+      },
+      {
+        "pair": [
+          "#10243a",
+          "#90caff"
+        ],
+        "ratio": 9.04,
+        "threshold": 4.5
+      },
+      {
+        "pair": [
+          "#95a6bf",
+          "#303946"
+        ],
+        "ratio": 4.72,
+        "threshold": 3
+      },
+      {
+        "pair": [
+          "#95a6bf",
+          "#181b20"
+        ],
+        "ratio": 6.97,
+        "threshold": 3
+      }
+    ],
+    "nodeCheck": "PASS",
+    "inlineScriptCount": 0,
+    "nodeBridgeSimulation": {
+      "prism": {
+        "checks": [
+          "packaged demo",
+          "three panes & table view",
+          "table view hides inspector toggle",
+          "legacy drawer collapsed by default",
+          "no engineering footer copy",
+          "empty state clean without inspector toggle",
+          "splitter drag locked",
+          "splitter blur cleanup",
+          "nav collapse",
+          "nav reopen",
+          "seed wb A2",
+          "seed wb F2",
+          "seed wb G2",
+          "seed wb V2",
+          "seed wb W2",
+          "seed wb T2",
+          "seed wb U2",
+          "seed wb A3",
+          "seed wb F3",
+          "seed wb G3",
+          "seed wb V3",
+          "seed wb W3",
+          "seed wb T3",
+          "seed wb U3",
+          "seed wb A4",
+          "seed wb F4",
+          "seed wb G4",
+          "seed wb V4",
+          "seed wb W4",
+          "seed wb T4",
+          "seed wb U4",
+          "seed wb A5",
+          "seed wb F5",
+          "seed wb G5",
+          "seed wb V5",
+          "seed wb W5",
+          "seed wb T5",
+          "seed wb U5",
+          "seed wb A6",
+          "seed wb F6",
+          "seed wb G6",
+          "seed wb V6",
+          "seed wb W6",
+          "seed wb T6",
+          "seed wb U6",
+          "mixed WB sync checks peakAUC only",
+          "WB sync creates 1 Chinese peakAUC table",
+          "no truncated code table names",
+          "table single primary CTA",
+          "formatted display 1210.36",
+          "focus restores raw float",
+          "untouched blur writes 0 RPCs",
+          "raw float intact in backend",
+          "inline rename input shown",
+          "IME Enter ignored in rename",
+          "Esc cancels rename",
+          "Enter commits inline rename",
+          "column menu delete enabled for multi-col",
+          "insertRow works",
+          "removeRowAt works",
+          "duplicate table",
+          "delete unreferenced duplicate table",
+          "new xy",
+          "add Y series",
+          "remove Y series",
+          "new grouped",
+          "add replicate",
+          "remove replicate",
+          "grouped paste",
+          "new column",
+          "Excel block",
+          "exclude & outlier banner",
+          "include clears outlier banner",
+          "IME Enter",
+          "Esc",
+          "Tab edit",
+          "Enter moves down",
+          "left boundary",
+          "analysis shows inspector toggle",
+          "analysis single primary CTA",
+          "analysis insp collapse",
+          "analysis insp reopen",
+          "Welch results",
+          "referenced table delete blocked",
+          "expected dependency error captured",
+          "phase 2 warning",
+          "paper bind",
+          "step 3",
+          "graph single primary CTA",
+          "chart type palette SEM",
+          "toggle bracket",
+          "preview theme",
+          "single SVG",
+          "figure single primary CTA",
+          "place panel A",
+          "swap A B",
+          "grid change",
+          "export",
+          "legacy drawer opens",
+          "legacy workbook",
+          "no raw method enum in footer",
+          "browsing legacy preserves paper",
+          "invalidated footer",
+          "stale paper, same frozen",
+          "recover by outlier bar"
+        ],
+        "deletionChecks": [
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.edit",
+          "grid.view",
+          "synchronous delete lock",
+          "triple including redraw",
+          "five deletes",
+          "project.open",
+          "grid.view",
+          "persisted survivor",
+          "delete failure unlock",
+          "one panel update per burst",
+          "RPC responses"
+        ],
+        "fiveMs": 26.198333000000275,
+        "packagedBridge": true
+      },
+      "events271": {
+        "checks": [
+          "wound compact HUD",
+          "transwell compact HUD",
+          "if_ihc compact HUD",
+          "wb compact HUD",
+          "zero reset disabled",
+          "clear all",
+          "prevent selection",
+          "live count and highlight",
+          "block default click",
+          "sweep then chip",
+          "reverse cancels from checked",
+          "shift range",
+          "outside by capture",
+          "cancel restores",
+          "all checked",
+          "no adjacent selection ",
+          "no adjacent selection ",
+          "no adjacent selection rotation-reset",
+          "no adjacent selection alignment-grid",
+          "2 groups balanced",
+          "protein naming",
+          "3 groups x 3",
+          "mismatch kept prior assignments",
+          "4 groups x 2 skip excluded",
+          "prefix optional, excluded unchanged",
+          "safe chips without suggestions",
+          "chip assigns included",
+          "focus highlights canvas and curve",
+          "IME guards",
+          "live SVG without stage repaint",
+          "Enter navigation",
+          "ArrowDown navigation",
+          "ArrowUp navigation",
+          "reference recalculated",
+          "rescan retains and escapes labels",
+          "trimmed request",
+          "synchronous CSS preview",
+          "pending write blocked",
+          "three steps one RPC",
+          "confirmed preview clears CSS",
+          "immediate pending target and write lock",
+          "stale reply leaves preview",
+          "latest queued only",
+          "last success rollback and toast",
+          "failure clears transform",
+          "rapid negative rotation retains annotations",
+          "Enter + blur dedupe 1.2",
+          "Enter + blur dedupe -0.5",
+          "blur commit",
+          "increase 0.5",
+          "decrease 0.5",
+          "grid off",
+          "grid display only",
+          "reset retains metadata",
+          "chip targets active row if none included",
+          "in-flight reply preserves active stepper draft",
+          "draft submitted on blur",
+          "old image response isolated"
+        ],
+        "rotationTargets": [
+          1.5,
+          0,
+          0.5,
+          1.5,
+          -1,
+          1.2,
+          -0.5,
+          2.3,
+          2.8,
+          2.3,
+          0,
+          0.5,
+          3.7,
+          4.2
+        ],
+        "syncDispatchMs": 0.527
+      },
+      "events281": {
+        "checks": [
+          "initial 11111111",
+          "checkbox down clears Selection and captures",
+          "down immediately unchecks 11011111",
+          "selection defaults blocked while locked",
+          "move canceled",
+          "jump down from checked 11000001",
+          "suppress pointer activation at start",
+          "start after canceled activation 11000001",
+          "suppress pointer activation at end",
+          "end after canceled activation 11000001",
+          "chip assigns exactly remaining rows",
+          "submitted rows, group and write count",
+          "next click checks once 11100001",
+          "blank click unchecks once 11000001",
+          "mixed upward select 11111111",
+          "shrink restores mixed snapshot 11001111",
+          "shrink committed 11001111",
+          "blank upward deselect 10000000",
+          "shrink restores checked and unchecked 11001000",
+          "upward end 11001000",
+          "Shift range via last anchor 11111111",
+          "checkbox upward deselect 00000011",
+          "jump on release without move 00000000",
+          "header all 11111111",
+          "blank downward deselect 00001111",
+          "header mixed to all 11111111",
+          "header none 00000000",
+          "unchecked start down 00011110",
+          "Shift select 01111110",
+          "Shift deselect 00000010",
+          "allow keyboard/AT activation",
+          "Space-style change 00000011",
+          "ignore other pointer pointercancel",
+          "pointercancel cleanup 00000011",
+          "ignore other pointer lostpointercapture",
+          "lostpointercapture cleanup 00000011",
+          "ignore other pointer blur",
+          "blur cleanup 00000011",
+          "ignore other pointer buttons lost",
+          "buttons lost cleanup 00000011",
+          "ignore other pointer render",
+          "render cleanup 00000011",
+          "release outside top 00000000",
+          "release outside bottom 11111111",
+          "unlocked editable selection",
+          "composition stays in group input",
+          "IME updates chips",
+          "native Tab retained",
+          "group Enter moves down",
+          "group ArrowUp",
+          "group ArrowDown",
+          "WB DOM attributes",
+          "ROI selection lock",
+          "ROI blur cleanup"
+        ],
+        "snapshots": [
+          {
+            "label": "initial",
+            "model": "11111111",
+            "dom": "11111111",
+            "header": "all",
+            "write": "批量写入全部选中波峰（8 条）"
+          },
+          {
+            "label": "down immediately unchecks",
+            "model": "11011111",
+            "dom": "11011111",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（7 条）"
+          },
+          {
+            "label": "jump down from checked",
+            "model": "11000001",
+            "dom": "11000001",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（3 条）"
+          },
+          {
+            "label": "start after canceled activation",
+            "model": "11000001",
+            "dom": "11000001",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（3 条）"
+          },
+          {
+            "label": "end after canceled activation",
+            "model": "11000001",
+            "dom": "11000001",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（3 条）"
+          },
+          {
+            "label": "next click checks once",
+            "model": "11100001",
+            "dom": "11100001",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（4 条）"
+          },
+          {
+            "label": "blank click unchecks once",
+            "model": "11000001",
+            "dom": "11000001",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（3 条）"
+          },
+          {
+            "label": "mixed upward select",
+            "model": "11111111",
+            "dom": "11111111",
+            "header": "all",
+            "write": "批量写入全部选中波峰（8 条）"
+          },
+          {
+            "label": "shrink restores mixed snapshot",
+            "model": "11001111",
+            "dom": "11001111",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（6 条）"
+          },
+          {
+            "label": "shrink committed",
+            "model": "11001111",
+            "dom": "11001111",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（6 条）"
+          },
+          {
+            "label": "blank upward deselect",
+            "model": "10000000",
+            "dom": "10000000",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（1 条）"
+          },
+          {
+            "label": "shrink restores checked and unchecked",
+            "model": "11001000",
+            "dom": "11001000",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（3 条）"
+          },
+          {
+            "label": "upward end",
+            "model": "11001000",
+            "dom": "11001000",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（3 条）"
+          },
+          {
+            "label": "Shift range via last anchor",
+            "model": "11111111",
+            "dom": "11111111",
+            "header": "all",
+            "write": "批量写入全部选中波峰（8 条）"
+          },
+          {
+            "label": "checkbox upward deselect",
+            "model": "00000011",
+            "dom": "00000011",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（2 条）"
+          },
+          {
+            "label": "jump on release without move",
+            "model": "00000000",
+            "dom": "00000000",
+            "header": "none",
+            "write": "批量写入全部选中波峰（0 条）"
+          },
+          {
+            "label": "header all",
+            "model": "11111111",
+            "dom": "11111111",
+            "header": "all",
+            "write": "批量写入全部选中波峰（8 条）"
+          },
+          {
+            "label": "blank downward deselect",
+            "model": "00001111",
+            "dom": "00001111",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（4 条）"
+          },
+          {
+            "label": "header mixed to all",
+            "model": "11111111",
+            "dom": "11111111",
+            "header": "all",
+            "write": "批量写入全部选中波峰（8 条）"
+          },
+          {
+            "label": "header none",
+            "model": "00000000",
+            "dom": "00000000",
+            "header": "none",
+            "write": "批量写入全部选中波峰（0 条）"
+          },
+          {
+            "label": "unchecked start down",
+            "model": "00011110",
+            "dom": "00011110",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（4 条）"
+          },
+          {
+            "label": "Shift select",
+            "model": "01111110",
+            "dom": "01111110",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（6 条）"
+          },
+          {
+            "label": "Shift deselect",
+            "model": "00000010",
+            "dom": "00000010",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（1 条）"
+          },
+          {
+            "label": "Space-style change",
+            "model": "00000011",
+            "dom": "00000011",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（2 条）"
+          },
+          {
+            "label": "pointercancel cleanup",
+            "model": "00000011",
+            "dom": "00000011",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（2 条）"
+          },
+          {
+            "label": "lostpointercapture cleanup",
+            "model": "00000011",
+            "dom": "00000011",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（2 条）"
+          },
+          {
+            "label": "blur cleanup",
+            "model": "00000011",
+            "dom": "00000011",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（2 条）"
+          },
+          {
+            "label": "buttons lost cleanup",
+            "model": "00000011",
+            "dom": "00000011",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（2 条）"
+          },
+          {
+            "label": "render cleanup",
+            "model": "00000011",
+            "dom": "00000011",
+            "header": "mixed",
+            "write": "批量写入全部选中波峰（2 条）"
+          },
+          {
+            "label": "release outside top",
+            "model": "00000000",
+            "dom": "00000000",
+            "header": "none",
+            "write": "批量写入全部选中波峰（0 条）"
+          },
+          {
+            "label": "release outside bottom",
+            "model": "11111111",
+            "dom": "11111111",
+            "header": "all",
+            "write": "批量写入全部选中波峰（8 条）"
+          }
+        ],
+        "wbInputs": 46,
+        "selectionClears": 20,
+        "simulatedCheckboxActivation": true
+      },
+      "mac07": {
+        "checks": [
+          "demo project",
+          "WB default no reference",
+          "ratio placeholder without ref",
+          "WB set optional reference",
+          "WB clear reference button",
+          "WB toggle off reference by clicking same row",
+          "WB MRU caps visible chips at 5",
+          "overflow groups in 更多 button",
+          "more popover lists overflow groups",
+          "overflow group promotes to MRU front",
+          "deleted custom group removed",
+          "custom palette saved & applied",
+          "custom palette id in workspace",
+          "pointShape none hides SVG points",
+          "point sliders disabled when pointShape=none",
+          "0ms live chart title keeps focus",
+          "0ms live xLabel keeps focus",
+          "0ms live barFillOpacity",
+          "debounced RPC persisted live edits",
+          "dblclick chart title opens inline editor",
+          "canvas inline editor Enter commits title",
+          "deleted custom palette falls back cleanly",
+          "MAC-APP-07 Node zero unexpected RPC errors"
+        ],
+        "presetsIsolated": true
+      },
+      "mac08": {
+        "checks": [
+          "demo project",
+          "filename auto-detection",
+          "WB blot/role/protein/lane UI rendered",
+          "internal preset chips shown",
+          "preset protein chip sets name",
+          "lane shift +1",
+          "lane shift -1",
+          "lane renumber 1..N",
+          "auto-inherit lane template notice",
+          "open GAPDH",
+          "seed GAPDH",
+          "open Bax",
+          "seed Bax",
+          "open CD146",
+          "seed CD146",
+          "conflict modal triggered",
+          "conflict replaced cleanly",
+          "pair modal with stacked thumbnails",
+          "unchecking damaged lane recomputes live",
+          "TSV copy format",
+          "Prism sync modal has WB pair tab",
+          "Prism batch sync creates separate target tables",
+          "MAC-APP-08 Node zero unexpected RPC errors"
+        ]
+      },
+      "mac09": {
+        "checks": [
+          "demo project",
+          "default WB layout is notebook",
+          "clean one-page WB notebook without legacy form clutter",
+          "dual strips aligned with live fold change & SVG preview",
+          "top alignment status pill",
+          "independent strip rotation isolation",
+          "excluding damaged well recomputes live baseline",
+          "restoring damaged well",
+          "one-blot multi-target sharing internal",
+          "switch to raw ratio",
+          "switch back to control=1",
+          "phospho/total denominator switching",
+          "add replicate blot",
+          "multi-blot per-blot merge yields 16 rows",
+          "copy full source data TSV",
+          "one-click send jumps directly into Step 2 Prism graph",
+          "legacy drawer toggle works cleanly",
+          "return to notebook cleanly",
+          "MAC-APP-09 Node zero unexpected RPC errors"
+        ]
+      },
+      "mac09a": {
+        "checks": [
+          "demo project for 09A",
+          "contain rect wide fill",
+          "contain rect pillarbox offset",
+          "brightfield auto-crop 6 peaks",
+          "dark-box auto-crop dark_bands 6 peaks",
+          "auto-crop badges rendered",
+          "bubbles tightly span cropped ROI [0..1]",
+          "drawer defaults to compact splits tab",
+          "split-line toolbar, ghost cursor, single main strip overlay (zero duplicate drawer image) rendered",
+          "crop tab shows large ROI editor",
+          "Chinese polarity rendered in splits tab",
+          "ROI zoom set to 3.5x",
+          "ROI zoom clamped at 6x",
+          "ROI zoom clamped at 1x",
+          "equal split button produces exact 6 lanes",
+          "click blank adds split line",
+          "drag move boundary math",
+          "delete method 1: circular X button",
+          "delete method 2a: right-click contextmenu",
+          "delete method 2b: double-click",
+          "Delete key ignored while focused in INPUT",
+          "delete method 3: Delete key removes selected split",
+          "reset auto splits restores 6 peaks",
+          "reset full frame restores 960px width",
+          "auto-crop re-locate works",
+          "MAC-APP-09A Node zero unexpected RPC errors"
+        ]
+      },
+      "mac10": {
+        "checks": [
+          "welcome page with recent projects",
+          "cold start zero null and zero clean",
+          "friendly Chinese idle chrome",
+          "Cmd+Z inside editable fields does not fire history.undo",
+          "demo project for 10",
+          "P0-1: WB with expanded drawer switches cleanly to archive",
+          "archive save stage translated to Chinese",
+          "full 4-scene roundtrip works",
+          "dark-mode safe nbPreviewSvg strokes",
+          "wb_notebook.save RPC ok",
+          "reopened project carries saved wbNotebook",
+          "notebook strips & lanes restored on reopen",
+          "Finder drop auto-loads image into new WB target slot",
+          "footer next from WB sends directly to Prism graph",
+          "empty Prism Step 2 does not leak legacy t-test card",
+          "MAC-APP-10 Node zero unexpected RPC errors"
+        ]
+      },
+      "mac11": {
+        "checks": [
+          "demo project for 11",
+          "cleanPaperDisplay removes P=P= and trims 11 decimals",
+          "cleanPaperDisplay formats 4 decimals",
+          "cleanPaperDisplay formats tiny P",
+          "paper view zero P=P= and zero 11-digit decimal",
+          "7 vs 6 bands initially shows alignment warning",
+          "Marker band #1 recorded",
+          "remaining bands auto-renumbered starting at L1",
+          "6/6 aligned after ignoring Marker",
+          "M badge and status pill rendered",
+          "TSV exports 6 sample rows (header+6), skipping Marker",
+          "wb_notebook.save persists markerBandNumbers",
+          "markerBandNumbers restored from state.json",
+          "reopen preserves Marker alignment",
+          "graph toolbar consolidated to single 导出 ▾ primary CTA",
+          "export flushes pending style before taking SVG and includes initiating project",
+          "graph 300 DPI PNG exported with reveal button",
+          "graph PDF exported",
+          "vector copy flushes pending graph title",
+          "figure created",
+          "figure id returned",
+          "figure toolbar consolidated to single 导出 ▾ primary CTA",
+          "figure vector PDF exported",
+          "MAC-APP-11 Node zero unexpected RPC errors"
+        ]
+      },
+      "mac11a": {
+        "checks": [
+          "demo project for 11A",
+          "presets.get defaults wbAutoCrop=true",
+          "no topbar auto-crop toggle",
+          "4:3 image stays full uncropped when auto-crop is off",
+          "tight ROI stage and manual auto-locate button rendered",
+          "manual 一键自动定位 crops even with auto-crop switch off",
+          "toggling auto-crop ON updates state",
+          "new image auto-crops once switch is ON",
+          "ROI mapping <1px at 1x zoom with pan",
+          "ROI mapping <1px at 2x zoom with pan",
+          "ROI mapping <1px at 4x zoom with pan",
+          "ROI norm clamps outside bounds to [0,1]",
+          "ROI pointermove sends zero RPCs",
+          "ROI pointermove paints positive % box for reversed drag",
+          "ROI pointerup commits exact single wb_slot.update",
+          "split-line pointermove sends zero RPCs",
+          "split-line pointerup clamps to neighbor and commits once",
+          "SVG split mapping via getScreenCTM().inverse()",
+          "SVG split mapping fallback accounts for xMidYMid meet letterboxing",
+          "split neighbor bounds clamp strictly inside [prev+2, next-2]",
+          "split neighbor bounds never invert when neighbors are tight",
+          "prism.js contains zero native <input type=\"color\">",
+          "computePopoverPos clamps right edge and flips above near bottom",
+          "computePopoverPos keeps left margin and opens below near top",
+          "hexToHsv/hsvToHex roundtrip exact",
+          "compact graph toolbar keeps single 导出 ▾ primary CTA",
+          "palette modal uses custom swatch buttons",
+          "anchored color popover renders 36 swatches, SV pad, hue bar, hex input",
+          "clicking swatch updates popover hex",
+          "Escape closes color popover without closing palette modal",
+          "custom palette saved and listed for reuse",
+          "MAC-APP-11A Node zero unexpected RPC errors"
+        ]
+      },
+      "mac11b": {
+        "checks": [
+          "demo project for 11B",
+          "chart-title centered, wide enough, aligned above text",
+          "x-axis-title clamped inside bottom edge",
+          "y-axis-title horizontal box clamped safely inside left edge",
+          "right-edge title clamped inside viewport",
+          "selectionToTsv preserves raw values",
+          "parseTabular handles CRLF and trailing newline",
+          "fill handle vertical arithmetic sequence 1,2 -> 3,4,5",
+          "fill handle horizontal arithmetic sequence 2,10 -> 18",
+          "fill handle single cell repeats 7,7,7",
+          "selection stats count/sum/mean exact",
+          "3-column table created",
+          "3x4 matrix seeded (6 default rows, 12 valid cells)",
+          "single click enters Selected mode (readOnly, no blinking caret)",
+          "cell 1:0 has continuous is-in-range highlight (no white gap!)",
+          "cell 1:0 sel-top",
+          "cell 1:0 sel-bottom",
+          "cell 1:0 sel-left",
+          "cell 1:0 sel-right",
+          "cell 1:1 has continuous is-in-range highlight (no white gap!)",
+          "cell 1:1 sel-top",
+          "cell 1:1 sel-bottom",
+          "cell 1:1 sel-left",
+          "cell 1:1 sel-right",
+          "cell 1:2 has continuous is-in-range highlight (no white gap!)",
+          "cell 1:2 sel-top",
+          "cell 1:2 sel-bottom",
+          "cell 1:2 sel-left",
+          "cell 1:2 sel-right",
+          "cell 2:0 has continuous is-in-range highlight (no white gap!)",
+          "cell 2:0 sel-top",
+          "cell 2:0 sel-bottom",
+          "cell 2:0 sel-left",
+          "cell 2:0 sel-right",
+          "cell 2:1 has continuous is-in-range highlight (no white gap!)",
+          "cell 2:1 sel-top",
+          "cell 2:1 sel-bottom",
+          "cell 2:1 sel-left",
+          "cell 2:1 sel-right",
+          "cell 2:2 has continuous is-in-range highlight (no white gap!)",
+          "cell 2:2 sel-top",
+          "cell 2:2 sel-bottom",
+          "cell 2:2 sel-left",
+          "cell 2:2 sel-right",
+          "anchor 1:0 marked is-active-cell",
+          "bottom bar live selection stats exact",
+          "Excel context menu includes 剪切",
+          "Excel context menu includes 复制",
+          "Excel context menu includes 粘贴",
+          "Excel context menu includes 清空内容",
+          "Excel context menu includes 排除异常值",
+          "Excel context menu includes 在上方插入一行",
+          "Excel context menu includes 在下方插入一行",
+          "Excel context menu includes 删除所选行",
+          "Excel context menu includes 在左侧插入组",
+          "Excel context menu includes 在右侧插入组",
+          "Excel context menu includes 删除所选列",
+          "⌘C copies 2x3 TSV preserving raw precision",
+          "⌘V paste auto-expands columns from 3 to 5",
+          "⌘Z in Selected mode undoes table paste",
+          "⌘⇧Z in Selected mode redoes table paste",
+          "Delete clears multi-cell selection in single atomic RPC",
+          "typing printable char in Selected mode enters Editing mode with replacement",
+          "Esc restores original value and exits Editing mode",
+          "column header selects entire column",
+          "row header selects entire row",
+          "top-left corner selects entire table",
+          "chart title editor mounts in top-level body portal, NOT inside SVG stage",
+          "portal width adapts generously to title width",
+          "Escape closes title editor portal cleanly",
+          "MAC-APP-11B Node zero unexpected RPC errors"
+        ]
+      },
+      "mac12": {
+        "checks": [
+          "demo project for 12",
+          "default quantMethod is uniform_box",
+          "both strips detect 4 lanes",
+          "tilted internal strip exposes suggestedRotationDeg",
+          "saturated lane flagged with saturatedWarning",
+          "dual-line card displays raw net grayscale and ratio capsule",
+          "overexposure warning badge rendered",
+          "uniform box and upper/lower background rings overlaid",
+          "TSV includes full box/ring/saturation provenance columns",
+          "one-stop workbench renders 一键自动拉直",
+          "one-stop workbench renders 等宽框逐道（推荐）",
+          "one-stop workbench renders 波峰切分",
+          "one-stop workbench renders 框宽",
+          "one-stop workbench renders 框高",
+          "one-stop workbench renders 背景环",
+          "one-stop workbench renders 首道=Marker",
+          "one-stop workbench renders 右键拖画布",
+          "one-stop workbench renders 亮度",
+          "one-stop workbench renders 对比度",
+          "one-stop workbench renders 仅视觉增强，定量始终读取原始像素",
+          "visual enhancement builds CSS filter",
+          "visual sliders never modify quantitative netIntDen",
+          "nbUpdateStrip fallback preserves scrollTop=420 (zero jump to top)",
+          "nbToggleMarker preserves scrollTop=420",
+          "incremental patch reuses unchanged <img> node and preserves scrollTop",
+          "cross-strip horizontal drift >12% warns user",
+          "wb_notebook.save persists uniform-box metadata",
+          "reopen restores quantMethod/boxW/boxH/firstLaneMarker/visual sliders",
+          "MAC-APP-12 Node zero unexpected RPC errors"
+        ]
+      },
+      "mac12a": {
+        "checks": [
+          "demo project for 12A",
+          "default strip import starts cleanly at 0 boxes",
+          "minimal 0-box card toolbar removes redundant buttons",
+          "save 0-box notebook",
+          "reopen preserves exact 0-box state",
+          "<6px accidental drag filtered cleanly",
+          "drawFirst pointermove emits 0 RPCs",
+          "drawFirst sets boxW=60 boxH=28 and creates 1 box",
+          "stamp adds same-size boxes sorted left-to-right L1/L2/L3",
+          "computeUniformResize scales ALL boxes around their own centers",
+          "resize handle pointermove emits 0 RPCs",
+          "resize handle pointerup commits exact single RPC updating all boxes",
+          "each of 3 boxes renders all 8 resize handles (24 total)",
+          "dragging box moves only that single box",
+          "new target strip also starts at 0 boxes",
+          "target card no longer renders 一键照搬 button",
+          "nbApplyBoxLayout helper copies boxW/boxH and centers",
+          "delete method 1: corner X button",
+          "delete method 2: nbDeleteBox removes box cleanly",
+          "Delete ignored while focused inside INPUT",
+          "delete method 3: Delete clears last box back to 0-box state",
+          "nbClearBoxes returns target strip to 0 boxes",
+          "manual autoDetectBoxes detects 4 bands on explicit call",
+          "card zoom set to 3.2x",
+          "card zoom clamped at 6x",
+          "card zoom reset clears pan",
+          "zero-scroll-jump incremental patch reuses <img> node",
+          "MAC-APP-12A Node zero unexpected RPC errors"
+        ]
+      },
+      "mac12b": {
+        "checks": [
+          "demo project for 12B",
+          "loaded 4 bands for optimistic clear check",
+          "layout zoom emits zero CSS scale() transform",
+          "all redundant buttons removed from card & drawer",
+          "baseline select hidden in uniform_box drawer",
+          "zoom toolbar renders 100% reset and + button",
+          "failed optimistic delete restores boxes, selection and marker",
+          "0ms optimistic nbDeleteBox removes box synchronously before RPC resolves",
+          "optimistic delete stays consistent after RPC",
+          "0ms optimistic nbClearBoxes clears synchronously",
+          "clear stays 0 after RPC",
+          "plain trackpad wheel does not preventDefault or zoom",
+          "horizontal deltaY===0 wheel never shrinks zoom",
+          "pinch/ctrl+wheel applies smooth exponential zoom",
+          "zoom resets back to 1",
+          "0ms rotation preview rotates BOTH #nb-img and #nb-drawer-img synchronously",
+          "rapid rotation clicks debounced (0 immediate RPCs)",
+          "3 rapid +0.5° clicks merged into 1 single RPC and kept 0 boxes",
+          "right-button drag (>=4px) pans viewport scrollLeft/scrollTop",
+          "middle-click drag pans viewport scrollLeft",
+          "zero local bands variable shadowing in app.js",
+          "nbClearBoxesBtn rename, click try/catch boundary & reqSeq guard present",
+          "P1-1 fake Image.decode intercepted first rotation response",
+          "P1-1 stale rotation reqSeq dropped without mutating state or saving",
+          "P1-1 decode failure preserves last image and clears stale transform",
+          "P1-3 renaming builtin 对照组 -> NC migrates nb.controlGroup",
+          "P1-3 default control prefers renamed builtin NC over Ctrl",
+          "P1-3 new blot default lanes inherit renamed builtin NC and TreatP1",
+          "P1-3 fold-change normalizes to NC=1.0",
+          "P1-3 RPC failure rolls back rename cleanly and returns false",
+          "MAC-APP-12B Node zero unexpected RPC errors"
+        ]
+      },
+      "pass": true,
+      "baselineConfirmed": true,
+      "fixedConfirmed": true,
+      "before": {
+        "step2Source": "/A/实验组/实验组.xlsx"
+      },
+      "after": {
+        "step1RowId": "measure-000001",
+        "step2Source": "image",
+        "step2Path": "/A/gray_records.xlsx",
+        "pipelineVisible": true,
+        "sourceSwitched": true,
+        "paperLinked": true,
+        "themeSaved": true,
+        "themeRestored": true,
+        "autoImageOnly": true,
+        "nativeImport": true,
+        "importAutoOpen": true,
+        "fullWidthStacked": true,
+        "profileSvg": true,
+        "rotationControls": true,
+        "splitPointReplay": true,
+        "groupAssignment": true,
+        "batchWrite": true,
+        "batchUndo": true,
+        "halfRotation": true,
+        "zoomFitWidth": 900,
+        "zoomWidth": 1125,
+        "prevented": true,
+        "reversedROI": {
+          "x": 100,
+          "y": 10,
+          "width": 1600,
+          "height": 120
+        },
+        "edgeROI": {
+          "x": 0,
+          "y": 0,
+          "width": 1919,
+          "height": 149
+        },
+        "zeroSizeSafe": true,
+        "rotatedROI": {
+          "x": 89,
+          "y": 100,
+          "width": 40,
+          "height": 300
+        },
+        "dragAttributes": true,
+        "scrollLeftAfterZoom": 100
+      },
+      "frontendCalls": [
+        "project.summary",
+        "presets.get",
+        "document.view",
+        "stats.view",
+        "grid.view",
+        "references.view",
+        "stats.view",
+        "image.open",
+        "image.profile",
+        "image.measure",
+        "project.summary",
+        "prism.workspace",
+        "stats.view",
+        "grid.open",
+        "stats.configure",
+        "prism.workspace",
+        "grid.open",
+        "document.view",
+        "stats.view",
+        "references.view",
+        "presets.get",
+        "grid.view",
+        "grid.view",
+        "stats.view",
+        "stats.view",
+        "image.open",
+        "image.open",
+        "image.profile",
+        "host.importImages",
+        "presets.get",
+        "grid.view",
+        "grid.view",
+        "stats.view",
+        "stats.view",
+        "image.open",
+        "image.open",
+        "image.profile",
+        "image.profile",
+        "image.profile_recompute",
+        "image.profile_recompute",
+        "image.measure_batch",
+        "project.summary",
+        "image.measure_batch_undo",
+        "project.summary",
+        "image.set_display",
+        "image.profile",
+        "image.set_display",
+        "image.profile",
+        "image.roi",
+        "image.profile",
+        "image.roi",
+        "image.profile",
+        "image.set_display",
+        "image.profile",
+        "image.roi",
+        "image.profile"
+      ]
+    },
+    "edgeHeadless": {
+      "pass": true,
+      "browser": "Microsoft Edge headless=new",
+      "checks": [
+        "edge zero redundant buttons rendered",
+        "edge draw 1st + stamp 2nd & 3rd boxes = 3 boxes",
+        "edge SE handle resizes all 3 boxes uniformly with zero scroll jump",
+        "edge 4x layout zoom crisp constant pixels & overflow:auto",
+        "edge right-button drag 120px pans scrollLeft without opening menu",
+        "edge short right-click on box opens full custom context menu",
+        "edge hovering 切换测量方式 opens nested submenu",
+        "edge V0.2.2 switching to profile_peak opens unclipped full-width hint, zoom controls, zero pre-drawn border, single image & collapsed drawer",
+        "edge V0.2.1 topbar #nb-status contains zero lonely ✅ emoji",
+        "edge V0.2.1 peak card renders single main strip image + curve directly underneath (zero duplicate drawer image)",
+        "edge default auto-crop in drawer with zero duplicate strip image",
+        "edge V0.2.2 drawer auto-crop toggle stays compact (<280px)",
+        "edge V0.2.1 custom image picker menu opens with project images",
+        "edge V0.2.1 hovering image item shows thumbnail preview card inside viewport",
+        "edge V0.2.1 hovering second image updates thumbnail preview",
+        "edge V0.2.1 Escape closes image picker and thumbnail preview card",
+        "edge drawer disables auto-crop",
+        "edge add <50ms",
+        "edge drag +40px [data-nb-canvas=\"blot-1-internal-1\"] [data-nb-strip-overlay] [data-nb-split-drag]",
+        "edge double-click deletes SVG line",
+        "edge zero internal lines and re-add",
+        "edge drag +40px [data-nb-profile-svg=\"blot-1-internal-1\"] .wb-split-hit",
+        "edge preserves manual line baseline",
+        "edge preserves manual line sensitivity",
+        "edge selected line Delete",
+        "edge selected line Backspace",
+        "edge top delete control",
+        "auto crop rotation retains equal bands",
+        "peak overlay pixels",
+        "peak bubble pixels",
+        "peak bubbles between cuts",
+        "peak real click",
+        "peak saved locally after 500ms",
+        "peak resize alignment",
+        "simulated sync error updates only status",
+        "edge switched back to uniform_box with boxes",
+        "uniform bubble alignment",
+        "edge 0ms optimistic rapid double-delete (<50ms DOM, <100ms zero-reencode RPC, zero resurrection)",
+        "edge context-menu clear-all clears DOM in <50ms and zero-reencode RPC <100ms",
+        "edge uniform_box drawer hides unused baseline select",
+        "edge +0.5° applies 0ms CSS preview",
+        "edge rotation finishes 0.5° keeping 0 boxes & clearing preview",
+        "edge WB live preview SVG rendered",
+        "edge WB backend provenance visible and embedded in SVG",
+        "edge WB preview SVG right-click menu opens",
+        "edge WB preview SVG copies vector with white backing & PNG fallback",
+        "edge Prism toolbar consolidated to single 导出 ▾ primary button",
+        "edge 导出 ▾ menu opens <30ms with all 5 items & DPI toggle",
+        "edge switching 600 DPI keeps export menu open",
+        "edge vector copy sends SVG+PNG <250ms with Illustrator toast",
+        "edge 300 DPI bitmap copy <250ms",
+        "edge 600 DPI bitmap copy payload",
+        "edge Prism white-paper right-click menu opens <30ms",
+        "edge white-paper context menu triggers vector copy",
+        "edge white-paper submenu exports SVG file",
+        "edge Cmd+Shift+C shortcut copies vector",
+        "edge V0.2.0 zero SVG handles, HTML overlay handles hidden at rest",
+        "edge V0.2.0 seamless in-chart title hides underlying SVG text with transparent dashed input",
+        "edge V0.2.0 seamless title edit commits & restores visibility",
+        "edge V0.2.0 dragging bar edge updates barWidthPct & inspector slider",
+        "edge V0.2.0 dragging X-axis endpoint updates SVG plotWidth viewBox",
+        "edge V0.2.0 right-click bar opens bar color/rename menu",
+        "edge V0.2.0 bar context menu opens anchored color popover",
+        "edge V0.2.0 SVG exposes group-label for double-click rename",
+        "edge V0.2.0 X-axis group-label rename updates table & SVG",
+        "edge P1-4 y-tick-max node present",
+        "edge P1-4 unchanged y-tick-max blur sends zero RPC and stays auto",
+        "prism engine provenance",
+        "edge P1-4 Esc cancels canvas edit with zero RPC and zero residual draft",
+        "edge P1-4 SVG redraw while editing keeps chart-title hidden (zero ghosting)",
+        "edge P1-5 cancelled bar drag restores SVG attrs and inspector slider/readout",
+        "edge P1-5 opacity change + axis drag within 180ms preserves both opacity and plotWidth",
+        "edge V0.4.1 auto-fit viewport + Prism top_right vertical legend (zero overlap/clip) + white-fill control",
+        "edge V0.4.1 manual zoom locks across window resize",
+        "edge V0.4.1 clicking 适应 restores auto-fit",
+        "edge V0.4.1 overview fontFamily syncs bidirectionally & inlines on 100% SVG <text>/<tspan>",
+        "edge V0.4.1 legend element clickable",
+        "edge V0.4.1 legend right-click menu works",
+        "edge V0.4.1 Escape closes legend right-click menu cleanly",
+        "edge V0.4.0 bar selection ring only in HTML overlay, hatch_right override & scope toggle",
+        "edge V0.4.0 rich bar context menu exposes decoupled actions",
+        "edge V0.4.0 axis break, 45deg labels, group divider & academic sub/sup SVG",
+        "edge V0.4.0 floating academic micro-toolbar appears while editing",
+        "edge V0.4.0 Style Wand copies visual style while preserving target title and avoiding data-specific break range",
+        "edge V0.4.0 violin renders 3 SciPy KDE paths",
+        "edge V0.4.0 before_after & horizontal bars render cleanly",
+        "edge V0.2.0 Excel cell input full-bleed borderless with single td focus ring",
+        "edge V0.2.0 WB group brush chip present",
+        "edge V0.2.0 WB group chip double-click inline rename propagates to lanes & chips",
+        "edge V0.2.0 profile_peak green dashed big ROI box with 8 handles & pass-through interior",
+        "edge V0.2.0 dragging peak ROI right handle narrows ROI",
+        "edge P1-2 dragging peak ROI right handle outward expands ROI",
+        "edge P1-2 cropped profile_peak redraw displays full source & maps coordinates accurately",
+        "edge V0.2.0 peak canvas right-click menu exposes redraw & reset ROI",
+        "edge V0.2.0 reset ROI clears cropRoi to full image",
+        "edge V0.2.2 4:3 auto-cropped strip retains big zoomed preview in peakDrawMode with zoom bar, clean border & unclipped hint",
+        "wb engine provenance",
+        "edge V0.2.2 drawer toggle compact width <280px in 4:3 shot",
+        "edge zero uncaught exceptions",
+        "edge zero console errors",
+        "edge zero bridge RPC errors"
+      ],
+      "alignment": {
+        "rotation": [
+          {
+            "roi": {
+              "x": 128,
+              "y": 88,
+              "width": 514,
+              "height": 204
+            },
+            "auto": true,
+            "angle": 0,
+            "cuts": [
+              128,
+              256,
+              384,
+              513,
+              641
+            ],
+            "areas": [
+              446400.00000000006,
+              446400.00000000006,
+              446400.00000000006,
+              446400.00000000006
+            ]
+          },
+          {
+            "roi": {
+              "x": 138,
+              "y": 110,
+              "width": 514,
+              "height": 204
+            },
+            "auto": true,
+            "angle": -3,
+            "cuts": [
+              138,
+              266,
+              394,
+              523,
+              651
+            ],
+            "areas": [
+              446396.99999999994,
+              446401,
+              446398,
+              446398.99999999994
+            ]
+          }
+        ],
+        "g": {
+          "width": 781,
+          "canvas": 1118,
+          "overlay": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "layer": [
+            0,
+            0
+          ],
+          "xs": [
+            275.5,
+            470.359375,
+            665.21875,
+            861.625,
+            1056.5
+          ],
+          "bubbles": [
+            372.96875,
+            567.828125,
+            763.46875,
+            959.015625
+          ],
+          "inside": true
+        },
+        "ratio": 0.3508771929824561,
+        "error": 0.696875000000091,
+        "post": {
+          "width": 781,
+          "canvas": 1118,
+          "overlay": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "layer": [
+            0,
+            0
+          ],
+          "xs": [
+            275.5,
+            470.359375,
+            549.546875,
+            665.21875,
+            861.625,
+            1056.5
+          ],
+          "bubbles": [
+            372.96875,
+            509.953125,
+            607.421875,
+            763.46875,
+            959.015625
+          ],
+          "inside": true
+        },
+        "saved": true,
+        "resized": {
+          "width": 781,
+          "canvas": 1003,
+          "overlay": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "layer": [
+            0,
+            0
+          ],
+          "xs": [
+            155.5,
+            350.359375,
+            429.546875,
+            545.21875,
+            741.625,
+            936.5
+          ],
+          "bubbles": [
+            252.96875,
+            389.953125,
+            487.421875,
+            643.46875,
+            839.015625
+          ],
+          "inside": true
+        },
+        "errorShown": true,
+        "uniformLayer": [
+          0,
+          0
+        ]
+      },
+      "peakMs": {
+        "switch": 211.3322079999998,
+        "drawToCurve": 183.87579199999982,
+        "add": 40.399999999999636
+      },
+      "zoom4": {
+        "worldTransform": "none",
+        "overflowX": "auto",
+        "scrollWidth": 3300,
+        "clientWidth": 1103,
+        "borderTopPx": 2,
+        "tagH": 14,
+        "delW": 16,
+        "delH": 16,
+        "delOpacity": 1
+      },
+      "delLat": {
+        "n0": 4,
+        "n1": 3,
+        "n2": 2,
+        "domMs": 3.4,
+        "domMs2": 3.1
+      },
+      "delRpcs": [
+        {
+          "method": "wb_slot.update",
+          "ms": 2.33,
+          "previewUnchanged": true
+        },
+        {
+          "method": "wb_slot.update",
+          "ms": 1.5,
+          "previewUnchanged": true
+        }
+      ],
+      "clrLat": {
+        "nAfter": 0,
+        "domMs": 3
+      },
+      "clrRpcs": [
+        {
+          "method": "wb_slot.update",
+          "ms": 0.45,
+          "previewUnchanged": true
+        }
+      ],
+      "rotImmediate": {
+        "inlineTransform": "rotate(0.5deg)",
+        "computed": "matrix(0.999962, 0.00872654, -0.00872654, 0.999962, 0, 0)"
+      },
+      "rotFinal": {
+        "rotationDeg": 0.5,
+        "bandCount": 0,
+        "inlineTransform": ""
+      },
+      "expOpen": {
+        "open": true,
+        "openMs": 2.1,
+        "txt": "复制到剪贴板（直接 ⌘V 粘贴）\n      复制矢量图到剪贴板（贴 AI / Keynote 可编辑）⌘⇧C\n      复制高清位图到剪贴板（贴 PPT / Word 字体稳固）\n      \n      保存到项目 exports/ 文件\n      导出 SVG 矢量文件\n      导出 PDF 矢量文件\n      导出 PNG 高清文件\n      \n      清晰度300 DPI600 DPI"
+      },
+      "vecRes": {
+        "elapsedMs": 7.2,
+        "mode": "vector",
+        "dpi": 300,
+        "hasSvg": true,
+        "hasPng": true,
+        "toastText": "已复制矢量图到剪贴板，可直接 ⌘V 粘贴到 Adobe Illustrator（可编辑）或 PPT已送达 Prism：生成 1 组数据表与发表级柱状图已复制矢量图到剪贴板，可直接 ⌘V 粘贴到 Adobe Illustrator（可编辑）或 PPT"
+      },
+      "bmpRes": {
+        "elapsedMs": 5.5,
+        "mode": "bitmap",
+        "dpi": 300,
+        "hasPng": true
+      },
+      "pCtxOpen": {
+        "open": true,
+        "openMs": 0.7,
+        "txt": "复制矢量图（贴 AI / PPT）\n      复制高清位图（贴 PPT / Word）\n      \n      导出文件▸"
+      }
+    },
+    "clipboardHarness": {
+      "vector300Ppm": 11811,
+      "result": "PASS",
+      "missingPrimaryRejected": true,
+      "bitmapHasPdf": false,
+      "bitmap600Ppm": 23622,
+      "isolated": true,
+      "vectorTypes": [
+        "com.adobe.pdf",
+        "public.svg-image",
+        "public.png"
+      ],
+      "vectorHasTiff": false,
+      "bitmapTypes": [
+        "public.png",
+        "public.tiff"
+      ]
+    },
+    "swiftLineReader": {
+      "compileExit": 0,
+      "harnessExit": 0,
+      "result": {
+        "eofCodes": [
+          410,
+          410
+        ],
+        "frames": [
+          "alpha",
+          "beta-crosses-chunks",
+          "",
+          "gamma",
+          "one",
+          "two",
+          "three"
+        ],
+        "lineLimit": [
+          33554432,
+          33554432,
+          33554433,
+          413
+        ],
+        "performance": {
+          "chunkedBytesScanned": 1048577,
+          "chunkedMs": 8.021875,
+          "chunkedReadCalls": 65,
+          "condition": "same 1 MiB LF-terminated payload, 64 KiB writer chunks, local pipe",
+          "legacyMs": 1797.094041,
+          "legacyReadCalls": 1048577,
+          "payloadBytes": 1048576
+        },
+        "processReset": true,
+        "result": "PASS",
+        "shortFrameMs": 0.211917
+      }
+    },
+    "hiddenRule": "PASS",
+    "imeHooks": "PASS",
+    "frontendBridgeMethods": [
+      "document.citation_style",
+      "document.insert_citation",
+      "document.insert_text",
+      "document.open",
+      "document.upgrade_frozen",
+      "document.view",
+      "files.commit",
+      "files.confirm",
+      "files.reload",
+      "files.save_as",
+      "files.save_draft",
+      "grid.edit",
+      "grid.open",
+      "grid.view",
+      "history.redo",
+      "history.undo",
+      "image.calibration",
+      "image.measure",
+      "image.measure_batch",
+      "image.measure_batch_undo",
+      "image.open",
+      "image.particles",
+      "image.profile",
+      "image.profile_recompute",
+      "image.roi",
+      "image.set_display",
+      "image.thumbnail",
+      "image.wb_pair_preview",
+      "project.summary",
+      "references.merge",
+      "references.open",
+      "references.view",
+      "stats.configure",
+      "stats.set_welch",
+      "stats.view"
+    ],
+    "nativePanelsStatic": "PASS",
+    "hostLifecycleStatic": "PASS",
+    "copiedV26Resources": {
+      "unified-theme.css": "1b488f813567c926f64f3b996df6ab06dd32f413ae5bd1a22ed5bd7acd3cd023",
+      "design-tokens.json": "8d688c9f59790eb41560b2b413cc30346a98f59bdb0257333e0e5e92c7ad9d98"
+    },
+    "archExit": 0,
+    "archSummary": "RESULT: ARCH CHECK PASS"
+  },
+  "backendE2E": {
+    "bridge": "<repo>/构建/mac-app/实验档案工作站.app/Contents/Resources/AppRuntime/runtime/mac_bridge.py",
+    "workingDirectory": "<local>",
+    "pythonPid": 5142,
+    "demo": {
+      "path": "<local>",
+      "files": [
+        "实验组/实验组.xlsx",
+        "对照组/对照组.xlsx",
+        "gray_records.xlsx",
+        "report.docx",
+        "references.ris",
+        "images/wb-band-01.png"
+      ],
+      "initialHashes": {
+        "attachments/method-note.pdf": "767ab89acbf0d05d8e7e2927b94fb2887e68cd930d154000aa71664de5bb04ae",
+        "gray_records.xlsx": "7c7a984d8e47754d476d5e47f834944685be41cf505d03d5b09db0f96ff2b33b",
+        "images/scratch-0h.png": "2667322344d0cf9c7978575bd3d31872d9318da1965baea3e76cced90e91bdc9",
+        "images/scratch-24h.png": "9e295f5cbadb9706573dcf646d900094c6e4b5b06a636ea128af4b2da928a726",
+        "images/transwell-ctrl.png": "d02ee85c8e1bb19ff532b7781d23ead21c8980270ba72bac241e6c9cfa0b52f7",
+        "images/transwell-treat.png": "d5e40caeb972c63e7132c710ae1ee4743716c021a8e2ab1009982196474e9443",
+        "images/wb-band-01.png": "37a497f594962d292f32eb1ca76badea71b2d184cbfe4439c386960db1f75b16",
+        "images/wb-band-02.png": "22bedc6fdce65837b542a4735e001cd7aba81ca0ccde804f50d8f568c8a296d1",
+        "references.ris": "84ce0ff207eb31dd3636d11b33c1b60e34a054664e00eee18958bdf7f4933722",
+        "report.docx": "09990007949acde3c39bb66158e2d8b14e0c5441f93dedb8f044581493b42bd9",
+        "实验组/实验组.xlsx": "65878ed56e01194693bcc6886f56376573a17214d88b2c8b2f5acc4699149153",
+        "对照组/对照组.xlsx": "c7a3ceb5f126ddb700e2550124f4a19c9f31dd11993955a02a9f8a7d961ed12a",
+        "images/wb-band-01.tif": "e02f9b929e14d2d9142be746c298962b179e2b0b3cf636ed06ce2488cfd35447"
+      },
+      "coreProjectStore": {
+        "assetCount": 6,
+        "activeSessions": 6,
+        "originalWriteEnabled": false
+      }
+    },
+    "imagej": {
+      "pids": [
+        5145,
+        5146
+      ],
+      "roi": [
+        2,
+        1,
+        4,
+        2
+      ],
+      "mean": 200.0,
+      "intDen": 1600.0,
+      "previewBytes": 126,
+      "tiff": {
+        "path": "images/wb-band-01.tif",
+        "mean": 200.0,
+        "intDen": 1600.0
+      }
+    },
+    "statistics": {
+      "pInitial": 0.021311641128756727,
+      "pExperimentEdit": 0.01613008990009254,
+      "pControlEdit": 0.013235599563682695,
+      "pWelch": 0.03267194339994186,
+      "welch": {
+        "mean1": 2.3333333333333335,
+        "mean2": 6.333333333333333,
+        "variance1": 0.33333333333333337,
+        "variance2": 2.333333333333333,
+        "difference": -3.9999999999999996,
+        "t": -4.242640687119285,
+        "df": 2.5600000000000005,
+        "pValue": 0.03267194339994186,
+        "ciLow": -7.3143695116783904,
+        "ciHigh": -0.6856304883216087,
+        "tCritical": 3.5154197355986043
+      },
+      "sampleId": "0007"
+    },
+    "document": {
+      "dynamic": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "mac-doc-755db3acc788",
+        "fieldId": "fld1",
+        "fieldName": "pValue",
+        "label": "P",
+        "dynamic": true,
+        "frozen": false,
+        "stale": false,
+        "staleReason": null,
+        "display": "P = 0.03267194340",
+        "value": 0.03267194339994186,
+        "bindingVersion": "r74fa98a14cb70399",
+        "pendingVersion": null,
+        "inputDigest": "74fa98a14cb70399d9d481e6578c8619af189e084ea467f8cfe2b1bb0f236ee7",
+        "method": "ttest_independent_two_sample",
+        "parameters": {
+          "equal_variance": false,
+          "alternative": "two-sided",
+          "alpha": 0.05
+        },
+        "precision": {
+          "decimals": 11
+        },
+        "paragraphId": "p1",
+        "style": "Title"
+      },
+      "frozen": {
+        "ok": true,
+        "contractVersion": "1.0.0",
+        "sessionId": "mac-doc-755db3acc788",
+        "fieldId": "fld3",
+        "fieldName": "pValue",
+        "label": "P",
+        "dynamic": false,
+        "frozen": true,
+        "stale": false,
+        "staleReason": null,
+        "display": "P = 0.03267194340（冻结副本，来源 r74fa98a14cb70399）",
+        "value": 0.03267194339994186,
+        "bindingVersion": "r74fa98a14cb70399",
+        "pendingVersion": null,
+        "inputDigest": "74fa98a14cb70399d9d481e6578c8619af189e084ea467f8cfe2b1bb0f236ee7",
+        "method": "ttest_independent_two_sample",
+        "parameters": {
+          "equal_variance": false,
+          "alternative": "two-sided",
+          "alpha": 0.05
+        },
+        "precision": {
+          "decimals": 11
+        },
+        "paragraphId": "p12",
+        "style": "FrozenField"
+      },
+      "citations": [
+        {
+          "citationId": "cit-0001",
+          "entryId": "ref-0001",
+          "resolvedEntryId": "ref-0001",
+          "page": "42",
+          "pageLabel": "p. 42",
+          "blockId": "p10",
+          "displayText": "(Chen, 2025, p. 42)",
+          "position": 1,
+          "number": 1,
+          "yearLabel": "2025",
+          "suffix": ""
+        }
+      ],
+      "bibliography": [
+        "Chen, L. (2025). Synthetic Western blot quantification. https://doi.org/10.1000/demo.001."
+      ]
+    },
+    "archive": {
+      "step1": {
+        "stage": "draft",
+        "files": [
+          {
+            "source": "gray_records.xlsx",
+            "draft": ".labarchive_workstation/drafts/c941f48c01fe089e9f14ae88f73cffc75798b0d003776eb8f774ca8a6a746934.draft",
+            "sha256": "d054b0555b3929ba1e62e319a7b2c41502d91039ca669ebc545166953afa2ea6",
+            "bytes": 2639
+          },
+          {
+            "source": "report.docx",
+            "draft": ".labarchive_workstation/drafts/0eb2ecf5593ce953b3a0ab34b8c7fea3809bb239e2ea27bd81b5ed40e4cbb6d1.draft",
+            "sha256": "33fb8beb45fa35e2cf359ee212c44f7113db7d32e38a08e60124184bdf4f31a5",
+            "bytes": 2754
+          },
+          {
+            "source": "实验组/实验组.xlsx",
+            "draft": ".labarchive_workstation/drafts/4ac6a2b8d972f6074f072160143f9d356916474b84fbf1317ba36a2994c53bcb.draft",
+            "sha256": "bb05ed59375cca2970f87e2fce8ef328fdb280be7827786be2eaf42145cbe6e5",
+            "bytes": 1693
+          },
+          {
+            "source": "对照组/对照组.xlsx",
+            "draft": ".labarchive_workstation/drafts/023a97f544275203129715ec62571e89948217fc1a60bd9f1b745d1a636a247d.draft",
+            "sha256": "b2c9316cca7f61ad5ad5f239221c62154a25c0dd1ddf0218d9f97e5e25dfca48",
+            "bytes": 1694
+          },
+          {
+            "source": "references.ris",
+            "kind": "reference-library",
+            "draft": ".labarchive_workstation/drafts/references-d65fda47cf92a839c4dcbc8b79a791399ab3ef6f979bd664aba26b2fc3f865c1.draft.json",
+            "sha256": "9c227d24cb34e9838234b976932ef37f84a8e443fdbcb58e2c328ab20d2f87fc",
+            "bytes": 3237
+          }
+        ],
+        "originalsUnchanged": true
+      },
+      "step2": {
+        "stage": "confirmed",
+        "versionId": "v20261222-111725-09c919",
+        "files": [
+          {
+            "source": "gray_records.xlsx",
+            "version": ".labarchive_workstation/versions/v20261222-111725-09c919/gray_records.xlsx",
+            "sha256": "d054b0555b3929ba1e62e319a7b2c41502d91039ca669ebc545166953afa2ea6",
+            "bytes": 2639
+          },
+          {
+            "source": "report.docx",
+            "version": ".labarchive_workstation/versions/v20261222-111725-09c919/report.docx",
+            "sha256": "33fb8beb45fa35e2cf359ee212c44f7113db7d32e38a08e60124184bdf4f31a5",
+            "bytes": 2754
+          },
+          {
+            "source": "实验组/实验组.xlsx",
+            "version": ".labarchive_workstation/versions/v20261222-111725-09c919/实验组__实验组.xlsx",
+            "sha256": "bb05ed59375cca2970f87e2fce8ef328fdb280be7827786be2eaf42145cbe6e5",
+            "bytes": 1693
+          },
+          {
+            "source": "对照组/对照组.xlsx",
+            "version": ".labarchive_workstation/versions/v20261222-111725-09c919/对照组__对照组.xlsx",
+            "sha256": "b2c9316cca7f61ad5ad5f239221c62154a25c0dd1ddf0218d9f97e5e25dfca48",
+            "bytes": 1694
+          },
+          {
+            "source": "references.ris",
+            "kind": "reference-library",
+            "version": ".labarchive_workstation/versions/v20261222-111725-09c919/references.workspace.json",
+            "sha256": "cacf1174a22a0eb8aa9441e6aec8f760011b474cf84eab3345a409c34dbc2c53",
+            "bytes": 3239
+          }
+        ],
+        "originalsUnchanged": true
+      },
+      "originalHashesUnchangedThroughStep2": true,
+      "step3": {
+        "stage": "clean",
+        "committed": [
+          {
+            "path": "gray_records.xlsx",
+            "backup": ".labarchive_backups/gray_records.xlsx.tx-1.0.bak",
+            "sha256": "d054b0555b3929ba1e62e319a7b2c41502d91039ca669ebc545166953afa2ea6",
+            "receipt": {
+              "index": 0,
+              "path": "gray_records.xlsx",
+              "oldFingerprint": "sha256:7c7a984d8e47754d476d5e47f834944685be41cf505d03d5b09db0f96ff2b33b",
+              "newFingerprint": "sha256:d054b0555b3929ba1e62e319a7b2c41502d91039ca669ebc545166953afa2ea6",
+              "size": 2639,
+              "mode": 420,
+              "modeOctal": "0644",
+              "backupPath": ".labarchive_backups/gray_records.xlsx.tx-1.0.bak",
+              "inodeBefore": 52473516,
+              "inodeAfter": 52473607,
+              "status": "replaced"
+            }
+          },
+          {
+            "path": "report.docx",
+            "backup": ".labarchive_backups/report.docx.tx-1.1.bak",
+            "sha256": "33fb8beb45fa35e2cf359ee212c44f7113db7d32e38a08e60124184bdf4f31a5",
+            "receipt": {
+              "index": 1,
+              "path": "report.docx",
+              "oldFingerprint": "sha256:09990007949acde3c39bb66158e2d8b14e0c5441f93dedb8f044581493b42bd9",
+              "newFingerprint": "sha256:33fb8beb45fa35e2cf359ee212c44f7113db7d32e38a08e60124184bdf4f31a5",
+              "size": 2754,
+              "mode": 420,
+              "modeOctal": "0644",
+              "backupPath": ".labarchive_backups/report.docx.tx-1.1.bak",
+              "inodeBefore": 52473524,
+              "inodeAfter": 52473608,
+              "status": "replaced"
+            }
+          },
+          {
+            "path": "实验组/实验组.xlsx",
+            "backup": "实验组/.labarchive_backups/实验组.xlsx.tx-1.2.bak",
+            "sha256": "bb05ed59375cca2970f87e2fce8ef328fdb280be7827786be2eaf42145cbe6e5",
+            "receipt": {
+              "index": 2,
+              "path": "实验组/实验组.xlsx",
+              "oldFingerprint": "sha256:65878ed56e01194693bcc6886f56376573a17214d88b2c8b2f5acc4699149153",
+              "newFingerprint": "sha256:bb05ed59375cca2970f87e2fce8ef328fdb280be7827786be2eaf42145cbe6e5",
+              "size": 1693,
+              "mode": 420,
+              "modeOctal": "0644",
+              "backupPath": "实验组/.labarchive_backups/实验组.xlsx.tx-1.2.bak",
+              "inodeBefore": 52473514,
+              "inodeAfter": 52473609,
+              "status": "replaced"
+            }
+          },
+          {
+            "path": "对照组/对照组.xlsx",
+            "backup": "对照组/.labarchive_backups/对照组.xlsx.tx-1.3.bak",
+            "sha256": "b2c9316cca7f61ad5ad5f239221c62154a25c0dd1ddf0218d9f97e5e25dfca48",
+            "receipt": {
+              "index": 3,
+              "path": "对照组/对照组.xlsx",
+              "oldFingerprint": "sha256:c7a3ceb5f126ddb700e2550124f4a19c9f31dd11993955a02a9f8a7d961ed12a",
+              "newFingerprint": "sha256:b2c9316cca7f61ad5ad5f239221c62154a25c0dd1ddf0218d9f97e5e25dfca48",
+              "size": 1694,
+              "mode": 420,
+              "modeOctal": "0644",
+              "backupPath": "对照组/.labarchive_backups/对照组.xlsx.tx-1.3.bak",
+              "inodeBefore": 52473515,
+              "inodeAfter": 52473610,
+              "status": "replaced"
+            }
+          }
+        ],
+        "backupCreated": true,
+        "transaction": {
+          "ok": true,
+          "contractVersion": "1.0.0",
+          "sessionId": "fileio",
+          "txId": "tx-1",
+          "idempotencyKey": "mac-batch-de659c20cd6dea54f6c53ce271c461a0887bf97f125ba744fc356f23c4487e1a",
+          "payloadHash": "ad4f2cb0aa9121688856de5ae9fac5179ec6858a32a2e55abbe8fbb1b194842d",
+          "status": "committed",
+          "items": [
+            {
+              "index": 0,
+              "path": "gray_records.xlsx",
+              "oldFingerprint": "sha256:7c7a984d8e47754d476d5e47f834944685be41cf505d03d5b09db0f96ff2b33b",
+              "newFingerprint": "sha256:d054b0555b3929ba1e62e319a7b2c41502d91039ca669ebc545166953afa2ea6",
+              "size": 2639,
+              "mode": 420,
+              "modeOctal": "0644",
+              "backupPath": ".labarchive_backups/gray_records.xlsx.tx-1.0.bak",
+              "inodeBefore": 52473516,
+              "inodeAfter": 52473607,
+              "status": "replaced"
+            },
+            {
+              "index": 1,
+              "path": "report.docx",
+              "oldFingerprint": "sha256:09990007949acde3c39bb66158e2d8b14e0c5441f93dedb8f044581493b42bd9",
+              "newFingerprint": "sha256:33fb8beb45fa35e2cf359ee212c44f7113db7d32e38a08e60124184bdf4f31a5",
+              "size": 2754,
+              "mode": 420,
+              "modeOctal": "0644",
+              "backupPath": ".labarchive_backups/report.docx.tx-1.1.bak",
+              "inodeBefore": 52473524,
+              "inodeAfter": 52473608,
+              "status": "replaced"
+            },
+            {
+              "index": 2,
+              "path": "实验组/实验组.xlsx",
+              "oldFingerprint": "sha256:65878ed56e01194693bcc6886f56376573a17214d88b2c8b2f5acc4699149153",
+              "newFingerprint": "sha256:bb05ed59375cca2970f87e2fce8ef328fdb280be7827786be2eaf42145cbe6e5",
+              "size": 1693,
+              "mode": 420,
+              "modeOctal": "0644",
+              "backupPath": "实验组/.labarchive_backups/实验组.xlsx.tx-1.2.bak",
+              "inodeBefore": 52473514,
+              "inodeAfter": 52473609,
+              "status": "replaced"
+            },
+            {
+              "index": 3,
+              "path": "对照组/对照组.xlsx",
+              "oldFingerprint": "sha256:c7a3ceb5f126ddb700e2550124f4a19c9f31dd11993955a02a9f8a7d961ed12a",
+              "newFingerprint": "sha256:b2c9316cca7f61ad5ad5f239221c62154a25c0dd1ddf0218d9f97e5e25dfca48",
+              "size": 1694,
+              "mode": 420,
+              "modeOctal": "0644",
+              "backupPath": "对照组/.labarchive_backups/对照组.xlsx.tx-1.3.bak",
+              "inodeBefore": 52473515,
+              "inodeAfter": 52473610,
+              "status": "replaced"
+            }
+          ],
+          "backupDirs": [
+            ".labarchive_backups",
+            "实验组/.labarchive_backups",
+            "对照组/.labarchive_backups"
+          ],
+          "journalPath": ".labarchive_txn/journal.jsonl",
+          "idempotentReplay": false
+        }
+      }
+    },
+    "firstProcess": {
+      "pythonExit": 0,
+      "imagejPidsAfterClose": []
+    },
+    "conflict": {
+      "error": {
+        "code": "fingerprint_mismatch",
+        "message": "file changed externally; refusing to overwrite",
+        "reason": "stale_fingerprint",
+        "details": {
+          "path": "对照组/对照组.xlsx",
+          "expectedFingerprint": "sha256:b2c9316cca7f61ad5ad5f239221c62154a25c0dd1ddf0218d9f97e5e25dfca48",
+          "currentFingerprint": "sha256:7789af1719e05640faa6773dfd81f937dc301d82d5822034e99b9bfd7f1dc3ec",
+          "reason": "stale_fingerprint"
+        },
+        "recoverable": true,
+        "actions": [
+          "compare",
+          "reload",
+          "saveAs"
+        ]
+      },
+      "externalSha256": "7789af1719e05640faa6773dfd81f937dc301d82d5822034e99b9bfd7f1dc3ec",
+      "reportSha256Unchanged": true,
+      "safeCopy": {
+        "path": "对照组/对照组_安全副本.xlsx",
+        "sha256": "9c130d1d7d98dd6e663c306ee821a0a5aaeb521a9d21991d3b607153e810e5cd",
+        "originalsUnchanged": true
+      },
+      "reload": {
+        "path": "对照组/对照组.xlsx",
+        "reloaded": true,
+        "sha256": "7789af1719e05640faa6773dfd81f937dc301d82d5822034e99b9bfd7f1dc3ec",
+        "saveStage": "draft"
+      }
+    },
+    "projectIsolation": {
+      "firstProject": "<local>",
+      "secondProject": "<local>",
+      "newProjectExperimentValue": 1.0,
+      "bibtexEntries": 2,
+      "bibtexDuplicates": 1,
+      "referencesOnlyDraft": {
+        "stage": "draft",
+        "files": [
+          {
+            "source": "report.docx",
+            "draft": ".labarchive_workstation/drafts/0eb2ecf5593ce953b3a0ab34b8c7fea3809bb239e2ea27bd81b5ed40e4cbb6d1.draft",
+            "sha256": "428d0c057ab845924049de6fc648874e2102a86a5fb7c85083a11b5234a0c013",
+            "bytes": 2659
+          },
+          {
+            "source": "references-extra.bib",
+            "kind": "reference-library",
+            "draft": ".labarchive_workstation/drafts/references-ac885cf8da3681511572776de97189c4b54a883fcb582f242103b8bf61669b22.draft.json",
+            "sha256": "e977eed1a1a56a0c01788119e562b913ec6b1373e302e14ba4e298974c91e416",
+            "bytes": 2249
+          }
+        ],
+        "originalsUnchanged": true
+      },
+      "referencesOnlyVersion": {
+        "stage": "confirmed",
+        "versionId": "v20261222-111727-0dd45d",
+        "files": [
+          {
+            "source": "report.docx",
+            "version": ".labarchive_workstation/versions/v20261222-111727-0dd45d/report.docx",
+            "sha256": "428d0c057ab845924049de6fc648874e2102a86a5fb7c85083a11b5234a0c013",
+            "bytes": 2659
+          },
+          {
+            "source": "references-extra.bib",
+            "kind": "reference-library",
+            "version": ".labarchive_workstation/versions/v20261222-111727-0dd45d/references.workspace.json",
+            "sha256": "ea130f6ddf1e6beca2f181a74ac757a86386fef360412b05d33a76258404e8ee",
+            "bytes": 2251
+          }
+        ],
+        "originalsUnchanged": true
+      },
+      "referencesOnlyCommit": {
+        "stage": "clean",
+        "committed": [
+          {
+            "path": "report.docx",
+            "backup": ".labarchive_backups/report.docx.tx-1.0.bak",
+            "sha256": "428d0c057ab845924049de6fc648874e2102a86a5fb7c85083a11b5234a0c013",
+            "receipt": {
+              "index": 0,
+              "path": "report.docx",
+              "oldFingerprint": "sha256:09990007949acde3c39bb66158e2d8b14e0c5441f93dedb8f044581493b42bd9",
+              "newFingerprint": "sha256:428d0c057ab845924049de6fc648874e2102a86a5fb7c85083a11b5234a0c013",
+              "size": 2659,
+              "mode": 420,
+              "modeOctal": "0644",
+              "backupPath": ".labarchive_backups/report.docx.tx-1.0.bak",
+              "inodeBefore": 52473647,
+              "inodeAfter": 52473675,
+              "status": "replaced"
+            }
+          }
+        ],
+        "backupCreated": true,
+        "transaction": {
+          "ok": true,
+          "contractVersion": "1.0.0",
+          "sessionId": "fileio",
+          "txId": "tx-1",
+          "idempotencyKey": "mac-batch-99af32e2084867a3d7a3fc38709e07c9942fb73e717d8b5237699f1faf01d167",
+          "payloadHash": "eb3d48225285dfd7ba1cf7a53090d09d2bc95ac92cb6e22452f93feffae9111a",
+          "status": "committed",
+          "items": [
+            {
+              "index": 0,
+              "path": "report.docx",
+              "oldFingerprint": "sha256:09990007949acde3c39bb66158e2d8b14e0c5441f93dedb8f044581493b42bd9",
+              "newFingerprint": "sha256:428d0c057ab845924049de6fc648874e2102a86a5fb7c85083a11b5234a0c013",
+              "size": 2659,
+              "mode": 420,
+              "modeOctal": "0644",
+              "backupPath": ".labarchive_backups/report.docx.tx-1.0.bak",
+              "inodeBefore": 52473647,
+              "inodeAfter": 52473675,
+              "status": "replaced"
+            }
+          ],
+          "backupDirs": [
+            ".labarchive_backups"
+          ],
+          "journalPath": ".labarchive_txn/journal.jsonl",
+          "idempotentReplay": false
+        }
+      },
+      "switchHelperPids": [
+        5161,
+        5162
+      ],
+      "helpersAliveAfterSwitch": []
+    },
+    "referencesOnlyProject": {
+      "path": "<local>",
+      "sourceSha256": "a446df57840ae1e611a4c616212b22894ce4a4ac6eee3df4cb54159b29dce95d",
+      "draft": {
+        "stage": "draft",
+        "files": [
+          {
+            "source": "library.ris",
+            "kind": "reference-library",
+            "draft": ".labarchive_workstation/drafts/references-771df8c3bf811815c09374863602d9938ce438f5773433f22fcbb265bd14f245.draft.json",
+            "sha256": "93158ff086b30654413656f65fc83da8aadfdc7c92e4a630070c33e39e712635",
+            "bytes": 1779
+          }
+        ],
+        "originalsUnchanged": true
+      },
+      "version": {
+        "stage": "confirmed",
+        "versionId": "v20261222-111727-5feb06",
+        "files": [
+          {
+            "source": "library.ris",
+            "kind": "reference-library",
+            "version": ".labarchive_workstation/versions/v20261222-111727-5feb06/references.workspace.json",
+            "sha256": "68c07ef468b94ef08662822bc8df8c38f545a48715a01c9971173c6fe384e4c6",
+            "bytes": 1781
+          }
+        ],
+        "originalsUnchanged": true
+      },
+      "commit": {
+        "stage": "clean",
+        "committed": [],
+        "backupCreated": false,
+        "originalsUnchanged": true,
+        "workspaceVersion": ".labarchive_workstation/versions/v20261222-111727-5feb06/references.workspace.json",
+        "reason": "reference-library-version-is-internal-workspace-state"
+      }
+    },
+    "v26": {
+      "colorChannels": {
+        "r": {
+          "mean": 25.0,
+          "sourceSha256": "0d8400a8c2d496216206cf07a80b07f2b8d72ce531459ee9c2ddf110697f6b12",
+          "rawPixelHash": "81b4ba648c7f791f9ac1c53190dac4bf94a1d1cf2ad061e4e292e95b98608760",
+          "sourceUnchanged": true
+        },
+        "g": {
+          "mean": 65.0,
+          "sourceSha256": "0d8400a8c2d496216206cf07a80b07f2b8d72ce531459ee9c2ddf110697f6b12",
+          "rawPixelHash": "fd7d93e18a732b5ad597fafcbbc163245c1110b45ea3a88df3d0232a66a04e61",
+          "sourceUnchanged": true
+        },
+        "b": {
+          "mean": 115.0,
+          "sourceSha256": "0d8400a8c2d496216206cf07a80b07f2b8d72ce531459ee9c2ddf110697f6b12",
+          "rawPixelHash": "a2e68e3e82d94b80d28b0669081d1ba2c7374a055a921fd7445ca496deb7376f",
+          "sourceUnchanged": true
+        }
+      },
+      "formats": {
+        "tiff": {
+          "mean": 65.0,
+          "sourceSha256": "8c569b48e0e298f341972be43b9415194c4907b81a233d4f342ae99b831140fe",
+          "sourceUnchanged": true,
+          "precisionLimit": "8-bit ImageJ1"
+        },
+        "jpeg": {
+          "mean": 64.75,
+          "sourceSha256": "97a56368511744477df27e207d5fb5afd32b5b8c3b486eab2809ee444620bb22",
+          "sourceUnchanged": true,
+          "precisionLimit": "JPEG lossy 8-bit"
+        }
+      },
+      "modes": {
+        "wb": {
+          "mean": 200.0,
+          "intDen": 1600.0,
+          "netIntDen": 1520.0,
+          "ratio": 1.9
+        },
+        "wound": {
+          "area0hPx": 1827,
+          "area24hPx": 693,
+          "healingRate24hPct": 62.06896551724138,
+          "thresholdAreaPx": 768,
+          "statsError": {
+            "reason": "insufficient_samples",
+            "message": "每组至少需要 2 个有效样本，当前记录不会复用旧 P 值"
+          }
+        },
+        "transwell": {
+          "automatic": 6,
+          "manualAdded": 1,
+          "manualDeleted": 1,
+          "netCount": 6
+        },
+        "if_ihc": {
+          "channel": "r",
+          "positiveAreaPct": 50.0,
+          "areaUm2": 1.0,
+          "calibration": {
+            "pixelWidth": 0.5,
+            "pixelHeight": 0.5,
+            "pixelArea": 0.25,
+            "unit": "um",
+            "unitLabel": "µm",
+            "imagejUnit": "µm",
+            "axes": [
+              "x-right",
+              "y-down"
+            ],
+            "origin": "top-left pixel edge"
+          }
+        },
+        "ifRoiShapes": {
+          "ellipseAreaPx": 32,
+          "ellipsePositivePct": 100.0,
+          "polygonAreaPx": 16,
+          "polygonPositivePct": 100.0,
+          "polygonFullRangePct": 100.0,
+          "channelAfterSwitch": "g",
+          "calibratedAreaUm2": 8.0,
+          "zeroRangeRectPct": 75.0
+        }
+      },
+      "statistics": {
+        "twoGroupMethod": "ttest_independent_two_sample",
+        "twoGroupP": 0.019419324309079843,
+        "anovaMethod": "one_way_anova_fixed_samples",
+        "anovaF": 233.33333333333778,
+        "anovaP": 0.0005105017962054934,
+        "independentF": 233.33333333333334,
+        "holmPairCount": 3,
+        "svgBytes": 2126,
+        "paperDynamicP": 0.0005105017962054934,
+        "frozenDisplay": "P = 0.02131164113（冻结副本，来源 r2095c9c38700bd91）"
+      },
+      "persistence": {
+        "reopenedProjectPath": "<local>",
+        "saveStage": "draft",
+        "remainingMeasurementRows": 5,
+        "staleResultCleared": true
+      },
+      "prismImports": {
+        "woundRows": 2,
+        "single24h": 1,
+        "xy": true,
+        "transwell": 1,
+        "mixedChannelsRejected": true,
+        "ifGreen": 1
+      },
+      "colorSourceSha256": "0d8400a8c2d496216206cf07a80b07f2b8d72ce531459ee9c2ddf110697f6b12",
+      "displayPreview": {
+        "sourceBitDepth": 16,
+        "outputBitDepth": 8,
+        "pngBitDepth": 8,
+        "rotation0": {
+          "width": 2,
+          "height": 3,
+          "pixels": [
+            0,
+            255,
+            64,
+            128,
+            192,
+            32
+          ]
+        },
+        "rotation90": {
+          "width": 3,
+          "height": 2,
+          "pixels": [
+            192,
+            64,
+            0,
+            32,
+            128,
+            255
+          ]
+        },
+        "rotatedRawHashDiffers": true,
+        "staleROIRejected": true,
+        "sourceUnchanged": true
+      },
+      "deleteFirstMs": 11.012207999996804,
+      "wideImageOnlyProject": {
+        "sourceDimensions": [
+          1919,
+          149
+        ],
+        "decodedPreviewDimensions": [
+          1919,
+          149
+        ],
+        "edgeROI": [
+          1918,
+          148,
+          1,
+          1
+        ],
+        "mean": 255.0,
+        "areaPx": 1,
+        "step2Visible": true,
+        "sourceShaUnchanged": true,
+        "previewVerification": {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1382
+        }
+      },
+      "nativeImageImportCore": {
+        "importedNames": [
+          "images/shared-2.png",
+          "images/shared-3.png"
+        ],
+        "existingFileUnchanged": true,
+        "sourceFilesUnchanged": true,
+        "cancelledNoWrite": true,
+        "sourceSymlinkRejected": true,
+        "destinationSymlinkRejected": true,
+        "imageRoleAfterImport": "images/shared-2.png"
+      }
+    },
+    "v27": {
+      "algorithmFixtures": {
+        "knownTriangleAUC": 30.0,
+        "knownTriangleMeanProfileAUC": 10.0,
+        "knownTriangleCrossSectionPx": 3,
+        "blankPeakCount": 0,
+        "zeroReferenceSafe": true,
+        "axisAutoDetected": "y",
+        "brightDarkComplementEqual": true,
+        "slopedBackgroundAUC": {
+          "local": 498.52272727272737,
+          "globalMin": 1037.5,
+          "none": 5437.5
+        }
+      },
+      "rotations": [
+        {
+          "requestedDeg": 0.5,
+          "normalizedDeg": 0.5,
+          "dimensions": [
+            1921,
+            167
+          ],
+          "previewPNGsha256": "ceed53f132c7ab80be40479e74a1c2e1252a505a1c5413509830e52d9ed082f7",
+          "rawPixelHash": "305eeaf793540b9bada081d1e4091691f2f629001934b8235274a9dac3ec310e",
+          "pngVerified": true
+        },
+        {
+          "requestedDeg": 1.0,
+          "normalizedDeg": 1.0,
+          "dimensions": [
+            1923,
+            183
+          ],
+          "previewPNGsha256": "72d8a768fdb79a1829cb2180fab8bad905c56b9a91b7e882e07133e444729dd8",
+          "rawPixelHash": "0c6e4e6eaf86231068785eee2f76312b9b5c3d6fa3997ed17282ef4eba4791af",
+          "pngVerified": true
+        },
+        {
+          "requestedDeg": -0.5,
+          "normalizedDeg": 359.5,
+          "dimensions": [
+            1921,
+            167
+          ],
+          "previewPNGsha256": "921c6b7dcc67734925159654916ef2ae4db29dacbf1c593121cd0045b2e7fd53",
+          "rawPixelHash": "0201e6c72d6b50da129343a85c65ef41f39207bc719d0907fa159846013213dc",
+          "pngVerified": true
+        },
+        {
+          "requestedDeg": -1.5,
+          "normalizedDeg": 358.5,
+          "dimensions": [
+            1923,
+            201
+          ],
+          "previewPNGsha256": "6b80caf20865a3ed41cf763395f43e16974b815a6b42677f8bb432aa54cbe006",
+          "rawPixelHash": "ebcd59e451061cfcbc304641e4ddc80281ca2c4c37814dba4ac82b229a64bcd1",
+          "pngVerified": true
+        },
+        {
+          "requestedDeg": 0.0,
+          "normalizedDeg": 0.0,
+          "dimensions": [
+            1919,
+            149
+          ],
+          "previewPNGsha256": "bc7c4a01e4037fa6c9ece6ceed023c9f5b6c3f82f3fc75113ba2d982c201c533",
+          "rawPixelHash": "b958ffb0d267cfd0012295fb6f56a4ee47a18c70750879ea55628555e650131e",
+          "pngVerified": true
+        }
+      ],
+      "syntheticBatch": {
+        "peakCount": 8,
+        "positiveNetAreas": [
+          190044.6667,
+          38149.0,
+          40539.0,
+          42908.0,
+          45291.0,
+          47672.0,
+          50064.0,
+          485561.9167
+        ],
+        "manualSplitCounts": [
+          7,
+          8
+        ],
+        "tTestMethod": "ttest_independent_two_sample",
+        "tTestP": 0.5339655138607292,
+        "anovaMethod": "one_way_anova_fixed_samples",
+        "anovaP": 0.3215467741366552,
+        "batchRows": 8,
+        "reopenedRows": 8,
+        "undoRows": 8,
+        "anovaRowsUndone": 8,
+        "rotationInWorkbook": -1.5,
+        "provenanceColumns": [
+          "AC:AO",
+          "X"
+        ],
+        "originalImageUnchanged": true,
+        "originalWorkbookUnchanged": true,
+        "sidecarRotationAndUndo": true,
+        "frozenPaperUnchanged": true,
+        "dynamicPaperUpdated": true
+      },
+      "realImage": {
+        "status": "measured-read-only-copy",
+        "detectedPeakCount": 8,
+        "defaultReferencePeak": null,
+        "positiveNetAucCount": 8,
+        "allNetAreasPositive": true,
+        "imagejNetIntDenReconciliationSummary": {
+          "status": "PASS",
+          "bandCount": 8,
+          "allWithin1Pct": true,
+          "maxDeviationPct": 0.11
+        },
+        "rotations": [
+          {
+            "requestedDeg": 0.5,
+            "normalizedDeg": 0.5,
+            "pngVerified": true,
+            "scanCount": 8,
+            "allAucPositive": true
+          },
+          {
+            "requestedDeg": -0.5,
+            "normalizedDeg": 359.5,
+            "pngVerified": true,
+            "scanCount": 8,
+            "allAucPositive": true
+          }
+        ],
+        "scanPeakCounts": [
+          8,
+          8
+        ],
+        "sourceOriginalHashConsistent": true,
+        "temporaryCopyHashConsistent": true,
+        "originalPathRecorded": false,
+        "pixelsOrDerivedImageRecorded": false,
+        "temporaryCopyCleaned": true
+      },
+      "prismWB": {
+        "batch": 8,
+        "stableIds": true,
+        "excludedAfterSync": 1,
+        "mixedDefaultPeakAUC": true,
+        "legacyPreserved": true
+      },
+      "v271": {
+        "rejectedRotationRetained": 1.2,
+        "trimmedNames": 8,
+        "holmPairs": 3,
+        "referencePeak": 3,
+        "groupSizes": [
+          3,
+          3,
+          2
+        ],
+        "scatterCount": 8,
+        "dynamicP": 0.3215467741366552,
+        "frozenStable": true,
+        "imageOnly": {
+          "detected": 6,
+          "selected": 4,
+          "undone": 4,
+          "sourceStable": true
+        }
+      }
+    },
+    "prism": {
+      "resync": {
+        "updated": true,
+        "staleAfterExclusions": true,
+        "reopen": true,
+        "recovered": true,
+        "originalUnchanged": true
+      },
+      "bindingCases": [
+        "unbound legacy",
+        "explicit select after graph",
+        "edit refresh",
+        "exclude stale",
+        "undo redo",
+        "switch projects",
+        "invalid reopen missing stale and version",
+        "valid reopen corrupted cache",
+        "deferred recompute",
+        "frozen unchanged",
+        "explicit frozen upgrade and reopen",
+        "legacy reselect"
+      ],
+      "numeric": [
+        {
+          "method": "ttest_independent",
+          "key": "t",
+          "actual": -2.32379000772445,
+          "reference": -2.32379000772445,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "X=1,2,3 Y=3,5,7 var=1,4 diff=-3 SD(diff)=1 · tan substitution Student density"
+        },
+        {
+          "method": "ttest_independent",
+          "key": "df",
+          "actual": 4.0,
+          "reference": 4,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "X=1,2,3 Y=3,5,7 var=1,4 diff=-3 SD(diff)=1 · tan substitution Student density"
+        },
+        {
+          "method": "ttest_independent",
+          "key": "pValue",
+          "actual": 0.0808001372188846,
+          "reference": 0.08080013719979663,
+          "absoluteError": 1.9087967317865662e-11,
+          "tolerance": 1e-08,
+          "derivation": "X=1,2,3 Y=3,5,7 var=1,4 diff=-3 SD(diff)=1 · tan substitution Student density"
+        },
+        {
+          "method": "ttest_welch",
+          "key": "t",
+          "actual": -2.32379000772445,
+          "reference": -2.32379000772445,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "X=1,2,3 Y=3,5,7 var=1,4 diff=-3 SD(diff)=1 · tan substitution Student density"
+        },
+        {
+          "method": "ttest_welch",
+          "key": "df",
+          "actual": 2.9411764705882346,
+          "reference": 2.9411764705882355,
+          "absoluteError": 8.881784197001252e-16,
+          "tolerance": 1e-08,
+          "derivation": "X=1,2,3 Y=3,5,7 var=1,4 diff=-3 SD(diff)=1 · tan substitution Student density"
+        },
+        {
+          "method": "ttest_welch",
+          "key": "pValue",
+          "actual": 0.10447888668472186,
+          "reference": 0.10447888667205064,
+          "absoluteError": 1.2671211302439644e-11,
+          "tolerance": 1e-08,
+          "derivation": "X=1,2,3 Y=3,5,7 var=1,4 diff=-3 SD(diff)=1 · tan substitution Student density"
+        },
+        {
+          "method": "ttest_paired",
+          "key": "t",
+          "actual": -5.196152422706632,
+          "reference": -5.196152422706632,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "X=1,2,3 Y=3,5,7 var=1,4 diff=-3 SD(diff)=1 · tan substitution Student density"
+        },
+        {
+          "method": "ttest_paired",
+          "key": "df",
+          "actual": 2,
+          "reference": 2,
+          "absoluteError": 0,
+          "tolerance": 1e-08,
+          "derivation": "X=1,2,3 Y=3,5,7 var=1,4 diff=-3 SD(diff)=1 · tan substitution Student density"
+        },
+        {
+          "method": "ttest_paired",
+          "key": "pValue",
+          "actual": 0.03509871864598465,
+          "reference": 0.035098718646049167,
+          "absoluteError": 6.451783551852941e-14,
+          "tolerance": 1e-08,
+          "derivation": "X=1,2,3 Y=3,5,7 var=1,4 diff=-3 SD(diff)=1 · tan substitution Student density"
+        },
+        {
+          "method": "ttest_paired",
+          "key": "dz",
+          "actual": -3.0,
+          "reference": -3,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "X=1,2,3 Y=3,5,7 var=1,4 diff=-3 SD(diff)=1 · tan substitution Student density"
+        },
+        {
+          "method": "ttest_paired",
+          "key": "ciLow",
+          "actual": -5.484137711719546,
+          "reference": -5.48413771175033,
+          "absoluteError": 3.078426402680634e-11,
+          "tolerance": 1e-08,
+          "derivation": "df=2 closed quantile"
+        },
+        {
+          "method": "shapiro",
+          "key": "pValue",
+          "actual": 1.0,
+          "reference": 1.0,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "SciPy reference"
+        },
+        {
+          "method": "levene",
+          "key": "pValue",
+          "actual": 0.421648255176194,
+          "reference": 0.421648255176194,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "SciPy reference"
+        },
+        {
+          "method": "bartlett",
+          "key": "pValue",
+          "actual": 0.39809948626519287,
+          "reference": 0.39809948626519287,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "SciPy reference"
+        },
+        {
+          "method": "pearson",
+          "key": "pValue",
+          "actual": 1.3415758552508148e-08,
+          "reference": 1.3415758552508148e-08,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "SciPy reference"
+        },
+        {
+          "method": "spearman",
+          "key": "pValue",
+          "actual": 0.0,
+          "reference": 0.0,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "SciPy reference"
+        },
+        {
+          "method": "wilcoxon",
+          "key": "pValue",
+          "actual": 0.25,
+          "reference": 0.25,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "SciPy reference"
+        },
+        {
+          "method": "mann_whitney",
+          "key": "U tied",
+          "actual": 0.5,
+          "reference": 0.5,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "one half tie"
+        },
+        {
+          "method": "mann_whitney",
+          "key": "P tied",
+          "actual": 0.12118327283746318,
+          "reference": 0.12118327283746316,
+          "absoluteError": 1.3877787807814457e-17,
+          "tolerance": 1e-08,
+          "derivation": "U=.5 corrected variance 5.1 continuity .5"
+        },
+        {
+          "method": "mann_whitney",
+          "key": "exact P",
+          "actual": 0.1,
+          "reference": 0.1,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "two extreme partitions of C(6,3)"
+        },
+        {
+          "method": "mann_whitney",
+          "key": "HL",
+          "actual": -3.0,
+          "reference": -3,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "median of nine differences"
+        },
+        {
+          "method": "one_way_anova",
+          "key": "F",
+          "actual": 27.0,
+          "reference": 27,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "SS between 54/2 divided by SS within 6/6"
+        },
+        {
+          "method": "one_way_anova",
+          "key": "pValue",
+          "actual": 0.0010000000000000002,
+          "reference": 0.001,
+          "absoluteError": 2.168404344971009e-19,
+          "tolerance": 1e-08,
+          "derivation": "F(2,6) survival (1+27/3)^-3"
+        },
+        {
+          "method": "multiple_comparisons_holm",
+          "key": "adjustedPValue",
+          "actual": 0.02080344187092804,
+          "reference": 0.020803441857629258,
+          "absoluteError": 1.3298782214343774e-11,
+          "tolerance": 2e-06,
+          "derivation": "pooled MSE=1 t²=13.5 df6 · tan integral times rank multiplier"
+        },
+        {
+          "method": "multiple_comparisons_bonferroni",
+          "key": "adjustedPValue",
+          "actual": 0.03120516280639206,
+          "reference": 0.031205162786443887,
+          "absoluteError": 1.9948171586792185e-11,
+          "tolerance": 2e-06,
+          "derivation": "pooled MSE=1 t²=13.5 df6 · tan integral times rank multiplier"
+        },
+        {
+          "method": "multiple_comparisons_tukey",
+          "key": "stat",
+          "actual": 5.196152422706632,
+          "reference": 5.196152422706632,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "MSE=1 equal n=3"
+        },
+        {
+          "method": "multiple_comparisons_tukey",
+          "key": "adjustedPValue",
+          "actual": 0.024229053412426094,
+          "reference": 0.02422905342128202,
+          "absoluteError": 8.855926408868342e-12,
+          "tolerance": 2e-06,
+          "derivation": "3 equal groups · independent angular integral of max absolute contrast, 3 or 2 axes spaced pi/3"
+        },
+        {
+          "method": "multiple_comparisons_dunnett",
+          "key": "stat",
+          "actual": 3.6742346141747673,
+          "reference": 3.6742346141747673,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "MSE=1 equal n=3"
+        },
+        {
+          "method": "multiple_comparisons_dunnett",
+          "key": "seededP",
+          "actual": 0.018522737840832804,
+          "reference": 0.018522737840832804,
+          "absoluteError": 0.0,
+          "tolerance": 1e-14,
+          "derivation": "SciPy random_state=42"
+        },
+        {
+          "method": "multiple_comparisons_dunnett",
+          "key": "seededP",
+          "actual": 0.00046672972501804466,
+          "reference": 0.00046672972501804466,
+          "absoluteError": 0.0,
+          "tolerance": 1e-14,
+          "derivation": "SciPy random_state=42"
+        },
+        {
+          "method": "multiple_comparisons_dunnett",
+          "key": "adjustedPValue",
+          "actual": 0.018522737840832804,
+          "reference": 0.018423785557819605,
+          "absoluteError": 9.895228301319905e-05,
+          "tolerance": 0.0002,
+          "derivation": "3 equal groups · independent angular integral of max absolute contrast, 3 or 2 axes spaced pi/3"
+        },
+        {
+          "method": "kruskal_wallis",
+          "key": "H",
+          "actual": 7.200000000000003,
+          "reference": 7.2,
+          "absoluteError": 2.6645352591003757e-15,
+          "tolerance": 1e-08,
+          "derivation": "mean ranks 2,5,8"
+        },
+        {
+          "method": "kruskal_wallis",
+          "key": "pValue",
+          "actual": 0.02732372244729252,
+          "reference": 0.02732372244729256,
+          "absoluteError": 3.8163916471489756e-17,
+          "tolerance": 1e-08,
+          "derivation": "chi-square df2"
+        },
+        {
+          "method": "kruskal_wallis",
+          "key": "Dunn Holm",
+          "actual": 0.021871074274606907,
+          "reference": 0.02187107427460693,
+          "absoluteError": 2.42861286636753e-17,
+          "tolerance": 1e-08,
+          "derivation": "rank diff 6 variance 5 family size 3"
+        },
+        {
+          "method": "kruskal_wallis",
+          "key": "tie correction",
+          "actual": 0.9714285714285714,
+          "reference": 0.9714285714285714,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "one tie of length two among six ranks"
+        },
+        {
+          "method": "kruskal_wallis",
+          "key": "Dunn Bonferroni",
+          "actual": 0.5391374846369993,
+          "reference": 0.5391374846369995,
+          "absoluteError": 2.220446049250313e-16,
+          "tolerance": 1e-08,
+          "derivation": "rank diff 3 variance 5 family size 3"
+        },
+        {
+          "method": "two_way_anova",
+          "key": "FA",
+          "actual": 25.000000000000036,
+          "reference": 25,
+          "absoluteError": 3.552713678800501e-14,
+          "tolerance": 1e-08,
+          "derivation": "SS A,B,AB,E=50,18,2,8 MSE=2 F(1,4)=t4²"
+        },
+        {
+          "method": "two_way_anova",
+          "key": "FB",
+          "actual": 9.00000000000001,
+          "reference": 9,
+          "absoluteError": 1.0658141036401503e-14,
+          "tolerance": 1e-08,
+          "derivation": "SS A,B,AB,E=50,18,2,8 MSE=2 F(1,4)=t4²"
+        },
+        {
+          "method": "two_way_anova",
+          "key": "FAB",
+          "actual": 1.0000000000000038,
+          "reference": 1,
+          "absoluteError": 3.774758283725532e-15,
+          "tolerance": 1e-08,
+          "derivation": "SS A,B,AB,E=50,18,2,8 MSE=2 F(1,4)=t4²"
+        },
+        {
+          "method": "two_way_anova",
+          "key": "partialEtaSquaredAB",
+          "actual": 0.20000000000000062,
+          "reference": 0.2,
+          "absoluteError": 6.106226635438361e-16,
+          "tolerance": 1e-08,
+          "derivation": "SS A,B,AB,E=50,18,2,8 MSE=2 F(1,4)=t4²"
+        },
+        {
+          "method": "two_way_anova",
+          "key": "pValueAB",
+          "actual": 0.3739009663000579,
+          "reference": 0.37390096624866653,
+          "absoluteError": 5.139139114263003e-11,
+          "tolerance": 1e-08,
+          "derivation": "SS A,B,AB,E=50,18,2,8 MSE=2 F(1,4)=t4²"
+        },
+        {
+          "method": "linear_regression",
+          "key": "R²",
+          "actual": 1.0,
+          "reference": 1,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "y=2x+1"
+        },
+        {
+          "method": "linear_regression",
+          "key": "slope",
+          "actual": 2.0,
+          "reference": 2,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "x=1..5 y=3,5,8,9,11 Sxx=10 SSE=.8 df3"
+        },
+        {
+          "method": "linear_regression",
+          "key": "intercept",
+          "actual": 1.1999999999999966,
+          "reference": 1.2,
+          "absoluteError": 3.3306690738754696e-15,
+          "tolerance": 1e-08,
+          "derivation": "x=1..5 y=3,5,8,9,11 Sxx=10 SSE=.8 df3"
+        },
+        {
+          "method": "linear_regression",
+          "key": "slopeSE",
+          "actual": 0.1632993161855451,
+          "reference": 0.16329931618554522,
+          "absoluteError": 1.1102230246251565e-16,
+          "tolerance": 1e-08,
+          "derivation": "x=1..5 y=3,5,8,9,11 Sxx=10 SSE=.8 df3"
+        },
+        {
+          "method": "linear_regression",
+          "key": "r2",
+          "actual": 0.9803921568627452,
+          "reference": 0.9803921568627452,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "derivation": "x=1..5 y=3,5,8,9,11 Sxx=10 SSE=.8 df3"
+        },
+        {
+          "method": "linear_regression",
+          "key": "F",
+          "actual": 150.0000000000001,
+          "reference": 150,
+          "absoluteError": 1.1368683772161603e-13,
+          "tolerance": 1e-08,
+          "derivation": "x=1..5 y=3,5,8,9,11 Sxx=10 SSE=.8 df3"
+        },
+        {
+          "method": "linear_regression",
+          "key": "pValue",
+          "actual": 0.0011722164447168844,
+          "reference": 0.001172216444535413,
+          "absoluteError": 1.8147137438584426e-13,
+          "tolerance": 1e-08,
+          "derivation": "x=1..5 y=3,5,8,9,11 Sxx=10 SSE=.8 df3"
+        },
+        {
+          "method": "four_pl",
+          "key": "Bottom",
+          "actual": 1.9999999999999998,
+          "reference": 2,
+          "absoluteError": 2.220446049250313e-16,
+          "tolerance": 1e-06,
+          "derivation": "synthetic y=2+8/(1+(x/5)^1.3)"
+        },
+        {
+          "method": "four_pl",
+          "key": "Top",
+          "actual": 10.0,
+          "reference": 10,
+          "absoluteError": 0.0,
+          "tolerance": 1e-06,
+          "derivation": "synthetic y=2+8/(1+(x/5)^1.3)"
+        },
+        {
+          "method": "four_pl",
+          "key": "HillSlope",
+          "actual": -1.3,
+          "reference": -1.3,
+          "absoluteError": 0.0,
+          "tolerance": 1e-06,
+          "derivation": "synthetic y=2+8/(1+(x/5)^1.3)"
+        },
+        {
+          "method": "four_pl",
+          "key": "IC50",
+          "actual": 5.000000000000001,
+          "reference": 5,
+          "absoluteError": 8.881784197001252e-16,
+          "tolerance": 1e-06,
+          "derivation": "synthetic y=2+8/(1+(x/5)^1.3)"
+        },
+        {
+          "method": "four_pl",
+          "key": "r2",
+          "actual": 1.0,
+          "reference": 1,
+          "absoluteError": 0.0,
+          "tolerance": 1e-06,
+          "derivation": "synthetic y=2+8/(1+(x/5)^1.3)"
+        }
+      ],
+      "methods": [
+        "bartlett",
+        "four_pl",
+        "kruskal_wallis",
+        "levene",
+        "linear_regression",
+        "mann_whitney",
+        "multiple_comparisons_bonferroni",
+        "multiple_comparisons_dunnett",
+        "multiple_comparisons_holm",
+        "multiple_comparisons_tukey",
+        "one_way_anova",
+        "pearson",
+        "shapiro",
+        "spearman",
+        "ttest_independent",
+        "ttest_paired",
+        "ttest_welch",
+        "two_way_anova",
+        "wilcoxon"
+      ],
+      "xml": [
+        {
+          "label": "bar_scatter nature",
+          "bytes": 8518,
+          "width": "85mm",
+          "height": "56.6666667mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "316c92174cc64d238728bf688a7b34d90831a1d7e5101198b822e9c42f4edbc9",
+          "xmllint": 0
+        },
+        {
+          "label": "bar_scatter science",
+          "bytes": 8629,
+          "width": "85mm",
+          "height": "56.6666667mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "d25c8e7e9f9f7f7201549f162795243f2fe43afeff1452216f28bd03acace89b",
+          "xmllint": 0
+        },
+        {
+          "label": "bar_scatter cell",
+          "bytes": 8257,
+          "width": "85mm",
+          "height": "56.6666667mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "289143a90849ca996d456d60d2862c4eff50d4d438839ca2d10576c189e48fc2",
+          "xmllint": 0
+        },
+        {
+          "label": "bar_scatter grayscale",
+          "bytes": 7888,
+          "width": "85mm",
+          "height": "56.6666667mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "a92705d04cf8546528aff3b0a48b6a96b79af80f2a20ea990800a85cca4e8a37",
+          "xmllint": 0
+        },
+        {
+          "label": "bar_scatter okabe_ito",
+          "bytes": 8518,
+          "width": "85mm",
+          "height": "56.6666667mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "827006c5c61a88ba51284983fc7e0d3c85f4b7d83802dd28dbf7c40b805047fe",
+          "xmllint": 0
+        },
+        {
+          "label": "scatter_mean nature",
+          "bytes": 8472,
+          "width": "85mm",
+          "height": "56.6666667mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "bd10a1f016e13b7cb2351844ac2d3997d6c6c8fe6917a4881cab2db96220c901",
+          "xmllint": 0
+        },
+        {
+          "label": "scatter_mean science",
+          "bytes": 8691,
+          "width": "85mm",
+          "height": "56.6666667mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "6841477010448f3e1417a22760defdd271402140486fc6664b37372a3408c305",
+          "xmllint": 0
+        },
+        {
+          "label": "scatter_mean cell",
+          "bytes": 8508,
+          "width": "85mm",
+          "height": "56.6666667mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "a8d869a05e146f18c219262853351b75db1ce52f2bc55c51256906ffcc2e0cab",
+          "xmllint": 0
+        },
+        {
+          "label": "scatter_mean grayscale",
+          "bytes": 7528,
+          "width": "85mm",
+          "height": "56.6666667mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "8b7e0d66893b315ee21a1b51ba58a8db23b3bac79b72377c49d20d1a76957332",
+          "xmllint": 0
+        },
+        {
+          "label": "scatter_mean okabe_ito",
+          "bytes": 8472,
+          "width": "85mm",
+          "height": "56.6666667mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "511c522dc0e0a2e1217136055900fc369c9e1e0f2b509bbc7e32469db6fc2a85",
+          "xmllint": 0
+        },
+        {
+          "label": "box_whisker nature",
+          "bytes": 9171,
+          "width": "85mm",
+          "height": "56.6666667mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "93b2d5295c6c99a786f972754f192cf25bba7b331d11fdae21cd4603e5d6c90c",
+          "xmllint": 0
+        },
+        {
+          "label": "box_whisker science",
+          "bytes": 9171,
+          "width": "85mm",
+          "height": "56.6666667mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "70a7063039aa235c5a0d1584bdda875cb07ee27c59a93b4ca75a2c5d86ad1fa7",
+          "xmllint": 0
+        },
+        {
+          "label": "box_whisker cell",
+          "bytes": 9171,
+          "width": "85mm",
+          "height": "56.6666667mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "58ab6d573b44c51b5afca499afd7e3256e736b94a1cf090790b58e76d215ab2e",
+          "xmllint": 0
+        },
+        {
+          "label": "box_whisker grayscale",
+          "bytes": 9171,
+          "width": "85mm",
+          "height": "56.6666667mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "cae73331b289ca9cf7f823d530f63eb558d3fb89f37f28025c4084121284225c",
+          "xmllint": 0
+        },
+        {
+          "label": "box_whisker okabe_ito",
+          "bytes": 9171,
+          "width": "85mm",
+          "height": "56.6666667mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "0b64e6c2ef4ee56c7c9e553aa979863c64f794d121c3ac83b1414000717577ae",
+          "xmllint": 0
+        },
+        {
+          "label": "grouped_bar_scatter nature",
+          "bytes": 6750,
+          "width": "85mm",
+          "height": "49.3619792mm",
+          "layers": [],
+          "sha256": "af87df1acf9353007a8957b328d19efa45b23c1fb61af8b755ad238d0443e691",
+          "xmllint": 0
+        },
+        {
+          "label": "grouped_bar_scatter science",
+          "bytes": 6642,
+          "width": "85mm",
+          "height": "49.3619792mm",
+          "layers": [],
+          "sha256": "a49f6633e4a72432a02261b9c06f47580144d3bea03b9ee34d1cc5dc9a4c896a",
+          "xmllint": 0
+        },
+        {
+          "label": "grouped_bar_scatter cell",
+          "bytes": 7114,
+          "width": "85mm",
+          "height": "49.3619792mm",
+          "layers": [],
+          "sha256": "51b14b883d448a30fcd634d9b5ad3d12634161294c4d74e364f7d062c73443d1",
+          "xmllint": 0
+        },
+        {
+          "label": "grouped_bar_scatter grayscale",
+          "bytes": 5897,
+          "width": "85mm",
+          "height": "49.3619792mm",
+          "layers": [],
+          "sha256": "24e1d926b87129f0f79a8b4a27ff42082aeb4463e334d3cadddf58c7742f67d5",
+          "xmllint": 0
+        },
+        {
+          "label": "grouped_bar_scatter okabe_ito",
+          "bytes": 6750,
+          "width": "85mm",
+          "height": "49.3619792mm",
+          "layers": [],
+          "sha256": "774a2d690183ba0ee264dda75693fa6cc357c80b5ef76bbff0a84e3e5b5d73cb",
+          "xmllint": 0
+        },
+        {
+          "label": "xy_line_fit nature",
+          "bytes": 11360,
+          "width": "85mm",
+          "height": "49.3619792mm",
+          "layers": [],
+          "sha256": "fc7615492168c842fa31b17e0e3d96a4b502c112df29000517676e8347e0779a",
+          "xmllint": 0
+        },
+        {
+          "label": "xy_line_fit science",
+          "bytes": 11360,
+          "width": "85mm",
+          "height": "49.3619792mm",
+          "layers": [],
+          "sha256": "fc7615492168c842fa31b17e0e3d96a4b502c112df29000517676e8347e0779a",
+          "xmllint": 0
+        },
+        {
+          "label": "xy_line_fit cell",
+          "bytes": 11360,
+          "width": "85mm",
+          "height": "49.3619792mm",
+          "layers": [],
+          "sha256": "fc7615492168c842fa31b17e0e3d96a4b502c112df29000517676e8347e0779a",
+          "xmllint": 0
+        },
+        {
+          "label": "xy_line_fit grayscale",
+          "bytes": 11360,
+          "width": "85mm",
+          "height": "49.3619792mm",
+          "layers": [],
+          "sha256": "fc7615492168c842fa31b17e0e3d96a4b502c112df29000517676e8347e0779a",
+          "xmllint": 0
+        },
+        {
+          "label": "xy_line_fit okabe_ito",
+          "bytes": 11360,
+          "width": "85mm",
+          "height": "49.3619792mm",
+          "layers": [],
+          "sha256": "fc7615492168c842fa31b17e0e3d96a4b502c112df29000517676e8347e0779a",
+          "xmllint": 0
+        },
+        {
+          "label": "xy_line_fit nature",
+          "bytes": 9265,
+          "width": "85mm",
+          "height": "49.3619792mm",
+          "layers": [],
+          "sha256": "92554c820c6bc24394fe0d960e02ec1e8d444dfc4290298eba96b578701024f5",
+          "xmllint": 0
+        },
+        {
+          "label": "xy_line_fit science",
+          "bytes": 9265,
+          "width": "85mm",
+          "height": "49.3619792mm",
+          "layers": [],
+          "sha256": "92554c820c6bc24394fe0d960e02ec1e8d444dfc4290298eba96b578701024f5",
+          "xmllint": 0
+        },
+        {
+          "label": "xy_line_fit cell",
+          "bytes": 9265,
+          "width": "85mm",
+          "height": "49.3619792mm",
+          "layers": [],
+          "sha256": "92554c820c6bc24394fe0d960e02ec1e8d444dfc4290298eba96b578701024f5",
+          "xmllint": 0
+        },
+        {
+          "label": "xy_line_fit grayscale",
+          "bytes": 9265,
+          "width": "85mm",
+          "height": "49.3619792mm",
+          "layers": [],
+          "sha256": "92554c820c6bc24394fe0d960e02ec1e8d444dfc4290298eba96b578701024f5",
+          "xmllint": 0
+        },
+        {
+          "label": "xy_line_fit okabe_ito",
+          "bytes": 9265,
+          "width": "85mm",
+          "height": "49.3619792mm",
+          "layers": [],
+          "sha256": "92554c820c6bc24394fe0d960e02ec1e8d444dfc4290298eba96b578701024f5",
+          "xmllint": 0
+        },
+        {
+          "label": "Figure 2x2",
+          "bytes": 33964,
+          "width": "175mm",
+          "height": "190mm",
+          "layers": [
+            "0",
+            "1",
+            "2",
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "62551a052488a29445374fa1c233345c8e1a1e4e86cc88e723e0153132686de8",
+          "xmllint": 0
+        },
+        {
+          "label": "Figure 1x2",
+          "bytes": 8860,
+          "width": "175mm",
+          "height": "95mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "eaa6223cd4be515b90c6e2eaabc0a677a70992b3f11dd7d6876fad80c1c89eb9",
+          "xmllint": 0
+        },
+        {
+          "label": "Figure 2x1",
+          "bytes": 8834,
+          "width": "175mm",
+          "height": "190mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "bdffb73321255563d511af474ad5f384616b06088c1f5b8e2c1df641c599f160",
+          "xmllint": 0
+        },
+        {
+          "label": "Figure 1x3",
+          "bytes": 8861,
+          "width": "175mm",
+          "height": "95mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "a460913292e7d3af177eb301d46de8b9430d367e310a1c5a39e236b736773ffb",
+          "xmllint": 0
+        },
+        {
+          "label": "Figure 2x3",
+          "bytes": 8862,
+          "width": "175mm",
+          "height": "190mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "f4291add29ba69ba59de8523cf2457687ef578a6347579e980073a0ef5bfe6a1",
+          "xmllint": 0
+        },
+        {
+          "label": "export graph",
+          "bytes": 8518,
+          "width": "85mm",
+          "height": "56.6666667mm",
+          "layers": [
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "827006c5c61a88ba51284983fc7e0d3c85f4b7d83802dd28dbf7c40b805047fe",
+          "xmllint": 0
+        },
+        {
+          "label": "export figure",
+          "bytes": 33964,
+          "width": "175mm",
+          "height": "190mm",
+          "layers": [
+            "0",
+            "1",
+            "2",
+            "0",
+            "1",
+            "2"
+          ],
+          "sha256": "62551a052488a29445374fa1c233345c8e1a1e4e86cc88e723e0153132686de8",
+          "xmllint": 0
+        },
+        {
+          "label": "export graph",
+          "bytes": 6751,
+          "width": "930px",
+          "height": "540.078125px",
+          "layers": [],
+          "sha256": "32edbe456d77f96d5c37701e1299ee722e76c2e014b7c0188309efaac5e958b7",
+          "xmllint": 0
+        }
+      ],
+      "refusals": [
+        "missing_control_group",
+        "unequal_replicates",
+        "paired_alignment_mismatch",
+        "paired_alignment_mismatch",
+        "fit_not_converged",
+        "fit_not_converged",
+        "zero_within_variance",
+        "invalid_alpha",
+        "y_range_does_not_cover_data",
+        "invalid_export_width",
+        "symlink_not_allowed",
+        "symlink_not_allowed",
+        "mixed_units",
+        "cell_empty"
+      ],
+      "iterations": 6,
+      "bindingUndoReopen": true,
+      "symlinksRejected": true,
+      "uniqueExports": 3
+    },
+    "mac07": {
+      "presetsFileIsolated": true,
+      "wbMruOrderVerified": true,
+      "builtinDeleteBlocked": true,
+      "customPaletteHexExported": true,
+      "customPaletteDeleteFallback": true,
+      "wbNoRefBatchVerified": true,
+      "prism9StudioAudited": true,
+      "v041FitLegendFontAudited": true,
+      "violinRenderMs": 26.06,
+      "graphControlsAudited": [
+        "controlWhiteBar(default)",
+        "seriesOverrides(isolated+null-clear)",
+        "barPattern(unique-multi-panel-ids)",
+        "groupOrder(non-destructive)",
+        "hiddenGroups",
+        "groupDividers",
+        "frameStyle",
+        "tickDirection",
+        "minorTickCount",
+        "labelAngle(45)",
+        "yAxis(log10+<=0-fallback+2seg-break)",
+        "academic(sub/sup+xss-escape)",
+        "bar_only",
+        "violin(scipy-gaussian_kde+n<3-fallback)",
+        "before_after",
+        "horizontal",
+        "barFillOpacity(0..1)",
+        "barStrokeWidth",
+        "barWidthPct",
+        "pointShape(none|circle|hollow_circle|by_group)",
+        "pointSize",
+        "pointOpacity(0..1)",
+        "errorBarDirection(up|both|down)",
+        "errorBarWidth",
+        "errorBarCapWidth",
+        "titleFontSize",
+        "axisLabelFontSize",
+        "legendOn(column)",
+        "showNs",
+        "box_whisker(opacity+points)",
+        "grouped(grayscale pointShapes)",
+        "xAxis(manual)",
+        "data-role live hooks"
+      ]
+    },
+    "mac08": {
+      "filenameDetect": 4,
+      "perBlotBatchCorrected": true,
+      "skippedAndDuplicateGuards": true,
+      "phosphoPairSuggested": true,
+      "conflictReplaceAndNewBlot": true,
+      "thumbnailsAndTsv": true,
+      "excludedLaneRecomputed": true,
+      "multiTargetSeparateTables": true,
+      "paperDynamicLinkedFrozenStable": true
+    },
+    "mac09": {
+      "independentSlots": 5,
+      "independentRotationVerified": true,
+      "zeroGhostRowsOnResync": true,
+      "sentTablesAndGraphs": 3,
+      "phosphoTotalDenominator": true
+    },
+    "mac09a": {
+      "brightfieldCrop": {
+        "x": 207,
+        "y": 289,
+        "width": 547,
+        "height": 143
+      },
+      "darkboxCrop": {
+        "x": 225,
+        "y": 300,
+        "width": 511,
+        "height": 121
+      },
+      "darkboxPolarity": "dark_bands",
+      "equalSplit6PreservedFlat": true,
+      "manualSplitAddDelete": true,
+      "targetCountWeakBandRecovered": true,
+      "roiManualResetAutoRoundtrip": true
+    },
+    "mac10": {
+      "wbNotebookPersisted": true,
+      "previewBlobStripped": true,
+      "corruptStateBackedUp": "state.json.corrupt.20261222-111742.bak",
+      "chineseInternalErrorMapped": true,
+      "qaHiddenByDefault": true,
+      "swiftHardeningAudited": true
+    },
+    "mac11": {
+      "png300": [
+        1004,
+        703
+      ],
+      "png600": [
+        2008,
+        1406
+      ],
+      "pdfHeaderValid": true,
+      "nonOverwriteVerified": true,
+      "markerPersisted": true,
+      "demoReportNoDuplicateP": true
+    },
+    "mac11a": {
+      "wbAutoCropDefaultTrue": true,
+      "wbAutoCropPersistAcrossRestart": true,
+      "manualAutoCropOverride": true,
+      "zeroNativeColorInputs": true,
+      "coordAndPopoverAudited": true
+    },
+    "mac11b": {
+      "titlePortalAudited": true,
+      "excelTableAudited": true,
+      "cmdZDeferAudited": true
+    },
+    "mac12": {
+      "nativePeakDelta": 38.4,
+      "imagejDarkDiff": 0.0,
+      "imagejBrightDiff": 0.0,
+      "tiltedRelShort": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "tiltedRelTall": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "estimatedTiltDeg": 2.98,
+      "bit16PreservedDelta": 89088.0,
+      "saturationPct": 0.25,
+      "persistenceVerified": true
+    },
+    "mac12a": {
+      "initialEmptyVerified": true,
+      "manualAutoDetectVerified": true,
+      "rotateEmptyStaysEmpty": true
+    },
+    "mac12b": {
+      "rot8bitMedianMs": 60.57,
+      "rot8bitRunsMs": [
+        122.01,
+        81.11,
+        60.01,
+        58.19,
+        60.57
+      ],
+      "rot16bitMedianMs": 67.59,
+      "rot16bitRunsMs": [
+        108.19,
+        88.61,
+        67.59,
+        67.56,
+        66.36
+      ],
+      "boxesPreservedOnRotation": true
+    },
+    "mac12c": {
+      "openEmptyMedianMs": 51.48,
+      "deleteBoxMedianMs": 1.23,
+      "addBoxMedianMs": 1.23,
+      "moveResizeMedianMs": 1.76,
+      "moveMs": 1.34,
+      "resizeMs": 1.12,
+      "clearAllMedianMs": 0.09,
+      "fastVsOrigMaxDiff": 0.0,
+      "runs": {
+        "open": [
+          233.53,
+          55.94,
+          51.48,
+          42.63,
+          42.25
+        ],
+        "delete": [
+          3.62,
+          2.21,
+          1.23,
+          1.07,
+          1.04
+        ],
+        "add": [
+          1.23,
+          1.29,
+          1.05,
+          1.15,
+          1.5
+        ],
+        "moveResize": [
+          1.67,
+          1.76,
+          2.14,
+          1.29,
+          1.94
+        ],
+        "clear": [
+          0.12,
+          0.09,
+          0.09,
+          0.08,
+          0.09
+        ]
+      }
+    },
+    "v021": {
+      "warmUncachedMedianMs": 9.028,
+      "cacheHitMedianMs": 0.075,
+      "thumbW": 196,
+      "thumbH": 160,
+      "pathSafety": "PASS"
+    },
+    "release": {
+      "reopened": true,
+      "invalidExportsRejected": 5,
+      "concurrentFiles": 12,
+      "whitelist": true,
+      "rollback": true,
+      "excludedWithoutReference": true,
+      "emptyCleared": true,
+      "rotatedRoi": {
+        "x": 69,
+        "y": 100,
+        "width": 60,
+        "height": 200
+      },
+      "stalePreviewRefreshed": true
+    },
+    "finalProcess": {
+      "pythonExit": 0,
+      "helperPidsAfterClose": []
+    },
+    "previewValidation": {
+      "count": 102,
+      "decoder": "runtime.image_channels._decode_png plus <local>",
+      "responses": [
+        {
+          "width": 8,
+          "height": 4,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 77
+        },
+        {
+          "width": 4,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 72
+        },
+        {
+          "width": 4,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 72
+        },
+        {
+          "width": 4,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 72
+        },
+        {
+          "width": 2,
+          "height": 4,
+          "rotationDeg": 90.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 77
+        },
+        {
+          "width": 2,
+          "height": 4,
+          "rotationDeg": 90.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 77
+        },
+        {
+          "width": 2,
+          "height": 4,
+          "rotationDeg": -90.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 70
+        },
+        {
+          "width": 4,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 72
+        },
+        {
+          "width": 4,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 72
+        },
+        {
+          "width": 4,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 72
+        },
+        {
+          "width": 8,
+          "height": 4,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 77
+        },
+        {
+          "width": 96,
+          "height": 64,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 267
+        },
+        {
+          "width": 96,
+          "height": 64,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 291
+        },
+        {
+          "width": 96,
+          "height": 72,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 258
+        },
+        {
+          "width": 4,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 72
+        },
+        {
+          "width": 8,
+          "height": 8,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 69
+        },
+        {
+          "width": 8,
+          "height": 8,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 71
+        },
+        {
+          "width": 8,
+          "height": 8,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 74
+        },
+        {
+          "width": 2,
+          "height": 3,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 16,
+          "previewOutputBitDepth": 16,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 74
+        },
+        {
+          "width": 3,
+          "height": 2,
+          "rotationDeg": 90.0,
+          "sourceBitDepth": 16,
+          "previewOutputBitDepth": 16,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 73
+        },
+        {
+          "width": 2,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 71
+        },
+        {
+          "width": 2,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 71
+        },
+        {
+          "width": 2,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 71
+        },
+        {
+          "width": 2,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 71
+        },
+        {
+          "width": 2,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 71
+        },
+        {
+          "width": 2,
+          "height": 2,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 71
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1382
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1676
+        },
+        {
+          "width": 1923,
+          "height": 191,
+          "rotationDeg": 1.2,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 7592
+        },
+        {
+          "width": 1921,
+          "height": 167,
+          "rotationDeg": 0.5,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 4505
+        },
+        {
+          "width": 1923,
+          "height": 183,
+          "rotationDeg": 1.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 6696
+        },
+        {
+          "width": 1921,
+          "height": 167,
+          "rotationDeg": -0.5,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 4501
+        },
+        {
+          "width": 1923,
+          "height": 201,
+          "rotationDeg": -1.5,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 8586
+        },
+        {
+          "width": 1923,
+          "height": 183,
+          "rotationDeg": 1.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 6696
+        },
+        {
+          "width": 1923,
+          "height": 201,
+          "rotationDeg": -1.5,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 8586
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1676
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1676
+        },
+        {
+          "width": 1923,
+          "height": 201,
+          "rotationDeg": -1.5,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 8586
+        },
+        {
+          "width": 1923,
+          "height": 201,
+          "rotationDeg": -1.5,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 8586
+        },
+        {
+          "width": 480,
+          "height": 40,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 283
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1676
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1673
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1676
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1673
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1676
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1676
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1676
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1673
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1676
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1671
+        },
+        {
+          "width": 1921,
+          "height": 167,
+          "rotationDeg": 0.5,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 4762
+        },
+        {
+          "width": 1921,
+          "height": 167,
+          "rotationDeg": -0.5,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 4395
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1673
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1676
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1672
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1669
+        },
+        {
+          "width": 547,
+          "height": 143,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 999
+        },
+        {
+          "width": 511,
+          "height": 121,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 657
+        },
+        {
+          "width": 511,
+          "height": 121,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 712
+        },
+        {
+          "width": 547,
+          "height": 143,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 823
+        },
+        {
+          "width": 560,
+          "height": 160,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1198
+        },
+        {
+          "width": 960,
+          "height": 720,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 3174
+        },
+        {
+          "width": 547,
+          "height": 143,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 999
+        },
+        {
+          "width": 160,
+          "height": 80,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 358
+        },
+        {
+          "width": 160,
+          "height": 80,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 359
+        },
+        {
+          "width": 117,
+          "height": 32,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 16,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 166
+        },
+        {
+          "width": 200,
+          "height": 80,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 16,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 194
+        },
+        {
+          "width": 360,
+          "height": 100,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 329
+        },
+        {
+          "width": 360,
+          "height": 100,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 329
+        },
+        {
+          "width": 362,
+          "height": 104,
+          "rotationDeg": 0.5,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1218
+        },
+        {
+          "width": 98,
+          "height": 64,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 134
+        },
+        {
+          "width": 100,
+          "height": 101,
+          "rotationDeg": 2.5,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 682
+        },
+        {
+          "width": 100,
+          "height": 93,
+          "rotationDeg": -2.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 685
+        },
+        {
+          "width": 100,
+          "height": 101,
+          "rotationDeg": 2.5,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 682
+        },
+        {
+          "width": 100,
+          "height": 93,
+          "rotationDeg": -2.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 685
+        },
+        {
+          "width": 100,
+          "height": 101,
+          "rotationDeg": 2.5,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 682
+        },
+        {
+          "width": 98,
+          "height": 64,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 16,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 134
+        },
+        {
+          "width": 100,
+          "height": 101,
+          "rotationDeg": 2.5,
+          "sourceBitDepth": 16,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 737
+        },
+        {
+          "width": 100,
+          "height": 93,
+          "rotationDeg": -2.0,
+          "sourceBitDepth": 16,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 693
+        },
+        {
+          "width": 100,
+          "height": 101,
+          "rotationDeg": 2.5,
+          "sourceBitDepth": 16,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 737
+        },
+        {
+          "width": 100,
+          "height": 93,
+          "rotationDeg": -2.0,
+          "sourceBitDepth": 16,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 693
+        },
+        {
+          "width": 100,
+          "height": 101,
+          "rotationDeg": 2.5,
+          "sourceBitDepth": 16,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 737
+        },
+        {
+          "width": 98,
+          "height": 64,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 134
+        },
+        {
+          "width": 101,
+          "height": 108,
+          "rotationDeg": 3.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 745
+        },
+        {
+          "width": 1344,
+          "height": 1096,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 4076
+        },
+        {
+          "width": 1344,
+          "height": 1096,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 4076
+        },
+        {
+          "width": 1344,
+          "height": 1096,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 4076
+        },
+        {
+          "width": 1344,
+          "height": 1096,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 4076
+        },
+        {
+          "width": 1344,
+          "height": 1096,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 4076
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1676
+        },
+        {
+          "width": 514,
+          "height": 204,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 989
+        },
+        {
+          "width": 514,
+          "height": 204,
+          "rotationDeg": -3.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 2734
+        },
+        {
+          "width": 511,
+          "height": 204,
+          "rotationDeg": -6.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 3069
+        },
+        {
+          "width": 514,
+          "height": 204,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 989
+        },
+        {
+          "width": 1921,
+          "height": 167,
+          "rotationDeg": 0.5,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 4505
+        },
+        {
+          "width": 1919,
+          "height": 149,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 1676
+        },
+        {
+          "width": 200,
+          "height": 60,
+          "rotationDeg": 0.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 166
+        },
+        {
+          "width": 60,
+          "height": 200,
+          "rotationDeg": 90.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 182
+        },
+        {
+          "width": 60,
+          "height": 200,
+          "rotationDeg": 90.0,
+          "sourceBitDepth": 8,
+          "previewOutputBitDepth": 8,
+          "previewPNGBitDepth": 8,
+          "sipsDecoded": true,
+          "pngBytes": 182
+        }
+      ]
+    }
+  },
+  "warmMedianMsAndLimit": {
+    "open8": [
+      38.721,
+      100
+    ],
+    "peak8": [
+      5.67,
+      50
+    ],
+    "open16": [
+      45.411,
+      150
+    ],
+    "detect16": [
+      70.424,
+      150
+    ],
+    "peak16": [
+      6.008,
+      50
+    ],
+    "add": [
+      1.819,
+      25
+    ],
+    "move": [
+      1.787,
+      25
+    ],
+    "delete": [
+      1.779,
+      25
+    ],
+    "equal": [
+      1.885,
+      25
+    ],
+    "reset": [
+      1.915,
+      25
+    ],
+    "baseline": [
+      2.063,
+      25
+    ],
+    "sensitivity": [
+      2.025,
+      25
+    ],
+    "peakRotate": [
+      51.019,
+      150
+    ],
+    "sync6": [
+      18.084,
+      60
+    ],
+    "send6": [
+      32.326,
+      120
+    ],
+    "image.open": [
+      16.813,
+      180
+    ],
+    "image.rotate": [
+      43.831,
+      180
+    ],
+    "image.profile": [
+      3.253,
+      150
+    ],
+    "image.recompute": [
+      3.124,
+      25
+    ],
+    "paste500": [
+      11.95,
+      30
+    ],
+    "project.open": [
+      11.365,
+      100
+    ],
+    "document.open": [
+      1.327,
+      50
+    ],
+    "document.insert_text": [
+      0.589,
+      50
+    ],
+    "history.undo": [
+      0.487,
+      30
+    ],
+    "history.redo": [
+      0.512,
+      30
+    ],
+    "document.upgrade_frozen": [
+      1.771,
+      50
+    ],
+    "references.open": [
+      0.908,
+      50
+    ],
+    "references.merge": [
+      0.386,
+      50
+    ],
+    "files.commit": [
+      2.987,
+      80
+    ],
+    "table.edit": [
+      0.653,
+      30
+    ],
+    "table.exclude": [
+      0.57,
+      30
+    ],
+    "table.structure": [
+      0.565,
+      30
+    ],
+    "analysis.run": [
+      2.123,
+      80
+    ],
+    "graph.render": [
+      2.976,
+      60
+    ],
+    "graph.update_style": [
+      3.003,
+      60
+    ],
+    "graph.export_svg": [
+      2.55,
+      60
+    ],
+    "export.save_asset": [
+      8.191,
+      80
+    ],
+    "measure.wb": [
+      15.893,
+      180
+    ],
+    "measure.wound": [
+      15.437,
+      180
+    ],
+    "measure.transwell": [
+      7.382,
+      180
+    ],
+    "measure.if_ihc": [
+      19.137,
+      180
+    ],
+    "image.measure_batch": [
+      35.546,
+      80
+    ]
+  },
+  "rotationCheck": {
+    "synthetic": {
+      "build6": {},
+      "build7": {
+        "ms": [
+          [
+            26.89,
+            10.94,
+            37.83
+          ],
+          [
+            20.59,
+            10.72,
+            31.31
+          ],
+          [
+            13.93,
+            11.97,
+            25.9
+          ],
+          [
+            13.5,
+            9.96,
+            23.46
+          ],
+          [
+            11.07,
+            5.36,
+            16.43
+          ],
+          [
+            10.81,
+            5.54,
+            16.35
+          ]
+        ],
+        "medianMs": [
+          13.5,
+          9.96,
+          23.46
+        ],
+        "sourceUnchanged": true,
+        "sameHelper": true,
+        "peaks": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      "identicalToBuild6": null
+    },
+    "real": {
+      "build6": {},
+      "build7": {
+        "ms": [
+          [
+            47.34,
+            10.27,
+            57.62
+          ],
+          [
+            40.3,
+            10.48,
+            50.79
+          ],
+          [
+            35.77,
+            9.19,
+            44.96
+          ],
+          [
+            33.55,
+            8.97,
+            42.52
+          ],
+          [
+            30.88,
+            5.51,
+            36.39
+          ],
+          [
+            31.16,
+            5.83,
+            36.99
+          ]
+        ],
+        "medianMs": [
+          33.55,
+          8.97,
+          42.52
+        ],
+        "sourceUnchanged": true,
+        "sameHelper": true,
+        "peaks": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      "identicalToBuild6": null
+    }
+  },
+  "codesignAfterBridge": {
+    "exit": 0,
+    "output": ""
+  },
+  "baseline": {
+    "protectedFileCount": 362,
+    "changed": [],
+    "missing": [],
+    "baselineSource": "MAC-APP-01/00-preflight.json"
+  },
+  "pythonAssertionCount": 6852,
+  "prismRoutes": 15,
+  "addedRoutes": [
+    "prism.selection_stats",
+    "wb.notebook.compute"
+  ],
+  "scientificLibraries": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "statsmodels": "0.14.6",
+    "scikit-posthocs": "0.19.0"
+  },
+  "limitations": [
+    "headless only, no visible WKWebView or hardware IME checks",
+    "scientific Python runtime, no external Prism comparison",
+    "no print review, publication layout and extreme numeric tails require independent review"
+  ],
+  "version": "0.4.1",
+  "buildNumber": 32,
+  "result": "PASS"
+}

@@ -1,0 +1,18 @@
+{
+  "result": "PASS",
+  "version": "1.54p",
+  "restart": true,
+  "survivingHelpers": 0,
+  "autoThresholdDepths": [
+    8,
+    16
+  ],
+  "batchRPCs": 1,
+  "sourceUnchanged": true,
+  "oracleIntDen": 640064.0,
+  "oracleProfile": 10001.0,
+  "oracleRotatedPixel": 13107.0,
+  "nativeDepth": 16,
+  "repeatRotation": true,
+  "jdkPackaged": false
+}

@@ -153,8 +153,15 @@
   let savedTheme = null;
   try { savedTheme = themeStore ? themeStore.getItem('labarchive.theme') : null; } catch (_) {}
   setTheme(savedTheme || 'light', false);
+  function errorText(error) {
+    let message = typeof error === 'string' ? error : (error?.message || '操作失败');
+    for (const part of [error?.details?.detail, error?.reason]) {
+      if (typeof part === 'string' && part.trim() && !message.includes(part)) message += ' · ' + part;
+    }
+    return message;
+  }
   function showError(error) {
-    const message = typeof error === 'string' ? error : (error?.message || '操作失败');
+    const message = errorText(error);
     toast(message);
     const actions = error?.recoverable && Array.isArray(error.actions) ? error.actions : [];
     if (actions.includes('saveAs') || actions.includes('reload')) {
@@ -201,9 +208,9 @@
     if (/^(?:gap|ctrl|test|sample|raw|band)$/i.test(suggestion)) suggestion = '';
     return { proteinRole: 'target', proteinName: suggestion, matched: !!suggestion };
   }
-  function formatWbPairTsv(pairs, includeExcluded = false) {
+  function formatWbPairTsv(pairs, includeExcluded = false, source = null) {
     const header = '膜组\t泳道\t分组\t目的蛋白\t目的灰度\t内参蛋白\t内参灰度\t原始比值\t归1表达量\t源图文件名\t测量模式\t位深\t框坐标(x,y,w,h)\t背景均值\t饱和占比%';
-    const lines = [header];
+    const lines = [source ? header + '\t计算来源' : header];
     for (const p of pairs || []) {
       if (p.excluded && !includeExcluded) continue;
       const src = [p.targetImageFile, p.internalImageFile].filter(Boolean).join(', ');
@@ -214,7 +221,7 @@
       lines.push([p.blotId || '', p.laneIndex || '', p.group || '', p.targetProtein || '',
         fn(p.targetValue), p.internalProtein || '', fn(p.internalValue), fn(p.rawRatio),
         fn(p.normalizedValue), src, qm, p.bitDepth ? `${p.bitDepth}-bit` : '', boxStr,
-        fn(p.bgMean), satStr].join('\t'));
+        fn(p.bgMean), satStr, ...(source ? [JSON.stringify(source)] : [])].join('\t'));
     }
     return lines.join('\n');
   }
@@ -376,7 +383,7 @@
       ${recent.map(r => `<button type="button" class="recent-project-btn" data-open-recent="${esc(r.path)}"><strong>${esc(r.name || r.path.split(/[/\\]/).pop() || '本地项目')}</strong><span class="recent-project-path">${esc(r.path)}</span></button>`).join('')}
     </div>` : '';
     $('stage').innerHTML = `<div class="work-content"><section class="work-card project-empty">
-      <div class="brand-sq" style="margin:0 auto 4px;width:44px;height:44px;font-size:20px;border-radius:12px">档</div>
+      <img src="app-icon.png" alt="实验档案" class="brand-icon-img is-welcome" width="48" height="48">
       <h1 class="work-title" style="font-size:20px;margin:0">实验档案工作站</h1>
       <p class="work-muted" style="margin:0">打开或新建本地科研项目文件夹，即可开展 WB 图像定量、Prism 统计绘图、论文动态对照与三步安全归档。</p>
       <div class="work-actions" style="justify-content:center;margin-top:6px">
@@ -397,7 +404,8 @@
       button.classList.toggle('is-active', button.dataset.sceneGo === state.scene));
     const env = { wb: '图像定量工作区', data: '数据与统计工作区',
       paper: '论文对照工作区', archive: '归档工作区' }[state.scene];
-    $('env-tag').textContent = env;
+    $('env-tag').textContent = env + (state.scene === 'wb' ? ' · ImageJ1 1.54p + SciPy' :
+      state.scene === 'data' ? ' · Prism · SciPy / NumPy' : '');
     $('guide-strip').hidden = !state.guideOn;
     $('guide-strip').innerHTML = state.guideOn ? `<div class="guide-left"><span class="guide-badge">本步指引</span>
       <span>${esc({ wb: '在真实图像上绘制 ROI，ImageJ1 返回可追溯测量。',
@@ -1070,6 +1078,9 @@
   let nbRightPan = null;
   let nbSuppressCtxMenuUntil = 0;
   let nbCtxState = null;
+  let nbPickerState = null;
+  const nbThumbCache = new Map();
+  let nbPickerReqSeq = 0;
   let spaceHeld = false;
   let nbStripSeq = 1;
   const NB_BOX_LABELS = {
@@ -1142,7 +1153,7 @@
   }
   function nbAlignBubblesToImage() {
     if (typeof document === 'undefined' || !document.querySelectorAll) return;
-    document.querySelectorAll('.wb-nb-strip-canvas[data-nb-canvas]').forEach(canvas => {
+    document.querySelectorAll('[data-nb-canvas]').forEach(canvas => {
       const img = canvas.querySelector('img');
       const layer = canvas.querySelector('.wb-nb-bubble-layer');
       if (!img || !layer) return;
@@ -1347,6 +1358,13 @@
     }
     return groups[0];
   }
+  let nbCalculation;
+  async function nbReadyResults() {
+    const res = nbComputeResults();
+    if (!res.pending) return res;
+    await nbCalculation.promise;
+    return nbComputeResults();
+  }
   function nbComputeResults() {
     const nb = ensureNotebook();
     const activeBlot = nbActiveBlot();
@@ -1360,7 +1378,7 @@
     }
     const activeTarget = targetNames.includes(nb.activeTargetKey) ? nb.activeTargetKey : targetNames[0];
     nb.activeTargetKey = activeTarget;
-    const rawRows = [];
+    let rawRows = [];
     const warnings = [];
     let denomName = '';
     let hasDenom = false;
@@ -1397,13 +1415,13 @@
           warnings.push(`检测到泳道横向位置可能错位（${blot.name} L${tb.laneIndex} 偏差 ${Math.round(Math.abs(Number(tb.normCx) - Number(db.normCx)) * 100)}%），建议核对`);
         }
         alignedCount++;
-        const rawRatio = dStrip ? Number(tb.netArea) / Number(db.netArea) : Number(tb.netArea);
+
         rawRows.push({
           blotId: blot.name, laneIndex: Number(tb.laneIndex), group: laneInfo.group || defaultControlGroupName(),
           excluded, targetProtein: activeTarget, targetValue: Number(tb.netArea),
           internalProtein: dStrip ? (dStrip.proteinName || dStrip.imageFile || '内参').trim() : '',
           internalValue: dStrip ? Number(db.netArea) : null,
-          rawRatio, normalizedValue: rawRatio,
+
           targetImageFile: tStrip.imageFile || '', internalImageFile: dStrip?.imageFile || '',
           quantMethod: tStrip.profile?.quantMethod || tStrip.quantMethod || 'uniform_box',
           bitDepth: tStrip.profile?.bitDepth || tStrip.bitDepth || 8,
@@ -1416,55 +1434,51 @@
     const controlGroup = groupsAvail.includes(nb.controlGroup) ? nb.controlGroup : nbDefaultControl(groupsAvail);
     let errorMsg = '';
     const useFold = hasDenom && nb.normMode !== 'ratio';
-    if (useFold && rawRows.length) {
-      const blotNames = [...new Set(rawRows.map(r => r.blotId))];
-      const ctrlMeans = {};
-      for (const bn of blotNames) {
-        const vals = rawRows.filter(r => r.blotId === bn && !r.excluded && r.group === controlGroup).map(r => r.rawRatio);
-        if (!vals.length) { errorMsg = `${bn} 缺少未排除的对照组「${controlGroup}」样本，无法归 1`; break; }
-        const m = vals.reduce((a, b) => a + b, 0) / vals.length;
-        if (!(m > 0)) { errorMsg = `${bn} 对照组「${controlGroup}」均值为 0，无法归 1`; break; }
-        ctrlMeans[bn] = m;
-      }
-      if (!errorMsg) {
-        for (const r of rawRows) r.normalizedValue = r.rawRatio / ctrlMeans[r.blotId];
-      }
+    const payload = {rows:rawRows, controlGroup, useFold};
+    const key = JSON.stringify(payload);
+    if (nbCalculation?.nb !== nb || nbCalculation.key !== key) {
+      const job = nbCalculation = {key, nb};
+      job.promise = request('wb.notebook.compute', payload).then(result => {
+        job.result = result;
+      }).catch(e => {
+        job.result = {rows:[],groups:[],error:e.message || '统计失败'};
+      }).then(() => {
+        if (nbCalculation !== job || ensureNotebook() !== nb) return;
+        nbPatchResults();
+        for (const strip of activeBlot.strips) {
+          if (strip.profile) nbPatchStripCard(strip.slotId);
+        }
+      });
     }
-    const grouped = new Map();
-    for (const r of rawRows) {
-      if (r.excluded) continue;
-      activeCount++;
-      if (!grouped.has(r.group)) grouped.set(r.group, []);
-      grouped.get(r.group).push(errorMsg ? r.rawRatio : r.normalizedValue);
-    }
-    const groups = [...grouped.entries()].map(([name, values]) => {
-      const mean = values.reduce((a, b) => a + b, 0) / values.length;
-      const sd = values.length > 1 ? Math.sqrt(values.reduce((a, v) => a + (v - mean) ** 2, 0) / (values.length - 1)) : 0;
-      return { name, values, mean, sd, n: values.length };
-    });
+    const computed = nbCalculation.result;
+    const groups = computed?.groups || [];
+    rawRows = computed?.rows || [];
+    activeCount = rawRows.filter(r => !r.excluded).length;
+    errorMsg = computed?.error || '';
+    const engineProvenance = computed?.engineProvenance;
     const activeBlotTargets = activeBlot.strips.filter(s => s.role === 'target' && s.path && s.profile);
     const activeBlotDenom = nbResolveDenom(activeBlot, activeBlotTargets[0]);
-    let statusText = '请先放入条带图，放好即自动识别并计算';
+    let statusText = '';
     let statusTone = 'idle';
-    if (errorMsg) { statusText = `⚠️ ${errorMsg}`; statusTone = 'warn'; }
-    else if (warnings.length) { statusText = `⚠️ ${warnings[0]}`; statusTone = 'warn'; }
+    if (errorMsg) { statusText = errorMsg; statusTone = 'warn'; }
+    else if (warnings.length) { statusText = warnings[0]; statusTone = 'warn'; }
     else if (activeBlotTargets.length && activeBlotDenom) {
       const tN = nbStripBands(activeBlotTargets[0]).length;
       const dN = nbStripBands(activeBlotDenom).length;
       const mCnt = activeBlot.strips.filter(s => s.path && s.profile).reduce((sum, s) => sum + (s.markerBandNumbers?.length || 0), 0);
       const mNote = mCnt > 0 ? `（已忽略 ${mCnt} 个 Marker）` : '';
-      statusText = `✅ 上下 ${activeCount}/${alignedCount} 泳道已对齐${mNote} · 结果已实时更新（${tN}/${dN}）`;
+      statusText = `上下 ${activeCount}/${alignedCount} 泳道已对齐${mNote}`;
       statusTone = 'ok';
     } else if (activeBlotTargets.length) {
       const mCnt = activeBlotTargets.reduce((sum, s) => sum + (s.markerBandNumbers?.length || 0), 0);
       const mNote = mCnt > 0 ? `，已忽略 ${mCnt} 个 Marker` : '';
-      statusText = `已检出 ${activeCount} 道（未放内参，当前显示 2D 净积分光密度${mNote}）`;
+      statusText = `已检出 ${activeCount} 道（无内参${mNote}）`;
       statusTone = 'ok';
     }
     const unit = !hasDenom ? 'intensity·px²' : (useFold ? '相对表达量（对照组=1）' : '比值（目的/内参）');
-    const tsv = errorMsg ? '' : formatWbPairTsv(rawRows, false);
+    const tsv = errorMsg ? '' : formatWbPairTsv(rawRows, false, engineProvenance);
     return {
-      ok: rawRows.length > 0 && !errorMsg, error: errorMsg, targetNames, activeTarget,
+      pending: !computed, engineProvenance, ok: rawRows.length > 0 && !errorMsg, error: errorMsg, targetNames, activeTarget,
       hasDenom, denomName, useFold, rows: rawRows, groups, warnings, unit,
       controlGroup, controlGroups: groupsAvail, statusText, statusTone, tsv,
     };
@@ -1492,6 +1506,7 @@
           cropRoi: s.cropRoi ? { x: s.cropRoi.x, y: s.cropRoi.y, width: s.cropRoi.width, height: s.cropRoi.height } : null,
           autoCropped: !!s.autoCropped, boxKind: s.boxKind || 'already_cropped',
           quantMethod: s.quantMethod === 'profile_peak' ? 'profile_peak' : 'uniform_box',
+          peakRoiConfirmed: !!s.peakRoiConfirmed,
           boxW: s.boxW ? Number(s.boxW) : null,
           boxH: s.boxH ? Number(s.boxH) : null,
           bgBandPx: Number(s.bgBandPx || 8),
@@ -1528,6 +1543,8 @@
           sensitivity: Number(s.sensitivity ?? 0.65),
           cropRoi: s.cropRoi || null, autoCropped: !!s.autoCropped, boxKind: s.boxKind || 'already_cropped',
           quantMethod: s.quantMethod === 'profile_peak' ? 'profile_peak' : 'uniform_box',
+          peakRoiConfirmed: s.quantMethod === 'profile_peak' && !!(s.peakRoiConfirmed || s.cropRoi || s.manualSplits),
+          _peakRestored: s.quantMethod === 'profile_peak',
           boxW: s.boxW ? Number(s.boxW) : null,
           boxH: s.boxH ? Number(s.boxH) : null,
           bgBandPx: Number(s.bgBandPx || 8),
@@ -1625,7 +1642,7 @@
       return '<div class="work-muted" style="font-size:12px">放入条带图后，这里将 0 延迟实时生成柱状+散点预览图</div>';
     }
     const W = 420, H = 230, L = 58, R = 16, T = 26, B = 42, pw = W - L - R, ph = H - T - B;
-    const allVals = res.groups.flatMap(g => [...g.values, g.mean + g.sd, res.useFold ? 1.0 : 0]);
+    const allVals = res.groups.flatMap(g => [...g.values, g.sdUpper, res.useFold ? 1.0 : 0]);
     const yMin = 0;
     let yMax = Math.max(...allVals, res.useFold ? 1.2 : 1) * 1.15;
     if (!(yMax > yMin)) yMax = 1;
@@ -1643,13 +1660,14 @@
         const dx = (g.values.length > 1 ? ((k - (g.values.length - 1) / 2) / g.values.length) * Math.min(28, bw * 0.7) : 0);
         return `<circle cx="${(cx + dx).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3.4" fill="${col}" stroke="var(--panel,#ffffff)" stroke-width="0.9"/>`;
       }).join('');
-      const eb = g.sd > 0 ? `<line x1="${cx}" y1="${y(g.mean)}" x2="${cx}" y2="${y(g.mean + g.sd)}" stroke="currentColor" stroke-width="1.3"/><line x1="${cx - 6}" y1="${y(g.mean + g.sd)}" x2="${cx + 6}" y2="${y(g.mean + g.sd)}" stroke="currentColor" stroke-width="1.3"/>` : '';
+      const eb = g.sd > 0 ? `<line x1="${cx}" y1="${y(g.mean)}" x2="${cx}" y2="${y(g.sdUpper)}" stroke="currentColor" stroke-width="1.3"/><line x1="${cx - 6}" y1="${y(g.sdUpper)}" x2="${cx + 6}" y2="${y(g.sdUpper)}" stroke="currentColor" stroke-width="1.3"/>` : '';
       return `<rect x="${(cx - bw / 2).toFixed(1)}" y="${y(g.mean).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="${col}" fill-opacity="0.72" stroke="${col}" stroke-width="1.2"/>${eb}${dots}<text x="${cx}" y="${H - 22}" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">${esc(g.name)}</text><text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="10" fill="var(--ink-3,#64748b)">n=${g.n}</text>`;
     }).join('');
     const refLine = res.useFold ? `<line x1="${L}" y1="${y(1).toFixed(1)}" x2="${W - R}" y2="${y(1).toFixed(1)}" stroke="#64748b" stroke-width="1" stroke-dasharray="4 3"/>` : '';
     const tickHtml = ticks.map(t => `<line x1="${L - 5}" y1="${y(t).toFixed(1)}" x2="${L}" y2="${y(t).toFixed(1)}" stroke="currentColor" stroke-width="1.1"/><text x="${L - 8}" y="${(y(t) + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="currentColor">${fmtTick(t)}</text>`).join('');
     const title = res.hasDenom ? `${res.activeTarget} / ${res.denomName}` : res.activeTarget;
     return `<svg class="wb-nb-preview-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)} 实时预览柱状图">
+      <metadata>${esc(JSON.stringify({engineProvenance:res.engineProvenance}))}</metadata>
       <text x="${(L + W - R) / 2}" y="16" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">${esc(title)}（${esc(res.unit)}）</text>
       ${refLine}${tickHtml}<line x1="${L}" y1="${T}" x2="${L}" y2="${H - B}" stroke="currentColor" stroke-width="1.3"/><line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="currentColor" stroke-width="1.3"/>${bars}</svg>`;
   }
@@ -1668,6 +1686,12 @@
   function nbSaveHint(nb) {
     return nb.syncStatus === 'saving' ? ' · 正在自动保存…' : nb.syncStatus === 'saved' ? ' · 已自动存盘' : nb.syncStatus === 'error' ? ' · 自动保存失败' : '';
   }
+  function nbFormatTopStatus(res, nb) {
+    const base = res?.statusText || '';
+    const hint = nbSaveHint(nb);
+    if (!base) return hint ? hint.replace(/^ · /, '') : '';
+    return base + hint;
+  }
   function nbScheduleSave() {
     const nb = ensureNotebook();
     const revision = ++nbSaveRevision;
@@ -1677,7 +1701,7 @@
       if (!current()) return;
       nb.syncStatus = value;
       const st = $('nb-status');
-      if (st) st.textContent = nbComputeResults().statusText + nbSaveHint(nb);
+      if (st) st.textContent = nbFormatTopStatus(nbComputeResults(), nb);
     }
     status('saving');
     if (nbSaveTimer) clearTimeout(nbSaveTimer);
@@ -1741,6 +1765,10 @@
       cardZoom: 1, cardPanX: 0, cardPanY: 0, selectedBoxNum: null,
       customBoxes: useInitialEmpty ? [] : (Array.isArray(extraOpts.customBoxes) ? extraOpts.customBoxes : null),
       profile: out.profile, laneOffset: 0,
+      peakRoiConfirmed: reqMethod === 'profile_peak' && !!(extraOpts.cropRoi || extraOpts.autoCrop || out.autoCropped || extraOpts.boundaries || extraOpts.equalSplitCount),
+      peakDrawMode: reqMethod === 'profile_peak' && !extraOpts.cropRoi && !extraOpts.autoCrop && !out.autoCropped && !extraOpts.boundaries && !extraOpts.equalSplitCount,
+      peakFullRedraw: false,
+      _peakRestored: false,
     });
     if (strip.firstLaneMarker && (out.profile?.bands || []).length > 0 && !strip.markerBandNumbers.includes(1)) {
       strip.markerBandNumbers = [1, ...(strip.markerBandNumbers || [])];
@@ -1826,7 +1854,11 @@
         smoothing: out.profile?.smoothing || strip.smoothing,
         sensitivity: out.profile?.sensitivity ?? strip.sensitivity,
       });
-      if ('cropRoi' in patch || patch.peakRedrawDone) strip.peakDrawMode = false;
+      if ('cropRoi' in patch || patch.peakRedrawDone || patch.equalSplitCount || 'boundaries' in patch) {
+        strip.peakDrawMode = false;
+        strip.peakFullRedraw = false;
+        if (strip.quantMethod === 'profile_peak' || patch.quantMethod === 'profile_peak') strip.peakRoiConfirmed = true;
+      }
       if ('boxW' in patch) strip.boxW = patch.boxW;
       if ('boxH' in patch) strip.boxH = patch.boxH;
       if ('bgBandPx' in patch) strip.bgBandPx = patch.bgBandPx;
@@ -1844,8 +1876,11 @@
         strip.boxW = out.profile.boxW || strip.boxW;
         strip.boxH = out.profile.boxH || strip.boxH;
       }
-      if (patch.quantMethod === 'profile_peak') {
-        strip.expanded = true;
+      if (patch.quantMethod === 'profile_peak' && !('cropRoi' in patch) && !patch.peakRedrawDone && !patch.equalSplitCount && !('boundaries' in patch)) {
+        if (!strip.peakRoiConfirmed && !strip._peakRestored) {
+          strip.peakDrawMode = true;
+          strip.peakFullRedraw = false;
+        }
         strip.drawerTab = 'splits';
       }
       if (patch.equalSplitCount) strip._keepEmptySegments = true;
@@ -1874,7 +1909,7 @@
   }
   async function nbSendToPrism() {
     const nb = ensureNotebook();
-    const res = nbComputeResults();
+    const res = await nbReadyResults();
     if (!res.ok) return toast(res.error || '请先放入至少一张目的蛋白条带图并确保泳道对齐');
     if (nbSaveTimer) { clearTimeout(nbSaveTimer); nbSaveTimer = null; }
     nb.sendingToPrism = true;
@@ -2043,11 +2078,27 @@
     }).join('');
     return `<div class="wb-nb-strip-overlay" data-nb-strip-overlay="${sid}" data-min-x="${start}" data-span-x="${span}"><div class="wb-nb-strip-ghost" data-nb-strip-ghost="${sid}" hidden></div>${lines}</div>`;
   }
+  function nbPeakShowsFull(strip) {
+    return strip?.profile?.quantMethod === 'profile_peak' && !!strip.peakDrawMode && !!strip.peakFullRedraw && !!strip.fullPreviewDataURL;
+  }
+  function nbCardImgSrc(strip) {
+    return nbPeakShowsFull(strip) ? strip.fullPreviewDataURL : strip.previewDataURL;
+  }
+  function nbCardDisplayRoi(strip) {
+    if (nbPeakShowsFull(strip)) {
+      return {
+        x: 0, y: 0,
+        width: Math.max(1, Number(strip.sourceWidth || strip.profile?.width || strip.previewWidth || 1)),
+        height: Math.max(1, Number(strip.sourceHeight || strip.profile?.height || strip.previewHeight || 1)),
+      };
+    }
+    return nbGetRoi(strip);
+  }
   function nbPeakRoiBoxHtml(strip) {
     if (!strip?.profile || strip.profile?.quantMethod !== 'profile_peak') return '';
     const sid = esc(strip.slotId);
     if (strip.peakDrawMode) {
-      return `<div class="wb-nb-peak-roi-box is-draw-mode" data-nb-peak-draw="${sid}"><div class="wb-nb-peak-roi-draft" data-nb-peak-draft="${sid}" hidden></div><span class="wb-nb-peak-pill" data-nb-peak-pill="${sid}">按住左键拉出波峰测区大方框（Esc 取消）</span></div>`;
+      return `<div class="wb-nb-peak-roi-box is-draw-mode" data-nb-peak-draw="${sid}"><div class="wb-nb-peak-roi-draft" data-nb-peak-draft="${sid}" hidden></div><span class="wb-nb-peak-pill" data-nb-peak-pill="${sid}" hidden></span></div>`;
     }
     const handles = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].map(d =>
       `<span class="wb-nb-peak-handle" data-nb-peak-handle="${d}" data-nb-slot="${sid}" title="拖拉调整波峰测区大方框"></span>`
@@ -2335,6 +2386,114 @@
     menu.style.top = `${Math.round(Math.max(8, Math.min(vh - mh - 8, Number(clientY || 0))))}px`;
     return true;
   }
+  function nbCloseImgPicker() {
+    if (nbPickerState?.timer) clearTimeout(nbPickerState.timer);
+    nbPickerState = null;
+    nbPickerReqSeq++;
+    if (typeof document === 'undefined') return;
+    document.getElementById?.('wb-nb-thumb-preview')?.remove?.();
+    document.getElementById?.('wb-nb-img-picker')?.remove?.();
+  }
+  function nbShowThumbCard(pickerEl, relPath, thumb, label) {
+    if (typeof document === 'undefined' || !document.createElement || !pickerEl || !nbPickerState) return;
+    document.getElementById?.('wb-nb-thumb-preview')?.remove?.();
+    const card = document.createElement('div');
+    card.id = 'wb-nb-thumb-preview';
+    card.className = 'wb-nb-thumb-preview';
+    card.setAttribute?.('data-thumb-path', relPath);
+    const dim = thumb.origWidth && thumb.origHeight ? `${thumb.origWidth} × ${thumb.origHeight} px` : `${thumb.width} × ${thumb.height} px`;
+    card.innerHTML = `<div class="wb-nb-thumb-imgwrap"><img src="${thumb.dataURL}" alt="${esc(label)}"></div>
+      <div class="wb-nb-thumb-meta"><strong class="truncate">${esc(label)}</strong><span>${esc(dim)}</span></div>`;
+    document.body?.appendChild?.(card);
+    const pr = pickerEl.getBoundingClientRect?.() || { left: 20, right: 260, top: 80, bottom: 240 };
+    const vw = (typeof window !== 'undefined' && window.innerWidth) || 1280;
+    const vh = (typeof window !== 'undefined' && window.innerHeight) || 800;
+    const cw = card.offsetWidth || 236, ch = card.offsetHeight || 168;
+    const left = (pr.right + 8 + cw <= vw - 8)
+      ? pr.right + 8
+      : Math.max(8, Math.min(vw - cw - 8, pr.left - cw - 8));
+    const top = Math.max(8, Math.min(vh - ch - 8, pr.top));
+    card.style.left = `${Math.round(left)}px`;
+    card.style.top = `${Math.round(top)}px`;
+  }
+  async function nbPreviewPickerItem(pickerEl, relPath, label) {
+    if (!nbPickerState || !relPath) return;
+    if (nbPickerState.activePath === relPath && document.getElementById?.('wb-nb-thumb-preview')?.getAttribute?.('data-thumb-path') === relPath) return;
+    nbPickerState.activePath = relPath;
+    if (nbPickerState.timer) { clearTimeout(nbPickerState.timer); nbPickerState.timer = null; }
+    const projectId = state.project?.projectId || '';
+    const cacheKey = `${projectId}::${relPath}`;
+    const cached = nbThumbCache.get(cacheKey);
+    if (cached) {
+      nbShowThumbCard(pickerEl, relPath, cached, label);
+      return;
+    }
+    const seq = ++nbPickerReqSeq;
+    const activeState = nbPickerState;
+    activeState.timer = setTimeout(async () => {
+      activeState.timer = null;
+      if (nbPickerState !== activeState || seq !== nbPickerReqSeq) return;
+      try {
+        const out = await request('image.thumbnail', { path: relPath, maxW: 240, maxH: 160 });
+        if (nbPickerState !== activeState || seq !== nbPickerReqSeq) return;
+        if (out?.dataURL) {
+          nbThumbCache.set(cacheKey, out);
+          if (nbThumbCache.size > 128) nbThumbCache.delete(nbThumbCache.keys().next().value);
+          nbShowThumbCard(pickerEl, relPath, out, label);
+        }
+      } catch (_) {}
+    }, 50);
+  }
+  function nbOpenImgPicker(slotId, anchorEl) {
+    if (typeof document === 'undefined' || !document.createElement) return false;
+    if (nbPickerState && nbPickerState.slotId === slotId && document.getElementById?.('wb-nb-img-picker')) {
+      nbCloseImgPicker();
+      return false;
+    }
+    nbCloseCtxMenu();
+    nbCloseImgPicker();
+    const hit = nbFindStrip(slotId);
+    if (!hit) return false;
+    const curPath = hit.strip.path || '';
+    const images = selectFiles(['.png', '.tif', '.tiff', '.jpg', '.jpeg']);
+    const menu = document.createElement('div');
+    menu.id = 'wb-nb-img-picker';
+    menu.className = 'wb-nb-img-picker';
+    menu.setAttribute?.('role', 'menu');
+    const itemsHtml = images.length
+      ? images.map(f => {
+          const base = f.path.split('/').pop();
+          const checked = f.path === curPath;
+          return `<button type="button" class="wb-nb-picker-item ${checked ? 'is-checked' : ''}" role="menuitem" data-nb-pick-item="${esc(f.path)}" data-nb-pick-slot="${esc(slotId)}" data-nb-pick-label="${esc(base)}"><span class="truncate">${checked ? '✓ ' : ''}${esc(base)}</span></button>`;
+        }).join('')
+      : '<div class="wb-nb-picker-empty">当前项目暂无图片</div>';
+    menu.innerHTML = `<div class="wb-nb-picker-list">${itemsHtml}</div>
+      <div class="wb-nb-ctx-sep"></div>
+      <button type="button" class="wb-nb-picker-item is-import" role="menuitem" data-nb-pick-import="${esc(slotId)}">从访达导入新图…</button>`;
+    document.body?.appendChild?.(menu);
+    const ar = anchorEl?.getBoundingClientRect?.() || { left: 100, top: 100, bottom: 130, width: 120 };
+    const vw = (typeof window !== 'undefined' && window.innerWidth) || 1280;
+    const vh = (typeof window !== 'undefined' && window.innerHeight) || 800;
+    const mw = menu.offsetWidth || 240, mh = menu.offsetHeight || 220;
+    const left = Math.max(8, Math.min(vw - mw - 8, Number(ar.left || 0)));
+    const top = (ar.bottom + 4 + mh <= vh - 8) ? ar.bottom + 4 : Math.max(8, Number(ar.top || 0) - mh - 4);
+    menu.style.left = `${Math.round(left)}px`;
+    menu.style.top = `${Math.round(top)}px`;
+    nbPickerState = { slotId, anchorEl, timer: null, activePath: '' };
+    const listBtns = menu.querySelectorAll?.('[data-nb-pick-item]') || [];
+    for (const btn of listBtns) {
+      const p = btn.dataset.nbPickItem, lbl = btn.dataset.nbPickLabel || p.split('/').pop();
+      btn.addEventListener?.('mouseenter', () => { void nbPreviewPickerItem(menu, p, lbl); });
+      btn.addEventListener?.('focus', () => { void nbPreviewPickerItem(menu, p, lbl); });
+    }
+    menu.addEventListener?.('mouseleave', () => {
+      if (nbPickerState?.timer) { clearTimeout(nbPickerState.timer); nbPickerState.timer = null; }
+      if (nbPickerState) nbPickerState.activePath = '';
+      nbPickerReqSeq++;
+      document.getElementById?.('wb-nb-thumb-preview')?.remove?.();
+    });
+    return true;
+  }
   function nbCloseCtxMenu() {
     nbCtxState = null;
     if (typeof document === 'undefined') return;
@@ -2463,9 +2622,12 @@
     menu.setAttribute?.('role', 'menu');
     if (curQm === 'profile_peak') {
       menu.innerHTML = `<button type="button" class="wb-nb-ctx-item" data-nb-ctx="peak-redraw">重画波峰大方框</button>
+        ${s.cropRoi ? '<button type="button" class="wb-nb-ctx-item" data-nb-ctx="peak-redraw-full">切到完整原图重框</button>' : ''}
         <button type="button" class="wb-nb-ctx-item" data-nb-ctx="peak-reset-roi" ${s.cropRoi ? '' : 'disabled'}>复位波峰测区为全图</button>
         <div class="wb-nb-ctx-sep"></div>
-        <button type="button" class="wb-nb-ctx-item" data-nb-ctx-sub="qmethod"><span>切换测量方式</span><span class="wb-nb-ctx-arrow">▸</span></button>`;
+        <button type="button" class="wb-nb-ctx-item" data-nb-ctx-sub="qmethod"><span>切换测量方式</span><span class="wb-nb-ctx-arrow">▸</span></button>
+        <div class="wb-nb-ctx-sep"></div>
+        <button type="button" class="wb-nb-ctx-item" data-nb-ctx="reset-zoom">复位缩放 100%</button>`;
     } else {
       const boxItems = bNum != null
         ? `<button type="button" class="wb-nb-ctx-item is-danger" data-nb-ctx="delete-box">删除此框</button>
@@ -2597,7 +2759,7 @@
         <div class="wb-nb-preview-box">${nbPreviewSvg(res)}</div>
       </div>
       <div class="wb-nb-cta-bar">
-        <span class="work-muted" style="font-size:11.5px">${res.ok ? `共 ${res.rows.filter(r => !r.excluded).length} 个有效泳道 · ${esc(res.unit)}` : '放入条带图后即可一键导出或送进 Prism'}</span>
+        <span class="work-muted" style="font-size:11.5px">${res.ok ? `共 ${res.rows.filter(r => !r.excluded).length} 个有效泳道 · ${esc(res.unit)} · NumPy ${esc(res.engineProvenance?.versions.numpy)}` : '放入条带图后即可一键导出或送进 Prism'}</span>
         <div class="wb-nb-cta-actions">
           <button type="button" class="btn" id="nb-copy-tsv" data-action="nb-copy-tsv" ${res.ok ? '' : 'disabled'}>复制完整数据（贴进 Excel）</button>
           <button type="button" class="btn" id="nb-send-prism" data-action="nb-send-prism" ${res.ok && !nb.sendingToPrism ? '' : 'disabled'}>${nb.sendingToPrism ? '正在送达 Prism…' : '送到 Prism 精修与出图 →'}</button>
@@ -2609,10 +2771,9 @@
     const sec = $('nb-results-section');
     if (!sec || !('innerHTML' in sec)) return false;
     const nb = ensureNotebook(), blot = nbActiveBlot(), res = nbComputeResults();
-    const saveHint = nbSaveHint(nb);
     sec.innerHTML = nbResultsInnerHtml(nb, blot, res);
     const st = $('nb-status');
-    if (st) { st.textContent = res.statusText + saveHint; st.className = `wb-nb-status is-${res.statusTone}`; }
+    if (st) { st.textContent = nbFormatTopStatus(res, nb); st.className = `wb-nb-status is-${res.statusTone}`; }
     const topBtn = $('nb-send-prism-top');
     if (topBtn) {
       topBtn.disabled = !(res.ok && !nb.sendingToPrism);
@@ -2637,9 +2798,7 @@
     const nextEl = tmp.firstElementChild || tmp.firstChild;
     if (!nextEl) return false;
     // Reuse unchanged <img> DOM elements to eliminate async decode flicker & scroll collapse.
-    const expectedCardSrc = (strip.profile?.quantMethod === 'profile_peak' && strip.peakDrawMode)
-      ? (strip.fullPreviewDataURL || strip.previewDataURL)
-      : strip.previewDataURL;
+    const expectedCardSrc = nbCardImgSrc(strip);
     const nextCardImg = nextEl.querySelector?.(`#nb-img-${slotId}`);
     const nextCardSrc = nextCardImg?.getAttribute?.('src') || expectedCardSrc;
     if (oldCardImg && nextCardImg && nextCardSrc && oldCardImg.getAttribute?.('src') === nextCardSrc) {
@@ -2691,7 +2850,7 @@
         <div class="wb-nb-dropzone" data-nb-dropzone="${slotId}">
           <div>拖入、点击导入或从项目选择【${isInternal ? '内参' : '目的蛋白'}】条带图${isInternal ? '（如 GAPDH / β-Actin，可选）' : '（如 CD146）'}</div>
           <div class="wb-nb-dropzone-row">
-            <select class="work-select" data-nb-pick-image="${slotId}" aria-label="选择${isInternal ? '内参' : '目的蛋白'}条带图">${fileOpts}</select>
+            <button type="button" class="btn btn-sm wb-nb-pick-trigger" data-nb-open-picker="${slotId}" aria-label="选择${isInternal ? '内参' : '目的蛋白'}条带图">从项目选择条带图 ▾</button>
             <button type="button" class="btn btn-sm" data-nb-import="${slotId}">从本机导入图片…</button>
           </div>
         </div></div>`;
@@ -2765,15 +2924,7 @@
     </div>`;
     const interactiveCanvas = qMethod === 'uniform_box'
       ? `<div class="wb-nb-split-toolbar"><span class="wb-nb-split-hint">${allBands.length ? '直接可在上方主卡片操作：左键盖章加框 · 拖边角同步改大小 · 右键拖画布 · 右键菜单删框/清空/切换测量法' : '直接在上方主卡片按住左键拉出第 1 个框（右键菜单可自动找条带或切换波峰切分）'}</span></div>`
-      : `<div class="wb-nb-split-toolbar">
-          <span class="wb-nb-split-hint">点空白处加线 · 拖线微调 · 点顶部×/右键删线</span>
-          <div class="wb-nb-split-actions">
-            <button type="button" class="btn btn-xs" data-nb-equal-split="${slotId}|${laneGoal}">一键按当前 ${laneGoal} 孔均分</button>
-            <button type="button" class="btn btn-xs" data-nb-reset-splits="${slotId}">恢复自动分割</button>
-          </div>
-        </div>
-        <div class="wb-nb-strip-canvas is-split-editor"><div class="wb-nb-drawer-strip" data-nb-drawer-strip="${slotId}"><img id="nb-drawer-img-${slotId}" draggable="false" src="${strip.previewDataURL}" style="${visFilter}" alt="${esc(strip.proteinName || strip.imageFile)} 放大分割视图">${nbStripOverlayHtml(strip)}</div></div>
-        ${nbStripProfileSvg(strip)}`;
+      : `<div class="wb-nb-split-toolbar"><span class="wb-nb-split-hint">直接在上方唯一主条带图或紧贴其下的波峰曲线上加/拖/删分割线；拖绿色大方框边角调测区，右键主图可重画大方框或切换测量法。</span></div>`;
     const drawerBody = activeDrawerTab === 'crop'
       ? `${visualBar}${nbRoiEditorHtml(strip)}<div class="wb-nb-drawer-bar" style="justify-content:flex-end"><button type="button" class="btn btn-primary btn-xs" data-nb-drawer-tab="${slotId}|splits">完成框选，返回调分割线 →</button></div>`
       : `<div class="wb-nb-drawer-bar">
@@ -2795,7 +2946,7 @@
           <button type="button" class="btn btn-xs" data-nb-lane-shift="${slotId}|-1">泳道 −1</button>
           <button type="button" class="btn btn-xs" data-nb-lane-shift="${slotId}|1">泳道 +1</button>
         </span>
-        <select class="work-select" data-nb-pick-image="${slotId}" style="margin-left:auto">${fileOpts.replace('从项目选择条带图…', '更换图片…')}</select>
+        <button type="button" class="btn btn-xs wb-nb-pick-trigger" data-nb-open-picker="${slotId}" style="margin-left:auto">更换图片 ▾</button>
         <button type="button" class="btn btn-xs" data-nb-toggle-drawer="${slotId}">收起</button>
       </div>
       ${visualBar}
@@ -2804,54 +2955,66 @@
     const autoCropOn = state.userPresets?.wbAutoCrop !== false;
     const firstDrawer = blot.strips.find(s => s.expanded && s.path);
     const drawer = strip.expanded ? `<div class="wb-nb-drawer" id="nb-drawer-${slotId}">
-      <label class="wb-nb-autocrop-toggle" title="开启后导入 4:3 大图会自动聚焦膜区；关闭则保留完整原图由你手动框选"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="checkbox" data-auto-crop-toggle id="nb-auto-crop-toggle${firstDrawer === strip ? '' : '-' + slotId}" ${autoCropOn ? 'checked' : ''}><span>自动框选条带</span></label>
-      <div class="wb-nb-drawer-tabs" role="tablist" aria-label="微调工具切换">
-        <button type="button" class="wb-nb-drawer-tab ${activeDrawerTab === 'splits' ? 'is-active' : ''}" data-nb-drawer-tab="${slotId}|splits">① 调分割线与波峰</button>
-        <button type="button" class="wb-nb-drawer-tab ${activeDrawerTab === 'crop' ? 'is-active' : ''}" data-nb-drawer-tab="${slotId}|crop">② 重新框选原图区域</button>
+      <div class="wb-nb-drawer-toprow">
+        <div class="wb-nb-drawer-tabs" role="tablist" aria-label="微调工具切换">
+          <button type="button" class="wb-nb-drawer-tab ${activeDrawerTab === 'splits' ? 'is-active' : ''}" data-nb-drawer-tab="${slotId}|splits">① 调分割线与波峰</button>
+          <button type="button" class="wb-nb-drawer-tab ${activeDrawerTab === 'crop' ? 'is-active' : ''}" data-nb-drawer-tab="${slotId}|crop">② 重新框选原图区域</button>
+        </div>
+        <label class="wb-nb-autocrop-toggle" title="开启后导入 4:3 大图会自动聚焦膜区；关闭则保留完整原图由你手动框选"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="checkbox" data-auto-crop-toggle id="nb-auto-crop-toggle${firstDrawer === strip ? '' : '-' + slotId}" ${autoCropOn ? 'checked' : ''}><span>自动框选条带</span></label>
       </div>
       ${drawerBody}
     </div>` : '';
     const cardBoxOverlay = qMethod === 'uniform_box' ? nbUniformBoxOverlayHtml(strip, blot, true) : '';
     const cZoom = Math.max(1, Math.min(6, Number(strip.cardZoom || 1)));
-    const cardTools = qMethod === 'uniform_box' ? `<div class="wb-nb-card-tools">
-      <span class="wb-nb-card-hint">${allBands.length === 0 ? '左键拉第 1 框定大小 · 右键拖画布 · 右键菜单可自动找条带/切换测量方式' : `左键盖章加框（${strip.profile?.boxW || ''}×${strip.profile?.boxH || ''} px）· 拖角改大小 · 右键拖画布/右键菜单`}</span>
+    const isPeakDrawing = qMethod === 'profile_peak' && !!strip.peakDrawMode;
+    const cardHintText = qMethod === 'uniform_box'
+      ? (allBands.length === 0 ? '左键拉第 1 框定大小 · 右键拖画布 · 右键菜单可自动找条带/切换测量方式' : `左键盖章加框（${strip.profile?.boxW || ''}×${strip.profile?.boxH || ''} px）· 拖角改大小 · 右键拖画布/右键菜单`)
+      : (isPeakDrawing
+          ? '按住左键在条带上直接拉出一个大方框（框住要测的一排条带），松手即生成波峰曲线与分割线'
+          : '拖绿色框边角调测区 · 点空白加分割线 · 拖线微调 · 右键拖画布/重画大方框');
+    const cardTools = `<div class="wb-nb-card-tools ${isPeakDrawing ? 'is-peak-draw' : ''}">
+      <span class="wb-nb-card-hint" data-nb-card-hint="${slotId}">${cardHintText}</span>
       <div class="wb-nb-card-tools-right">
         <button type="button" class="btn btn-xs" data-nb-card-zoom="${slotId}|out">−</button>
         <button type="button" class="btn btn-xs wb-nb-zoom-reset" data-nb-card-zoom="${slotId}|reset" data-nb-card-zoom-label="${slotId}" title="点击复位为 100% 适应">${Math.round(cZoom * 100)}%</button>
         <button type="button" class="btn btn-xs" data-nb-card-zoom="${slotId}|in">+</button>
       </div>
-    </div>` : '';
+    </div>`;
     const zeroBoxNote = qMethod === 'uniform_box' && allBands.length === 0
-      ? `<div class="wb-nb-empty-box-note"><span>当前 0 框 · 在上方图片第 1 条带上按住左键拉出第 1 个框（或右键选择「自动找条带」/「切换测量方式」）。</span></div>` : '';
-    const roiInfo = nbGetRoi(strip);
-    const cardScale = Math.min(820 / Math.max(1, roiInfo.width), 260 / Math.max(1, roiInfo.height));
+      ? `<div class="wb-nb-empty-box-note"><span>当前 0 框 · 在上方图片第 1 条带上按住左键拉出第 1 个框（或右键选择「自动找条带」/「切换测量方式」）。</span></div>`
+      : (isPeakDrawing ? `<div class="wb-nb-empty-box-note"><span>请先在上方条带上拉出波峰测区大方框（松手后立即更新本条带的波峰数值与曲线）。</span></div>` : '');
+    const roiInfo = nbCardDisplayRoi(strip);
+    const maxCardH = qMethod === 'profile_peak' ? 310 : 260;
+    const minCardH = qMethod === 'profile_peak' ? 140 : 96;
+    const cardScale = Math.min(820 / Math.max(1, roiInfo.width), maxCardH / Math.max(1, roiInfo.height));
     const cardDispW = Math.max(160, Math.round(roiInfo.width * cardScale));
-    const cardDispH = Math.max(96, Math.round(roiInfo.height * cardScale));
+    const cardDispH = Math.max(minCardH, Math.round(roiInfo.height * cardScale));
     const cardWorldW = Math.max(1, Math.round(cardDispW * cZoom));
     const cardWorldH = Math.max(1, Math.round(cardDispH * cZoom));
     const bandStrip = `<div class="wb-nb-band-strip"><div class="wb-nb-bubble-layer">${bubbles}</div></div>`;
-    const cardCanvasHtml = qMethod === 'uniform_box'
-      ? `<div class="wb-nb-card-viewport ${spaceHeld ? 'is-space-pan' : ''}" data-nb-card-viewport="${slotId}" data-nb-canvas="${slotId}" data-base-w="${cardDispW}" data-base-h="${cardDispH}">
-          <div class="wb-nb-card-world" data-nb-card-world="${slotId}" data-base-w="${cardDispW}" data-base-h="${cardDispH}" style="width:${cardWorldW}px;height:${cardWorldH}px">
-            <div class="wb-nb-strip-img-stage" data-nb-img-stage="${slotId}">
-              <img id="nb-img-${slotId}" draggable="false" src="${strip.previewDataURL}" style="${visFilter}" alt="${esc(strip.proteinName || strip.imageFile)}">${cardBoxOverlay}
-            </div>${bubbles ? bandStrip : ''}
-          </div>
-        </div>`
-      : `<div class="wb-nb-strip-canvas" data-nb-canvas="${slotId}"><div class="wb-nb-strip-stage ${strip.cropRoi && !strip.peakDrawMode ? '' : 'is-tight'}" style="position:relative"><img id="nb-img-${slotId}" draggable="false" src="${strip.peakDrawMode ? (strip.fullPreviewDataURL || strip.previewDataURL) : strip.previewDataURL}" style="${visFilter}" alt="${esc(strip.proteinName || strip.imageFile)}">${strip.peakDrawMode ? '' : nbStripOverlayHtml(strip)}${nbPeakRoiBoxHtml(strip)}</div>${bandStrip}</div>`;
+    const cardInnerHtml = qMethod === 'uniform_box'
+      ? `<div class="wb-nb-strip-img-stage" data-nb-img-stage="${slotId}">
+          <img id="nb-img-${slotId}" draggable="false" src="${strip.previewDataURL}" style="${visFilter}" alt="${esc(strip.proteinName || strip.imageFile)}">${cardBoxOverlay}
+        </div>${bubbles ? bandStrip : ''}`
+      : `<div class="wb-nb-strip-stage is-in-viewport ${strip.cropRoi && !isPeakDrawing ? '' : 'is-tight'}" data-nb-img-stage="${slotId}" style="position:relative">
+          <img id="nb-img-${slotId}" draggable="false" src="${nbCardImgSrc(strip)}" style="${visFilter}" alt="${esc(strip.proteinName || strip.imageFile)}">${isPeakDrawing ? '' : nbStripOverlayHtml(strip)}${nbPeakRoiBoxHtml(strip)}
+        </div>${isPeakDrawing ? '' : bandStrip}`;
+    const cardCanvasHtml = `<div class="wb-nb-card-viewport ${qMethod === 'profile_peak' ? 'is-peak-viewport' : ''} ${spaceHeld ? 'is-space-pan' : ''}" data-nb-card-viewport="${slotId}" data-nb-canvas="${slotId}" data-base-w="${cardDispW}" data-base-h="${cardDispH}">
+        <div class="wb-nb-card-world" data-nb-card-world="${slotId}" data-base-w="${cardDispW}" data-base-h="${cardDispH}" style="width:${cardWorldW}px;height:${cardWorldH}px">${cardInnerHtml}</div>
+      </div>${(qMethod === 'profile_peak' && !isPeakDrawing) ? `<div class="wb-nb-peak-inline-curve"><div class="wb-nb-split-toolbar"><span class="wb-nb-split-hint">点主图或曲线空白处加线 · 拖线微调 · 顶部×/右键/双击/Delete 删线 · 右键主图重画大方框</span><div class="wb-nb-split-actions"><button type="button" class="btn btn-xs" data-nb-equal-split="${slotId}|${laneGoal}">一键按当前 ${laneGoal} 孔均分</button><button type="button" class="btn btn-xs" data-nb-reset-splits="${slotId}">恢复自动分割</button></div></div>${nbStripProfileSvg(strip)}</div>` : ''}`;
     return `<div class="wb-nb-strip ${isInternal ? 'is-internal' : 'is-target'} ${mismatch ? 'is-mismatch' : ''}" data-nb-strip="${slotId}">
       <div class="wb-nb-strip-hd">
         <div class="wb-nb-strip-meta"><span class="wb-nb-role-tag">${roleTag}</span>${nameHtml}${cropBadge}${bitBadge}${markerBadge}${satStripBadge}${quickChips}
-          <span class="work-muted" style="font-size:11.5px">${esc(strip.imageFile)} · ${tBands.length} 道 · <span data-nb-rot-label="${slotId}">${Number(strip.rotationDeg || 0).toFixed(1)}°</span> · ${qMethod === 'uniform_box' ? (allBands.length ? `等宽框 ${strip.profile?.boxW || ''}×${strip.profile?.boxH || ''}` : '0 框') : '波峰切分'}</span></div>
+          <span class="work-muted" style="font-size:11.5px"><button type="button" class="wb-nb-file-trigger" data-nb-open-picker="${slotId}" title="点击更换图片（悬停预览缩略图）">${esc(strip.imageFile)} ▾</button> · ${tBands.length} 道 · <span data-nb-rot-label="${slotId}">${Number(strip.rotationDeg || 0).toFixed(1)}°</span> · ${qMethod === 'uniform_box' ? (allBands.length ? `等宽框 ${strip.profile?.boxW || ''}×${strip.profile?.boxH || ''}` : '0 框') : '波峰切分'}</span></div>
         <div class="wb-nb-strip-actions">${denomSelect}
           <button type="button" class="btn btn-sm" data-nb-toggle-drawer="${slotId}">${strip.expanded ? '收起精修' : '更多精修（旋转/裁切/亮度）'}</button>
           ${canRemove ? `<button type="button" class="btn btn-xs" data-nb-remove-strip="${slotId}" title="移除此条带">×</button>` : ''}</div>
       </div>
-      ${mismatch ? `<div class="wb-nb-mismatch-banner">⚠️ 当前检出 ${tBands.length} 道，分母「${esc(dStrip.proteinName || dStrip.imageFile)}」有 ${dBands.length} 道（差 ${Math.abs(tBands.length - dBands.length)} 道）；可直接删/加测量框或右键选「自动找条带」。</div>` : ''}
+      ${mismatch && !isPeakDrawing ? `<div class="wb-nb-mismatch-banner">⚠️ 当前检出 ${tBands.length} 道，分母「${esc(dStrip.proteinName || dStrip.imageFile)}」有 ${dBands.length} 道（差 ${Math.abs(tBands.length - dBands.length)} 道）；可直接删/加测量框或右键选「自动找条带」。</div>` : ''}
       ${cardTools}
       ${cardCanvasHtml}
       ${zeroBoxNote}
-      ${allBands.length ? `<div class="wb-nb-lane-values">${valsHtml}</div>` : ''}
+      ${allBands.length && !isPeakDrawing ? `<div class="wb-nb-lane-values">${valsHtml}</div>` : ''}
       ${drawer}
     </div>`;
   }
@@ -2880,7 +3043,7 @@
       </div>`;
     }).join('')}</div>` : '<div class="work-muted" style="font-size:12px">放入第一张条带图后，自动按检出条带数生成 L1…LN 上样孔位。</div>';
     const legacyRows = quantImageRows();
-    const saveHint = nbSaveHint(nb);
+    const topStatus = nbFormatTopStatus(res, nb);
 
     $('stage').innerHTML = `<div class="work-content"><div class="quant-head"><div class="mode-seg">${modeTabs}</div><span class="pill p-info">一页式 WB 实验记录本 · ImageJ 金标准等宽框</span></div>
       <div class="wb-nb" id="wb-notebook">
@@ -2888,7 +3051,7 @@
           <div class="wb-nb-blots">${blotTabs}<button type="button" class="btn btn-sm" id="nb-add-blot" data-action="nb-add-blot">＋ 加一块重复胶</button>
             </div>
           <div class="wb-nb-top-right">
-            <span class="wb-nb-status is-${res.statusTone}" id="nb-status">${esc(res.statusText + saveHint)}</span>
+            <span class="wb-nb-status is-${res.statusTone}" id="nb-status">${esc(topStatus)}</span>
             <button type="button" class="btn btn-primary" id="nb-send-prism-top" data-action="nb-send-prism" ${res.ok && !nb.sendingToPrism ? '' : 'disabled'}>${nb.sendingToPrism ? '正在送达 Prism…' : '送到 Prism 精修与出图 →'}</button>
           </div>
         </div>
@@ -2903,7 +3066,7 @@
         </section>
         <section class="wb-nb-card">
           <div class="wb-nb-sec-hd"><h3 class="wb-nb-sec-title"><span class="wb-nb-sec-step">2</span>条带贴纸区（上下垂直对齐，一眼看清）</h3>
-            <span class="work-muted" style="font-size:11.5px">等宽框 + 上下局部环带扣背景与 ImageJ1 1.54p 严格等价</span></div>
+            <span class="work-muted" style="font-size:11.5px">ImageJ1 1.54p · ImageStatistics 等宽框与上下环带扣背景</span></div>
           <div class="wb-nb-strips">${blot.strips.map(s => nbStripCardHtml(blot, s, images, res, loadedStrips)).join('')}</div>
           <div style="margin-top:10px"><button type="button" class="btn btn-sm" id="nb-add-target" data-action="nb-add-target">＋ 再贴一条同胶目的蛋白</button></div>
         </section>
@@ -3033,9 +3196,9 @@
     const modeTabs = Object.keys(modeTabLabels).map(mode => `<button class="mode-btn ${q.mode === mode ? 'is-active' : ''}" data-quant-mode="${mode}">${modeTabLabels[mode]}</button>`).join('');
     const wbMode = `<div class="mode-seg wb-mode-tabs"><button class="mode-btn ${q.wbMode === 'batch' ? 'is-active' : ''}" data-wb-measure-mode="batch">波峰批量测多条带</button><button class="mode-btn ${q.wbMode === 'single' ? 'is-active' : ''}" data-wb-measure-mode="single">单框精测</button><button class="mode-btn" type="button" data-action="nb-back-notebook">← 返回一页式记录本</button></div>`;
     const params = q.mode === 'wb' ? `<label class="param-control">背景均值<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-background" type="number" step="any" value="${esc(q.backgroundMean)}"></label><label class="param-control">内参积分密度<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-reference" type="number" step="any" value="${esc(q.referenceValue)}" placeholder="可留空"></label>` :
-      q.mode === 'wound' ? `<label class="param-control">识别方式<select class="work-select" id="quant-wound-method"><option value="polygon" ${q.woundMethod === 'polygon' ? 'selected' : ''}>多边形 ROI</option><option value="threshold" ${q.woundMethod === 'threshold' ? 'selected' : ''}>ImageJ 阈值识别空白区</option></select></label><label class="param-control">阈值下限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-low" type="number" min="0" max="255" value="${esc(q.thresholdLow)}"></label><label class="param-control">阈值上限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-high" type="number" min="0" max="255" value="${esc(q.thresholdHigh)}"></label>` :
-      q.mode === 'transwell' ? `<label class="param-control">阈值下限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-low" type="number" min="0" max="255" value="${esc(q.thresholdLow)}"></label><label class="param-control">阈值上限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-high" type="number" min="0" max="255" value="${esc(q.thresholdHigh)}"></label><label class="param-control">最小面积 px²<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-min-size" type="number" min="0" value="${esc(q.minSize)}"></label><label class="param-control">最大面积 px²<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-max-size" type="number" min="0" value="${esc(q.maxSize)}"></label>` :
-      `<label class="param-control">阳性阈值下限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-low" type="number" min="0" max="255" value="${esc(q.thresholdLow)}"></label><label class="param-control">阳性阈值上限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-high" type="number" min="0" max="255" value="${esc(q.thresholdHigh)}"></label><label class="param-control">比例尺 μm/px<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-pixel-width" type="number" min="0.000001" step="any" value="${esc(q.pixelWidth)}"></label>`;
+      q.mode === 'wound' ? `<label class="param-control">识别方式<select class="work-select" id="quant-wound-method"><option value="polygon" ${q.woundMethod === 'polygon' ? 'selected' : ''}>多边形 ROI</option><option value="threshold" ${q.woundMethod === 'threshold' ? 'selected' : ''}>ImageJ 阈值识别空白区</option></select></label><label class="param-control">阈值下限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-low" type="number" min="0" max="${image?.summary?.bitDepth === 16 ? 65535 : 255}" value="${esc(q.thresholdLow)}"></label><label class="param-control">阈值上限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-high" type="number" min="0" max="${image?.summary?.bitDepth === 16 ? 65535 : 255}" value="${esc(q.thresholdHigh)}"></label>` :
+      q.mode === 'transwell' ? `<label class="param-control">阈值下限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-low" type="number" min="0" max="${image?.summary?.bitDepth === 16 ? 65535 : 255}" value="${esc(q.thresholdLow)}"></label><label class="param-control">阈值上限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-high" type="number" min="0" max="${image?.summary?.bitDepth === 16 ? 65535 : 255}" value="${esc(q.thresholdHigh)}"></label><label class="param-control">最小面积 px²<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-min-size" type="number" min="0" value="${esc(q.minSize)}"></label><label class="param-control">最大面积 px²<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-max-size" type="number" min="0" value="${esc(q.maxSize)}"></label>` :
+      `<label class="param-control">阳性阈值下限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-low" type="number" min="0" max="${image?.summary?.bitDepth === 16 ? 65535 : 255}" value="${esc(q.thresholdLow)}"></label><label class="param-control">阳性阈值上限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-high" type="number" min="0" max="${image?.summary?.bitDepth === 16 ? 65535 : 255}" value="${esc(q.thresholdHigh)}"></label><label class="param-control">比例尺 μm/px<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-pixel-width" type="number" min="0.000001" step="any" value="${esc(q.pixelWidth)}"></label>`;
     const profile = q.profile;
     const profileControls = q.mode === 'wb' && q.wbMode === 'batch' ? `<section class="work-card profile-card"><div class="work-row profile-head"><div><h3 class="work-title">ImageJ Gel Lane Profile · Peak AUC</h3><p class="work-muted">${profile ? `${profile.peakCount} 个候选波峰 · ${esc(profile.axis)} 轴 · ${esc(profile.baseline)} 基线` : '默认反相：白底黑条带转为黑底高峰。拖框或全图扫峰。'}</p></div><div class="work-actions"><button class="btn" data-action="profile-scan">一键全图扫峰</button><button class="btn btn-primary" id="profile-write" data-action="profile-write" ${!profile?.bands?.length ? 'disabled' : ''}>批量写入全部选中波峰（${profile?.bands?.filter(b => b.included !== false).length || 0} 条）</button></div></div>
       <div class="profile-options"><label>条带极性<select id="profile-polarity" class="work-select"><option value="dark_bands" ${q.polarity === 'dark_bands' ? 'selected' : ''}>白底黑条带 · 反相 255−灰度</option><option value="bright_bands" ${q.polarity === 'bright_bands' ? 'selected' : ''}>黑底白条带 · 正向灰度</option></select></label><label>主轴<select id="profile-axis" class="work-select"><option value="auto" ${q.profileAxis === 'auto' ? 'selected' : ''}>按选框自动</option><option value="x" ${q.profileAxis === 'x' ? 'selected' : ''}>横向 · 按列均值</option><option value="y" ${q.profileAxis === 'y' ? 'selected' : ''}>纵向 · 按行均值</option></select></label><label>平滑<select id="profile-smoothing" class="work-select"><option value="1" ${q.smoothing === 1 ? 'selected' : ''}>关闭</option><option value="3" ${q.smoothing === 3 ? 'selected' : ''}>3 点</option><option value="5" ${q.smoothing === 5 ? 'selected' : ''}>5 点</option></select></label><label>灵敏度<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" id="profile-sensitivity" class="work-input" type="number" min="0" max="1" step="0.05" value="${esc(q.sensitivity)}"></label><label>最小突出度<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" id="profile-prominence" class="work-input" type="number" min="0" step="0.1" value="${esc(q.minProminence)}"></label><label>最小峰距 px<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" id="profile-distance" class="work-input" type="number" min="0" step="1" value="${esc(q.minPeakDistance)}"></label><label>封底基线<select id="profile-baseline" class="work-select"><option value="local" ${q.baseline === 'local' ? 'selected' : ''}>局部线性基线</option><option value="global_min" ${q.baseline === 'global_min' ? 'selected' : ''}>全局最低基线</option><option value="none" ${q.baseline === 'none' ? 'selected' : ''}>不扣基线</option></select></label></div>
@@ -3099,7 +3262,7 @@
       }).join('')}</tr>`).join('')}
       </tbody></table></div>`;
   }
-  const prism = window.createPrism({state, beginDrag, call, esc, $, render, showError, configureStats, toast});
+  const prism = window.createPrism({state, beginDrag, call, esc, $, render, showError, errorText, configureStats, toast});
   function renderData() {
     prism.render(legacyData);
   }
@@ -3137,7 +3300,7 @@
         ${stats.error ? `<div class="error-line">${esc(stats.error.message || stats.error.reason)}；当前结果为空，不沿用旧 P 值。</div>` : ''}
         ${stats.svg || ''}
         ${result.method?.includes('anova') ? `<div class="analysis-details"><strong>组间两两比较（Holm 校正）</strong><table><thead><tr><th>组别</th><th>差值</th><th>调整后 P</th></tr></thead><tbody>${comparisonRows || '<tr><td colspan="3">无可报告比较</td></tr>'}</tbody></table></div>` : ''}
-        <p class="status-line">${esc(result.methodLabel || result.method || '等待足够且同量纲的样本')} · ${imageSource ? `模式 ${esc(stats.mode || '—')} · 指标 ${esc(stats.metric || '—')} · 时间点 ${esc(stats.timepoint || '—')}` : '数据由 editors/grid 读取；Prism / StatsEngine 重算。'}</p>
+        <p class="status-line">${esc(result.methodLabel || result.method || '等待足够且同量纲的样本')}${result.engineProvenance ? ` · SciPy ${esc(result.engineProvenance.versions.scipy)}` : ''} · ${imageSource ? `模式 ${esc(stats.mode || '—')} · 指标 ${esc(stats.metric || '—')} · 时间点 ${esc(stats.timepoint || '—')}` : '数据由 editors/grid 读取；Prism / StatsEngine 重算。'}</p>
       </aside></div></div>`;
   }
   function fmt(value) { return value == null || !Number.isFinite(Number(value)) ? '—' : Number(value).toPrecision(7); }
@@ -3935,10 +4098,26 @@
       }
       return;
     }
+    if (key === 'Escape' && nbPickerState) {
+      event.preventDefault();
+      nbCloseImgPicker();
+      return;
+    }
+    if (nbPickerState && (key === 'ArrowDown' || key === 'ArrowUp')) {
+      const items = Array.from(document.getElementById?.('wb-nb-img-picker')?.querySelectorAll?.('button[role="menuitem"]') || []);
+      if (items.length) {
+        event.preventDefault();
+        const cur = items.indexOf(document.activeElement);
+        const next = key === 'ArrowDown' ? (cur + 1) % items.length : (cur <= 0 ? items.length - 1 : cur - 1);
+        items[next]?.focus?.();
+        return;
+      }
+    }
     if (key === 'Escape' && state.scene === 'wb' && state.quant.mode === 'wb') {
       const drawingStrip = nbActiveBlot()?.strips?.find?.(s => s.peakDrawMode);
       if (drawingStrip) {
         drawingStrip.peakDrawMode = false;
+        drawingStrip.peakFullRedraw = false;
         if (!nbPatchStripCard(drawingStrip.slotId)) nbPreserveScroll(renderWbNotebook);
         return;
       }
@@ -3992,6 +4171,30 @@
     if ((event.detail > 0 || event.pointerType) && event.target.closest('[data-include-cell]')) {
       event.preventDefault();
       return;
+    }
+    const openPickerBtn = event.target.closest?.('[data-nb-open-picker]');
+    if (openPickerBtn) {
+      event.stopPropagation?.();
+      nbOpenImgPicker(openPickerBtn.dataset.nbOpenPicker, openPickerBtn);
+      return;
+    }
+    const pickItemBtn = event.target.closest?.('[data-nb-pick-item]');
+    if (pickItemBtn) {
+      const sid = pickItemBtn.dataset.nbPickSlot, rel = pickItemBtn.dataset.nbPickItem;
+      nbCloseImgPicker();
+      if (sid && rel) await nbOpenStripImage(sid, rel);
+      return;
+    }
+    const pickImportBtn = event.target.closest?.('[data-nb-pick-import]');
+    if (pickImportBtn) {
+      const sid = pickImportBtn.dataset.nbPickImport;
+      nbCloseImgPicker();
+      state.quant.pendingImportSlotId = sid;
+      await action('import-images');
+      return;
+    }
+    if (nbPickerState && !event.target.closest?.('#wb-nb-img-picker') && !event.target.closest?.('#wb-nb-thumb-preview')) {
+      nbCloseImgPicker();
     }
     const scene = event.target.closest('[data-scene-go]'); if (scene) { state.scene = scene.dataset.sceneGo; await refreshActiveScene(); return; }
     const row = event.target.closest('tr[data-profile-band]');
@@ -4104,6 +4307,14 @@
         const hit = nbFindStrip(ctx.slotId);
         if (hit?.strip) {
           hit.strip.peakDrawMode = true;
+          hit.strip.peakFullRedraw = false;
+          if (!nbPatchStripCard(ctx.slotId)) nbPreserveScroll(renderWbNotebook);
+        }
+      } else if (act === 'peak-redraw-full') {
+        const hit = nbFindStrip(ctx.slotId);
+        if (hit?.strip) {
+          hit.strip.peakDrawMode = true;
+          hit.strip.peakFullRedraw = true;
           if (!nbPatchStripCard(ctx.slotId)) nbPreserveScroll(renderWbNotebook);
         }
       } else if (act === 'peak-reset-roi') {
@@ -4486,6 +4697,14 @@
       nbOpenSvgCtxMenu(event.clientX, event.clientY);
       return;
     }
+    const sp = event.target.closest?.('[data-nb-split-drag], [data-nb-split-group]');
+    if (sp && !event.target.closest?.('[data-nb-split-del]')) {
+      event.preventDefault?.();
+      const sid = sp.dataset.nbSlot;
+      const pos = Number(sp.dataset.nbSplitDrag ?? sp.dataset.nbSplitGroup);
+      if (sid && Number.isFinite(pos)) nbDeleteSplit(sid, pos).catch(() => {});
+      return;
+    }
     const cvp = event.target.closest?.('[data-nb-card-viewport]');
     if (cvp) {
       event.preventDefault?.();
@@ -4498,14 +4717,6 @@
     const rvp = event.target.closest?.('[data-roi-viewport]');
     if (rvp) {
       event.preventDefault?.();
-      return;
-    }
-    const sp = event.target.closest?.('[data-nb-split-drag], [data-nb-split-group]');
-    if (sp && !event.target.closest?.('[data-nb-split-del]')) {
-      event.preventDefault?.();
-      const sid = sp.dataset.nbSlot;
-      const pos = Number(sp.dataset.nbSplitDrag ?? sp.dataset.nbSplitGroup);
-      if (sid && Number.isFinite(pos)) nbDeleteSplit(sid, pos).catch(() => {});
       return;
     }
     const peakCanvas = event.target.closest?.('.wb-nb-strip-canvas[data-nb-canvas]');
@@ -4676,6 +4887,8 @@
       const rRoi = event.target.closest?.('[data-roi-viewport]');
       const rVp = rCard || rRoi;
       if (rVp && !event.target.closest?.('button, input, select')) {
+        const spHit = rCard ? event.target.closest?.('[data-nb-split-drag], [data-nb-split-group]') : null;
+        if (spHit && !event.target.closest?.('[data-nb-split-del]')) return;
         const bx = rCard ? event.target.closest?.('[data-nb-box-drag]') : null;
         const bandNum = bx && !event.target.closest?.('[data-nb-box-del]') ? Number(bx.dataset.nbBoxDrag) : null;
         nbRightPan = {
@@ -4828,7 +5041,7 @@
         const imgSrc = imgEl?.getAttribute?.('src') || '';
         const srcW = Math.max(1, Number(hit.strip.sourceWidth || hit.strip.profile?.width || 1));
         const srcH = Math.max(1, Number(hit.strip.sourceHeight || hit.strip.profile?.height || 1));
-        const showingFull = !hit.strip.cropRoi || (!!hit.strip.fullPreviewDataURL && imgSrc === hit.strip.fullPreviewDataURL);
+        const showingFull = !hit.strip.cropRoi || (!!hit.strip.peakFullRedraw && !!hit.strip.fullPreviewDataURL && imgSrc === hit.strip.fullPreviewDataURL);
         const drawBase = showingFull ? { x: 0, y: 0, width: srcW, height: srcH } : nbGetRoi(hit.strip);
         const rect = stageEl.getBoundingClientRect?.() || { left: 0, top: 0, width: 1, height: 1 };
         const x0 = drawBase.x + Math.max(0, Math.min(1, (event.clientX - rect.left) / Math.max(1, rect.width))) * drawBase.width;
@@ -5191,15 +5404,15 @@
       if (g) { g.hidden = true; g.setAttribute?.('hidden', ''); }
     }
   });
-  window.addEventListener?.('resize', () => { nbAlignBubblesToImage(); nbCloseCtxMenu(); });
-  window.addEventListener?.('blur', nbCloseCtxMenu);
+  window.addEventListener?.('resize', () => { nbAlignBubblesToImage(); nbCloseCtxMenu(); nbCloseImgPicker(); });
+  window.addEventListener?.('blur', () => { nbCloseCtxMenu(); nbCloseImgPicker(); });
   const startup = refreshProject();
   if (typeof window.__MAC_APP_TEST_HOOK__ === 'function') {
     window.__MAC_APP_TEST_HOOK__({ state, startup, refreshProject, refreshActiveScene, action,
       acceptProject, setTheme, render, configureStats, openImage, quantParams,
       refreshProfile, editProfileBoundaries, rotateImage,
       inferProteinFromFilename, formatWbPairTsv, refreshWbPairPreview,
-      nbOpenStripImage, nbUpdateStrip, nbComputeResults, nbSendToPrism, ensureNotebook,
+      nbOpenStripImage, nbUpdateStrip, nbComputeResults, nbReadyResults, nbSendToPrism, ensureNotebook,
       nbSerialize, nbRestoreStrips, renderWelcome, renderArchive, humanSaveStage,
       nbToggleMarker, nbAllStripBands, cleanPaperDisplay,
       computeContainRect, nbNextSplitBoundaries, nbDeleteSplit, nbAddSplit, nbSetRoiZoom,
@@ -5208,6 +5421,7 @@
       nbPatchStripCard, nbPatchResults, nbPreserveScroll, nbVisualFilterStyle, nbUniformBoxOverlayHtml,
       computeUniformResize, nbBoxStagePoint, nbSetCardZoom, nbApplyBoxLayout, nbClearBoxes, nbDeleteBox, nbGetRefStripForCopy,
       nbPreviewRotate, nbScheduleRotate, nbSetCardTool,
-      nbApplyOptimisticBoxes, nbOpenCtxMenu, nbCloseCtxMenu, nbRenameGroup, nbPeakRoiBoxHtml, nbOpenGroupCtxMenu });
+      nbApplyOptimisticBoxes, nbOpenCtxMenu, nbCloseCtxMenu, nbRenameGroup, nbPeakRoiBoxHtml, nbOpenGroupCtxMenu,
+      nbOpenImgPicker, nbCloseImgPicker, nbPreviewPickerItem });
   }
 })();

@@ -46,6 +46,9 @@ def check_prism(client,root,require):
         return call("table.paste",tableId=t["tableId"],text=text,mode="replace")["table"]
     def run(table,test,**p):
         a=call("analysis.run",tableId=table,test=test,params=p)["analysis"]
+        source=a["engineProvenance"]
+        require(source["method"]==test and source["parameters"]["alpha"]==p.get("alpha",.05) and
+                all(source["versions"].get(k) for k in ("scipy","numpy","statsmodels","scikit-posthocs")), "analysis provenance")
         if test in ("ttest_paired","mann_whitney","kruskal_wallis","linear_regression","four_pl",
                     "multiple_comparisons_tukey","multiple_comparisons_dunnett"):
             require(a["unverifiedExternal"] and a["unverifiedNote"],"missing phase two diagnostic")
@@ -55,7 +58,7 @@ def check_prism(client,root,require):
         doc=dict(re.findall(r'(width|height)="([^"]+)"',r["svg"].split(">")[0]))
         namespace=subprocess.check_output(["/usr/bin/xmllint","--xpath","namespace-uri(/*)","-"],input=blob)
         require(namespace.strip()==b"http://www.w3.org/2000/svg","SVG namespace")
-        require(set(re.findall(r"<([a-zA-Z]+)",r["svg"]))<=set("svg rect line path circle polygon text g title desc".split()),"non-vector element")
+        require(set(re.findall(r"<([a-zA-Z]+)",r["svg"]))<=set("svg rect line path circle polygon text tspan g title desc metadata".split()),"non-vector element")
         require(not any(x in blob.lower() for x in (b'http',b'base64',b'<script',b'<image',b'href=',b'url(')),"unsafe SVG")
         require(hashlib.sha256(blob).hexdigest()==r["svgSha256"],"SVG digest")
         check=subprocess.run(["/usr/bin/xmllint","--noout","-"],input=blob,capture_output=True)
@@ -83,6 +86,13 @@ def check_prism(client,root,require):
             near(test,"dz",v["dz"],-3,why)
             near(test,"ciLow",v["ciLow"],-3-math.sqrt(2*.95**2/(1-.95**2)/3),"df=2 closed quantile")
     aid=a["analysisId"]
+    from runtime.authoritative_stats import stats
+    for method,ref in (("shapiro",stats.shapiro([1,2,3])), ("levene",stats.levene([1,2,3],[3,5,7])),
+                       ("bartlett",stats.bartlett([1,2,3],[3,5,7])), ("pearson",stats.pearsonr([1,2,3],[3,5,7])),
+                       ("spearman",stats.spearmanr([1,2,3],[3,5,7])), ("wilcoxon",stats.wilcoxon([-2,-3,-4]))):
+        opts=dict(selectedGroups=["group-0001"]) if method=="shapiro" else {}
+        near(method,"pValue",run(tid,method,**opts)["values"]["pValue"],ref.pvalue,"SciPy reference")
+
     bind=call("analysis.select_for_paper",analysisId=aid)
     require(bind["documentDynamicUpdated"] and bind["frozenUnchanged"],"binding")
     def check_paper(stale):
@@ -156,7 +166,11 @@ def check_prism(client,root,require):
             ref=angular_tail(3 if method=="tukey" else 2)
             why="3 equal groups · independent angular integral of max absolute contrast, 3 or 2 axes spaced pi/3"
             near(test,"stat",item["stat"],math.sqrt(27 if method=="tukey" else 13.5),"MSE=1 equal n=3")
-        near(test,"adjustedPValue",item["adjustedPValue"],ref,why,2e-6)
+        if method=="dunnett":
+            direct=stats.dunnett([4,5,6],[7,8,9],control=[1,2,3],random_state=42)
+            for i,c in enumerate(a["comparisons"]):
+                near(test,"seededP",c["adjustedPValue"],float(direct.pvalue[i]),"SciPy random_state=42",1e-14)
+        near(test,"adjustedPValue",item["adjustedPValue"],ref,why,2e-4 if method=="dunnett" else 2e-6)
         if method=="dunnett":
             require(len(a["comparisons"])==2 and all(c["groupB"]==ids[0] for c in a["comparisons"]),"Dunnett control")
     reject("analysis.run","missing_control_group",tableId=t3,test="multiple_comparisons_dunnett")

@@ -1,0 +1,12 @@
+codesign=0
+arch=0
+violations: 0 {}
+RESULT: ARCH CHECK PASS
+OK 51 tasks, 104 cases, current WIN-01
+sync=0
+OK 51 tasks, 104 cases, current WIN-01
+docs=0
+node --check hosts/mac/web/app.js exit=0
+node --check hosts/mac/web/prism.js exit=0
+node --check tests/mac_app/node_ui_harness.js exit=0
+node --check tests/mac_app/edge_headless_verify.js exit=0

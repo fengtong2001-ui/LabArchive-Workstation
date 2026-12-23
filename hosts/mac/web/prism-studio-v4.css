@@ -1,0 +1,442 @@
+/* ============================================================================
+   LabArchive Studio · V0.4.0 Prism 9 Studio Extensions
+   Loaded after prism-ux-v2.9.css so overrides win cleanly without modifying
+   the two immutable baseline CSS files (prism-workbench.css, prism-ux-v2.9.css).
+   Zero un-whitelisted user-select: text declarations; 100% offline.
+   ============================================================================ */
+
+/* ---- Click-to-edit inspector mode badge & segmented scope toggle ---- */
+.ps4-mode-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: var(--accent-soft, #ebf3fb);
+  border: 1px solid var(--accent-bd, #a8cbeb);
+  color: var(--accent, #1a5fa3);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.ps4-mode-banner span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps4-mode-back {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 5px;
+  opacity: 0.85;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ps4-mode-back:hover { opacity: 1; background: rgba(26, 95, 163, 0.12); }
+
+.ps4-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--soft, #eef1f6);
+  border: 1px solid var(--bd, #dde3ec);
+  margin-bottom: 10px;
+}
+.ps4-seg button {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ink-2, #434e5e);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 5px 6px;
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ps4-seg button.is-active {
+  background: var(--panel, #ffffff);
+  color: var(--accent, #1a5fa3);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+/* ---- Chart type icon card grid (overview inspector) ---- */
+.ps4-type-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.ps4-type-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 4px;
+  border-radius: 7px;
+  border: 1px solid var(--bd, #dde3ec);
+  background: var(--panel, #ffffff);
+  color: var(--ink-2, #434e5e);
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+.ps4-type-card:hover { border-color: var(--accent-bd, #a8cbeb); background: var(--hover, #e4e9f1); }
+.ps4-type-card.is-active {
+  border-color: var(--accent, #1a5fa3);
+  background: var(--accent-soft, #ebf3fb);
+  color: var(--accent, #1a5fa3);
+  font-weight: 600;
+}
+.ps4-type-glyph {
+  width: 24px;
+  height: 18px;
+  display: block;
+}
+
+/* ---- Decoupled color chip row inside inspector ---- */
+.ps4-color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 4px 0;
+  font-size: 11.5px;
+}
+.ps4-color-row .prism-insp-label { flex: 1; min-width: 0; }
+.ps4-color-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ps4-mini-swatch {
+  width: 22px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid var(--bd-strong, #bdc7d6);
+  padding: 0;
+  cursor: pointer;
+  background: #ffffff;
+}
+.ps4-mini-swatch.is-white { box-shadow: inset 0 0 0 1px rgba(23, 32, 51, 0.2); }
+.ps4-quick-hex {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.ps4-hex-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(23, 32, 51, 0.25);
+  padding: 0;
+  cursor: pointer;
+}
+.ps4-hex-dot:hover { transform: scale(1.12); }
+
+/* ---- Collapsible group order / hide / divider section ---- */
+.ps4-fold {
+  border: 1px solid var(--bd, #dde3ec);
+  border-radius: 7px;
+  padding: 6px 8px;
+  margin-top: 8px;
+  background: var(--bg, #f4f6f9);
+}
+.ps4-fold-hd {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: none;
+  background: transparent;
+  color: var(--ink-2, #434e5e);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 0;
+}
+.ps4-grp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+.ps4-grp-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: var(--panel, #ffffff);
+  border: 1px solid var(--bd, #dde3ec);
+  font-size: 11.5px;
+}
+.ps4-grp-row.is-hidden { opacity: 0.55; }
+.ps4-grp-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps4-grp-act {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-2, #434e5e);
+  font-size: 11px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.ps4-grp-act:hover:not(:disabled) { background: var(--hover, #e4e9f1); border-color: var(--bd, #dde3ec); }
+.ps4-grp-act.is-on { background: var(--accent-soft, #ebf3fb); color: var(--accent, #1a5fa3); border-color: var(--accent-bd, #a8cbeb); }
+.ps4-grp-act:disabled { opacity: 0.35; cursor: default; }
+
+/* ---- Selection ring ONLY inside HTML #p-direct-overlay (never in SVG/export!) ---- */
+.prism-direct-select-ring {
+  position: absolute;
+  border: 2px solid #2563eb;
+  border-radius: 2px;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+  box-sizing: border-box;
+}
+.prism-direct-axis-ring {
+  position: absolute;
+  background: rgba(37, 99, 235, 0.24);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+/* ---- Notice banner for graceful style fallbacks (log<=0, violin n<3, etc.) ---- */
+.ps4-notice-bar {
+  margin: 0 0 8px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  background: var(--draft-bg, #fef4e2);
+  border: 1px solid var(--draft-bd, #eac585);
+  color: var(--draft-fg, #8e4b05);
+  line-height: 1.45;
+}
+
+/* ---- Floating academic micro-toolbar above inline #p-canvas-edit ---- */
+.ps4-acad-bar {
+  position: fixed;
+  z-index: 12002;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 5px;
+  border-radius: 7px;
+  background: var(--panel, #ffffff);
+  border: 1px solid var(--bd-strong, #bdc7d6);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+}
+.ps4-acad-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink, #111827);
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.ps4-acad-btn:hover { background: var(--accent-soft, #ebf3fb); color: var(--accent, #1a5fa3); }
+.ps4-acad-sep { width: 1px; height: 14px; background: var(--bd, #dde3ec); margin: 0 2px; }
+
+/* ---- Enhanced bar right-click menu with nested submenus ---- */
+.prism-bar-ctx-menu {
+  min-width: 224px;
+}
+.ps4-ctx-sub {
+  position: fixed;
+  z-index: 11050;
+  min-width: 176px;
+  padding: 5px;
+  border-radius: 8px;
+  background: var(--panel, #ffffff);
+  border: 1px solid var(--bd-strong, #bdc7d6);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ps4-ctx-palette-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 5px 6px;
+}
+.ps4-ctx-color-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: 1px solid rgba(23, 32, 51, 0.28);
+  padding: 0;
+  cursor: pointer;
+}
+.ps4-ctx-color-dot:hover { transform: scale(1.1); border-color: var(--accent, #1a5fa3); }
+
+/* ---- Style Wand target picker inside modal ---- */
+.ps4-wand-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 220px;
+  overflow: auto;
+  margin: 6px 0 10px;
+}
+.ps4-wand-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--bd, #dde3ec);
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ps4-wand-row:hover { background: var(--hover, #e4e9f1); }
+
+/* ---- Dark mode polish for Prism 9 studio controls ---- */
+html[data-theme="dark"] .ps4-seg button.is-active,
+html[data-theme="dark"] .ps4-type-card,
+html[data-theme="dark"] .ps4-grp-row,
+html[data-theme="dark"] .ps4-acad-bar,
+html[data-theme="dark"] .ps4-ctx-sub {
+  background: var(--panel, #1e2430);
+  border-color: var(--bd, #334155);
+  color: var(--ink, #e5e7eb);
+}
+html[data-theme="dark"] .ps4-fold { background: rgba(15, 23, 42, 0.35); }
+html[data-theme="dark"] .ps4-mode-banner { background: rgba(26, 95, 163, 0.2); border-color: rgba(125, 180, 235, 0.35); color: #93c5fd; }
+html[data-theme="dark"] .ps4-wand-row { border-color: var(--bd, #334155); }
+html[data-theme="dark"] .ps4-mini-swatch.is-white { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
+html[data-theme="dark"] .ps4-notice-bar { background: rgba(142, 75, 5, 0.24); border-color: rgba(234, 197, 133, 0.4); color: #fcd34d; }
+
+/* ---- Uncap legacy max-width: 340px on seamless inline title editor ---- */
+.prism-canvas-edit-host .prism-canvas-inline-edit {
+  max-width: calc(100vw - 32px);
+}
+
+/* ---- Style override pill indicator on series selector ---- */
+.ps4-override-tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 99px;
+  font-size: 10px;
+  background: var(--accent-soft, #ebf3fb);
+  color: var(--accent, #1a5fa3);
+  border: 1px solid var(--accent-bd, #a8cbeb);
+  margin-left: 4px;
+}
+.ps4-legend-drag-handle {
+  position: absolute;
+  border: 1px dashed rgba(37, 99, 235, 0.45);
+  border-radius: 4px;
+  cursor: grab;
+  background: transparent;
+}
+.ps4-legend-drag-handle:hover {
+  border-color: rgba(37, 99, 235, 0.9);
+  background: rgba(37, 99, 235, 0.05);
+}
+.ps4-legend-drag-handle:active { cursor: grabbing; }
+.ps4-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+/* ---- V0.4.1 Auto-fit viewport, zoom readout, legend context menu & font preview ---- */
+.prism-workbench .prism-canvas-viewport {
+  display: flex;
+  align-items: safe center;
+  justify-content: safe center;
+  overflow: auto;
+  padding: 18px 22px;
+  box-sizing: border-box;
+}
+.prism-workbench .prism-canvas-viewport .prism-paper-canvas {
+  max-width: none;
+  flex: none;
+}
+.prism-workbench .prism-canvas-viewport .prism-paper-canvas > svg {
+  display: block;
+}
+#p-zoom-fit.is-active {
+  background: var(--accent-soft, #ebf3fb);
+  color: var(--accent, #1a5fa3);
+  font-weight: 600;
+}
+.ps4-zoom-pct {
+  display: inline-block;
+  min-width: 38px;
+  text-align: center;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2, #434e5e);
+}
+.ps4-legend-ctx-menu {
+  position: fixed;
+  z-index: 11040;
+  min-width: 190px;
+  padding: 5px;
+  border-radius: 8px;
+  background: var(--panel, #ffffff);
+  border: 1px solid var(--bd-strong, #bdc7d6);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+html[data-theme="dark"] .ps4-legend-ctx-menu {
+  background: var(--panel, #1e2430);
+  border-color: var(--bd, #334155);
+  color: var(--ink, #e5e7eb);
+}
+.prism-palette-opt.is-sci-bw-preset {
+  border-color: #172033;
+  font-weight: 600;
+}
+html[data-theme="dark"] .prism-palette-opt.is-sci-bw-preset {
+  border-color: #cbd5e1;
+}
+
+/* ---- V0.4.4 Brand App Icon (topbar & welcome) ---- */
+.brand-icon-img {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  display: block;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.brand-icon-img.is-welcome {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  margin: 0 auto 4px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+}
+html[data-theme="dark"] .brand-icon-img.is-welcome {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+}

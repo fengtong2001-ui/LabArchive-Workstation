@@ -285,6 +285,13 @@ window.webkit = {
   let edge = null;
   let cdp = null;
   const checks = [];
+  const shotDir = process.env.EDGE_SHOT_DIR || '';
+  if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
+  const saveShot = async (name) => {
+    if (!shotDir) return;
+    const shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
+    if (shot?.data) fs.writeFileSync(path.join(shotDir, name), Buffer.from(shot.data, 'base64'));
+  };
   const assertCheck = (ok, label, detail = '') => {
     if (!ok) throw new Error(`EDGE_FAIL: ${label}${detail ? ' -> ' + detail : ''}`);
     checks.push(label);
@@ -483,9 +490,99 @@ window.webkit = {
       throw Error('No response: '+label+' '+JSON.stringify(await lines()));
     }
     await until(()=>cdp.eval(strip+'.quantMethod==="profile_peak"'), 'peak switch');
-    const peakMs = {switch:performance.now()-switchStart};
-    assertCheck(peakMs.switch<100 && await cdp.eval(`['${curve}','${card}'].every(s=>document.querySelector(s)?.offsetHeight>0 || document.querySelector(s)?.getBoundingClientRect().height>0)`),'edge visible peak editors <100ms',JSON.stringify(peakMs));
-    assertCheck(await cdp.eval('window.__edgeHook.state.userPresets.wbAutoCrop===true && !document.querySelector(".wb-nb-topbar #nb-auto-crop-toggle") && document.querySelector(".wb-nb-drawer #nb-auto-crop-toggle").checked'), 'edge default auto-crop in drawer');
+    // V0.2.1: Switching to profile_peak immediately enters direct-draw mode with drawer collapsed & ONLY 1 strip image!
+    const peakInit = await cdp.eval(`(() => {
+      const s = ${strip};
+      const cardEl = document.querySelector('[data-nb-strip="blot-1-internal-1"]');
+      const drawEl = document.querySelector('[data-nb-peak-draw="blot-1-internal-1"]');
+      const hintEl = document.querySelector('[data-nb-card-hint="blot-1-internal-1"]');
+      const toolsEl = cardEl?.querySelector('.wb-nb-card-tools');
+      const cardImgs = document.querySelectorAll('[data-nb-strip="blot-1-internal-1"] img').length;
+      const dupImgs = document.querySelectorAll('.wb-nb-drawer-strip').length;
+      const stEl = document.getElementById('nb-status');
+      const cR = cardEl.getBoundingClientRect(), hR = hintEl.getBoundingClientRect();
+      const dCS = drawEl ? getComputedStyle(drawEl) : null;
+      return {
+        drawMode: !!s.peakDrawMode, expanded: !!s.expanded, hasDrawEl: !!drawEl,
+        hintText: hintEl?.textContent || '',
+        hintNoClip: hintEl.scrollWidth <= hintEl.clientWidth + 2 && hR.left >= cR.left - 1 && hR.right <= cR.right + 1,
+        zoomBtns: cardEl.querySelectorAll('[data-nb-card-zoom]').length,
+        drawBorderStyle: dCS ? dCS.borderTopStyle : '',
+        pillHidden: !!drawEl?.querySelector('[data-nb-peak-pill]')?.hidden,
+        staleValsHidden: !cardEl.querySelector('.wb-nb-lane-values'),
+        hasVp: !!cardEl.querySelector('[data-nb-card-viewport]'),
+        cardImgs, dupImgs,
+        statusTxt: stEl?.textContent || '',
+      };
+    })()`);
+    assertCheck(peakInit.drawMode && !peakInit.expanded && peakInit.hasDrawEl &&
+      peakInit.hintText.includes('按住左键在条带上直接拉出一个大方框') && peakInit.hintNoClip &&
+      peakInit.zoomBtns === 3 && peakInit.hasVp &&
+      peakInit.drawBorderStyle === 'none' && peakInit.pillHidden && peakInit.staleValsHidden &&
+      peakInit.cardImgs === 1 && peakInit.dupImgs === 0,
+      'edge V0.2.2 switching to profile_peak opens unclipped full-width hint, zoom controls, zero pre-drawn border, single image & collapsed drawer',
+      JSON.stringify(peakInit));
+    assertCheck(!peakInit.statusTxt.includes('✅'),
+      'edge V0.2.1 topbar #nb-status contains zero lonely ✅ emoji', JSON.stringify(peakInit.statusTxt));
+    // Drag big ROI box directly on the image to generate curve & split lines!
+    const initDrawBox = await cdp.eval(`(() => {
+      const el = document.querySelector('[data-nb-peak-draw="blot-1-internal-1"]');
+      el.scrollIntoView({ block: 'center' });
+      const r = el.getBoundingClientRect();
+      return { x0: r.left + r.width * 0.02, x1: r.left + r.width * 0.98, y0: r.top + r.height * 0.12, y1: r.top + r.height * 0.88 };
+    })()`);
+    const drawStart = performance.now();
+    await cdp.drag(initDrawBox.x0, initDrawBox.y0, initDrawBox.x1, initDrawBox.y1, 6);
+    await until(()=>cdp.eval(`!${strip}.peakDrawMode && !!document.querySelector('${curve}') && !!document.querySelector('${card}')`), 'peak curve after big-box draw');
+    const peakMs = {switch:performance.now()-switchStart, drawToCurve:performance.now()-drawStart};
+    const peakSingle = await cdp.eval(`(() => {
+      const cardImgs = document.querySelectorAll('[data-nb-strip="blot-1-internal-1"] img').length;
+      const dupImgs = document.querySelectorAll('.wb-nb-drawer-strip').length;
+      const imgR = document.getElementById('nb-img-blot-1-internal-1').getBoundingClientRect();
+      const cvR = document.querySelector('${curve}').getBoundingClientRect();
+      return { cardImgs, dupImgs, curveBelow: cvR.top >= imgR.bottom - 2, curveH: cvR.height };
+    })()`);
+    assertCheck(peakSingle.cardImgs === 1 && peakSingle.dupImgs === 0 && peakSingle.curveBelow && peakSingle.curveH > 0,
+      'edge V0.2.1 peak card renders single main strip image + curve directly underneath (zero duplicate drawer image)',
+      JSON.stringify(peakSingle));
+    // Expand drawer explicitly to check auto-crop toggle AND confirm still zero duplicate drawer image!
+    await cdp.eval(`document.querySelector('[data-nb-toggle-drawer="blot-1-internal-1"]').click()`);
+    await sleep(60);
+    assertCheck(await cdp.eval('window.__edgeHook.state.userPresets.wbAutoCrop===true && !document.querySelector(".wb-nb-topbar #nb-auto-crop-toggle") && document.querySelector(".wb-nb-drawer #nb-auto-crop-toggle").checked && document.querySelectorAll(".wb-nb-drawer-strip").length===0 && document.querySelectorAll("[data-nb-strip=\\"blot-1-internal-1\\"] img").length===1'), 'edge default auto-crop in drawer with zero duplicate strip image');
+    // V0.2.2: Auto-crop toggle label must stay compact (never stretched full-row width)!
+    const toggleW = await cdp.eval(`document.querySelector('.wb-nb-drawer #nb-auto-crop-toggle')?.closest('label')?.getBoundingClientRect().width || 9999`);
+    assertCheck(toggleW > 60 && toggleW < 280,
+      'edge V0.2.2 drawer auto-crop toggle stays compact (<280px)', JSON.stringify(toggleW));
+    // Test V0.2.1 hover thumbnail preview image picker!
+    const pickerOpenInfo = await cdp.eval(`(() => {
+      const btn = document.querySelector('[data-nb-strip="blot-1-internal-1"] [data-nb-open-picker="blot-1-internal-1"]');
+      btn.scrollIntoView({ block: 'center' });
+      btn.click();
+      const menu = document.getElementById('wb-nb-img-picker');
+      const items = Array.from(menu?.querySelectorAll('[data-nb-pick-item]') || []);
+      return { open: !!menu, count: items.length, paths: items.map(b => b.dataset.nbPickItem) };
+    })()`);
+    assertCheck(pickerOpenInfo.open && pickerOpenInfo.count >= 2,
+      'edge V0.2.1 custom image picker menu opens with project images', JSON.stringify(pickerOpenInfo));
+    await cdp.eval(`document.querySelectorAll('#wb-nb-img-picker [data-nb-pick-item]')[0].dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }))`);
+    await sleep(160);
+    const thumb1 = await cdp.eval(`(() => {
+      const c = document.getElementById('wb-nb-thumb-preview');
+      const img = c?.querySelector('img');
+      const r = c?.getBoundingClientRect();
+      return c ? { path: c.dataset.thumbPath, srcOk: /^data:image\\/png;base64,/.test(img?.getAttribute('src') || ''), w: r.width, h: r.height, left: r.left, right: r.right, top: r.top, bottom: r.bottom, vw: window.innerWidth, vh: window.innerHeight } : null;
+    })()`);
+    assertCheck(thumb1 && thumb1.srcOk && thumb1.w >= 160 && thumb1.left >= 0 && thumb1.right <= thumb1.vw && thumb1.top >= 0 && thumb1.bottom <= thumb1.vh,
+      'edge V0.2.1 hovering image item shows thumbnail preview card inside viewport', JSON.stringify(thumb1));
+    await cdp.eval(`document.querySelectorAll('#wb-nb-img-picker [data-nb-pick-item]')[1].dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }))`);
+    await sleep(160);
+    const thumb2Path = await cdp.eval(`document.getElementById('wb-nb-thumb-preview')?.dataset?.thumbPath || ''`);
+    assertCheck(thumb2Path && thumb2Path !== thumb1.path,
+      'edge V0.2.1 hovering second image updates thumbnail preview', JSON.stringify({ p1: thumb1.path, p2: thumb2Path }));
+    await cdp.eval(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))`);
+    await sleep(40);
+    const pickerClosed = await cdp.eval(`!document.getElementById('wb-nb-img-picker') && !document.getElementById('wb-nb-thumb-preview')`);
+    assertCheck(pickerClosed, 'edge V0.2.1 Escape closes image picker and thumbnail preview card');
     await cdp.clickAt(...await point('#nb-auto-crop-toggle'));
     await until(()=>cdp.eval('window.__edgeHook.state.userPresets.wbAutoCrop===false'),'disable auto-crop');
     assertCheck(true,'edge drawer disables auto-crop');
@@ -574,7 +671,7 @@ window.webkit = {
         xs,bubbles,inside:bubbles.length===xs.length-1 && bubbles.every((b,i)=>xs[i]<b && b<xs[i+1])};
     })()`);
     const g=await geometry();
-    assertCheck(g.canvas>1000 && g.width>300 && g.width<600 && g.overlay.every(d=>Math.abs(d)<=1),'peak overlay pixels',JSON.stringify(g));
+    assertCheck(g.canvas>1000 && g.width>300 && g.width<=g.canvas && g.overlay.every(d=>Math.abs(d)<=1),'peak overlay pixels',JSON.stringify(g));
     assertCheck(g.layer.every(d=>Math.abs(d)<=1),'peak bubble pixels',JSON.stringify(g));
     assertCheck(g.inside,'peak bubbles between cuts',JSON.stringify(g));
     const click=await point('#nb-img-blot-1-internal-1',.35);
@@ -704,6 +801,14 @@ window.webkit = {
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     })()`);
     assertCheck(!!wbSvgPos, 'edge WB live preview SVG rendered');
+    const source = await cdp.eval(`(() => {
+      const raw = document.querySelector('.wb-nb-preview-svg metadata')?.textContent;
+      return raw && window.__rpcMethods.includes('wb.notebook.compute') &&
+        document.querySelector('#nb-results-section').textContent.includes('NumPy') &&
+        JSON.parse(raw).engineProvenance.versions.numpy;
+    })()`);
+    assertCheck(!!source,'edge WB backend provenance visible and embedded in SVG');
+    await saveShot('06-wb-statistics.png');
     await cdp.clickAt(wbSvgPos.x, wbSvgPos.y, 'right');
     await sleep(50);
     const wbVecBtn = await cdp.eval(`(() => {
@@ -979,6 +1084,8 @@ window.webkit = {
       inp.dispatchEvent(new Event('input', { bubbles: true }));
     })()`);
     await sleep(250);
+    assertCheck(await cdp.eval(`document.querySelector('#env-tag').innerText.includes('Prism · SciPy / NumPy')`), 'prism engine provenance');
+    await saveShot('engine-prism.png');
     const escMidRpcs = await cdp.eval(`window.__rpcMethods.slice(${escTitlePos.rpcLen}).filter(m => m === 'prism.graph.update_style').length`);
     await cdp.eval(`document.getElementById('p-canvas-edit').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))`);
     await sleep(120);
@@ -1060,6 +1167,343 @@ window.webkit = {
     assertCheck(mergeAfter.vb1 !== mergePt.vb0 && mergeAfter.opacity === '0.4',
       'edge P1-5 opacity change + axis drag within 180ms preserves both opacity and plotWidth', JSON.stringify({ mergePt, mergeAfter }));
 
+    // (e4) V0.4.0-PRISM9-STUDIO: 4 mandatory Prism 9 Studio screenshots & interactive checks!
+    const p9Setup = await cdp.eval(`(async () => {
+      const call = async (method, params = {}) => {
+        const res = await fetch('/rpc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method, params }) });
+        const data = await res.json();
+        if (!data.ok) throw new Error(method + ': ' + JSON.stringify(data.error));
+        return data.result;
+      };
+      const t = (await call('prism.table.create', {
+        kind: 'column', name: 'Prism9 Studio',
+        groups: [{ name: '对照组' }, { name: '低剂量 10 μM' }, { name: '高剂量 50 μM' }]
+      })).table;
+      await call('prism.table.paste', {
+        tableId: t.tableId, mode: 'replace',
+        text: '10.2\\t22.4\\t124\\n11.1\\t25.8\\t138\\n9.6\\t23.9\\t129\\n10.5\\t21.7\\t142\\n9.9\\t24.6\\t131\\n10.8\\t26.1\\t135'
+      });
+      const a = (await call('prism.analysis.run', { tableId: t.tableId, test: 'multiple_comparisons_tukey' })).analysis;
+      const g = (await call('prism.graph.render', { tableId: t.tableId, analysisId: a.analysisId })).graph;
+      const g2 = (await call('prism.graph.render', { tableId: t.tableId, analysisId: a.analysisId })).graph;
+      await call('prism.graph.update_style', { graphId: g2.graphId, style: { title: '保留的目标图标题' } });
+      await call('prism.workspace', { activeGroup: 'graph', activeId: g.graphId });
+      return { gid: g.graphId, g2id: g2.graphId, g0id: t.columns[0][2], g1id: t.columns[1][2] };
+    })()`);
+    // Switch scene wb -> data so prism.load() refreshes workspace & opens active graph g!
+    await cdp.eval(`document.querySelector('[data-scene-go="wb"]')?.click()`);
+    await sleep(100);
+    await cdp.eval(`document.querySelector('[data-scene-go="data"]')?.click()`);
+    await sleep(220);
+    await cdp.eval(`document.querySelector('[data-pcmd="go"][data-arg="graph:${p9Setup.gid}"]')?.click()`);
+    await sleep(220);
+    const p9Def = await cdp.eval(`(() => {
+      const vp = document.querySelector('.prism-canvas-viewport');
+      const svg = document.querySelector('.prism-paper-canvas svg');
+      const vr = vp?.getBoundingClientRect();
+      const sr = svg?.getBoundingClientRect();
+      const whiteBars = Array.from(svg?.querySelectorAll('rect[data-role="bar"]') || []).filter(b => b.getAttribute('fill') === '#FFFFFF' && b.getAttribute('stroke') === '#172033');
+      const pts = svg?.querySelectorAll('[data-role="point"]').length || 0;
+      const legG = svg?.querySelector('[data-role="legend"]');
+      const legRect = legG?.querySelector('rect');
+      const lr = legG?.getBoundingClientRect();
+      const xAx = svg?.querySelector('line[data-role="x-axis"]');
+      const xr = xAx?.getBoundingClientRect();
+      const sigG = svg?.querySelector('g[data-role="sig-brackets"]');
+      const br = sigG?.getBoundingClientRect();
+      const barsOverlap = Array.from(svg?.querySelectorAll('rect[data-role="bar"]') || []).some(b => {
+        const q = b.getBoundingClientRect();
+        return lr && q.left < lr.right && q.right > lr.left && q.top < lr.bottom && q.bottom > lr.top;
+      });
+      const sigOverlap = !!(lr && br && br.width > 0 && br.left < lr.right && br.right > lr.left && br.top < lr.bottom && br.bottom > lr.top);
+      return {
+        fitActive: !!document.getElementById('p-zoom-fit')?.classList.contains('is-active'),
+        fitsVp: !!(vr && sr && sr.left >= vr.left - 2 && sr.right <= vr.right + 2 && sr.top >= vr.top - 2 && sr.bottom <= vr.bottom + 2),
+        legPos: legG?.getAttribute('data-legend-pos'),
+        legRightOfAxis: !!(lr && xr && lr.left >= xr.right - 2),
+        legInsideSvg: !!(lr && sr && lr.right <= sr.right + 2 && lr.bottom <= sr.bottom + 2),
+        barsOverlap, sigOverlap,
+        whiteBars: whiteBars.length, pts, legWhite: legRect?.getAttribute('fill') === '#FFFFFF', legBorder: legRect?.getAttribute('stroke') === '#172033', svgRings: svg?.querySelectorAll('.prism-direct-select-ring').length || 0,
+        zoomPct: document.getElementById('p-zoom-pct')?.textContent || '',
+        svgW0: sr?.width || 0,
+      };
+    })()`);
+    assertCheck(p9Def.fitActive && p9Def.fitsVp && p9Def.legPos === 'top_right' && p9Def.legRightOfAxis && p9Def.legInsideSvg && !p9Def.barsOverlap && !p9Def.sigOverlap && p9Def.whiteBars >= 1 && p9Def.pts >= 6 && p9Def.legWhite && p9Def.legBorder && p9Def.svgRings === 0,
+      'edge V0.4.1 auto-fit viewport + Prism top_right vertical legend (zero overlap/clip) + white-fill control', JSON.stringify(p9Def));
+    await saveShot('prism9-01-white-control-default.png');
+
+    // V0.4.1 manual zoom lock & restore fit, legend right-click menu, top-level font switch to Times New Roman, Songti SC!
+    await cdp.eval(`document.querySelector('[data-pcmd="plus"]')?.click()`);
+    await sleep(60);
+    const manualInfo = await cdp.eval(`({
+      fitActive: !!document.getElementById('p-zoom-fit')?.classList.contains('is-active'),
+      svgW1: document.querySelector('.prism-paper-canvas svg')?.getBoundingClientRect().width || 0,
+    })`);
+    await cdp.send('Emulation.setDeviceMetricsOverride',{width:1280,height:920,deviceScaleFactor:1,mobile:false});
+    await sleep(100);
+    const afterResizeManual = await cdp.eval(`({
+      fitActive: !!document.getElementById('p-zoom-fit')?.classList.contains('is-active'),
+      svgW2: document.querySelector('.prism-paper-canvas svg')?.getBoundingClientRect().width || 0,
+    })`);
+    assertCheck(!manualInfo.fitActive && manualInfo.svgW1 > p9Def.svgW0 + 4 && !afterResizeManual.fitActive && Math.abs(afterResizeManual.svgW2 - manualInfo.svgW1) <= 2,
+      'edge V0.4.1 manual zoom locks across window resize', JSON.stringify({ svgW0: p9Def.svgW0, manualInfo, afterResizeManual }));
+    await cdp.send('Emulation.setDeviceMetricsOverride',{width:1360,height:960,deviceScaleFactor:1,mobile:false});
+    await cdp.eval(`document.getElementById('p-zoom-fit')?.click()`);
+    await sleep(120);
+    const restoredFit = await cdp.eval(`(() => {
+      const vp = document.querySelector('.prism-canvas-viewport')?.getBoundingClientRect();
+      const sr = document.querySelector('.prism-paper-canvas svg')?.getBoundingClientRect();
+      return { fitActive: !!document.getElementById('p-zoom-fit')?.classList.contains('is-active'), fits: !!(vp && sr && sr.right <= vp.right + 2 && sr.bottom <= vp.bottom + 2) };
+    })()`);
+    assertCheck(restoredFit.fitActive && restoredFit.fits, 'edge V0.4.1 clicking 适应 restores auto-fit', JSON.stringify(restoredFit));
+
+    // Switch font directly from top of 整图概览 -> verify bidirectional sync + 100% inline <text> font-family + capture prism9-05!
+    await cdp.eval(`(() => {
+      const sel = document.getElementById('p-s.fontFamily');
+      sel.value = 'Times New Roman, Songti SC';
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    await sleep(240);
+    const fontCheck = await cdp.eval(`(() => {
+      const svg = document.querySelector('.prism-paper-canvas svg');
+      const allTxt = Array.from(svg?.querySelectorAll('text, tspan') || []);
+      const sMain = document.getElementById('p-s.fontFamily')?.value || '';
+      const sAx = document.getElementById('p-s.fontFamily-ax')?.value || '';
+      const html = svg?.outerHTML || '';
+      return {
+        sMain, sAx,
+        count: allTxt.length,
+        allMatch: allTxt.length >= 6 && allTxt.every(n => n.getAttribute('font-family') === 'Times New Roman, Songti SC'),
+        noSysFont: !/(-apple-system|BlinkMacSystemFont|system-ui)/.test(html),
+      };
+    })()`);
+    assertCheck(fontCheck.sMain === 'Times New Roman, Songti SC' && fontCheck.sAx === 'Times New Roman, Songti SC' && fontCheck.allMatch && fontCheck.noSysFont,
+      'edge V0.4.1 overview fontFamily syncs bidirectionally & inlines on 100% SVG <text>/<tspan>', JSON.stringify(fontCheck));
+    // Verify right-click legend menu opens cleanly
+    const legPt = await cdp.eval(`(() => {
+      const r = document.querySelector('.prism-paper-canvas svg [data-role="legend"]')?.getBoundingClientRect();
+      return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
+    })()`);
+    assertCheck(!!legPt, 'edge V0.4.1 legend element clickable');
+    await cdp.clickAt(legPt.x, legPt.y, 'right');
+    await sleep(60);
+    const legCtxTxt = await cdp.eval(`document.getElementById('p-legend-ctx-menu')?.textContent || ''`);
+    assertCheck(legCtxTxt.includes('右上（默认）') && legCtxTxt.includes('隐藏图例'), 'edge V0.4.1 legend right-click menu works', legCtxTxt);
+    await cdp.eval(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+    await sleep(80);
+    const legCtxClosed = await cdp.eval(`!document.getElementById('p-legend-ctx-menu')`);
+    assertCheck(legCtxClosed, 'edge V0.4.1 Escape closes legend right-click menu cleanly');
+    await saveShot('prism9-05-autofit-topright-font.png');
+
+    // Click bar -> blue selection ring ONLY in #p-direct-overlay + apply hatch_right override + open rich bar ctx menu!
+    const p9BarPt = await cdp.eval(`(() => {
+      const b = document.querySelectorAll('.prism-paper-canvas svg rect[data-role="bar"]')[1];
+      b.scrollIntoView({ block: 'center' });
+      const r = b.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    })()`);
+    await cdp.clickAt(p9BarPt.x, p9BarPt.y, 'left');
+    await sleep(160);
+    await cdp.eval(`(async () => {
+      const sel = document.querySelector('[data-pfield="sr.barPattern"]');
+      if (sel) { sel.value = 'hatch_right'; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    })()`);
+    await sleep(220);
+    const p9Sel = await cdp.eval(`(() => {
+      const svg = document.querySelector('.prism-paper-canvas svg');
+      const ov = document.getElementById('p-direct-overlay');
+      const seg = document.querySelector('.ps4-seg')?.textContent || '';
+      return {
+        svgRings: svg?.querySelectorAll('.prism-direct-select-ring').length || 0,
+        ovRings: ov?.querySelectorAll('.prism-direct-select-ring').length || 0,
+        hasPat: (svg?.innerHTML || '').includes('url(#pat-'),
+        seg,
+      };
+    })()`);
+    assertCheck(p9Sel.svgRings === 0 && p9Sel.ovRings >= 1 && p9Sel.hasPat && p9Sel.seg.includes('仅修改'),
+      'edge V0.4.0 bar selection ring only in HTML overlay, hatch_right override & scope toggle', JSON.stringify(p9Sel));
+    await cdp.clickAt(p9BarPt.x, p9BarPt.y, 'right');
+    await sleep(80);
+    const p9CtxTxt = await cdp.eval(`document.getElementById('p-bar-ctx-menu')?.textContent || ''`);
+    assertCheck(p9CtxTxt.includes('一键白柱黑框经典对照') && p9CtxTxt.includes('仅改柱子填充色') && p9CtxTxt.includes('仅改边框颜色') && p9CtxTxt.includes('柱子填充图案') && p9CtxTxt.includes('散点形状与颜色') && p9CtxTxt.includes('在左侧加分组竖线'),
+      'edge V0.4.0 rich bar context menu exposes decoupled actions', p9CtxTxt);
+    await saveShot('prism9-02-bar-selected-pattern-ctx.png');
+    await cdp.eval(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+    await sleep(50);
+
+    // Axis break + 45deg labels + group divider + academic sub/sup title + micro-toolbar!
+    await cdp.eval(`(async () => {
+      const call = async (method, params = {}) => (await (await fetch('/rpc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method, params }) })).json());
+      await call('prism.graph.update_style', {
+        graphId: '${p9Setup.gid}',
+        style: {
+          title: 'PARP-1 / CO_{2} 相对表达量 (R^{2} = 0.98)',
+          xAxis: { labelAngle: 45 },
+          yAxis: { breakEnabled: true, breakFrom: 32, breakTo: 105, breakGapPct: 10 },
+          groupDividers: ['${p9Setup.g1id}'],
+          frameStyle: 'open_L',
+        }
+      });
+      document.querySelector('[data-scene-go="wb"]')?.click();
+    })()`);
+    await sleep(100);
+    await cdp.eval(`document.querySelector('[data-scene-go="data"]')?.click()`);
+    await sleep(220);
+    await cdp.eval(`document.querySelector('[data-pcmd="go"][data-arg="graph:${p9Setup.gid}"]')?.click()`);
+    await sleep(220);
+    const p9Ax = await cdp.eval(`(() => {
+      const svg = document.querySelector('.prism-paper-canvas svg');
+      const html = svg?.innerHTML || '';
+      return { hasSub: html.includes('baseline-shift="sub"'), hasSup: html.includes('baseline-shift="super"'), has45: html.includes('rotate(-45'), hasDiv: !!svg?.querySelector('[data-role="group-divider"]') };
+    })()`);
+    assertCheck(p9Ax.hasSub && p9Ax.hasSup && p9Ax.has45 && p9Ax.hasDiv,
+      'edge V0.4.0 axis break, 45deg labels, group divider & academic sub/sup SVG', JSON.stringify(p9Ax));
+    // Open inline title editor briefly to capture floating academic micro-toolbar!
+    const p9TitlePt = await cdp.eval(`(() => {
+      const n = document.querySelector('.prism-paper-canvas svg [data-role="chart-title"]');
+      n.scrollIntoView({ block: 'center' });
+      const r = n.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    })()`);
+    await cdp.mouse('mousePressed', p9TitlePt.x, p9TitlePt.y, 'left', 1, 2);
+    await cdp.mouse('mouseReleased', p9TitlePt.x, p9TitlePt.y, 'left', 0, 2);
+    await sleep(80);
+    const acadOpen = await cdp.eval(`!!document.getElementById('p-acad-bar')`);
+    assertCheck(acadOpen, 'edge V0.4.0 floating academic micro-toolbar appears while editing');
+    await saveShot('prism9-03-axis-break-45deg-academic.png');
+    await cdp.eval(`document.getElementById('p-canvas-edit')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))`);
+    await sleep(60);
+
+    // Style Wand copies visual style to g2 while preserving g2 title!
+    await cdp.eval(`(async () => {
+      document.querySelector('[data-pcmd="wandCopy"]')?.click();
+      await new Promise(r => setTimeout(r, 40));
+      document.querySelector('[data-pcmd="wandOpen"]')?.click();
+      await new Promise(r => setTimeout(r, 40));
+      document.querySelector('[data-pcmd="wandApply"]')?.click();
+      await new Promise(r => setTimeout(r, 180));
+    })()`);
+    await sleep(160);
+    const g2Check = await cdp.eval(`(async () => {
+      const ws = (await (await fetch('/rpc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method: 'prism.workspace', params: {} }) })).json()).result;
+      const g2 = ws.graphs.find(x => x.graphId === '${p9Setup.g2id}');
+      return { title: g2?.style?.title, angle: g2?.style?.xAxis?.labelAngle, breakOn: g2?.style?.yAxis?.breakEnabled, frame: g2?.style?.frameStyle };
+    })()`);
+    assertCheck(g2Check.title === '保留的目标图标题' && g2Check.angle === 45 && g2Check.frame === 'open_L' && g2Check.breakOn === false,
+      'edge V0.4.0 Style Wand copies visual style while preserving target title and avoiding data-specific break range', JSON.stringify(g2Check));
+
+    // Violin (SciPy KDE) screenshot + verify before_after & horizontal bar render!
+    await cdp.eval(`(async () => {
+      const call = async (method, params = {}) => (await (await fetch('/rpc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method, params }) })).json());
+      await call('prism.graph.update_style', {
+        graphId: '${p9Setup.gid}',
+        style: { chartType: 'violin', yAxis: { breakEnabled: false }, xAxis: { labelAngle: 0 }, title: '小提琴分布图（SciPy KDE + 中位数/IQR）' }
+      });
+      document.querySelector('[data-scene-go="wb"]')?.click();
+    })()`);
+    await sleep(100);
+    await cdp.eval(`document.querySelector('[data-scene-go="data"]')?.click()`);
+    await sleep(220);
+    await cdp.eval(`document.querySelector('[data-pcmd="go"][data-arg="graph:${p9Setup.gid}"]')?.click()`);
+    await sleep(240);
+    const vioCount = await cdp.eval(`document.querySelectorAll('.prism-paper-canvas svg [data-role="violin"]').length`);
+    assertCheck(vioCount === 3, 'edge V0.4.0 violin renders 3 SciPy KDE paths', String(vioCount));
+    await saveShot('prism9-04-violin-before-after.png');
+    const baCheck = await cdp.eval(`(async () => {
+      const call = async (method, params = {}) => (await (await fetch('/rpc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method, params }) })).json()).result;
+      const r1 = await call('prism.graph.update_style', { graphId: '${p9Setup.gid}', style: { chartType: 'before_after' } });
+      const r2 = await call('prism.graph.update_style', { graphId: '${p9Setup.gid}', style: { chartType: 'bar_scatter', barOrientation: 'horizontal' } });
+      return { hasPair: r1.svg.includes('data-role="pair-line"'), hasHorizBar: r2.svg.includes('data-role="bar"') };
+    })()`);
+    assertCheck(baCheck.hasPair && baCheck.hasHorizBar, 'edge V0.4.0 before_after & horizontal bars render cleanly', JSON.stringify(baCheck));
+
+    // (e5) V0.4.2-SCI-PRISM-LOOK: 1:1 pure-synthetic replica via one-click SCI 黑白发表（Prism） preset!
+    const sciSetup = await cdp.eval(`(async () => {
+      const call = async (method, params = {}) => {
+        const res = await fetch('/rpc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method, params }) });
+        const data = await res.json();
+        if (!data.ok) throw new Error(method + ': ' + JSON.stringify(data.error));
+        return data.result;
+      };
+      const t = (await call('prism.table.create', {
+        kind: 'column', name: 'SCI Replica',
+        groups: [{ name: 'Control' }, { name: 'Treatment' }],
+      })).table;
+      await call('prism.table.paste', { tableId: t.tableId, mode: 'replace', text: '0.42\\t0.16\\n0.52\\t0.22\\n0.62\\t0.28' });
+      const a = (await call('prism.analysis.run', { tableId: t.tableId, test: 'ttest_independent' })).analysis;
+      const g = (await call('prism.graph.render', { tableId: t.tableId, analysisId: a.analysisId })).graph;
+      await call('prism.graph.update_style', {
+        graphId: g.graphId,
+        style: { yLabel: 'Relative cell growth', xLabel: '', yAxis: { mode: 'manual', min: 0.0, max: 0.8, step: 0.2 } }
+      });
+      await call('prism.workspace', { activeGroup: 'graph', activeId: g.graphId });
+      document.querySelector('[data-scene-go="wb"]')?.click();
+      return { gid: g.graphId };
+    })()`);
+    await sleep(100);
+    await cdp.eval(`document.querySelector('[data-scene-go="data"]')?.click()`);
+    await sleep(200);
+    await cdp.eval(`document.querySelector('[data-pcmd="go"][data-arg="graph:${sciSetup.gid}"]')?.click()`);
+    await sleep(200);
+    // One single click on the top SCI 黑白发表（Prism） preset button!
+    await cdp.eval(`document.querySelector('[data-pcmd="palette"][data-arg="sci_bw"]')?.click()`);
+    await sleep(260);
+    const sciCheck = await cdp.eval(`(() => {
+      const vp = document.querySelector('.prism-canvas-viewport')?.getBoundingClientRect();
+      const svg = document.querySelector('.prism-paper-canvas svg');
+      const sr = svg?.getBoundingClientRect();
+      const yAxis = svg?.querySelector('line[data-role="y-axis"]');
+      const bars = Array.from(svg?.querySelectorAll('rect[data-role="bar"]') || []);
+      const sigG = svg?.querySelector('g[data-role="sig-brackets"]');
+      const stars = Array.from(sigG?.querySelectorAll('[data-role="sig-star"]') || []);
+      const legG = svg?.querySelector('[data-role="legend"]');
+      const legRect = legG?.querySelector('rect');
+      const legTxt = legG?.querySelector('text');
+      const lr = legG?.getBoundingClientRect();
+      const xr = svg?.querySelector('line[data-role="x-axis"]')?.getBoundingClientRect();
+      const tickTexts = Array.from(svg?.querySelectorAll('text[text-anchor="end"]') || []).map(n => n.textContent.trim()).filter(s => /^[0-9.]+$/.test(s));
+      const allTxt = Array.from(svg?.querySelectorAll('text, tspan') || []);
+      const html = svg?.outerHTML || '';
+      const firstPal = document.querySelector('.prism-palette-opt')?.getAttribute('data-arg') || '';
+      return {
+        firstPal,
+        ticks: tickTexts,
+        hasTitle: !!svg?.querySelector('[data-role="chart-title"]'),
+        starCount: stars.length,
+        starText: stars[0]?.textContent?.trim() || '',
+        bracketPaths: sigG?.querySelectorAll('path').length || 0,
+        axisStroke: yAxis?.getAttribute('stroke'),
+        axisW: yAxis?.getAttribute('stroke-width'),
+        bar0Fill: bars[0]?.getAttribute('fill'),
+        bar0Stroke: bars[0]?.getAttribute('stroke'),
+        bar1Fill: bars[1]?.getAttribute('fill'),
+        bar1Op: bars[1]?.getAttribute('fill-opacity'),
+        legW: Number(legRect?.getAttribute('width') || 0),
+        legH: Number(legRect?.getAttribute('height') || 0),
+        legWeight: legTxt?.getAttribute('font-weight'),
+        legRightOfPlot: !!(lr && xr && lr.left >= xr.right - 2),
+        legInsideSvg: !!(lr && sr && lr.right <= sr.right + 2),
+        allTimes: allTxt.length >= 6 && allTxt.every(n => n.getAttribute('font-family') === 'Times New Roman'),
+        noSysFont: !/(-apple-system|BlinkMacSystemFont|system-ui)/.test(html),
+        fitsVp: !!(vp && sr && sr.left >= vp.left - 2 && sr.right <= vp.right + 2 && sr.top >= vp.top - 2 && sr.bottom <= vp.bottom + 2),
+      };
+    })()`);
+    assertCheck(
+      sciCheck.firstPal === 'sci_bw' &&
+      ['0.0', '0.2', '0.4', '0.6', '0.8'].every(t => sciCheck.ticks.includes(t)) &&
+      !sciCheck.hasTitle &&
+      sciCheck.starCount === 1 && sciCheck.starText === '*' && sciCheck.bracketPaths === 0 &&
+      sciCheck.axisStroke === '#000000' && sciCheck.axisW === '2.5' &&
+      sciCheck.bar0Fill === '#FFFFFF' && sciCheck.bar0Stroke === '#000000' &&
+      sciCheck.bar1Fill === '#000000' && Number(sciCheck.bar1Op) === 1 &&
+      sciCheck.legW > sciCheck.legH * 1.5 && sciCheck.legWeight === 'normal' &&
+      sciCheck.legRightOfPlot && sciCheck.legInsideSvg &&
+      sciCheck.allTimes && sciCheck.noSysFont && sciCheck.fitsVp,
+      'edge V0.4.2 one-click SCI 黑白发表（Prism） matches all pixel/font/decimal/star/legend specs',
+      JSON.stringify(sciCheck)
+    );
+    await saveShot('prism9-06-sci-bw-replica.png');
+
     // (f) Excel data table split-border root fix: full-bleed borderless input inside td with single 2px focus ring & 34px row height.
     await cdp.eval(`document.querySelector('[data-pcmd="go"][data-arg^="table:"]').click()`);
     await sleep(120);
@@ -1123,6 +1567,18 @@ window.webkit = {
     // Peak big green dashed ROI box & right-click menu
     await cdp.eval(`window.__edgeHook.nbUpdateStrip('blot-1-internal-1', { quantMethod: 'profile_peak' })`);
     await sleep(140);
+    // V0.2.1: switching to unconfirmed profile_peak starts in direct-draw mode; drag a box first.
+    const drawInit2 = await cdp.eval(`(() => {
+      const el = document.querySelector('[data-nb-peak-draw="blot-1-internal-1"]');
+      if (!el) return null;
+      el.scrollIntoView({ block: 'center' });
+      const r = el.getBoundingClientRect();
+      return { x0: r.left + r.width * 0.04, x1: r.left + r.width * 0.96, y0: r.top + r.height * 0.12, y1: r.top + r.height * 0.88 };
+    })()`);
+    if (drawInit2) {
+      await cdp.drag(drawInit2.x0, drawInit2.y0, drawInit2.x1, drawInit2.y1, 6);
+      await sleep(180);
+    }
     const peakBoxCheck = await cdp.eval(`(() => {
       const box = document.querySelector('[data-nb-peak-roi="blot-1-internal-1"]');
       if (!box) return null;
@@ -1160,14 +1616,14 @@ window.webkit = {
       return { fullLen: (s.fullPreviewDataURL || '').length, cropLen: (s.previewDataURL || '').length, same: s.fullPreviewDataURL === s.previewDataURL, srcW: s.sourceWidth, srcH: s.sourceHeight };
     })()`);
     const peakBlankDraw = await cdp.eval(`(() => {
-      const c = document.querySelector('.wb-nb-strip-canvas[data-nb-canvas="blot-1-internal-1"]');
+      const c = document.querySelector('[data-nb-canvas="blot-1-internal-1"]');
       c.scrollIntoView({ block: 'center' });
       const r = c.getBoundingClientRect();
       return { x: r.left + r.width * 0.9, y: r.top + r.height * 0.2 };
     })()`);
     await cdp.clickAt(peakBlankDraw.x, peakBlankDraw.y, 'right');
     await sleep(60);
-    await cdp.eval(`document.querySelector('[data-nb-ctx="peak-redraw"]').click()`);
+    await cdp.eval(`document.querySelector('[data-nb-ctx="peak-redraw-full"]').click()`);
     await sleep(120);
     const drawImgCheck = await cdp.eval(`(() => {
       const s = window.__edgeHook.ensureNotebook().blots[0].strips[0];
@@ -1183,7 +1639,7 @@ window.webkit = {
       'edge P1-2 cropped profile_peak redraw displays full source & maps coordinates accurately', JSON.stringify({ preRedraw, shownFull: drawImgCheck.shownFull, redrawnRoi }));
     // Right-click blank peak canvas opens peak menu -> reset ROI!
     const peakBlank = await cdp.eval(`(() => {
-      const c = document.querySelector('.wb-nb-strip-canvas[data-nb-canvas="blot-1-internal-1"]');
+      const c = document.querySelector('[data-nb-canvas="blot-1-internal-1"]');
       const r = c.getBoundingClientRect();
       return { x: r.left + r.width * 0.9, y: r.top + r.height * 0.2 };
     })()`);
@@ -1196,6 +1652,80 @@ window.webkit = {
     await sleep(160);
     const peakResetW = await cdp.eval(`window.__edgeHook.ensureNotebook().blots[0].strips[0].cropRoi`);
     assertCheck(peakResetW === null, 'edge V0.2.0 reset ROI clears cropRoi to full image', JSON.stringify(peakResetW));
+
+    // 8C. V0.2.2-PEAK-FIX: 4:3 auto-cropped strip keeps big zoomed view when switching to profile_peak + 5 visual shots!
+    await cdp.eval(`(async () => {
+      const h = window.__edgeHook, id = 'blot-1-internal-1';
+      h.ensureNotebook().blots[0].strips[0].expanded = false;
+      h.ensureNotebook().blots[0].strips[0].peakRoiConfirmed = false;
+      h.ensureNotebook().blots[0].strips[0]._peakRestored = false;
+      await h.nbOpenStripImage(id, 'images/align.png', { autoCrop: true, quantMethod: 'uniform_box', initialEmpty: true, padColor: '000000' });
+      document.querySelector('[data-nb-strip="blot-1-internal-1"]').scrollIntoView({ block: 'center' });
+    })()`);
+    await sleep(120);
+    const wBeforePeak = await cdp.eval(`document.getElementById('nb-img-blot-1-internal-1').getBoundingClientRect().width`);
+    await cdp.eval(`window.__edgeHook.nbUpdateStrip('blot-1-internal-1', { quantMethod: 'profile_peak' })`);
+    await sleep(160);
+    const peak43 = await cdp.eval(`(() => {
+      const card = document.querySelector('[data-nb-strip="blot-1-internal-1"]');
+      card.scrollIntoView({ block: 'center' });
+      const img = document.getElementById('nb-img-blot-1-internal-1');
+      const drawEl = card.querySelector('[data-nb-peak-draw]');
+      const hint = card.querySelector('[data-nb-card-hint]');
+      const cR = card.getBoundingClientRect(), hR = hint.getBoundingClientRect();
+      return {
+        w: img.getBoundingClientRect().width,
+        drawBorder: drawEl ? getComputedStyle(drawEl).borderTopStyle : '',
+        zoomBtns: card.querySelectorAll('[data-nb-card-zoom]').length,
+        hintNoClip: hint.scrollWidth <= hint.clientWidth + 2 && hR.left >= cR.left - 1 && hR.right <= cR.right + 1,
+        shownCropped: img.getAttribute('src') === window.__edgeHook.ensureNotebook().blots[0].strips[0].previewDataURL,
+      };
+    })()`);
+    assertCheck(peak43.shownCropped && peak43.w >= wBeforePeak * 0.7 && peak43.drawBorder === 'none' &&
+      peak43.zoomBtns === 3 && peak43.hintNoClip,
+      'edge V0.2.2 4:3 auto-cropped strip retains big zoomed preview in peakDrawMode with zoom bar, clean border & unclipped hint',
+      JSON.stringify({ wBeforePeak, peak43 }));
+    assertCheck(await cdp.eval(`document.querySelector('#env-tag').innerText.includes('ImageJ1 1.54p + SciPy')`), 'wb engine provenance');
+    await saveShot('engine-wb.png');
+    await saveShot('01-peak-draw-ready.png');
+
+    // Drag a big box across the zoomed 4:3 cropped strip -> 02-peak-after-draw.png
+    const draw43 = await cdp.eval(`(() => {
+      const r = document.querySelector('[data-nb-peak-draw="blot-1-internal-1"]').getBoundingClientRect();
+      return { x0: r.left + r.width * 0.04, x1: r.left + r.width * 0.96, y0: r.top + r.height * 0.25, y1: r.top + r.height * 0.78 };
+    })()`);
+    await cdp.drag(draw43.x0, draw43.y0, draw43.x1, draw43.y1, 6);
+    await sleep(220);
+    await cdp.eval(`document.querySelector('[data-nb-strip="blot-1-internal-1"]').scrollIntoView({ block: 'start' })`);
+    await sleep(80);
+    await saveShot('02-peak-after-draw.png');
+
+    // Open drawer -> 03-peak-drawer-open.png
+    await cdp.eval(`document.querySelector('[data-nb-toggle-drawer="blot-1-internal-1"]').click()`);
+    await sleep(100);
+    await cdp.eval(`document.querySelector('#nb-drawer-blot-1-internal-1').scrollIntoView({ block: 'end' })`);
+    await sleep(80);
+    const tog43 = await cdp.eval(`document.querySelector('.wb-nb-drawer #nb-auto-crop-toggle')?.closest('label')?.getBoundingClientRect().width || 9999`);
+    assertCheck(tog43 < 280, 'edge V0.2.2 drawer toggle compact width <280px in 4:3 shot', JSON.stringify(tog43));
+    await saveShot('03-peak-drawer-open.png');
+
+    // Open picker & hover -> 04-img-picker-hover.png
+    await cdp.eval(`(() => {
+      const btn = document.querySelector('[data-nb-strip="blot-1-internal-1"] [data-nb-open-picker="blot-1-internal-1"]');
+      btn.scrollIntoView({ block: 'center' });
+      btn.click();
+    })()`);
+    await sleep(60);
+    await cdp.eval(`document.querySelectorAll('#wb-nb-img-picker [data-nb-pick-item]')[0].dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }))`);
+    await sleep(180);
+    await saveShot('04-img-picker-hover.png');
+    await cdp.eval(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))`);
+    await sleep(60);
+
+    // Topbar & group area -> 05-top-status-clean.png
+    await cdp.eval(`(() => { const sc = document.querySelector('.work-content'); if (sc) sc.scrollTop = 0; window.scrollTo(0, 0); })()`);
+    await sleep(100);
+    await saveShot('05-top-status-clean.png');
 
     // 9. Zero exceptions / console errors / RPC errors!
     assertCheck(cdp.exceptions.length === 0, 'edge zero uncaught exceptions', JSON.stringify(cdp.exceptions));

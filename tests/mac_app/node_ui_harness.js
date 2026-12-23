@@ -868,7 +868,7 @@ async function replayPrism(scriptPath,storage){
     check(errors.length===errCountBefore+1 && errors[errors.length-1].message.includes('引用'),'expected dependency error captured');
     errors.pop();
     await change('test','mann_whitney');await click('run');
-    check(html().includes('内部标准库实现·待外部对拍'),'phase 2 warning');
+    check(html().includes('待外部对拍')&&html().includes('SciPy '),'phase 2 warning');
     const frozen=(await send({id:-3,method:'document.view'})).result.frozen.display;
     await click('bind');
     check((await ws()).paperBinding.analysisId&&html().includes('论文来源'),'paper bind');
@@ -1487,6 +1487,7 @@ async function replayMac09(scriptPath,storage){
     await h.nbOpenStripImage('blot-1-internal-1','images/gapdh_wb.png',{quantMethod:'profile_peak'});
     await h.nbOpenStripImage('blot-1-target-1','images/CD146_wb.png',{quantMethod:'profile_peak'});
     const nb=h.ensureNotebook();
+    await h.nbReadyResults(); h.render();
     const html2=get('stage').innerHTML;
     check(nb.blots[0].lanes.length===8&&html2.includes('GAPDH')&&html2.includes('CD146')&&html2.includes('wb-nb-preview-svg')&&html2.includes('×'),'dual strips aligned with live fold change & SVG preview');
     check(html2.includes('8/8 泳道已对齐'),'top alignment status pill');
@@ -1497,23 +1498,24 @@ async function replayMac09(scriptPath,storage){
     await h.nbUpdateStrip('blot-1-internal-1',{rotationDeg:0});
     await h.nbUpdateStrip('blot-1-target-1',{rotationDeg:0});
     // 4. Exclude one damaged well -> 7/8 aligned, control baseline recomputed instantaneously.
-    const beforeMean=h.nbComputeResults().rows[0].normalizedValue;
+    const beforeMean=(await h.nbReadyResults()).rows[0].normalizedValue;
     await d.fire('click',c.find('nbLaneToggle','1'));
-    const afterExcl=h.nbComputeResults();
+    const afterExcl=(await h.nbReadyResults());
     check(afterExcl.rows.filter(r=>!r.excluded).length===7&&Math.abs(afterExcl.rows[1].normalizedValue-beforeMean)>1e-6,'excluding damaged well recomputes live baseline');
     // Restore well 1.
     await d.fire('click',c.find('nbLaneToggle','1'));
-    check(h.nbComputeResults().rows.filter(r=>!r.excluded).length===8,'restoring damaged well');
+    check((await h.nbReadyResults()).rows.filter(r=>!r.excluded).length===8,'restoring damaged well');
     // 5. Add second target sharing GAPDH + switch denominator for phospho/total.
     await d.fire('click',c.find('action','nb-add-target'));
     const baxId=nb.blots[0].strips[2].slotId;
     await h.nbOpenStripImage(baxId,'images/Bax_wb.png',{quantMethod:'profile_peak'});
-    check(h.nbComputeResults().targetNames.includes('CD146')&&h.nbComputeResults().targetNames.includes('Bax'),'one-blot multi-target sharing internal');
+    check((await h.nbReadyResults()).targetNames.includes('CD146')&&(await h.nbReadyResults()).targetNames.includes('Bax'),'one-blot multi-target sharing internal');
     // Toggle ratio vs fold change.
     await d.fire('click',c.find('nbNorm','ratio'));
-    check(!h.nbComputeResults().useFold&&get('stage').innerHTML.includes('比值（目的/内参）'),'switch to raw ratio');
+    await h.nbReadyResults(); h.render();
+    check(!(await h.nbReadyResults()).useFold&&get('stage').innerHTML.includes('比值（目的/内参）'),'switch to raw ratio');
     await d.fire('click',c.find('nbNorm','fold_change_per_blot'));
-    check(h.nbComputeResults().useFold,'switch back to control=1');
+    check((await h.nbReadyResults()).useFold,'switch back to control=1');
     // Add p-AKT and Total-AKT on same blot and switch p-AKT denominator to Total-AKT.
     await d.fire('click',c.find('action','nb-add-target'));
     const paktId=nb.blots[0].strips[3].slotId;
@@ -1523,14 +1525,14 @@ async function replayMac09(scriptPath,storage){
     await h.nbOpenStripImage(taktId,'images/Total-AKT_wb.png',{quantMethod:'profile_peak'});
     nb.blots[0].strips[3].denominatorSlotId=taktId;
     nb.activeTargetKey='p-AKT';h.render();
-    check(h.nbComputeResults().denomName==='Total-AKT','phospho/total denominator switching');
+    check((await h.nbReadyResults()).denomName==='Total-AKT','phospho/total denominator switching');
     // 6. Add replicate blot (第 2 块胶) and merge both blots (each normalized to its own control).
     await d.fire('click',c.find('action','nb-add-blot'));
     check(nb.blots.length===2&&nb.blots[1].name==='第 2 块胶','add replicate blot');
     await h.nbOpenStripImage('blot-2-internal-1','images/gapdh_wb.png',{quantMethod:'profile_peak'});
     await h.nbOpenStripImage('blot-2-target-1','images/CD146_wb.png',{quantMethod:'profile_peak'});
     nb.activeTargetKey='CD146';
-    const merged=h.nbComputeResults();
+    const merged=(await h.nbReadyResults());
     check(merged.ok&&merged.rows.length===16&&new Set(merged.rows.map(r=>r.blotId)).size===2,'multi-blot per-blot merge yields 16 rows');
     // 7. Copy full TSV.
     await d.fire('click',c.find('action','nb-copy-tsv'));
@@ -1649,8 +1651,9 @@ async function replayMac09A(scriptPath,storage){
     const drTab1Html=d.getElementById('stage').innerHTML;
     check(drTab1Html.includes('① 调分割线与波峰')&&drTab1Html.includes('② 重新框选原图区域')&&
       !drTab1Html.includes('data-roi-viewport="blot-1-target-1"'),'drawer defaults to compact splits tab');
-    check(drTab1Html.includes('点空白处加线 · 拖线微调 · 点顶部×/右键删线')&&drTab1Html.includes('一键按当前 6 孔均分')&&
-      drTab1Html.includes('恢复自动分割')&&drTab1Html.includes('data-nb-ghost="blot-1-target-1"')&&drTab1Html.includes('wb-nb-strip-overlay'),'split-line toolbar, ghost cursor & magnified strip overlay rendered');
+    check(drTab1Html.includes('点主图或曲线空白处加线 · 拖线微调')&&drTab1Html.includes('一键按当前 6 孔均分')&&
+      drTab1Html.includes('恢复自动分割')&&drTab1Html.includes('data-nb-ghost="blot-1-target-1"')&&drTab1Html.includes('wb-nb-strip-overlay')&&
+      !drTab1Html.includes('wb-nb-drawer-strip'),'split-line toolbar, ghost cursor, single main strip overlay (zero duplicate drawer image) rendered');
     await d.fire('click',c.find('nbDrawerTab','blot-1-target-1|crop'));
     const drHtml=d.getElementById('stage').innerHTML;
     check(drHtml.includes('data-roi-viewport="blot-1-target-1"')&&drHtml.includes('data-roi-box="blot-1-target-1"')&&
@@ -1936,11 +1939,11 @@ async function replayMac11(scriptPath,storage){
     const nb=h.ensureNotebook();
     nb.blots[0].lanes=Array.from({length:6},(_,i)=>({laneIndex:i+1,group:i<3?'对照组':'实验组',included:true}));
     h.render();
-    const beforeWarn=h.nbComputeResults();
+    const beforeWarn=(await h.nbReadyResults());
     check(beforeWarn.warnings.length>0,'7 vs 6 bands initially shows alignment warning');
     // Mark band #1 of internal strip as Marker.
     await d.fire('click',c.find('nbMarker','blot-1-internal-1|1'));
-    const afterRes=h.nbComputeResults();
+    const afterRes=(await h.nbReadyResults());
     const sInt=nb.blots[0].strips[0];
     check(sInt.markerBandNumbers.length===1&&sInt.markerBandNumbers[0]===1,'Marker band #1 recorded');
     check(h.nbAllStripBands(sInt)[0].isMarker&&h.nbAllStripBands(sInt)[1].laneIndex===1,'remaining bands auto-renumbered starting at L1');
@@ -1955,7 +1958,7 @@ async function replayMac11(scriptPath,storage){
     check(JSON.stringify(reo.result.wbNotebook.blots[0].strips[0].markerBandNumbers)==='[1]','markerBandNumbers restored from state.json');
     h.acceptProject({...reo.result,files:created.result.files});
     await h.nbRestoreStrips(reo.result.projectId);
-    check(h.nbComputeResults().rows.length===6&&h.ensureNotebook().blots[0].strips[0].markerBandNumbers[0]===1,'reopen preserves Marker alignment');
+    check((await h.nbReadyResults()).rows.length===6&&h.ensureNotebook().blots[0].strips[0].markerBandNumbers[0]===1,'reopen preserves Marker alignment');
     // 3. Send to Prism -> single unified 导出 ▾ button replacing scattered DPI/PNG/PDF/SVG/copy buttons!
     await h.nbSendToPrism();
     const gHtml=d.getElementById('stage').innerHTML;
@@ -2174,7 +2177,7 @@ async function replayMac11A(scriptPath,storage){
       document:{addEventListener(){},querySelector:()=>null,getElementById:()=>null},
       window:{innerWidth:1280,innerHeight:760,addEventListener(){},matchMedia:()=>({matches:false})}};
     vm.runInNewContext(prismSrc,isoCtx);
-    const pUtil=isoCtx.window.createPrism({state:{scene:'other'},beginDrag:()=>false,call:async()=>({}),esc:s=>String(s),$:()=>null,render:()=>{},showError:()=>{},configureStats:()=>{},toast:()=>{}});
+    const pUtil=isoCtx.window.createPrism({state:{scene:'other'},beginDrag:()=>false,call:async(method,params)=>(await send(method,params)).result,esc:s=>String(s),$:()=>null,render:()=>{},showError:()=>{},configureStats:()=>{},toast:()=>{}});
     const pBR=pUtil.computePopoverPos({left:1180,top:700,right:1210,bottom:724},248,304,1280,760);
     check(pBR.left+248<=1268&&pBR.top<700,'computePopoverPos clamps right edge and flips above near bottom');
     const pTL=pUtil.computePopoverPos({left:2,top:10,right:32,bottom:34},248,304,1280,760);
@@ -2250,7 +2253,7 @@ async function replayMac11B(scriptPath,storage){
       document:{addEventListener(){},querySelector:()=>null,getElementById:()=>null,querySelectorAll:()=>[]},
       window:{innerWidth:1280,innerHeight:760,addEventListener(){},matchMedia:()=>({matches:false})}};
     vm.runInNewContext(prismSrc,isoCtx);
-    const pUtil=isoCtx.window.createPrism({state:{scene:'other'},beginDrag:()=>false,call:async()=>({}),esc:s=>String(s),$:()=>null,render:()=>{},showError:()=>{},configureStats:()=>{},toast:()=>{}});
+    const pUtil=isoCtx.window.createPrism({state:{scene:'other'},beginDrag:()=>false,call:async(method,params)=>(await send(method,params)).result,esc:s=>String(s),$:()=>null,render:()=>{},showError:()=>{},configureStats:()=>{},toast:()=>{}});
     const posTitle=pUtil.computeCanvasEditPos({left:460,top:110,width:280,height:24},'chart-title',1280,760);
     check(posTitle.width>=344&&Math.abs((posTitle.left+posTitle.width/2)-600)<=1&&posTitle.top===106,'chart-title centered, wide enough, aligned above text');
     const posX=pUtil.computeCanvasEditPos({left:560,top:740,width:160,height:20},'x-axis-title',1280,760);
@@ -2273,7 +2276,7 @@ async function replayMac11B(scriptPath,storage){
     check(fRight.length===1&&fRight[0].value===18,'fill handle horizontal arithmetic sequence 2,10 -> 18');
     const fConst=pUtil.computeFillEdits(sampleT,{rMin:1,rMax:1,cMin:2,cMax:2},{rMin:1,rMax:4,cMin:2,cMax:2});
     check(fConst.map(e=>e.value).join(',')==='7,7,7','fill handle single cell repeats 7,7,7');
-    const stats=pUtil.computeSelectionStats(sampleT,{rMin:1,rMax:2,cMin:0,cMax:1});
+    const stats=await pUtil.computeSelectionStats(sampleT,{rMin:1,rMax:2,cMin:0,cMax:1});
     check(stats.count===4&&stats.sum===13&&Math.abs(stats.mean-3.25)<1e-9,'selection stats count/sum/mean exact');
     // 3. Full DOM integration against live packaged bridge.
     const {hooked:h,document:d,controls:c,window:win,sandbox:sb}=await run(path.join(resources,'Web/app.js'),storage);
@@ -2316,6 +2319,8 @@ async function replayMac11B(scriptPath,storage){
     }
     check(d.getElementById('pctd-1:0').classList.contains('is-active-cell'),'anchor 1:0 marked is-active-cell');
     // Live Excel selection stats for 1,2,3,4,5,6 -> count=6, mean=3.5, sum=21!
+    for(let i=0;i<100&&!d.getElementById('p-sel-stats-wrap').innerHTML.includes('计数: 6');i++)
+      await new Promise(resolve=>setTimeout(resolve,5));
     const statsHtml=d.getElementById('p-sel-stats-wrap').innerHTML;
     check(statsHtml.includes('计数: 6')&&statsHtml.includes('均值: 3.5')&&statsHtml.includes('求和: 21'),'bottom bar live selection stats exact');
     // Right-click inside existing range preserves range and renders full Excel menu!
@@ -2465,11 +2470,12 @@ async function replayMac12(scriptPath,storage){
     check(Math.abs(sInt.profile.suggestedRotationDeg)>0.5,'tilted internal strip exposes suggestedRotationDeg');
     check(sTgt.profile.bands[2].saturatedWarning===true,'saturated lane flagged with saturatedWarning');
     // 2. Dual-line cards (raw net grayscale + ratio pill) + overexposure badge + rich TSV export.
+    await h.nbReadyResults(); h.render();
     const html1=d.getElementById('stage').innerHTML;
     check(html1.includes('净灰度')&&html1.includes('÷ 内参')&&html1.includes('归1'),'dual-line card displays raw net grayscale and ratio capsule');
     check(html1.includes('过曝'),'overexposure warning badge rendered');
     check(html1.includes('wb-nb-ubox-ring')&&html1.includes('wb-nb-box-overlay'),'uniform box and upper/lower background rings overlaid');
-    const res1=h.nbComputeResults();
+    const res1=(await h.nbReadyResults());
     check(res1.tsv.includes('测量模式')&&res1.tsv.includes('位深')&&res1.tsv.includes('框坐标(x,y,w,h)')&&res1.tsv.includes('背景均值')&&res1.tsv.includes('饱和占比%'),'TSV includes full box/ring/saturation provenance columns');
     // 3. One-stop workbench controls all on Tab 1 + pure visual sliders never alter netIntDen!
     await d.fire('click',c.find('nbToggleDrawer','blot-1-internal-1'));
@@ -2518,7 +2524,7 @@ async function replayMac12(scriptPath,storage){
     // 5. Cross-strip horizontal drift warning when target normCx shifts > 12%.
     const origCx=sTgt.profile.bands[0].normCx;
     sTgt.profile.bands[0].normCx=Math.min(0.95,origCx+0.25);
-    const driftRes=h.nbComputeResults();
+    const driftRes=(await h.nbReadyResults());
     check(driftRes.warnings.some(w=>w.includes('横向位置可能错位')),'cross-strip horizontal drift >12% warns user');
     sTgt.profile.bands[0].normCx=origCx;
     // 6. Full persistence roundtrip via wb_notebook.save -> project.open.
@@ -2930,7 +2936,7 @@ async function replayMac12B(scriptPath,storage){
     await h.nbRenameGroup('实验组','TreatP1');
     const savedCtrlTmp=nbP1.controlGroup;
     nbP1.controlGroup='';
-    const resP1=h.nbComputeResults();
+    const resP1=(await h.nbReadyResults());
     check(resP1.controlGroup==='NC','P1-3 default control prefers renamed builtin NC over Ctrl');
     nbP1.controlGroup=savedCtrlTmp;
     const ncRow=resP1.rows.find(r=>r.group==='NC');
@@ -2945,7 +2951,7 @@ async function replayMac12B(scriptPath,storage){
     check(p1Blot.lanes.length>0 && p1Blot.lanes[0].group==='NC' && p1Blot.lanes[p1Blot.lanes.length-1].group==='TreatP1',
       'P1-3 new blot default lanes inherit renamed builtin NC and TreatP1');
     // Check fold-change normalization = 1.0 on NC rows
-    const fcRows=h.nbComputeResults();
+    const fcRows=(await h.nbReadyResults());
     const ncMean=fcRows.groups.find(g=>g.name==='NC')?.mean;
     check(fcRows.controlGroup==='NC' && Math.abs((ncMean||0)-1.0)<1e-6,'P1-3 fold-change normalizes to NC=1.0');
     // RPC failure rollback test
