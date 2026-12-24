@@ -2522,7 +2522,7 @@ class MacRuntime:
             raise NotADirectoryError(errno.ENOTDIR, "exports")
         return directory
 
-    def export_save_asset(self, params=None):
+    def export_save_asset(self, params=None, *, rpc=False):
         self._require_project()
         params = dict(params or {})
         if not self.project_id or params.get("projectId") != self.project_id:
@@ -2533,11 +2533,21 @@ class MacRuntime:
         width_mm = float(params.get("widthMm") or 85.0)
         svg_text = str(params.get("svg") or "")
         data_b64 = str(params.get("dataBase64") or "")
+        legacy = False
+        if fmt == "pdf":
+            data_b64 = params.get("pdfBase64",params.get("dataBase64")) or ""
+            # Legacy direct helper calls explicitly request the offline SVG renderer.
+            legacy = not rpc and "pdfBase64" not in params and params.get("dataBase64") == ""
+            if not legacy and (not isinstance(data_b64, str) or not data_b64.strip()):
+                raise RuntimeErrorResponse("validation_failed", "PDF 导出失败，缺少有效的原生 PDF 数据", "pdf_export_failed")
         try:
             exports_dir = self._exports_dir()
             result = save_export_asset(exports_dir, fmt=fmt, name=name, dpi=dpi,
-                                       width_mm=width_mm, svg_text=svg_text, data_base64=data_b64)
+                                       width_mm=width_mm, svg_text=svg_text, data_base64=data_b64,
+                                       allow_offline_pdf=legacy)
         except ValueError as exc:
+            if fmt == "pdf":
+                raise RuntimeErrorResponse("validation_failed", "PDF 导出失败，文件数据无效或不完整", "pdf_export_failed") from None
             raise RuntimeErrorResponse("validation_failed", "导出文件无效：%s" % str(exc), "export_failed")
         except OSError as exc:
             raise self._export_error(exc) from None
@@ -3596,6 +3606,15 @@ class MacRuntime:
 
     def dispatch(self, method, params):
         params = params if isinstance(params, dict) else {}
+        if method in {"updater.status", "updater.prefs", "updater.check",
+                      "updater.verify_and_stage", "updater.apply"}:
+            from runtime import app_updater
+            try:
+                if not hasattr(self, "_updater"):
+                    self._updater = app_updater.Updater()
+                return self._updater.dispatch(method, params)
+            except app_updater.UpdateError as exc:
+                raise RuntimeErrorResponse(exc.code, str(exc), details=exc.details, recoverable=True) from None
         routes = {
             "cloud.detect": lambda: self.cloud_call(method, params),
             "cloud.status": lambda: self.cloud_call(method, params),
@@ -3656,7 +3675,7 @@ class MacRuntime:
             "wb_slot.sync_blot": lambda: self.wb_slot_sync_blot(params),
             "wb_slot.send_to_prism": lambda: self.wb_slot_send_to_prism(params),
             "wb_notebook.save": lambda: self.wb_notebook_save(params),
-            "export.save_asset": lambda: self.export_save_asset(params),
+            "export.save_asset": lambda: self.export_save_asset(params, rpc=True),
             "image.roi": lambda: self.image_roi(params.get("x"), params.get("y"),
                                                 params.get("width"), params.get("height"),
                                                 params.get("kind", "rectangle"), params.get("points")),

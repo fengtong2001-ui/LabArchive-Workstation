@@ -6,12 +6,15 @@ import io
 import json
 import os
 import secrets
+import math
+import re
+from decimal import Decimal, InvalidOperation
 from copy import deepcopy
 
 from editors.prism import ColumnTable
 from editors.prism.layouts import GroupedTable, XYTable
 
-KINDS = dict(column=ColumnTable, grouped=GroupedTable, xy=XYTable)
+KINDS = dict(column=ColumnTable, contingency=ColumnTable, grouped=GroupedTable, xy=XYTable)
 KEY = dict(table="tables", analysis="analyses", graph="graphs", figure="figures")
 METRIC_PRIORITY = {
     "wb": ["peakAUC", "foldChange", "normRatio", "ratio", "netIntDen"],
@@ -69,6 +72,9 @@ def now_iso():
 
 
 TEST_LABELS = {
+    "contingency_test": "列联表检验",
+    "welch_anova": "Welch 单因素方差分析",
+    "shapiro_wilk": "Shapiro–Wilk 正态性检验",
     "one_way_anova_fixed_samples": "单因素方差分析",
     "one_way_anova": "单因素方差分析",
     "two_way_anova_balanced": "双因素方差分析",
@@ -124,6 +130,9 @@ def create(p):
         raise ValueError("invalid_table_name")
     if type(p.get("initialRows",6)) is not int or not 1<=p.get("initialRows",6)<=500:
         raise ValueError("invalid_row")
+    fmt = p.get("entryFormat","replicates")
+    if fmt not in ("replicates","mean_sd_n") or (fmt=="mean_sd_n" and k!="column"):
+        raise ValueError("汇总数据只支持列式表")
     groups = p.get("groups") or [dict(name="A"),dict(name="B")]
     args = uid("table"), name
     if k=="xy":
@@ -131,18 +140,42 @@ def create(p):
                         y_columns=p.get("yColumns") or [dict(name="Y")])
     elif k=="grouped":
         table = GroupedTable(*args, groups=[dict(g, subcolumns=g.get("subcolumns",["Rep 1","Rep 2"])) for g in groups])
-    elif k=="column":
+    elif k in ("column","contingency"):
         table = ColumnTable(*args)
         for i,g in enumerate(groups,1):
             table.ensure_column("group-%04d"%i,g["name"])
     else:
         raise ValueError("invalid_kind")
-    return dict(tableId=args[0], name=name, kind=k, layout=table.snapshot(), rowCount=p.get("initialRows",6),
+    labels = {}
+    count = p.get("initialRows",6)
+    if fmt=="mean_sd_n":
+        labels,count = {"1":"Mean","2":"SD","3":"N"},3
+    elif k=="contingency":
+        labels = p.get("rowLabels",{})
+        if isinstance(labels,list):
+            labels = {str(i):v for i,v in enumerate(labels,1)}
+        count = p.get("initialRows",len(labels) or 2)
+        if not isinstance(labels,dict) or not 1<=count<=500 or any(
+                not str(i).isdigit() or not 1<=int(i)<=count or not isinstance(v,str)
+                or not v.strip() or len(v)>80 for i,v in labels.items()):
+            raise ValueError("无效的列联表行名")
+        labels = {str(i):v.strip() for i,v in labels.items()}
+    return dict(tableId=args[0], name=name, kind=k, layout=table.snapshot(), rowCount=count,
+                entryFormat=fmt, **({"rowLabels":labels} if labels else {}),
                 source=dict(kind="manual"), diagnostics=[], updatedAt=now_iso())
 
 
 def finish(t):
     l=t["layout"]
+    t.setdefault("entryFormat","replicates")
+    if t["kind"]=="contingency":
+        labels=t.setdefault("rowLabels",{})
+        for i in range(1,t["rowCount"]+1):
+            labels.setdefault(str(i),"行 "+str(i))
+    if t["entryFormat"]=="mean_sd_n":
+        if t["rowCount"]>3:
+            raise ValueError("汇总表仅含 Mean、SD、N 三行")
+        t.update(rowCount=3,rowLabels={"1":"Mean","2":"SD","3":"N"})
     t["columns"]=columns(l)
     t.setdefault("analysisIds",[])
     t.setdefault("graphIds",[])
@@ -152,10 +185,19 @@ def finish(t):
             raise ValueError("duplicate_group_name")
     for cid,col in l["cells"].items():
         for row,c in col.items():
+            v=c["value"]
+            if t["kind"]=="contingency" and (type(v) not in (int,float) or v<0 or not float(v).is_integer()):
+                raise ValueError("列联表频数必须是非负整数")
+            if t["entryFormat"]=="mean_sd_n" and (type(v) not in (int,float) or
+                    (row=="2" and v<0) or (row=="3" and (v<2 or not float(v).is_integer()))):
+                raise ValueError("均值必须为数字，SD 不得为负，N 必须是至少为 2 的整数")
             pos=cid+":"+row
             c.update(state="excluded" if c["excluded"] else "value",valueType="text" if isinstance(c["value"],str) else "number",
                      sourceRef=t.get("refs",{}).get(pos),excludedReason=t.get("reasons",{}).get(pos) if c["excluded"] else None)
-    t["inputDigest"]=digest([l,t["rowCount"],t.get("rowLabels")])
+    inputs=[l,t["rowCount"],t.get("rowLabels")]
+    if t["kind"]=="contingency" or t["entryFormat"]!="replicates":
+        inputs.extend([t["kind"],t["entryFormat"]])
+    t["inputDigest"]=digest(inputs)
     t["documentVersion"]="v"+t["inputDigest"][:16]
     cells=[v for c in l["cells"].values() for v in c.values()]
     t["excludedCount"]=sum(c["excluded"] for c in cells)
@@ -183,14 +225,14 @@ def refresh_binding(state):
         if (t and a.get("status") == "ok" and a.get("resultVersion")
                 and b["inputDigest"] == t["inputDigest"] and isinstance(pv, (int, float))
                 and not isinstance(pv, bool) and 0 <= pv <= 1):
-            b.update(pValue=pv, resultVersion=a["resultVersion"], stars=stars(pv), stale=False)
+            b.update(pValue=pv, resultVersion=a["resultVersion"], stars=stars(pv, a["params"].get("alpha", .05)), stale=False)
     state["paperBinding"] = b
 
 
 def invalidate(a, t, diagnostic, status="error"):
     a.update(status=status, inputDigest=t["inputDigest"], tableVersion=t["documentVersion"],
              resultVersion=None, groupSummaries=[], diagnostics=[diagnostic], values={},
-             headline={}, comparisons=[], summaryTable=[], curveFit=None, resultDigest=None)
+             headline={}, assumptions=None, notices=[], comparisons=[], summaryTable=[], curveFit=None, resultDigest=None)
 
 
 def restore(state):
@@ -252,7 +294,7 @@ class Workspace:
         if not b.get("analysisId") or b.get("stale", True):
             return None
         a=find(self.state["analyses"],"analysisId",b["analysisId"])
-        return dict(b,ok=True,method=a["test"],parameters=a["params"],values=a["values"],
+        return dict(b,ok=True,method=a["engineProvenance"]["method"],parameters=a["params"],values=a["values"],
                     groupSummaries=a["groupSummaries"], unverifiedExternal=a["unverifiedExternal"],
                     unverifiedNote=a["unverifiedNote"])
 
@@ -264,7 +306,10 @@ class Workspace:
             src,dst=(self.undo,self.redo) if m=="undo" else (self.redo,self.undo)
             if not src:
                 raise ValueError("no_history")
-            s=deepcopy(src[-1])
+            snapshot, action = src[-1]
+            s=deepcopy(snapshot)
+            out["undoneAction" if m=="undo" else "redoneAction"] = action
+            out["focus"] = dict(s["activeSelection"])
         elif m=="legacy":
             s["paperBinding"]=dict(analysisId=None)
         elif m=="prism.workspace":
@@ -286,9 +331,10 @@ class Workspace:
             self.save(s)
             if m in ("undo","redo"):
                 src.pop()
-                dst.append(self.state)
+                dst.append((self.state, action))
             else:
-                self.undo=(self.undo+[self.state])[-30:]
+                action = p.get("op") or p.get("action") or m
+                self.undo=(self.undo+[(self.state, action)])[-30:]
                 self.redo=[]
             self.state=s
         from runtime.prism_svg import all_palettes
@@ -350,8 +396,17 @@ def structure(t,op,q):
     if not isinstance(name,str) or not name.strip() or len(name)>80:
         raise ValueError("invalid_table_name")
     cells=l["cells"]
+    if t.get("entryFormat")=="mean_sd_n" and op in ("insert_row","add_rows","remove_row","rename_row"):
+        raise ValueError("汇总表的 Mean、SD、N 行固定，请调整数据列")
     if op=="rename_table":
         t["name"]=l["name"]=name
+    elif op=="rename_row":
+        row, label = q.get("rowIndex"), q.get("label")
+        if type(row) is not int or not 1 <= row <= t["rowCount"]:
+            raise ValueError("invalid_row")
+        if not isinstance(label,str) or not label.strip() or len(label)>80:
+            raise ValueError("invalid_row_label · 行名须为 1 至 80 个字符")
+        t.setdefault("rowLabels", {})[str(row)] = label.strip()
     elif op=="add_rows":
         n=q.get("count",1)
         if not 1<=n<=500:
@@ -385,14 +440,20 @@ def structure(t,op,q):
         if "subcolumn" in op:
             items=find(l["groups"],"groupId",q["groupId"])["subcolumns"]
             key="subcolumnId"
-        elif t["kind"]=="column":
+        elif t["kind"] in ("column","contingency"):
             items,key=l["columns"],"id"
         elif t["kind"]=="xy":
             items,key=l["ySeries"],"seriesId"
         else:
             items,key=l["groups"],"groupId"
         if op in ("reorder_groups","reorder_subcolumns"):
-            ids=q.get("groupIds") or q["subcolumnIds"]
+            ids=q.get("groupIds",q.get("subcolumnIds"))
+            if ids is None:
+                src,dst=q.get("fromIndex"),q.get("toIndex")
+                if any(type(i) is not int or not 0<=i<len(items) for i in (src,dst)):
+                    raise ValueError("invalid_order")
+                ids=[g[key] for g in items]
+                ids.insert(dst,ids.pop(src))
             if sorted(ids)!=sorted(g[key] for g in items):
                 raise ValueError("invalid_order")
             items[:]=[find(items,key,i) for i in ids]
@@ -424,10 +485,36 @@ def structure(t,op,q):
             g["order"]=i
 
 
+_SCI = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)[eE][+-]?[0-9]+")
+
+
+def _normalize_scalar(value):
+    if isinstance(value, float) and not math.isfinite(value):
+        raise ValueError("invalid_number · 数值必须有限")
+    if not isinstance(value, str):
+        return value
+    token = value.strip()
+    if re.fullmatch(r"[+-]?(?:nan|inf(?:inity)?)", token, re.I):
+        raise ValueError("invalid_number · 数值必须有限")
+    if _SCI.fullmatch(token):
+        try:
+            number = Decimal(token)
+        except InvalidOperation:
+            raise ValueError("invalid_number · 科学计数法超出范围") from None
+        if not number:
+            return "0"
+        if not math.isfinite(float(number)) or not float(number):
+            raise ValueError("invalid_number · 科学计数法超出范围")
+        return format(number, "f")
+    if re.fullmatch(r"-?[0-9]+(?:\.[0-9]+)?",token) and not math.isfinite(float(token)):
+        raise ValueError("invalid_number · 数值超出范围")
+    return value
+
+
 def edit(t,op,p,out):
     l=t["layout"]
     if op=="structure":
-        structure(t,p["op"],p.get("payload",{}))
+        structure(t,p["op"],p.get("payload",p))
         KINDS[t["kind"]].from_snapshot(l)
         return
     def key(c):
@@ -443,11 +530,11 @@ def edit(t,op,p,out):
         if p.get("mode")=="replace":
             start,r=0,1
             l.update(rows=[],cells={cid:{} for cid in ids})
-            t.update(rowCount=1,refs={},reasons={},rowLabels={})
+            t.update(rowCount=1,refs={},reasons={},rowLabels=t.get("rowLabels",{}) if t["kind"]=="contingency" else {})
         lines=list(csv.reader(io.StringIO(text),delimiter="\t" if "\t" in text or "," not in text else ","))
         width=max(map(len,lines))
         if p.get("mode")=="replace":
-            if t["kind"]=="column":
+            if t["kind"] in ("column","contingency"):
                 l["columns"]=l["columns"][:width]
             elif t["kind"]=="xy" and width>1:
                 l["ySeries"]=l["ySeries"][:width-1]
@@ -465,6 +552,7 @@ def edit(t,op,p,out):
                         c["name"]=name
         if not lines:
             raise ValueError("empty_paste_payload")
+        lines=[[_normalize_scalar(v) for v in row] for row in lines]
         edits=[dict(row=j,columnId=ids[i],value=v.strip() or None) for j,row in enumerate(lines,r) for i,v in enumerate(row,start)]
     else:
         edits=p["cells" if op=="exclude" else "edits"]
@@ -478,7 +566,7 @@ def edit(t,op,p,out):
         if type(r) is not int or not 1<=r<=100000:
             raise ValueError("invalid_row")
         if cid not in ids:
-            raise ValueError(dict(xy="unknown_xy_column",grouped="unknown_subcolumn",column="unknown_group")[t["kind"]])
+            raise ValueError(dict(xy="unknown_xy_column",grouped="unknown_subcolumn",column="unknown_group",contingency="unknown_group")[t["kind"]])
         t["rowCount"]=max(t["rowCount"],r)
         pos=cid+":"+str(r)
         if e.get("groupId") and e.get("subcolumnId") and not any(c[0]==cid and c[2]==e["groupId"] for c in columns(l)):
@@ -489,10 +577,19 @@ def edit(t,op,p,out):
             t.setdefault("reasons",{})[pos]=p.get("reason") if p["action"]=="exclude" else None
             {"exclude":table.exclude_cell,"include":table.include_cell,"clear":table.clear_cell}[p["action"]](cid,r)
         elif not bulk:
-            table.set_cell_value(cid,r,e["value"] if e["value"]!="" else None,e.get("valueType"))
+            value = _normalize_scalar(e["value"])
+            if e.get("valueType")=="number" and isinstance(value,str) and value:
+                from editors.prism.table import parse_input_scalar
+                value = parse_input_scalar(value)
+            if t["kind"]=="contingency" and (isinstance(value,bool) or
+                    (e.get("valueType")=="number" and isinstance(value,str) and value)):
+                raise ValueError("列联表频数必须是非负整数")
+            table.set_cell_value(cid,r,value if value!="" else None,e.get("valueType"))
         if op!="exclude" or p["action"]=="clear":
             t.get("refs",{}).pop(pos,None)
             t.get("reasons",{}).pop(pos,None)
+    if t["kind"]=="contingency":
+        t["rowLabels"]={i:v for i,v in t.get("rowLabels",{}).items() if int(i)<=t["rowCount"]}
     t["layout"]=table.snapshot()
     out.update(changedCount=len(edits),cellsWritten=len(edits),textCellsKept=sum(
         isinstance(table.cell_value(key(e),e["row"]),str) for e in edits))
@@ -739,13 +836,10 @@ def update(s,k,op,p,rows,out,root):
                 raise ValueError("analysis_not_found")
             used_by_graphs=sum(1 for g in s["graphs"] if g.get("analysisId")==a["analysisId"])
             is_paper=s["paperBinding"].get("analysisId")==a["analysisId"]
-            if used_by_graphs or is_paper:
-                refs=[]
-                if is_paper:
-                    refs.append("第 3 步论文动态字段")
-                if used_by_graphs:
-                    refs.append(f"{used_by_graphs} 张科研图表")
-                raise ValueError(f"该分析仍被 {'、'.join(refs)} 引用，请先解除引用后再删除")
+            if used_by_graphs:
+                raise ValueError(f"该分析仍被 {used_by_graphs} 张科研图表引用，请先解除引用后再删除")
+            if is_paper:
+                s["paperBinding"] = dict(analysisId=None)
             analyses.remove(a)
             for t in tables:
                 t["analysisIds"]=[v["analysisId"] for v in analyses if v["tableId"]==t["tableId"]]

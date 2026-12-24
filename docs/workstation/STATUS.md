@@ -2,7 +2,7 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-23。工程任务已验收 43/53。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-23。工程任务已验收 43/56。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
@@ -16,7 +16,7 @@
 
 通过条件　两平台独立跑 S1–S5；WinUI、安装、中文输入和路径均有实机证据
 
-其他可推进项　STAB-01、V050-CLOUD-SYNC
+其他可推进项　STAB-01、V050-CLOUD-SYNC、V061-PRISM-FIX、V062-PRISM-SCI-UPGRADE、V063-GITHUB-AUTO-UPDATE
 
 直接后续项（仍需核对全部依赖）　REL-01
 
@@ -77,6 +77,9 @@
 | Mac | V030-AUTH-STATS | V0.3.0-AUTH-STATS 构建 29 | 无 | BLOCKED | 无获准的真实 WB 图片副本，离线验证 PARTIAL。 |
 | Mac | V031-AUTH-IMAGEJ | V0.3.1-AUTH-IMAGEJ 构建 30 | 无 | BLOCKED | 本轮仅允许合成夹具与无头验证，真实图及剪贴板未验。 |
 | Mac | V050-CLOUD-SYNC | V0.5.0-CLOUD-SYNC 构建 36 | 无 | REVIEW | Orca 施工会话 |
+| Mac | V061-PRISM-FIX | V0.6.1-PRISM-FIX 构建 40 | 无 | REVIEW | 奶蛙（V0.6.1 Phase 2/2） |
+| Mac | V062-PRISM-SCI-UPGRADE | V0.6.2-PRISM-SCI-UPGRADE 构建 41 | 无 | REVIEW | 奶蛙（V0.6.2 Phase 2/2） |
+| Mac | V063-GITHUB-AUTO-UPDATE | V0.6.3-GITHUB-AUTO-UPDATE 构建 42 | 无 | REVIEW | 奶蛙（V0.6.3 Phase 2/2） |
 
 ## 交付和复验条件
 
@@ -601,3 +604,33 @@ Edge 像素门禁、四道净灰度、响应时限与真实图复核
 范围　本地云盘复制校验、WebDAV 三路同步、凭据隔离、归档页和打包
 
 [evidence/V0.5.0-CLOUD-SYNC/README.md](evidence/V0.5.0-CLOUD-SYNC/README.md)　[evidence/V0.5.0-CLOUD-SYNC/cloud.json](evidence/V0.5.0-CLOUD-SYNC/cloud.json)　[evidence/V0.5.0-CLOUD-SYNC/01-run-tests.txt](evidence/V0.5.0-CLOUD-SYNC/01-run-tests.txt)　[evidence/V0.5.0-CLOUD-SYNC/protected.log](evidence/V0.5.0-CLOUD-SYNC/protected.log)　[evidence/V0.5.0-CLOUD-SYNC/edge.log](evidence/V0.5.0-CLOUD-SYNC/edge.log)
+
+### V061-PRISM-FIX　V0.6.1-PRISM-FIX 构建 40
+
+prism_p0_checks、run_tests、124 项无头 Edge、362 基线零改动、严格签名、架构与文档检查通过
+
+接续动作　由肥鱼在宿主机补跑真实图与隔离剪贴板终验；另获授权后再验可见 WKWebView 与真实 IME。
+
+范围　页脚去幽灵 P、统计表右对齐与汉化、分组行改名与 32px 表头、严格 PDF、7 层与新后端字段对接、死代码清理与 7 张合成对比图
+
+[evidence/V0.6.1-PRISM-FIX/README.md](evidence/V0.6.1-PRISM-FIX/README.md)　[evidence/V0.6.1-PRISM-FIX/01-run-tests.json](evidence/V0.6.1-PRISM-FIX/01-run-tests.json)　[evidence/V0.6.1-PRISM-FIX/01-run-tests.txt](evidence/V0.6.1-PRISM-FIX/01-run-tests.txt)　[evidence/V0.6.1-PRISM-FIX/screenshots/v061-01-analysis-aligned.png](evidence/V0.6.1-PRISM-FIX/screenshots/v061-01-analysis-aligned.png)　[evidence/V0.6.1-PRISM-FIX/screenshots/v061-02a-beforeafter-visible.png](evidence/V0.6.1-PRISM-FIX/screenshots/v061-02a-beforeafter-visible.png)　[evidence/V0.6.1-PRISM-FIX/screenshots/v061-02b-xy-log-visible.png](evidence/V0.6.1-PRISM-FIX/screenshots/v061-02b-xy-log-visible.png)　[evidence/V0.6.1-PRISM-FIX/screenshots/v061-03-broken-axis-notice.png](evidence/V0.6.1-PRISM-FIX/screenshots/v061-03-broken-axis-notice.png)　[evidence/V0.6.1-PRISM-FIX/screenshots/v061-04-sci-above-bar-clean.png](evidence/V0.6.1-PRISM-FIX/screenshots/v061-04-sci-above-bar-clean.png)　[evidence/V0.6.1-PRISM-FIX/screenshots/v061-05-grouped-row-titles-brackets.png](evidence/V0.6.1-PRISM-FIX/screenshots/v061-05-grouped-row-titles-brackets.png)　[evidence/V0.6.1-PRISM-FIX/screenshots/v061-06-inspector-color-footer.png](evidence/V0.6.1-PRISM-FIX/screenshots/v061-06-inspector-color-footer.png)
+
+### V062-PRISM-SCI-UPGRADE　V0.6.2-PRISM-SCI-UPGRADE 构建 41
+
+prism_v062_checks、prism_p0_checks、run_tests、131 项无头 Edge、362 基线零改动、深度严格签名、架构与文档检查通过
+
+接续动作　由肥鱼在宿主机补跑真实图与隔离剪贴板终验；另获授权后再验可见 WKWebView、真实 IME 与外部云盘。
+
+范围　列联表与 Fisher/卡方、前提体检卡、Welch ANOVA、单双侧与配对容错、4PL 置信带、Mean+SD+N 与拖拽列序、右栏 4 页签瘦身、拼版首屏与 Equalize、Type III Sum 编码协同重打包与 6 张合成截图
+
+[evidence/V0.6.2-PRISM-SCI-UPGRADE/README.md](evidence/V0.6.2-PRISM-SCI-UPGRADE/README.md)　[evidence/V0.6.2-PRISM-SCI-UPGRADE/01-run-tests.json](evidence/V0.6.2-PRISM-SCI-UPGRADE/01-run-tests.json)　[evidence/V0.6.2-PRISM-SCI-UPGRADE/01-run-tests.txt](evidence/V0.6.2-PRISM-SCI-UPGRADE/01-run-tests.txt)　[evidence/V0.6.2-PRISM-SCI-UPGRADE/screenshots/v062-01-contingency-fisher.png](evidence/V0.6.2-PRISM-SCI-UPGRADE/screenshots/v062-01-contingency-fisher.png)　[evidence/V0.6.2-PRISM-SCI-UPGRADE/screenshots/v062-02-assumptions-welch.png](evidence/V0.6.2-PRISM-SCI-UPGRADE/screenshots/v062-02-assumptions-welch.png)　[evidence/V0.6.2-PRISM-SCI-UPGRADE/screenshots/v062-03-4pl-ciband.png](evidence/V0.6.2-PRISM-SCI-UPGRADE/screenshots/v062-03-4pl-ciband.png)　[evidence/V0.6.2-PRISM-SCI-UPGRADE/screenshots/v062-04-mean-sd-n-table.png](evidence/V0.6.2-PRISM-SCI-UPGRADE/screenshots/v062-04-mean-sd-n-table.png)　[evidence/V0.6.2-PRISM-SCI-UPGRADE/screenshots/v062-05-inspector-compact-1280.png](evidence/V0.6.2-PRISM-SCI-UPGRADE/screenshots/v062-05-inspector-compact-1280.png)　[evidence/V0.6.2-PRISM-SCI-UPGRADE/screenshots/v062-06-layout-equalize-preview.png](evidence/V0.6.2-PRISM-SCI-UPGRADE/screenshots/v062-06-layout-equalize-preview.png)
+
+### V063-GITHUB-AUTO-UPDATE　V0.6.3-GITHUB-AUTO-UPDATE 构建 42
+
+updater_checks、edge_v063_updater_verify、prism_v062_checks、prism_p0_checks、run_tests、362 基线零改动、深度严格签名、架构与文档检查通过
+
+接续动作　由肥鱼终验并按需打标签发布；另获授权后再验真实 GitHub 下载替换重启、真实 WB 原图与隔离剪贴板。
+
+范围　顶栏更新红点、启动静默检查、毛玻璃软件更新抽屉（防 XSS 日志、三段进度、离线温和提示、跳过与偏好开关、⌘K 入口）、升版重打包签名 0.6.3 构建 42 与 3 张纯合成无头 Edge 截图
+
+[evidence/V0.6.3-GITHUB-AUTO-UPDATE/README.md](evidence/V0.6.3-GITHUB-AUTO-UPDATE/README.md)　[evidence/V0.6.3-GITHUB-AUTO-UPDATE/01-run-tests.json](evidence/V0.6.3-GITHUB-AUTO-UPDATE/01-run-tests.json)　[evidence/V0.6.3-GITHUB-AUTO-UPDATE/01-run-tests.txt](evidence/V0.6.3-GITHUB-AUTO-UPDATE/01-run-tests.txt)　[evidence/V0.6.3-GITHUB-AUTO-UPDATE/screenshots/v063-01-topbar-update-badge-1280.png](evidence/V0.6.3-GITHUB-AUTO-UPDATE/screenshots/v063-01-topbar-update-badge-1280.png)　[evidence/V0.6.3-GITHUB-AUTO-UPDATE/screenshots/v063-02-updater-drawer-available.png](evidence/V0.6.3-GITHUB-AUTO-UPDATE/screenshots/v063-02-updater-drawer-available.png)　[evidence/V0.6.3-GITHUB-AUTO-UPDATE/screenshots/v063-03-updater-progress-state.png](evidence/V0.6.3-GITHUB-AUTO-UPDATE/screenshots/v063-03-updater-progress-state.png)

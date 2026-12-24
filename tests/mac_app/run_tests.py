@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline integration and package verification for V0.5.2-BLIND-POLISH (v0.5.2).
+"""Offline integration and package verification for V0.6.3-GITHUB-AUTO-UPDATE (v0.6.3).
 
 All document fixtures and mutations are confined to TemporaryDirectory roots.
 The test launches the packaged Python bridge directly, never launches the .app GUI.
@@ -27,7 +27,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 APP = ROOT / "构建" / "mac-app" / "实验档案工作站.app"
 BRIDGE = APP / "Contents" / "Resources" / "AppRuntime" / "runtime" / "mac_bridge.py"
-EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "V0.5.2-BLIND-POLISH"
+EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "V0.6.3-GITHUB-AUTO-UPDATE"
 LEGACY_EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "MAC-APP-02"
 PROTECTED_BASELINE = LEGACY_EVIDENCE / "00-protected-baseline.json"
 PY_ASSERTION_COUNT = 0
@@ -2419,8 +2419,12 @@ def run_mac10_scenarios(client, tmp_root):
                   "@media (max-width: 1000px)", ".project-empty-recent"):
         require(token in app_css, "missing MAC-APP-10 CSS rule: " + token)
     app_js = (ROOT / "hosts/mac/web/app.js").read_text(encoding="utf-8")
-    require("`.labarchive_workstation`" not in app_js, "accidental tagged template literal in renderArchive must be gone")
-    require("仅保存到工作站草稿区" in app_js and "备份并安全更新原件" in app_js, "renderArchive human-friendly wording missing")
+    require("`.labarchive_workstation`" not in app_js, "accidental tagged template literal must be gone")
+    require("function renderPaper(" not in app_js and "function renderArchive(" not in app_js,
+            "retired renderPaper/renderArchive dead code should be removed in V0.6.1")
+    prism_js = (ROOT / "hosts/mac/web/prism.js").read_text(encoding="utf-8")
+    require("待外部对拍" not in prism_js and "兼容旧视图" not in prism_js,
+            "retired 待外部对拍 and 兼容旧视图 strings must be gone from prism.js")
     require('stroke="#172033"' not in app_js, "nbPreviewSvg hardcoded dark error bar color must be replaced")
 
     swift_src = (ROOT / "hosts/mac/HostApp.swift").read_text(encoding="utf-8")
@@ -2461,8 +2465,10 @@ def run_mac11_scenarios(client, tmp_root):
     require(struct.pack(">II", 11811, 11811) in png300_bytes and struct.pack(">II", 23622, 23622) in png600_bytes,
             "PNG pHYs chunk must encode 300/600 DPI")
 
-    pdf1 = client.call("export.save_asset", {"projectId": project["projectId"], "format": "pdf", "name": "图A", "dpi": 300, "widthMm": 175, "svg": sample_svg})
-    pdf2 = client.call("export.save_asset", {"projectId": project["projectId"], "format": "pdf", "name": "图A", "dpi": 300, "widthMm": 175, "svg": sample_svg})
+    from runtime.export_assets import svg_to_vector_pdf
+    pdf_b64 = base64.b64encode(svg_to_vector_pdf(sample_svg, 175)).decode("ascii")
+    pdf1 = client.call("export.save_asset", {"projectId": project["projectId"], "format": "pdf", "name": "图A", "dpi": 300, "widthMm": 175, "svg": sample_svg, "pdfBase64": pdf_b64})
+    pdf2 = client.call("export.save_asset", {"projectId": project["projectId"], "format": "pdf", "name": "图A", "dpi": 300, "widthMm": 175, "svg": sample_svg, "dataBase64": pdf_b64})
     pdf_bytes = (proj_dir / pdf1["savedPath"]).read_bytes()
     require(pdf_bytes.startswith(b"%PDF-") and b"/MediaBox" in pdf_bytes and b"%%EOF" in pdf_bytes, "invalid PDF structure")
     require(pdf1["savedPath"] != pdf2["savedPath"] and pdf2["fileName"].endswith("-2.pdf"), "PDF non-overwrite suffix failed")
@@ -2862,7 +2868,8 @@ def release_checks(client, root):
                               ("pdf", base64.b64encode(b"%PDF-1.4\n%%EOF").decode(), p["projectId"]),
                               ("png", ink, "other"), ("png", ink, None)):
         res = client.raw("export.save_asset", {"format": fmt, "projectId": pid, "dataBase64": payload})
-        require(not res["ok"] and res["error"]["reason"] == ("project_changed" if pid != p["projectId"] else "export_failed"),
+        expected_reason = "project_changed" if pid != p["projectId"] else ("pdf_export_failed" if fmt == "pdf" else "export_failed")
+        require(not res["ok"] and res["error"]["reason"] == expected_reason,
                 "invalid export accepted or wrong reason")
     outputs = []
     def export_one():
@@ -3195,7 +3202,6 @@ def check_selection_and_inputs(web):
                 require(rules.get((selector,prop)) == expected, "selection policy mismatch: "+selector+" "+prop)
     sources = {name:(web/name).read_text() for name in ("app.html","app.js","prism.js")}
     require('class="prism-selectable"' in sources["prism.js"] and
-            'class="doc-paper"' in sources["app.js"] and 'class="file-item copy-text"' in sources["app.js"] and
             'class="metric-value copy-text"' in sources["app.js"], "copyable content missing")
     counts = {}
     for name,source in sources.items():
@@ -3238,8 +3244,8 @@ def check_frontend_and_arch():
             "global theme preference is not persisted/applied")
     require("theme-toggle" in html and 'data-theme-value="light"' in html and 'data-theme-value="dark"' in html,
             "global light/dark theme controls are missing")
-    require(".work-grid.is-solo" in unified and "is-solo" in js,
-            "paper single-column state is missing or coupled to step 2")
+    require(".work-grid.is-solo" in unified,
+            "paper single-column CSS rule missing in read-only unified-theme.css")
     require("--canvas-bg" in unified and ".img-canvas-mat" in unified,
             "neutral ImageJ canvas exception is missing")
     require("background: transparent" in css,
@@ -3271,8 +3277,9 @@ def check_frontend_and_arch():
     require("host.importImages" in js and "导入图片" in js,
             "step 1 native image import entry point is missing")
     require('data-scene-go="wb"' in html and 'data-scene-go="data"' in html and
-            'data-scene-go="paper"' in html and 'data-scene-go="archive"' in html,
-            "four workbench steps were not preserved")
+            'data-scene-go="paper"' not in html and 'data-scene-go="archive"' not in html and
+            'cloud-drawer-bg' in html and 'cloud-panel' in html,
+            "pure two-core studio topbar and cloud drawer must be wired")
     require("btn-qa" in html and "qa-pop" in html and "btn-qa-close" in html,
             "collapsible right-side QA rehearsal panel is missing")
     copied_v26 = {"unified-theme.css": sha(unified_path), "design-tokens.json": sha(tokens_path)}
@@ -3325,6 +3332,13 @@ def check_frontend_and_arch():
     require(edge_result.get("pass") is True and len(edge_result.get("checks", [])) >= 51 and
             all(edge_result.get("alignment", {}).get(key) is True for key in ("saved", "errorShown")),
             "Headless Edge verification incomplete")
+    upd_edge_run = subprocess.run([node, str(ROOT / "tests/mac_app/edge_v063_updater_verify.js"), str(APP)],
+                                  cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=60)
+    require(upd_edge_run.returncode == 0, "Updater Edge verification failed: " + upd_edge_run.stderr)
+    upd_edge_result = json.loads(upd_edge_run.stdout)
+    require(upd_edge_result.get("pass") is True and len(upd_edge_result.get("checks", [])) >= 10,
+            "Updater Edge verification incomplete")
+    edge_result["updaterEdge"] = upd_edge_result
 
     cb_result = {"result":"SKIPPED","reason":"clipboard excluded"}
     if os.environ.get("LABARCHIVE_TEST_ISOLATED_PASTEBOARD") == "1":
@@ -3361,6 +3375,7 @@ def check_frontend_and_arch():
     routes_source = (ROOT / "runtime/mac_bridge.py").read_text(encoding="utf-8")
     route_names = set(re.findall(r'^\s+"([a-z][a-z0-9_.]+)":\s*(?:lambda|self\.)',
                                  routes_source, flags=re.MULTILINE))
+    route_names |= set(re.findall(r'"(updater\.[a-z0-9_]+)"', routes_source))
     frontend_names = set(re.findall(r"(?:call|request)\(['\"]([a-z][a-z0-9_.]+)['\"]", js))
     native_names = {"ping", "project.summary", "project.files", "grid.open", "grid.view", "grid.edit",
                     "stats.view", "stats.set_welch", "stats.configure", "image.open", "image.roi", "image.measure",
@@ -3493,14 +3508,14 @@ def check_packaged_resources():
     require(not (resources / "ImageJ" / "jdk-21").exists(), "packaged app must NOT bundle jdk-21")
     require(sha(web / "prism-ux-v2.9.css") == sha(ROOT / "docs/workstation/ui/v2.9-prism-ux/prism-ux-v2.9.css"),
             "packaged prism-ux-v2.9.css differs from design source")
-    for name in ("image_channels.py", "sample_images.py", "mac_bridge.py", "wb_box_quant.py", "export_assets.py", "gel_profile.py", "wb_pairing.py", "user_presets.py", "prism_workspace.py", "prism_stats_ext.py", "authoritative_stats.py", "prism_svg.py", "cloud_sync.py", "webdav_sync.py"):
+    for name in ("image_channels.py", "sample_images.py", "mac_bridge.py", "wb_box_quant.py", "export_assets.py", "gel_profile.py", "wb_pairing.py", "user_presets.py", "prism_workspace.py", "prism_stats_ext.py", "authoritative_stats.py", "prism_svg.py", "cloud_sync.py", "webdav_sync.py", "app_updater.py"):
         require((runtime / name).is_file() and sha(runtime / name) == sha(ROOT / "runtime" / name),
                 "final app package runtime resource differs from source: " + name)
     require(sha(runtime.parent / "editors/grid/batch.py") == sha(ROOT / "editors/grid/batch.py"),
             "packaged batch editor differs from source")
     plist = json.loads(subprocess.check_output(
         ["/usr/bin/plutil", "-convert", "json", "-o", "-", str(APP / "Contents/Info.plist")]))
-    require(plist["CFBundleShortVersionString"] == "0.5.2" and plist["CFBundleVersion"] == "38",
+    require(plist["CFBundleShortVersionString"] == "0.6.3" and plist["CFBundleVersion"] == "42",
             "wrong version or build number in sealed app")
     require(plist.get("CFBundleIconFile") == "AppIcon",
             "CFBundleIconFile must be AppIcon in Info.plist")
@@ -3508,11 +3523,11 @@ def check_packaged_resources():
             "CFBundleIconName must be AppIcon in Info.plist")
     plist_text = (APP / "Contents/Info.plist").read_text(encoding="utf-8")
     version_match = re.search(r"<key>CFBundleShortVersionString</key>\s*<string>([^<]+)</string>", plist_text)
-    require(version_match is not None and version_match.group(1) == "0.5.2",
-            "final app bundle version is not 0.5.2")
+    require(version_match is not None and version_match.group(1) == "0.6.3",
+            "final app bundle version is not 0.6.3")
     provenance = json.loads((resources / "build-provenance.json").read_text(encoding="utf-8"))
-    require(provenance.get("task") == "V0.5.2-BLIND-POLISH" and provenance.get("ui") == "V0.5.2",
-            "final app provenance is not V0.5.2-BLIND-POLISH/V0.5.2")
+    require(provenance.get("task") == "V0.6.3-GITHUB-AUTO-UPDATE" and provenance.get("ui") == "V0.6.3",
+            "final app provenance is not V0.6.3-GITHUB-AUTO-UPDATE/V0.6.3")
     return {"webAssets": ["app.html", "app.js", "app.css", "app-icon.png", "prism.js", "prism-workbench.css", "prism-ux-v2.9.css", "prism-studio-v4.css", "unified-theme.css", "design-tokens.json"],
             "appIconIcnsBytes": icns.stat().st_size, "appIconMagic": "icns",
             "bundleIconFile": plist.get("CFBundleIconFile"), "webIconSize": [icon_w, icon_h],
@@ -3589,7 +3604,7 @@ def redact(text):
 def main():
     global PY_ASSERTION_COUNT
     PY_ASSERTION_COUNT = 0
-    evidence = {"task": "V0.5.2-BLIND-POLISH", "python": subprocess.check_output(
+    evidence = {"task": "V0.6.3-GITHUB-AUTO-UPDATE", "python": subprocess.check_output(
         ["/usr/bin/python3", "--version"], text=True).strip(), "checks": []}
     EVIDENCE.mkdir(parents=True, exist_ok=True)
     build = subprocess.run([str(ROOT / "hosts/mac/build-app.sh"), str(APP)], cwd=str(ROOT),
@@ -3604,6 +3619,24 @@ def main():
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     require(export.returncode == 0, "export_fix_checks.py failed: " + export.stdout[-3000:])
     evidence["exportFix"] = {"exit": export.returncode, "output": export.stdout.strip()}
+    prism_p0 = subprocess.run(
+        [sys.executable, str(ROOT / "tests/mac_app/prism_p0_checks.py")],
+        cwd=ROOT, env=dict(os.environ, PYTHONPATH=str(ROOT), PYTHONDONTWRITEBYTECODE="1"),
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    require(prism_p0.returncode == 0, "prism_p0_checks.py failed: " + prism_p0.stdout[-3000:])
+    evidence["prismP0"] = {"exit": prism_p0.returncode, "output": prism_p0.stdout.strip()[-2000:]}
+    prism_v062 = subprocess.run(
+        [sys.executable, str(ROOT / "tests/mac_app/prism_v062_checks.py")],
+        cwd=ROOT, env=dict(os.environ, PYTHONPATH=str(ROOT), PYTHONDONTWRITEBYTECODE="1"),
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    require(prism_v062.returncode == 0, "prism_v062_checks.py failed: " + prism_v062.stdout[-3000:])
+    evidence["prismV062"] = {"exit": prism_v062.returncode, "output": prism_v062.stdout.strip()[-2000:]}
+    updater_run = subprocess.run(
+        [sys.executable, str(ROOT / "tests/mac_app/updater_checks.py")],
+        cwd=ROOT, env=dict(os.environ, PYTHONPATH=str(ROOT), PYTHONDONTWRITEBYTECODE="1"),
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    require(updater_run.returncode == 0, "updater_checks.py failed: " + updater_run.stdout[-3000:])
+    evidence["updaterChecks"] = {"exit": updater_run.returncode, "output": updater_run.stdout.strip()[-2000:]}
     evidence["imageJV2"] = json.loads(subprocess.check_output(
         [sys.executable, str(ROOT/"tests/mac_app/imagej_v2_checks.py")],
         cwd=ROOT, env=dict(os.environ,PYTHONPATH=str(ROOT),PYTHONDONTWRITEBYTECODE="1"), text=True))
@@ -3650,8 +3683,8 @@ def main():
     evidence["limitations"]=["headless only, no visible WKWebView or hardware IME checks",
         "scientific Python runtime, no external Prism comparison",
         "no print review, publication layout and extreme numeric tails require independent review"]
-    evidence["version"]="0.5.2"
-    evidence["buildNumber"]=38
+    evidence["version"]="0.6.3"
+    evidence["buildNumber"]=42
     require('"imagejNetIntDenReconciliation":' not in json.dumps(evidence),
             "private per-band WB reconciliation array leaked into public evidence JSON")
     if frontend["clipboardHarness"]["result"] != "PASS":
@@ -3664,9 +3697,13 @@ def main():
     result_json = EVIDENCE / "01-run-tests.json"
     result_txt = EVIDENCE / "01-run-tests.txt"
     result_json.write_text(redact(json.dumps(evidence, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")
-    lines = ["V0.5.2-BLIND-POLISH offline integration tests: " + status,
-             "Version 0.5.2 / build 38",
-             "V0.5.2-BLIND-POLISH backend: in-place WB->Prism reuse, saveAsNew clone, Chinese default analysis name, blank DOCX, sentState: PASS",
+    lines = ["V0.6.3-GITHUB-AUTO-UPDATE offline integration tests: " + status,
+             "Version 0.6.3 / build 42",
+             "updater_checks.py: PASS (exit %d)" % evidence["updaterChecks"]["exit"],
+             "V0.6.3 updater Edge UI: %d checks PASS (topbar zero overflow, silent offline, zero XSS, progress 0%%->65%%, cancel, prefs, Cmd+K)" % len(frontend["edgeHeadless"]["updaterEdge"]["checks"]),
+             "prism_v062_checks.py: PASS (exit %d)" % evidence["prismV062"]["exit"],
+             "prism_p0_checks.py: PASS (exit %d)" % evidence["prismP0"]["exit"],
+             "V0.6.0 backend compatibility: WB->Prism reuse, saveAsNew clone, Chinese analysis name, blank DOCX, sentState: PASS",
              "export_fix_checks.py: PASS (exit %d)" % evidence["exportFix"]["exit"],
              "Python: " + evidence["python"],
              "Build exit: %d" % evidence["build"]["exit"],
@@ -3768,11 +3805,11 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except Exception as exc:
         EVIDENCE.mkdir(parents=True, exist_ok=True)
-        failure = {"task": "V0.5.2-BLIND-POLISH", "version": "0.5.2", "buildNumber": 38, "result": "FAIL", "error": redact(str(exc)),
+        failure = {"task": "V0.6.3-GITHUB-AUTO-UPDATE", "version": "0.6.3", "buildNumber": 42, "result": "FAIL", "error": redact(str(exc)),
                    "traceback": redact(__import__("traceback").format_exc())}
         (EVIDENCE / "01-run-tests.json").write_text(
             json.dumps(failure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        (EVIDENCE / "01-run-tests.txt").write_text("V0.5.2-BLIND-POLISH offline integration tests: FAIL\n" +
+        (EVIDENCE / "01-run-tests.txt").write_text("V0.6.3-GITHUB-AUTO-UPDATE offline integration tests: FAIL\n" +
                                                     redact(str(exc)) + "\n", encoding="utf-8")
         print(json.dumps(failure, ensure_ascii=False, indent=2), file=sys.stderr)
         raise SystemExit(1) from None

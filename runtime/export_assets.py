@@ -1,6 +1,6 @@
 """Validate rendered PNG/PDF assets and publish them without overwrites.
 
-PNG requires actual raster data. PDF retains the offline SVG primitive renderer.
+PNG requires actual raster data. Offline SVG-to-PDF conversion requires explicit opt-in by the legacy helper.
 """
 from __future__ import annotations
 
@@ -263,7 +263,8 @@ def svg_to_vector_pdf(svg_text: str, width_mm: float = 85.0) -> bytes:
 
 
 def save_export_asset(exports_dir: Path, fmt: str, name: str, dpi: int = 300,
-                      width_mm: float = 85.0, svg_text: str = "", data_base64: str = ""):
+                      width_mm: float = 85.0, svg_text: str = "", data_base64: str = "",
+                      *, allow_offline_pdf: bool = False):
     fmt_clean = str(fmt or "png").lower()
     if fmt_clean not in ("png", "pdf"):
         raise ValueError("不支持的导出格式：" + fmt_clean)
@@ -293,14 +294,19 @@ def save_export_asset(exports_dir: Path, fmt: str, name: str, dpi: int = 300,
     else:
         if data_base64:
             raw = data_base64.split(",", 1)[1] if data_base64.startswith("data:") and "," in data_base64 else data_base64
-            pdf_bytes = base64.b64decode(raw, validate=True)
-        else:
+            try:
+                pdf_bytes = base64.b64decode(raw, validate=True)
+            except ValueError as exc:
+                raise ValueError("pdf_export_failed · PDF 数据编码无效") from exc
+        elif allow_offline_pdf:
             pdf_bytes = svg_to_vector_pdf(svg_text, width_mm)
+        else:
+            raise ValueError("pdf_export_failed · 缺少原生 PDF 数据")
         match = re.search(rb"startxref\s+(\d+)\s+%%EOF\s*\Z", pdf_bytes)
         if not (pdf_bytes.startswith(b"%PDF-") and match and
                 re.match(rb"(xref\s|\d+\s+\d+\s+obj\b)", pdf_bytes[int(match[1]):]) and
                 b"/Root" in pdf_bytes and b"endobj" in pdf_bytes and b"endstream" in pdf_bytes):
-            raise ValueError("PDF 文件不完整")
+            raise ValueError("pdf_export_failed · PDF 文件不完整")
         out_path = _publish(exports_dir, base, ".pdf", pdf_bytes)
         return {
             "savedPath": "exports/" + out_path.name,

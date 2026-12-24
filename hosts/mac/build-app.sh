@@ -55,8 +55,8 @@ cat > "$CONTENTS/Info.plist" <<'PLIST'
   <key>CFBundleIdentifier</key><string>org.labarchive.workstation</string>
   <key>CFBundleName</key><string>实验档案工作站</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.5.2</string>
-  <key>CFBundleVersion</key><string>38</string>
+  <key>CFBundleShortVersionString</key><string>0.6.3</string>
+  <key>CFBundleVersion</key><string>42</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleIconName</key><string>AppIcon</string>
   <key>LSMinimumSystemVersion</key><string>12.0</string>
@@ -66,7 +66,7 @@ cat > "$CONTENTS/Info.plist" <<'PLIST'
 PLIST
 
 cat > "$RES/build-provenance.json" <<'JSON'
-{"task":"V0.5.2-BLIND-POLISH","source":"offline-local-worktree","runtime":"python3","ui":"V0.5.2","imageEngine":"ImageJ1 1.54p","prismEngine":"Prism9 7-Layer Studio + SCI BW Replica Preset + Above-Bar Stars + Compact Aspect + Aligned Decimals","wbProfile":"Unified Zoomable Peak/Box Canvas + Unclipped Hint Bar + Clean Draw Mode + Compact Drawer Toggle + Hover Thumbnail Picker","export":"Unified Export Menu + White-Paper Context Menu + Native Vector(PDF+SVG+PNG) & Bitmap(PNG+TIFF+pHYs) Clipboard","table":"Seamless In-Chart Text Edit + Direct Canvas Manipulation + Excel-Grade Continuous Grid","rotation":"ImageProcessor.rotate(double) + native channel"}
+{"task":"V0.6.3-GITHUB-AUTO-UPDATE","source":"offline-local-worktree","runtime":"python3","ui":"V0.6.3","imageEngine":"ImageJ1 1.54p","prismEngine":"Prism9 7-Layer Studio + Contingency/Welch/Assumptions/4PL-CI/Mean-SD-N + 4-Tab Compact Inspector + Equalize Figure Layout","updater":"GitHub Releases Auto-Update + Native URLSession Progress + SHA-256/Codesign Verify + Atomic RENAME_SWAP","wbProfile":"Unified Zoomable Peak/Box Canvas + Unclipped Hint Bar + Clean Draw Mode + Compact Drawer Toggle + Hover Thumbnail Picker","export":"Unified Export Menu + White-Paper Context Menu + Native Vector(PDF 1pt+SVG+PNG) & Bitmap(PNG+TIFF+pHYs) Clipboard","table":"Seamless In-Chart Text Edit + Direct Canvas Manipulation + Excel-Grade Continuous Grid + Column Drag Reorder","rotation":"ImageProcessor.rotate(double) + native channel"}
 JSON
 
 /usr/bin/codesign --force --deep --sign - --timestamp=none "$APP"
@@ -74,7 +74,7 @@ JSON
 
 if [ -e "$OUTPUT" ]; then
   if [ ! -f "$OUTPUT/Contents/Resources/build-provenance.json" ] || \
-    ! /usr/bin/grep -Eq '"task":"(V0[.]5[.]2-BLIND-POLISH|V0[.]5[.]1-UX-CLARITY|V0[.]5[.]0-CLOUD-SYNC|V0[.]4[.]4-APP-ICON|V0[.]4[.]3-EXPORT-FIX|V0[.]4[.]2-SCI-PRISM-LOOK|V0[.]4[.]1-FIT-LEGEND-FONT|V0[.]4[.]0-PRISM9-STUDIO|V0[.]3[.]1-AUTH-IMAGEJ|V0[.]3[.]0-AUTH-STATS|V0[.]2[.]2-PEAK-FIX|V0[.]2[.]1-PEAK-UX-THUMB|V0[.]2[.]0-DIRECT-UX|V0[.]1[.]2-PEAK-ALIGN|V0[.]1[.]1-PERF-PEAK|V0[.]1-RELEASE|MAC-APP-(0([123]|3B|4A|5|5A|6|7|8|9|9A)|1[01][AB]?|12[ABC]?|13))"' "$OUTPUT/Contents/Resources/build-provenance.json"; then
+    ! /usr/bin/grep -Eq '"task":"(V0[.]6[.]3-GITHUB-AUTO-UPDATE|V0[.]6[.]2-PRISM-SCI-UPGRADE|V0[.]6[.]1-PRISM-FIX|V0[.]6[.]0-PURE-MEASUREMENT-STUDIO|V0[.]5[.]2-BLIND-POLISH|V0[.]5[.]1-UX-CLARITY|V0[.]5[.]0-CLOUD-SYNC|V0[.]4[.]4-APP-ICON|V0[.]4[.]3-EXPORT-FIX|V0[.]4[.]2-SCI-PRISM-LOOK|V0[.]4[.]1-FIT-LEGEND-FONT|V0[.]4[.]0-PRISM9-STUDIO|V0[.]3[.]1-AUTH-IMAGEJ|V0[.]3[.]0-AUTH-STATS|V0[.]2[.]2-PEAK-FIX|V0[.]2[.]1-PEAK-UX-THUMB|V0[.]2[.]0-DIRECT-UX|V0[.]1[.]2-PEAK-ALIGN|V0[.]1[.]1-PERF-PEAK|V0[.]1-RELEASE|MAC-APP-(0([123]|3B|4A|5|5A|6|7|8|9|9A)|1[01][AB]?|12[ABC]?|13))"' "$OUTPUT/Contents/Resources/build-provenance.json"; then
     echo "Refusing to replace an application without this task's provenance: $OUTPUT" >&2
     exit 4
   fi

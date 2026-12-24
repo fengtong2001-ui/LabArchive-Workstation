@@ -1,5 +1,17 @@
 # 交接日志
 
+## 2026-12-24　V0.6.3-GITHUB-AUTO-UPDATE 构建 42，待复核
+
+完成 Phase 2/2 GitHub 自动更新前端 UI（极简顶栏 `更新` / 红点 `● v0.7.0` 入口且 1180×760 与 1280×800 零溢出、启动延迟静默检查离线零打扰、`⌘K` 入口、毛玻璃右侧滑出「软件更新」抽屉含防 XSS 纯 `textContent` 日志渲染、三段式进度条与取消、离线/失败中文提示、跳过与自动检查偏好持久化及静态底栏 `前往 GitHub 发布页`），移除抽屉内层重复 `backdrop-filter` 避免 Edge 嵌套合成器崩溃，补齐 `CDPClient` 断开/超时保护并拆分 `edge_v063_updater_verify.js` 独立运行，严格深度签名 `0.6.3` 构建 `42`。`updater_checks`、`edge_v063_updater_verify`（13/13）、`prism_v062_checks`、`prism_p0_checks`、`export_fix_checks`、`imagej_v2_checks`、`cloud_sync_checks`、`authoritative_checks` 全 `0`，`run_tests` PARTIAL（`2`，跳过私图与隔离剪贴板）、6,868 Python 断言、131+13 项无头 Edge、42 项耗时红线、362 基线零改动与 `check_deps`（0 违规）全绿；见[证据与 3 张纯合成截图](evidence/V0.6.3-GITHUB-AUTO-UPDATE/README.md)。未访问真实外网、未 commit/push/release。当前 WIN-01 不变。
+
+## 2026-12-23　V0.6.2-PRISM-SCI-UPGRADE 构建 41，待复核
+
+完成 Phase 2/2 科研能力升级（列联表/Fisher 与卡方、Shapiro-Wilk/Levene 体检卡、Welch ANOVA、单双侧与配对容错、4PL 约束与 95% 置信带、Mean+SD+N 汇总直录与拖拽列序、右栏 4 页签瘦身、拼版首屏预览与 Equalize/拼版字体），协同验证并完整重打包大狗嚼修复的双因素 Type III ANOVA `Sum` 对比编码（平衡 2×2 恢复 `SS_row=18/F=9`、`SS_col=50/F=25`），同时同步 `prism_checks.py` 配对容错与 `<path data-role="ci-band">`、修复 Edge `stdout` 管道阻塞与 `saveShot` 超时重试，严格深度签名 `0.6.2` 构建 `41`。`prism_v062_checks`、`prism_p0_checks`、`export_fix_checks`、`imagej_v2_checks`、`cloud_sync_checks`、`authoritative_checks` 全 `0`，`run_tests` PARTIAL（`2`，跳过私图与隔离剪贴板）、6,863 Python 断言、131 项无头 Edge、42 项耗时红线、362 基线零改动与 `check_deps`（0 违规）全绿；见[证据与 6 张纯合成截图](evidence/V0.6.2-PRISM-SCI-UPGRADE/README.md)。下一步由肥鱼跑宿主机终验。当前 WIN-01 不变，未提交或发布。
+
+## 2026-12-23　V0.6.1-PRISM-FIX 构建 40，待复核
+
+完成 Phase 2/2 前端全部 P0/P1 修复（页脚去幽灵 P、统计表右对齐/η²/全汉化/去 `待外部对拍`、分组表行标题 `rename_row` 与 32px 粘性表头、严格 PDF 失败报错、`sigAboveBarScope`/双因素 `comparisonScope`/`notices`/真实中文撤销提示/`sr.visible` 与线条样式、右栏真实渲染色、右键不劫持、Toast 左下避让、`Esc` 清编辑态、死代码与 `兼容旧视图` 清理），重打包严格签名 `0.6.1` 构建 `40`。`prism_p0_checks` 10/10、`run_tests` PARTIAL（2，跳过私图与隔离剪贴板）、6,846 Python 断言、124 项无头 Edge、42 项耗时红线、362 基线零改动与 `check_deps` 全绿；见[证据与 7 张纯合成对比截图](evidence/V0.6.1-PRISM-FIX/README.md)。下一步由肥鱼补跑宿主机终验。当前 WIN-01 不变，未提交或发布。
+
 ## 2026-12-23　V0.5.0-CLOUD-SYNC 构建 36，待复核
 
 第 4 步接入系统云盘迁移与 WebDAV 手动同步，冲突另存远端副本。总测 PARTIAL（2），私图和系统剪贴板按要求跳过。回环双项目、无头 Edge 与签名见[证据、边界和撤回](evidence/V0.5.0-CLOUD-SYNC/README.md)。下一步复核隔离验证，另获授权后测试真实钥匙串、云盘与实体双机。当前 WIN-01 不变，未提交或发布。

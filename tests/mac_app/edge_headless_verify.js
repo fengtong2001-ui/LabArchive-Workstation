@@ -102,6 +102,12 @@ class CDPClient {
       this.ws = ws;
       ws.addEventListener('open', resolve, { once: true });
       ws.addEventListener('error', reject, { once: true });
+      ws.addEventListener('close', () => {
+        for (const [id, p] of this.pending.entries()) {
+          this.pending.delete(id);
+          p.reject(new Error('CDP WebSocket closed while awaiting command ' + id));
+        }
+      });
       ws.addEventListener('message', ev => {
         const msg = JSON.parse(String(ev.data));
         if (msg.id) {
@@ -121,11 +127,27 @@ class CDPClient {
       });
     });
   }
-  send(method, params = {}) {
+  send(method, params = {}, timeoutMs = 20000) {
     const id = ++this.seq;
     return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
-      this.ws.send(JSON.stringify({ id, method, params }));
+      const timer = setTimeout(() => {
+        if (this.pending.has(id)) {
+          this.pending.delete(id);
+          const hint = params?.expression ? ' expr=' + String(params.expression).slice(0, 80).replace(/\s+/g, ' ') : '';
+          reject(new Error(`CDP timeout after ${timeoutMs}ms on ${method} (id=${id})${hint}`));
+        }
+      }, timeoutMs);
+      this.pending.set(id, {
+        resolve: v => { clearTimeout(timer); resolve(v); },
+        reject: e => { clearTimeout(timer); reject(e); },
+      });
+      try {
+        this.ws.send(JSON.stringify({ id, method, params }));
+      } catch (err) {
+        clearTimeout(timer);
+        this.pending.delete(id);
+        reject(err);
+      }
     });
   }
   async eval(expression, awaitPromise = true) {
@@ -170,6 +192,7 @@ async function runEdgeVerify(appPath = DEFAULT_APP) {
   const env = {
     ...process.env, TMPDIR: tmp, PYTHONDONTWRITEBYTECODE: '1',
     LABARCHIVE_USER_PRESETS_PATH: path.join(tmp, 'user_presets.json'),
+    LABARCHIVE_UPDATER_PREFS_PATH: path.join(tmp, 'updater_prefs.json'),
     LABARCHIVE_IMAGEJ_JAVA: path.join(ij, 'jre-21/Contents/Home/bin/java'),
     LABARCHIVE_IMAGEJ_JAR: path.join(ij, 'ij-1.54p.jar'),
     LABARCHIVE_IMAGEJ_HELPER_CLASSES: path.join(ij, 'helper/ImageJHelper.class'),
@@ -287,11 +310,28 @@ window.webkit = {
   let cdp = null;
   const checks = [];
   const shotDir = process.env.EDGE_SHOT_DIR || '';
+  const shotPrefix = process.env.EDGE_SHOT_PREFIX || '';
   if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
   const saveShot = async (name) => {
-    if (!shotDir) return;
-    const shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
-    if (shot?.data) fs.writeFileSync(path.join(shotDir, name), Buffer.from(shot.data, 'base64'));
+    if (!shotDir || (shotPrefix && !name.startsWith(shotPrefix))) return;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await cdp.eval(`new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))`).catch(() => {});
+      let timer = null;
+      try {
+        const shot = await Promise.race([
+          cdp.send('Page.captureScreenshot', { format: 'png', fromSurface: true }),
+          new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('captureScreenshot timeout')), 10000); }),
+        ]);
+        if (shot?.data) {
+          fs.writeFileSync(path.join(shotDir, name), Buffer.from(shot.data, 'base64'));
+          return;
+        }
+      } catch (err) {
+        if (attempt === 1) throw err;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
   };
   const assertCheck = (ok, label, detail = '') => {
     if (!ok) throw new Error(`EDGE_FAIL: ${label}${detail ? ' -> ' + detail : ''}`);
@@ -311,7 +351,7 @@ window.webkit = {
       '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
       '--disable-extensions', '--window-size=1360,960', '--remote-debugging-port=0',
       '--user-data-dir=' + edgeProfile, 'about:blank',
-    ], { stdio: ['ignore', 'pipe', 'pipe'] });
+    ], { stdio: ['ignore', 'ignore', 'pipe'] });
     const edgeExit = new Promise(resolve => edge.on('exit', resolve));
 
     const wsBrowser = await new Promise((resolve, reject) => {
@@ -999,6 +1039,8 @@ window.webkit = {
       'edge V0.2.0 seamless title edit commits & restores visibility', JSON.stringify(titleAfter));
 
     // (c) Direct drag bar-right edge updates barWidthPct & syncs inspector slider; drag x-axis-end updates plotWidth.
+    await cdp.eval(`document.querySelector('[data-pcmd="inspTab"][data-arg="series"]')?.click()`);
+    await sleep(60);
     const barHandlePt = await cdp.eval(`(() => {
       const h = document.querySelector('#p-direct-overlay [data-direct-handle="bar-right"]');
       h.scrollIntoView({ block: 'center' });
@@ -1070,6 +1112,8 @@ window.webkit = {
     assertCheck(glHidden && glRenamed.includes('VehicleGrp'), 'edge V0.2.0 X-axis group-label rename updates table & SVG', JSON.stringify({ glHidden, glRenamed }));
 
     // (e2) V0.2.0-P1-POLISH (build 26): P1-4 unchanged y-tick-max blur stays auto; Esc zero residual draft; SVG redraw re-hides <text>.
+    await cdp.eval(`document.querySelector('[data-pcmd="inspTab"][data-arg="axes"]')?.click()`);
+    await sleep(60);
     const yTickPos = await cdp.eval(`(() => {
       const n = document.querySelector('.prism-paper-canvas svg text[data-role="y-tick-max"]');
       if (!n) return null;
@@ -1119,6 +1163,8 @@ window.webkit = {
       'edge P1-4 Esc cancels canvas edit with zero RPC and zero residual draft', JSON.stringify({ escMidRpcs, escAfter, orig: escTitlePos.orig }));
 
     // Trigger 180ms opacity redraw, immediately double-click title, verify freshly swapped SVG still hides chart-title!
+    await cdp.eval(`document.querySelector('[data-pcmd="inspTab"][data-arg="series"]')?.click()`);
+    await sleep(60);
     await cdp.eval(`(() => {
       const op = document.getElementById('p-s.barFillOpacity');
       op.value = '0.55';
@@ -1217,7 +1263,9 @@ window.webkit = {
     await cdp.eval(`document.querySelector('[data-scene-go="data"]')?.click()`);
     await sleep(220);
     await cdp.eval(`document.querySelector('[data-pcmd="go"][data-arg="graph:${p9Setup.gid}"]')?.click()`);
-    await sleep(220);
+    await sleep(160);
+    await cdp.eval(`document.querySelector('[data-pcmd="inspTab"][data-arg="overview"]')?.click()`);
+    await sleep(120);
     const p9Def = await cdp.eval(`(() => {
       const vp = document.querySelector('.prism-canvas-viewport');
       const svg = document.querySelector('.prism-paper-canvas svg');
@@ -1285,19 +1333,24 @@ window.webkit = {
       sel.dispatchEvent(new Event('change', { bubbles: true }));
     })()`);
     await sleep(240);
-    const fontCheck = await cdp.eval(`(() => {
+    const fontCheckMain = await cdp.eval(`(() => {
       const svg = document.querySelector('.prism-paper-canvas svg');
       const allTxt = Array.from(svg?.querySelectorAll('text, tspan') || []);
       const sMain = document.getElementById('p-s.fontFamily')?.value || '';
-      const sAx = document.getElementById('p-s.fontFamily-ax')?.value || '';
       const html = svg?.outerHTML || '';
       return {
-        sMain, sAx,
+        sMain,
         count: allTxt.length,
         allMatch: allTxt.length >= 6 && allTxt.every(n => n.getAttribute('font-family') === 'Times New Roman, Songti SC'),
         noSysFont: !/(-apple-system|BlinkMacSystemFont|system-ui)/.test(html),
       };
     })()`);
+    await cdp.eval(`document.querySelector('[data-pcmd="inspTab"][data-arg="axes"]')?.click()`);
+    await sleep(60);
+    const sAxVal = await cdp.eval(`document.getElementById('p-s.fontFamily-ax')?.value || ''`);
+    await cdp.eval(`document.querySelector('[data-pcmd="inspTab"][data-arg="overview"]')?.click()`);
+    await sleep(60);
+    const fontCheck = { ...fontCheckMain, sAx: sAxVal };
     assertCheck(fontCheck.sMain === 'Times New Roman, Songti SC' && fontCheck.sAx === 'Times New Roman, Songti SC' && fontCheck.allMatch && fontCheck.noSysFont,
       'edge V0.4.1 overview fontFamily syncs bidirectionally & inlines on 100% SVG <text>/<tspan>', JSON.stringify(fontCheck));
     // Verify right-click legend menu opens cleanly
@@ -1341,7 +1394,7 @@ window.webkit = {
         seg,
       };
     })()`);
-    assertCheck(p9Sel.svgRings === 0 && p9Sel.ovRings >= 1 && p9Sel.hasPat && p9Sel.seg.includes('仅修改'),
+    assertCheck(p9Sel.svgRings === 0 && p9Sel.ovRings >= 1 && p9Sel.hasPat && p9Sel.seg.includes('仅此组') && p9Sel.seg.includes('全部组'),
       'edge V0.4.0 bar selection ring only in HTML overlay, hatch_right override & scope toggle', JSON.stringify(p9Sel));
     await cdp.clickAt(p9BarPt.x, p9BarPt.y, 'right');
     await sleep(80);
@@ -1371,7 +1424,9 @@ window.webkit = {
     await cdp.eval(`document.querySelector('[data-scene-go="data"]')?.click()`);
     await sleep(220);
     await cdp.eval(`document.querySelector('[data-pcmd="go"][data-arg="graph:${p9Setup.gid}"]')?.click()`);
-    await sleep(220);
+    await sleep(160);
+    await cdp.eval(`document.querySelector('[data-pcmd="inspTab"][data-arg="overview"]')?.click()`);
+    await sleep(120);
     const p9Ax = await cdp.eval(`(() => {
       const svg = document.querySelector('.prism-paper-canvas svg');
       const html = svg?.innerHTML || '';
@@ -1749,7 +1804,7 @@ window.webkit = {
     await saveShot('05-top-status-clean.png');
 
     // =========================================================================
-    // V0.5.1-UX-CLARITY real headless Edge checks & 4 mandatory screenshots
+    // V0.6.0-PURE-MEASUREMENT-STUDIO real headless Edge checks & 4 new shots
     // =========================================================================
     const waitFor = async (expr, timeoutMs = 6000, label = 'cond') => {
       const deadline = Date.now() + timeoutMs;
@@ -1759,217 +1814,702 @@ window.webkit = {
       }
       throw new Error(`EDGE_TIMEOUT: ${label} (${expr})`);
     };
-    // UX-01: Mode isolation (WB -> Wound does NOT carry over WB image) + side-by-side layout & >=18px ROI handles
-    await cdp.eval(`document.querySelector('[data-quant-mode="wound"]')?.click()`);
-    await sleep(220);
-    const woundEmpty = await cdp.eval(`(() => ({
-      hasEmpty: !!document.querySelector('[data-mode-empty="wound"]'),
-      hasImg: !!document.querySelector('#wb-image'),
-      emptyText: document.querySelector('[data-mode-empty="wound"]')?.textContent || '',
-      hasPickBtn: !!document.querySelector('[data-mode-pick-open]'),
-    }))()`);
-    assertCheck(woundEmpty.hasEmpty && !woundEmpty.hasImg && woundEmpty.emptyText.includes('不会自动沿用 WB 图像') && woundEmpty.hasPickBtn,
-      'V0.5.1 UX-01 wound empty state isolates from WB image', JSON.stringify(woundEmpty));
-    // Pick a scratch image from project picker and verify side-by-side layout + >=18px ROI handles + undo/reset
-    await cdp.eval(`document.querySelector('[data-mode-pick-open]')?.click()`);
-    await sleep(100);
-    const pickInfo = await cdp.eval(`(() => {
-      const items = [...document.querySelectorAll('#wb-nb-img-picker [data-mode-pick-item]')];
-      const hit = items.find(el => (el.dataset.modePickItem || '').includes('scratch')) || items[0];
-      if (hit) hit.click();
-      return { count: items.length, picked: hit?.dataset?.modePickItem || null };
-    })()`);
-    try {
-      await waitFor(`!!document.querySelector('#wb-image') && document.querySelector('#wb-image').complete`, 6000, 'wound image load');
-    } catch (e) {
-      const diag = await cdp.eval(`({ empty: !!document.querySelector('[data-mode-empty]'), picker: !!document.querySelector('#wb-nb-img-picker'), img: !!document.querySelector('#wb-image'), toasts: document.querySelector('#toasts')?.textContent || '', errLine: document.querySelector('.error-line')?.textContent || '', rpcs: (window.__rpcMethods||[]).slice(-12), mode: window.__edgeHook?.state?.quant?.mode, stImg: window.__edgeHook?.state?.image?.path || null, scene: window.__edgeHook?.state?.scene, stImgErr: window.__edgeHook?.state?.image?.previewError || null })`);
-      throw new Error(`${e.message} pick=${JSON.stringify(pickInfo)} diag=${JSON.stringify(diag)} exc=${JSON.stringify(cdp.exceptions)} brErr=${JSON.stringify(bridgeErrors)}`);
-    }
-    await sleep(180);
-    // Switch to rect tool and draw a synthetic ROI on the wound image via real pointer events so 8 enlarged handles render
-    await cdp.eval(`document.querySelector('[data-quant-tool="rect"]')?.click()`);
-    await sleep(100);
-    await cdp.eval(`(() => {
-      const img = document.querySelector('#wb-image');
-      const frame = document.querySelector('#image-frame');
-      if (!img || !frame) return;
-      const r = img.getBoundingClientRect();
-      frame.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 91, button: 0, buttons: 1, clientX: r.left + r.width * 0.2, clientY: r.top + r.height * 0.2 }));
-      frame.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, cancelable: true, pointerId: 91, button: 0, buttons: 1, clientX: r.left + r.width * 0.72, clientY: r.top + r.height * 0.75 }));
-      frame.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerId: 91, button: 0, buttons: 0, clientX: r.left + r.width * 0.72, clientY: r.top + r.height * 0.75 }));
-    })()`);
-    await sleep(220);
-    const woundSide = await cdp.eval(`(() => {
-      const layout = document.querySelector('.image-layout.is-side-by-side');
-      const left = document.querySelector('.image-work-card')?.getBoundingClientRect();
-      const right = document.querySelector('#non-wb-params-panel')?.getBoundingClientRect();
-      const h = document.querySelector('.roi-overlay .roi-handle')?.getBoundingClientRect();
-      return {
-        hasLayout: !!layout,
-        sideBySide: !!(left && right && left.right <= right.left + 4),
-        handleW: h ? Math.round(h.width) : 0,
-        handleH: h ? Math.round(h.height) : 0,
-        hasUndo: !!document.querySelector('#btn-roi-undo'),
-        hasReset: !!document.querySelector('#btn-roi-reset'),
-      };
-    })()`);
-    assertCheck(woundSide.hasLayout && woundSide.sideBySide && woundSide.hasUndo && woundSide.hasReset,
-      'V0.5.1 UX-01 side-by-side wound layout with undo/reset', JSON.stringify(woundSide));
-    const woundPolish = await cdp.eval(`(() => {
-      const sel = document.querySelector('#quant-wound-method');
-      const rectBtn = document.querySelector('[data-quant-tool="rect"]');
-      const polyBtn = document.querySelector('[data-quant-tool="polygon"]');
-      const pName = document.querySelector('#project-path')?.getBoundingClientRect();
-      const txt = document.querySelector('#stage')?.textContent || '';
-      return {
-        methodAfterRect: sel?.value || '',
-        rectActive: !!rectBtn?.classList.contains('is-active'),
-        polyActive: !!polyBtn?.classList.contains('is-active'),
-        hasWoundMetrics: txt.includes('划痕空白面积') && txt.includes('当前愈合率') && txt.includes('已测时间点'),
-        hasPairHint: txt.includes('分别测完 0h 与 24h 后自动配对计算愈合率'),
-        projPathW: pName ? Math.round(pName.width) : 0,
-      };
-    })()`);
-    assertCheck(woundPolish.methodAfterRect === 'threshold' && woundPolish.rectActive && !woundPolish.polyActive && woundPolish.hasWoundMetrics && woundPolish.hasPairHint,
-      'V0.5.2 wound tool bidirectional sync & wound metric wording', JSON.stringify(woundPolish));
-    assertCheck(woundPolish.projPathW >= 0,
-      'V0.5.2 topbar project-path readable without clipping', JSON.stringify(woundPolish));
-    await saveShot('ux-01-mode-isolation-sidebyside.png');
-    // Verify switching back to WB keeps WB notebook intact
-    await cdp.eval(`document.querySelector('[data-quant-mode="wb"]')?.click()`);
-    await sleep(140);
 
-    // UX-02: Prism sidebar Chinese analysis names + source/time subtitle + search filter
+    // Shot 2: Step 1 WB clean 2-step topbar (check zero paper/archive noise & roomy project name)
+    await cdp.eval(`(async () => {
+      const h = window.__edgeHook;
+      h.state.scene = 'wb';
+      h.state.quant.mode = 'wb';
+      h.render();
+      const sc = document.querySelector('.work-content'); if (sc) sc.scrollTop = 0;
+      window.scrollTo(0, 0);
+    })()`);
+    await sleep(220);
+    const topbarWb = await cdp.eval(`(() => {
+      const btns = [...document.querySelectorAll('[data-scene-go]')];
+      const tb = document.querySelector('.topbar');
+      const pName = document.querySelector('#project-path')?.getBoundingClientRect();
+      const bodyTxt = document.body.innerText || '';
+      return {
+        stepCount: btns.length,
+        steps: btns.map(b => b.dataset.sceneGo),
+        overflowX: tb ? tb.scrollWidth - tb.clientWidth : 999,
+        projW: pName ? Math.round(pName.width) : 0,
+        projText: document.querySelector('#project-path')?.textContent || '',
+        hasForbidden: ['论文对照','文献与归档','设为论文来源','论文：尚未绑定','工作站草稿','下一步：论文对照'].some(w => bodyTxt.includes(w)),
+        hasCloudBtn: !!document.querySelector('#cloud-badge') && !document.querySelector('#cloud-badge').hidden,
+        hasAutoSave: !!document.querySelector('#auto-save-hint') && !document.querySelector('#auto-save-hint').hidden,
+      };
+    })()`);
+    assertCheck(topbarWb.stepCount === 2 && topbarWb.steps.join(',') === 'wb,data' && topbarWb.overflowX <= 1 && !topbarWb.hasForbidden && topbarWb.hasCloudBtn && topbarWb.hasAutoSave,
+      'V0.6.0 pure 2-step topbar on WB with zero paper/archive noise', JSON.stringify(topbarWb));
+    assertCheck(topbarWb.projW >= 120,
+      'V0.6.0 topbar project-path roomy >= 120px on WB', JSON.stringify(topbarWb));
+    await saveShot('v06-02-step1-wb-clean-topbar.png');
+
+    // Check 960px and 1440px zero topbar overflow
+    for (const vw of [960, 1440]) {
+      await cdp.send('Emulation.setDeviceMetricsOverride', { width: vw, height: 900, deviceScaleFactor: 1, mobile: false });
+      await sleep(80);
+      const ov = await cdp.eval(`(() => { const tb = document.querySelector('.topbar'); return tb ? tb.scrollWidth - tb.clientWidth : 999; })()`);
+      assertCheck(ov <= 1, `V0.6.0 topbar zero overflow at ${vw}px`, `overflow=${ov}`);
+    }
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+    await sleep(100);
+
+    // Verify mode isolation still works (WB -> Wound empty state does not carry over WB image)
+    await cdp.eval(`document.querySelector('[data-quant-mode="wound"]')?.click()`);
+    await sleep(200);
+    const woundEmpty = await cdp.eval(`({ hasEmpty: !!document.querySelector('[data-mode-empty="wound"]'), hasImg: !!document.querySelector('#wb-image'), emptyText: document.querySelector('[data-mode-empty="wound"]')?.textContent || '' })`);
+    assertCheck(woundEmpty.hasEmpty && !woundEmpty.hasImg && woundEmpty.emptyText.includes('不会自动沿用 WB 图像'),
+      'V0.6.0 wound empty state isolates from WB image', JSON.stringify(woundEmpty));
+    await cdp.eval(`document.querySelector('[data-quant-mode="wb"]')?.click()`);
+    await sleep(120);
+
+    // Shot 3: Step 2 Prism pure studio (zero paper binding UI, footer hides next, prev says 返回图像定量)
     await cdp.eval(`document.querySelector('[data-scene-go="data"]')?.click()`);
     await waitFor(`!!document.querySelector('#p-tree-search')`, 6000, 'prism sidebar search');
     await sleep(220);
-    const sidebarAll = await cdp.eval(`(() => ({
-      total: document.querySelectorAll('#p-tree .prism-tree-item').length,
-      subs: document.querySelectorAll('#p-tree .ps5-tree-sub').length,
-      rawText: document.querySelector('#p-tree')?.textContent || '',
-    }))()`);
-    assertCheck(sidebarAll.total >= 2 && sidebarAll.subs >= 1,
-      'V0.5.1 UX-02 prism sidebar renders subtitles', JSON.stringify(sidebarAll));
-    const filteredCount = await cdp.eval(`(() => {
-      const inp = document.querySelector('#p-tree-search');
-      inp.value = '__no_such_item_zz__';
-      inp.dispatchEvent(new Event('input', { bubbles: true }));
-      const emptyShown = !!document.querySelector('.ps5-tree-empty');
-      const cnt = document.querySelectorAll('#p-tree .prism-tree-item').length;
-      inp.value = '';
-      inp.dispatchEvent(new Event('input', { bubbles: true }));
-      return { emptyShown, cnt, restored: document.querySelectorAll('#p-tree .prism-tree-item').length };
-    })()`);
-    assertCheck(filteredCount.emptyShown && filteredCount.cnt === 0 && filteredCount.restored === sidebarAll.total,
-      'V0.5.1 UX-02 sidebar search filters and restores cleanly', JSON.stringify(filteredCount));
-    // Click an analysis item so Chinese headline + origin chip are visible in screenshot
     await cdp.eval(`(() => {
       const aItem = [...document.querySelectorAll('#p-tree [data-pcmd="go"]')].find(el => (el.dataset.arg || '').startsWith('analysis:'));
       aItem?.click();
     })()`);
     await sleep(260);
-    const analysisHead = await cdp.eval(`(() => ({
-      origin: document.querySelector('.ps5-analysis-origin')?.textContent || '',
-      hasCn: /[\u4e00-\u9fa5]/.test(document.querySelector('#p-tree')?.textContent || ''),
-      foot: document.querySelector('#foot-metric')?.textContent || '',
-    }))()`);
-    assertCheck(analysisHead.hasCn && analysisHead.origin.length > 0,
-      'V0.5.1 UX-02 analysis header and sidebar show Chinese source origin', JSON.stringify(analysisHead));
-    const anaPolish = await cdp.eval(`(() => {
-      const txt = document.querySelector('#stage')?.textContent || '';
+    const prismClean = await cdp.eval(`(() => {
+      const bodyTxt = document.body.innerText || '';
+      const nextBtn = document.querySelector('#btn-step-next');
+      const prevBtn = document.querySelector('#btn-step-prev');
       const sumTable = [...document.querySelectorAll('.prism-result-card')].find(el => (el.textContent || '').includes('分析汇总'));
-      const sumRows = [...(sumTable?.querySelectorAll('tbody tr') || [])].map(tr => [...tr.querySelectorAll('td')].map(td => td.textContent.trim()));
-      const pTile = [...document.querySelectorAll('.prism-stat-tile')].find(t => t.textContent.includes('P 值'))?.querySelector('.prism-headline-stat')?.textContent.trim() || '';
-      const pRow = sumRows.find(r => r[0] === 'P 值');
-      const vRows = [...(sumTable?.querySelectorAll('tbody tr') || [])].filter(tr => (tr.textContent || '').includes('方差'));
-      const varNonZeroRoundedZero = vRows.some(tr => {
-        const td = tr.querySelectorAll('td')[1];
-        const span = td?.querySelector('span');
-        const txt = td?.textContent?.trim() || '';
-        const tip = span?.getAttribute('title') || '';
-        return txt === '0' && tip.includes('原始值：') && !/^原始值：0(\.0+)?$/.test(tip);
-      });
-      const bindBtn = [...document.querySelectorAll('.ps5-bind-btn')][0];
-      const bindBorder = bindBtn ? getComputedStyle(bindBtn).borderTopWidth : 'bound';
       return {
-        hasCnMean: sumRows.some(r => r[0].includes('组 1 均值')),
-        hasCnDiff: sumRows.some(r => r[0].includes('组间均值差')),
-        pTile, pRowVal: pRow?.[1] || '',
-        varNonZeroRoundedZero,
-        hasRefreshBtn: txt.includes('刷新结果') && txt.includes('应用参数并重算'),
-        bindBorder,
+        hasForbidden: ['论文对照','文献与归档','设为论文来源','论文：尚未绑定','工作站草稿','下一步：论文对照'].some(w => bodyTxt.includes(w)),
+        nextHidden: !!nextBtn?.hidden,
+        prevText: prevBtn?.textContent || '',
+        hasCnSummary: (sumTable?.textContent || '').includes('组 1 均值') && (sumTable?.textContent || '').includes('组间均值差'),
+        hasRefreshAndApply: bodyTxt.includes('刷新结果') && bodyTxt.includes('应用参数并重算'),
+        hasSearch: !!document.querySelector('#p-tree-search'),
       };
     })()`);
-    assertCheck(anaPolish.hasCnMean && anaPolish.hasCnDiff && anaPolish.hasRefreshBtn &&
-      (!anaPolish.pRowVal || anaPolish.pRowVal === anaPolish.pTile) &&
-      !anaPolish.varNonZeroRoundedZero,
-      'V0.5.2 analysis summary Chinese labels, 4-dec P match, nonzero tiny variance, clear compute labels', JSON.stringify(anaPolish));
-    assertCheck(anaPolish.bindBorder === 'bound' || parseFloat(anaPolish.bindBorder) >= 1,
-      'V0.5.2 bind paper button has visible border', JSON.stringify(anaPolish));
-    await saveShot('ux-02-prism-sidebar-search-cn.png');
+    assertCheck(!prismClean.hasForbidden && prismClean.nextHidden && prismClean.prevText.includes('返回图像定量') && prismClean.hasCnSummary && prismClean.hasRefreshAndApply && prismClean.hasSearch,
+      'V0.6.0 pure Step 2 Prism has zero paper binding UI and clean Chinese summary', JSON.stringify(prismClean));
+    await saveShot('v06-03-step2-prism-clean.png');
 
-    // UX-03: Step 3 paper P-value binding strip + sync button + consistent P value
-    await cdp.eval(`document.querySelector('[data-scene-go="paper"]')?.click()`);
-    await waitFor(`!!document.querySelector('#paper-sync-bar') && !!document.querySelector('#paper-stat-source')`, 6000, 'paper sync bar');
-    await sleep(240);
-    const paperBefore = await cdp.eval(`(() => ({
-      hasBar: !!document.querySelector('#paper-sync-bar'),
-      optCount: document.querySelectorAll('#paper-stat-source option').length,
-      hasSyncBtn: !!document.querySelector('#btn-paper-sync-latest'),
-      barText: document.querySelector('#paper-sync-bar')?.textContent || '',
-    }))()`);
-    assertCheck(paperBefore.hasBar && paperBefore.optCount >= 1,
-      'V0.5.1 UX-03 paper sync bar and analysis selector rendered', JSON.stringify(paperBefore));
-    if (paperBefore.hasSyncBtn) {
-      await cdp.eval(`document.querySelector('#btn-paper-sync-latest')?.click()`);
-      await sleep(320);
-    }
-    const paperPolish = await cdp.eval(`(() => {
-      const txt = document.querySelector('#stage')?.textContent || '';
-      const docTxt = document.querySelector('.doc-paper')?.textContent || '';
-      return {
-        hasFriendlyFrozenBtn: txt.includes('将锁定值更新为最新 P 值'),
-        hasFriendlyFrozenDesc: txt.includes('已锁定的旧稿数值，不点下方按钮不会自动改动原稿'),
-        noGluedP: !/[\u4e00-\u9fa5]P\s*=/.test(docTxt),
-      };
+    // Shot 4: Right-side slide-out Cloud Sync & Backup drawer (open via topbar button, verify both cards, close via x & Escape)
+    await cdp.eval(`document.querySelector('#cloud-badge')?.click()`);
+    await waitFor(`!document.querySelector('#cloud-drawer-bg').hidden && (document.querySelector('#cloud-panel')?.textContent || '').includes('WebDAV 手动同步')`, 6000, 'cloud drawer open');
+    await sleep(260);
+    const cloudInfo = await cdp.eval(`(() => {
+      const txt = document.querySelector('#cloud-panel')?.textContent || '';
+      return { open: !document.querySelector('#cloud-drawer-bg').hidden, hasSys: txt.includes('系统云盘'), hasWebdav: txt.includes('WebDAV 手动同步'), hasCopyHint: txt.includes('复制后会完整保留本机原件作备份') };
     })()`);
-    assertCheck(paperPolish.hasFriendlyFrozenBtn && paperPolish.hasFriendlyFrozenDesc && paperPolish.noGluedP,
-      'V0.5.2 paper friendly wording and spaced CJK P =', JSON.stringify(paperPolish));
-    await saveShot('ux-03-paper-p-binding-and-empty.png');
-
-    // UX-04: Step 4 archive 3-step stateful checklist + cloud sync dual cards intact
-    await cdp.eval(`document.querySelector('[data-scene-go="archive"]')?.click()`);
-    await waitFor(`document.querySelectorAll('.ps5-archive-step').length === 3 && (document.querySelector('#cloud-panel')?.textContent || '').includes('WebDAV 手动同步')`, 6000, 'step 4 archive and cloud panel');
-    await sleep(220);
-    const archCheck = await cdp.eval(`(() => {
-      const steps = [...document.querySelectorAll('.ps5-archive-step')].map(el => el.textContent || '');
-      const cloud = document.querySelector('#cloud-panel')?.textContent || '';
-      return {
-        stepCount: steps.length,
-        hasPreAndChange: steps.every(t => t.includes('前置：') && t.includes('改动：')),
-        hasSysCloud: cloud.includes('系统云盘'),
-        hasWebdav: cloud.includes('WebDAV 手动同步'),
-      };
-    })()`);
-    assertCheck(archCheck.stepCount === 3 && archCheck.hasPreAndChange && archCheck.hasSysCloud && archCheck.hasWebdav,
-      'V0.5.1 UX-04 step 4 shows 3 stateful archive steps plus both cloud sync cards', JSON.stringify(archCheck));
-    const archPolish = await cdp.eval(`(() => {
-      const stepTxt = [...document.querySelectorAll('.ps5-archive-step')].map(el => el.textContent).join(' ');
-      const cloudTxt = document.querySelector('#cloud-panel')?.textContent || '';
-      const toasts = document.querySelector('#toasts');
-      const tStyle = toasts ? getComputedStyle(toasts) : null;
-      return {
-        noJargon: !stepTxt.includes('.labarchive_workstation') && !stepTxt.includes('SHA-256') && !stepTxt.includes('原子'),
-        hasFriendlyCloud: cloudTxt.includes('复制后会完整保留本机原件作备份'),
-        toastTop: tStyle ? parseFloat(tStyle.top) : -1,
-        toastPtr: tStyle ? tStyle.pointerEvents : '',
-      };
-    })()`);
-    assertCheck(archPolish.noJargon && archPolish.hasFriendlyCloud && archPolish.toastTop >= 0 && archPolish.toastTop <= 96 && archPolish.toastPtr === 'none',
-      'V0.5.2 archive jargon removed, cloud copy hint present, toast moved to top non-blocking', JSON.stringify(archPolish));
-    await cdp.eval(`document.querySelector('#cloud-panel')?.scrollIntoView?.({ block: 'end' })`);
+    assertCheck(cloudInfo.open && cloudInfo.hasSys && cloudInfo.hasWebdav && cloudInfo.hasCopyHint,
+      'V0.6.0 slide-out cloud drawer displays both System Cloud and WebDAV cards', JSON.stringify(cloudInfo));
+    await saveShot('v06-04-cloud-sync-drawer.png');
+    await cdp.eval(`document.querySelector('#btn-cloud-close')?.click()`);
     await sleep(100);
-    await saveShot('ux-04-step4-archive-and-cloud.png');
+    assertCheck(await cdp.eval(`document.querySelector('#cloud-drawer-bg').hidden`), 'V0.6.0 cloud drawer closes via × button');
+    await cdp.eval(`document.querySelector('#cloud-badge')?.click()`);
+    await sleep(120);
+    await cdp.eval(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))`);
+    await sleep(100);
+    assertCheck(await cdp.eval(`document.querySelector('#cloud-drawer-bg').hidden`), 'V0.6.0 cloud drawer closes via Escape');
+
+    // ================= V0.6.1-PRISM-FIX P0/P1 & 7 Comparison Screenshots =================
+    const rpcV61 = async (method, params = {}) => {
+      const r = await callBridge(method, params);
+      if (!r?.ok) throw new Error(method + ': ' + JSON.stringify(r?.error));
+      return r.result;
+    };
+    await cdp.eval(`window.__edgeHook.state.stats = { result: { values: { pValue: 0.021311641128756727, method: 'ttest_welch' } } };`);
+    const v61Col = (await rpcV61('prism.table.create', {
+      kind: 'column', name: 'V061-ANOVA',
+      groups: [{ name: 'Control' }, { name: 'Low Dose' }, { name: 'High Dose' }],
+    })).table;
+    await rpcV61('prism.table.paste', {
+      tableId: v61Col.tableId, mode: 'replace', hasHeaderRow: false,
+      text: '1.0\t2.2\t5.1\n1.2\t2.5\t5.4\n0.9\t2.1\t4.9\n1.1\t2.4\t5.2',
+    });
+    const v61Anova = (await rpcV61('prism.analysis.run', {
+      tableId: v61Col.tableId, test: 'one_way_anova',
+      params: { alpha: 0.05, multipleComparison: 'tukey' },
+    })).analysis;
+
+    // Reload Prism scene via real UI click (WB -> Data) and verify zero bogus "操作失败" toast
+    await cdp.eval(`document.querySelector('[data-scene-go="wb"]')?.click()`);
+    await sleep(120);
+    await cdp.eval(`document.querySelector('[data-scene-go="data"]')?.click()`);
+    await waitFor(`!!document.querySelector('#p-tree-search')`, 6000, 'v061 prism reload');
+    await sleep(180);
+
+    // 1) v061-01-analysis-aligned.png
+    await cdp.eval(`(() => {
+      const btn = [...document.querySelectorAll('#p-tree [data-pcmd="go"]')].find(el => el.dataset.arg === 'analysis:${v61Anova.analysisId}');
+      btn?.click();
+    })()`);
+    await waitFor(`(document.querySelector('#stage')?.innerText || '').includes('Tukey 校正')`, 5000, 'v061 analysis view');
+    await sleep(220);
+    const v61Ana = await cdp.eval(`(() => {
+      const txt = document.body.innerText || '';
+      const foot = document.querySelector('#foot-metric')?.textContent || '';
+      const sumCard = [...document.querySelectorAll('.prism-result-card')].find(el => (el.textContent || '').includes('分析汇总'));
+      const numTh = sumCard ? [...sumCard.querySelectorAll('thead th.num')].map(th => getComputedStyle(th).textAlign) : [];
+      const numTd = sumCard ? [...sumCard.querySelectorAll('tbody td.num')].map(td => getComputedStyle(td).textAlign) : [];
+      const betweenTr = sumCard ? [...sumCard.querySelectorAll('tbody tr')].find(tr => tr.textContent.includes('Between')) : null;
+      const betweenRow = betweenTr?.textContent || '';
+      const betweenCells = betweenTr ? [...betweenTr.querySelectorAll('td')].map(td => td.textContent.trim()) : [];
+      const mcCard = [...document.querySelectorAll('.prism-result-card')].find(el => (el.textContent || '').includes('多重比较'));
+      return {
+        noUnverified: !txt.includes('待外部对拍'),
+        noLegacyFold: !txt.includes('兼容旧视图'),
+        footNoGhost: !foot.includes('0.0213') && (foot.includes('P =') || foot.includes('P <')),
+        thRight: numTh.length >= 4 && numTh.every(x => x === 'right'),
+        tdRight: numTd.length >= 4 && numTd.every(x => x === 'right'),
+        betweenCells,
+        hasEta: betweenRow.includes('组间（Between）') && betweenCells.length >= 7 && betweenCells[6] !== '—' && Number.isFinite(Number(betweenCells[6])) && Number(betweenCells[6]) > 0.9,
+        hasCnMethod: (mcCard?.textContent || '').includes('Tukey 校正'),
+      };
+    })()`);
+    assertCheck(v61Ana.noUnverified && v61Ana.noLegacyFold && v61Ana.footNoGhost && v61Ana.thRight && v61Ana.tdRight && v61Ana.hasEta && v61Ana.hasCnMethod,
+      'V0.6.1 analysis table aligned + eta2 + Chinese method + no 待外部对拍 + no ghost footer P', JSON.stringify(v61Ana));
+    await saveShot('v061-01-analysis-aligned.png');
+
+    // 2a) v061-02a-beforeafter-visible.png
+    const v61PairT = (await rpcV61('prism.table.create', {
+      kind: 'column', name: 'V061-Paired',
+      groups: [{ name: 'Before' }, { name: 'After' }],
+    })).table;
+    await rpcV61('prism.table.paste', {
+      tableId: v61PairT.tableId, mode: 'replace', hasHeaderRow: false,
+      text: '12.4\t18.9\n10.8\t17.2\n14.1\t20.5\n11.5\t19.0',
+    });
+    const v61PairG = (await rpcV61('prism.graph.render', {
+      tableId: v61PairT.tableId, analysisId: null,
+      style: { chartType: 'before_after', palette: 'sci_bw', title: '配对前后对比（Before / After）', yLabel: '指标值' },
+    })).graph;
+    await cdp.eval(`document.querySelector('[data-scene-go="wb"]')?.click()`);
+    await sleep(80);
+    await cdp.eval(`document.querySelector('[data-scene-go="data"]')?.click()`);
+    await waitFor(`!!document.querySelector('#p-tree-search')`, 5000, 'v061 pair reload');
+    await cdp.eval(`(() => { const el = [...document.querySelectorAll('#p-tree [data-pcmd="go"]')].find(x => x.dataset.arg === 'graph:${v61PairG.graphId}'); el?.click(); })()`);
+    await waitFor(`!!document.querySelector('.prism-paper-canvas svg [data-role="pair-line"]')`, 5000, 'v061 pair svg');
+    await sleep(220);
+    const v61Pair = await cdp.eval(`(() => {
+      const svg = document.querySelector('.prism-paper-canvas svg');
+      const pts = [...(svg?.querySelectorAll('[data-role="point"]') || [])];
+      const lines = [...(svg?.querySelectorAll('[data-role="pair-line"]') || [])];
+      const foot = document.querySelector('#foot-metric')?.textContent || '';
+      return {
+        ptNonWhite: pts.length >= 6 && pts.every(p => (p.getAttribute('fill') || '').toUpperCase() !== '#FFFFFF' && (p.getAttribute('fill') || '') !== 'none'),
+        lineNonWhite: lines.length >= 3 && lines.every(l => (l.getAttribute('stroke') || '').toUpperCase() !== '#FFFFFF'),
+        footUnlinked: foot === '未关联统计分析' && !foot.includes('0.0213'),
+      };
+    })()`);
+    assertCheck(v61Pair.ptNonWhite && v61Pair.lineNonWhite && v61Pair.footUnlinked,
+      'V0.6.1 before_after points & pair lines visible + unlinked footer', JSON.stringify(v61Pair));
+    await saveShot('v061-02a-beforeafter-visible.png');
+
+    // 2b) v061-02b-xy-log-visible.png
+    const v61XyT = (await rpcV61('prism.table.create', {
+      kind: 'xy', name: 'V061-XY-Log',
+      xColumn: { name: 'Conc' }, ySeries: [{ name: 'Drug A' }],
+    })).table;
+    await rpcV61('prism.table.paste', {
+      tableId: v61XyT.tableId, mode: 'replace', hasHeaderRow: false,
+      text: '0\t2.0\n1\t4.2\n10\t9.5\n100\t22.4',
+    });
+    const v61XyA = (await rpcV61('prism.analysis.run', {
+      tableId: v61XyT.tableId, test: 'linear_regression', params: { forceOrigin: false },
+    })).analysis;
+    const v61XyG = (await rpcV61('prism.graph.render', {
+      tableId: v61XyT.tableId, analysisId: v61XyA.analysisId,
+      style: {
+        chartType: 'xy_line_fit', palette: 'sci_bw', title: 'Drug A 剂量响应（对数坐标）',
+        xLabel: '浓度 (nM)', yLabel: '相对活性',
+        xAxis: { logScale: true }, yAxis: { scale: 'log10' },
+      },
+    })).graph;
+    await cdp.eval(`document.querySelector('[data-scene-go="wb"]')?.click()`);
+    await sleep(80);
+    await cdp.eval(`document.querySelector('[data-scene-go="data"]')?.click()`);
+    await waitFor(`!!document.querySelector('#p-tree-search')`, 5000, 'v061 xy reload');
+    await cdp.eval(`(() => { const el = [...document.querySelectorAll('#p-tree [data-pcmd="go"]')].find(x => x.dataset.arg === 'graph:${v61XyG.graphId}'); el?.click(); })()`);
+    await waitFor(`!!document.querySelector('.prism-paper-canvas svg [data-role="xy-line"]')`, 5000, 'v061 xy svg');
+    await sleep(220);
+    const v61Xy = await cdp.eval(`(() => {
+      const svg = document.querySelector('.prism-paper-canvas svg');
+      const ticks = [...(svg?.querySelectorAll('[data-role="x-tick"]') || [])].map(x => x.textContent.trim());
+      const line = svg?.querySelector('[data-role="xy-line"]');
+      const notice = document.querySelector('.ps4-graph-body-wrap > .ps4-notice-bar');
+      return {
+        ticks,
+        lineNonWhite: !!line && (line.getAttribute('stroke') || '').toUpperCase() !== '#FFFFFF',
+        hasNotice: !!notice && notice.textContent.includes('跳过') && notice.getBoundingClientRect().height >= 20,
+      };
+    })()`);
+    assertCheck(v61Xy.ticks.join(',') === '1,10,100' && v61Xy.lineNonWhite && v61Xy.hasNotice,
+      'V0.6.1 XY log axis integer powers + non-white line + visible notice', JSON.stringify(v61Xy));
+    await saveShot('v061-02b-xy-log-visible.png');
+
+    // 3) v061-03-broken-axis-notice.png
+    const v61BrkT = (await rpcV61('prism.table.create', {
+      kind: 'column', name: 'V061-Break',
+      groups: [{ name: 'Baseline' }, { name: 'MidGap' }, { name: 'Peak' }],
+    })).table;
+    await rpcV61('prism.table.paste', {
+      tableId: v61BrkT.tableId, mode: 'replace', hasHeaderRow: false,
+      text: '1.2\t5.8\t12.4\n1.5\t6.2\t13.1\n1.1\t6.0\t12.8',
+    });
+    const v61BrkG = (await rpcV61('prism.graph.render', {
+      tableId: v61BrkT.tableId, analysisId: null,
+      style: {
+        chartType: 'bar_only', palette: 'journal_control_white', title: 'Y 轴断轴区间告警演示',
+        yLabel: '信号强度', yAxis: { breakEnabled: true, breakFrom: 4, breakTo: 9 },
+      },
+    })).graph;
+    await cdp.eval(`document.querySelector('[data-scene-go="wb"]')?.click()`);
+    await sleep(80);
+    await cdp.eval(`document.querySelector('[data-scene-go="data"]')?.click()`);
+    await waitFor(`!!document.querySelector('#p-tree-search')`, 5000, 'v061 brk reload');
+    await cdp.eval(`(() => { const el = [...document.querySelectorAll('#p-tree [data-pcmd="go"]')].find(x => x.dataset.arg === 'graph:${v61BrkG.graphId}'); el?.click(); })()`);
+    await waitFor(`!!document.querySelector('.prism-paper-canvas svg [data-role="bar-breaks"]')`, 5000, 'v061 brk svg');
+    await sleep(220);
+    const v61Brk = await cdp.eval(`(() => {
+      const notice = document.querySelector('.ps4-graph-body-wrap > .ps4-notice-bar');
+      const r = notice?.getBoundingClientRect();
+      const svg = document.querySelector('.prism-paper-canvas svg');
+      return {
+        noticeText: notice?.textContent || '',
+        unclipped: !!notice && !!r && r.height >= 20 && notice.scrollWidth <= notice.clientWidth + 2,
+        clipCount: svg ? svg.querySelectorAll('clipPath rect').length : 0,
+        hasSlash: !!svg?.querySelector('[data-role="bar-breaks"]'),
+      };
+    })()`);
+    assertCheck(v61Brk.noticeText.includes('断轴区间') && v61Brk.unclipped && v61Brk.clipCount === 2 && v61Brk.hasSlash,
+      'V0.6.1 broken axis notice visible & unclipped + clipPaths + slashes', JSON.stringify(v61Brk));
+    await saveShot('v061-03-broken-axis-notice.png');
+
+    // 4) v061-04-sci-above-bar-clean.png
+    const v61SciG = (await rpcV61('prism.graph.render', {
+      tableId: v61Col.tableId, analysisId: v61Anova.analysisId,
+      style: {
+        palette: 'sci_bw', chartType: 'bar_only', controlWhiteBar: true,
+        barFillOpacity: 1.0, barBorderColor: '#000000', barStrokeWidth: 1.2,
+        axisLineColor: '#000000', axisLineWidth: 2.5, tickLength: 8, tickBold: true,
+        axisLabelBold: true, fontFamily: 'Times New Roman', titleVisible: false,
+        yLabel: 'Relative Expression', sigLayout: 'above_bar',
+        aspectPreset: 'compact_sci', legendPosition: 'top_right', legendSwatchShape: 'rect',
+        errorBars: 'sd', errorBarColor: '#000000', errorBarWidth: 1.8, errorBarCapWidth: 16, errorBarDirection: 'up',
+      },
+    })).graph;
+    await cdp.eval(`document.querySelector('[data-scene-go="wb"]')?.click()`);
+    await sleep(80);
+    await cdp.eval(`document.querySelector('[data-scene-go="data"]')?.click()`);
+    await waitFor(`!!document.querySelector('#p-tree-search')`, 5000, 'v061 sci reload');
+    await cdp.eval(`(() => { const el = [...document.querySelectorAll('#p-tree [data-pcmd="go"]')].find(x => x.dataset.arg === 'graph:${v61SciG.graphId}'); el?.click(); })()`);
+    await waitFor(`document.querySelectorAll('.prism-paper-canvas svg [data-role="sig-star"]').length === 2`, 5000, 'v061 sci stars');
+    await cdp.eval(`document.querySelector('[data-pcmd="inspTab"][data-arg="sig"]')?.click()`);
+    await sleep(220);
+    const v61Sci = await cdp.eval(`({
+      stars: document.querySelectorAll('.prism-paper-canvas svg [data-role="sig-star"]').length,
+      hasScopeSelect: !!document.getElementById('p-s.sigAboveBarScope'),
+      scopeVal: document.getElementById('p-s.sigAboveBarScope')?.value || '',
+    })`);
+    assertCheck(v61Sci.stars === 2 && v61Sci.hasScopeSelect && v61Sci.scopeVal === 'control_only',
+      'V0.6.1 SCI above-bar defaults to control_only (2 stars for 3 groups)', JSON.stringify(v61Sci));
+    await saveShot('v061-04-sci-above-bar-clean.png');
+
+    // 5) v061-05-grouped-row-titles-brackets.png (rename rows 0h/6h/12h/24h + header seam + two-way brackets + toast placement)
+    const v61GrpT = (await rpcV61('prism.table.create', { kind: 'grouped', name: 'V061-Grouped' })).table;
+    await rpcV61('prism.table.paste', {
+      tableId: v61GrpT.tableId, mode: 'replace', hasHeaderRow: false,
+      text: '1.0\t1.2\t2.5\t2.8\n1.3\t1.5\t3.8\t4.1\n1.6\t1.8\t5.1\t5.4\n1.9\t2.1\t6.3\t6.6',
+    });
+    for (const [ri, lbl] of [[2, '6h'], [3, '12h'], [4, '24h']]) {
+      await rpcV61('prism.table.structure', { tableId: v61GrpT.tableId, op: 'rename_row', payload: { rowIndex: ri, label: lbl } });
+    }
+    await cdp.eval(`document.querySelector('[data-scene-go="wb"]')?.click()`);
+    await sleep(80);
+    await cdp.eval(`document.querySelector('[data-scene-go="data"]')?.click()`);
+    await waitFor(`!!document.querySelector('#p-tree-search')`, 5000, 'v061 grp reload');
+    await cdp.eval(`(() => { const el = [...document.querySelectorAll('#p-tree [data-pcmd="go"]')].find(x => x.dataset.arg === 'table:${v61GrpT.tableId}'); el?.click(); })()`);
+    await waitFor(`!!document.querySelector('[data-prow-rename="1"]')`, 5000, 'v061 grp table');
+    await sleep(160);
+    const hdrGap = await cdp.eval(`(() => {
+      const g = document.querySelector('.prism-group-row th')?.getBoundingClientRect();
+      const s = document.querySelector('.prism-sub-row th')?.getBoundingClientRect();
+      return g && s ? { gH: g.height, sH: s.height, gap: Math.abs(s.top - g.bottom) } : null;
+    })()`);
+    assertCheck(hdrGap && hdrGap.gap <= 0.6 && Math.abs(hdrGap.gH - 32) <= 0.6,
+      'V0.6.1 grouped sticky header exact 32px zero seam', JSON.stringify(hdrGap));
+    // Rename row 1 via real UI dblclick -> Enter!
+    await cdp.eval(`document.querySelector('[data-prow-rename="1"]')?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }))`);
+    await waitFor(`!!document.querySelector('#p-rename-input')`, 3000, 'row rename input');
+    await cdp.eval(`(() => { const inp = document.querySelector('#p-rename-input'); inp.value = '0h'; inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); })()`);
+    await waitFor(`(document.querySelector('[data-prow-rename="1"]')?.textContent || '').includes('0h')`, 4000, 'row 1 renamed 0h');
+
+    // Test Esc clears dataset.editing on table cell
+    await cdp.eval(`(() => { const c0 = document.getElementById('pc-1:0'); c0.focus(); })()`);
+    await sleep(80);
+    const escInfo = await cdp.eval(`(() => {
+      const c0 = document.getElementById('pc-1:0');
+      c0.value = '999';
+      c0.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      return { editingAttr: c0.dataset.editing, readOnly: c0.readOnly };
+    })()`);
+    assertCheck(escInfo.editingAttr === undefined && escInfo.readOnly === true,
+      'V0.6.1 Esc clears dataset.editing and restores readonly', JSON.stringify(escInfo));
+
+    // Verify Undo + Redo real Chinese action label on rename_row
+    await cdp.eval(`document.getElementById('btn-undo')?.click()`);
+    await sleep(220);
+    const undoToast = await cdp.eval(`(() => {
+      const tc = document.querySelector('.toasts');
+      const r = tc?.getBoundingClientRect();
+      const ft = document.querySelector('.bridge-bar')?.getBoundingClientRect();
+      return { txt: tc?.innerText || '', bottom: r ? Math.round(r.bottom) : 999, left: r ? Math.round(r.left) : 999, footTop: ft ? Math.round(ft.top) : 900 };
+    })()`);
+    assertCheck(undoToast.txt.includes('已撤销行标题修改') && undoToast.bottom <= undoToast.footTop + 2 && undoToast.left <= 30,
+      'V0.6.1 undo displays Chinese action label and toast avoids toolbar buttons', JSON.stringify(undoToast));
+    await cdp.eval(`document.getElementById('btn-redo')?.click()`);
+    await waitFor(`(document.querySelector('[data-prow-rename="1"]')?.textContent || '').includes('0h')`, 4000, 'row 1 redo 0h');
+
+    const v61GrpA = (await rpcV61('prism.analysis.run', {
+      tableId: v61GrpT.tableId, test: 'two_way_anova',
+      params: { alpha: 0.05, comparisonScope: 'within_row', multipleComparison: 'bonferroni' },
+    })).analysis;
+    const v61GrpG = (await rpcV61('prism.graph.render', {
+      tableId: v61GrpT.tableId, analysisId: v61GrpA.analysisId,
+      style: { chartType: 'grouped_bar_scatter', palette: 'journal_control_white', title: '分组时间序列（0h–24h）与双因素显著性', yLabel: '表达量', legendPosition: 'top_right' },
+    })).graph;
+    await cdp.eval(`document.querySelector('[data-scene-go="wb"]')?.click()`);
+    await sleep(80);
+    await cdp.eval(`document.querySelector('[data-scene-go="data"]')?.click()`);
+    await waitFor(`!!document.querySelector('#p-tree-search')`, 5000, 'v061 grp chart reload');
+    await cdp.eval(`(() => { const el = [...document.querySelectorAll('#p-tree [data-pcmd="go"]')].find(x => x.dataset.arg === 'graph:${v61GrpG.graphId}'); el?.click(); })()`);
+    await waitFor(`!!document.querySelector('.prism-paper-canvas svg [data-role="legend"]')`, 5000, 'v061 grp svg');
+    await sleep(220);
+    const v61GrpChk = await cdp.eval(`(() => {
+      const leg = document.querySelector('.prism-paper-canvas svg [data-role="legend"]')?.textContent || '';
+      const brk = document.querySelectorAll('.prism-paper-canvas svg [data-role="sig-brackets"] path, .prism-paper-canvas svg [data-role="sig-brackets"] line, .prism-paper-canvas svg [data-role="sig-brackets"] text').length;
+      return { hasAllLabels: ['0h','6h','12h','24h'].every(x => leg.includes(x)), brk };
+    })()`);
+    assertCheck(v61GrpChk.hasAllLabels && v61GrpChk.brk > 0,
+      'V0.6.1 grouped chart legend syncs 0h/6h/12h/24h and renders two-way brackets', JSON.stringify(v61GrpChk));
+    await saveShot('v061-05-grouped-row-titles-brackets.png');
+
+    // 6) v061-06-inspector-color-footer.png (red bar real swatch + right-click non-hijack + real P footer)
+    const v61ColG = (await rpcV61('prism.graph.render', {
+      tableId: v61Col.tableId, analysisId: v61Anova.analysisId,
+      style: { chartType: 'bar_scatter', palette: 'journal_control_white', title: '柱色识别与页脚真实 P 值', yLabel: 'Relative Expression', controlWhiteBar: true },
+    })).graph;
+    await cdp.eval(`document.querySelector('[data-scene-go="wb"]')?.click()`);
+    await sleep(80);
+    await cdp.eval(`document.querySelector('[data-scene-go="data"]')?.click()`);
+    await waitFor(`!!document.querySelector('#p-tree-search')`, 5000, 'v061 col chart reload');
+    await cdp.eval(`(() => { const el = [...document.querySelectorAll('#p-tree [data-pcmd="go"]')].find(x => x.dataset.arg === 'graph:${v61ColG.graphId}'); el?.click(); })()`);
+    await waitFor(`document.querySelectorAll('.prism-paper-canvas svg [data-role="bar"]').length === 3`, 5000, 'v061 3 bars');
+    await sleep(160);
+    // Left-click 3rd bar (High Dose, red #B84231)
+    await cdp.eval(`(() => {
+      const bars = document.querySelectorAll('.prism-paper-canvas svg rect[data-role="bar"]');
+      bars[2]?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    })()`);
+    await sleep(180);
+    const v61Sw = await cdp.eval(`(() => {
+      const sw = document.querySelector('[data-pcmd="pickRoleColor"][data-arg^="fill:"]');
+      const banner = document.querySelector('.ps4-mode-banner')?.textContent || '';
+      const foot = document.querySelector('#foot-metric')?.textContent || '';
+      return {
+        bg: sw ? getComputedStyle(sw).backgroundColor : '',
+        banner,
+        foot,
+      };
+    })()`);
+    assertCheck(v61Sw.bg === 'rgb(184, 66, 49)' && v61Sw.banner.includes('High Dose') && (v61Sw.foot.includes('P =') || v61Sw.foot.includes('P <')) && !v61Sw.foot.includes('0.0213'),
+      'V0.6.1 inspector fill swatch displays real red #B84231 and footer shows real P', JSON.stringify(v61Sw));
+    // Right-click 2nd bar (Low Dose) must NOT hijack inspectorTarget/banner
+    await cdp.eval(`(() => {
+      const bars = document.querySelectorAll('.prism-paper-canvas svg rect[data-role="bar"]');
+      bars[1]?.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 460, clientY: 320 }));
+    })()`);
+    await sleep(120);
+    const v61Ctx = await cdp.eval(`({
+      menuOpen: !!document.querySelector('#p-bar-ctx-menu'),
+      hasExpandItem: (document.querySelector('#p-bar-ctx-menu')?.textContent || '').includes('展开完整样式'),
+      bannerAfter: document.querySelector('.ps4-mode-banner')?.textContent || '',
+    })`);
+    assertCheck(v61Ctx.menuOpen && v61Ctx.hasExpandItem && v61Ctx.bannerAfter.includes('High Dose'),
+      'V0.6.1 right-click bar opens context menu without hijacking inspector', JSON.stringify(v61Ctx));
+    await cdp.eval(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))`);
+    await sleep(100);
+    await saveShot('v061-06-inspector-color-footer.png');
+
+    // Verify strict PDF export refuses empty PDF (no fake success toast!)
+    await cdp.eval(`(() => {
+      const origPost = window.webkit.messageHandlers.labarchive.postMessage;
+      window.__origPostForPdfTest = origPost;
+      window.webkit.messageHandlers.labarchive.postMessage = m => {
+        if (m.method === 'host.exportPdfFromSvg') {
+          return Promise.resolve().then(() => window.__labReply(m.id, { ok: true, result: { pdfBase64: '' } }));
+        }
+        return origPost(m);
+      };
+    })()`);
+    await cdp.eval(`document.getElementById('p-export-trigger')?.click()`);
+    await waitFor(`!!document.querySelector('[data-pexport-cmd="exportPdf"]')`, 3000, 'pdf export menu item');
+    await cdp.eval(`document.querySelector('[data-pexport-cmd="exportPdf"]')?.click()`);
+    await sleep(260);
+    const pdfErr = await cdp.eval(`({ err: document.querySelector('.error-line')?.textContent || '', toast: document.querySelector('.toasts')?.innerText || '' })`);
+    await cdp.eval(`if (window.__origPostForPdfTest) { window.webkit.messageHandlers.labarchive.postMessage = window.__origPostForPdfTest; delete window.__origPostForPdfTest; }`);
+    assertCheck((pdfErr.err.includes('矢量 PDF 生成失败') || pdfErr.toast.includes('矢量 PDF 生成失败')) && !pdfErr.toast.includes('已导出矢量 PDF'),
+      'V0.6.1 strict PDF export rejects empty payload loudly', JSON.stringify(pdfErr));
+
+    // Shot 1: Pure welcome screen (zero project, zero paper/archive copy, cloud button hidden)
+    await cdp.eval(`window.__edgeHook.acceptProject(null)`);
+    await sleep(180);
+    const wel = await cdp.eval(`(() => {
+      const txt = document.body.innerText || '';
+      return {
+        hasOpen: !!document.querySelector('#welcome-open'),
+        hasDemo: !!document.querySelector('#welcome-demo'),
+        cloudHidden: !!document.querySelector('#cloud-badge')?.hidden,
+        hasPureTagline: txt.includes('纯粹的科研图像定量与统计作图工具'),
+        hasForbidden: ['论文动态对照','三步安全归档','第 4 步','工作站草稿'].some(w => txt.includes(w)),
+        hasIcon: !!document.querySelector('.brand-icon-img.is-welcome'),
+      };
+    })()`);
+    assertCheck(wel.hasOpen && wel.hasDemo && wel.cloudHidden && wel.hasPureTagline && !wel.hasForbidden && wel.hasIcon,
+      'V0.6.0 pure welcome screen', JSON.stringify(wel));
+    await saveShot('v06-01-welcome-pure.png');
+
+    // ================= V0.6.2-PRISM-SCI-UPGRADE (0.6.2 Build 41): 6 Synthetic Screenshots & UI Checks =================
+    await cdp.eval(`window.__edgeHook.acceptProject(${JSON.stringify(created.result)})`);
+    await waitFor(`!!document.querySelector('[data-scene-go="data"]')`, 5000, 'v062 reopen proj');
+    await cdp.eval(`document.querySelector('[data-scene-go="data"]')?.click()`);
+    await waitFor(`!!document.querySelector('#p-tree-search')`, 6000, 'v062 prism ready');
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+    await sleep(160);
+
+    // Clear stale toasts from earlier test steps before capturing V0.6.2 screenshots
+    await cdp.eval(`document.querySelectorAll('.toasts .toast').forEach(el => el.remove())`);
+    // 1) v062-01-contingency-fisher.png (2x2 contingency + Fisher exact + OR + Cramér's V + notice + stackedPercent bar)
+    const v62Cnt = (await rpcV61('prism.table.create', {
+      kind: 'contingency', name: 'V062-阳性率',
+      rowLabels: ['处理组', '对照组'],
+      groups: [{ name: '阳性' }, { name: '阴性' }],
+    })).table;
+    await rpcV61('prism.table.paste', {
+      tableId: v62Cnt.tableId, mode: 'replace', hasHeaderRow: false,
+      text: '1\t8\n6\t2',
+    });
+    const v62CntA = (await rpcV61('prism.analysis.run', {
+      tableId: v62Cnt.tableId, test: 'contingency_test',
+      params: { method: 'auto', alternative: 'two-sided', yates: false },
+    })).analysis;
+    const v62CntG = (await rpcV61('prism.graph.render', {
+      tableId: v62Cnt.tableId, analysisId: v62CntA.analysisId,
+      style: { chartType: 'contingency_bar', stackedPercent: true, title: '处理组 vs 对照组阳性率 (%)', yLabel: '占比 (%)' },
+    })).graph;
+    await cdp.eval(`document.querySelector('[data-scene-go="wb"]')?.click()`);
+    await sleep(80);
+    await cdp.eval(`document.querySelector('[data-scene-go="data"]')?.click()`);
+    await waitFor(`!!document.querySelector('#p-tree-search')`, 5000, 'v062 cnt reload');
+    await cdp.eval(`(() => { const el = [...document.querySelectorAll('#p-tree [data-pcmd="go"]')].find(x => x.dataset.arg === 'analysis:${v62CntA.analysisId}'); el?.click(); })()`);
+    await waitFor(`(document.querySelector('#stage')?.innerText || '').includes('Fisher')`, 5000, 'v062 cnt analysis');
+    await sleep(200);
+    const v62CntChk = await cdp.eval(`(() => {
+      const txt = document.querySelector('#stage')?.innerText || '';
+      const hasAlt = !!document.querySelector('.ps62-alt-seg');
+      return {
+        hasFisher: txt.includes('Fisher'),
+        hasOR: txt.includes('OR'),
+        hasCramer: txt.includes('Cramér') || txt.includes('Cramer'),
+        hasNotice: txt.includes('期望频数') || txt.includes('Fisher'),
+        hasAlt,
+      };
+    })()`);
+    assertCheck(v62CntChk.hasFisher && v62CntChk.hasOR && v62CntChk.hasCramer && v62CntChk.hasNotice && v62CntChk.hasAlt,
+      'V0.6.2 contingency analysis displays Fisher, OR, Cramer V, notice & alternative control', JSON.stringify(v62CntChk));
+    await saveShot('v062-01-contingency-fisher.png');
+    // Verify contingency stacked percent SVG renders 4 stacked bars cleanly
+    await cdp.eval(`(() => { const el = [...document.querySelectorAll('#p-tree [data-pcmd="go"]')].find(x => x.dataset.arg === 'graph:${v62CntG.graphId}'); el?.click(); })()`);
+    await waitFor(`document.querySelectorAll('.prism-paper-canvas svg [data-role="bar"]').length === 4`, 5000, 'v062 cnt graph');
+    const v62CntGChk = await cdp.eval(`({ bars: document.querySelectorAll('.prism-paper-canvas svg [data-role="bar"]').length, hasSum: !!document.querySelector('.prism-paper-canvas svg [data-role="test-summary"]') })`);
+    assertCheck(v62CntGChk.bars === 4 && v62CntGChk.hasSum, 'V0.6.2 contingency stacked 100% bar SVG renders 4 bars + P summary', JSON.stringify(v62CntGChk));
+
+    // 2) v062-02-assumptions-welch.png (3-group unequal variance + Welch ANOVA + Shapiro-Wilk/Levene health card)
+    const v62WT = (await rpcV61('prism.table.create', {
+      kind: 'column', name: 'V062-Welch',
+      groups: [{ name: '对照组' }, { name: '低剂量' }, { name: '高剂量' }],
+    })).table;
+    await rpcV61('prism.table.paste', {
+      tableId: v62WT.tableId, mode: 'replace', hasHeaderRow: false,
+      text: '1.0\t5.0\t18.0\n1.2\t12.0\t22.0\n0.9\t9.0\t35.0\n1.1\t18.0\t12.0\n1.3\t26.0\t44.0\n1.0\t7.0\t29.0',
+    });
+    const v62WA = (await rpcV61('prism.analysis.run', {
+      tableId: v62WT.tableId, test: 'welch_anova',
+      params: { alpha: 0.05, multipleComparison: 'holm' },
+    })).analysis;
+    await cdp.eval(`document.querySelector('[data-scene-go="wb"]')?.click()`);
+    await sleep(80);
+    await cdp.eval(`document.querySelector('[data-scene-go="data"]')?.click()`);
+    await waitFor(`!!document.querySelector('#p-tree-search')`, 5000, 'v062 welch reload');
+    await cdp.eval(`(() => { const el = [...document.querySelectorAll('#p-tree [data-pcmd="go"]')].find(x => x.dataset.arg === 'analysis:${v62WA.analysisId}'); el?.click(); })()`);
+    await waitFor(`!!document.querySelector('.ps62-assump-card')`, 5000, 'v062 assumptions card');
+    await sleep(200);
+    const v62WChk = await cdp.eval(`(() => {
+      const card = document.querySelector('.ps62-assump-card');
+      const txt = card?.innerText || '';
+      const chips = card ? card.querySelectorAll('.ps62-assump-chip').length : 0;
+      return { txt, chips, hasWelch: (document.querySelector('#stage')?.innerText || '').includes('Welch') };
+    })()`);
+    assertCheck(v62WChk.chips >= 4 && v62WChk.txt.includes('Shapiro-Wilk') && v62WChk.txt.includes('Levene') && v62WChk.hasWelch,
+      'V0.6.2 Welch ANOVA shows assumptions health card (Shapiro-Wilk chips + Levene + recommendation)', JSON.stringify(v62WChk));
+    await saveShot('v062-02-assumptions-welch.png');
+
+    // 3) v062-03-4pl-ciband.png (18-point synthetic dose curve + 4PL CI band + IC50/R2 summary)
+    const v62DoseT = (await rpcV61('prism.table.create', {
+      kind: 'xy', name: 'V062-4PL曲线',
+      xColumn: { name: '剂量 (nM)' }, ySeries: [{ name: '抑制率 (%)' }],
+    })).table;
+    const doseRows = [];
+    for (let i = 0; i < 18; i++) {
+      const x = 0.02 * Math.pow(500 / 0.02, i / 17);
+      const y = 2 + 9 / (1 + Math.pow(5 / x, 1.3)) + 0.36 * Math.sin(i);
+      doseRows.push(x.toFixed(5) + '\t' + y.toFixed(4));
+    }
+    await rpcV61('prism.table.paste', {
+      tableId: v62DoseT.tableId, mode: 'replace', hasHeaderRow: false,
+      text: '0\t2.0\n' + doseRows.join('\n'),
+    });
+    const v62DoseA = (await rpcV61('prism.analysis.run', {
+      tableId: v62DoseT.tableId, test: 'four_pl',
+      params: { constraints: { bottomMin: 1, bottomMax: 3, topMin: 10, topMax: 12, hillMin: 0.2, hillMax: 2.5 } },
+    })).analysis;
+    const v62DoseG = (await rpcV61('prism.graph.render', {
+      tableId: v62DoseT.tableId, analysisId: v62DoseA.analysisId,
+      style: { chartType: 'xy_line_fit', title: '4PL 剂量响应曲线（含 95% 置信带）', xLabel: '剂量 (nM)', yLabel: '相对响应', xAxis: { logScale: true }, showCiBand: true, showFitSummary: true, legendPosition: 'top_right' },
+    })).graph;
+    await cdp.eval(`document.querySelector('[data-scene-go="wb"]')?.click()`);
+    await sleep(80);
+    await cdp.eval(`document.querySelector('[data-scene-go="data"]')?.click()`);
+    await waitFor(`!!document.querySelector('#p-tree-search')`, 5000, 'v062 4pl reload');
+    await cdp.eval(`(() => { const el = [...document.querySelectorAll('#p-tree [data-pcmd="go"]')].find(x => x.dataset.arg === 'graph:${v62DoseG.graphId}'); el?.click(); })()`);
+    await waitFor(`!!document.querySelector('.prism-paper-canvas svg [data-role="ci-band"]')`, 5000, 'v062 4pl svg');
+    await cdp.eval(`document.querySelector('[data-pcmd="inspTab"][data-arg="overview"]')?.click()`);
+    await sleep(220);
+    const v62DoseChk = await cdp.eval(`({
+      hasBand: !!document.querySelector('.prism-paper-canvas svg [data-role="ci-band"]'),
+      summaryTxt: document.querySelector('.prism-paper-canvas svg [data-role="fit-summary"]')?.textContent || '',
+      hasBandToggle: !!document.getElementById('p-s.showCiBand'),
+      hasFitToggle: !!document.getElementById('p-s.showFitSummary'),
+    })`);
+    assertCheck(v62DoseChk.hasBand && v62DoseChk.summaryTxt.includes('IC50') && v62DoseChk.hasBandToggle && v62DoseChk.hasFitToggle,
+      'V0.6.2 4PL chart renders 95% CI band, IC50 summary & inspector toggles', JSON.stringify(v62DoseChk));
+    await saveShot('v062-03-4pl-ciband.png');
+
+    // 4) v062-04-mean-sd-n-table.png (Mean+SD+N summary entry + drag reorder column headers + undo)
+    const v62SumT = (await rpcV61('prism.table.create', {
+      kind: 'column', entryFormat: 'mean_sd_n', name: 'V062-汇总直录',
+      groups: [{ name: '对照组' }, { name: '低剂量' }, { name: '高剂量' }],
+    })).table;
+    await rpcV61('prism.table.paste', {
+      tableId: v62SumT.tableId, mode: 'replace', hasHeaderRow: false,
+      text: '1.00\t2.35\t4.82\n0.14\t0.28\t0.41\n6\t6\t5',
+    });
+    await cdp.eval(`document.querySelector('[data-scene-go="wb"]')?.click()`);
+    await sleep(80);
+    await cdp.eval(`document.querySelector('[data-scene-go="data"]')?.click()`);
+    await waitFor(`!!document.querySelector('#p-tree-search')`, 5000, 'v062 sum reload');
+    await cdp.eval(`(() => { const el = [...document.querySelectorAll('#p-tree [data-pcmd="go"]')].find(x => x.dataset.arg === 'table:${v62SumT.tableId}'); el?.click(); })()`);
+    await waitFor(`!!document.querySelector('.ps62-table-badge')`, 5000, 'v062 sum table');
+    await sleep(200);
+    const v62SumChk = await cdp.eval(`(() => {
+      const badge = document.querySelector('.ps62-table-badge')?.textContent || '';
+      const rowLabels = [...document.querySelectorAll('.prism-rn .pux-rn-num')].map(el => el.textContent.trim());
+      const draggables = document.querySelectorAll('[data-pcol-drag]').length;
+      const canAddRow = !!document.querySelector('[data-pcmd="rows"]');
+      return { badge, rowLabels, draggables, canAddRow };
+    })()`);
+    assertCheck(v62SumChk.badge.includes('Mean + SD + N') && v62SumChk.rowLabels.length === 3 &&
+      v62SumChk.rowLabels[0].includes('均值') && v62SumChk.rowLabels[1].includes('标准差') && v62SumChk.rowLabels[2].includes('样本量') &&
+      v62SumChk.draggables === 3 && !v62SumChk.canAddRow,
+      'V0.6.2 mean_sd_n locks 3 rows (Mean/SD/N), shows badge, enables draggable column headers', JSON.stringify(v62SumChk));
+    // Real pointer drag reorder col 0 -> col 2, verify order changed, then undo back!
+    const dragPts = await cdp.eval(`(() => {
+      const hs = [...document.querySelectorAll('[data-pcol-drag]')];
+      const a = hs[0].getBoundingClientRect(), b = hs[2].getBoundingClientRect();
+      return { x0: a.left + a.width / 2, y0: a.top + a.height / 2, x1: b.right - 6, y1: b.top + b.height / 2 };
+    })()`);
+    await cdp.drag(dragPts.x0, dragPts.y0, dragPts.x1, dragPts.y1, 8);
+    await waitFor(`([...document.querySelectorAll('[data-pcol-drag]')].map(e => e.textContent.trim())[2] || '').includes('对照组')`, 4000, 'v062 col reordered');
+    await cdp.eval(`document.getElementById('btn-undo')?.click()`);
+    await waitFor(`([...document.querySelectorAll('[data-pcol-drag]')].map(e => e.textContent.trim())[0] || '').includes('对照组')`, 4000, 'v062 col reorder undo');
+    await sleep(160);
+    await saveShot('v062-04-mean-sd-n-table.png');
+
+    // 5) v062-05-inspector-compact-1280.png (1280x800, ALL 4 tabs scrollHeight/clientHeight <= 1.8, zero truncation on palette/scope)
+    await cdp.eval(`(() => { const el = [...document.querySelectorAll('#p-tree [data-pcmd="go"]')].find(x => x.dataset.arg === 'graph:${v61SciG.graphId}'); el?.click(); })()`);
+    await waitFor(`!!document.querySelector('.ps62-insp-tabs')`, 5000, 'v062 insp tabs');
+    await sleep(180);
+    const tabRatios = {};
+    for (const tab of ['overview', 'series', 'axes', 'sig']) {
+      await cdp.eval(`document.querySelector('[data-pcmd="inspTab"][data-arg="${tab}"]')?.click()`);
+      await sleep(120);
+      tabRatios[tab] = await cdp.eval(`(() => {
+        const insp = document.getElementById('p-insp');
+        const ratio = insp && insp.clientHeight > 0 ? Number((insp.scrollHeight / insp.clientHeight).toFixed(2)) : 99;
+        const palSci = [...document.querySelectorAll('.ps62-pal-label')].find(e => e.textContent.includes('SCI'));
+        const sciTrunc = palSci ? palSci.scrollWidth > palSci.clientWidth + 2 : false;
+        const scopeBtns = [...document.querySelectorAll('.ps62-scope-seg button')];
+        const scopeTrunc = scopeBtns.some(b => b.scrollWidth > b.clientWidth + 2);
+        return { ratio, sh: insp?.scrollHeight || 0, ch: insp?.clientHeight || 0, sciTrunc, scopeTrunc };
+      })()`);
+    }
+    await cdp.eval(`document.querySelector('[data-pcmd="inspTab"][data-arg="overview"]')?.click()`);
+    await sleep(180);
+    assertCheck(Object.values(tabRatios).every(x => x.ratio <= 1.8 && !x.sciTrunc && !x.scopeTrunc),
+      'V0.6.2 right inspector compact (<=1.8x) on all 4 tabs at 1280x800 with zero ellipsis', JSON.stringify(tabRatios));
+    await saveShot('v062-05-inspector-compact-1280.png');
+
+    // 6) v062-06-layout-equalize-preview.png (above-the-fold live SVG preview + Equalize toggle + fontFamily + disambiguated slots)
+    const v62GShort = (await rpcV61('prism.graph.render', {
+      tableId: v61Col.tableId, analysisId: v61Anova.analysisId,
+      style: { chartType: 'bar_scatter', title: '同题演示图', plotHeight: 220, yLabel: '短高图' },
+    })).graph;
+    const v62GTall = (await rpcV61('prism.graph.render', {
+      tableId: v61Col.tableId, analysisId: v61Anova.analysisId,
+      style: { chartType: 'bar_scatter', title: '同题演示图', plotHeight: 420, plotWidth: 520, yLabel: '高宽图' },
+    })).graph;
+    const v62Fig = (await rpcV61('prism.figure.create', {
+      preset: '1x2',
+      slots: [{ slotId: 'A', graphId: v62GShort.graphId }, { slotId: 'B', graphId: v62GTall.graphId }],
+      labelStyle: { position: 'bottom-right', inset: 0 },
+    })).figure;
+    await cdp.eval(`document.querySelector('[data-scene-go="wb"]')?.click()`);
+    await sleep(80);
+    await cdp.eval(`document.querySelector('[data-scene-go="data"]')?.click()`);
+    await waitFor(`!!document.querySelector('#p-tree-search')`, 5000, 'v062 fig reload');
+    await cdp.eval(`(() => { const el = [...document.querySelectorAll('#p-tree [data-pcmd="go"]')].find(x => x.dataset.arg === 'figure:${v62Fig.figureId}'); el?.click(); })()`);
+    await waitFor(`!!document.querySelector('.ps62-fig-preview svg')`, 5000, 'v062 fig svg');
+    await sleep(220);
+    const v62FigChk = await cdp.eval(`(() => {
+      const pv = document.querySelector('.ps62-fig-preview svg')?.getBoundingClientRect();
+      const eq = document.getElementById('p-f.equalizeScale');
+      const ff = document.getElementById('p-f.fontFamily');
+      const opts = [...document.querySelectorAll('[data-pfield="slot.A"] option')].map(o => o.textContent);
+      return {
+        top: pv ? Math.round(pv.top) : 999,
+        w: pv ? Math.round(pv.width) : 0,
+        eqChecked: !!eq?.checked,
+        hasFontSel: !!ff,
+        uniqueOpts: new Set(opts).size === opts.length && opts.length >= 4,
+        disambiguated: opts.some(t => t.includes('(2)') || t.includes('（V061-ANOVA）')),
+      };
+    })()`);
+    assertCheck(v62FigChk.top < 360 && v62FigChk.w >= 300 && v62FigChk.eqChecked && v62FigChk.hasFontSel && v62FigChk.uniqueOpts && v62FigChk.disambiguated,
+      'V0.6.2 figure preview above the fold with Equalize checked, fontFamily selector & disambiguated titles', JSON.stringify(v62FigChk));
+    await saveShot('v062-06-layout-equalize-preview.png');
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1360, height: 960, deviceScaleFactor: 1, mobile: false });
 
     // 9. Zero exceptions / console errors / RPC errors!
     assertCheck(cdp.exceptions.length === 0, 'edge zero uncaught exceptions', JSON.stringify(cdp.exceptions));

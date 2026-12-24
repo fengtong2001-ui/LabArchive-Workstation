@@ -11,10 +11,10 @@ from xml.etree import ElementTree as ET
 import numpy as np
 from scipy import stats
 
-from runtime.authoritative_stats import provenance
+from runtime.authoritative_stats import provenance, summary_input
 from editors.prism.graph import GraphModel, POINT_SHAPES
 from editors.prism.figure import nice_axis, build_figure, update_figure_title, export_figure_svg
-from runtime.prism_workspace import find, uid, KINDS
+from runtime.prism_workspace import find, uid, KINDS, _unique_name
 from runtime.prism_stats_ext import groups, summary
 
 PALETTES = {
@@ -108,7 +108,7 @@ OVERRIDE_KEYS = (
     "fillColor", "fillOpacity", "pattern", "patternColor",
     "borderColor", "borderWidth", "borderStyle",
     "pointShape", "pointSize", "pointOpacity", "pointFillColor", "pointBorderColor", "pointBorderWidth",
-    "errorBarColor", "errorBarWidth", "visible",
+    "errorBarColor", "errorBarWidth", "visible", "lineWidth", "lineColor", "lineStyle",
 )
 
 STYLE = dict(
@@ -162,7 +162,7 @@ STYLE = dict(
     titleColor=INK,
     axisColor=INK,
     aspectPreset="standard",
-    sigLayout="brackets",
+    sigLayout="brackets", sigAboveBarScope="control_only",
     plotWidth=None,
     plotHeight=None,
     sigOffsetY=0.0,
@@ -179,6 +179,9 @@ STYLE = dict(
     showNs=False,
     showFittedCurve=True,
     showConfidenceBand=True,
+    showCiBand=True,
+    showFitSummary=True,
+    stackedPercent=False,
     significanceVisibility={},
     bracketStyle="stars",
     previewTheme="paper",
@@ -397,13 +400,15 @@ def _jitter_offsets(vals, coord_fn, max_spread, point_size, mode, seed_key):
     return offsets
 
 
-def brackets(a, ids, st):
+def brackets(a, ids, st, visible_rows=()):
     layers = []
     result = []
     visibility = st["significanceVisibility"]
     show_ns = bool(st.get("showNs", False))
     candidates = []
     for c in a.get("comparisons", []):
+        if c.get("scope")=="within_row" and c["rowIndex"] not in visible_rows:
+            continue
         default_vis = bool(c["reject"]) or (show_ns and c.get("stars") == "ns")
         if not visibility.get(c["comparisonId"], default_vis):
             continue
@@ -417,7 +422,7 @@ def brackets(a, ids, st):
         layers[level].append((i, j))
         pv = "P<0.0001" if c["adjustedPValue"] < 0.0001 else "P=%.3g" % c["adjustedPValue"]
         label = dict(stars=c["stars"], both=c["stars"] + " " + pv, p_value=pv)[st["bracketStyle"]]
-        result.append((i, j, level, label))
+        result.append((i, j, level, label, c.get("rowIndex")))
     return result, len(layers)
 
 
@@ -430,7 +435,7 @@ def _validate_override(ov):
             raise ValueError("invalid_seriesOverrides")
         if v is None:
             continue
-        if k in ("fillColor", "patternColor", "errorBarColor"):
+        if k in ("fillColor", "patternColor", "errorBarColor", "lineColor"):
             cleaned[k] = _norm_hex(v, k)
         elif k == "borderColor":
             cleaned[k] = _norm_hex(v, k, allow_special=("match_fill",))
@@ -442,7 +447,7 @@ def _validate_override(ov):
             if v not in BAR_PATTERNS:
                 raise ValueError("invalid_barPattern")
             cleaned[k] = v
-        elif k == "borderStyle":
+        elif k in ("borderStyle","lineStyle"):
             if v not in BORDER_STYLES:
                 raise ValueError("invalid_barBorderStyle")
             cleaned[k] = v
@@ -457,7 +462,7 @@ def _validate_override(ov):
         else:
             bounds = {
                 "fillOpacity": (0.0, 1.0),
-                "borderWidth": (0.0, 4.0),
+                "borderWidth": (0.0, 4.0), "lineWidth": (0.6, 4.5),
                 "pointSize": (1.0, 10.0),
                 "pointOpacity": (0.0, 1.0),
                 "pointBorderWidth": (0.0, 3.0),
@@ -473,6 +478,7 @@ def _validate_override(ov):
 def validate(st, kind):
     allowed = {
         "xy": ["xy_line_fit"],
+        "contingency": ["contingency_bar","grouped_bar_scatter"],
         "grouped": ["grouped_bar_scatter", "bar_scatter", "bar_only", "scatter_mean", "box_whisker", "violin", "before_after"],
         "column": ["bar_scatter", "bar_only", "scatter_mean", "box_whisker", "violin", "before_after"],
     }
@@ -511,7 +517,7 @@ def validate(st, kind):
         raise ValueError("invalid_minorTickCount")
     if not isinstance(st["barBaseline"], (int, float)) or isinstance(st["barBaseline"], bool) or not math.isfinite(st["barBaseline"]):
         raise ValueError("invalid_barBaseline")
-    for k in ("controlWhiteBar", "titleVisible", "titleBold", "axisLabelBold", "tickBold", "legendBold", "showGrid", "legendOn", "showNs", "showFittedCurve", "showConfidenceBand"):
+    for k in ("controlWhiteBar", "titleVisible", "titleBold", "axisLabelBold", "tickBold", "legendBold", "showGrid", "legendOn", "showNs", "showFittedCurve", "showConfidenceBand","showCiBand","showFitSummary","stackedPercent"):
         if not isinstance(st[k], bool):
             raise ValueError("invalid_" + k)
     if st["pointShape"] not in ALL_POINT_SHAPES:
@@ -536,6 +542,8 @@ def validate(st, kind):
         raise ValueError("invalid_legendPosition")
     if st["legendSwatchShape"] not in LEGEND_SWATCH_SHAPES:
         raise ValueError("invalid_legendSwatchShape")
+    if st["sigAboveBarScope"] not in ("control_only","all"):
+        raise ValueError("invalid_sigAboveBarScope")
     if st["sigLayout"] not in SIG_LAYOUTS:
         raise ValueError("invalid_sigLayout")
     if st["aspectPreset"] not in ASPECT_PRESETS:
@@ -604,8 +612,10 @@ def validate(st, kind):
 def _resolve_series_style(st, palette, pal_idx, group_key, group_name, is_first_orig, is_bar_like, grouped_mode=False):
     p_colors = palette["colors"]
     ov = st["seriesOverrides"].get(group_key) or {}
-    is_ctrl = bool(st.get("controlWhiteBar", True)) and not grouped_mode and (is_first_orig or _is_control_name(group_name))
+    is_ctrl = is_bar_like and bool(st.get("controlWhiteBar", True)) and not grouped_mode and (is_first_orig or _is_control_name(group_name))
     base_fill = "#FFFFFF" if is_ctrl else p_colors[pal_idx % len(p_colors)]
+    if not is_bar_like and base_fill.upper() == "#FFFFFF":
+        base_fill = INK
     fill_color = ov.get("fillColor", base_fill).upper()
     if "fillOpacity" in ov:
         fill_opacity = ov["fillOpacity"]
@@ -642,9 +652,17 @@ def _resolve_series_style(st, palette, pal_idx, group_key, group_name, is_first_
     point_bw = ov.get("pointBorderWidth", st["pointBorderWidth"])
     if not is_bar_like and "pointBorderColor" not in ov:
         point_border = "#FFFFFF"
+    if point_fill == "#FFFFFF" and (point_border == "#FFFFFF" or not point_bw):
+        point_border, point_bw = INK, max(0.9,point_bw)
+    line_color = ov.get("lineColor",ov.get("borderColor",fill_color))
+    if line_color == "match_fill":
+        line_color = fill_color
     eb_color = ov.get("errorBarColor", st["errorBarColor"])
     eb_width = ov.get("errorBarWidth", st["errorBarWidth"])
     return dict(
+        lineColor=INK if line_color=="#FFFFFF" else line_color,
+        lineWidth=ov.get("lineWidth",ov.get("borderWidth",st["lineWidth"])),
+        lineStyle=ov.get("lineStyle",ov.get("borderStyle",st["barBorderStyle"])),
         fillColor=fill_color,
         fillOpacity=fill_opacity,
         pattern=pattern,
@@ -704,6 +722,8 @@ def _build_axis_scale(extent, ya, p_len, p_start, p_end, invert=True):
         notices.append("数据包含 ≤ 0 的值，Y 轴已自动回退为线性刻度")
         scale = "linear"
     if scale in ("log10", "log2"):
+        if ya.get("breakEnabled"):
+            notices.append("对数轴不支持断轴，已忽略断轴设置")
         base = 10.0 if scale == "log10" else 2.0
         lfn = math.log10 if scale == "log10" else math.log2
         p_lo = int(math.floor(lfn(min(extent))))
@@ -755,6 +775,8 @@ def _build_axis_scale(extent, ya, p_len, p_start, p_end, invert=True):
         notices.append("断轴区间不在当前数据范围内，已忽略断轴")
 
     if use_break:
+        if any(bf < value < bt for value in extent):
+            notices.append("数据或误差范围落入断轴区间，区间内部分已隐藏")
         gap_px = p_len * float(ya.get("breakGapPct", 8)) / 100.0
         usable = max(40.0, p_len - gap_px)
         low_span = bf - low
@@ -934,11 +956,20 @@ def draw(s, graph):
     data = groups(t)
     typ = st["chartType"]
     xy = typ == "xy_line_fit"
-    grouped = typ == "grouped_bar_scatter"
+    counts = t["kind"]=="contingency"
+    stacked = counts and st["stackedPercent"]
+    aggregate = t.get("entryFormat")=="mean_sd_n"
+    if aggregate:
+        notices.append("汇总数据没有个体点，仅显示均值和误差棒")
+        if typ not in ("bar_only","bar_scatter","scatter_mean"):
+            raise ValueError("该图型需要个体数据")
+    if counts:
+        st=dict(st,yLabel=st["yLabel"] or ("百分比 (%)" if stacked else "频数"))
+    grouped = counts or typ == "grouped_bar_scatter"
     box = typ == "box_whisker"
     violin = typ == "violin"
     paired = typ == "before_after"
-    bar_only = typ == "bar_only"
+    bar_only = counts or aggregate or typ == "bar_only"
     bar = ("bar" in typ) and not paired
     horiz = (st.get("barOrientation") == "horizontal") and bar and not grouped and not xy
     if st.get("barOrientation") == "horizontal" and not horiz:
@@ -948,13 +979,14 @@ def draw(s, graph):
     orig_ids = list(data)
     orig_pos = {gid: i for i, gid in enumerate(orig_ids)}
     # Apply non-destructive groupOrder & hiddenGroups for plotting only.
-    if not xy and orig_ids:
+    overrides = st["seriesOverrides"]
+    if orig_ids:
         ordered = [gid for gid in st["groupOrder"] if gid in data]
         for gid in orig_ids:
             if gid not in ordered:
                 ordered.append(gid)
         hidden_set = set(st["hiddenGroups"])
-        visible_ids = [gid for gid in ordered if gid not in hidden_set]
+        visible_ids = [gid for gid in ordered if gid not in hidden_set and overrides.get(gid,{}).get("visible",True)]
         if not visible_ids:
             notices.append("不能隐藏全部组别，已自动保留首组")
             visible_ids = [ordered[0]]
@@ -963,13 +995,40 @@ def draw(s, graph):
         ids = orig_ids
     data_ordered = {gid: data[gid] for gid in ids}
     rows = sorted({r for g in data_ordered.values() for r, _ in g["points"]})
-    bars_sig, nlevels = brackets(a, ids, st) if not xy else ([], 0)
+    if grouped:
+        rows = [r for r in rows if overrides.get(f"row:{r}",{}).get("visible",True)]
+        if not rows:
+            raise ValueError("不能隐藏全部行系列")
+    bars_sig, nlevels = brackets(a, ids, st, rows if grouped else ()) if not xy else ([], 0)
+    log_x = xy and st["xAxis"].get("logScale")
+    if log_x and any(x <= 0 for x in xdata.values()):
+        notices.append("X 对数轴已跳过 X ≤ 0 的数据点")
     fits = {f["seriesId"]: f["curvePoints"] for f in (a.get("curveFit") or {}).get("seriesFits", []) if st["showFittedCurve"]}
 
+    show_band=st["showConfidenceBand"] and st["showCiBand"]
+    caption=""
+    if counts and a.get("status")=="ok":
+        selected=a["params"].get("selectedGroups") or orig_ids
+        if selected!=ids or len(rows)!=t["rowCount"]:
+            notices.append("图中行列与检验选择或顺序不一致，已隐藏检验结果")
+        else:
+            caption="%s   P=%.4g   %s"%(a["values"]["method"],a["values"]["pValue"],a["headline"]["stars"])
+    if xy and fits and st["showFitSummary"]:
+        fit=next((f for f in a["curveFit"]["seriesFits"] if f["seriesId"] in ids),None)
+        if fit:
+            caption=("IC50 = %.5g   "%fit["ic50"] if "ic50" in fit else "")+"R² = %.5g"%fit["r2"]
+    if counts and any((r,1) not in g["points"] for r in rows for g in data_ordered.values()):
+        raise ValueError("列联表请填完整，零频数请输入 0")
+    if counts and stacked:
+        totals={r:sum(g["points"].get((r,1),0) for g in data_ordered.values()) for r in rows}
+        if not all(totals.values()):
+            raise ValueError("百分比图各行合计须大于零")
     series = []
     extent = []
     xs = []
     baseline_val = float(st.get("barBaseline", 0.0))
+    log_y = st["yAxis"].get("scale") in ("log10","log2")
+    clipped_error = False
     for i, (gid, g) in enumerate(data_ordered.items()):
         oi = orig_pos[gid]
         rs = _resolve_series_style(st, palette, oi, gid, g["name"], oi == 0, bar or box or violin, grouped_mode=grouped)
@@ -981,40 +1040,59 @@ def draw(s, graph):
         for pos, v in g["points"].items():
             if xy and pos not in xdata:
                 continue
+            if (log_x and xdata[pos] <= 0) or (grouped and pos[0] not in rows):
+                continue
             key = xdata[pos] if xy else rows.index(pos[0]) if grouped else i
             buckets.setdefault(key, []).append(v)
+        if aggregate:
+            info=summary_input(g)
+            buckets={i:[info["mean"]]}
         marks = []
         for key, vals in sorted(buckets.items()):
-            info = summary(vals)
+            if stacked:
+                vals=[100*vals[0]/totals[rows[key]]]
+            if not aggregate:
+                info = summary(vals)
             m = info["mean"]
-            e = (info["ci95High"] - m if len(vals) > 1 else 0) if st["errorBars"] == "ci95" else (info.get(st["errorBars"]) or 0)
+            e = (info["ci95High"] - m if info["n"] > 1 else 0) if st["errorBars"] == "ci95" else (info.get(st["errorBars"]) or 0)
             extent.extend(vals)
             if not box and not violin and not paired and not xy:
                 err_dir = st.get("errorBarDirection", "auto")
                 if err_dir == "up" or (err_dir == "auto" and bar and m >= baseline_val):
                     extent.append(m + e)
-                elif err_dir == "down":
-                    extent.append(m - e)
                 else:
-                    extent.extend([m - e, m + e])
+                    if log_y and m > 0 and m-e <= 0:
+                        clipped_error = True
+                    else:
+                        extent.append(m-e)
+                    if err_dir != "down" and not (err_dir=="auto" and bar):
+                        extent.append(m+e)
             elif xy and e:
                 extent.extend([m - e, m + e])
             marks.append((key, vals, info, e, g["points"]))
             xs.append(key)
-        curve = fits.get(gid, [])
+        curve = [c for c in fits.get(gid, []) if not log_x or c["x"] > 0]
         for c in curve:
             extent.append(c["y"])
-            if st["showConfidenceBand"] and "low" in c:
+            if show_band and "low" in c:
                 extent.extend([c["low"], c["high"]])
         series.append((gid, g["name"], rs, marks, curve))
 
+    if log_x and not xs:
+        raise ValueError("X 对数轴没有可绘制的正数")
     if not extent:
         raise ValueError("empty_graph_data")
-    if bar and (st["yAxis"].get("scale", "linear") == "linear" or (min(extent) > 0 and baseline_val > 0)):
+    if bar and (not log_y or min(extent) <= 0 or baseline_val > 0):
         extent.append(baseline_val)
 
     labels = [g["name"] for g in data_ordered.values()]
-    if grouped:
+    if counts:
+        ids=["row:"+str(r) for r in rows]
+        labels=[t.get("rowLabels",{}).get(str(r),"行 "+str(r)) for r in rows]
+        orig_pos={gid:i for i,gid in enumerate(ids)}
+        if stacked:
+            extent=[0,100]
+    elif grouped:
         by_row = [[] for _ in rows]
         for group_index, (gid, _, _, marks, _) in enumerate(series):
             for row, values, info, error, pts_map in marks:
@@ -1052,10 +1130,8 @@ def draw(s, graph):
     g_fs = float(st["groupLabelFontSize"])
     extra_bottom = 0
     if not horiz and not xy:
-        if label_angle == 45:
-            extra_bottom = int(min(108, max(36, max_lbl_len * g_fs * 0.56)))
-        elif label_angle == 90:
-            extra_bottom = int(min(120, max(40, max_lbl_len * g_fs * 0.68)))
+        longest = max((_estimate_text_w(lb,g_fs) for lb in labels),default=0)
+        extra_bottom = min(260, math.ceil(longest * abs(math.sin(math.radians(label_angle)))))
 
     left_margin = 96
     if horiz:
@@ -1077,11 +1153,15 @@ def draw(s, graph):
         width = base_w + right_leg_w + (26 * nlevels if horiz else 0)
         x0, x1 = left_margin, width - 36 - right_leg_w - (26 * nlevels if horiz else 0)
 
-    bracket_headroom = 0 if (horiz or sig_layout == "above_bar") else 22 * nlevels
+    bracket_headroom = 0 if (horiz or (sig_layout == "above_bar" and not grouped)) else 22 * nlevels
     base_top = 68 if show_title else 24
-    top = base_top + bracket_headroom + top_leg_h
+    top = base_top + bracket_headroom + top_leg_h + (24 if caption else 0)
     bottom = top + ph
-    height = bottom + (70 if not st["xLabel"] else 78) + extra_bottom + bottom_leg_h
+    negative_pad = 0
+    if bar and not horiz and not grouped and sig_layout=="above_bar" and bars_sig and min(extent)<baseline_val:
+        negative_pad = 22 + 16 * (nlevels-1) + max(0,sig_off)
+    label_bottom = bottom + negative_pad
+    height = label_bottom + (70 if not st["xLabel"] else 78) + extra_bottom + bottom_leg_h
     if show_legend and leg_pos in ("top_right", "right") and series:
         leg_need_h = top + 14 + len(series) * leg_row_step + 12
         if leg_need_h > height:
@@ -1100,9 +1180,9 @@ def draw(s, graph):
     minor_ticks = axis_info["minorTicks"]
     broken_info = axis_info["breakInfo"]
     val_base = max(axis_info["low"], baseline_val) if axis_info["scale"] in ("log10", "log2") else baseline_val
-    if axis_info["scale"] in ("log10", "log2"):
-        val_base = axis_info["baseVal"]
-
+    log_active = axis_info["scale"] in ("log10","log2")
+    if clipped_error and log_active:
+        notices.append("误差下限 ≤ 0，对数轴仅裁去下端帽")
     # Group spacing with optional dividers adding extra visual gap.
     divider_set = set(st.get("groupDividers") or [])
     div_extra = 22.0
@@ -1110,7 +1190,7 @@ def draw(s, graph):
     total_div_gap = div_extra * len(div_indices)
     axis_span = (ph if horiz else (x1 - x0))
     pitch = (axis_span - total_div_gap) / max(1, count)
-    slot = pitch / len(series) if grouped else pitch
+    slot = pitch / len(series) if grouped and not stacked else pitch
 
     def center(i):
         prior_divs = sum(1 for di in div_indices if di <= i)
@@ -1136,6 +1216,8 @@ def draw(s, graph):
              fill=st["titleColor"], font_weight="bold" if st["titleBold"] else "normal",
              data_role="chart-title", style="cursor:text")
 
+    if caption:
+        text(root,(x0+x1)/2,top-18,caption,14,data_role="test-summary" if counts else "fit-summary")
     ax_color = st["axisLineColor"]
     ax_w = st["axisLineWidth"]
     ax_cap = {"stroke_linecap": "round"} if ax_w >= 2.0 else {}
@@ -1199,6 +1281,12 @@ def draw(s, graph):
         else:
             line(root, dp, top, dp, bottom, "#CBD5E1", 1.0, stroke_dasharray="4,4", data_role="group-divider")
 
+    if bar and axis_info["low"] < val_base < axis_info["high"]:
+        if horiz:
+            line(root, val_map(val_base), top, val_map(val_base), bottom, data_role="bar-baseline")
+        else:
+            line(root, x0, val_map(val_base), x1, val_map(val_base), data_role="bar-baseline")
+
     # Category / X ticks & labels.
     x_fn = None
     if xy:
@@ -1218,12 +1306,14 @@ def draw(s, graph):
         def x_fn(u):
             return x0 + 12 + (x1 - x0 - 24) * (transform(u) - mn) / (mx - mn)
 
-        for i in range(6):
-            val = mn + (mx - mn) * i / 5
+        if logscale and ax.get("mode") != "manual":
+            mn,mx = math.floor(mn),math.ceil(mx)
+        xticks = range(math.ceil(mn),math.floor(mx)+1) if logscale else np.linspace(mn,mx,6)
+        for val in xticks:
             u = 10 ** val if logscale else val
             px = x_fn(u)
             line(root, px, bottom - t_in, px, bottom - t_out, ax_color, ax_w, **ax_cap)
-            text(root, px, bottom + max(18, t_fs + 6), "%.4g" % u, t_fs, fill=st["axisColor"], font_weight=tick_weight)
+            text(root, px, bottom + max(18, t_fs + 6), "%.4g" % u, t_fs, data_role="x-tick", fill=st["axisColor"], font_weight=tick_weight)
     elif horiz:
         for i, name in enumerate(labels):
             cy = center(i)
@@ -1237,18 +1327,18 @@ def draw(s, graph):
             cx = center(i)
             line(root, cx, bottom - t_in, cx, bottom - t_out, ax_color, ax_w, **ax_cap)
             if label_angle == 45:
-                ly_rot = bottom + max(18, abs(t_out) + 11)
+                ly_rot = label_bottom + max(18, abs(t_out) + 11)
                 text(root, cx + 4, ly_rot, name, g_fs, "end",
                      fill=st["axisColor"], font_weight=lbl_weight,
                      transform=f"rotate(-45 {cx + 4:.2f} {ly_rot:.2f})",
                      data_role="group-label", data_group_id=ids[i], data_group_index=i, style="cursor:text")
             elif label_angle == 90:
-                text(root, cx + g_fs * 0.35, bottom + max(16, abs(t_out) + 8), name, g_fs, "end",
+                text(root, cx + g_fs * 0.35, label_bottom + max(16, abs(t_out) + 8), name, g_fs, "end",
                      fill=st["axisColor"], font_weight=lbl_weight,
-                     transform=f"rotate(-90 {cx + g_fs * 0.35:.2f} {bottom + max(16, abs(t_out) + 8):.2f})",
+                     transform=f"rotate(-90 {cx + g_fs * 0.35:.2f} {label_bottom + max(16, abs(t_out) + 8):.2f})",
                      data_role="group-label", data_group_id=ids[i], data_group_index=i, style="cursor:text")
             else:
-                text(root, cx, bottom + max(20, abs(t_out) + g_fs + 4), name, g_fs, "middle",
+                text(root, cx, label_bottom + max(20, abs(t_out) + g_fs + 4), name, g_fs, "middle",
                      fill=st["axisColor"], font_weight=lbl_weight,
                      data_role="group-label", data_group_id=ids[i], data_group_index=i, style="cursor:text")
 
@@ -1258,6 +1348,19 @@ def draw(s, graph):
     pts_group = node(root, "g", data_role="points")
     bars_group = node(root, "g", data_role="series-bars")
     eb_group = node(root, "g", data_role="error-bars")
+    if broken_info:
+        clip_id = "break-" + hashlib.sha256(gid_self.encode()).hexdigest()[:16]
+        clip = node(defs_el, "clipPath", id=clip_id)
+        lo,hi = sorted((broken_info["lowEdge"],broken_info["highEdge"]))
+        if horiz:
+            node(clip,"rect",x=0,y=0,width=lo,height=height)
+            node(clip,"rect",x=hi,y=0,width=width-hi,height=height)
+        else:
+            node(clip,"rect",x=0,y=0,width=width,height=lo)
+            node(clip,"rect",x=0,y=hi,width=width,height=height-hi)
+        for layer in (pts_group,bars_group,eb_group):
+            layer.set("clip-path",f"url(#{clip_id})")
+        slash_group = node(root,"g",data_role="bar-breaks")
     # Control paint z-order: scatterLayer="below" puts points behind bars/boxes!
     if st.get("scatterLayer", "above") == "below":
         root.remove(pts_group)
@@ -1274,31 +1377,50 @@ def draw(s, graph):
                 g_pts = data_ordered[gid]["points"]
                 matches = [v for (r_i, _), v in g_pts.items() if r_i == rk]
                 if matches:
-                    pts_seq.append((center(i), val_map(matches[0])))
-            if len(pts_seq) >= 2:
-                node(pair_g, "path", d="M" + " L".join(f"{px:.2f},{py:.2f}" for px, py in pts_seq),
-                     stroke="#64748B", stroke_opacity="0.7", stroke_width=max(1.0, lw * 0.72), fill="none",
-                     data_role="pair-line")
+                    pts_seq.append((i,center(i),val_map(matches[0])))
+            for (left,x,y),(right,u,v) in zip(pts_seq,pts_seq[1:]):
+                rs = series[right if overrides.get(ids[right]) else left][2]
+                node(pair_g,"path",d=f"M{x:.2f},{y:.2f} L{u:.2f},{v:.2f}",
+                     stroke=rs["lineColor"],stroke_opacity="0.7",stroke_width=rs["lineWidth"],
+                     fill="none",data_role="pair-line",**_dash_attr(rs["lineStyle"]))
 
     violin_fallback_warned = False
     cap_top_by_idx = {}
+    stack_height = [0.0]*count
+    negative = set()
     for i, (gkey, name, rs, marks, curve) in enumerate(series):
         if xy:
-            if curve and st["showConfidenceBand"] and "low" in curve[0]:
+            if curve and show_band and "low" in curve[0]:
                 band = [(x_fn(z["x"]), val_map(z["low"])) for z in curve] + [(x_fn(z["x"]), val_map(z["high"])) for z in reversed(curve)]
-                node(bars_group, "polygon", points=points(band), fill=rs["fillColor"], fill_opacity=.14)
+                node(bars_group,"path",d="M"+points(band)+" Z",fill=rs["lineColor"],fill_opacity=.14,data_role="ci-band")
             path_pts = [(x_fn(c["x"]), val_map(c["y"])) for c in curve] or [(x_fn(key), val_map(d["mean"])) for key, _, d, _, _ in marks]
             if path_pts:
                 node(bars_group, "path", d="M" + " L".join(points([pt]) for pt in path_pts),
-                     stroke=rs["fillColor"], stroke_width=lw, fill="none")
+                     stroke=rs["lineColor"], stroke_width=rs["lineWidth"], fill="none", data_role="xy-line", **_dash_attr(rs["lineStyle"]))
         for key, vals, d, e, _ in marks:
             mid = x_fn(key) if xy else (center(key) + (i - (len(series) - 1) / 2) * slot if grouped else center(i))
             m = d["mean"]
+            if stacked:
+                mid=center(key)
+                val_base=stack_height[key]
+                stack_height[key]+=m
+                m=stack_height[key]
             w_bar = slot * st["barWidthPct"] / 100.0
             eff_cap = min(eb_cap, w_bar * 0.44) if eb_cap > 12 else eb_cap
             gi = key if (grouped and isinstance(key, int)) else i
             g_attrs = {"data_group_id": ids[gi], "data_group_name": labels[gi], "data_group_index": gi,
                        "data_palette_index": orig_pos[ids[gi]] % len(palette["colors"])} if (not xy and 0 <= gi < len(ids)) else {}
+            if counts:
+                g_attrs.update(data_outcome_id=gkey,data_value=d["mean"])
+            elif grouped:
+                group_ov = overrides.get(ids[gi],{})
+                if group_ov:
+                    merged = {**group_ov, **overrides.get(gkey,{})}
+                    rs = _resolve_series_style(dict(st,seriesOverrides={gkey:merged}),palette,i,gkey,name,False,True,True)
+                else:
+                    rs = series[i][2]
+            if m < val_base:
+                negative.add(gi)
             fill_ref = rs["fillColor"]
             if (bar or box or violin) and rs["pattern"] != "none":
                 pat_id = _ensure_pattern(defs_el, gid_self, gkey, rs["pattern"], rs["patternColor"], rs["fillColor"], pat_cache)
@@ -1316,9 +1438,7 @@ def draw(s, graph):
                          fill=fill_ref, fill_opacity=rs["fillOpacity"],
                          stroke=stroke_col, stroke_width=bs_w, **bs_dash, data_role="bar", **g_attrs)
                     if broken_info and min(bx, bx + bw) < broken_info["lowEdge"] and max(bx, bx + bw) > broken_info["highEdge"]:
-                        node(bars_group, "rect", x=broken_info["lowEdge"], y=mid - w_bar / 2 - 1,
-                             width=broken_info["gapPx"], height=w_bar + 2, fill="#FFFFFF", stroke="none")
-                        _draw_break_slashes(bars_group, (broken_info["lowEdge"] + broken_info["highEdge"]) / 2.0, mid, True, min(w_bar * 0.45, 7), rs["borderColor"], max(1.0, bs_w * 0.85))
+                        _draw_break_slashes(slash_group, (broken_info["lowEdge"] + broken_info["highEdge"]) / 2.0, mid, True, w_bar * 0.48, rs["borderColor"], max(1.0, bs_w * 0.85))
                 else:
                     by = min(val_map(m), val_map(val_base))
                     bh = abs(val_map(m) - val_map(val_base))
@@ -1326,21 +1446,14 @@ def draw(s, graph):
                          fill=fill_ref, fill_opacity=rs["fillOpacity"],
                          stroke=stroke_col, stroke_width=bs_w, **bs_dash, data_role="bar", **g_attrs)
                     if broken_info and by < broken_info["highEdge"] and (by + bh) > broken_info["lowEdge"]:
-                        node(bars_group, "rect", x=mid - w_bar / 2 - 1, y=broken_info["highEdge"],
-                             width=w_bar + 2, height=broken_info["gapPx"], fill="#FFFFFF", stroke="none")
-                        _draw_break_slashes(bars_group, mid, (broken_info["lowEdge"] + broken_info["highEdge"]) / 2.0, False, min(w_bar * 0.45, 7), rs["borderColor"], max(1.0, bs_w * 0.85))
+                        _draw_break_slashes(slash_group, mid, (broken_info["lowEdge"] + broken_info["highEdge"]) / 2.0, False, w_bar * 0.48, rs["borderColor"], max(1.0, bs_w * 0.85))
                 if e:
-                    up_only = (eb_dir == "up" or (eb_dir == "auto" and m >= val_base))
-                    down_only = (eb_dir == "down")
-                    if up_only:
-                        lo_v, hi_v = (m - e, m) if m < val_base else (m, m + e)
-                        caps = [lo_v] if m < val_base else [hi_v]
-                    elif down_only:
-                        lo_v, hi_v = (m, m + e) if m < val_base else (m - e, m)
-                        caps = [hi_v] if m < val_base else [lo_v]
-                    else:
-                        lo_v, hi_v = m - e, m + e
-                        caps = [lo_v, hi_v]
+                    up_only = eb_dir=="up" or (eb_dir=="auto" and m>=val_base)
+                    down_only = eb_dir=="down" or (eb_dir=="auto" and m<val_base)
+                    lo_v, hi_v = m if up_only else m-e, m if down_only else m+e
+                    caps = [hi_v] if up_only else [lo_v] if down_only else [lo_v,hi_v]
+                    if log_active:
+                        caps = [v for v in caps if v>0]
                     if horiz:
                         line(eb_group, val_map(lo_v), mid, val_map(hi_v), mid, rs["errorBarColor"], rs["errorBarWidth"], stroke_linecap="round")
                         for cv in caps:
@@ -1350,7 +1463,7 @@ def draw(s, graph):
                         for cv in caps:
                             line(eb_group, mid - eff_cap, val_map(cv), mid + eff_cap, val_map(cv), rs["errorBarColor"], rs["errorBarWidth"], stroke_linecap="round")
                     if not horiz and not grouped:
-                        cap_top_by_idx[gi] = val_map(max(hi_v, m))
+                        cap_top_by_idx[gi] = val_map(lo_v if m<val_base else hi_v)
                 elif not horiz and not grouped:
                     cap_top_by_idx[gi] = val_map(m)
 
@@ -1384,7 +1497,7 @@ def draw(s, graph):
 
             if not bar and not box and not violin and not xy and not paired:
                 line(bars_group, mid - w_bar / 2, val_map(m), mid + w_bar / 2, val_map(m),
-                     rs["borderColor"] if rs["fillColor"] == "#FFFFFF" else rs["fillColor"], max(2.0, lw))
+                     rs["lineColor"], max(2.0, rs["lineWidth"]), **_dash_attr(rs["lineStyle"]))
                 if e:
                     up_only = (eb_dir == "up")
                     down_only = (eb_dir == "down")
@@ -1393,6 +1506,8 @@ def draw(s, graph):
                     line(eb_group, mid, val_map(lo_v), mid, val_map(hi_v), rs["errorBarColor"], rs["errorBarWidth"])
                     caps = [hi_v] if up_only else ([lo_v] if down_only else [lo_v, hi_v])
                     for cv in caps:
+                        if log_active and cv<=0:
+                            continue
                         line(eb_group, mid - eb_cap, val_map(cv), mid + eb_cap, val_map(cv), rs["errorBarColor"], rs["errorBarWidth"])
 
             if not bar_only and rs["pointShape"] != "none":
@@ -1444,15 +1559,16 @@ def draw(s, graph):
                 text(leg_g, lx + txt_off, ly + leg_fs * 0.34, name, leg_fs, "start", fill=st["axisColor"], font_weight=leg_weight)
         elif leg_pos == "inside":
             ox, oy = float(st.get("legendOffsetX") or 0.0), float(st.get("legendOffsetY") or 0.0)
-            lx = x1 - 122 + ox
+            leg_width = max(124,txt_off + 20 + max(_estimate_text_w(name,11.5) for _,name,_,_,_ in series))
+            lx = x1 - leg_width + 2 + ox
             ly0 = top + 16 + oy
             leg_g.set("style", "cursor:grab")
-            node(leg_g, "rect", x=lx - 8, y=ly0 - 12, width=124, height=len(series) * 20 + 10,
+            node(leg_g, "rect", x=lx - 8, y=ly0 - 12, width=leg_width, height=len(series) * 20 + 10,
                  fill="#FFFFFF", fill_opacity="0.88", stroke="#E2E8F0", stroke_width="0.9", rx="4")
             for i, (gkey, name, rs, _, _) in enumerate(series):
                 ly = ly0 + i * 20
-                _draw_legend_swatch(leg_g, lx + 6, ly, rs, sw_shape, is_bar_leg, defs_el, gid_self, gkey, pat_cache, lw)
-                text(leg_g, lx + 18, ly + 4, name, 11.5, "start", fill=st["axisColor"], font_weight=leg_weight)
+                _draw_legend_swatch(leg_g, lx + sw_half, ly, rs, sw_shape, is_bar_leg, defs_el, gid_self, gkey, pat_cache, lw)
+                text(leg_g, lx + txt_off, ly + 4, name, 11.5, "start", fill=st["axisColor"], font_weight=leg_weight)
         else:
             for i, (gkey, name, rs, _, _) in enumerate(series):
                 xx = x0 + (i % 4) * (x1 - x0) / 4
@@ -1464,9 +1580,16 @@ def draw(s, graph):
     sig_group = node(root, "g", data_role="sig-brackets", data_sig_layout=sig_layout)
     if bars_sig:
         if sig_layout == "above_bar" and not horiz and not grouped:
-            ctrl_i = next((k for k, nm in enumerate(labels) if _is_control_name(nm)), 0)
+            control = a.get("params",{}).get("controlGroupId") or next(
+                (gid for gid in orig_ids if _is_control_name(data[gid]["name"])),orig_ids[0])
+            ctrl_i = ids.index(control) if control in ids else -1
+            if st["sigAboveBarScope"]=="control_only":
+                kept = [entry for entry in bars_sig if ctrl_i in entry[:2]]
+                if len(kept)<len(bars_sig):
+                    notices.append("柱端标注仅显示与对照组的比较，已过滤非对照比较")
+                bars_sig = kept
             stack_counts = {}
-            for i, j, level, label in bars_sig:
+            for i, j, level, label, row in bars_sig:
                 tgt = j if i == ctrl_i else (i if j == ctrl_i else j)
                 if tgt not in cap_top_by_idx:
                     continue
@@ -1474,26 +1597,29 @@ def draw(s, graph):
                 stack_counts[tgt] = sk + 1
                 is_stars_only = (st.get("bracketStyle") == "stars")
                 sy = cap_top_by_idx[tgt] + (1.0 if is_stars_only else -5.0) - sk * (16.0 if is_stars_only else 14.0) + sig_off
+                if tgt in negative:
+                    sy = cap_top_by_idx[tgt] + 18 + sk*16 + sig_off
                 sy = max(14.0, sy)
                 text(sig_group, center(tgt), sy, label, 20.0 if is_stars_only else 12.0,
                      fill=st["errorBarColor"], font_weight="bold", data_role="sig-star", data_group_index=tgt)
         elif horiz:
-            for i, j, level, label in bars_sig:
+            for i, j, level, label, row in bars_sig:
                 xx = x1 + 14 + level * 22
                 y_a, y_b = center(i), center(j)
                 node(sig_group, "path", d=f"M{xx - 6} {y_a}H{xx}V{y_b}h-6", stroke=st["errorBarColor"], stroke_width=1.25, fill="none", data_layer=level)
                 text(sig_group, xx + 6, (y_a + y_b) / 2 + 4, label, 11.5, "start", fill=st["errorBarColor"], font_weight="bold")
         else:
-            max_level = max(level for _, _, level, _ in bars_sig)
+            max_level = max(level for _, _, level, _, _ in bars_sig)
             min_allowed_off = 24.0 - (top - 14 - max_level * 22)
             eff_sig_off = max(sig_off, min_allowed_off)
-            for i, j, level, label in bars_sig:
+            for i, j, level, label, row in bars_sig:
                 yy = top - 14 - level * 22 + eff_sig_off
-                left, right = center(i), center(j)
+                shift = (rows.index(row) - (len(series)-1)/2)*slot if row is not None else 0
+                left, right = center(i)+shift, center(j)+shift
                 node(sig_group, "path", d=f"M{left} {yy + 6}V{yy}H{right}v6", stroke=INK, stroke_width=1.25, fill="none", data_layer=level)
                 text(sig_group, (left + right) / 2, yy - 4, label, 12.5, fill=INK, font_weight="600")
 
-    if pat_cache:
+    if len(defs_el):
         root.insert(0, defs_el)
     # Guarantee every <text> / <tspan> carries an explicit inline canonical font-family for AI/PPT/Keynote import.
     for _el in root.iter():
@@ -1523,31 +1649,41 @@ def sheet(s, f):
     scale = min(12, 4800 / max(f["widthMm"], f["heightMm"]))
     w, h = f["widthMm"] * scale, f["heightMm"] * scale
     title = f["title"]
-    root = ET.Element("g", fill=INK, attrib={"font-family": "Arial"})
+    first=next((part for part in parts if part),None)
+    family=_font_stack(f.get("fontFamily") or (first[0].get("font-family") if first else "Arial"))
+    root = ET.Element("g", fill=INK, attrib={"font-family": family})
     if not available:
-        text(root, w / 2, 24, title, 20, font_family="Arial")
+        text(root, w / 2, 24, title, 20, font_family=family)
         return root, w, h, 0, []
     panels = [dict(points=[min(p[4]), max(p[4])] if p else [min(available), max(available)]) for p in parts]
     record = build_figure(panels, None, {}, width=w, height=h, rows=f["rows"], cols=f["cols"],
                           margin=f["marginMm"] * scale, gap=f["gapMm"] * scale, figure_id=f["figureId"])
     record = update_figure_title(record, title or "Figure")
     export = export_figure_svg(record)
-    text(root, w / 2, 24, title, 22, font_weight="bold", font_family="Arial")
+    text(root, w / 2, 24, title, 22, font_weight="bold", font_family=family)
     style = f["labelStyle"]
     size = style["fontSizePt"] * 25.4 / 72 * scale
-    for slot, panel, part in zip(f["slots"], record["panels"], parts):
-        if not part:
-            continue
-        rect = panel["rect"]
-        x, y = rect["x"], rect["y"]
-        inset = size if style["position"] == "top-left" else 0
-        factor = min((rect["width"] - inset) / part[1], rect["height"] / part[2])
-        if factor <= 0:
-            raise ValueError("panel_too_small")
-        dx = x + inset + (rect["width"] - inset - part[1] * factor) / 2
-        dy = y + (rect["height"] - part[2] * factor) / 2
-        node(root, "g", transform=f"translate({dx} {dy}) scale({factor})").append(part[0])
-        text(root, x, y + size, slot["label"], size, "start", font_weight="bold" if style["bold"] else "normal", font_family="Arial")
+    label_family=_font_stack(style.get("fontFamily") or family)
+    position=style["position"]
+    right="right" in position
+    bottom="bottom" in position
+    padding=max(4,size*.15,float(style.get("inset",0)))
+    reserve=size+2*padding
+    panels=[(slot,panel["rect"],part) for slot,panel,part in zip(f["slots"],record["panels"],parts) if part]
+    factors=[min((rect["width"]-reserve)/part[1],rect["height"]/part[2]) for _,rect,part in panels]
+    if min(factors)<=0:
+        raise ValueError("panel_too_small")
+    for (slot,rect,part),factor in zip(panels,factors):
+        if f.get("equalizeScale",True):
+            factor=min(factors)
+        x,y=rect["x"],rect["y"]
+        dx=x+(0 if right else reserve)+(rect["width"]-reserve-part[1]*factor)/2
+        dy=y+(rect["height"]-part[2]*factor)/2
+        node(root,"g",transform=f"translate({dx} {dy}) scale({factor})").append(part[0])
+        lx=x+rect["width"]-padding if right else x+padding
+        ly=y+rect["height"]-padding-size*.2 if bottom else y+size+padding
+        text(root,lx,ly,slot["label"],size,"end" if right else "start",font_weight="bold" if style["bold"] else "normal",
+             font_family=label_family,data_role="panel-label")
     return root, export["width"], export["height"], total, available
 
 
@@ -1573,6 +1709,8 @@ def change_figure(s, op, p):
         f = dict(figureId=uid("figure"), title=p.get("title") or "Figure " + str(len(s["figures"]) + 1),
                  widthMm=p.get("widthMm") or 175, gapMm=5, marginMm=6,
                  labelStyle=dict(case="upper", position="top-left", fontSizePt=11, bold=True))
+        f.update(equalizeScale=p.get("equalizeScale",True),fontFamily=p.get("fontFamily"))
+        f["labelStyle"].update(p.get("labelStyle",{}))
         layout(f, p)
         s["figures"].append(f)
     else:
@@ -1602,7 +1740,7 @@ def change_figure(s, op, p):
             s["figures"].append(dup)
             return dup
         elif action == "update_meta":
-            for key in ("title", "widthMm", "heightMm", "gapMm", "marginMm"):
+            for key in ("title", "widthMm", "heightMm", "gapMm", "marginMm", "equalizeScale", "fontFamily"):
                 if key in q:
                     f[key] = q[key]
             f["labelStyle"].update(q.get("labelStyle", {}))
@@ -1695,18 +1833,8 @@ def chart(s, k, op, p, out, root):
                     idx += 1
                 dup["name"] = name
                 s["graphs"].append(dup)
-                part = draw(s, dup)
-                content, w, h, n, _ = part
-                doc = ET.Element("svg", xmlns="http://www.w3.org/2000/svg", viewBox=f"0 0 {w} {h}", width="85mm", height=f"{85 * h / w:.9g}mm")
-                node(doc, "title").text = dup["style"]["title"]
-                node(doc, "desc").text = "Prism · " + dup["style"]["chartType"]
-                node(doc, "rect", width=w, height=h, fill="white")
-                doc.append(content)
-                svg = ET.tostring(doc, encoding="unicode").replace("http:", "&#104;ttp:").replace("https:", "&#104;ttps:")
-                dup["svgSha256"] = hashlib.sha256(svg.encode()).hexdigest()
-                out.update(svg=svg, svgSha256=dup["svgSha256"], bracketCount=n, widthMm=85, heightMm=85 * h / w,
-                           warning=dup.get("warning"), notices=dup.get("notices", []), savedPath=None, originalsUnchanged=True)
-                return dup, True
+                obj = dup
+                change = True
             if g_action == "rename":
                 new_name = p.get("name", "")
                 if not isinstance(new_name, str) or not new_name.strip() or len(new_name) > 80:
@@ -1717,11 +1845,17 @@ def chart(s, k, op, p, out, root):
                 change = True
         else:
             t = find(s["tables"], "tableId", p["tableId"])
-            typ = dict(column="bar_scatter", grouped="grouped_bar_scatter", xy="xy_line_fit")[t["kind"]]
+            typ = dict(column="bar_scatter", grouped="grouped_bar_scatter", xy="xy_line_fit",contingency="contingency_bar")[t["kind"]]
+            typ=p.get("style",{}).get("chartType",typ)
+            suffix={"bar_scatter":"柱状散点图","bar_only":"柱状图","grouped_bar_scatter":"分组柱状图",
+                    "contingency_bar":"列联柱状图","xy_line_fit":"XY 曲线图","scatter_mean":"均值散点图",
+                    "box_whisker":"箱线图","violin":"小提琴图","before_after":"配对图"}.get(typ,typ)
+            title=_unique_name([{"name":x["name"]} for x in s["graphs"]]+
+                               [{"name":x["style"]["title"]} for x in s["graphs"]],t["name"][:56]+" · "+suffix)
             st0 = deepcopy(STYLE)
             st0["chartType"] = typ
-            st0["title"] = t["name"]
-            obj = dict(graphId=uid("graph"), tableId=t["tableId"], analysisId=p.get("analysisId"), name=t["name"], style=st0)
+            st0["title"] = title
+            obj = dict(graphId=uid("graph"), tableId=t["tableId"], analysisId=p.get("analysisId"), name=title, style=st0)
             s["graphs"].append(obj)
             change = True
         if p.get("previewTheme"):
@@ -1745,18 +1879,20 @@ def chart(s, k, op, p, out, root):
         mm = px * 25.4 / p.get("dpiRef", 96)
     width = px if px is not None else mm
     unit = "px" if px is not None else "mm"
-    root_ff = _font_stack((obj.get("style") or {}).get("fontFamily", "Arial")) if k != "figure" else "Arial"
+    root_ff = _font_stack((obj.get("style") or {}).get("fontFamily", "Arial")) if k != "figure" else content.get("font-family","Arial")
     doc = ET.Element("svg", xmlns="http://www.w3.org/2000/svg", viewBox=f"0 0 {w} {h}", width=f"{width:g}{unit}", height=f"{width * h / w:.9g}{unit}", attrib={"font-family": root_ff})
     node(doc, "title").text = name
     node(doc, "desc").text = "Prism · " + (obj.get("style", {}).get("chartType") or obj.get("preset", ""))
     node(doc, "rect", width=w, height=h, fill="white")
     doc.append(content)
-    svg = ET.tostring(doc, encoding="unicode").replace("http:", "&#104;ttp:").replace("https:", "&#104;ttps:")
+    svg = ET.tostring(doc, encoding="unicode")
     ET.fromstring(svg)
     blob = svg.encode()
     checksum = hashlib.sha256(blob).hexdigest()
     out.update(svg=svg, svgSha256=checksum, bracketCount=n, widthMm=mm, heightMm=mm * h / w,
                warning=obj.get("warning"), notices=obj.get("notices", []), savedPath=None, originalsUnchanged=True)
+    if k=="graph" and change and (px is None or 20 <= mm <= 420):
+        obj.update(widthMm=mm,heightMm=mm*h/w)
     if change or op == "render":
         obj["svgSha256"] = checksum
     if op == "export_svg" and p.get("writeToProject", True):

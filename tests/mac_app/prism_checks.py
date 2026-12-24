@@ -58,8 +58,12 @@ def check_prism(client,root,require):
         doc=dict(re.findall(r'(width|height)="([^"]+)"',r["svg"].split(">")[0]))
         namespace=subprocess.check_output(["/usr/bin/xmllint","--xpath","namespace-uri(/*)","-"],input=blob)
         require(namespace.strip()==b"http://www.w3.org/2000/svg","SVG namespace")
-        require(set(re.findall(r"<([a-zA-Z]+)",r["svg"]))<=set("svg rect line path circle polygon text tspan g title desc metadata".split()),"non-vector element")
-        require(not any(x in blob.lower() for x in (b'http',b'base64',b'<script',b'<image',b'href=',b'url(')),"unsafe SVG")
+        require(set(re.findall(r"<([a-zA-Z]+)",r["svg"]))<=set("svg rect line path circle polygon text tspan g title desc metadata clipPath defs pattern".split()),"non-vector element")
+        sanitized=re.sub(rb'\sxmlns="http://www\.w3\.org/2000/svg"',b'',blob)
+        lower=sanitized.lower()
+        require(not any(x in lower for x in (b'http://',b'https://',b'base64',b'<script',b'<image',b'href=',b'src=')),"unsafe SVG")
+        bad_urls=[u for u in re.findall(rb'url\(([^)]+)\)',lower) if not u.strip().strip(b'\'"').startswith(b'#')]
+        require(not bad_urls,"unsafe SVG external url(): "+repr(bad_urls))
         require(hashlib.sha256(blob).hexdigest()==r["svgSha256"],"SVG digest")
         check=subprocess.run(["/usr/bin/xmllint","--noout","-"],input=blob,capture_output=True)
         require(check.returncode==0 and not check.stderr,"xmllint "+str(check.stderr))
@@ -112,7 +116,9 @@ def check_prism(client,root,require):
     cell=dict(row=1,columnId=t["columns"][0][0])
     call("table.edit",tableId=tid,edits=[dict(cell,value=1.5)])
     require(check_paper(False)!=original and call("graph.render",graphId=g["graphId"])["svgSha256"]!=g["svgSha256"],"edit did not refresh graph and P")
-    call("table.exclude",tableId=tid,action="exclude",cells=[cell],reason="复核")
+    # V0.6.2 paired tolerance skips 1 incomplete pair (2 remain); excluding 2 rows drops below minimum and turns stale.
+    pair_cells=[cell,dict(row=2,columnId=t["columns"][0][0])]
+    call("table.exclude",tableId=tid,action="exclude",cells=pair_cells,reason="复核")
     check_paper(True)
     client.call("history.undo",dict(role="data"))
     check_paper(False)
@@ -122,7 +128,7 @@ def check_prism(client,root,require):
     require(not call("workspace")["tables"],"project state leaked")
     client.call("project.open",dict(path=str(directory)))
     check_paper(True)
-    require(call("workspace")["tables"][0]["excludedCount"]==1,"exclusion lost")
+    require(call("workspace")["tables"][0]["excludedCount"]==2,"exclusion lost")
     private=directory/".labarchive_workstation"/"prism_workspace.json"
     def corrupt_cache():
         snapshot=json.loads(private.read_text())
@@ -134,7 +140,7 @@ def check_prism(client,root,require):
         client.call("project.open",dict(path=str(directory)))
     corrupt_cache()
     check_paper(True)
-    call("table.exclude",tableId=tid,action="include",cells=[cell])
+    call("table.exclude",tableId=tid,action="include",cells=pair_cells)
     check_paper(False)
     call("table.edit",tableId=tid,edits=[dict(cell,value=1)])
     require(check_paper(False)==original,"restore mismatch")
@@ -189,7 +195,8 @@ def check_prism(client,root,require):
         near("two_way_anova",key,two[key],ref,"SS A,B,AB,E=50,18,2,8 MSE=2 F(1,4)=t4²")
     sub=dict(row=2,groupId="group-0001",subcolumnId="sub-0002")
     call("table.edit",tableId=gid,edits=[dict(sub,value=None)])
-    reject("analysis.run","unequal_replicates",tableId=gid,test="two_way_anova")
+    unbal=run(gid,"two_way_anova")["values"]
+    require(unbal["dfError"]==3 and math.isfinite(unbal["FAB"]) and 0<=unbal["pValueAB"]<=1,"unbalanced two_way_anova Type III SS")
     call("table.edit",tableId=gid,edits=[dict(sub,value=5)])
     require(run(gid,"ttest_paired")["values"]["df"]==3,"aligned grouped pairs")
     reject("analysis.run","paired_alignment_mismatch",tableId=gid,test="ttest_paired",params={"pairing":{"subcolumnPairs":[[1,1],[2,1]]}})
@@ -210,7 +217,10 @@ def check_prism(client,root,require):
     near("linear_regression","R²",line["curveFit"]["r2"],1,"y=2x+1")
     run(xid,"ttest_paired")
     call("table.edit",tableId=xid,edits=[dict(seriesId="y-0001",row=2,value=None)])
-    reject("analysis.run","paired_alignment_mismatch",tableId=xid,test="ttest_paired")
+    xy_skip=run(xid,"ttest_paired")
+    require(xy_skip["values"]["skippedPairs"]==1 and xy_skip["values"]["completePairs"]==2,"xy paired tolerance skips 1 incomplete pair")
+    call("table.edit",tableId=xid,edits=[dict(seriesId="y-0001",row=1,value=None)])
+    reject("analysis.run","至少需要 2 对",tableId=xid,test="ttest_paired")
     call("table.paste",tableId=xid,text="1\t3\n2\t5\n3\t8\n4\t9\n5\t11")
     line=run(xid,"linear_regression")
     for key,ref in dict(slope=2,intercept=1.2,slopeSE=math.sqrt(.8/30),r2=40/40.8,F=150,pValue=student_tail(math.sqrt(150),3)).items():
@@ -243,7 +253,7 @@ def check_prism(client,root,require):
             if table==t3:
                 require(sorted(xml[-1]["layers"])==["0","1","2"],"bracket collision")
             if table==xid:
-                require("polygon" in r["svg"],"missing confidence band")
+                require('data-role="ci-band"' in r["svg"] or "<polygon" in r["svg"],"missing confidence band")
     reject("graph.update_style","y_range_does_not_cover_data",graphId=graphids[0],style=dict(yAxis=dict(mode="manual",min=0,max=1)))
     manual=call("graph.update_style",graphId=graphids[1],style=dict(yAxis=dict(mode="manual",min=-3,max=15,step=3)))
     require(">15</text>" in manual["svg"] and ">-3</text>" in manual["svg"],"manual axis range")

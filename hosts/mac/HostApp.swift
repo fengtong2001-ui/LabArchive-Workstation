@@ -104,7 +104,7 @@ final class PythonBridge {
                                            attributes: [.posixPermissions: 0o600])
         }
         let errHandle = try FileHandle(forWritingTo: logURL)
-        try? errHandle.seekToEnd()
+        _ = try? errHandle.seekToEnd()
 
         let inPipe = Pipe()
         let outPipe = Pipe()
@@ -120,6 +120,9 @@ final class PythonBridge {
             "LANG": ProcessInfo.processInfo.environment["LANG"] ?? "en_US.UTF-8",
             "PYTHONDONTWRITEBYTECODE": "1"
         ]
+        for key in ["LABARCHIVE_UPDATER_TEST_BASE_URL", "LABARCHIVE_UPDATER_PREFS_PATH"] {
+            proc.environment?[key] = ProcessInfo.processInfo.environment[key]
+        }
         if let customPresets = ProcessInfo.processInfo.environment["LABARCHIVE_USER_PRESETS_PATH"] {
             proc.environment?["LABARCHIVE_USER_PRESETS_PATH"] = customPresets
         }
@@ -269,6 +272,151 @@ final class PythonBridge {
     }
 }
 
+private final class UpdateTransfer: NSObject, URLSessionDownloadDelegate, @unchecked Sendable {
+    static let repo = "fengtong2001-ui/LabArchive-Workstation"
+    let base = ProcessInfo.processInfo.environment["LABARCHIVE_UPDATER_TEST_BASE_URL"] ?? ""
+    private var session: URLSession?
+    private var queue: [(URL, URL?)] = []
+    private var result: [String: Any] = [:]
+    var completion: (([String: Any]) -> Void)?
+    var progress: (([String: Any]) -> Void)?
+    var busy: Bool { session != nil }
+
+    private func allowed(_ url: URL) -> Bool {
+        guard url.user == nil, url.password == nil, let host = url.host else { return false }
+        if !base.isEmpty {
+            guard let root = URL(string: base) else { return false }
+            return url.scheme == "http" && root.scheme == "http" && host == root.host &&
+                ["127.0.0.1", "localhost"].contains(host) && url.port == root.port
+        }
+        return url.scheme == "https" && url.port == nil &&
+            ["api.github.com", "github.com", "objects.githubusercontent.com",
+             "release-assets.githubusercontent.com"].contains(host)
+    }
+
+    static func failure(_ message: String, _ code: String = "offline") -> [String: Any] {
+        ["ok": false, "offline": code == "offline", "message": message,
+         "error": ["code": code, "message": message, "recoverable": true] as [String: Any]]
+    }
+
+    func start(_ release: [String: Any]?, done: @escaping ([String: Any]) -> Void) {
+        guard !busy else { done(Self.failure("正在检查或下载更新", "busy")); return }
+        result = [:]
+        if let release = release {
+            guard release["updateAvailable"] as? Bool == true,
+                  let tag = release["tag"] as? String, let name = release["zipName"] as? String,
+                  tag.range(of: #"^v?[0-9]+\.[0-9]+(\.[0-9]+)?$"#, options: .regularExpression) != nil,
+                  name.lowercased().hasSuffix(".zip"),
+                  !name.contains("/"), !name.contains(":"),
+                  let zip = URL(string: release["zipUrl"] as? String ?? ""), allowed(zip),
+                  let sums = URL(string: release["checksumUrl"] as? String ?? ""), allowed(sums),
+                  let cacheRoot = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else {
+                done(Self.failure("请先检查可用更新", "no_update")); return
+            }
+            var cache = cacheRoot.appendingPathComponent("LabArchiveWorkstation/Updates")
+            if !base.isEmpty {
+                guard let prefs = ProcessInfo.processInfo.environment["LABARCHIVE_UPDATER_PREFS_PATH"] else {
+                    done(Self.failure("测试下载需要隔离目录", "unsafe_path")); return
+                }
+                let sandbox = URL(fileURLWithPath: prefs).deletingLastPathComponent()
+                let path = sandbox.resolvingSymlinksInPath().path
+                guard path.hasPrefix("/private/tmp/") || path.hasPrefix("/tmp/") else {
+                    done(Self.failure("测试下载目录必须位于临时目录", "unsafe_path")); return
+                }
+                cache = sandbox.appendingPathComponent("Updates")
+            }
+            let folder = cache.appendingPathComponent(tag)
+            do {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true,
+                                                         attributes: [.posixPermissions: 0o700])
+                guard folder.resolvingSymlinksInPath().path == cache.resolvingSymlinksInPath()
+                    .appendingPathComponent(tag).path else {
+                    done(Self.failure("缓存路径不安全", "unsafe_path")); return
+                }
+            } catch { done(Self.failure("无法创建下载目录", "cache_error")); return }
+            let archive = folder.appendingPathComponent(name)
+            let checksum = folder.appendingPathComponent("SHA256SUMS.txt")
+            queue = [(sums, checksum), (zip, archive)]
+            result = ["zipPath": archive.path, "checksumPath": checksum.path]
+        } else {
+            let api = base.isEmpty ? "https://api.github.com" : base
+            guard let url = URL(string: api + "/repos/" + Self.repo + "/releases/latest"), allowed(url)
+            else { done(Self.failure("更新地址不在允许列表中", "url_denied")); return }
+            queue = [(url, nil)]
+        }
+        completion = done
+        let config = URLSessionConfiguration.ephemeral
+        config.timeoutIntervalForRequest = 12
+        config.timeoutIntervalForResource = release == nil ? 12 : 900
+        config.httpShouldSetCookies = false
+        session = URLSession(configuration: config, delegate: self, delegateQueue: .main)
+        next()
+    }
+
+    private func next() {
+        var request = URLRequest(url: queue[0].0, timeoutInterval: 12)
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
+        request.setValue("LabArchive-Workstation/" + version, forHTTPHeaderField: "User-Agent")
+        if queue[0].1 == nil { request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept") }
+        session?.downloadTask(with: request).resume()
+    }
+
+    private func finish(_ response: [String: Any]) {
+        session?.invalidateAndCancel()
+        session = nil
+        let done = completion
+        completion = nil
+        done?(response)
+    }
+
+    func cancel() { finish(Self.failure("更新已取消", "cancelled")) }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(request.url.map(allowed) == true ? request : nil)
+    }
+
+    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64,
+                    totalBytesWritten received: Int64, totalBytesExpectedToWrite total: Int64) {
+        guard session === self.session else { return }
+        let archive = queue[0].1?.pathExtension.lowercased() == "zip"
+        if received > (archive ? 1073741824 : 4194304) {
+            finish(Self.failure("更新数据过大", "oversize")); return
+        }
+        if archive {
+            progress?(["phase": "downloading", "bytesReceived": received, "totalBytes": max(total, 0),
+                       "percent": total > 0 ? min(100, Double(received) * 100 / Double(total)) : 0])
+        }
+    }
+
+    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
+                    didFinishDownloadingTo location: URL) {
+        guard session === self.session else { return }
+        guard (downloadTask.response as? HTTPURLResponse)?.statusCode == 200 else {
+            finish(Self.failure("无法获取更新，请检查网络或稍后重试")); return
+        }
+        do {
+            if let dest = queue[0].1 {
+                let fm = FileManager.default
+                if fm.fileExists(atPath: dest.path) {
+                    guard try dest.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey]).isRegularFile == true
+                    else { finish(Self.failure("缓存文件异常", "unsafe_path")); return }
+                    try fm.removeItem(at: dest)
+                }
+                try fm.moveItem(at: location, to: dest)
+            } else {
+                result["release"] = try JSONSerialization.jsonObject(with: Data(contentsOf: location))
+            }
+            queue.removeFirst()
+            if queue.isEmpty { finish(["ok": true, "result": result]) } else { next() }
+        } catch { finish(Self.failure("无法读取更新信息或保存下载文件", "download_failed")) }
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        if session === self.session && error != nil { finish(Self.failure("更新连接失败，请检查网络或稍后再试")) }
+    }
+}
+
 final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
                                WKUIDelegate, WKScriptMessageHandler {
     private let window: NSWindow
@@ -276,6 +424,10 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
     private let webRoot: URL
     private let bridge: PythonBridge
     private var disposed = false
+    private let updates = UpdateTransfer()
+    private var pendingDownload: UUID?
+    private var transferState: String?
+    private var relaunchDeadline = Date.distantPast
     private var recovering = false
     private var currentProjectPath: String?
     private var currentSaveStage: String = "clean"
@@ -302,6 +454,65 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
               let method = object["method"] as? String else { return }
         let id = object["id"] ?? NSNull()
         let params = object["params"] as? [String: Any] ?? [:]
+        if method == "host.updaterCheck" || method == "host.updaterDownload" {
+            guard !updates.busy, pendingDownload == nil else {
+                deliver(id: id, response: UpdateTransfer.failure("正在检查或下载更新", "busy")); return
+            }
+            transferState = method == "host.updaterCheck" ? "checking" : "downloading"
+            let done: ([String: Any]) -> Void = { [weak self] reply in
+                self?.transferState = nil
+                self?.deliver(id: id, response: reply)
+            }
+            updates.progress = { [weak self] event in
+                guard let data = jsonData(event), let json = String(data: data, encoding: .utf8) else { return }
+                self?.webView.evaluateJavaScript("window.__labUpdaterProgress?.(\(json));", completionHandler: nil)
+            }
+            if method == "host.updaterCheck" {
+                updates.start(nil, done: done)
+            } else {
+                let ticket = UUID()
+                pendingDownload = ticket
+                bridge.request(id: id, method: "updater.status", params: [:]) { [weak self] response in
+                    DispatchQueue.main.async {
+                        guard let self = self, !self.disposed else { return }
+                        guard self.pendingDownload == ticket else {
+                            self.deliver(id: id, response: UpdateTransfer.failure("更新已取消", "cancelled")); return
+                        }
+                        self.pendingDownload = nil
+                        let status = response["result"] as? [String: Any]
+                        self.updates.start(status?["lastCheck"] as? [String: Any] ?? [:], done: done)
+                    }
+                }
+            }
+            return
+        }
+        if method == "host.updaterCancel" {
+            pendingDownload = nil
+            transferState = nil
+            updates.cancel()
+            deliver(id: id, response: ["ok": true, "result": ["cancelled": true]])
+            return
+        }
+        if method == "host.updaterRelaunchAfterStage" {
+            guard Date() < relaunchDeadline else {
+                deliver(id: id, response: UpdateTransfer.failure("尚未启动安装", "not_installing")); return
+            }
+            deliver(id: id, response: ["ok": true, "result": ["terminating": true]])
+            NSApp.terminate(nil)
+            return
+        }
+        if method == "host.openReleasePage" {
+            let root = "https://github.com/" + UpdateTransfer.repo + "/releases"
+            let raw = params["url"] as? String ?? root
+            guard raw == root || raw == root + "/latest" ||
+                    (raw.hasPrefix(root + "/tag/") && String(raw.dropFirst(root.count + 5))
+                        .range(of: #"^v?[0-9]+\.[0-9]+(\.[0-9]+)?$"#, options: .regularExpression) != nil),
+                  let url = URL(string: raw) else {
+                deliver(id: id, response: UpdateTransfer.failure("发布页地址无效", "url_denied")); return
+            }
+            deliver(id: id, response: ["ok": true, "result": ["opened": NSWorkspace.shared.open(url)]])
+            return
+        }
         if method == "host.openProject" {
             chooseProjectFolder(id: id)
             return
@@ -344,6 +555,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
             return
         }
         let allowed: Set<String> = [
+            "updater.status", "updater.prefs", "updater.check", "updater.verify_and_stage", "updater.apply",
             "cloud.detect", "cloud.status", "cloud.hydrate", "cloud.migrate", "cloud.webdav.test", "cloud.webdav.configure", "cloud.webdav.preview", "cloud.webdav.sync",
             "ping", "project.summary", "project.files", "grid.open", "grid.view", "grid.edit",
             "prism.selection_stats",
@@ -384,8 +596,21 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
                                                  "actions": ["none"]]])
             return
         }
-        bridge.request(id: id, method: method, params: params, timeoutSeconds: method.hasPrefix("cloud.") ? 600 : 45) { [weak self] response in
-            DispatchQueue.main.async { self?.deliver(id: id, response: response) }
+        bridge.request(id: id, method: method, params: params, timeoutSeconds: method.hasPrefix("cloud.") || method.hasPrefix("updater.") ? 600 : 45) { [weak self] response in
+            DispatchQueue.main.async {
+                if method == "updater.status", let state = self?.transferState,
+                   var result = response["result"] as? [String: Any] {
+                    result["state"] = state
+                    var reply = response
+                    reply["result"] = result
+                    self?.deliver(id: id, response: reply)
+                    return
+                }
+                if method == "updater.apply", (response["result"] as? [String: Any])?["launched"] as? Bool == true {
+                    self?.relaunchDeadline = Date().addingTimeInterval(14)
+                }
+                self?.deliver(id: id, response: response)
+            }
         }
     }
 
@@ -834,6 +1059,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
     func dispose() {
         guard !disposed else { return }
         disposed = true
+        updates.cancel()
         webView.onFilesDropped = nil
         bridge.onUnexpectedExit = nil
         webView.stopLoading()
@@ -859,7 +1085,11 @@ final class AppController: NSObject, NSApplicationDelegate {
             let others = NSRunningApplication.runningApplications(withBundleIdentifier: bid)
                 .filter { $0.processIdentifier != me && !$0.isTerminated }
             if let existing = others.first {
-                existing.activate(options: [.activateAllWindows, .activateIgnoringOtherApps])
+                if #available(macOS 14, *) {
+                    existing.activate(options: [.activateAllWindows])
+                } else {
+                    existing.activate(options: [.activateAllWindows, .activateIgnoringOtherApps])
+                }
                 let alert = NSAlert()
                 alert.messageText = "实验档案工作站已在运行"
                 alert.informativeText = "已为你切回现有窗口，无需重复打开多个实例。"
@@ -1019,7 +1249,7 @@ private final class OffscreenPdfExporter: NSObject, WKNavigationDelegate {
         self.completion = completion
         let html = """
         <!doctype html><html><head><meta charset="utf-8"><style>
-        html,body{margin:0;padding:0;background:#ffffff;width:\(Int(ceil(sizePt.width)))px;height:\(Int(ceil(sizePt.height)))px;overflow:hidden}
+        html,body{margin:0;padding:0;background:#ffffff;width:\(sizePt.width)px;height:\(sizePt.height)px;overflow:hidden}
         svg{display:block;width:100%;height:100%}
         </style></head><body>\(svg)</body></html>
         """

@@ -1,10 +1,10 @@
 (() => {
   'use strict';
 
-  const ORDER = ['wb', 'data', 'paper', 'archive'];
-  const LABELS = { wb: '图像定量', data: '数据与统计', paper: '论文对照', archive: '文献与归档' };
-  const SAVE_STAGE_LABELS = { clean: '原件已同步', draft: '工作站草稿', confirmed: '项目版本已确认', conflict: '发现外部改动', readonly: '只读' };
-  const humanSaveStage = s => SAVE_STAGE_LABELS[s] || '原件已同步';
+  const ORDER = ['wb', 'data'];
+  const LABELS = { wb: '图像定量', data: '数据与作图' };
+  const SAVE_STAGE_LABELS = { clean: '已自动保存', draft: '已自动保存', confirmed: '已自动保存', conflict: '发现外部改动', readonly: '只读' };
+  const humanSaveStage = s => SAVE_STAGE_LABELS[s] || '已自动保存';
   const METHOD_LABELS = {
     one_way_anova_fixed_samples: '单因素方差分析', one_way_anova: '单因素方差分析',
     two_way_anova_balanced: '双因素方差分析', two_way_anova: '双因素方差分析',
@@ -19,7 +19,7 @@
   };
   const humanMethod = code => METHOD_LABELS[code] || (code ? String(code) : '统计检验');
   const humanP = p => p == null || !Number.isFinite(Number(p)) ? '—' : (Number(p) < 0.0001 ? '< 0.0001' : Number(p).toFixed(4));
-  const state = { scene: 'paper', project: null, files: [], recentProjects: [], gridRole: 'experiment', grid: null, wbGrid: null,
+  const state = { scene: 'wb', project: null, files: [], recentProjects: [], gridRole: 'experiment', grid: null, wbGrid: null,
     stats: null, image: null, roi: null, document: null, references: null,
     guideOn: true, splitPaper: true, citationStyle: 'numeric', selectedReference: '',
     pending: new Map(), rpcSeq: 0, dragging: null, runtime: null, conflictPath: null,
@@ -291,11 +291,7 @@
     state.project = project;
     if ($('cloud-badge')) {
       $('cloud-badge').hidden = false;
-      $('cloud-badge').onclick = async () => {
-        state.scene = 'archive';
-        await refreshActiveScene();
-        $('cloud-panel')?.scrollIntoView?.({block:'nearest'});
-      };
+      $('cloud-badge').onclick = () => { openCloudDrawer(); };
       cloudStatus();
     }
     state.files = project.files || [];
@@ -303,10 +299,8 @@
       nbHydrateFromSaved(project.wbNotebook);
     }
     loadUserPresets().then(() => { if (state.scene === 'wb' && state.quant.profile) refreshChoices(); }).catch(() => {});
-    const hasImage = state.files.some(file => ['.png', '.tif', '.tiff', '.jpg', '.jpeg'].includes(file.extension));
-    const hasStructuredFiles = state.files.some(file => ['.xlsx', '.docx'].includes(file.extension));
-    if (hasImage && !hasStructuredFiles) state.scene = 'wb';
-    else if (project.wbNotebook?.blots?.some(b => (b.strips || []).some(s => s.path))) state.scene = 'wb';
+    if (state.scene !== 'wb' && state.scene !== 'data') state.scene = 'wb';
+    state.scene = 'wb';
     state.grid = null;
     state.wbGrid = null;
     state.stats = null;
@@ -356,43 +350,42 @@
   }
   async function refreshActiveScene() {
     if (!state.project) return;
+    const pRef = state.project;
+    if (state.scene !== 'wb' && state.scene !== 'data') state.scene = 'wb';
     if (state.scene === 'data') {
       await prism.load();
-      try { state.stats = await call('stats.view'); } catch (_) { state.stats = null; }
+      if (state.project !== pRef || state.scene !== 'data') return;
+      try { state.stats = await request('stats.view'); } catch (_) { state.stats = null; }
+      if (state.project !== pRef || state.scene !== 'data') return;
       state.statsSource = state.stats?.source || state.statsSource;
       state.gridRole = state.statsSource === 'image' ? 'wb' : state.gridRole === 'wb' ? 'experiment' : state.gridRole;
       try { state.grid = await request('grid.open', { role: state.gridRole }); }
       catch (error) { state.grid = null; if(error.reason!=='workbook_not_found')showError(error); }
-    } else if (state.scene === 'paper') {
-      const pRef = state.project;
-      try { state.document = await request('document.view'); } catch (_) { state.document = null; }
-      try { state.stats = await request('stats.view'); } catch (_) { state.stats = null; }
-      try { state.references = await request('references.view'); } catch (_) { state.references = null; }
-      if (state.project && state.project === pRef && state.scene === 'paper') {
-        try { const ws = await request('prism.workspace'); if (ws?.tables && state.project === pRef) await prism.load(ws, { skipPreview: true }); } catch (_) {}
-      }
-    } else if (state.scene === 'archive') {
-      try { state.references = await request('references.view'); } catch (_) { state.references = null; }
-    }
-    else if (state.scene === 'wb') {
+      if (state.project !== pRef || state.scene !== 'data') return;
+    } else if (state.scene === 'wb') {
       try { state.wbGrid = await request('grid.view', { role: 'wb' }); }
       catch (_) { state.wbGrid = null; }
+      if (state.project !== pRef || state.scene !== 'wb') return;
       try { state.stats = await request('stats.view'); } catch (_) {}
+      if (state.project !== pRef || state.scene !== 'wb') return;
       const images = selectFiles(['.png', '.tif', '.tiff', '.jpg', '.jpeg']);
       if (state.quant.mode === 'wb' && state.quant.wbLayout === 'legacy' && images.length && (!state.image || !images.some(item => item.path === state.image.path))) {
         const importedFirst = images.find(item => item.path === state.project.roles?.image);
         const preferred = importedFirst || images.find(item => item.path.toLowerCase().includes('wb-band-01')) || images[0];
         try { await openImage(preferred.path, state.quant.channel); }
         catch (error) { /* call() already reported the failed open or scan. */ }
+        if (state.project !== pRef || state.scene !== 'wb') return;
       }
       if (state.quant.wbLayout !== 'legacy' && state.quant.mode === 'wb') {
         ensureNotebook();
       }
     }
+    if (state.project !== pRef) return;
     render();
   }
   function renderWelcome() {
     if ($('cloud-badge')) $('cloud-badge').hidden = true;
+    closeCloudDrawer();
     updateShell();
     const recent = Array.isArray(state.recentProjects) ? state.recentProjects.filter(r => r?.path) : [];
     const recentHtml = recent.length ? `<div class="project-empty-recent">
@@ -402,8 +395,8 @@
     $('stage').innerHTML = `<div class="work-content"><section class="work-card project-empty">
       <img src="app-icon.png" alt="实验档案" class="brand-icon-img is-welcome" width="48" height="48">
       <h1 class="work-title" style="font-size:20px;margin:0">实验档案工作站</h1>
-      <p class="work-muted" style="margin:0">打开或新建本地科研项目文件夹，即可开展 WB 图像定量、Prism 统计绘图、论文动态对照与三步安全归档。</p>
-      <p class="work-muted">打开项目后，可在第 4 步选择系统云盘或 WebDAV 同步。</p>
+      <p class="work-muted" style="margin:0;font-weight:600;color:var(--ink-2)">纯粹的科研图像定量与统计作图工具（NIH ImageJ 1.54p · SciPy · Prism 级出图）</p>
+      <p class="work-muted" style="margin:0">打开或新建项目文件夹即可开始 WB / 划痕 / Transwell / IF-IHC 测量与发表级作图；支持顶栏一键云同步。</p>
       <div class="work-actions" style="justify-content:center;margin-top:6px">
         <button class="btn btn-primary" id="welcome-open" data-action="host-open">打开项目文件夹…</button>
         <button class="btn" id="welcome-demo" data-action="host-demo">新建示例项目…</button>
@@ -412,30 +405,27 @@
     </section></div>`;
   }
   function currentRoute() {
-    if (state.scene === 'wb') return 'wb';
     if (state.scene === 'data') return prism.active() ? 'prism' : state.gridRole;
-    if (state.scene === 'paper') return 'paper';
-    return 'refs';
+    return 'wb';
   }
   function updateShell() {
+    if (state.scene !== 'wb' && state.scene !== 'data') state.scene = 'wb';
     document.querySelectorAll('[data-scene-go]').forEach(button =>
-      button.classList.toggle('is-active', button.dataset.sceneGo === state.scene));
-    const env = { wb: '图像定量工作区', data: '数据与统计工作区',
-      paper: '论文对照工作区', archive: '归档工作区' }[state.scene];
-    $('env-tag').textContent = env + (state.scene === 'wb' ? ' · ImageJ1 1.54p + SciPy' :
-      state.scene === 'data' ? ' · Prism · SciPy / NumPy' : '');
-    $('guide-strip').hidden = !state.guideOn;
-    $('guide-strip').innerHTML = state.guideOn ? `<div class="guide-left"><span class="guide-badge">本步指引</span>
+      button.classList.toggle('is-active', Boolean(state.project) && button.dataset.sceneGo === state.scene));
+    const env = { wb: '图像定量工作区', data: '数据与作图工作区' }[state.scene];
+    $('env-tag').textContent = state.project ? (env + (state.scene === 'wb' ? ' · ImageJ1 1.54p + SciPy' : ' · Prism · SciPy / NumPy')) : '';
+    const showGuide = Boolean(state.project && state.guideOn);
+    $('guide-strip').hidden = !showGuide;
+    $('guide-strip').innerHTML = showGuide ? `<div class="guide-left"><span class="guide-badge">本步指引</span>
       <span>${esc({ wb: '目标：框选条带或测区完成定量 → 下一步：核对结果后点底部「生成/更新表和图」 → 完成标志：显示已对齐并自动存盘',
-        data: '目标：整理数据并运行统计绘图 → 下一步：核对 P 值并设为论文来源 → 完成标志：分析与图表显示完整来源',
-        paper: '目标：核对正文引文与 P 值来源 → 下一步：确认「已同步」或点同步到论文 → 完成标志：动态 P 值与第 2 步一致',
-        archive: '目标：安全归档与可选云同步 → 下一步：按 1→2→3 依次执行 → 完成标志：原件已安全更新' }[state.scene])}</span></div>
+        data: '目标：整理数据、权威统计与发表级出图 → 下一步：调样式或点右上「导出 ▾」贴进 AI / PPT → 完成标志：结果自动存盘并随时可导出' }[state.scene])}</span></div>
       <button class="btn btn-ghost btn-sm" id="btn-guide-hide">收起引导 ×</button>` : '';
     $('btn-guide').classList.toggle('is-active', state.guideOn);
-    $('btn-split').hidden = state.scene !== 'paper';
-    $('btn-split').classList.toggle('is-active', state.splitPaper);
-    $('btn-save').textContent = state.project ? `● ${humanSaveStage(state.project.saveStage)}` : '● 未打开项目';
-    $('btn-save').dataset.stage = state.project?.saveStage || 'clean';
+    if ($('auto-save-hint')) {
+      $('auto-save-hint').hidden = !state.project;
+      const ss = state.project?.saveStage || 'clean';
+      $('auto-save-hint').textContent = ss === 'conflict' ? '● 发现外部改动' : (ss === 'readonly' ? '● 只读' : '● 已自动保存');
+    }
     if ($('project-path')) {
       $('project-path').textContent = state.project ? (state.project.name || String(state.project.projectPath || '').split(/[/\\]/).filter(Boolean).pop() || '本地项目') : '尚未打开项目';
       $('project-path').title = state.project?.projectPath || '';
@@ -443,32 +433,44 @@
     const index = ORDER.indexOf(state.scene);
     const wbNext = (state.project && state.scene === 'wb' && state.quant.mode === 'wb' && state.quant.wbLayout !== 'legacy')
       ? nbNextActionState(nbComputeResults(), ensureNotebook()) : null;
-    $('btn-step-prev').disabled = !state.project || index === 0;
-    $('btn-step-next').disabled = !state.project || index === ORDER.length - 1;
-    $('btn-step-prev').textContent = index ? `← ${LABELS[ORDER[index - 1]]}` : '← 已是首步';
-    $('btn-step-next').textContent = wbNext ? wbNext.footerLabel : (index < ORDER.length - 1 ? `下一步：${LABELS[ORDER[index + 1]]} →` : '✓ 已是归档终步');
+    if (!state.project) {
+      $('btn-step-prev').disabled = true;
+      $('btn-step-prev').textContent = '← 已是首步';
+      $('btn-step-next').hidden = true;
+      $('btn-step-next').disabled = true;
+    } else {
+      $('btn-step-prev').disabled = index === 0;
+      $('btn-step-prev').textContent = index ? '← 返回图像定量' : '← 已是首步';
+      if (state.scene === 'data') {
+        $('btn-step-next').hidden = true;
+        $('btn-step-next').disabled = true;
+      } else {
+        $('btn-step-next').hidden = false;
+        $('btn-step-next').disabled = false;
+        $('btn-step-next').textContent = wbNext ? wbNext.footerLabel : '直接进入数据与作图 →';
+      }
+    }
     $('foot-status').textContent = state.project ? `${env} · ${state.project.name || state.project.projectPath}` : '尚未打开项目';
     const histTip = state.scene === 'data' && prism.historyHint ? prism.historyHint() : null;
-    if ($('btn-undo')) $('btn-undo').title = histTip ? `撤销当前环节修改 (⌘Z) · 可撤销 ${histTip.undo} 步` : '撤销当前环节修改 (⌘Z)';
+    if ($('btn-undo')) $('btn-undo').title = histTip ? `撤销当前修改 (⌘Z) · 可撤销 ${histTip.undo} 步` : '撤销当前修改 (⌘Z)';
     if ($('btn-redo')) $('btn-redo').title = histTip ? `重做 (⇧⌘Z) · 可重做 ${histTip.redo} 步` : '重做 (⇧⌘Z)';
-    const dataFoot = state.scene === 'data' && (prism.activeSummary?.() || prism.bindingStatus());
+    const prismOn = state.scene === 'data' && prism.active?.();
+    const dataFoot = prismOn ? (prism.activeSummary?.() || '数据与作图工作区') : '';
     $('foot-metric').textContent = !state.project ? '请选择或新建本地项目文件夹' :
-      dataFoot ? dataFoot :
+      prismOn ? dataFoot :
       state.scene === 'data' && state.stats?.result?.values ?
       `${state.stats.result.values.pValue == null ? 'F = ' + Number(state.stats.result.values.fValue).toFixed(3) : 'P = ' + humanP(state.stats.result.values.pValue)} · ${humanMethod(state.stats.result.values.method)}` :
       state.scene === 'data' && state.stats?.error ? state.stats.error.message :
       state.scene === 'wb' && state.image ? `${state.image.path} · ImageJ1` :
-      `项目文件 ${state.project.fileCount || 0} 个 · ${humanSaveStage(state.project.saveStage)}`;
+      `项目文件 ${state.project.fileCount || 0} 个 · 已自动保存`;
   }
   function render() {
     cancelDrag();
     if (!state.project) return renderWelcome();
     updateShell();
     try {
-      if (state.scene === 'wb') renderWB();
-      else if (state.scene === 'data') renderData();
-      else if (state.scene === 'paper') renderPaper();
-      else renderArchive();
+      if (state.scene === 'data') renderData();
+      else renderWB();
     } catch (error) {
       $('stage').innerHTML = `<div class="work-content"><section class="work-card"><h2 class="work-title">视图渲染异常</h2><p class="work-muted">已安全隔离错误，其他页面仍可正常切换。</p><div class="error-line">${esc(error?.message || '未知界面错误')}</div></section></div>`;
       toast('切换视图时遇到错误，请重试');
@@ -1963,16 +1965,16 @@
   }
   function nbNextActionState(res, nb) {
     if (!res?.ok) {
-      return { kind: 'empty', footerLabel: '直接进入数据与统计 →', topLabel: '送到 Prism 精修与出图 →', disabled: true };
+      return { kind: 'empty', footerLabel: '直接进入数据与作图 →', topLabel: '送到 Prism 精修与出图 →', disabled: true };
     }
     const digest = nbDataDigest(res);
     const sent = nb?.sentState;
     const hasSent = !!(sent && (sent.firstTableId || sent.firstGraphId));
     if (!hasSent) {
-      return { kind: 'create', footerLabel: '生成表和图并进入统计 →', topLabel: '生成表和图并进入 →', disabled: false };
+      return { kind: 'create', footerLabel: '生成表和图并进入作图 →', topLabel: '生成表和图并进入 →', disabled: false };
     }
     if (sent.digest && sent.digest === digest) {
-      return { kind: 'navigate', footerLabel: '进入数据与统计 →', topLabel: '进入已有表图 →', disabled: false };
+      return { kind: 'navigate', footerLabel: '进入数据与作图 →', topLabel: '进入已有表图 →', disabled: false };
     }
     return { kind: 'update', footerLabel: '更新已有表图并进入 →', topLabel: '更新已有表图 →', disabled: false };
   }
@@ -3556,92 +3558,438 @@
         return v < 0.0001 ? 'P < 0.0001' : `P = ${v.toFixed(4)}`;
       });
   }
-  function renderPaper() {
-    const d = state.document;
-    const paragraphs = d?.blocks || [];
-    const docxFiles = selectFiles(['.docx']);
-    const legacyDocFiles = selectFiles(['.doc']);
-    const docErrors = Object.entries(state.project?.fileErrors || {}).filter(([p]) => /\.(docx|doc)$/i.test(p));
-    let paperEmptyHtml = '';
-    if (!paragraphs.length) {
-      if (!docxFiles.length && (legacyDocFiles.length || docErrors.length)) {
-        const errText = docErrors.map(([p, e]) => `${p}（${e.message || e.code || '解析失败'}）`).join('；') ||
-          `检测到旧版 ${legacyDocFiles.map(f => f.path).join('、')}，暂不支持直接解析旧版 .doc，请另存为标准 .docx 后导入。`;
-        paperEmptyHtml = `<div class="ps5-doc-empty" data-doc-empty="unsupported">
-          <h4>文档格式不支持或解析失败</h4>
-          <p>${esc(errText)}</p>
-          <div class="work-actions" style="justify-content:center">
-            <button type="button" class="btn btn-primary" data-action="import-docx">导入标准 .docx 替换…</button>
-            <button type="button" class="btn" data-action="create-blank-docx">新建空白对照草稿</button>
-          </div></div>`;
-      } else if (!docxFiles.length) {
-        paperEmptyHtml = `<div class="ps5-doc-empty" data-doc-empty="missing">
-          <h4>项目中尚未找到 .docx 论文文件</h4>
-          <p>支持标准 Word .docx 格式（暂不直接解析旧版 .doc）。可导入现有论文，或先新建一份空白对照草稿。</p>
-          <div class="work-actions" style="justify-content:center">
-            <button type="button" class="btn btn-primary" data-action="import-docx">从访达导入 .docx 论文…</button>
-            <button type="button" class="btn" data-action="create-blank-docx">新建空白对照草稿</button>
-          </div></div>`;
-      } else if (!d) {
-        const errMsg = docErrors.map(([p, e]) => `${p}：${e.message || e.code || '解析失败'}`).join('；') || '当前 .docx 文档无法解析，可能含不支持的复杂结构。';
-        paperEmptyHtml = `<div class="ps5-doc-empty" data-doc-empty="unsupported">
-          <h4>文档格式不支持或解析失败</h4>
-          <p>${esc(errMsg)}</p>
-          <div class="work-actions" style="justify-content:center">
-            <button type="button" class="btn btn-primary" data-action="import-docx">导入标准 .docx 替换…</button>
-            <button type="button" class="btn" data-action="create-blank-docx">新建空白对照草稿</button>
-          </div></div>`;
+  function openCloudDrawer() {
+    closeUpdaterDrawer();
+    const bg = $('cloud-drawer-bg');
+    if (!bg) return;
+    bg.hidden = false;
+    cloudStatus($('cloud-panel'));
+    $('btn-cloud-close')?.focus?.();
+  }
+  function closeCloudDrawer() {
+    const bg = $('cloud-drawer-bg');
+    if (bg) bg.hidden = true;
+  }
+  const updaterState = {
+    currentVersion: '0.6.3',
+    build: '42',
+    prefs: { autoCheckOnLaunch: true, skippedVersion: '', lastCheckedAt: null, lastKnownVersion: '' },
+    lastCheck: null,
+    phase: 'idle', // idle | checking | available | current | downloading | verifying | installing | offline | error
+    progress: { phase: 'download', bytesReceived: 0, totalBytes: 0, percent: 0 },
+    errorCode: '',
+    errorMsg: '',
+  };
+  function updEl(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = String(text);
+    return node;
+  }
+  function updFmtMB(bytes) {
+    const n = Number(bytes || 0);
+    if (!(n > 0)) return '0.0';
+    return (n / (1024 * 1024)).toFixed(1);
+  }
+  function updFmtTime(ts) {
+    if (!ts) return '尚未检查';
+    try {
+      const d = new Date(Number(ts) > 1e12 ? Number(ts) : Number(ts) * 1000);
+      if (Number.isNaN(d.getTime())) return '尚未检查';
+      const pad = x => String(x).padStart(2, '0');
+      return `${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    } catch (_) {
+      return '尚未检查';
+    }
+  }
+  function updHumanError(code, fallback) {
+    const map = {
+      offline: '暂时无法连接 GitHub（请检查网络或系统代理设置）',
+      checksum_mismatch: '更新包指纹校验失败，损坏文件已自动删除，请重试或前往 GitHub 手动下载。',
+      checksum_missing: '缺少唯一的 SHA-256 校验文件，已中止自动更新。',
+      signature_invalid: '新版应用签名校验未通过，已保留当前版本。',
+      invalid_app: '更新包应用结构或版本不匹配，已保留当前版本。',
+      unsafe_zip: '更新包包含不安全路径或链接，已拒绝安装。',
+      unsafe_path: '缓存或目标路径异常，已拒绝安装。',
+      app_dir_not_writable: '当前应用所在目录为只读，无法自动替换；请移至「应用程序」文件夹后重试，或手动下载安装。',
+      url_denied: '更新地址不在 GitHub 官方白名单内，已拦截。',
+      asset_missing: '未能找到唯一的 macOS 更新包，请前往 GitHub 发布页查看。',
+      cancelled: '已取消下载。',
+      busy: '正在检查或下载更新，请稍候。',
+    };
+    return map[code] || (fallback && !/traceback|errno|exception/i.test(String(fallback)) ? String(fallback) : '更新遇到问题，请稍后重试或前往 GitHub 发布页手动安装。');
+  }
+  function updSyncBadge() {
+    const btn = $('btn-update'), dot = $('update-dot'), lbl = $('update-btn-label');
+    if (!btn) return;
+    const avail = !!(updaterState.lastCheck?.updateAvailable && !updaterState.lastCheck?.skipped);
+    const ver = updaterState.lastCheck?.latestVersion || '';
+    btn.classList?.toggle?.('has-update', avail);
+    if (dot) dot.hidden = !avail;
+    if (lbl) lbl.textContent = avail && ver ? `v${ver}` : '更新';
+    btn.title = avail && ver ? `发现新版本 v${ver}，点击查看详情` : '检查软件更新';
+  }
+  function updAppendNotes(container, rawNotes) {
+    const txt = String(rawNotes || '').replace(/\r\n/g, '\n').trim();
+    if (!txt) {
+      container.appendChild(updEl('p', '', '该版本未附带更新说明。'));
+      return;
+    }
+    let listEl = null;
+    for (const rawLine of txt.split('\n')) {
+      const line = rawLine.trim();
+      if (!line) { listEl = null; continue; }
+      if (/^#{1,4}\s+/.test(line)) {
+        listEl = null;
+        container.appendChild(updEl('h4', '', line.replace(/^#{1,4}\s+/, '')));
+      } else if (/^[-*•]\s+/.test(line)) {
+        if (!listEl) {
+          listEl = updEl('ul');
+          container.appendChild(listEl);
+        }
+        listEl.appendChild(updEl('li', '', line.replace(/^[-*•]\s+/, '')));
       } else {
-        paperEmptyHtml = `<div class="ps5-doc-empty" data-doc-empty="blank">
-          <h4>该 .docx 文件当前暂无正文段落</h4>
-          <p>可以直接在下方输入插入正文，或重新选择其他论文文件。</p>
-          <div class="work-actions" style="justify-content:center">
-            <button type="button" class="btn" data-action="paper-focus-file">重新选择文件</button>
-            <button type="button" class="btn" data-action="import-docx">从访达导入 .docx 论文…</button>
-          </div></div>`;
+        listEl = null;
+        container.appendChild(updEl('p', '', line));
       }
     }
-    const paper = `<div class="doc-paper">${paragraphs.map(p => `<p class="doc-block" data-block-id="${esc(p.id)}">${esc(cleanPaperDisplay(p.text))}</p>`).join('') || paperEmptyHtml}</div>`;
-    const refs = state.references?.entries || [];
-    const citationList = (d?.citations || []).map(c => `<div class="file-item copy-text"><span>${esc(c.displayText || c.entryId)}</span><span class="work-muted">${esc(c.pageLabel || '')}</span></div>`).join('');
-    const bibliography = (d?.bibliography || []).map(item => `<div class="file-item copy-text">${esc(typeof item === 'string' ? item : item.text)}</div>`).join('');
-    const stats = state.stats?.result?.values || {};
-    const syncInfo = prism.paperSyncInfo ? prism.paperSyncInfo() : { bound: null, latest: null, stale: false, outOfSync: false, analyses: [] };
-    const bound = syncInfo.bound;
-    const latest = syncInfo.latest;
-    const curSelVal = bound?.analysisId || '__legacy__';
-    const fmtAnaLabel = a => !a ? '' : (a.tableName && !String(a.label || '').includes(a.tableName) ? `${a.label} · ${a.tableName}` : a.label);
-    const optHtml = [
-      ...(syncInfo.analyses || []).map(a => `<option value="${esc(a.analysisId)}" ${a.analysisId === curSelVal ? 'selected' : ''}>${esc(fmtAnaLabel(a))} · P = ${esc(a.pFormatted)}${a.status !== 'ok' ? '（待重算）' : ''}</option>`),
-      `<option value="__legacy__" ${curSelVal === '__legacy__' ? 'selected' : ''}>旧版统计来源（工作簿/原始表）</option>`,
-    ].join('');
-    const boundLabel = bound ? `「${fmtAnaLabel(bound)}」` : '旧版统计来源';
-    const boundPText = stats.pValue == null || d?.dynamic?.stale ? '—' : humanP(stats.pValue);
-    let syncBadgeHtml = '';
-    if (syncInfo.stale) {
-      syncBadgeHtml = `<span class="ps5-sync-pill is-warn">当前绑定分析待重算</span>`;
-    } else if (syncInfo.outOfSync && latest) {
-      syncBadgeHtml = `<span class="ps5-sync-pill is-warn">第 2 步有更新结果「${esc(fmtAnaLabel(latest))}」（P = ${esc(latest.pFormatted)}）</span><button type="button" class="btn btn-primary btn-sm" id="btn-paper-sync-latest" data-action="paper-sync-latest">同步到论文</button>`;
-    } else if (bound) {
-      syncBadgeHtml = `<span class="ps5-sync-pill is-ok">已与第 2 步 ${esc(boundLabel)} 同步 · P = ${esc(boundPText)}</span>`;
+  }
+  function updProgressCaptionText() {
+    const p = updaterState.progress || {};
+    const pct = Math.max(0, Math.min(100, Math.round(Number(p.percent || 0))));
+    const rec = Number(p.bytesReceived || 0), tot = Number(p.totalBytes || 0);
+    if (updaterState.phase === 'verifying') return '正在核对防篡改指纹（SHA-256）并校验签名完整性…';
+    if (updaterState.phase === 'installing') return '已自动备份旧版，正在切换新版并重启…';
+    if (tot > 0) return `正在下载 ${pct}% · ${updFmtMB(rec)} / ${updFmtMB(tot)} MB`;
+    if (rec > 0) return `正在下载 ${updFmtMB(rec)} MB…`;
+    return '正在连接 GitHub 下载服务器…';
+  }
+  function updRenderPanel() {
+    updSyncBadge();
+    const panel = $('updater-panel');
+    if (!panel || typeof document.createElement !== 'function') return;
+    panel.textContent = '';
+
+    // 1. Current version card
+    const topCard = updEl('section', 'ps63-upd-card');
+    const topRow = updEl('div', 'ps63-upd-row');
+    const verBox = updEl('div');
+    verBox.appendChild(updEl('div', 'ps63-upd-ver-title', `当前版本：v${updaterState.currentVersion} · 构建 ${updaterState.build}`));
+    verBox.appendChild(updEl('div', 'ps63-upd-meta', `上次检查：${updFmtTime(updaterState.prefs?.lastCheckedAt)}`));
+    const busy = ['checking', 'downloading', 'verifying', 'installing'].includes(updaterState.phase);
+    const checkBtn = updEl('button', 'btn btn-sm', updaterState.phase === 'checking' ? '检查中…' : '立即检查');
+    checkBtn.type = 'button';
+    checkBtn.id = 'btn-updater-check';
+    checkBtn.disabled = busy;
+    checkBtn.addEventListener('click', () => { updaterCheckNow({ silent: false }); });
+    topRow.appendChild(verBox);
+    topRow.appendChild(checkBtn);
+    topCard.appendChild(topRow);
+    panel.appendChild(topCard);
+
+    // 2. Status card
+    const lc = updaterState.lastCheck;
+    const ph = updaterState.phase;
+    if (ph === 'checking') {
+      const c = updEl('section', 'ps63-upd-card');
+      c.appendChild(updEl('div', 'ps63-progress-caption', '正在向 GitHub 查询最新版本…'));
+      panel.appendChild(c);
+    } else if (ph === 'downloading' || ph === 'verifying' || ph === 'installing') {
+      const c = updEl('section', 'ps63-upd-card is-available');
+      const head = updEl('div', 'ps63-upd-row');
+      head.appendChild(updEl('div', 'ps63-upd-ver-title', lc?.latestVersion ? `正在更新至 v${lc.latestVersion}` : '正在更新软件'));
+      head.appendChild(updEl('span', 'ps63-upd-badge', ph === 'downloading' ? '下载中' : (ph === 'verifying' ? '安全校验' : '切换重启')));
+      c.appendChild(head);
+
+      const steps = updEl('div', 'ps63-steps');
+      const sIdx = ph === 'downloading' ? 0 : (ph === 'verifying' ? 1 : 2);
+      ['1 下载安装包', '2 指纹与签名', '3 备份并重启'].forEach((label, i) => {
+        const cls = i < sIdx ? 'ps63-step is-done' : (i === sIdx ? 'ps63-step is-active' : 'ps63-step');
+        steps.appendChild(updEl('div', cls, label));
+      });
+      c.appendChild(steps);
+
+      const track = updEl('div', 'ps63-progress-track');
+      const fill = updEl('div', 'ps63-progress-fill');
+      fill.id = 'updater-progress-fill';
+      const pct = ph === 'downloading' ? Math.max(0, Math.min(100, Math.round(Number(updaterState.progress?.percent || 0)))) : 100;
+      fill.style.width = `${pct}%`;
+      track.appendChild(fill);
+      c.appendChild(track);
+
+      const cap = updEl('div', 'ps63-progress-caption', updProgressCaptionText());
+      cap.id = 'updater-progress-caption';
+      c.appendChild(cap);
+
+      if (ph === 'downloading') {
+        const acts = updEl('div', 'ps63-upd-actions');
+        const cancelBtn = updEl('button', 'btn btn-sm', '取消下载');
+        cancelBtn.type = 'button';
+        cancelBtn.id = 'btn-updater-cancel';
+        cancelBtn.addEventListener('click', () => { updaterCancelDownload(); });
+        acts.appendChild(cancelBtn);
+        c.appendChild(acts);
+      }
+      panel.appendChild(c);
+    } else if (ph === 'available' && lc?.updateAvailable) {
+      const c = updEl('section', 'ps63-upd-card is-available');
+      const head = updEl('div', 'ps63-upd-row');
+      const left = updEl('div');
+      left.style.display = 'flex';
+      left.style.alignItems = 'center';
+      left.style.gap = '8px';
+      left.appendChild(updEl('span', 'ps63-upd-badge', '发现新版本'));
+      left.appendChild(updEl('span', 'ps63-upd-ver-title', `v${lc.latestVersion}`));
+      head.appendChild(left);
+      if (Number(lc.size) > 0) head.appendChild(updEl('span', 'ps63-upd-meta', `${updFmtMB(lc.size)} MB`));
+      c.appendChild(head);
+
+      const notes = updEl('div', 'ps63-upd-notes');
+      notes.id = 'updater-notes';
+      updAppendNotes(notes, lc.notes);
+      c.appendChild(notes);
+
+      const acts = updEl('div', 'ps63-upd-actions');
+      const dlBtn = updEl('button', 'btn btn-primary btn-sm', '立即下载并更新');
+      dlBtn.type = 'button';
+      dlBtn.id = 'btn-updater-download';
+      dlBtn.addEventListener('click', () => { updaterStartDownload(); });
+      const skipBtn = updEl('button', 'btn btn-sm', '跳过此版本');
+      skipBtn.type = 'button';
+      skipBtn.id = 'btn-updater-skip';
+      skipBtn.addEventListener('click', () => { updaterSkipVersion(lc.latestVersion); });
+      acts.appendChild(dlBtn);
+      acts.appendChild(skipBtn);
+      c.appendChild(acts);
+      panel.appendChild(c);
+    } else if (ph === 'offline') {
+      const c = updEl('section', 'ps63-upd-card is-offline');
+      const row = updEl('div', 'ps63-upd-row');
+      row.appendChild(updEl('span', 'ps63-upd-badge is-warn', '离线 / 网络受限'));
+      c.appendChild(row);
+      c.appendChild(updEl('div', 'ps63-progress-caption', '暂时无法连接 GitHub（请检查网络或系统代理设置）'));
+      const acts = updEl('div', 'ps63-upd-actions');
+      const retryBtn = updEl('button', 'btn btn-sm', '重新检查');
+      retryBtn.type = 'button';
+      retryBtn.addEventListener('click', () => { updaterCheckNow({ silent: false }); });
+      acts.appendChild(retryBtn);
+      c.appendChild(acts);
+      panel.appendChild(c);
+    } else if (ph === 'error') {
+      const c = updEl('section', 'ps63-upd-card is-error');
+      c.appendChild(updEl('div', 'ps63-upd-ver-title', updaterState.errorCode === 'cancelled' ? '已取消下载' : '更新未能完成'));
+      c.appendChild(updEl('div', 'ps63-progress-caption', updHumanError(updaterState.errorCode, updaterState.errorMsg)));
+      if (lc?.updateAvailable) {
+        const acts = updEl('div', 'ps63-upd-actions');
+        const backBtn = updEl('button', 'btn btn-sm', '返回新版本详情');
+        backBtn.type = 'button';
+        backBtn.addEventListener('click', () => { updaterState.phase = 'available'; updRenderPanel(); });
+        acts.appendChild(backBtn);
+        c.appendChild(acts);
+      }
+      panel.appendChild(c);
+    } else if (ph === 'current') {
+      const c = updEl('section', 'ps63-upd-card is-current');
+      const row = updEl('div', 'ps63-upd-row');
+      const left = updEl('div');
+      left.style.display = 'flex';
+      left.style.alignItems = 'center';
+      left.style.gap = '8px';
+      left.appendChild(updEl('span', 'ps63-upd-ok-icon', '✓'));
+      left.appendChild(updEl('span', 'ps63-progress-caption', lc?.skipped && lc?.latestVersion ? `已跳过版本 v${lc.latestVersion}` : '当前已是最新版本，无需更新'));
+      row.appendChild(left);
+      if (lc?.skipped && updaterState.prefs?.skippedVersion) {
+        const unskip = updEl('button', 'btn btn-sm', '恢复提示');
+        unskip.type = 'button';
+        unskip.addEventListener('click', () => { updaterSkipVersion(''); });
+        row.appendChild(unskip);
+      }
+      c.appendChild(row);
+      panel.appendChild(c);
     } else {
-      syncBadgeHtml = `<span class="ps5-sync-pill is-ok">当前使用旧版统计来源 · P = ${esc(boundPText)}</span>`;
+      const c = updEl('section', 'ps63-upd-card');
+      c.appendChild(updEl('div', 'ps63-progress-caption', '点击「立即检查」核对 GitHub 最新正式版本。'));
+      if (updaterState.prefs?.skippedVersion) {
+        const row = updEl('div', 'ps63-upd-row');
+        row.appendChild(updEl('span', 'ps63-upd-meta', `当前已跳过版本：v${updaterState.prefs.skippedVersion}`));
+        const unskip = updEl('button', 'btn btn-sm', '清除跳过');
+        unskip.type = 'button';
+        unskip.addEventListener('click', () => { updaterSkipVersion(''); });
+        row.appendChild(unskip);
+        c.appendChild(row);
+      }
+      panel.appendChild(c);
     }
-    const syncBar = `<div class="ps5-paper-sync-bar ${syncInfo.outOfSync || syncInfo.stale ? 'is-stale' : 'is-synced'}" id="paper-sync-bar">
-      <span class="ps5-sync-label">当前绑定统计来源</span>
-      <select class="work-select ps5-sync-select" id="paper-stat-source" aria-label="当前绑定统计来源">${optHtml}</select>
-      ${syncBadgeHtml}
-    </div>`;
-    $('stage').innerHTML = `<div class="work-content">${syncBar}<div class="work-row" style="margin:0 0 10px"><strong>打开 DOCX</strong>${fileSelect('document-file', docxFiles, d?.path || '', 'document-file', '— 请选择 .docx —')}<span class="work-muted">${esc(d?.path || '尚未打开 .docx')}</span><button type="button" class="btn btn-sm" data-action="import-docx">导入 .docx…</button></div><div class="work-grid ${state.splitPaper ? '' : 'is-solo'}">
-      <section>${paper}<div class="work-actions"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="paper-text" placeholder="插入一段正文…"><button class="btn" data-action="document-insert" ${d ? '' : 'disabled'}>插入正文</button></div></section>
-      ${state.splitPaper ? `<aside class="work-card"><h3 class="work-title">实时结果对照</h3><div class="metric-card"><div class="metric-label">动态 P 值 · ${bound ? esc(bound.label) : '旧版来源'}</div><div class="metric-value copy-text">${boundPText}</div><div class="status-line paper-source-status">${d?.dynamic?.stale ? '当前分析样本不足或来源已变化；动态字段已标为待刷新。' : `来源：${esc(bound ? fmtAnaLabel(bound) : '旧版工作簿/原始表')}（动态联动 · 版本 ${esc(d?.dynamic?.bindingVersion || d?.dynamic?.documentVersion || '—')}）`}</div></div>
-        <div class="metric-card" style="margin-top:8px"><div class="metric-label">冻结快照 · 已锁定</div><div class="metric-value copy-text">${esc(cleanPaperDisplay(d?.frozen?.display || '—'))}</div><div class="status-line">已锁定的旧稿数值，不点下方按钮不会自动改动原稿</div></div>
-        <div class="work-actions"><button class="btn" data-action="upgrade-frozen">将锁定值更新为最新 P 值</button></div>
-        <h3 class="work-title" style="margin-top:16px">正文引文</h3><div>${citationList || '<p class="work-muted">尚未插入引文</p>'}</div>
-        <div class="work-row" style="margin-top:10px"><select class="work-select" id="citation-style"><option value="numeric" ${d?.style === 'numeric' ? 'selected' : ''}>数字型</option><option value="author-year" ${d?.style === 'author-year' ? 'selected' : ''}>作者-年份</option></select>
-          <select class="work-select" id="citation-ref">${refs.map(r => `<option value="${esc(r.entryId)}">${esc(r.title)}</option>`).join('')}</select><button class="btn btn-primary" data-action="insert-citation" ${refs.length && d ? '' : 'disabled'}>插入引文</button></div>
-        <h3 class="work-title" style="margin-top:14px">参考文献表</h3>${bibliography || '<p class="work-muted">插入引文后生成。</p>'}</aside>` : ''}
-      </div><p class="status-line">文档：${esc(d?.path || '不可用')} · 存储：${esc(humanSaveStage(d?.saveStage || 'clean'))}</p></div>`;
+
+    // 3. Sync static preferences footer checkbox
+    const autoChk = $('updater-auto-check');
+    if (autoChk) autoChk.checked = updaterState.prefs?.autoCheckOnLaunch !== false;
+  }
+  window.__labUpdaterProgress = evt => {
+    if (!evt || typeof evt !== 'object') return;
+    updaterState.progress = {
+      phase: evt.phase || 'download',
+      bytesReceived: Number(evt.bytesReceived || 0),
+      totalBytes: Number(evt.totalBytes || 0),
+      percent: Number(evt.percent || 0),
+    };
+    const nextPhase = evt.phase === 'verify' ? 'verifying' : (evt.phase === 'install' ? 'installing' : 'downloading');
+    if (updaterState.phase !== nextPhase) {
+      updaterState.phase = nextPhase;
+      updRenderPanel();
+      return;
+    }
+    const fill = $('updater-progress-fill'), cap = $('updater-progress-caption');
+    if (fill) fill.style.width = `${Math.max(0, Math.min(100, Math.round(updaterState.progress.percent)))}%`;
+    if (cap) cap.textContent = updProgressCaptionText();
+    if (!fill && !$('updater-drawer-bg')?.hidden) updRenderPanel();
+  };
+  async function updaterRefreshStatus() {
+    try {
+      const st = await request('updater.status');
+      if (st?.currentVersion) updaterState.currentVersion = st.currentVersion;
+      if (st?.build) updaterState.build = String(st.build);
+      if (st?.prefs) updaterState.prefs = { ...updaterState.prefs, ...st.prefs };
+      if (st?.lastCheck) updaterState.lastCheck = st.lastCheck;
+      if (st?.state === 'available' && st?.lastCheck?.updateAvailable) updaterState.phase = 'available';
+      else if (st?.state === 'current') updaterState.phase = 'current';
+      else if (st?.state === 'checking' || st?.state === 'downloading' || st?.state === 'verifying' || st?.state === 'installing') updaterState.phase = st.state;
+      updRenderPanel();
+      return st;
+    } catch (_) {
+      return null;
+    }
+  }
+  async function updaterCheckNow({ silent = false } = {}) {
+    if (['checking', 'downloading', 'verifying', 'installing'].includes(updaterState.phase)) return null;
+    if (!silent) {
+      updaterState.phase = 'checking';
+      updaterState.errorCode = '';
+      updaterState.errorMsg = '';
+      updRenderPanel();
+    }
+    let releaseObj = null;
+    let hostUnavailable = false;
+    try {
+      const hostRes = await request('host.updaterCheck');
+      if (hostRes && Object.prototype.hasOwnProperty.call(hostRes, 'release')) {
+        releaseObj = hostRes.release;
+      } else {
+        hostUnavailable = true;
+      }
+    } catch (err) {
+      const code = err?.code || err?.reason || '';
+      if (silent) return null;
+      if (code === 'offline' || /network|offline|timed?\s*out|连接|网络/i.test(String(err?.message || ''))) {
+        updaterState.phase = 'offline';
+        updaterState.errorCode = 'offline';
+        updRenderPanel();
+        return null;
+      }
+      if (code === 'method_not_allowed' || !err?.code) {
+        hostUnavailable = true;
+      } else {
+        updaterState.phase = 'error';
+        updaterState.errorCode = code;
+        updaterState.errorMsg = err?.message || '';
+        updRenderPanel();
+        return null;
+      }
+    }
+    if (silent && hostUnavailable) return null;
+    try {
+      const res = await request('updater.check', releaseObj ? { release: releaseObj } : {});
+      updaterState.lastCheck = res;
+      updaterState.prefs = { ...updaterState.prefs, lastCheckedAt: Math.floor(Date.now() / 1000) };
+      if (res?.updateAvailable && !res?.skipped) updaterState.phase = 'available';
+      else updaterState.phase = 'current';
+      updRenderPanel();
+      return res;
+    } catch (err) {
+      if (silent) return null;
+      const code = err?.code || '';
+      updaterState.phase = code === 'offline' ? 'offline' : 'error';
+      updaterState.errorCode = code;
+      updaterState.errorMsg = err?.message || '';
+      updRenderPanel();
+      return null;
+    }
+  }
+  async function updaterStartDownload() {
+    if (!updaterState.lastCheck?.updateAvailable) return;
+    updaterState.phase = 'downloading';
+    updaterState.progress = { phase: 'download', bytesReceived: 0, totalBytes: Number(updaterState.lastCheck?.size || 0), percent: 0 };
+    updaterState.errorCode = '';
+    updaterState.errorMsg = '';
+    updRenderPanel();
+    try {
+      const dl = await request('host.updaterDownload');
+      if (!dl?.zipPath || !dl?.checksumPath) throw Object.assign(new Error('下载返回缺少校验文件'), { code: 'checksum_missing' });
+      updaterState.phase = 'verifying';
+      updRenderPanel();
+      await request('updater.verify_and_stage', { zipPath: dl.zipPath, checksumPath: dl.checksumPath });
+      updaterState.phase = 'installing';
+      updRenderPanel();
+      const applied = await request('updater.apply', {});
+      if (applied?.launched) {
+        await request('host.updaterRelaunchAfterStage');
+      }
+    } catch (err) {
+      const code = err?.code || err?.reason || '';
+      if (code === 'cancelled') {
+        updaterState.phase = updaterState.lastCheck?.updateAvailable ? 'available' : 'idle';
+        updaterState.errorCode = 'cancelled';
+        updRenderPanel();
+        return;
+      }
+      updaterState.phase = code === 'offline' ? 'offline' : 'error';
+      updaterState.errorCode = code;
+      updaterState.errorMsg = err?.message || '';
+      updRenderPanel();
+    }
+  }
+  async function updaterCancelDownload() {
+    try { await request('host.updaterCancel'); } catch (_) {}
+    updaterState.phase = updaterState.lastCheck?.updateAvailable ? 'available' : 'idle';
+    updRenderPanel();
+    toast('已取消下载');
+  }
+  async function updaterSkipVersion(ver) {
+    try {
+      const saved = await request('updater.prefs', { skippedVersion: ver || '' });
+      updaterState.prefs = { ...updaterState.prefs, ...saved };
+      if (updaterState.lastCheck) {
+        if (ver && updaterState.lastCheck.latestVersion === ver) {
+          updaterState.lastCheck = { ...updaterState.lastCheck, skipped: true, updateAvailable: false };
+          updaterState.phase = 'current';
+        } else if (!ver) {
+          updaterState.phase = 'idle';
+        }
+      }
+      updRenderPanel();
+      toast(ver ? `已跳过版本 v${ver}` : '已恢复版本更新提示');
+    } catch (err) {
+      toast('设置未保存：' + (err?.message || err), 'err');
+    }
+  }
+  function openUpdaterDrawer() {
+    closeCloudDrawer();
+    const bg = $('updater-drawer-bg');
+    if (!bg) return;
+    bg.hidden = false;
+    updRenderPanel();
+    updaterRefreshStatus();
+    $('btn-updater-close')?.focus?.();
+  }
+  function closeUpdaterDrawer() {
+    const bg = $('updater-drawer-bg');
+    if (bg) bg.hidden = true;
+  }
+  async function updaterSilentLaunchCheck() {
+    const st = await updaterRefreshStatus();
+    if (!st || st.prefs?.autoCheckOnLaunch !== true) return;
+    if (st.state && st.state !== 'idle' && st.state !== 'current') return;
+    await updaterCheckNow({ silent: true });
   }
   async function cloudStatus(panel) {
     const badge = $('cloud-badge'), project = state.project?.projectPath;
@@ -3650,8 +3998,9 @@
       const s = await request('cloud.status');
       if (project !== state.project?.projectPath) return;
       const cfg = s.webdav, warnings = s.conflicts.length + s.placeholders.length;
-      badge.textContent = warnings ? '云盘 · 待处理 ' + warnings : s.provider || (cfg.url ? 'WebDAV' : '本地项目');
-      badge.title = '打开归档与云同步';
+      badge.classList?.toggle('is-warn', warnings > 0);
+      badge.textContent = warnings ? `☁️ 云同步 · 冲突(${warnings})` : (s.provider ? `☁️ ${s.provider}` : (cfg.url ? '☁️ WebDAV' : '☁️ 云同步'));
+      badge.title = '打开云同步与备份抽屉';
       if (!panel?.isConnected) return;
       const button = (id, label, primary = false) => `<button type="button" class="btn ${primary?'btn-primary':''}" data-cloud="${id}">${label}</button>`;
       panel.innerHTML = `<section class="work-card">
@@ -3727,60 +4076,11 @@
     } catch (error) { badge.textContent = '云盘检测失败'; if (panel) panel.textContent = error.message; }
   }
 
-  function renderArchive() {
-    const r = state.references;
-    const entries = r?.entries || [];
-    const duplicates = r?.duplicates || [];
-    const attachments = r?.attachmentChecks || [];
-    const groupRows = duplicates.map(group => `<div class="file-item"><span>${group.entryIds.map(esc).join(' · ')}</span><span>${group.entryIds.length > 1 ? `<button class="btn btn-sm" data-merge="${esc(group.entryIds[0])}|${esc(group.entryIds[1])}">合并此重复组</button>` : ''}</span></div>`).join('');
-    const entryRows = entries.map(e => `<div class="file-item copy-text"><span>${esc(e.title || '无题')} · ${esc(e.year || '')}</span><span class="work-muted">${esc(e.entryId)}</span></div>`).join('');
-    const attachmentRows = attachments.map(a => `<div class="file-item"><span>${esc(a.path)}</span><span>${a.exists ? '存在' : '缺失'}</span></div>`).join('');
-    const stage = state.project?.saveStage || 'clean';
-    const step1State = stage === 'dirty' ? 'is-current' : 'is-done';
-    const step2State = stage === 'draft' ? 'is-current' : (stage === 'confirmed' ? 'is-done' : 'is-locked');
-    const step3State = stage === 'confirmed' ? 'is-current' : 'is-locked';
-    const stepBadge = st => st === 'is-done' ? '已完成 ✓' : (st === 'is-current' ? '当前可执行 ●' : '需先完成上一步 ○');
-    const stepIcon = (n, st) => st === 'is-done' ? '✓' : (st === 'is-current' ? '●' : String(n));
-    $('stage').innerHTML = `<div class="work-content"><div class="work-grid">
-      <section class="work-card"><div class="work-row"><h2 class="work-title">文献与归档</h2>${fileSelect('reference-file', selectFiles(['.ris', '.bib']), r?.path, 'reference-file')}</div>
-        <p class="work-muted">RIS / BibTeX 由 references 会话读取；查重与合并可撤销。</p>
-        <h3 class="work-title" style="margin-top:14px">查重结果</h3>${groupRows || '<p class="work-muted">当前文献库没有重复组。</p>'}
-        <h3 class="work-title" style="margin-top:14px">文献条目 (${entries.length})</h3><div class="file-list">${entryRows || '<p class="work-muted">没有可读取的文献条目。</p>'}</div>
-        <h3 class="work-title" style="margin-top:14px">附件存在性</h3>${attachmentRows || '<p class="work-muted">没有登记项目内附件。</p>'}
-      </section>
-      <aside class="work-card"><h3 class="work-title">三步安全归档</h3>
-        <div class="status-line">项目：${esc(state.project?.projectPath)}</div>
-        <div class="status-line">当前阶段：${esc(humanSaveStage(stage))}${Object.keys(state.project?.fileErrors || {}).length === 0 ? '' : ' · 有格式读取限制'}</div>
-        <ol class="ps5-archive-steps" aria-label="三步安全归档步骤">
-          <li class="ps5-archive-step ${step1State}">
-            <div class="ps5-archive-step-hd"><span class="ps5-archive-step-title"><span class="ps5-step-icon">${stepIcon(1, step1State)}</span>1 保存工作站草稿</span><span class="ps5-archive-step-state">${stage === 'clean' ? '暂无待存改动 ✓' : stepBadge(step1State)}</span></div>
-            <div class="ps5-archive-step-meta"><strong>前置：</strong>存在未保存修改时可用。<strong>改动：</strong>仅保存到工作站草稿区，绝不改动原始图片与论文。</div>
-            <div class="ps5-archive-step-act"><button class="btn ${step1State === 'is-current' ? 'btn-primary' : ''}" data-action="save-draft" ${stage === 'clean' ? 'disabled' : ''}>保存工作站草稿</button></div>
-          </li>
-          <li class="ps5-archive-step ${step2State}">
-            <div class="ps5-archive-step-hd"><span class="ps5-archive-step-title"><span class="ps5-step-icon">${stepIcon(2, step2State)}</span>2 确认项目版本</span><span class="ps5-archive-step-state">${stepBadge(step2State)}</span></div>
-            <div class="ps5-archive-step-meta"><strong>前置：</strong>先完成第 1 步。<strong>改动：</strong>锁定当前草稿版本，仍不改动原文件。</div>
-            <div class="ps5-archive-step-act"><button class="btn ${step2State === 'is-current' ? 'btn-primary' : ''}" data-action="confirm-version" ${stage !== 'draft' ? 'disabled' : ''}>确认项目版本</button></div>
-          </li>
-          <li class="ps5-archive-step ${step3State}">
-            <div class="ps5-archive-step-hd"><span class="ps5-archive-step-title"><span class="ps5-step-icon">${stepIcon(3, step3State)}</span>3 备份并安全更新原件</span><span class="ps5-archive-step-state">${stepBadge(step3State)}</span></div>
-            <div class="ps5-archive-step-meta"><strong>前置：</strong>先完成第 2 步且原文件未被其他软件改动。<strong>改动：</strong>先自动备份原件，再安全更新表格与论文。</div>
-            <div class="ps5-archive-step-act"><button class="btn btn-primary" data-action="commit-original" ${stage !== 'confirmed' ? 'disabled' : ''}>备份并安全更新原件</button></div>
-          </li>
-        </ol>
-        <h3 class="work-title" style="margin-top:18px">项目文件与格式限制</h3>
-        <div class="file-list ps5-archive-files">${(state.project?.files || []).map(f => `<div class="file-item"><span>${esc(f.path)}</span><span class="work-muted">${esc(f.extension)} · ${esc(f.bytes)} B</span></div>`).join('')}</div>
-        ${Object.entries(state.project?.fileErrors || {}).map(([path, error]) => `<div class="error-line">${esc(path)} · ${esc(error.message || error.code)} · 原件保留</div>`).join('')}
-      </aside></div><div id="cloud-panel">正在检测云盘…</div></div>`;
-    cloudStatus($('cloud-panel'));
-  }
   async function refreshAll() {
     if (!state.project) return;
     state.project = await call('project.summary');
     state.files = state.project.files || [];
     if (state.scene === 'data') return refreshActiveScene();
-    if (state.scene === 'paper') { state.document = await call('document.view'); state.stats = await call('stats.view'); }
-    if (state.scene === 'archive') state.references = await call('references.view');
     if (state.scene === 'wb') {
       try { state.wbGrid = await call('grid.view', { role: 'wb' }); }
       catch (_) { state.wbGrid = null; }
@@ -4042,27 +4342,6 @@
     if (action === 'host-open') return native('host.openProject');
     if (action === 'host-demo') return native('host.newDemo');
     if (action === 'import-images') return native('host.importImages');
-    if (action === 'import-docx') return native('host.importDocx');
-    if (action === 'create-blank-docx') {
-      const out = await call('document.create_blank');
-      state.project = out.project || await call('project.summary');
-      state.files = state.project.files || [];
-      state.document = out.document;
-      render();
-      toast(`已创建空白对照草稿：${out.path}`);
-      return;
-    }
-    if (action === 'paper-focus-file') { $('document-file')?.focus?.(); return; }
-    if (action === 'paper-sync-latest') {
-      const syncInfo = prism.paperSyncInfo?.();
-      if (!syncInfo?.latest?.analysisId) return toast('当前没有可同步的 Prism 统计分析');
-      await prism.selectForPaper(syncInfo.latest.analysisId);
-      state.stats = await call('stats.view');
-      state.document = await request('document.view').catch(() => state.document);
-      render();
-      toast(`已同步至「${syncInfo.latest.tableName && !String(syncInfo.latest.label || '').includes(syncInfo.latest.tableName) ? `${syncInfo.latest.label} · ${syncInfo.latest.tableName}` : syncInfo.latest.label}」（P = ${syncInfo.latest.pFormatted}）`);
-      return;
-    }
     if (action === 'roi-undo') {
       const stack = state.quant.roiUndoStack || [];
       if (!stack.length) return;
@@ -4360,15 +4639,9 @@
       }
       return;
     }
-    if (action === 'document-insert') { const text = $('paper-text')?.value; if (text) { state.document = await call('document.insert_text', { text }); await refreshAll(); } return; }
-    if (action === 'insert-citation') { const entryId = $('citation-ref')?.value; if (entryId) { state.document = await call('document.insert_citation', { entryId }); state.project = await call('project.summary'); render(); } return; }
-    if (action === 'upgrade-frozen') { state.document = await call('document.upgrade_frozen'); state.project = await call('project.summary'); render(); return; }
     if (action === 'save-draft') { const res = await call('files.save_draft'); state.project = await call('project.summary'); render(); toast(`已保存 ${res.files.length} 个工作站草稿`); return; }
-    if (action === 'confirm-version') { const res = await call('files.confirm'); state.project = await call('project.summary'); render(); toast(`项目版本 ${res.versionId} 已确认，原件字节未变`); return; }
-    if (action === 'commit-original') { const res = await call('files.commit'); state.project = await call('project.summary'); render(); toast(res.committed.length ? `已备份并更新 ${res.committed.length} 个原件` : '文献版本已保存；RIS/BibTeX 原文件保持不变'); return; }
     if (action === 'save-as') { const path = state.conflictPath || state.document?.path || state.grid?.path || state.project.roles?.experiment; if (path) { const out = await call('files.save_as', { path }); toast(`安全副本已写入 ${out.path}`); $('alert-bar').hidden = true; state.conflictPath = null; await refreshAll(); } return; }
     if (action === 'reload-original') { const path = state.conflictPath || state.document?.path || state.grid?.path || state.project.roles?.experiment; if (path) { await call('files.reload', { path }); $('alert-bar').hidden = true; state.conflictPath = null; await refreshAll(); } return; }
-    if (action === 'document-insert') return;
   }
 
   document.addEventListener('compositionstart', () => { composing = true; $('foot-ime').hidden = false; });
@@ -4524,20 +4797,6 @@
       else if (el.id === 'stats-metric') await configureStats({ source: 'image', mode: state.stats.mode, metric: el.value, timepoint: state.stats.timepoint || '', channel: state.stats.selection?.channel || '' });
       else if (el.id === 'stats-timepoint') await configureStats({ source: 'image', mode: state.stats.mode, metric: state.stats.metric, timepoint: el.value, channel: state.stats.selection?.channel || '' });
       else if (el.id === 'stats-channel') await configureStats({ source: 'image', mode: state.stats.mode, metric: state.stats.metric, timepoint: state.stats.timepoint || '', channel: el.value });
-      else if (el.dataset.action === 'reference-file' && el.value) { state.references = await call('references.open', { path: el.value }); state.project = await call('project.summary'); render(); }
-      else if (el.dataset.action === 'document-file' && el.value) { state.document = await call('document.open', { path: el.value }); state.project = await call('project.summary'); render(); }
-      else if (el.id === 'paper-stat-source') {
-        if (el.value === '__legacy__') {
-          await configureStats({ source: state.statsSource });
-          await prism.load().catch(() => {});
-        } else if (el.value) {
-          await prism.selectForPaper(el.value);
-          state.stats = await call('stats.view');
-          state.document = await request('document.view').catch(() => state.document);
-        }
-        render();
-      }
-      else if (el.id === 'citation-style') { state.document = await call('document.citation_style', { style: el.value }); state.project = await call('project.summary'); render(); }
     } catch (_) {}
   });
 
@@ -5108,12 +5367,30 @@
     if (id === 'btn-open-project') native('host.openProject');
     else if (id === 'btn-new-demo') native('host.newDemo');
     else if (id === 'btn-guide' || id === 'btn-guide-hide') { state.guideOn = id === 'btn-guide' ? !state.guideOn : false; render(); }
-    else if (id === 'btn-split') { state.splitPaper = !state.splitPaper; render(); }
+    else if (id === 'btn-cloud-close') { closeCloudDrawer(); }
+    else if (id === 'btn-update') { openUpdaterDrawer(); }
+    else if (id === 'btn-updater-close') { closeUpdaterDrawer(); }
+    else if (id === 'btn-updater-open-page') {
+      const targetUrl = updaterState.lastCheck?.releaseUrl || 'https://github.com/fengtong2001-ui/LabArchive-Workstation/releases/latest';
+      try {
+        const res = await request('host.openReleasePage', { url: targetUrl });
+        if (!res?.opened) toast('未能打开浏览器，请手动访问 GitHub Releases 页面');
+      } catch (_) {
+        toast('当前环境不支持自动打开浏览器，请访问 GitHub Releases 页面');
+      }
+    }
     else if (id === 'btn-qa') { $('qa-pop').hidden = !$('qa-pop').hidden; if (!$('qa-pop').hidden) refreshQA(); }
     else if (id === 'btn-qa-close') $('qa-pop').hidden = true;
-    else if (id === 'btn-cmd') { $('pal-bg').hidden = false; $('pal-in').value = ''; $('pal-in').focus(); }
-    else if (id === 'btn-undo' || id === 'btn-redo') { await call(id === 'btn-undo' ? 'history.undo' : 'history.redo', { role: currentRoute() }); await refreshAll(); }
-    else if (id === 'btn-save') { state.scene = 'archive'; state.references = state.references || await request('references.view').catch(() => null); render(); }
+    else if (id === 'btn-cmd') { openPalette(); }
+    else if (id === 'btn-undo' || id === 'btn-redo') {
+      const kind = id === 'btn-redo' ? 'redo' : 'undo';
+      if (state.scene === 'data' && prism.active?.() && prism.runHistory) {
+        await prism.runHistory(kind);
+      } else {
+        await call(kind === 'redo' ? 'history.redo' : 'history.undo', { role: currentRoute() });
+        await refreshAll();
+      }
+    }
     else if (id === 'btn-step-prev' || id === 'btn-step-next') {
       if (id === 'btn-step-next' && state.scene === 'wb' && state.quant.mode === 'wb' && state.quant.wbLayout !== 'legacy' && nbComputeResults().ok) {
         await nbSendToPrism(); return;
@@ -5126,29 +5403,79 @@
       console.error(err);
     }
   });
+  function paletteCommands() {
+    return [
+      { id: 'go-wb', label: '1 · 图像定量（WB / 划痕 / Transwell / IF-IHC）', run: async () => { state.scene = 'wb'; await refreshActiveScene(); } },
+      { id: 'go-data', label: '2 · 数据与作图（Prism 统计与出图）', run: async () => { state.scene = 'data'; await refreshActiveScene(); } },
+      { id: 'cloud', label: '☁️ 云同步与备份（系统云盘 / WebDAV）', run: () => { if (state.project) openCloudDrawer(); } },
+      { id: 'updater', label: '检查软件更新…', run: () => { openUpdaterDrawer(); } },
+      { id: 'open', label: '打开项目文件夹…', run: () => native('host.openProject') },
+      { id: 'demo', label: '新建示例项目…', run: () => native('host.newDemo') },
+      { id: 'theme', label: '切换浅色 / 深色主题', run: () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark') },
+    ];
+  }
+  function renderPaletteList(q = '') {
+    const listEl = $('pal-list');
+    if (!listEl) return;
+    const kw = String(q || '').trim().toLowerCase();
+    const hits = paletteCommands().filter(c => !kw || c.label.toLowerCase().includes(kw));
+    listEl.innerHTML = hits.length
+      ? hits.map(c => `<button type="button" class="pal-item" data-pal-cmd="${esc(c.id)}">${esc(c.label)}</button>`).join('')
+      : '<div class="work-muted" style="padding:10px 12px">未找到匹配命令</div>';
+  }
+  function openPalette() {
+    $('pal-bg').hidden = false;
+    $('pal-in').value = '';
+    renderPaletteList('');
+    $('pal-in').focus();
+  }
+  $('cloud-drawer-bg')?.addEventListener?.('click', event => { if (event.target === $('cloud-drawer-bg')) closeCloudDrawer(); });
+  $('updater-drawer-bg')?.addEventListener?.('click', event => { if (event.target === $('updater-drawer-bg')) closeUpdaterDrawer(); });
+  $('updater-auto-check')?.addEventListener?.('change', async event => {
+    const chk = event.target;
+    const next = !!chk.checked;
+    try {
+      const saved = await request('updater.prefs', { autoCheckOnLaunch: next });
+      updaterState.prefs = { ...updaterState.prefs, ...saved };
+      toast(next ? '已开启启动时自动检查更新' : '已关闭启动时自动检查更新');
+    } catch (err) {
+      chk.checked = !next;
+      toast('更新设置保存失败：' + (err?.message || err), 'err');
+    }
+  });
   $('pal-bg').addEventListener('click', event => { if (event.target === $('pal-bg')) $('pal-bg').hidden = true; });
-  $('pal-in').addEventListener('keydown', event => {
-    if (event.key === 'Escape') $('pal-bg').hidden = true;
+  $('pal-list')?.addEventListener?.('click', async event => {
+    const btn = event.target.closest?.('[data-pal-cmd]');
+    if (!btn) return;
+    const cmd = paletteCommands().find(c => c.id === btn.dataset.palCmd);
+    $('pal-bg').hidden = true;
+    if (cmd) await cmd.run();
+  });
+  $('pal-in').addEventListener('input', () => renderPaletteList($('pal-in').value));
+  $('pal-in').addEventListener('keydown', async event => {
+    if (event.key === 'Escape') { $('pal-bg').hidden = true; return; }
     if (event.key === 'Enter') {
       const query = $('pal-in').value.trim().toLowerCase();
-      const scene = ORDER.find(s => LABELS[s].toLowerCase().includes(query));
-      if (scene) { state.scene = scene; refreshActiveScene(); }
-      else if (query.includes('打开')) native('host.openProject');
-      else if (query.includes('示例')) native('host.newDemo');
+      const hit = paletteCommands().find(c => !query || c.label.toLowerCase().includes(query));
       $('pal-bg').hidden = true;
+      if (hit) await hit.run();
     }
   });
   document.addEventListener('keydown', event => {
     if (composing || event.isComposing || event.keyCode === 229) return;
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); $('pal-bg').hidden = false; $('pal-in').focus(); }
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); openPalette(); }
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') {
       if (event.defaultPrevented) return;
       const tag = String(event.target?.tagName || '').toUpperCase();
       if (tag === 'INPUT' || tag === 'TEXTAREA' || event.target?.isContentEditable) return;
       event.preventDefault();
-      call(event.shiftKey ? 'history.redo' : 'history.undo', { role: currentRoute() }).then(refreshAll).catch(() => {});
+      if (state.scene === 'data' && prism.active?.() && prism.runHistory) {
+        prism.runHistory(event.shiftKey ? 'redo' : 'undo').catch(() => {});
+      } else {
+        call(event.shiftKey ? 'history.redo' : 'history.undo', { role: currentRoute() }).then(refreshAll).catch(() => {});
+      }
     }
-    if (event.key === 'Escape') { $('qa-pop').hidden = true; $('pal-bg').hidden = true; nbCloseCtxMenu(); }
+    if (event.key === 'Escape') { $('qa-pop').hidden = true; $('pal-bg').hidden = true; closeCloudDrawer(); closeUpdaterDrawer(); nbCloseCtxMenu(); }
     if (event.key === ' ' || event.code === 'Space') {
       const tag = String(event.target?.tagName || '').toUpperCase();
       if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !event.target?.isContentEditable &&
@@ -5955,13 +6282,18 @@
   window.addEventListener?.('resize', () => { nbAlignBubblesToImage(); nbCloseCtxMenu(); nbCloseImgPicker(); });
   window.addEventListener?.('blur', () => { nbCloseCtxMenu(); nbCloseImgPicker(); });
   const startup = refreshProject();
+  if (typeof setTimeout === 'function' && typeof window.__MAC_APP_TEST_HOOK__ !== 'function') {
+    setTimeout(() => { updaterSilentLaunchCheck().catch(() => {}); }, 2500);
+  }
   if (typeof window.__MAC_APP_TEST_HOOK__ === 'function') {
     window.__MAC_APP_TEST_HOOK__({ state, startup, refreshProject, refreshActiveScene, action,
       acceptProject, setTheme, render, configureStats, openImage, quantParams,
       refreshProfile, editProfileBoundaries, rotateImage,
       inferProteinFromFilename, formatWbPairTsv, refreshWbPairPreview,
       nbOpenStripImage, nbUpdateStrip, nbComputeResults, nbReadyResults, nbSendToPrism, ensureNotebook,
-      nbSerialize, nbRestoreStrips, renderWelcome, renderArchive, humanSaveStage,
+      nbSerialize, nbRestoreStrips, renderWelcome, openCloudDrawer, closeCloudDrawer,
+      openUpdaterDrawer, closeUpdaterDrawer, updaterRefreshStatus, updaterCheckNow, updaterSilentLaunchCheck, updaterCancelDownload, updaterState,
+      humanSaveStage,
       nbToggleMarker, nbAllStripBands, cleanPaperDisplay,
       computeContainRect, nbNextSplitBoundaries, nbDeleteSplit, nbAddSplit, nbSetRoiZoom,
       nbSvgRatioFromClient, nbClientToSplitPos, nbRoiNormFromRect, nbRoiPointerToPx, nbSplitNeighborBounds,

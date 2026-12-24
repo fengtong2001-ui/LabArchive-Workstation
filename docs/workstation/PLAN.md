@@ -860,3 +860,15 @@ AGENTS.md 是仓库入口。docs/workstation/ 下的 PLAN.md 为可编辑规划�
 事务 tx17 把表格版本从 r7 改为 r8。发出变更范围 Raw!B4，分析任务 run8 绑定 r8。迟到的 run7 只能进入历史。run8 成功后，图与动态字段一并切换到 r8，冻结引用继续指向 r7。若工作进程退出，主界面可编辑，旧值带明确的过期标记。
 
 验收人员检查事务日志、界面、文档导出和未关联文件摘要四份证据。更换计算实现后重跑同样的操作，消费者代码不得因更换 SDK 而修改。
+
+## 35 桌面端正式版 v0.6.1（构建 40）同步注记
+
+2026-12-23：桌面端已收拢为「1 图像定量 ⇄ 2 数据与作图」双核测量与作图工具（云同步移入顶栏滑出抽屉），并完成 V0.6.1-PRISM-FIX（`0.6.1` / 构建 `40`）全部后端与前端 P0/P1 修复与 7 张纯合成无头 Edge 复验，证据见 [evidence/V0.6.1-PRISM-FIX/README.md](evidence/V0.6.1-PRISM-FIX/README.md)。362 项受保护基线、两份不可变 CSS 与 15 条 `prism.*` 路由保持零变更。
+
+## 36 桌面端正式版 v0.6.2（构建 41）同步注记
+
+2026-12-23：完成 V0.6.2-PRISM-SCI-UPGRADE（`0.6.2` / 构建 `41`）科研统计与界面升级（列联表/Fisher 与卡方、正态性与方差齐性体检卡、Welch ANOVA、单双侧与配对容错、4PL 约束与 95% 置信带、Mean+SD+N 汇总直录与列头拖拽排序、右栏 4 页签瘦身、拼版首屏预览与 Equalize/拼版字体），并重打包合入双因素 Type III ANOVA `Sum` 对比编码修复；证据与 6 张纯合成无头 Edge 截图见 [evidence/V0.6.2-PRISM-SCI-UPGRADE/README.md](evidence/V0.6.2-PRISM-SCI-UPGRADE/README.md)。362 项受保护基线、两份不可变 CSS 与 15 条 `prism.*` 路由保持零变更。
+
+## 37 桌面端正式版 v0.6.3（构建 42）同步注记
+
+2026-12-24：完成 V0.6.3-GITHUB-AUTO-UPDATE（`0.6.3` / 构建 `42`）GitHub 自动更新 UI 与打包复验（极简顶栏更新红点、启动静默检查、毛玻璃软件更新抽屉、防 XSS 纯 `textContent` 日志、三段式进度与取消、离线温和提示与自动检查开关、`⌘K` 入口），证据与 3 张纯合成无头 Edge 截图见 [evidence/V0.6.3-GITHUB-AUTO-UPDATE/README.md](evidence/V0.6.3-GITHUB-AUTO-UPDATE/README.md)。362 项受保护基线、两份不可变 CSS 与 15 条 `prism.*` 路由保持零变更。

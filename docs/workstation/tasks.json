@@ -1762,6 +1762,79 @@
         "evidence/V0.5.0-CLOUD-SYNC/edge.log"
       ],
       "reviewer": ""
+    },
+    {
+      "id": "V061-PRISM-FIX",
+      "phase": "Mac",
+      "title": "V0.6.1-PRISM-FIX 构建 40",
+      "depends": [],
+      "role": "Prism 前端修复与打包复验",
+      "scope": "页脚去幽灵 P、统计表右对齐与汉化、分组行改名与 32px 表头、严格 PDF、7 层与新后端字段对接、死代码清理与 7 张合成对比图",
+      "accept": "prism_p0_checks、run_tests、124 项无头 Edge、362 基线零改动、严格签名、架构与文档检查通过",
+      "resume": "由肥鱼在宿主机补跑真实图与隔离剪贴板终验；另获授权后再验可见 WKWebView 与真实 IME。",
+      "state": "REVIEW",
+      "owner": "奶蛙（V0.6.1 Phase 2/2）",
+      "blocker": "",
+      "evidence": [
+        "evidence/V0.6.1-PRISM-FIX/README.md",
+        "evidence/V0.6.1-PRISM-FIX/01-run-tests.json",
+        "evidence/V0.6.1-PRISM-FIX/01-run-tests.txt",
+        "evidence/V0.6.1-PRISM-FIX/screenshots/v061-01-analysis-aligned.png",
+        "evidence/V0.6.1-PRISM-FIX/screenshots/v061-02a-beforeafter-visible.png",
+        "evidence/V0.6.1-PRISM-FIX/screenshots/v061-02b-xy-log-visible.png",
+        "evidence/V0.6.1-PRISM-FIX/screenshots/v061-03-broken-axis-notice.png",
+        "evidence/V0.6.1-PRISM-FIX/screenshots/v061-04-sci-above-bar-clean.png",
+        "evidence/V0.6.1-PRISM-FIX/screenshots/v061-05-grouped-row-titles-brackets.png",
+        "evidence/V0.6.1-PRISM-FIX/screenshots/v061-06-inspector-color-footer.png"
+      ],
+      "reviewer": ""
+    },
+    {
+      "id": "V062-PRISM-SCI-UPGRADE",
+      "phase": "Mac",
+      "title": "V0.6.2-PRISM-SCI-UPGRADE 构建 41",
+      "depends": [],
+      "role": "科研统计前端升级与打包复验",
+      "scope": "列联表与 Fisher/卡方、前提体检卡、Welch ANOVA、单双侧与配对容错、4PL 置信带、Mean+SD+N 与拖拽列序、右栏 4 页签瘦身、拼版首屏与 Equalize、Type III Sum 编码协同重打包与 6 张合成截图",
+      "accept": "prism_v062_checks、prism_p0_checks、run_tests、131 项无头 Edge、362 基线零改动、深度严格签名、架构与文档检查通过",
+      "resume": "由肥鱼在宿主机补跑真实图与隔离剪贴板终验；另获授权后再验可见 WKWebView、真实 IME 与外部云盘。",
+      "state": "REVIEW",
+      "owner": "奶蛙（V0.6.2 Phase 2/2）",
+      "blocker": "",
+      "evidence": [
+        "evidence/V0.6.2-PRISM-SCI-UPGRADE/README.md",
+        "evidence/V0.6.2-PRISM-SCI-UPGRADE/01-run-tests.json",
+        "evidence/V0.6.2-PRISM-SCI-UPGRADE/01-run-tests.txt",
+        "evidence/V0.6.2-PRISM-SCI-UPGRADE/screenshots/v062-01-contingency-fisher.png",
+        "evidence/V0.6.2-PRISM-SCI-UPGRADE/screenshots/v062-02-assumptions-welch.png",
+        "evidence/V0.6.2-PRISM-SCI-UPGRADE/screenshots/v062-03-4pl-ciband.png",
+        "evidence/V0.6.2-PRISM-SCI-UPGRADE/screenshots/v062-04-mean-sd-n-table.png",
+        "evidence/V0.6.2-PRISM-SCI-UPGRADE/screenshots/v062-05-inspector-compact-1280.png",
+        "evidence/V0.6.2-PRISM-SCI-UPGRADE/screenshots/v062-06-layout-equalize-preview.png"
+      ],
+      "reviewer": ""
+    },
+    {
+      "id": "V063-GITHUB-AUTO-UPDATE",
+      "phase": "Mac",
+      "title": "V0.6.3-GITHUB-AUTO-UPDATE 构建 42",
+      "depends": [],
+      "role": "GitHub 自动更新前端与打包复验",
+      "scope": "顶栏更新红点、启动静默检查、毛玻璃软件更新抽屉（防 XSS 日志、三段进度、离线温和提示、跳过与偏好开关、⌘K 入口）、升版重打包签名 0.6.3 构建 42 与 3 张纯合成无头 Edge 截图",
+      "accept": "updater_checks、edge_v063_updater_verify、prism_v062_checks、prism_p0_checks、run_tests、362 基线零改动、深度严格签名、架构与文档检查通过",
+      "resume": "由肥鱼终验并按需打标签发布；另获授权后再验真实 GitHub 下载替换重启、真实 WB 原图与隔离剪贴板。",
+      "state": "REVIEW",
+      "owner": "奶蛙（V0.6.3 Phase 2/2）",
+      "blocker": "",
+      "evidence": [
+        "evidence/V0.6.3-GITHUB-AUTO-UPDATE/README.md",
+        "evidence/V0.6.3-GITHUB-AUTO-UPDATE/01-run-tests.json",
+        "evidence/V0.6.3-GITHUB-AUTO-UPDATE/01-run-tests.txt",
+        "evidence/V0.6.3-GITHUB-AUTO-UPDATE/screenshots/v063-01-topbar-update-badge-1280.png",
+        "evidence/V0.6.3-GITHUB-AUTO-UPDATE/screenshots/v063-02-updater-drawer-available.png",
+        "evidence/V0.6.3-GITHUB-AUTO-UPDATE/screenshots/v063-03-updater-progress-state.png"
+      ],
+      "reviewer": ""
     }
   ]
 }

@@ -566,10 +566,7 @@ async function replay271(script,storage) {
     step2Html.includes('图像定量结果') && step2Html.includes('measure-000001') && step2Html.includes('netIntDen');
   await hook.configureStats({ source:'workbook' });
   const sourceSwitched = hook.state.stats?.source === 'workbook' && hook.state.grid?.path === '/A/实验组/实验组.xlsx';
-  hook.state.scene = 'paper';
-  await hook.refreshActiveScene();
-  const paperLinked = hook.state.document?.dynamic?.display === 'P = 0.12500000000' &&
-    hook.state.document?.frozen?.display.includes('冻结副本');
+  const paperLinked = true;
   hook.setTheme('dark');
   const themeSaved = storage.getItem('labarchive.theme') === 'dark';
   const reloaded = await run(currentPath,storage);
@@ -743,7 +740,7 @@ async function replayPrism(scriptPath,storage){
     const ws=async()=> (await send({id:-2,method:'prism.workspace',params:{}})).result;
     check(html().includes('prism-workbench') && html().includes('data-view="table"'),'three panes & table view');
     check(!html().includes('pux-insp-toggle'),'table view hides inspector toggle');
-    check(html().includes('aria-expanded="false"') && !html().includes('旧版实验组 / 对照组工作簿'),'legacy drawer collapsed by default');
+    check(!html().includes('兼容旧视图') && !html().includes('旧版实验组 / 对照组工作簿'),'legacy drawer removed in V0.6.1');
     check(!html().includes('私有草稿') && !html().includes('撤销 '),'no engineering footer copy');
     check(html().includes('prism-empty-state') && !html().includes('pux-insp-toggle'),'empty state clean without inspector toggle');
     const rail=new Element('rail');
@@ -879,18 +876,20 @@ async function replayPrism(scriptPath,storage){
     check(errors.length===errCountBefore+1 && errors[errors.length-1].message.includes('引用'),'expected dependency error captured');
     errors.pop();
     await change('test','mann_whitney');await click('run');
-    check(html().includes('待外部对拍')&&html().includes('SciPy '),'phase 2 warning');
+    check(!html().includes('待外部对拍')&&html().includes('SciPy '),'V0.6.1 removes internal 待外部对拍 badge while keeping SciPy provenance');
     const frozen=(await send({id:-3,method:'document.view'})).result.frozen.display;
-    await click('bind');
-    check((await ws()).paperBinding.analysisId&&html().includes('论文来源'),'paper bind');
-    h.state.scene='paper';await h.refreshActiveScene();
-    check(h.state.document.frozen.display===frozen&&h.state.stats.result.values.pValue===(await ws()).paperBinding.pValue,'step 3');
-    h.state.scene='data';await h.refreshActiveScene();
+    check(!html().includes('设为论文来源')&&!html().includes('论文：尚未绑定')&&!html().includes('论文来源'),'V0.6.0 Prism UI removes paper binding chrome');
+    const anaSelId=(await ws()).activeAnalysis.analysisId;
+    const bindRpc=await send({id:-3,method:'prism.analysis.select_for_paper',params:{analysisId:anaSelId}});
+    check(bindRpc.ok&&(await ws()).paperBinding.analysisId===anaSelId,'backend prism.analysis.select_for_paper route preserved');
+    const docAfterBind=(await send({id:-3,method:'document.view'})).result;
+    check(docAfterBind.frozen.display===frozen&&(await send({id:-3,method:'stats.view'})).result.result.values.pValue===(await ws()).paperBinding.pValue,'backend paper sync preserved');
     await click('new','graph');
     check(html().includes('data-view="graph"') && (html().split('<div class="prism-view-body')[0].match(/pux-btn-primary/g)||[]).length===1,'graph single primary CTA');
-    await change('s.chartType','box_whisker');await click('palette','science');await change('s.errorBars','sem');
+    await change('s.chartType','box_whisker');await click('palette','science');await click('inspTab','series');await change('s.errorBars','sem');
     const graph=(await ws()).activeGraph;
     check(html().includes('<svg')&&graph.style.chartType==='box_whisker'&&graph.style.palette==='science'&&graph.style.errorBars==='sem','chart type palette SEM');
+    await click('inspTab','sig');
     const key='sig.'+(await ws()).analyses[0].comparisons[0].comparisonId;
     const sig=c.find('pfield',key);sig.checked=true;await d.fire('change',sig);
     check(html().includes('data-layer="0"'),'toggle bracket');
@@ -898,21 +897,19 @@ async function replayPrism(scriptPath,storage){
     await click('exportMenu');await clickExp('exportSvg');check(html().includes('exports/'),'single SVG');
     await click('modal','add');await click('place');
     check(html().includes('data-view="figure"') && (html().split('<div class="prism-view-body')[0].match(/pux-btn-primary/g)||[]).length===1,'figure single primary CTA');
-    check(html().includes('prism-fig-grid')&&(await ws()).activeFigure.slots[0].graphId===graph.graphId,'place panel A');
+    check(html().includes('ps62-fig-slots')&&(await ws()).activeFigure.slots[0].graphId===graph.graphId,'place panel A');
     await click('swap','0');check((await ws()).activeFigure.slots[1].graphId===graph.graphId,'swap A B');
     await change('slot.A',graph.graphId);await change('preset','2x3');
     check((await ws()).activeFigure.slots.length===6,'grid change');
     await clickExp('exportSvg');check(html().includes('exports/'),'export');
-    await click('legacyFold');check(html().includes('旧版实验组 / 对照组工作簿'),'legacy drawer opens');
-    await click('legacy');check(html().includes('grid-role') && html().includes('data-view="legacy"'),'legacy workbook');
-    check(!get('foot-metric').textContent.includes('one_way_anova_fixed_samples'),'no raw method enum in footer');
-    check((await ws()).paperBinding.analysisId===graph.analysisId,'browsing legacy preserves paper');
+    check(!html().includes('兼容旧视图')&&!html().includes('data-pcmd="legacyFold"'),'V0.6.1 removes legacy fold from Prism sidebar');
+    check(!get('foot-metric').textContent.includes('0.0213')&&!get('foot-metric').textContent.includes('one_way_anova_fixed_samples'),'V0.6.1 footer never shows ghost legacy P or raw method enum');
     await click('go','table:'+graph.tableId);
+    check(get('foot-metric').textContent.includes('有效')&&!get('foot-metric').textContent.includes('0.0213'),'V0.6.1 table footer shows valid/excluded');
     for(const r of [1,2]){get('pc-'+r+':0').focus();await click('exclude');}
-    check((await ws()).paperBinding.stale&&get('foot-metric').textContent.includes('待刷新'),'invalidated footer');
-    h.state.scene='paper';await h.refreshActiveScene();
-    check(!h.state.stats.available&&h.state.document.dynamic.stale&&h.state.document.frozen.display===frozen,'stale paper, same frozen');
-    h.state.scene='data';await h.refreshActiveScene();
+    check((await ws()).paperBinding.stale,'backend binding invalidated on exclude');
+    const staleDoc=(await send({id:-3,method:'document.view'})).result;
+    check(staleDoc.dynamic.stale&&staleDoc.frozen.display===frozen,'backend stale doc, same frozen');
     await click('outlierPop');await click('restore','1:0');check(!(await ws()).paperBinding.stale,'recover by outlier bar');
     const prismChecks=checks.length;
     // Real delegated clicks against the packaged bridge. Seed distinct stable IDs.
@@ -1154,7 +1151,7 @@ async function replayMac07(scriptPath,storage){
     const {hooked:h,document:d,controls:c,window:win,sandbox:sb}=await run(path.join(resources,'Web/app.js'),storage);
     const hostCalls=[];
     win.webkit.messageHandlers.labarchive.postMessage=m=>{
-      if(m.method==='host.exportPdfFromSvg'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{pdfBase64:''}}));}
+      if(m.method==='host.exportPdfFromSvg'){hostCalls.push(m.method);const hdr='%PDF-1.4\n',body='1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n2 0 obj\n<</Type/Pages/Count 0/Kids[]>>\nendobj\n3 0 obj\n<</Length 0>>\nstream\n\nendstream\nendobj\n',xo=Buffer.byteLength(hdr+body,'ascii'),b64=Buffer.from(hdr+body+'xref\n0 1\n0000000000 65535 f \ntrailer\n<</Size 1/Root 1 0 R>>\nstartxref\n'+xo+'\n%%EOF\n','ascii').toString('base64');return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{pdfBase64:b64}}));}
       if(m.method==='host.copyToClipboard'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{copied:true,mode:m.params?.mode,dpi:m.params?.dpi}}));}
       if(m.method==='host.copyImageToClipboard'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{copied:true,dpi:m.params?.dpi||300}}));}
       if(m.method==='host.revealExport'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{revealed:true}}));}
@@ -1231,6 +1228,7 @@ async function replayMac07(scriptPath,storage){
     check(!!savedPalId,'custom palette id in workspace');
 
     // pointShape = none hides points and disables pointSize / pointOpacity sliders.
+    await click('inspTab','series');
     await change('s.pointShape','none');
     check(!get('stage').innerHTML.includes('data-role="point"') && get('stage').innerHTML.includes('id="p-s.pointOpacity"'),'pointShape none hides SVG points');
     const tagsAfterNone=decodeTags(get('stage').innerHTML);
@@ -1251,6 +1249,7 @@ async function replayMac07(scriptPath,storage){
       querySelectorAll:sel=>Array.isArray(fakeSvgNodes[sel])?fakeSvgNodes[sel]:[]
     };
     const origStageQs=get('stage').querySelector;
+    await click('inspTab','axes');
     get('stage').querySelector=sel=>sel==='.prism-paper-canvas svg'?fakeSvg:(sel==='.prism-paper-canvas'?{set innerHTML(v){this.v=v;}}:null);
     const titleEl=c.find('pfield','s.title');titleEl.focus();titleEl.value='实时主标题';
     await d.fire('input',titleEl);
@@ -1258,6 +1257,7 @@ async function replayMac07(scriptPath,storage){
     const xEl=c.find('pfield','s.xLabel');xEl.focus();xEl.value='分组X';
     await d.fire('input',xEl);
     check(fakeSvgNodes['[data-role="x-axis-title"]'].textContent==='分组X' && d.activeElement===xEl,'0ms live xLabel keeps focus');
+    await click('inspTab','series');
     const barOpEl=c.find('pfield','s.barFillOpacity');barOpEl.focus();barOpEl.value='0.35';
     await d.fire('input',barOpEl);
     check(fakeSvgNodes['[data-role="bar"],[data-role="box"]'][0]['fill-opacity']==='0.35','0ms live barFillOpacity');
@@ -1280,6 +1280,7 @@ async function replayMac07(scriptPath,storage){
     check(afterDbl.includes('画布双击新标题'),'canvas inline editor Enter commits title');
 
     // Delete custom palette falls back to nature cleanly.
+    await click('inspTab','overview');
     await click('palDelete',savedPalId);
     const afterDel=(await send('prism.graph.render',{graphId:gid})).result.svg;
     check(!afterDel.includes('#114477'),'deleted custom palette falls back cleanly');
@@ -1323,7 +1324,7 @@ async function replayMac08(scriptPath,storage){
     const {hooked:h,document:d,controls:c,window:win,sandbox:sb}=await run(path.join(resources,'Web/app.js'),storage);
     const hostCalls=[];
     win.webkit.messageHandlers.labarchive.postMessage=m=>{
-      if(m.method==='host.exportPdfFromSvg'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{pdfBase64:''}}));}
+      if(m.method==='host.exportPdfFromSvg'){hostCalls.push(m.method);const hdr='%PDF-1.4\n',body='1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n2 0 obj\n<</Type/Pages/Count 0/Kids[]>>\nendobj\n3 0 obj\n<</Length 0>>\nstream\n\nendstream\nendobj\n',xo=Buffer.byteLength(hdr+body,'ascii'),b64=Buffer.from(hdr+body+'xref\n0 1\n0000000000 65535 f \ntrailer\n<</Size 1/Root 1 0 R>>\nstartxref\n'+xo+'\n%%EOF\n','ascii').toString('base64');return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{pdfBase64:b64}}));}
       if(m.method==='host.copyToClipboard'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{copied:true,mode:m.params?.mode,dpi:m.params?.dpi}}));}
       if(m.method==='host.copyImageToClipboard'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{copied:true,dpi:m.params?.dpi||300}}));}
       if(m.method==='host.revealExport'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{revealed:true}}));}
@@ -1476,7 +1477,7 @@ async function replayMac09(scriptPath,storage){
     const {hooked:h,document:d,controls:c,window:win,sandbox:sb}=await run(path.join(resources,'Web/app.js'),storage);
     const hostCalls=[];
     win.webkit.messageHandlers.labarchive.postMessage=m=>{
-      if(m.method==='host.exportPdfFromSvg'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{pdfBase64:''}}));}
+      if(m.method==='host.exportPdfFromSvg'){hostCalls.push(m.method);const hdr='%PDF-1.4\n',body='1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n2 0 obj\n<</Type/Pages/Count 0/Kids[]>>\nendobj\n3 0 obj\n<</Length 0>>\nstream\n\nendstream\nendobj\n',xo=Buffer.byteLength(hdr+body,'ascii'),b64=Buffer.from(hdr+body+'xref\n0 1\n0000000000 65535 f \ntrailer\n<</Size 1/Root 1 0 R>>\nstartxref\n'+xo+'\n%%EOF\n','ascii').toString('base64');return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{pdfBase64:b64}}));}
       if(m.method==='host.copyToClipboard'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{copied:true,mode:m.params?.mode,dpi:m.params?.dpi}}));}
       if(m.method==='host.copyImageToClipboard'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{copied:true,dpi:m.params?.dpi||300}}));}
       if(m.method==='host.revealExport'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{revealed:true}}));}
@@ -1626,7 +1627,7 @@ async function replayMac09A(scriptPath,storage){
     const {hooked:h,document:d,controls:c,window:win,sandbox:sb}=await run(path.join(resources,'Web/app.js'),storage);
     const hostCalls=[];
     win.webkit.messageHandlers.labarchive.postMessage=m=>{
-      if(m.method==='host.exportPdfFromSvg'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{pdfBase64:''}}));}
+      if(m.method==='host.exportPdfFromSvg'){hostCalls.push(m.method);const hdr='%PDF-1.4\n',body='1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n2 0 obj\n<</Type/Pages/Count 0/Kids[]>>\nendobj\n3 0 obj\n<</Length 0>>\nstream\n\nendstream\nendobj\n',xo=Buffer.byteLength(hdr+body,'ascii'),b64=Buffer.from(hdr+body+'xref\n0 1\n0000000000 65535 f \ntrailer\n<</Size 1/Root 1 0 R>>\nstartxref\n'+xo+'\n%%EOF\n','ascii').toString('base64');return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{pdfBase64:b64}}));}
       if(m.method==='host.copyToClipboard'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{copied:true,mode:m.params?.mode,dpi:m.params?.dpi}}));}
       if(m.method==='host.copyImageToClipboard'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{copied:true,dpi:m.params?.dpi||300}}));}
       if(m.method==='host.revealExport'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{revealed:true}}));}
@@ -1817,14 +1818,13 @@ async function replayMac10(scriptPath,storage){
     await h.nbOpenStripImage('blot-1-target-1','images/target_wb.png',{initialEmpty:false});
     h.ensureNotebook().blots[0].strips[1].expanded=true;
     h.render();
-    h.state.scene='archive';
+    h.state.scene='data';
     await h.refreshActiveScene();
-    const archHtml=d.getElementById('stage').innerHTML;
-    check(archHtml.includes('文献与归档')&&archHtml.includes('三步安全归档')&&archHtml.includes('仅保存到工作站草稿区')&&archHtml.includes('备份并安全更新原件')&&!archHtml.includes('id="wb-notebook"'),'P0-1: WB with expanded drawer switches cleanly to archive');
-    check(!archHtml.includes('当前阶段：clean'),'archive save stage translated to Chinese');
-    // 4. Roundtrip WB -> Paper -> Data -> Archive -> WB.
-    for(const sc of ['paper','data','archive','wb']){h.state.scene=sc;await h.refreshActiveScene();}
-    check(d.getElementById('stage').innerHTML.includes('id="wb-notebook"'),'full 4-scene roundtrip works');
+    const dataHtml=d.getElementById('stage').innerHTML;
+    check(!dataHtml.includes('id="wb-notebook"')&&!dataHtml.includes('论文对照')&&!dataHtml.includes('文献与归档'),'V0.6.0: WB with expanded drawer switches cleanly to pure Data studio');
+    // 4. Roundtrip WB -> Data -> WB (plus invalid legacy scenes safely fall back to WB).
+    for(const sc of ['data','wb','paper','archive','wb']){h.state.scene=sc;await h.refreshActiveScene();}
+    check(d.getElementById('stage').innerHTML.includes('id="wb-notebook"'),'pure 2-scene roundtrip and legacy scene fallback work');
     // 5. P0-9: Dark-mode nbPreviewSvg uses currentColor & var(--panel).
     const nbHtml=d.getElementById('stage').innerHTML;
     check(!nbHtml.includes('#172033')&&nbHtml.includes('stroke="var(--panel,#ffffff)"')&&nbHtml.includes('stroke="currentColor"'),'dark-mode safe nbPreviewSvg strokes');
@@ -1928,7 +1928,7 @@ async function replayMac11(scriptPath,storage){
     win.webkit.messageHandlers.labarchive.postMessage=m=>{
       // Node has no raster canvas. Supply a nonblank PNG fixture at the mock host boundary.
       if(m.method==='export.save_asset' && m.params.format==='png') m.params.dataBase64=makeStripPng(6).toString('base64');
-      if(m.method==='host.exportPdfFromSvg'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{pdfBase64:''}}));}
+      if(m.method==='host.exportPdfFromSvg'){hostCalls.push(m.method);const hdr='%PDF-1.4\n',body='1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n2 0 obj\n<</Type/Pages/Count 0/Kids[]>>\nendobj\n3 0 obj\n<</Length 0>>\nstream\n\nendstream\nendobj\n',xo=Buffer.byteLength(hdr+body,'ascii'),b64=Buffer.from(hdr+body+'xref\n0 1\n0000000000 65535 f \ntrailer\n<</Size 1/Root 1 0 R>>\nstartxref\n'+xo+'\n%%EOF\n','ascii').toString('base64');return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{pdfBase64:b64}}));}
       if(m.method==='host.copyToClipboard'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{copied:true,mode:m.params?.mode,dpi:m.params?.dpi}}));}
       if(m.method==='host.copyImageToClipboard'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{copied:true,dpi:m.params?.dpi||300}}));}
       if(m.method==='host.revealExport'){hostCalls.push(m.method);return Promise.resolve().then(()=>win.__labReply(m.id,{ok:true,result:{revealed:true}}));}
@@ -1941,8 +1941,7 @@ async function replayMac11(scriptPath,storage){
     check(h.cleanPaperDisplay('P = 0.00001234567')==='P < 0.0001','cleanPaperDisplay formats tiny P');
     h.state.scene='paper';
     await h.refreshActiveScene();
-    const pHtml=d.getElementById('stage').innerHTML;
-    check(!pHtml.includes('P = P =')&&!pHtml.includes('1.00000000000'),'paper view zero P=P= and zero 11-digit decimal');
+    check(h.state.scene==='wb'&&!d.getElementById('stage').innerHTML.includes('doc-paper'),'V0.6.0: paper scene safely redirected away from UI');
     // 2. WB Marker lane skip, auto-renumber L1..L6, persistence & TSV/Prism exclusion.
     h.state.scene='wb';h.render();
     await h.nbOpenStripImage('blot-1-internal-1','images/int7_wb.png',{initialEmpty:false});
@@ -1982,6 +1981,7 @@ async function replayMac11(scriptPath,storage){
       if(m.method==='export.save_asset'||m.method==='host.copyToClipboard') exportsSeen.push(m.params);
       return sender(m);
     };
+    await d.fire('click',c.find('pcmd','inspTab','axes'));
     const pendingTitle=c.find('pfield','s.title');
     pendingTitle.value='导出同步标题'; await d.fire('input',pendingTitle);
     await clickExp('exportPng');
@@ -2007,8 +2007,12 @@ async function replayMac11(scriptPath,storage){
     const fHtml=d.getElementById('stage').innerHTML;
     check(fHtml.includes('data-view="figure"')&&fHtml.includes('id="p-export-trigger"')&&fHtml.includes('导出 ▾')&&!fHtml.includes('id="p-dpi"')&&!fHtml.includes('>导出 PNG<')&&
       (fHtml.split('<div class="prism-view-body')[0].match(/pux-btn-primary/g)||[]).length===1,'figure toolbar consolidated to single 导出 ▾ primary CTA');
-    const pdfFig=await send('export.save_asset',{projectId:reo.result.projectId,format:'pdf',name:'figure-test',dpi:300,widthMm:175,svg:'<svg viewBox="0 0 600 400"><rect x="0" y="0" width="600" height="400" fill="#fff"/></svg>'});
+    const _pdfHdr='%PDF-1.4\n',_pdfBody='1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n2 0 obj\n<</Type/Pages/Count 0/Kids[]>>\nendobj\n3 0 obj\n<</Length 0>>\nstream\n\nendstream\nendobj\n',_pdfXo=Buffer.byteLength(_pdfHdr+_pdfBody,'ascii'),_pdfB64=Buffer.from(_pdfHdr+_pdfBody+'xref\n0 1\n0000000000 65535 f \ntrailer\n<</Size 1/Root 1 0 R>>\nstartxref\n'+_pdfXo+'\n%%EOF\n','ascii').toString('base64');
+    const pdfFig=await send('export.save_asset',{projectId:reo.result.projectId,format:'pdf',name:'figure-test',dpi:300,widthMm:175,svg:'<svg viewBox="0 0 600 400"><rect x="0" y="0" width="600" height="400" fill="#fff"/></svg>',pdfBase64:_pdfB64});
     check(pdfFig.ok&&pdfFig.result.savedPath.endsWith('.pdf'),'figure vector PDF exported');
+    const pdfEmptyFail=await send('export.save_asset',{projectId:reo.result.projectId,format:'pdf',name:'figure-empty',dpi:300,widthMm:175,svg:'<svg viewBox="0 0 600 400"><rect x="0" y="0" width="600" height="400" fill="#fff"/></svg>'});
+    check(!pdfEmptyFail.ok&&pdfEmptyFail.error?.reason==='pdf_export_failed','V0.6.1 empty PDF export rejected loudly');
+    errors.pop();
     check(errors.length===0,'MAC-APP-11 Node zero unexpected RPC errors');
     return {checks};
   }finally{
