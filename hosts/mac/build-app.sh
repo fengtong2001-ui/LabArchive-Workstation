@@ -42,7 +42,24 @@ ditto "$ROOT/构建/imagej/jre-21" "$IMAGEJ/jre-21"
 cp "$ROOT/构建/imagej/ij-1.54p.jar" "$IMAGEJ/ij-1.54p.jar"
 ditto "$ROOT/构建/imagej/helper" "$IMAGEJ/helper"
 mkdir -p "$ROOT/构建/imagej/helper-v2"
-"$ROOT/构建/imagej/jdk-21/Contents/Home/bin/javac" --release 21 -cp "$IMAGEJ/ij-1.54p.jar:$IMAGEJ/helper" -d "$ROOT/构建/imagej/helper-v2" "$ROOT/runtime/imagej_v2/ImageJHelperV2.java"
+JAVAC_BIN=""
+for cand in \
+  "${LABARCHIVE_JAVAC:-}" \
+  "$ROOT/构建/imagej/jdk-21/Contents/Home/bin/javac" \
+  "$HOME/Library/Application Support/craft-anything/engines/jdk/Home/bin/javac" \
+  "$(command -v javac 2>/dev/null || true)"; do
+  if [ -n "$cand" ] && [ -x "$cand" ] && "$cand" -version >/dev/null 2>&1; then
+    JAVAC_BIN="$cand"
+    break
+  fi
+done
+if [ -n "$JAVAC_BIN" ]; then
+  rm -f "$ROOT/构建/imagej/helper-v2"/*.class
+  "$JAVAC_BIN" --release 21 -cp "$IMAGEJ/ij-1.54p.jar:$IMAGEJ/helper" -d "$ROOT/构建/imagej/helper-v2" "$ROOT/runtime/imagej_v2/ImageJHelperV2.java"
+elif [ ! -f "$ROOT/构建/imagej/helper-v2/ImageJHelperV2.class" ]; then
+  echo "No working JDK 21 javac found to compile ImageJHelperV2.java" >&2
+  exit 3
+fi
 ditto "$ROOT/构建/imagej/helper-v2" "$IMAGEJ/helper-v2"
 
 cat > "$CONTENTS/Info.plist" <<'PLIST'
@@ -55,8 +72,8 @@ cat > "$CONTENTS/Info.plist" <<'PLIST'
   <key>CFBundleIdentifier</key><string>org.labarchive.workstation</string>
   <key>CFBundleName</key><string>实验档案工作站</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.6.3</string>
-  <key>CFBundleVersion</key><string>42</string>
+  <key>CFBundleShortVersionString</key><string>0.8.2</string>
+  <key>CFBundleVersion</key><string>52</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleIconName</key><string>AppIcon</string>
   <key>LSMinimumSystemVersion</key><string>12.0</string>
@@ -66,7 +83,7 @@ cat > "$CONTENTS/Info.plist" <<'PLIST'
 PLIST
 
 cat > "$RES/build-provenance.json" <<'JSON'
-{"task":"V0.6.3-GITHUB-AUTO-UPDATE","source":"offline-local-worktree","runtime":"python3","ui":"V0.6.3","imageEngine":"ImageJ1 1.54p","prismEngine":"Prism9 7-Layer Studio + Contingency/Welch/Assumptions/4PL-CI/Mean-SD-N + 4-Tab Compact Inspector + Equalize Figure Layout","updater":"GitHub Releases Auto-Update + Native URLSession Progress + SHA-256/Codesign Verify + Atomic RENAME_SWAP","wbProfile":"Unified Zoomable Peak/Box Canvas + Unclipped Hint Bar + Clean Draw Mode + Compact Drawer Toggle + Hover Thumbnail Picker","export":"Unified Export Menu + White-Paper Context Menu + Native Vector(PDF 1pt+SVG+PNG) & Bitmap(PNG+TIFF+pHYs) Clipboard","table":"Seamless In-Chart Text Edit + Direct Canvas Manipulation + Excel-Grade Continuous Grid + Column Drag Reorder","rotation":"ImageProcessor.rotate(double) + native channel"}
+{"task":"V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY","source":"offline-local-worktree","runtime":"python3","ui":"V0.8.2","imageEngine":"ImageJ1 1.54p (High-Res 20MP+ Safe -Xmx1024m/UIElement + 64MB Pixel-Budget LRU Cache + Zero-Duplicate ROI-Cropped EDM Watershed + Streaming Temp-File Native Transfer + 32-bit Float TIFF & ImageIO/sips Fallback + Automatic JVM OOM Recovery + Idle Hibernation + Brightfield darkObjects Default + HSB Color Threshold Stain Area % via ColorProcessor.getHSBStack + RankFilters.MEDIAN + ParticleAnalyzer)","experimentHub":"Experiment-Centric Project Hub (WB / Wound / Transwell / IF-IHC / CCK-8 / Multi-Excel / Prism Center) + Focused Topbar Navigator","cck8Engine":"Multi-File & Multi-Sheet Excel/CSV/TSV Importer (openpyxl reset_dimensions + stdlib OOXML fallback for real microplate <dimension ref=A1/>) + Smart Culture Timepoint Extraction + Interactive 96-Well Plate Mapper + Per-Plate Blank Subtraction + Viability / Multi-Timepoint Proliferation Mean±SD Grouped Line & Bar / SciPy 4PL IC50 + Universal Multi-Spreadsheet Prism Merger","prismEngine":"Prism9 Apex + Pack1 Ergonomics + Deep UI Slimming + UX Bugfix & Popover Audit + Universal Multi-Excel/CSV Importer + Grouped Line Mean±SD Curves","updater":"GitHub Releases Auto-Update + Native URLSession Progress + SHA-256/Codesign Verify + Atomic RENAME_SWAP + Trust Summary Card","wbProfile":"Unified Slim WB Header + Compact Single-Row Order Rail + Zero-Repeat Inline Marker/Exclude Buttons + Header Zoom/Help + Rolling Ball BackgroundSubtracter + Invert LUT + Cmd+V Clipboard Image Paste + Dark-Safe #172033 SVG Copy","quant":"Pixel-Exact Threshold Mask Alignment (<=1px) + Clean Records Table + Rock-Solid Fixed Split Spatial Canvas + Interactive Scale-Line Calibration + Transwell Single-Cell & Crystal-Violet HSB Stain Area % + One-Click Send to Prism","hostHardening":"Native Multi-File Data Panel (host.importDataFiles) + Drag-Drop Excel/CSV (__dataFilesDropped) + Smart Cmd+V Step1 Image Paste + Serial-Queue Timeout Safety + 2MiB Log Rotation + Auto-Save Close Guard + Drag-Folder-to-Open","export":"Unified Export Menu + Methods/Legend Copy + Transparent SVG/PNG/PDF + White-Paper Context Menu + Native Vector & Bitmap Clipboard","table":"Universal Multi-Excel/CSV Import + Seamless In-Chart Text Edit + Direct Canvas Manipulation + Excel-Grade Continuous Grid + Single Bottom Bar Live Selection Stats","rotation":"ImageProcessor.rotate(double) + native channel"}
 JSON
 
 /usr/bin/codesign --force --deep --sign - --timestamp=none "$APP"
@@ -74,7 +91,7 @@ JSON
 
 if [ -e "$OUTPUT" ]; then
   if [ ! -f "$OUTPUT/Contents/Resources/build-provenance.json" ] || \
-    ! /usr/bin/grep -Eq '"task":"(V0[.]6[.]3-GITHUB-AUTO-UPDATE|V0[.]6[.]2-PRISM-SCI-UPGRADE|V0[.]6[.]1-PRISM-FIX|V0[.]6[.]0-PURE-MEASUREMENT-STUDIO|V0[.]5[.]2-BLIND-POLISH|V0[.]5[.]1-UX-CLARITY|V0[.]5[.]0-CLOUD-SYNC|V0[.]4[.]4-APP-ICON|V0[.]4[.]3-EXPORT-FIX|V0[.]4[.]2-SCI-PRISM-LOOK|V0[.]4[.]1-FIT-LEGEND-FONT|V0[.]4[.]0-PRISM9-STUDIO|V0[.]3[.]1-AUTH-IMAGEJ|V0[.]3[.]0-AUTH-STATS|V0[.]2[.]2-PEAK-FIX|V0[.]2[.]1-PEAK-UX-THUMB|V0[.]2[.]0-DIRECT-UX|V0[.]1[.]2-PEAK-ALIGN|V0[.]1[.]1-PERF-PEAK|V0[.]1-RELEASE|MAC-APP-(0([123]|3B|4A|5|5A|6|7|8|9|9A)|1[01][AB]?|12[ABC]?|13))"' "$OUTPUT/Contents/Resources/build-provenance.json"; then
+    ! /usr/bin/grep -Eq '"task":"(V0[.]8[.]2-REALLAB-CCK8-TRANSWELL-PARITY|V0[.]8[.]1-IMAGEJ-HIGHRES-OOM-FIX|V0[.]8[.]0-EXPERIMENT-HUB-AND-CCK8-MULTISOURCE|V0[.]7[.]6-UX-BUGFIX-AND-POPOVER-AUDIT|V0[.]7[.]5-DEEP-UI-SLIMMING|V0[.]7[.]4-UI-MENU-DECLUTTER|V0[.]7[.]3-DAILY-ERGONOMICS-PACK|V0[.]7[.]2-POLISH-DARK-HOST-HARDEN|V0[.]7[.]1-PRISM-APEX-POLISH|V0[.]7[.]0-STEP1-QUANT-OVERHAUL|V0[.]6[.]3-GITHUB-AUTO-UPDATE|V0[.]6[.]2-PRISM-SCI-UPGRADE|V0[.]6[.]1-PRISM-FIX|V0[.]6[.]0-PURE-MEASUREMENT-STUDIO|V0[.]5[.]2-BLIND-POLISH|V0[.]5[.]1-UX-CLARITY|V0[.]5[.]0-CLOUD-SYNC|V0[.]4[.]4-APP-ICON|V0[.]4[.]3-EXPORT-FIX|V0[.]4[.]2-SCI-PRISM-LOOK|V0[.]4[.]1-FIT-LEGEND-FONT|V0[.]4[.]0-PRISM9-STUDIO|V0[.]3[.]1-AUTH-IMAGEJ|V0[.]3[.]0-AUTH-STATS|V0[.]2[.]2-PEAK-FIX|V0[.]2[.]1-PEAK-UX-THUMB|V0[.]2[.]0-DIRECT-UX|V0[.]1[.]2-PEAK-ALIGN|V0[.]1[.]1-PERF-PEAK|V0[.]1-RELEASE|MAC-APP-(0([123]|3B|4A|5|5A|6|7|8|9|9A)|1[01][AB]?|12[ABC]?|13))"' "$OUTPUT/Contents/Resources/build-provenance.json"; then
     echo "Refusing to replace an application without this task's provenance: $OUTPUT" >&2
     exit 4
   fi

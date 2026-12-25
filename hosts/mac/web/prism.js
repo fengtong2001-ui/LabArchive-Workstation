@@ -1,9 +1,9 @@
 'use strict';
-window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>e.message,configureStats,toast}) => {
+window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>e.message,configureStats,toast,onShellChange}) => {
   const TREE = {table:['数据表','tables'],analysis:['统计分析','analyses'],graph:['科研图表','graphs'],figure:['多图拼版','figures']};
   const KINDS = {column:'单因素列',contingency:'列联表',grouped:'分组重复',xy:'XY 曲线'};
   const KIND_BADGE = {grouped:'G',xy:'XY',contingency:'χ²'};
-  const CHARTS = {bar_scatter:'柱状 + 散点',bar_only:'纯柱状图',scatter_mean:'散点 + 均值',box_whisker:'箱线图',violin:'小提琴图',before_after:'前后配对图',grouped_bar_scatter:'分组柱 + 散点',contingency_bar:'列联柱状图',xy_line_fit:'XY 折线 + 拟合'};
+  const CHARTS = {bar_scatter:'柱状 + 散点',bar_only:'纯柱状图',scatter_mean:'散点 + 均值',box_whisker:'箱线图',violin:'小提琴图',before_after:'前后配对图',grouped_line:'分组折线图',grouped_bar_scatter:'分组柱 + 散点',contingency_bar:'列联柱状图',xy_line_fit:'XY 折线 + 拟合'};
   const PATTERNS = {none:'无图案',hatch_right:'右斜线 ╱',hatch_left:'左斜线 ╲',crosshatch:'交叉网 ╳',horizontal:'横线 ═',vertical:'竖线 ║',dots:'圆点 ⋯'};
   const FRAME_STYLES = {open_L:'经典 L 形（无外框）',closed_box:'封闭四边框',offset_xy:'分离 XY 轴',left_only:'仅左侧 Y 轴',none:'无坐标轴'};
   const TICK_DIRS = {out:'朝外',in:'朝内',both:'双向',none:'无刻度'};
@@ -37,8 +37,8 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     const idAttr=idOverride?`id="${esc(idOverride)}" data-pfield="${esc(key)}"`:bind(key);
     return `<select ${idAttr}>${Object.entries(LEGEND_POS_OPTS).map(([v,l])=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
   };
-  let fitObserver=null,fitRaf=0;
-  function stopFitObserver(){if(fitObserver){try{fitObserver.disconnect();}catch(_){}fitObserver=null;}if(fitRaf&&typeof cancelAnimationFrame==='function'){cancelAnimationFrame(fitRaf);fitRaf=0;}}
+  let fitObserver=null,fitRaf=0,lastFitKey='';
+  function stopFitObserver(){closePrismPop(false);if(fitObserver){try{fitObserver.disconnect();}catch(_){}fitObserver=null;}if(fitRaf&&typeof cancelAnimationFrame==='function'){cancelAnimationFrame(fitRaf);fitRaf=0;}lastFitKey='';}
   function applyCanvasScale(scale){
     const vp=$('stage')?.querySelector?.('.prism-canvas-viewport');
     const canvas=vp?.querySelector?.('.prism-paper-canvas');
@@ -63,6 +63,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     const svg=canvas?.querySelector?.('svg');
     if(!vp||!canvas||!svg)return;
     if(ui.zoomMode==='manual'){
+      lastFitKey='';
       applyCanvasScale(clampNum(ui.zoom||1,0.25,4.0));
       syncDirectOverlay();
       return;
@@ -78,6 +79,9 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     const availW=Math.max(120,(vp.clientWidth||720)-vpPadX-cPadX-8);
     const availH=Math.max(120,(vp.clientHeight||520)-vpPadY-cPadY-8);
     const ratio=clampNum(Math.min(availW/vb[2],availH/vb[3]),0.35,1.05);
+    const fitKey=`${Math.round(availW)}x${Math.round(availH)}:${vb[2]}x${vb[3]}:${Math.round(ratio*200)}`;
+    if(fitKey===lastFitKey&&svg.style.width&&svg.style.height&&$('p-zoom-fit')?.classList?.contains('is-active'))return;
+    lastFitKey=fitKey;
     ui.fitScale=ratio;
     ui.zoom=ratio;
     applyCanvasScale(ratio);
@@ -143,7 +147,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     sigOffsetY:0.0,
     showGrid:false,
   };
-  const STYLE_WAND_SKIP = new Set(['title','xLabel','yLabel','significanceVisibility','groupOrder','hiddenGroups','groupDividers','seriesOverrides','chartType']);
+  const STYLE_WAND_SKIP = new Set(['title','xLabel','yLabel','significanceVisibility','sigOverrides','groupOrder','hiddenGroups','groupDividers','seriesOverrides','chartType']);
   const TYPE_GLYPHS = {
     bar_scatter:'<rect x="3" y="8" width="5" height="8" fill="#fff" stroke="currentColor" stroke-width="1.2"/><rect x="10" y="4" width="5" height="12" fill="currentColor" opacity=".8"/><rect x="17" y="6" width="5" height="10" fill="currentColor" opacity=".45"/><circle cx="5.5" cy="6" r="1.2" fill="currentColor"/><circle cx="12.5" cy="2.5" r="1.2" fill="currentColor"/>',
     bar_only:'<rect x="3" y="8" width="5" height="8" fill="#fff" stroke="currentColor" stroke-width="1.2"/><rect x="10" y="4" width="5" height="12" fill="currentColor" opacity=".8"/><rect x="17" y="6" width="5" height="10" fill="currentColor" opacity=".45"/>',
@@ -151,6 +155,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     box_whisker:'<line x1="6" y1="3" x2="6" y2="15" stroke="currentColor" stroke-width="1.1"/><rect x="3" y="6" width="6" height="6" fill="#fff" stroke="currentColor" stroke-width="1.2"/><line x1="3" y1="9" x2="9" y2="9" stroke="currentColor" stroke-width="1.5"/><line x1="17" y1="2" x2="17" y2="14" stroke="currentColor" stroke-width="1.1"/><rect x="14" y="4" width="6" height="7" fill="currentColor" opacity=".35" stroke="currentColor" stroke-width="1.2"/>',
     violin:'<path d="M6,2 C9,5 10,8 6,16 C2,8 3,5 6,2 Z" fill="#fff" stroke="currentColor" stroke-width="1.2"/><path d="M17,2 C21,6 20,11 17,16 C14,11 13,6 17,2 Z" fill="currentColor" opacity=".35" stroke="currentColor" stroke-width="1.2"/>',
     before_after:'<line x1="6" y1="12" x2="18" y2="6" stroke="currentColor" stroke-width="1"/><line x1="6" y1="9" x2="18" y2="4" stroke="currentColor" stroke-width="1"/><circle cx="6" cy="12" r="2" fill="#fff" stroke="currentColor" stroke-width="1.1"/><circle cx="18" cy="6" r="2" fill="currentColor"/><circle cx="6" cy="9" r="2" fill="#fff" stroke="currentColor" stroke-width="1.1"/><circle cx="18" cy="4" r="2" fill="currentColor"/>',
+    grouped_line:'<polyline points="2,14 9,10 16,6 22,3" fill="none" stroke="currentColor" stroke-width="1.4"/><polyline points="2,15 9,13 16,11 22,9" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/><circle cx="2" cy="14" r="1.4" fill="currentColor"/><circle cx="9" cy="10" r="1.4" fill="currentColor"/><circle cx="16" cy="6" r="1.4" fill="currentColor"/><circle cx="22" cy="3" r="1.4" fill="currentColor"/>',
     grouped_bar_scatter:'<rect x="2" y="9" width="3.5" height="7" fill="#fff" stroke="currentColor" stroke-width="1"/><rect x="6" y="5" width="3.5" height="11" fill="currentColor" opacity=".8"/><rect x="13" y="7" width="3.5" height="9" fill="#fff" stroke="currentColor" stroke-width="1"/><rect x="17" y="3" width="3.5" height="13" fill="currentColor" opacity=".8"/>',
     contingency_bar:'<rect x="3" y="9" width="6" height="7" fill="#fff" stroke="currentColor" stroke-width="1.1"/><rect x="3" y="3" width="6" height="6" fill="currentColor" opacity=".85"/><rect x="14" y="6" width="6" height="10" fill="#fff" stroke="currentColor" stroke-width="1.1"/><rect x="14" y="3" width="6" height="3" fill="currentColor" opacity=".85"/>',
     xy_line_fit:'<polyline points="2,14 8,10 14,7 22,3" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="2" cy="14" r="1.4" fill="currentColor"/><circle cx="8" cy="10" r="1.4" fill="currentColor"/><circle cx="14" cy="7" r="1.4" fill="currentColor"/><circle cx="22" cy="3" r="1.4" fill="currentColor"/>',
@@ -160,8 +165,8 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     for(const [k,v] of Object.entries(patch||{})){
       if((k==='xAxis'||k==='yAxis'||k==='significanceVisibility')&&v&&typeof v==='object'&&!Array.isArray(v)){
         out[k]={...(out[k]||{}),...v};
-      }else if(k==='seriesOverrides'&&v&&typeof v==='object'&&!Array.isArray(v)){
-        const cur={...(out.seriesOverrides||{})};
+      }else if((k==='seriesOverrides'||k==='sigOverrides')&&v&&typeof v==='object'&&!Array.isArray(v)){
+        const cur={...(out[k]||{})};
         for(const [gk,ov] of Object.entries(v)){
           if(ov===null){delete cur[gk];continue;}
           if(ov&&typeof ov==='object'){
@@ -172,13 +177,14 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
             if(Object.keys(gcur).length)cur[gk]=gcur;else delete cur[gk];
           }
         }
-        out.seriesOverrides=cur;
+        out[k]=cur;
       }else{
         out[k]=v;
       }
     }
     return out;
   }
+  const isDarkPreviewTheme = st => st?.previewTheme === 'dark' || st?.previewTheme === 'dark_preview';
   const MODE_LABELS = {wb:'WB',wound:'划痕',transwell:'Transwell',if_ihc:'IF / IHC'};
   const METRIC_LABELS = {
     peakAUC:'WB 波峰定量',netIntDen:'WB 灰度积分',ratio:'WB 相对比值',
@@ -290,7 +296,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     '#0072B2','#D55E00','#009E73','#CC79A7','#E69F00','#56B4E9','#F0E442','#3B82F6','#10B981',
     '#111827','#334155','#64748B','#94A3B8','#CBD5E1','#E2E8F0','#475569','#BE185D','#0F766E'
   ];
-  let w,ui,epoch=0,queue=Promise.resolve(),drag=null,cpDrag=null,gridDrag=null,colDrag=null,fillDrag=null,directDrag=null,legendDrag=null,barCtxTarget=null,suppressFocusEdit=false,liveTimer=null,livePatch={},liveExtra={},liveGraphId=null,figTimer=null,figLiveId=null,figLiveTitle=null;
+  let w,ui,epoch=0,queue=Promise.resolve(),drag=null,cpDrag=null,gridDrag=null,colDrag=null,fillDrag=null,directDrag=null,legendDrag=null,barCtxTarget=null,sigCtxTarget=null,popTriggerId=null,suppressFocusEdit=false,liveTimer=null,livePatch={},liveExtra={},liveGraphId=null,figTimer=null,figLiveId=null,figLiveTitle=null;
   const clampNum=(v,lo,hi)=>Math.max(lo,Math.min(hi,Number(v)||0));
   function computeCanvasEditPos(rect,role,vw=1360,vh=900){
     const r=rect||{left:vw/2-80,top:vh/3,width:160,height:24};
@@ -619,10 +625,13 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     ui={group:'table',id:null,table:null,row:1,col:0,sel:{anchor:{r:1,c:0},focus:{r:1,c:0},editing:false},internalClipboard:'',
         css:{},widths:{},mode:null,modal:null,zoom:0,zoomMode:'fit',fitScale:1,width:85,dpi:300,lastExport:null,colorPicker:null,
         inspectorTarget:'chart',inspectorTab:'overview',selectedGroupId:null,selectedGroupName:'',seriesScope:'single',groupFoldOpen:false,
+        inspAutoCollapsed:false,assumpExpanded:false,sigFilter:'all',
         styleClipboard:null,wandTargets:[],treeQuery:'',confirmDelete:null,
+        methodsReport:null,methodsLang:'en',tplNameDraft:'',
         legacy:false,legacyOpen:false,outlierOpen:false,ctx:null,renaming:null,syncSelected:null,
         syncTab:'metric',pairTargets:[],pairInternal:'',pairNormMode:'fold_change_per_blot',pairCtrl:'',pairBlots:[],
-        paletteDraft:null,canvasEdit:null,svg:'',thumbs:{},path:'',params:{},test:null,error:'',dark:false};
+        paletteDraft:null,canvasEdit:null,svg:'',thumbs:{},path:'',params:{},test:null,error:'',dark:false,
+        grayscalePreview:false,refDraft:{axis:'y',value:'1.0',style:'dashed',color:'#64748B',label:''}};
   }
   reset();
   const active=()=>!!w&&!ui.legacy;
@@ -787,6 +796,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
         job.result=st;
         const wrap=$('p-sel-stats-wrap');
         if(wrap)wrap.innerHTML=selectionStatsHtml(t,range);
+        onShellChange?.();
       }).catch(()=>{if(job===selectionJob)selectionJob=null;});
     }
     const st=selectionJob.result;
@@ -837,6 +847,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     }
     const wrap=$('p-sel-stats-wrap');
     if(wrap)wrap.innerHTML=selectionStatsHtml(t,rg);
+    onShellChange?.();
   }
   function clearFillPreview(){
     const t=table();if(!t)return;
@@ -885,28 +896,36 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       else if(inp.setSelectionRange){const n=inp.value.length;try{inp.setSelectionRange(n,n);}catch(_){}}
     }
   }
+  let previewSeq=0;
   function choose(group,id){
+    stopFitObserver();
     if(ui?.canvasEdit)closeCanvasEdit(false,{silent:true});
     ui.group=group; ui.id=id; ui.legacy=false; ui.path=''; ui.modal=null; ui.ctx=null;
     ui.renaming=null; ui.outlierOpen=false; ui.canvasEdit=null; removeCanvasEditorPortal(); ui.svg=''; ui.error='';
+    ui.assumpExpanded=false; ui.sigFilter='all';
     const obj=selected();
     if(obj?.tableId) ui.table=obj.tableId;
     if(group==='table'){ui.row=1;ui.col=0;ui.sel={anchor:{r:1,c:0},focus:{r:1,c:0},editing:false};}
-    if(group==='analysis'){ui.test=obj?.test||null;ui.params={...obj?.params};}
+    if(group==='analysis'){
+      ui.test=obj?.test||null;ui.params={...obj?.params};
+      if(obj?.status==='ok'){ui.css.insp='is-insp-collapsed';ui.inspAutoCollapsed=true;}
+      else{ui.css.insp='';ui.inspAutoCollapsed=false;}
+    }else if(ui.inspAutoCollapsed){
+      ui.css.insp='';ui.inspAutoCollapsed=false;
+    }
     if(group==='graph'){ui.zoom=0;ui.zoomMode='fit';ui.fitScale=1;ui.inspectorTarget='chart';ui.selectedGroupId=null;ui.selectedGroupName='';}
   }
   async function preview(){
-    const here=ui;
+    const here=ui, seq=++previewSeq, grp=ui.group, id=ui.id;
     here.svg='';here.thumbs={};
     if(!selected()||here.legacy)return;
-    if(ui.group==='graph') here.svg=(await call('prism.graph.render',{graphId:ui.id})).svg;
-    if(here.group==='figure'){
-      const fig=selected();
-      here.svg=(await call('prism.figure.export_svg',{figureId:here.id,writeToProject:false})).svg;
-      for(const graphId of new Set(fig.slots.map(v=>v.graphId).filter(Boolean))){
-        if(ui!==here)return;
-        here.thumbs[graphId]=(await call('prism.graph.render',{graphId})).svg;
-      }
+    if(grp==='graph'){
+      const res=await call('prism.graph.render',{graphId:id});
+      if(seq===previewSeq&&ui===here&&ui.group===grp&&ui.id===id)here.svg=res.svg;
+    }
+    if(grp==='figure'){
+      const res=await call('prism.figure.export_svg',{figureId:id,writeToProject:false});
+      if(seq===previewSeq&&ui===here&&ui.group===grp&&ui.id===id)here.svg=res.svg;
     }
   }
   async function load(preloaded,opts={}){
@@ -948,7 +967,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     if(m){const parts=m[1].trim().split(/[\s,]+/).map(Number);if(parts.length===4&&parts[2]>0&&parts[3]>0)return {vw:parts[2],vh:parts[3],aspect:parts[3]/parts[2]};}
     return {vw:600,vh:420,aspect:0.7};
   }
-  async function rasterizeSvgPng(svgText,widthMm,dpi){
+  async function rasterizeSvgPng(svgText,widthMm,dpi,transparent=false){
     try{
       if(typeof document==='undefined'||!document.createElement||typeof Image==='undefined'||typeof Blob==='undefined'||typeof URL==='undefined'||!URL.createObjectURL)return '';
       const {aspect}=svgViewBoxAspect(svgText);
@@ -958,8 +977,12 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       canvas.width=pxW;canvas.height=pxH;
       const ctx=canvas.getContext?.('2d');
       if(!ctx)return '';
-      ctx.fillStyle='#ffffff';
-      ctx.fillRect(0,0,pxW,pxH);
+      if(transparent){
+        ctx.clearRect(0,0,pxW,pxH);
+      }else{
+        ctx.fillStyle='#ffffff';
+        ctx.fillRect(0,0,pxW,pxH);
+      }
       const blob=new Blob([svgText],{type:'image/svg+xml;charset=utf-8'});
       const url=URL.createObjectURL(blob);
       try{
@@ -980,7 +1003,8 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
   </div>`;
   const viewKey=()=>ui.legacy?'legacy':(!table()&&ui.group!=='figure'?'table':ui.group);
   function humanObjTag(k,obj){
-    if(obj.status==='error'||obj.warning)return ['异常','is-err'];
+    const isNoticeOnly=Array.isArray(obj.notices)&&obj.notices.length>0&&obj.warning===obj.notices.join(' · ');
+    if(obj.status==='error'||(obj.warning&&!isNoticeOnly))return ['异常','is-err'];
     if(obj.status==='stale')return ['待重算','is-stale'];
     if(k==='figure')return [obj.preset||'2×2',''];
     return ['',''];
@@ -1013,9 +1037,9 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     }
     return raw||methodLabel(obj?.test)||obj?.tableId||obj?.graphId||obj?.figureId||'未命名';
   }
-  function humanObjSub(k,obj){
+  function humanObjSub(k,obj,includeTime=false){
     if(!obj)return '';
-    const tm=humanTime(obj.updatedAt||obj.source?.syncedAt);
+    const tm=includeTime?humanTime(obj.updatedAt||obj.source?.syncedAt):'';
     if(k==='analysis'){
       const tb=w?.tables?.find(x=>x.tableId===obj.tableId);
       const parts=[tb?`来自 ${tb.name}`:'来自已删除表',tm].filter(Boolean);
@@ -1028,8 +1052,8 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     }
     if(k==='table'){
       const tag=obj.entryFormat==='mean_sd_n'?'Mean+SD+N':(KINDS[obj.kind]||obj.kind||'');
-      const parts=[tag,`${obj.validCount??0} 值`].filter(Boolean);
-      return parts.join(' · ')+(tm?` · ${tm}`:'');
+      const parts=[tag,`${obj.validCount??0} 值`,tm].filter(Boolean);
+      return parts.join(' · ');
     }
     if(k==='figure'){
       const filled=(obj.slots||[]).filter(s=>s.graphId).length;
@@ -1055,12 +1079,12 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       if(q&&!items.length)return '';
       return `<section class="prism-tree-group"><div class="prism-tree-group-hd"><span>${title}</span><button class="prism-tree-add" type="button" data-pcmd="new" data-arg="${k}" title="新建${title}">＋</button></div>
         ${items.map(obj=>{
-          const id=obj[k+'Id'],label=humanObjTitle(k,obj),sub=humanObjSub(k,obj),[tag,tagCls]=humanObjTag(k,obj);
+          const id=obj[k+'Id'],label=humanObjTitle(k,obj),sub=humanObjSub(k,obj,false),fullSub=humanObjSub(k,obj,true),[tag,tagCls]=humanObjTag(k,obj);
           const isEditing=renameActive(k,id);
           const isOpen=ui.ctx?.scope==='item'&&ui.ctx.kind===k&&ui.ctx.id===id;
           const kindBadge=k==='table'&&KIND_BADGE[obj.kind]?`<span class="pux-kind-dot" title="${esc(KINDS[obj.kind])}">${KIND_BADGE[obj.kind]}</span>`:'';
           if(isEditing)return `<div class="prism-tree-item is-active"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="pux-inline-rename" id="p-rename-input" data-prename="item:${k}:${esc(id)}" value="${esc(label)}"></div>`;
-          const fullTip=sub?`${label}（${sub}）· 双击重命名`:`${label}（双击重命名）`;
+          const fullTip=fullSub?`${label}（${fullSub}）· 双击重命名`:`${label}（双击重命名）`;
           return `<div class="prism-tree-item ps5-has-sub ${id===ui.id&&!ui.legacy?'is-active':''} ${isOpen?'is-menu-open':''}" data-pcmd="go" data-arg="${esc(k+':'+id)}" data-ptree-ctx="${esc(k+':'+id)}" title="${esc(fullTip)}">
             ${kindBadge}<span class="ps5-tree-text"><span class="prism-tree-name">${esc(label)}</span>${sub?`<span class="ps5-tree-sub ps62-tree-sub">${esc(sub)}</span>`:''}</span>
             ${tag?`<span class="prism-tree-tag ${tagCls}">${esc(tag)}</span>`:''}
@@ -1230,8 +1254,78 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       const cd=ui.confirmDelete;
       content=`<p style="margin:0 0 10px;font-size:13px">确定要删除「<strong>${esc(cd.label)}</strong>」吗？${cd.kind==='table'?'（若被分析或图表引用，后端会安全拦截）':''}</p>
         <div class="prism-modal-ft" style="padding:10px 0 0;background:none;border:none">${pbtn('close','取消','secondary')}${pbtn('delItem','确认删除','primary',cd.kind+':'+cd.id)}</div>`;
+    }else if(m==='methods'){
+      const rep=ui.methodsReport;
+      const lang=ui.methodsLang==='zh'?'zh':'en';
+      const blk=rep?.[lang]||{methods:'',legend:'',combined:''};
+      const vers=rep?.engineProvenance?.versions||{};
+      const engStr=[vers.scipy?`SciPy ${vers.scipy}`:'',vers.statsmodels?`statsmodels ${vers.statsmodels}`:''].filter(Boolean).join(' · ')||'SciPy / statsmodels';
+      content=`<div class="p1-methods-modal" data-methods-modal="1">
+        <div class="p1-methods-bar">
+          <div class="p1-lang-seg" role="tablist" aria-label="论文描述语言">
+            <button type="button" role="tab" aria-selected="${lang==='en'?'true':'false'}" class="${lang==='en'?'is-active':''}" data-pcmd="methodsLang" data-arg="en">English (Nature/Cell)</button>
+            <button type="button" role="tab" aria-selected="${lang==='zh'?'true':'false'}" class="${lang==='zh'?'is-active':''}" data-pcmd="methodsLang" data-arg="zh">中文（毕业论文/核心）</button>
+          </div>
+          <span class="prism-chip">${esc(engStr)}</span>
+        </div>
+        <div class="p1-methods-block">
+          <div class="p1-methods-block-hd"><strong>${lang==='en'?'Statistical Analysis (Methods)':'统计学方法（Methods）'}</strong>${pbtn('methodsCopy','复制 Methods','secondary','methods')}</div>
+          <div class="p1-methods-text copy-text" id="p-methods-text">${esc(blk.methods||'—')}</div>
+        </div>
+        <div class="p1-methods-block">
+          <div class="p1-methods-block-hd"><strong>${lang==='en'?'Figure Legend':'图注（Figure Legend）'}</strong>${pbtn('methodsCopy','复制图注','secondary','legend')}</div>
+          <div class="p1-methods-text copy-text" id="p-legend-text">${esc(blk.legend||'—')}</div>
+        </div>
+        <div class="prism-modal-ft" style="padding:10px 0 0;background:none;border:none">${pbtn('close','关闭','secondary')}${pbtn('methodsCopy','复制全部','primary','combined')}</div>
+      </div>`;
+    }else if(m==='saveTemplate'){
+      content=`<p class="work-muted" style="margin:0 0 8px">保存当前图的配色、字号、字体、坐标轴、误差线与图例风格为跨项目模板（不保存具体标题、数据或图型）。</p>
+        ${field('','模板名称',`<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" id="p-tpl-name" data-pfield="tplNameDraft" type="text" value="${esc(ui.tplNameDraft||'')}" placeholder="例如：课题组 Nature 柱状图" maxlength="60">`)}
+        <div class="prism-modal-ft" style="padding:10px 0 0;background:none;border:none">${pbtn('close','取消','secondary')}${pbtn('tplSaveConfirm','保存模板','primary')}</div>`;
+    }else if(m==='templateLib'){
+      const tpls=Array.isArray(state.userPresets?.graphTemplates)?state.userPresets.graphTemplates:[];
+      const gCount=(w.graphs||[]).length;
+      const rows=tpls.length?tpls.map(tpl=>{
+        const st=tpl.style||{};
+        const palLabel=w.capabilities?.palettes?.[st.palette]?.label||st.palette||'默认配色';
+        const fontLbl=st.fontFamily||'Arial';
+        return `<div class="p1-tpl-row" data-tpl-id="${esc(tpl.id)}">
+          <div class="p1-tpl-meta"><strong class="truncate">${esc(tpl.name)}</strong><span class="work-muted">${esc(palLabel)} · ${esc(fontLbl)} · ${esc(st.legendPosition||'top_right')}</span></div>
+          <div class="p1-tpl-actions">
+            ${pbtn('tplApplyOne','套用当前图','secondary',tpl.id,!selected())}
+            ${pbtn('tplApplyAll',`套用本项目全部图 (${gCount})`,'primary',tpl.id,!gCount)}
+            ${pbtn('tplDelete','删除','ghost',tpl.id)}
+          </div>
+        </div>`;
+      }).join(''):'<p class="work-muted" style="margin:8px 0">暂无已保存的课题组模板。先调好一张图的风格，点击「存为模板…」即可跨项目长期复用。</p>';
+      content=`<div class="p1-tpl-lib" data-template-lib="1">
+        <p class="work-muted" style="margin:0 0 8px">模板跨项目持久保存；套用时自动保留每张图的标题、轴名、图表类型与统计标注。</p>
+        <div class="p1-tpl-list">${rows}</div>
+        <div class="prism-modal-ft" style="padding:10px 0 0;background:none;border:none">${pbtn('tplSaveOpen','＋ 将当前图存为模板','secondary')}${pbtn('close','关闭','primary')}</div>
+      </div>`;
+    }else if(m==='importExcel'){
+      const strat=ui.excelStrategy||'timepoint_merge';
+      const queued=Array.isArray(ui.excelQueuedFiles)?ui.excelQueuedFiles:[];
+      const strats=[
+        {id:'timepoint_merge',title:'按时间点 / 批次合并为多组表',desc:'将多个 Excel/CSV 按文件名或工作表时间点合并为 1 张分组表（Grouped）'},
+        {id:'row_append',title:'纵向追加合并（多批重复）',desc:'合并相同表头列的多个文件，纵向追加全部重复样本到 1 张列式表'},
+        {id:'separate',title:'每文件 / 工作表分别建表',desc:'每个文件或工作表独立导入为各自的数据表'},
+      ];
+      content=`<div class="p8-excel-modal" data-excel-import-modal="1">
+        <p class="work-muted" style="margin:0 0 8px">支持一次选择 1 个或多个 <code>.xlsx</code> / <code>.csv</code> / <code>.tsv</code> 文件；源文件全程只读，复制进入项目 <code>data/imports/</code>。</p>
+        <div class="p8-excel-strats">
+          ${strats.map(st=>`<label class="p8-strat-opt ${strat===st.id?'is-active':''}"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="radio" name="p8-excel-strat" data-pfield="excelStrategy" value="${st.id}" ${strat===st.id?'checked':''}><span><strong>${st.title}</strong><small>${st.desc}</small></span></label>`).join('')}
+        </div>
+        ${field('','目标表名（可选）',`<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" id="p-excel-name" data-pfield="excelTableName" type="text" value="${esc(ui.excelTableName||'')}" placeholder="留空则按文件名自动命名" maxlength="64">`)}
+        <div class="p8-excel-files-bar">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-p-excel-pick" data-pcmd="excelPickFiles">＋ 选择多个 Excel / CSV 文件…</button>
+          <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="file" id="p-excel-file-input" multiple accept=".xlsx,.xls,.csv,.tsv,.txt" hidden>
+          <span class="work-muted" style="font-size:11.5px">${queued.length?`已选 ${queued.length} 份：${esc(queued.map(x=>x.name).join('、'))}`:'尚未选择文件（或点右侧直接打开访达）'}</span>
+        </div>
+        <div class="prism-modal-ft" style="padding:10px 0 0;background:none;border:none">${pbtn('close','取消','secondary')}${pbtn('excelCommit','导入并建表','primary','',!queued.length)}</div>
+      </div>`;
     }
-    const title={create:'新建数据表',paste:'粘贴 Excel / TSV',import:'从第 1 步同步',add:'加入多图拼版',export:'导出纯矢量 SVG',confirmDelete:'确认删除项目',styleWand:'样式刷 · 套用到其他图表',palette:ui.paletteDraft?.id?'编辑自定义配色':'新建自定义配色'}[m]||'操作';
+    const title={create:'新建数据表',paste:'粘贴 Excel / TSV',import:'从第 1 步同步',importExcel:'导入多个 Excel / CSV 表格',add:'加入多图拼版',export:'导出纯矢量 SVG',confirmDelete:'确认删除项目',styleWand:'样式刷 · 套用到其他图表',palette:ui.paletteDraft?.id?'编辑自定义配色':'新建自定义配色',methods:'论文统计描述 · Methods & 图注',saveTemplate:'存为课题组图表模板',templateLib:'课题组图表模板库'}[m]||'操作';
     return `<div class="prism-modal"><div class="prism-modal-hd"><span>${title}</span>${pbtn('close','×','ghost pux-btn-icon')}</div><div class="prism-modal-bd">${content}${ui.error?`<div class="error-line">${esc(ui.error)}</div>`:''}</div></div>`;
   }
   function rangeCells(t,rg=selRange(t)){
@@ -1305,16 +1399,15 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     const tbLeft=zone(pbtn('nav','≡','ghost pux-btn-icon','',false,'折叠/展开目录')+
       '<span class="pux-tb-divider"></span>'+
       pbtn('modal','同步第 1 步','secondary','import')+
-      pbtn('modal','粘贴 Excel','secondary','paste')+modeChip);
+      pbtn('modal','导入 Excel/CSV','secondary','importExcel')+
+      pbtn('modal','粘贴 Excel','secondary','paste')+modeChip+
+      `<span class="prism-tb-sel-stats" id="p-sel-stats-wrap">${selectionStatsHtml(t,rg)}</span>`);
     const tbRight=zone(
       pbtn('exclude',curCell?.excluded?'恢复':'排除','ghost','',!curCell,'将当前选中值标为异常值或恢复')+
       pbtn('new','生成图','ghost','graph')+
       pbtn('new','运行分析','primary','analysis'));
     const body=`${outlierBar}<div class="prism-grid-wrap" id="p-scroll"><table class="prism-grid ${isSummary?'is-summary-grid':''} ${isCount?'is-contingency-grid':''}"><thead>${groupHeader}${subHeader}</thead><tbody>${grid}
-      ${isSummary?'':`<tr class="pux-row-add"><td colspan="${cols.length+2}"><button class="pux-row-add-btn" type="button" data-pcmd="row">＋ 新增一行</button></td></tr>`}</tbody></table></div>
-      <div class="prism-grid-foot"><span>${esc(t.name)} · ${isSummary?'汇总直录（3 行） · ':''}有效 ${t.validCount} · 排除 ${t.excludedCount} · 空 ${Math.max(0,t.rowCount*cols.length-t.validCount-t.excludedCount-t.textCount)}</span>
-      <span id="p-sel-stats-wrap">${selectionStatsHtml(t,rg)}</span>
-      <span>拖动列头调序 · 拖选矩形 · ⌘C/⌘X/⌘V · ⌘Z 撤销</span></div>`;
+      ${isSummary?'':`<tr class="pux-row-add"><td colspan="${cols.length+2}"><button class="pux-row-add-btn" type="button" data-pcmd="row">＋ 新增一行</button></td></tr>`}</tbody></table></div>`;
     return [tbLeft,tbRight,body,''];
   }
   function resultTable(title,rows,labels,rowLabelMapper=null){
@@ -1331,6 +1424,14 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
   }
   function assumptionsCardHtml(as){
     if(!as)return '';
+    if(as.passed===true&&!ui.assumpExpanded){
+      return `<section class="ps62-assump-card is-ok is-collapsed" data-assumptions-card="1">
+        <button type="button" class="ps62-assump-pill-btn" data-pcmd="toggleAssump" aria-expanded="false">
+          <span class="ps62-assump-pill-main">✓ 数据前提良好（Shapiro-Wilk · Levene）</span>
+          <span class="ps62-assump-pill-act">展开详情 ▾</span>
+        </button>
+      </section>`;
+    }
     const stateCls=as.passed===true?'is-ok':(as.passed===false?'is-warn':'is-na');
     const stateTxt=as.passed===true?'前提良好 ✓':(as.passed===false?'建议关注 ⚠':'样本不足');
     const normChips=(as.normality||[]).map(r=>{
@@ -1341,8 +1442,9 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     }).join('');
     const lev=as.levene;
     const levHtml=lev?`<span class="ps62-assump-chip ${lev.passed===true?'is-ok':(lev.passed===false?'is-warn':'is-na')}">Levene (${esc(lev.method||'Brown–Forsythe')}) · ${lev.pValue!=null?`P = ${fmtP(lev.pValue)}`:'—'}</span>`:'';
+    const collapseBtn=as.passed===true?`<button type="button" class="ps62-assump-collapse-btn" data-pcmd="toggleAssump" aria-expanded="true">收起 ▴</button>`:'';
     return `<section class="ps62-assump-card ${stateCls}" data-assumptions-card="1">
-      <div class="ps62-assump-hd"><strong>数据前提体检（Shapiro-Wilk 正态性 · Levene 方差齐性）</strong><span class="ps62-assump-badge ${stateCls}">${stateTxt}</span></div>
+      <div class="ps62-assump-hd"><strong>数据前提体检（Shapiro-Wilk 正态性 · Levene 方差齐性）</strong><span class="ps62-assump-hd-right"><span class="ps62-assump-badge ${stateCls}">${stateTxt}</span>${collapseBtn}</span></div>
       <div class="ps62-assump-chips">${normChips}${levHtml}</div>
       ${as.recommendation?`<p class="ps62-assump-rec">${esc(as.recommendation)}</p>`:''}
     </section>`;
@@ -1392,7 +1494,8 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       `<span class="prism-chip">α=${esc(p.alpha??0.05)}${esc(mcTag)}</span>`);
     const staleBtn=ui.pending||a?.status==='stale';
     const tbRight=zone(pbtn('run','刷新结果',staleBtn?'secondary is-active':'secondary','',false,'按当前已保存参数重新计算结果')+
-      pbtn('new','生成科研图','primary','graph',!a)+pbtn('insp','参数','ghost pux-insp-toggle'));
+      pbtn('methodsOpen','论文描述','secondary','',!a||a.status!=='ok','一键生成中/英文论文 Methods 与 Figure Legend')+
+      pbtn('new','生成科研图','primary','graph',!a)+pbtn('insp','参数',!ui.css.insp?'secondary is-active pux-insp-toggle':'ghost pux-insp-toggle'));
     const inspector=sec('分析参数 · '+t.name,settings+pbtn('run','应用参数并重算','primary'))+sec('显著性规则','ns ≥ 0.05 · * < 0.05 · ** < 0.01 · *** < 0.001 · **** < 0.0001');
     if(!a||a.test!==test||ui.pending)return [tbLeft,tbRight,'<div class="prism-empty-state"><h3>准备运行统计分析</h3><p>确认左侧检验方法与右侧参数后点击「重新计算」。</p>'+
       `<div class="pux-tb-zone">${pbtn('run','立即计算','primary')}${fit?pbtn('raw','查看原始散点','secondary'):''}</div></div>`,inspector];
@@ -1421,7 +1524,16 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     const orSub=(isContingency&&a.values?.oddsRatio!=null)?`95% CI ${fmtStat(a.values.ci95Low)}–${a.values.ci95High!=null?fmtStat(a.values.ci95High):'∞'}`:'';
     const contingencyTiles=isContingency?[['P 值',pDisplay,'',''],['方法',methodLabel(a.values?.method),'',''],['比值比 OR',a.values?.oddsRatio!=null?fmtStat(a.values.oddsRatio):'—','',orSub],["Cramér's V",a.values?.cramerV!=null?fmtStat(a.values.cramerV):'—','','']]:null;
     const headlineTiles=contingencyTiles||[['P 值',pDisplay,h.pValue!=null?Number(h.pValue).toPrecision(12):'',''],['显著性',h.stars,'',''],['效应量',h.effectSizeLabel,'',''],[a.values?.completePairs!=null?'完整配对 / 跳过':'有效 / 排除',a.values?.completePairs!=null?`${a.values.completePairs} / ${a.values.skippedPairs||0}`:`${t.validCount} / ${t.excludedCount}`,'','']];
-    const diagExtra=(a.diagnostics||[]).filter(x=>x&&!noticesArr.includes(x)).join(' ');
+    const provMethod=String(a.engineProvenance?.method||'').toLowerCase();
+    const headlineCombo=`${h.summary||''} ${statLabelDisplay||''} ${methodLabel(a.test)||''}`.toLowerCase();
+    const diagExtra=(a.diagnostics||[]).filter(x=>{
+      if(!x||noticesArr.includes(x))return false;
+      const lx=String(x).trim().toLowerCase();
+      if(!lx)return false;
+      if(a.engineProvenance&&(/^(scipy|statsmodels|numpy)\b/.test(lx)||(provMethod&&lx.includes(provMethod)&&lx.length<90)))return false;
+      if(headlineCombo.includes(lx))return false;
+      return true;
+    }).join(' ');
     const diagText=[diagExtra,a.curveFit?.equation||'',a.curveFit?.syx!=null?`R² = ${Number(a.curveFit.rSquared).toFixed(4)} · Sy.x = ${Number(a.curveFit.syx).toFixed(4)} · df = ${a.curveFit.df}`:''].filter(Boolean).join(' · ');
     const body=`<section class="prism-headline ${a.status!=='ok'?'is-err':h.tone==='ns'?'':'is-sig'}"><div class="prism-headline-top"><h3 class="prism-headline-text">${esc(h.summary||'需要重算')} · ${esc(statLabelDisplay)}</h3>
       <span class="ps5-analysis-origin">${esc(originTxt)}</span>
@@ -1448,7 +1560,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     const choices=Object.fromEntries(Object.entries(CHARTS).filter(([k])=>{
       if(isXY)return k==='xy_line_fit';
       if(isCount)return k==='contingency_bar'||k==='grouped_bar_scatter';
-      return k!=='xy_line_fit'&&k!=='contingency_bar'&&(k!=='grouped_bar_scatter'||t.kind==='grouped');
+      return k!=='xy_line_fit'&&k!=='contingency_bar'&&((k!=='grouped_bar_scatter'&&k!=='grouped_line')||t.kind==='grouped');
     }));
     const noPts=st.pointShape==='none'||st.chartType==='bar_only'||st.chartType==='contingency_bar'||t.entryFormat==='mean_sd_n';
     const isBar=st.chartType.includes('bar')||st.chartType==='box_whisker'||st.chartType==='violin';
@@ -1457,20 +1569,23 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     const zoomLabel=Math.round((ui.zoomMode==='fit'?(ui.fitScale||1):(ui.zoom||1))*100)+'%';
     const tbLeft=zone(pbtn('nav','≡','ghost pux-btn-icon','',false,'折叠/展开目录')+
       '<span class="pux-tb-divider"></span>'+
-      select('s.chartType',choices,st.chartType)+
-      pbtn('minus','−','ghost pux-btn-icon')+
-      `<button class="pux-btn pux-btn-ghost ${ui.zoomMode==='fit'?'is-active':''}" id="p-zoom-fit" type="button" data-pcmd="zoom" data-arg="0" title="自动适应当前窗口">适应</button>`+
-      `<span class="ps4-zoom-pct" id="p-zoom-pct">${zoomLabel}</span>`+
-      pbtn('zoom','100%','ghost',1)+pbtn('plus','＋','ghost pux-btn-icon'));
-    const tbRight=zone(pbtn('dark',st.previewTheme==='dark'?'白纸':'夜间','ghost','',false,'反色护眼预览（不影响白色导出）')+pbtn('modal','拼版','secondary','add',false,'加入多图拼版')+
+      `<div class="p4-zoom-split" role="group" aria-label="画布缩放">`+
+        `<button class="p4-zoom-fit-btn ${ui.zoomMode==='fit'?'is-active':''}" id="p-zoom-fit" type="button" data-pcmd="zoom" data-arg="0" title="自动适应当前窗口">适应</button>`+
+        `<button class="p4-zoom-menu-btn ${ui.pop==='zoom'?'is-open':''}" id="p-zoom-menu-trigger" type="button" data-pcmd="popToggle" data-arg="zoom" aria-haspopup="menu" aria-expanded="${ui.pop==='zoom'?'true':'false'}" title="画布缩放选项"><span class="ps4-zoom-pct" id="p-zoom-pct">${zoomLabel}</span><span class="p4-caret" aria-hidden="true">▾</span></button>`+
+      `</div>`);
+    const darkOn=isDarkPreviewTheme(st);
+    const viewActiveTags=[];
+    if(darkOn)viewActiveTags.push('暗黑');
+    if(ui.grayscalePreview)viewActiveTags.push('黑白');
+    if(st.transparentBg)viewActiveTags.push('透明');
+    const viewLabel=viewActiveTags.length?`视图 · ${viewActiveTags.slice(0,2).join('/')}`:'视图';
+    const tbRight=zone(`<button type="button" class="pux-btn ${viewActiveTags.length?'pux-btn-secondary is-active':'pux-btn-ghost'} p4-pop-btn ${ui.pop==='view'?'is-open':''}" id="p-view-trigger" data-pcmd="popToggle" data-arg="view" aria-haspopup="menu" aria-expanded="${ui.pop==='view'?'true':'false'}" title="画布预览选项（夜间、黑白打印、透明背景、论文描述）">${viewActiveTags.length?'<i class="p4-active-dot" aria-hidden="true"></i>':''}<span>${esc(viewLabel)}</span><span class="p4-caret" aria-hidden="true">▾</span></button>`+
+      pbtn('modal','拼版','secondary','add',false,'加入多图拼版')+
       `<button type="button" class="btn btn-primary pux-btn-primary prism-export-trigger" id="p-export-trigger" data-pcmd="exportMenu" aria-haspopup="menu">导出 ▾</button>`+
       pbtn('insp','样式','ghost pux-insp-toggle'));
     const palEntries=Object.entries(w.capabilities.palettes).sort(([a],[b])=>a==='sci_bw'?-1:(b==='sci_bw'?1:0));
-    const palettes=palEntries.map(([k,v])=>{
-      const btnHtml=`<button class="prism-palette-opt ps62-pal-opt ${k==='sci_bw'?'is-sci-bw-preset':''} ${k===st.palette?'is-active':''}" type="button" data-pcmd="palette" data-arg="${esc(k)}"><span class="ps62-pal-label">${esc(v.label)}</span><span class="prism-swatch-strip">${v.colors.slice(0,6).map(color=>`<i class="prism-swatch-dot" style="background:${color};${color.toUpperCase()==='#FFFFFF'?'box-shadow:inset 0 0 0 1px #000':''}"></i>`).join('')}</span></button>`;
-      if(v.custom)return `<div class="prism-palette-row">${btnHtml}<button class="prism-palette-act" type="button" data-pcmd="palEdit" data-arg="${esc(k)}" title="编辑配色">✎</button><button class="prism-palette-act is-danger" type="button" data-pcmd="palDelete" data-arg="${esc(k)}" title="删除配色">×</button></div>`;
-      return btnHtml;
-    }).join('');
+    const curPalEntry=palEntries.find(([k])=>k===st.palette)||palEntries[0]||['nature',{label:'Nature 经典',colors:['#2B4C7E','#B84231','#0E7C6B','#D97706','#6D3FA8']}];
+    const curPalObj=curPalEntry[1]||{label:'默认',colors:['#2B4C7E']};
     const seenCols=new Map();
     for(const c of t.columns){if(isXY&&c[0]===t.columns[0][0])continue;if(!seenCols.has(c[2]))seenCols.set(c[2],c[3]);}
     const origGids=[...seenCols.keys()];
@@ -1488,7 +1603,11 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     const noticeHtml=noticesList.length?`<div class="ps4-notice-bar">${noticesList.map(x=>esc(x)).join('<br>')}</div>`:'';
     const quickDotRow=(role,curVal)=>`<span class="ps4-color-controls">${QUICK_BAR_COLORS.slice(0,5).map(hx=>`<button type="button" class="ps4-hex-dot" data-pcmd="quickColor" data-arg="${esc(role+':'+hx+':'+(isSingle?selGid:''))}" style="background:${hx}" title="${hx}" aria-label="${hx}"></button>`).join('')}<button type="button" class="ps4-mini-swatch ${curVal==='#FFFFFF'?'is-white':''}" data-pcmd="pickRoleColor" data-arg="${esc(role+':'+(isSingle?selGid:''))}" style="background:${esc(/^#[0-9a-f]{6}$/i.test(curVal||'')?curVal:'#FFFFFF')}" title="自定义颜色"></button></span>`;
 
-    const typeGridHtml=`<div class="ps4-type-grid ps62-type-grid">${Object.entries(choices).map(([k,l])=>`<button type="button" class="ps4-type-card ${st.chartType===k?'is-active':''}" data-pcmd="chartType" data-arg="${esc(k)}" title="${esc(l)}"><svg class="ps4-type-glyph" viewBox="0 0 24 18" aria-hidden="true">${TYPE_GLYPHS[k]||''}</svg><span class="truncate" style="max-width:100%">${esc(l.replace(' + ','/'))}</span></button>`).join('')}</div>`;
+    const curChartLabel=choices[st.chartType]||CHARTS[st.chartType]||st.chartType;
+    const chartTypeTriggerHtml=field('','图表类型',`<button type="button" class="p4-trigger-pill ${ui.pop==='chartType'?'is-open':''}" id="p-charttype-trigger" data-pcmd="popToggle" data-arg="chartType" aria-haspopup="dialog" aria-expanded="${ui.pop==='chartType'?'true':'false'}" title="切换图表类型"><span class="p4-trigger-main"><svg class="ps4-type-glyph p4-inline-glyph" viewBox="0 0 24 18" aria-hidden="true">${TYPE_GLYPHS[st.chartType]||''}</svg><span class="truncate">${esc(curChartLabel)}</span></span><span class="p4-caret" aria-hidden="true">▾</span></button>`);
+    const palTriggerHtml=`<div class="p4-pal-trigger-wrap"><button type="button" class="p4-trigger-pill p4-pal-trigger ${ui.pop==='palette'?'is-open':''}" id="p-palette-trigger" data-pcmd="popToggle" data-arg="palette" aria-haspopup="dialog" aria-expanded="${ui.pop==='palette'?'true':'false'}" title="展开配色方案二级菜单或新建自定义配色"><span class="p4-pal-trigger-left"><span class="p4-pal-trigger-k">配色</span><span class="p4-pal-trigger-name">${esc(curPalObj.label)}</span></span><span class="p4-pal-trigger-right"><span class="prism-swatch-strip">${(curPalObj.colors||[]).slice(0,5).map(color=>`<i class="prism-swatch-dot" style="background:${color};${color.toUpperCase()==='#FFFFFF'?'box-shadow:inset 0 0 0 1px #000':''}"></i>`).join('')}</span><span class="p4-caret" aria-hidden="true">▾</span></span></button></div>`;
+    const tplCount=state.userPresets?.graphTemplates?.length||0;
+    const styleTplTriggerHtml=`<div class="p4-styletpl-wrap"><button type="button" class="p4-trigger-pill p4-styletpl-trigger ${ui.pop==='styleTpl'?'is-open':''} ${ui.styleClipboard?'has-active':''}" id="p-styletpl-trigger" data-pcmd="popToggle" data-arg="styleTpl" aria-haspopup="menu" aria-expanded="${ui.pop==='styleTpl'?'true':'false'}" title="样式刷与跨项目图表模板库"><span class="p4-trigger-main"><span>样式与模板</span>${ui.styleClipboard?'<span class="p4-mini-badge is-accent">已复制样式</span>':(tplCount?`<span class="p4-mini-badge">${tplCount} 套模板</span>`:'')}</span><span class="p4-caret" aria-hidden="true">▾</span></button></div>`;
     const grpListHtml=`<div class="ps4-fold"><button type="button" class="ps4-fold-hd" data-pcmd="toggleGroupFold"><span>组顺序与显隐 (${orderedGids.length})</span><span>${ui.groupFoldOpen?'▾':'▸'}</span></button>
       ${ui.groupFoldOpen?`<div class="ps4-grp-list">${orderedGids.map((id,idx)=>`<div class="ps4-grp-row ${hiddenSet.has(id)?'is-hidden':''}">
         <span class="ps4-grp-name" title="${esc(namesById[id])}">${esc(namesById[id])}</span>
@@ -1506,7 +1625,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     const curLineVal=isSingle?selResolved.lineColor:(selResolved.palColors[0]||'#2B4C7E');
     const curLineWidth=isSingle?(ov.lineWidth??ov.borderWidth??st.lineWidth??1.8):(st.lineWidth??1.8);
     const curLineStyle=isSingle?(ov.lineStyle||ov.borderStyle||st.barBorderStyle||'solid'):(st.barBorderStyle||'solid');
-    const hasLineLayer=st.chartType==='before_after'||st.chartType==='xy_line_fit';
+    const hasLineLayer=st.chartType==='before_after'||st.chartType==='xy_line_fit'||st.chartType==='grouped_line';
     const curPatternVal=isSingle?(ov.pattern||st.barPattern||'none'):(st.barPattern||'none');
     const curBorderStyle=isSingle?(ov.borderStyle||st.barBorderStyle||'solid'):(st.barBorderStyle||'solid');
     const curBorderWidth=isSingle?(ov.borderWidth??st.barStrokeWidth??1.5):(st.barStrokeWidth??1.5);
@@ -1518,7 +1637,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     const curEbW=isSingle?(ov.errorBarWidth??st.errorBarWidth??1.4):(st.errorBarWidth??1.4);
 
     const seriesFocusBanner=!isGrouped&&selGid?`
-      <div class="ps4-mode-banner"><span>当前组：${esc(selGname)}${Object.keys(ov).length?'<span class="ps4-override-tag">已独立</span>':''}</span>${ui.inspectorTarget==='series'?'<button type="button" class="ps4-mode-back" data-pcmd="inspMode" data-arg="chart">概览</button>':''}</div>
+      <div class="ps4-mode-banner is-selector"><label class="ps4-series-pick-label" for="p-series-select">当前组</label><select id="p-series-select" class="ps4-series-select" data-pfield="selectedSeries" aria-label="选择当前编辑分组">${orderedGids.map(gid=>{const hasOv=!!Object.keys(st.seriesOverrides?.[gid]||{}).length;return `<option value="${esc(gid)}" ${gid===selGid?'selected':''}>${esc(namesById[gid]||gid)}${hasOv?' *':''}</option>`;}).join('')}</select>${Object.keys(ov).length?'<span class="ps4-override-tag">已独立</span>':''}${ui.inspectorTarget==='series'?'<button type="button" class="ps4-mode-back" data-pcmd="inspMode" data-arg="chart">概览</button>':''}</div>
       <div class="ps4-seg ps62-scope-seg" role="group" aria-label="修改作用域">
         <button type="button" class="${isSingle?'is-active':''}" data-pcmd="seriesScope" data-arg="single">仅此组</button>
         <button type="button" class="${!isSingle?'is-active':''}" data-pcmd="seriesScope" data-arg="all">全部组</button>
@@ -1535,29 +1654,31 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       field('','图例位置',legSelectHtml('s.legendPosition',st.legendPosition||'top_right'))+
       field('','画布比例',select('s.aspectPreset',{compact_sci:'紧凑发表',standard:'标准',wide:'宽幅'},st.aspectPreset||'standard'))+
       field('','关联分析',select('analysisId',{'':'无分析',...names(fits,'analysisId')},g.analysisId))+
-      typeGridHtml+
+      chartTypeTriggerHtml+
       (isCount?check('s.stackedPercent','100% 堆叠百分比柱状图',!!st.stackedPercent):'')+
       (isBarStrict?field('','方向',select('s.barOrientation',{vertical:'纵向柱状图',horizontal:'水平横柱图'},st.barOrientation||'vertical')):'')+
       (isXY?`<div class="ps62-check-pair">${check('s.showCiBand','95% 置信带',st.showCiBand!==false)}${check('s.showFitSummary','IC50/R² 摘要',st.showFitSummary!==false)}</div>`:'')+
-      `<div class="prism-palette-list ps62-pal-list">${palettes}</div>`+
+      palTriggerHtml+
       `<div class="ps62-check-pair">${check('s.titleVisible','显示主标题',st.titleVisible!==false)}${isCount?'':check('s.controlWhiteBar','对照白柱黑框',st.controlWhiteBar!==false)}</div>`+
-      `<div class="ps4-btn-row">${pbtn('palNew','＋ 配色…','secondary')}${pbtn('wandCopy','复制样式','secondary')}${pbtn('wandOpen','套用…','ghost')}</div>`);
+      check('s.transparentBg','透明背景导出（贴深色 PPT 无白块）',!!st.transparentBg)+
+      styleTplTriggerHtml);
 
     const secBarData=sec(isSingle?`外观 · 仅「${selGname}」`:'柱、散点与误差线',
       seriesFocusBanner+
       (isSingle?check('sr.visible','显示该组',ov.visible!==false):'')+
       `<div class="ps4-color-row"><span class="prism-insp-label">填充色</span>${quickDotRow('fill',curFillVal)}</div>`+
       `<div class="ps4-color-row"><span class="prism-insp-label">边框色</span>${quickDotRow('border',curBorderVal)}</div>`+
+      (hasLineLayer||isSingle?`<div class="ps4-color-row"><span class="prism-insp-label">线条色</span>${quickDotRow('line',curLineVal)}</div>`:'')+
+      field('','散点形状',select(isSingle?'sr.pointShape':'s.pointShape',{none:'无（不显示散点）',by_group:'按组自动',circle:'实心圆',hollow_circle:'空心圆',square:'方形',diamond:'菱形',triangle:'三角形',cross:'十字'},curPtShape))+
+      `<div class="ps4-color-row"><span class="prism-insp-label">散点色</span>${quickDotRow('pointFill',curPtFillVal)}</div>`+
+      (isSingle?'':field('','误差线',select('s.errorBars',{sd:'SD',sem:'SEM',ci95:'95% CI',none:'无'},st.errorBars)))+
+      `<details class="ps62-subfold"><summary>外观微调（柱宽 / 图案 / 标注 / 描边）</summary>`+
+      (!isSingle&&!isXY?field('','柱顶标注',select('s.dataLabelMode',{none:'无标注',mean:'均值 (Mean)',mean_sd:'均值 ± SD',n:'样本量 (n=X)'},st.dataLabelMode||'none')):'')+
       field('','填充图案',select(pxKey('barPattern'),PATTERNS,curPatternVal,!isBar?()=>true:()=>false))+
       slider(isSingle?'sr.fillOpacity':'s.barFillOpacity','柱透明度',curFillOp,0,1,0.05,!isBar)+
       (isSingle?'':slider('s.barWidthPct','柱宽 %',st.barWidthPct??62,25,95,1,!isBar))+
-      (hasLineLayer||isSingle?`<div class="ps4-color-row"><span class="prism-insp-label">线条颜色</span>${quickDotRow('line',curLineVal)}</div>`+
-        slider(isSingle?'sr.lineWidth':'s.lineWidth','线条粗细',curLineWidth,0.6,4.5,0.2)+
+      (hasLineLayer||isSingle?slider(isSingle?'sr.lineWidth':'s.lineWidth','线条粗细',curLineWidth,0.6,4.5,0.2)+
         (isSingle?field('','线条样式',select('sr.lineStyle',{solid:'实线',dashed:'虚线',dotted:'点线'},curLineStyle)):''):'')+
-      field('','点型',select(isSingle?'sr.pointShape':'s.pointShape',{none:'无（不显示散点）',by_group:'按组自动',circle:'实心圆',hollow_circle:'空心圆',square:'方形',diamond:'菱形',triangle:'三角形',cross:'十字'},curPtShape))+
-      `<div class="ps4-color-row"><span class="prism-insp-label">散点色</span>${quickDotRow('pointFill',curPtFillVal)}</div>`+
-      (isSingle?'':field('','误差线',select('s.errorBars',{sd:'SD',sem:'SEM',ci95:'95% CI',none:'无'},st.errorBars)))+
-      `<details class="ps62-subfold"><summary>更多微调（描边 / 排列 / 误差帽宽）</summary>`+
       slider(isSingle?'sr.borderWidth':'s.barStrokeWidth','边框粗细',curBorderWidth,0,4,0.2,!isBar)+
       field('','边框线型',select(isSingle?'sr.borderStyle':'s.barBorderStyle',{solid:'实线',dashed:'虚线',dotted:'点线'},curBorderStyle))+
       (isSingle?'':field('','基线值',input('s.barBaseline',st.barBaseline??0,'number')))+
@@ -1573,20 +1694,23 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       (!isXY?grpListHtml:''));
 
     const ya=st.yAxis||{},xa=st.xAxis||{};
+    const breakBadge=ya.breakEnabled?`${ya.breakFrom??'—'}–${ya.breakTo??'—'}`:'';
+    const refsList=Array.isArray(st.referenceLines)?st.referenceLines:[];
+    const refStyleLbl={dashed:'虚线',dotted:'点线',solid:'实线'};
+    const compactColField=(label,ctrl)=>`<label class="p4-col-field"><span class="p4-col-label">${esc(label)}</span>${ctrl}</label>`;
     const secAxes=sec('坐标轴格式与文字',
-      field('','坐标框',select('s.frameStyle',FRAME_STYLES,st.frameStyle||'open_L'))+
-      field('','Y 轴刻度',select('s.yAxis.scale',{linear:'线性',log10:'对数 log₁₀',log2:'对数 log₂'},ya.scale||'linear'))+
-      field('','小数位数',select('s.yAxis.tickDecimals',{auto:'自动对齐',0:'0 位整数',1:'1 位 (0.0)',2:'2 位 (0.00)',3:'3 位 (0.000)'},ya.tickDecimals??'auto'))+
-      check('s.yAxis.breakEnabled','启用 Y 轴两段断轴 (//)',!!ya.breakEnabled)+
-      (ya.breakEnabled?`<div class="ps62-two-col">${field('','起点',input('s.yAxis.breakFrom',ya.breakFrom??'','number'))}${field('','终点',input('s.yAxis.breakTo',ya.breakTo??'','number'))}</div>`+
-        slider('s.yAxis.breakGapPct','断口比例 %',ya.breakGapPct??8,4,18,1):'')+
+      `<div class="p4-two-col-fields">${compactColField('坐标框',select('s.frameStyle',FRAME_STYLES,st.frameStyle||'open_L'))}${!isXY?compactColField('X 标签旋转',select('s.xAxis.labelAngle',{0:'0° 水平',45:'45° 斜排',90:'90° 竖排'},xa.labelAngle??0)):compactColField('X 轴范围',select('xrange',{auto:'自动',manual:'手动'},ui.xmanual||xa.mode))}</div>`+
+      `<div class="p4-two-col-fields">${compactColField('Y 轴刻度',select('s.yAxis.scale',{linear:'线性',log10:'对数 log₁₀',log2:'对数 log₂'},ya.scale||'linear'))}${compactColField('小数位数',select('s.yAxis.tickDecimals',{auto:'自动对齐',0:'0 位整数',1:'1 位 (0.0)',2:'2 位 (0.00)',3:'3 位 (0.000)'},ya.tickDecimals??'auto'))}</div>`+
       field('','Y 轴范围',select('range',{auto:'自动',manual:'手动'},ui.manual||ya.mode))+
       ((ui.manual||ya.mode)==='manual'?['min','max','step'].map(k=>field('',k,input(k,ya[k],'number'))).join('')+pbtn('range','应用 Y 范围','secondary'):'')+
-      (!isXY?field('','X 标签旋转',select('s.xAxis.labelAngle',{0:'0° 水平',45:'45° 斜排',90:'90° 竖排'},xa.labelAngle??0)):'')+
-      (isXY?check('logScale','X 轴 log10',xa.logScale)+field('','X 轴范围',select('xrange',{auto:'自动',manual:'手动'},ui.xmanual||xa.mode))+((ui.xmanual||xa.mode)==='manual'?['xmin','xmax'].map(k=>field('',k,input(k,xa[k==='xmin'?'min':'max'],'number'))).join('')+pbtn('xrange','应用 X 范围','secondary'):''):'')+
+      (isXY?check('logScale','X 轴 log10',xa.logScale)+((ui.xmanual||xa.mode)==='manual'?['xmin','xmax'].map(k=>field('',k,input(k,xa[k==='xmin'?'min':'max'],'number'))).join('')+pbtn('xrange','应用 X 范围','secondary'):''):'')+
       (isXY?`<div class="ps62-check-pair">${check('s.showFittedCurve','拟合曲线',st.showFittedCurve!==false)}${check('s.showConfidenceBand','置信带总开关',st.showConfidenceBand!==false)}</div>`+
         `<div class="ps62-check-pair">${check('s.showCiBand','显示 95% 置信带',st.showCiBand!==false)}${check('s.showFitSummary','图内 IC50 / R²',st.showFitSummary!==false)}</div>`:'')+
-      field('','字体',fontSelectHtml('s.fontFamily',st.fontFamily||'Arial','p-s.fontFamily-ax'))+
+      `<div class="p4-two-col-triggers" id="p-refline-box">`+
+        `<button type="button" class="p4-trigger-pill p4-slim-trig ${ya.breakEnabled?'has-active':''} ${ui.pop==='axisBreak'?'is-open':''}" id="p-break-trigger" data-pcmd="popToggle" data-arg="axisBreak" aria-haspopup="dialog" aria-expanded="${ui.pop==='axisBreak'?'true':'false'}"><span class="truncate">${ya.breakEnabled?`断轴 ${esc(breakBadge)}`:'断轴设置'}</span><span class="p4-caret" aria-hidden="true">▾</span></button>`+
+        `<button type="button" class="p4-trigger-pill p4-slim-trig ${refsList.length?'has-active':''} ${ui.pop==='refLine'?'is-open':''}" id="p-refline-trigger" data-pcmd="popToggle" data-arg="refLine" aria-haspopup="dialog" aria-expanded="${ui.pop==='refLine'?'true':'false'}"><span class="truncate">＋ 参考线${refsList.length?` (${refsList.length})`:''}</span><span class="p4-caret" aria-hidden="true">▾</span></button>`+
+      `</div>`+
+      (refsList.length?`<div class="w2-refline-list p4-refline-inline-list">${refsList.map((r,ri)=>`<div class="w2-refline-item"><span class="w2-refline-chip"><i class="w2-refline-swatch" style="background:${esc(r.color||'#64748B')}"></i><span>${esc(String(r.axis||'y').toUpperCase())}=${esc(r.value)} · ${esc(refStyleLbl[r.style]||r.style)}${r.label?' · '+esc(r.label):''}</span></span><button type="button" class="w2-sig-mini-btn" data-pcmd="refLineDel" data-arg="${ri}" title="删除参考线">×</button></div>`).join('')}</div>`:'')+
       liveField('s.title','主标题',st.title)+
       liveField('s.xLabel','X 轴标题',st.xLabel)+
       liveField('s.yLabel','Y 轴标题',st.yLabel)+
@@ -1608,16 +1732,38 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
         field('','图例色块',select('s.legendSwatchShape',{square:'正方形',rect:'长方形'},st.legendSwatchShape||'square')):'')+
       `</details>`);
 
+    const sigOvs=st.sigOverrides||{};
+    const hasSigOvs=Object.keys(sigOvs).length>0;
+    const allComps=a?.comparisons||[];
+    const curSigFilter=['sig','ctrl'].includes(ui.sigFilter)?ui.sigFilter:'all';
+    const ctrlGid=orderedGids[0]||origGids[0]||null;
+    const shownComps=allComps.length>6?allComps.filter(c=>{
+      if(curSigFilter==='sig')return !!c.reject;
+      if(curSigFilter==='ctrl'&&ctrlGid)return c.groupA===ctrlGid||c.groupB===ctrlGid;
+      return true;
+    }):allComps;
+    const sigFilterBar=allComps.length>6?`<div class="p4-sig-filter-bar" role="group" aria-label="筛选比较组对">${[['all',`全部 (${allComps.length})`],['sig','仅显著'],['ctrl','仅对对照']].map(([fk,fl])=>`<button type="button" class="p4-sig-filter-btn ${curSigFilter===fk?'is-active':''}" data-pcmd="sigFilter" data-arg="${fk}">${fl}</button>`).join('')}</div>`:'';
     const secSig=sec('显著性标注',
       field('','标注布局',select('s.sigLayout',{brackets:'括号连线',above_bar:'柱顶直标（无括号）'},st.sigLayout||'brackets'))+
       (st.sigLayout==='above_bar'?field('','柱顶范围',select('s.sigAboveBarScope',{control_only:'仅相对对照组（默认）',all:'全部两两比较'},st.sigAboveBarScope||'control_only')):'')+
       field('','标注形式',select('s.bracketStyle',{stars:'仅星号',p_value:'仅 P 值',both:'星号与 P 值'},st.bracketStyle))+
       check('s.showNs','显示 ns 括号',st.showNs)+
-      (a?.comparisons||[]).map(c=>check('sig.'+c.comparisonId,(c.rowLabel?c.rowLabel+' · ':'')+(namesById[c.groupA]||c.groupA)+' / '+(namesById[c.groupB]||c.groupB)+' '+c.stars+' P='+fmtP(c.adjustedPValue),st.significanceVisibility[c.comparisonId]??(c.reject||(st.showNs&&c.stars==='ns')))).join(''));
+      (hasSigOvs?`<div style="margin:4px 0 6px">${pbtn('resetAllSigOverrides','重置全部括号位置与显隐','secondary')}</div>`:'')+
+      sigFilterBar+
+      `<div class="p4-sig-list">`+
+      shownComps.map(c=>{
+        const cid=c.comparisonId,sov=sigOvs[cid]||{};
+        const vis=(sov.hidden!==true)&&(st.significanceVisibility[cid]??(c.reject||(st.showNs&&c.stars==='ns')));
+        const lm=sov.labelMode||'auto';
+        const lbl=(c.rowLabel?c.rowLabel+' · ':'')+(namesById[c.groupA]||c.groupA)+' / '+(namesById[c.groupB]||c.groupB)+' '+c.stars+' '+fmtPLabel(c.adjustedPValue);
+        const hasOv=sov.dy||sov.hidden||sov.labelMode;
+        return `<div class="w2-sig-row">${check('sig.'+cid,lbl,vis)}<span class="w2-sig-actions"><button type="button" class="w2-sig-mini-btn ${lm==='stars'?'is-active':''}" data-pcmd="sigOvMode" data-arg="${esc(cid+':stars')}" title="此括号仅显星号">*</button><button type="button" class="w2-sig-mini-btn ${lm==='p'||lm==='p_value'?'is-active':''}" data-pcmd="sigOvMode" data-arg="${esc(cid+':p')}" title="此括号显示具体 P 值">P</button>${hasOv?`<button type="button" class="w2-sig-mini-btn" data-pcmd="sigOvReset" data-arg="${esc(cid)}" title="恢复此括号默认">↺</button>`:''}</span></div>`;
+      }).join('')+
+      `</div>`);
 
     const activePane={overview:secOverview,series:secBarData,axes:secAxes,sig:secSig}[curTab]||secOverview;
     const inspector=tabBar+path()+activePane;
-    const body=`<div class="ps4-graph-body-wrap">${noticeHtml}<div class="prism-svg-stage prism-canvas-viewport ${ui.zoomMode==='manual'?'is-zoomed':''}" style="position:relative"><div class="prism-paper-canvas ${st.previewTheme==='dark'?'is-dark-preview':''}">${ui.svg}<div class="prism-direct-overlay" id="p-direct-overlay"></div></div></div></div>`;
+    const body=`<div class="ps4-graph-body-wrap">${noticeHtml}<div class="prism-svg-stage prism-canvas-viewport ${ui.zoomMode==='manual'?'is-zoomed':''}" style="position:relative"><div class="prism-paper-canvas ${darkOn?'is-dark-preview':''} ${ui.grayscalePreview?'is-grayscale-preview':''} ${st.transparentBg?'is-transparent-bg':''}">${ui.svg}<div class="prism-direct-overlay" id="p-direct-overlay"></div></div></div></div>`;
     return [tbLeft,tbRight,body,inspector];
   }
   function figureView(f){
@@ -1636,6 +1782,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     const tbLeft=zone(pbtn('nav','≡','ghost pux-btn-icon','',false,'折叠/展开目录')+'<span class="pux-tb-divider"></span>'+
       select('preset',PRESETS,f.preset)+`<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" ${bind('f.title')} type="text" value="${esc(f.title)}" placeholder="拼版标题">`+select('f.widthMm',{85:'85 mm 单栏',175:'175 mm 双栏',[f.widthMm]:f.widthMm+' mm'},f.widthMm));
     const tbRight=zone(`<button type="button" class="btn btn-primary pux-btn-primary prism-export-trigger" id="p-export-trigger" data-pcmd="exportMenu" aria-haspopup="menu">导出 ▾</button>`+
+      `<button type="button" class="pux-btn pux-btn-ghost p4-pop-btn ${ui.pop==='figMore'?'is-open':''}" id="p-fig-more-trigger" data-pcmd="popToggle" data-arg="figMore" aria-haspopup="menu" aria-expanded="${ui.pop==='figMore'?'true':'false'}" title="更多拼版操作">⋯</button>`+
       pbtn('insp','布局','ghost pux-insp-toggle'));
     const slots=f.slots.map((v,i)=>`<div class="prism-fig-slot ps62-fig-slot ${v.graphId?'is-filled':''}"><div class="prism-fig-slot-hd"><span class="prism-fig-label">${esc(v.label)}</span>
       <span class="pux-tb-zone">${pbtn('swap','⇄','ghost pux-btn-icon',i,false,'与下一格交换')}${v.graphId?pbtn('go','编辑','ghost','graph:'+v.graphId)+pbtn('empty','×','ghost pux-btn-icon',v.slotId):''}</span></div>
@@ -1645,13 +1792,15 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       <div class="ps62-fig-preview"><div class="prism-paper-canvas ps62-fig-paper">${ui.svg}</div></div>
     </div>`;
     const figFontOpts={'':'跟随首图字体',...FONT_FAMS};
+    const figColField=(lbl,ctrl)=>`<label class="p4-col-field"><span class="p4-col-label">${esc(lbl)}</span>${ctrl}</label>`;
     const inspector=path()+
       sec('拼版比例与字体',
         check('f.equalizeScale','统一子图缩放与字号 (Equalize)',f.equalizeScale!==false)+
         field('','拼版字体',`<select id="p-f.fontFamily" data-pfield="f.fontFamily">${Object.entries(figFontOpts).map(([v,l])=>`<option value="${esc(v)}" ${String(v)===String(f.fontFamily||'')?'selected':''}>${esc(l)}</option>`).join('')}</select>`))+
-      sec('拼版尺寸',['widthMm','heightMm','gapMm','marginMm'].map((k,i)=>field('',['宽 mm','高 mm','间距 mm','边距 mm'][i],input('f.'+k,f[k],'number'))).join(''))+
-      sec('子图角标',select('l.case',{upper:'大写',lower:'小写'},style.case)+select('l.position',{'top-left':'左上外','inside-left':'左上内','bottom-right':'右下角'},style.position)+field('','字号 pt',input('l.fontSizePt',style.fontSizePt,'number'))+check('l.bold','粗体',style.bold))+
-      sec('危险操作',pbtn('deleteFig','删除此拼版','secondary'));
+      sec('拼版尺寸',`<div class="p4-three-col-fields">${['heightMm','gapMm','marginMm'].map((k,i)=>figColField(['高 mm','间距 mm','边距 mm'][i],input('f.'+k,f[k],'number'))).join('')}</div>`)+
+      sec('子图角标',
+        `<div class="p4-two-col-fields">${figColField('角标大小写',select('l.case',{upper:'大写',lower:'小写'},style.case))}${figColField('角标位置',select('l.position',{'top-left':'左上外','inside-left':'左上内','bottom-right':'右下角'},style.position))}</div>`+
+        `<div class="p4-two-col-fields" style="align-items:end">${figColField('字号 pt',input('l.fontSizePt',style.fontSizePt,'number'))}<div style="padding-bottom:4px">${check('l.bold','粗体',style.bold)}</div></div>`);
     return [tbLeft,tbRight,body,inspector];
   }
   function paint(legacy){
@@ -1676,10 +1825,12 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       <div class="prism-resizer prism-resizer-right" data-rail="insp"></div><aside class="prism-inspector"><div class="prism-pane-hd"><span>${({analysis:'分析参数',graph:'图表样式',figure:'拼版布局'})[vk]||'属性'}</span>${pbtn('insp','×','ghost pux-btn-icon','',false,'收起')}</div><div class="prism-insp-scroll" id="p-insp">${inspector}</div></aside>${modal()}${colorPopoverHtml()}${ctxMenu()}</div>`;
     ['p-tree','p-insp','p-scroll'].forEach((id,i)=>{if($(id))[$(id).scrollTop,$(id).scrollLeft]=offsets[i];});
     if(ui.renaming){const rn=$('p-rename-input');if(rn){rn.focus();rn.select?.();}}
+    lastFitKey='';
     applyAutoFit();
     attachFitObserver();
     syncDirectOverlay();
     syncCanvasEditorPortal();
+    syncPrismPopPortal();
     if(ui.group==='graph')scheduleAutoFit();
     if(ui.canvasEdit){const ce=$('p-canvas-edit');if(ce){suppressFocusEdit=true;try{ce.focus();ce.select?.();}finally{suppressFocusEdit=false;}}}
   }
@@ -2049,14 +2200,25 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     if(insideLeg){
       const lr=rel(insideLeg.getBoundingClientRect());
       if(lr.width>10&&lr.height>10){
-        parts.push(`<span class="ps4-legend-drag-handle" data-legend-drag="1" style="left:${(lr.left-2).toFixed(1)}px;top:${(lr.top-2).toFixed(1)}px;width:${(lr.width+4).toFixed(1)}px;height:${(lr.height+4).toFixed(1)}px" title="拖动移动图例位置"></span>`);
+        parts.push(`<span class="ps4-legend-drag-handle" data-legend-drag="1" style="left:${(lr.left-2).toFixed(1)}px;top:${(lr.top-2).toFixed(1)}px;width:${(lr.width+4).toFixed(1)}px;height:${(lr.height+4).toFixed(1)}px" title="拖动移动图例位置；右键切换或重置位置"></span>`);
       }
     }
     const sigG=svg.querySelector?.('g[data-role="sig-brackets"]');
-    if(sigG&&sigG.querySelector?.('path')){
-      const br=rel(sigG.getBoundingClientRect());
-      if(br.width>8&&br.height>4){
-        parts.push(`<span class="prism-direct-handle is-sig-bracket" data-direct-handle="sig-bracket" style="left:${br.left.toFixed(1)}px;top:${(br.top+br.height/2).toFixed(1)}px;width:${br.width.toFixed(1)}px" title="上下拖动调整显著性括号高度"></span>`);
+    if(sigG){
+      const singlePaths=Array.from(sigG.querySelectorAll?.('path[data-pair-key]')||[]);
+      if(singlePaths.length){
+        for(const sp of singlePaths){
+          const pk=sp.getAttribute?.('data-pair-key')||'';
+          const br=rel(sp.getBoundingClientRect());
+          if(pk&&br.width>8){
+            parts.push(`<span class="prism-direct-handle is-sig-single-bracket" data-direct-handle="sig-single-bracket" data-pair-key="${esc(pk)}" style="left:${br.left.toFixed(1)}px;top:${(br.top+br.height/2).toFixed(1)}px;width:${br.width.toFixed(1)}px" title="上下拖动微调此括号；右键隐藏或切 P 值"></span>`);
+          }
+        }
+      }else if(sigG.querySelector?.('path')){
+        const br=rel(sigG.getBoundingClientRect());
+        if(br.width>8&&br.height>4){
+          parts.push(`<span class="prism-direct-handle is-sig-bracket" data-direct-handle="sig-bracket" style="left:${br.left.toFixed(1)}px;top:${(br.top+br.height/2).toFixed(1)}px;width:${br.width.toFixed(1)}px" title="上下拖动调整显著性括号高度"></span>`);
+        }
       }
     }
     ov.innerHTML=parts.join('');
@@ -2125,14 +2287,203 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     menu.style.left=`${Math.round(clampNum(clientX,8,Math.max(8,vw-mw-8)))}px`;
     menu.style.top=`${Math.round(clampNum(clientY,8,Math.max(8,vh-mh-8)))}px`;
   }
+  const POP_TRIGGER_IDS={palette:'p-palette-trigger',chartType:'p-charttype-trigger',styleTpl:'p-styletpl-trigger',view:'p-view-trigger',axisBreak:'p-break-trigger',refLine:'p-refline-trigger',zoom:'p-zoom-menu-trigger',figMore:'p-fig-more-trigger'};
+  function closePrismPop(restoreFocus=false){
+    const prevId=popTriggerId||(ui?.pop?POP_TRIGGER_IDS[ui.pop]:null);
+    if(ui)ui.pop=null;
+    popTriggerId=null;
+    if(typeof document==='undefined')return;
+    document.getElementById?.('p-ui-popover')?.remove?.();
+    for(const b of document.querySelectorAll?.('[data-pcmd="popToggle"]')||[]){
+      b.classList?.remove?.('is-open');
+      b.setAttribute?.('aria-expanded','false');
+    }
+    if(restoreFocus&&prevId){
+      document.getElementById?.(prevId)?.focus?.();
+    }
+  }
+  function placeFixedPopover(popEl,anchorEl,opts={}){
+    if(!popEl||typeof window==='undefined')return;
+    const ar=anchorEl?.getBoundingClientRect?.()||{left:960,right:1220,top:160,bottom:194,width:240,height:34};
+    const vw=window.innerWidth||1280,vh=window.innerHeight||800,pad=10;
+    const mw=popEl.offsetWidth||opts.fallbackW||268;
+    const mh=popEl.offsetHeight||opts.fallbackH||240;
+    const rawLeft=opts.align==='left'?ar.left:(ar.right-mw);
+    const left=Math.round(clampNum(rawLeft,pad,Math.max(pad,vw-mw-pad)));
+    let top;
+    if(ar.bottom+6+mh<=vh-pad)top=ar.bottom+6;
+    else if(ar.top-6-mh>=pad)top=ar.top-6-mh;
+    else top=clampNum(ar.bottom+6,pad,Math.max(pad,vh-mh-pad));
+    popEl.style.left=`${left}px`;
+    popEl.style.top=`${Math.round(top)}px`;
+  }
+  function buildPrismPopHtml(kind){
+    const obj=selected(),t=table();
+    if(kind==='figMore'){
+      if(!obj||ui.group!=='figure')return '';
+      return `<div class="prism-export-menu-hd">拼版操作</div>
+        <button type="button" class="prism-export-item is-danger-opt" data-pcmd="deleteFig"><span>删除此拼版</span></button>`;
+    }
+    if(!obj||ui.group!=='graph'||!t)return '';
+    const st=obj.style||{};
+    const isCount=t.kind==='contingency',isXY=t.kind==='xy';
+    if(kind==='zoom'){
+      const curPct=Math.round((ui.zoomMode==='fit'?(ui.fitScale||1):(ui.zoom||1))*100);
+      return `<div class="prism-export-menu-hd">画布缩放（${curPct}%）</div>
+        <button type="button" class="prism-export-item" data-pcmd="minus"><span>缩小</span><span class="prism-ctx-shortcut">−</span></button>
+        <button type="button" class="prism-export-item ${ui.zoomMode==='manual'&&Math.abs((ui.zoom||1)-1)<0.01?'is-primary-opt':''}" data-pcmd="zoom" data-arg="1"><span>实际大小</span><span class="prism-ctx-shortcut">100%</span></button>
+        <button type="button" class="prism-export-item" data-pcmd="plus"><span>放大</span><span class="prism-ctx-shortcut">＋</span></button>
+        <div class="wb-nb-ctx-sep"></div>
+        <button type="button" class="prism-export-item ${ui.zoomMode==='fit'?'is-primary-opt':''}" data-pcmd="zoom" data-arg="0"><span>${ui.zoomMode==='fit'?'✓ ':''}适应画布</span></button>`;
+    }
+    if(kind==='palette'){
+      const palEntries=Object.entries(w.capabilities.palettes).sort(([a],[b])=>a==='sci_bw'?-1:(b==='sci_bw'?1:0));
+      const items=palEntries.map(([k,v])=>{
+        const active=k===st.palette;
+        const btnHtml=`<button class="prism-palette-opt ps62-pal-opt ${k==='sci_bw'?'is-sci-bw-preset':''} ${active?'is-active':''}" type="button" data-pcmd="palette" data-arg="${esc(k)}"><span class="p4-pal-opt-left"><span class="p4-check-slot" aria-hidden="true">${active?'✓':''}</span><span class="ps62-pal-label">${esc(v.label)}</span></span><span class="prism-swatch-strip">${v.colors.slice(0,6).map(color=>`<i class="prism-swatch-dot" style="background:${color};${color.toUpperCase()==='#FFFFFF'?'box-shadow:inset 0 0 0 1px #000':''}"></i>`).join('')}</span></button>`;
+        if(v.custom)return `<div class="prism-palette-row">${btnHtml}<button class="prism-palette-act" type="button" data-pcmd="palEdit" data-arg="${esc(k)}" title="编辑配色">✎</button><button class="prism-palette-act is-danger" type="button" data-pcmd="palDelete" data-arg="${esc(k)}" title="删除配色">×</button></div>`;
+        return btnHtml;
+      }).join('');
+      return `<div class="p4-pop-hd"><span>配色方案</span><span class="p4-pop-sub">${palEntries.length} 套可用</span></div>
+        <div class="prism-palette-list ps62-pal-list p4-pop-pal-list">${items}</div>
+        <div class="p4-pop-foot"><button type="button" class="p4-pop-foot-btn" data-pcmd="palNew">＋ 新建自定义配色…</button></div>`;
+    }
+    if(kind==='chartType'){
+      const choices=Object.fromEntries(Object.entries(CHARTS).filter(([k])=>{
+        if(isXY)return k==='xy_line_fit';
+        if(isCount)return k==='contingency_bar'||k==='grouped_bar_scatter';
+        return k!=='xy_line_fit'&&k!=='contingency_bar'&&((k!=='grouped_bar_scatter'&&k!=='grouped_line')||t.kind==='grouped');
+      }));
+      return `<div class="p4-pop-hd"><span>选择图表类型</span><span class="p4-pop-sub">${Object.keys(choices).length} 种</span></div>
+        <div class="ps4-type-grid ps62-type-grid p4-pop-type-grid">${Object.entries(choices).map(([k,l])=>`<button type="button" class="ps4-type-card ${st.chartType===k?'is-active':''}" data-pcmd="chartType" data-arg="${esc(k)}" title="${esc(l)}"><svg class="ps4-type-glyph" viewBox="0 0 24 18" aria-hidden="true">${TYPE_GLYPHS[k]||''}</svg><span class="truncate" style="max-width:100%">${esc(l.replace(' + ','/'))}</span></button>`).join('')}</div>`;
+    }
+    if(kind==='styleTpl'){
+      const tplCount=state.userPresets?.graphTemplates?.length||0;
+      return `<div class="prism-export-menu-hd">样式刷（当前项目）</div>
+        <button type="button" class="prism-export-item" data-pcmd="wandCopy"><span>复制当前图样式</span>${ui.styleClipboard?'<span class="p4-mini-badge is-accent">已就绪</span>':''}</button>
+        <button type="button" class="prism-export-item" data-pcmd="wandOpen"><span>套用已复制样式到其他图…</span></button>
+        <div class="wb-nb-ctx-sep"></div>
+        <div class="prism-export-menu-hd">跨项目图表模板</div>
+        <button type="button" class="prism-export-item" data-pcmd="tplSaveOpen"><span>将当前图存为跨项目模板…</span></button>
+        <button type="button" class="prism-export-item" data-pcmd="tplLibOpen"><span>打开课题组图表模板库…</span>${tplCount?`<span class="p4-mini-badge">${tplCount}</span>`:''}</button>`;
+    }
+    if(kind==='view'){
+      const darkOn=isDarkPreviewTheme(st);
+      const grayOn=!!ui.grayscalePreview;
+      const transOn=!!st.transparentBg;
+      return `<div class="prism-export-menu-hd">画布预览（仅视觉，不改数据）</div>
+        <button type="button" class="prism-export-item ${darkOn?'is-primary-opt':''}" data-pcmd="dark"><span>${darkOn?'✓ ':''}夜间护眼预览</span><span class="p4-toggle-pill ${darkOn?'is-on':''}">${darkOn?'开':'关'}</span></button>
+        <button type="button" class="prism-export-item ${grayOn?'is-primary-opt':''}" data-pcmd="grayscale"><span>${grayOn?'✓ ':''}黑白打印模拟预览</span><span class="p4-toggle-pill ${grayOn?'is-on':''}">${grayOn?'开':'关'}</span></button>
+        <button type="button" class="prism-export-item ${transOn?'is-primary-opt':''}" data-pcmd="toggleTransparentBg"><span>${transOn?'✓ ':''}透明背景棋盘预览</span><span class="p4-toggle-pill ${transOn?'is-on':''}">${transOn?'开':'关'}</span></button>
+        ${obj.analysisId?`<div class="wb-nb-ctx-sep"></div><div class="prism-export-menu-hd">论文写作辅助</div><button type="button" class="prism-export-item" data-pcmd="methodsOpen"><span>论文统计描述与图注 (中/英)…</span></button>`:''}`;
+    }
+    if(kind==='axisBreak'){
+      const ya=st.yAxis||{};
+      return `<div class="p4-pop-hd"><span>Y 轴两段断轴 (//)</span></div>
+        <div class="p4-pop-form">
+          ${check('s.yAxis.breakEnabled','启用 Y 轴两段断轴 (//)',!!ya.breakEnabled)}
+          <div class="ps62-two-col">${field('','起点',input('s.yAxis.breakFrom',ya.breakFrom??'','number'))}${field('','终点',input('s.yAxis.breakTo',ya.breakTo??'','number'))}</div>
+          ${slider('s.yAxis.breakGapPct','断口比例 %',ya.breakGapPct??8,4,18,1)}
+        </div>`;
+    }
+    if(kind==='refLine'){
+      const rd=ui.refDraft||{axis:'y',value:'1.0',style:'dashed',color:'#64748B',label:''};
+      const styleLbl={dashed:'虚线',dotted:'点线',solid:'实线'};
+      return `<div class="p4-pop-hd"><span>添加参考线</span></div>
+        <div class="p4-pop-form">
+          <button type="button" class="p4-pop-preset-btn" data-pcmd="refLinePresetY1">＋ 一键添加 Y = 1.0 基准虚线</button>
+          <div class="wb-nb-ctx-sep"></div>
+          <div class="w2-refline-form">
+            <select ${bind('refDraft.axis')}>${(isXY?[['y','Y 轴'],['x','X 轴']]:[['y','Y 轴']]).map(([v,l])=>`<option value="${v}" ${v===(rd.axis||'y')?'selected':''}>${l}</option>`).join('')}</select>
+            <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" ${bind('refDraft.value')} type="number" step="any" value="${esc(rd.value??'1.0')}" placeholder="数值">
+            <select ${bind('refDraft.style')}>${Object.entries(styleLbl).map(([v,l])=>`<option value="${v}" ${v===(rd.style||'dashed')?'selected':''}>${l}</option>`).join('')}</select>
+          </div>
+          <div class="w2-refline-form-row2">
+            <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" ${bind('refDraft.label')} type="text" value="${esc(rd.label||'')}" placeholder="可选标签（如 基准=1）">
+            <select ${bind('refDraft.color')} aria-label="参考线颜色">${[['#64748B','灰蓝'],['#DC2626','红'],['#2563EB','蓝'],['#059669','绿'],['#172033','深墨']].map(([v,l])=>`<option value="${v}" ${v===(rd.color||'#64748B')?'selected':''}>${l}</option>`).join('')}</select>
+            ${pbtn('refLineAdd','+ 添加','primary')}
+          </div>
+        </div>`;
+    }
+    return '';
+  }
+  function syncPrismPopPortal(){
+    if(typeof document==='undefined')return;
+    const kind=ui?.pop;
+    const validView=(ui.group==='graph')||(ui.group==='figure'&&kind==='figMore');
+    if(!kind||state.scene!=='data'||!validView||!selected()){
+      document.getElementById?.('p-ui-popover')?.remove?.();
+      if(ui&&ui.pop)ui.pop=null;
+      return;
+    }
+    const trigId=POP_TRIGGER_IDS[kind]||popTriggerId;
+    const anchorEl=trigId?document.getElementById?.(trigId):null;
+    if(!anchorEl){
+      document.getElementById?.('p-ui-popover')?.remove?.();
+      ui.pop=null;
+      return;
+    }
+    const html=buildPrismPopHtml(kind);
+    if(!html){closePrismPop(false);return;}
+    let pop=document.getElementById?.('p-ui-popover');
+    if(!pop&&document.createElement){
+      pop=document.createElement('div');
+      pop.id='p-ui-popover';
+      document.body?.appendChild?.(pop);
+    }
+    if(!pop)return;
+    pop.className=`p4-popover is-${kind}-pop`;
+    pop.setAttribute?.('role',['styleTpl','view','zoom','figMore'].includes(kind)?'menu':'dialog');
+    pop.setAttribute?.('data-p-pop',kind);
+    pop.innerHTML=html;
+    anchorEl.classList?.add?.('is-open');
+    anchorEl.setAttribute?.('aria-expanded','true');
+    popTriggerId=anchorEl.id||trigId;
+    const fallbackW={palette:296,chartType:276,refLine:324,axisBreak:286,styleTpl:280,view:276,zoom:216,figMore:184}[kind]||268;
+    placeFixedPopover(pop,anchorEl,{align:kind==='zoom'?'left':'right',fallbackW,fallbackH:kind==='figMore'?72:240});
+  }
+  function openPrismPop(kind,anchorEl){
+    if(typeof document==='undefined')return;
+    const wasSame=ui.pop===kind;
+    closeExportMenus();
+    if(wasSame)return;
+    ui.pop=kind;
+    popTriggerId=anchorEl?.id||POP_TRIGGER_IDS[kind]||null;
+    syncPrismPopPortal();
+  }
   function closeExportMenus(){
     ui.exportMenuOpen=false;ui.paperCtxOpen=false;ui.legendCtxOpen=false;
+    sigCtxTarget=null;
     closeBarCtxMenu();
+    closePrismPop(false);
     if(typeof document==='undefined')return;
     document.getElementById?.('p-export-menu')?.remove?.();
     document.getElementById?.('p-paper-ctx-menu')?.remove?.();
     document.getElementById?.('p-paper-ctx-sub')?.remove?.();
     document.getElementById?.('p-legend-ctx-menu')?.remove?.();
+    document.getElementById?.('p-sig-ctx-menu')?.remove?.();
+  }
+  function openSigCtxMenu(pairKey,clientX,clientY){
+    if(typeof document==='undefined'||!document.createElement||!selected()||!pairKey)return;
+    closeExportMenus();
+    sigCtxTarget=pairKey;
+    const ov=(selected().style?.sigOverrides||{})[pairKey]||{};
+    const curMode=ov.labelMode||'auto';
+    const menu=document.createElement('div');
+    menu.id='p-sig-ctx-menu';
+    menu.className='w2-sig-ctx-menu';
+    menu.setAttribute?.('role','menu');
+    menu.innerHTML=`<button type="button" class="prism-export-item ${curMode==='stars'?'is-primary-opt':''}" data-psig-ctx="stars"><span>${curMode==='stars'?'✓ ':''}仅显星号</span></button>
+      <button type="button" class="prism-export-item ${curMode==='p'||curMode==='p_value'?'is-primary-opt':''}" data-psig-ctx="p"><span>${curMode==='p'||curMode==='p_value'?'✓ ':''}显示具体 P 值</span></button>
+      <button type="button" class="prism-export-item ${curMode==='both'?'is-primary-opt':''}" data-psig-ctx="both"><span>${curMode==='both'?'✓ ':''}星号 + P 值</span></button>
+      <div class="wb-nb-ctx-sep"></div>
+      <button type="button" class="prism-export-item" data-psig-ctx="reset"><span>恢复默认位置与样式</span></button>
+      <button type="button" class="prism-export-item" data-psig-ctx="hide"><span>隐藏此括号</span></button>`;
+    document.body?.appendChild?.(menu);
+    const vw=(typeof window!=='undefined'&&window.innerWidth)||1360;
+    const vh=(typeof window!=='undefined'&&window.innerHeight)||900;
+    menu.style.left=`${Math.round(clampNum(clientX,8,Math.max(8,vw-(menu.offsetWidth||188)-8)))}px`;
+    menu.style.top=`${Math.round(clampNum(clientY,8,Math.max(8,vh-(menu.offsetHeight||200)-8)))}px`;
   }
   function openLegendCtxMenu(clientX,clientY){
     if(typeof document==='undefined'||!document.createElement||!selected())return;
@@ -2144,6 +2495,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     menu.className='ps4-legend-ctx-menu';
     menu.setAttribute?.('role','menu');
     menu.innerHTML=Object.entries(LEGEND_POS_OPTS).map(([k,l])=>`<button type="button" class="prism-export-item ${k===cur?'is-primary-opt':''}" data-pleg-ctx="${esc(k)}"><span>${k===cur?'✓ ':''}${esc(l)}</span></button>`).join('')+
+      (cur==='inside'?`<div class="wb-nb-ctx-sep"></div><button type="button" class="prism-export-item" data-pleg-ctx="resetOffset"><span>重置图例位置（自动避让）</span></button>`:'')+
       `<div class="wb-nb-ctx-sep"></div><button type="button" class="prism-export-item" data-pleg-ctx="hide"><span>隐藏图例</span></button>`;
     document.body?.appendChild?.(menu);
     const vw=(typeof window!=='undefined'&&window.innerWidth)||1360;
@@ -2164,6 +2516,8 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     if(existed)return;
     ui.exportMenuOpen=true;
     const dpi=Number(ui.dpi||300)>=450?600:300;
+    const isGraph=ui.group==='graph';
+    const isTransparent=isGraph&&!!selected()?.style?.transparentBg;
     const menu=document.createElement('div');
     menu.id='p-export-menu';
     menu.className='prism-export-menu';
@@ -2176,7 +2530,9 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       <button type="button" class="prism-export-item" data-pexport-cmd="exportSvg"><span>导出 SVG 矢量文件</span></button>
       <button type="button" class="prism-export-item" data-pexport-cmd="exportPdf"><span>导出 PDF 矢量文件</span></button>
       <button type="button" class="prism-export-item" data-pexport-cmd="exportPng"><span>导出 PNG 高清文件</span></button>
+      ${isGraph&&selected()?.analysisId?`<div class="wb-nb-ctx-sep"></div><button type="button" class="prism-export-item" data-pexport-cmd="openMethods"><span>生成论文统计描述（Methods & 图注）…</span></button>`:''}
       <div class="wb-nb-ctx-sep"></div>
+      ${isGraph?`<label class="prism-export-check"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="checkbox" data-pexport-transparent="1" ${isTransparent?'checked':''}><span>透明背景导出（贴深色 PPT 无白块）</span></label>`:''}
       <div class="prism-export-dpi-row"><span>清晰度</span><span class="prism-export-dpi-seg" role="group" aria-label="导出清晰度"><button type="button" data-pexport-dpi="300" class="${dpi===300?'is-active':''}">300 DPI</button><button type="button" data-pexport-dpi="600" class="${dpi===600?'is-active':''}">600 DPI</button></span></div>`;
     document.body?.appendChild?.(menu);
     const ar=anchorEl?.getBoundingClientRect?.()||{left:960,right:1040,bottom:96,top:68};
@@ -2239,37 +2595,40 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     const dpi=Number(ui.dpi||300)>=450?600:300;
     const widthMm=isFig?Number(obj?.widthMm||175):(isNaN(ui.width)?Number(ui.custom||85):Number(ui.width||85));
     const baseName=(isFig?obj?.title:obj?.style?.title)||'prism-figure';
-    let svgText=normalizeExportSvg(ui.svg);
+    const isTransparent=!isFig&&!!obj?.style?.transparentBg;
     if(kind==='exportSvg'){
-      const result=isFig?await call('prism.figure.export_svg',{figureId:ui.id}):
-        await call('prism.graph.export_svg',{graphId:ui.id,...(ui.width==='px'?{widthPx:num('custom')}:{widthMm:ui.width==='mm'?num('custom'):Number(ui.width)})});
+      const result=isFig?await call('prism.figure.export_svg',{figureId:ui.id,transparent:isTransparent}):
+        await call('prism.graph.export_svg',{graphId:ui.id,transparent:isTransparent,...(ui.width==='px'?{widthPx:num('custom')}:{widthMm:ui.width==='mm'?num('custom'):Number(ui.width)})});
       const savedPath=result.savedPath||result.path;
       const fileName=savedPath.split('/').pop();
       here.path=savedPath;
       here.lastExport={savedPath,relativePath:result.relativePath||'exports/'+fileName,fileName,format:'svg'};
       here.modal=null;toast('已导出 '+here.path);render();return;
     }
-    if(!svgText){
-      const rendered=isFig?await call('prism.figure.export_svg',{figureId:ui.id,writeToProject:false}):
-        await call('prism.graph.render',{graphId:ui.id});
+    // Always fetch clean paper/transparent SVG for export/clipboard (never leak dark_preview canvas!).
+    let svgText=normalizeExportSvg(ui.svg);
+    const needsFreshExportSvg=!svgText||(!isFig&&(isDarkPreviewTheme(obj?.style)||isTransparent));
+    if(needsFreshExportSvg){
+      const rendered=isFig?await call('prism.figure.export_svg',{figureId:ui.id,writeToProject:false,transparent:isTransparent}):
+        await call('prism.graph.export_svg',{graphId:ui.id,writeToProject:false,transparent:isTransparent});
       svgText=normalizeExportSvg(rendered.svg||'');
     }
     const {vw,vh,aspect}=svgViewBoxAspect(svgText);
     if(kind==='copyVector'){
-      const pngDataUrl=await rasterizeSvgPng(svgText,widthMm,dpi);
-      const res=await call('host.copyToClipboard',{mode:'vector',svgText,pngBase64:pngDataUrl||'',dpi,width:vw,height:vh,widthMm,aspect});
+      const pngDataUrl=await rasterizeSvgPng(svgText,widthMm,dpi,isTransparent);
+      const res=await call('host.copyToClipboard',{mode:'vector',svgText,pngBase64:pngDataUrl||'',dpi,width:vw,height:vh,widthMm,aspect,transparent:isTransparent});
       if(res?.copied)toast('已复制矢量图到剪贴板，可直接 ⌘V 粘贴到 Adobe Illustrator（可编辑）或 PPT');
       return;
     }
     if(kind==='copyBitmap'||kind==='copyPng'){
-      const pngDataUrl=await rasterizeSvgPng(svgText,widthMm,dpi);
+      const pngDataUrl=await rasterizeSvgPng(svgText,widthMm,dpi,isTransparent);
       if(!pngDataUrl){toast('当前环境不支持离屏位图复制，请改用「导出 PNG」');return;}
-      const res=await call('host.copyToClipboard',{mode:'bitmap',pngBase64:pngDataUrl,dpi,width:vw,height:vh,widthMm,aspect});
+      const res=await call('host.copyToClipboard',{mode:'bitmap',pngBase64:pngDataUrl,dpi,width:vw,height:vh,widthMm,aspect,transparent:isTransparent});
       if(res?.copied)toast(`已复制 ${dpi} DPI 高清位图到剪贴板，可直接 ⌘V 粘贴到 PPT / Word`);
       return;
     }
     if(kind==='exportPng'){
-      const dataBase64=await rasterizeSvgPng(svgText,widthMm,dpi);
+      const dataBase64=await rasterizeSvgPng(svgText,widthMm,dpi,isTransparent);
       const res=await call('export.save_asset',{projectId,format:'png',name:baseName,dpi,widthMm,svg:svgText,dataBase64});
       here.path=res.savedPath;here.lastExport=res;
       toast(`已导出 ${res.fileName}（${res.dpi} DPI · ${res.widthPx}×${res.heightPx} px）`);
@@ -2278,7 +2637,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     if(kind==='exportPdf'){
       let pdfBase64='';
       try{
-        const nativePdf=await call('host.exportPdfFromSvg',{svg:svgText,widthMm,aspect});
+        const nativePdf=await call('host.exportPdfFromSvg',{svg:svgText,widthMm,aspect,transparent:isTransparent});
         pdfBase64=nativePdf?.pdfBase64||nativePdf?.dataBase64||'';
       }catch(err){
         ui.error='矢量 PDF 生成失败：'+errorText(err);
@@ -2300,9 +2659,14 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     const t=table(),obj=selected(),parts=arg.split(':'),[i,j]=parts.map(Number);
     if(cmd==='nav'||cmd==='insp'){
       if(cmd==='insp'&&['table','legacy'].includes(viewKey()))return;
+      if(cmd==='insp')ui.inspAutoCollapsed=false;
       const narrow=window.matchMedia?.('(max-width:980px)').matches;
       ui.css[cmd]=ui.css[cmd]?'':'is-'+cmd+(narrow?'-drawer-open':'-collapsed');
       if(narrow)ui.css[cmd==='nav'?'insp':'nav']='';
+    }else if(cmd==='toggleAssump'){
+      ui.assumpExpanded=!ui.assumpExpanded;render();return;
+    }else if(cmd==='sigFilter'){
+      ui.sigFilter=['sig','ctrl'].includes(arg)?arg:'all';render();return;
     }else if(cmd==='modal'||cmd==='close'){
       ui.ctx=null;ui.colorPicker=null;ui.modal=cmd==='close'?null:(arg||null);
       if(ui.modal==='import'){
@@ -2376,6 +2740,42 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       ui.ctx=null;ui.legacy=true;ui.legacyOpen=true;
       if(cmd==='legacy')state.gridRole='experiment';
       return configureStats({source:cmd==='legacy'?'workbook':'image',keepBinding:true});
+    }else if(cmd==='excelPickFiles'){
+      if(typeof window!=='undefined'&&window.webkit?.messageHandlers?.labarchive){
+        try{
+          const out=await call('host.importDataFiles',{mode:'prism',strategy:ui.excelStrategy||'timepoint_merge',tableName:(ui.excelTableName||'').trim(),autoAnalyze:true,autoGraph:true,openGraph:false});
+          if(out?.workspace){
+            w=out.workspace;
+            const firstTid=out.tableIds?.[0];
+            if(firstTid)choose('table',firstTid);
+            ui.modal=null;ui.excelQueuedFiles=[];ui.excelTableName='';
+            render();
+            toast(`已导入 ${out.tables?.length||1} 张 Prism 数据表`);
+          }
+        }catch(err){if(err?.reason!=='user_cancelled')ui.error=err?.message||'导入失败';render();}
+        return;
+      }
+      const finp=$('p-excel-file-input');
+      if(finp){finp.value='';finp.click();}
+      return;
+    }else if(cmd==='excelCommit'){
+      const queued=Array.isArray(ui.excelQueuedFiles)?ui.excelQueuedFiles:[];
+      if(!queued.length){ui.error='请先选择至少 1 个 Excel / CSV 文件';render();return;}
+      const out=await call('table.import_spreadsheets',{
+        files:queued,
+        strategy:ui.excelStrategy||'timepoint_merge',
+        tableName:(ui.excelTableName||'').trim()||undefined,
+        autoAnalyze:true,autoGraph:true,openGraph:false
+      });
+      if(out?.workspace){
+        w=out.workspace;
+        const firstTid=out.tableIds?.[0];
+        if(firstTid)choose('table',firstTid);
+      }
+      ui.modal=null;ui.excelQueuedFiles=[];ui.excelTableName='';ui.error='';
+      render();
+      toast(`已导入 ${out?.tables?.length||1} 张 Prism 数据表`);
+      return;
     }else if(cmd==='create'){
       if(arg==='column_summary')return mutate('prism.table.create',{kind:'column',entryFormat:'mean_sd_n',name:'汇总表 '+(w.tables.length+1)});
       if(arg==='contingency')return mutate('prism.table.create',{kind:'contingency',name:'列联表 '+(w.tables.length+1),rowLabels:['处理组','对照组'],groups:[{name:'阳性'},{name:'阴性'}]});
@@ -2476,6 +2876,14 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       if(ui.inspectorTarget==='chart')ui.selectedGroupId=null;
     }else if(cmd==='seriesScope'){
       ui.seriesScope=arg==='all'?'all':'single';
+      if(ui.seriesScope==='single'){
+        ui.inspectorTarget='series';
+        if(!ui.selectedGroupId&&table()){
+          const tCur=table(),isXYCur=tCur.kind==='xy';
+          const firstCol=tCur.columns.find((c,idx)=>!(isXYCur&&idx===0));
+          if(firstCol){ui.selectedGroupId=firstCol[2];ui.selectedGroupName=firstCol[3]||'';}
+        }
+      }
     }else if(cmd==='toggleGroupFold'){
       ui.groupFoldOpen=!ui.groupFoldOpen;
     }else if(cmd==='grpMove'){
@@ -2554,6 +2962,70 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       ui.modal=null;
       toast(`已将外观样式套用到 ${targets.length} 张图表（标题与数据已保留）`);
       if(srcId===ui.id){await preview();}
+    }else if(cmd==='methodsOpen'){
+      const aid=ui.group==='analysis'?ui.id:(ui.group==='graph'?obj?.analysisId:null);
+      const gid=ui.group==='graph'?ui.id:null;
+      if(!aid)throw Error('请先运行统计分析后再生成论文描述');
+      ui.methodsReport=await call('reports.methods_text',{analysisId:aid,graphId:gid});
+      ui.modal='methods';
+    }else if(cmd==='methodsLang'){
+      ui.methodsLang=arg==='zh'?'zh':'en';
+    }else if(cmd==='methodsCopy'){
+      const lang=ui.methodsLang==='zh'?'zh':'en';
+      const txt=ui.methodsReport?.[lang]?.[arg||'combined']||'';
+      if(!txt)return;
+      await writeClipboardText(txt,ev);
+      const lbl=arg==='methods'?'Methods 统计描述':(arg==='legend'?'图注（Figure Legend）':'完整 Methods + 图注');
+      toast(`已复制${lang==='en'?'英文':'中文'} ${lbl} 到剪贴板`);
+      return;
+    }else if(cmd==='tplSaveOpen'){
+      if(!obj||ui.group!=='graph')throw Error('请先选中一张科研图表');
+      ui.tplNameDraft=ui.tplNameDraft||`${obj.name||'课题组'} 样式模板`;
+      ui.modal='saveTemplate';
+    }else if(cmd==='tplSaveConfirm'){
+      if(!obj||ui.group!=='graph')throw Error('请先选中一张科研图表');
+      const rawName=String($('p-tpl-name')?.value??ui.tplNameDraft??'').trim();
+      if(!rawName)throw Error('请输入模板名称');
+      const snap={};
+      for(const [k,v] of Object.entries(obj.style||{})){
+        if(STYLE_WAND_SKIP.has(k)||k==='previewTheme')continue;
+        if(k==='yAxis'){snap.yAxis={scale:v?.scale||'linear',tickDecimals:v?.tickDecimals??'auto'};continue;}
+        snap[k]=JSON.parse(JSON.stringify(v));
+      }
+      const out=await call('presets.templates.save',{name:rawName,style:snap});
+      state.userPresets=out.presets||state.userPresets;
+      ui.tplNameDraft='';
+      ui.modal='templateLib';
+      toast(`已保存跨项目模板「${rawName}」`);
+    }else if(cmd==='tplLibOpen'){
+      try{state.userPresets=await call('presets.get');}catch(_){}
+      ui.modal='templateLib';
+    }else if(cmd==='tplApplyOne'){
+      const tpl=(state.userPresets?.graphTemplates||[]).find(x=>x.id===arg);
+      if(!tpl||!obj||ui.group!=='graph')throw Error('未找到模板或目标图表');
+      await call('prism.graph.update_style',{graphId:ui.id,style:tpl.style});
+      w=await call('prism.workspace');
+      ui.modal=null;
+      toast(`已将模板「${tpl.name}」套用到当前图表（标题与数据已保留）`);
+      await preview();
+      return;
+    }else if(cmd==='tplApplyAll'){
+      const tpl=(state.userPresets?.graphTemplates||[]).find(x=>x.id===arg);
+      if(!tpl)throw Error('未找到该模板');
+      const graphs=w.graphs||[];
+      if(!graphs.length)throw Error('当前项目没有可套用的图表');
+      for(const g of graphs){
+        await call('prism.graph.update_style',{graphId:g.graphId,style:tpl.style});
+      }
+      w=await call('prism.workspace');
+      ui.modal=null;
+      toast(`已将模板「${tpl.name}」套用到本项目全部 ${graphs.length} 张图表（标题与数据已保留）`);
+      if(ui.group==='graph')await preview();
+      return;
+    }else if(cmd==='tplDelete'){
+      const out=await call('presets.templates.delete',{id:arg});
+      state.userPresets=out.presets||state.userPresets;
+      toast('已删除图表模板');
     }else if(cmd==='palDelColor'){
       if(ui.paletteDraft&&ui.paletteDraft.colors.length>1){ui.paletteDraft.colors.splice(Number(arg),1);ui.colorPicker=null;}
     }else if(cmd==='palSave'){
@@ -2572,7 +3044,42 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       if(obj&&obj.style.palette===arg)return style({palette:fallback});
     }else if(cmd==='range')return style({yAxis:{mode:'manual',min:num('min'),max:num('max'),step:num('step')}});
     else if(cmd==='xrange')return style({xAxis:{mode:'manual',min:num('xmin'),max:num('xmax')}});
-    else if(cmd==='dark')return style({previewTheme:obj.style.previewTheme==='dark'?'paper':'dark'});
+    else if(cmd==='dark')return style({previewTheme:isDarkPreviewTheme(obj.style)?'paper':'dark_preview'});
+    else if(cmd==='grayscale'){ui.grayscalePreview=!ui.grayscalePreview;render();return;}
+    else if(cmd==='toggleTransparentBg')return style({transparentBg:!obj?.style?.transparentBg});
+    else if(cmd==='refLinePresetY1'){
+      if(!obj)return;
+      const cur=Array.isArray(obj.style.referenceLines)?[...obj.style.referenceLines]:[];
+      if(!cur.some(r=>r.axis==='y'&&Math.abs(Number(r.value)-1.0)<1e-9)){
+        cur.push({axis:'y',value:1.0,style:'dashed',color:'#64748B',width:1.2,label:'Y = 1.0'});
+      }
+      toast('已添加 Y = 1.0 基准虚线');
+      return style({referenceLines:cur});
+    }else if(cmd==='refLineAdd'){
+      if(!obj)return;
+      const rd=ui.refDraft||{axis:'y',value:'1.0',style:'dashed',color:'#64748B',label:''};
+      const vNum=Number(rd.value);
+      if(!Number.isFinite(vNum))throw Error('请输入有效的参考线数值');
+      const cur=Array.isArray(obj.style.referenceLines)?[...obj.style.referenceLines]:[];
+      cur.push({axis:rd.axis==='x'?'x':'y',value:vNum,style:rd.style||'dashed',color:rd.color||'#64748B',width:1.2,label:String(rd.label||'').trim()});
+      return style({referenceLines:cur});
+    }else if(cmd==='refLineDel'){
+      if(!obj)return;
+      const idx=Number(arg);
+      const cur=Array.isArray(obj.style.referenceLines)?obj.style.referenceLines.filter((_,k2)=>k2!==idx):[];
+      return style({referenceLines:cur});
+    }else if(cmd==='sigOvMode'){
+      const idxC=arg.lastIndexOf(':');
+      const pk=arg.slice(0,idxC),mode=arg.slice(idxC+1);
+      if(!pk)return;
+      const curMode=obj?.style?.sigOverrides?.[pk]?.labelMode;
+      return style({sigOverrides:{[pk]:{labelMode:curMode===mode?'auto':mode,hidden:false}}});
+    }else if(cmd==='sigOvReset'){
+      if(!arg)return;
+      return style({sigOverrides:{[arg]:null}});
+    }else if(cmd==='resetAllSigOverrides'){
+      return style({sigOverrides:{},sigOffsetY:0.0});
+    }
     else if(cmd==='zoom'){
       if(!i){ui.zoomMode='fit';ui.zoom=0;applyAutoFit();return;}
       ui.zoomMode='manual';ui.zoom=clampNum(i,0.25,4.0);
@@ -2673,6 +3180,16 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     }else if(key==='palLabel'){
       if(ui.paletteDraft)ui.paletteDraft.label=String(v||'');
       return;
+    }else if(key==='tplNameDraft'){
+      ui.tplNameDraft=String(v||'');
+      return;
+    }else if(key==='excelStrategy'){
+      ui.excelStrategy=String(v||'timepoint_merge');
+      render();
+      return;
+    }else if(key==='excelTableName'){
+      ui.excelTableName=String(v||'');
+      return;
     }else if(key.startsWith('syncMetric:')){
       const mk=key.slice(11),mode=ui.mode||w.imageSourceMeta?.modes?.[0];
       const cur=new Set(ui.syncSelected?.mode===mode?ui.syncSelected.metrics:defaultSyncMetrics(mode));
@@ -2696,6 +3213,15 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       const gid=key.slice(11),cur=new Set(ui.wandTargets||[]);
       if(v)cur.add(gid);else cur.delete(gid);
       ui.wandTargets=[...cur];
+    }else if(key==='selectedSeries'){
+      const gid=String(v||'');
+      ui.selectedGroupId=gid||null;
+      ui.selectedGroupName=(t&&gid)?(t.columns.find(c=>c[2]===gid)?.[3]||''):'';
+      ui.inspectorTarget='series';
+      ui.inspectorTab='series';
+      ui.seriesScope='single';
+      render();
+      return;
     }else if(key.startsWith('sr.')){
       const sub=key.slice(3),gid=ui.selectedGroupId;
       if(!gid)return;
@@ -2717,8 +3243,17 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     }else if(key==='s.barBaseline'){
       if(v==null||!Number.isFinite(Number(v)))return;
       return style({barBaseline:Number(v)});
+    }else if(key.startsWith('refDraft.')){
+      const sub=key.slice(9);
+      ui.refDraft={...(ui.refDraft||{axis:'y',value:'1.0',style:'dashed',color:'#64748B',label:''}),[sub]:v};
+      return;
     }else if(group==='s')return style({[k]:v},k==='title'?{name:v}:{});
-    else if(group==='sig')return style({significanceVisibility:{[k]:v}});
+    else if(group==='sig'){
+      const cid=key.slice(4);
+      const patch={significanceVisibility:{[cid]:v}};
+      if(v&&selected()?.style?.sigOverrides?.[cid]?.hidden)patch.sigOverrides={[cid]:{hidden:false}};
+      return style(patch);
+    }
     else if(group==='f'||group==='l')return updateFig('update_meta',group==='l'?{labelStyle:{[k]:v}}:{[k]:['widthMm','heightMm','gapMm','marginMm'].includes(k)?Number(v):(k==='fontFamily'?v||null:v)});
     else if(group==='slot')return updateFig(v?'assign_slot':'clear_slot',{slotId:k,graphId:v});
     else if(key==='preset')return updateFig('set_preset',{preset:v});
@@ -2753,11 +3288,21 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     render();
   }
   document.addEventListener('click',event=>{
+    const sigCtxBtn=event.target.closest?.('[data-psig-ctx]');
+    if(sigCtxBtn&&sigCtxTarget&&selected()){
+      const act=sigCtxBtn.dataset.psigCtx,pk=sigCtxTarget;
+      closeExportMenus();
+      if(act==='hide')return enqueue(()=>style({sigOverrides:{[pk]:{hidden:true}}}));
+      if(act==='reset')return enqueue(()=>style({sigOverrides:{[pk]:null}}));
+      if(act==='stars'||act==='p'||act==='both')return enqueue(()=>style({sigOverrides:{[pk]:{labelMode:act,hidden:false}}}));
+      return;
+    }
     const legCtxBtn=event.target.closest?.('[data-pleg-ctx]');
     if(legCtxBtn&&selected()){
       const pos=legCtxBtn.dataset.plegCtx;
       closeExportMenus();
       if(pos==='hide')return enqueue(()=>style({legendOn:false}));
+      if(pos==='resetOffset')return enqueue(()=>style({legendOn:true,legendPosition:'inside',legendOffsetX:0,legendOffsetY:0}));
       return enqueue(()=>style({legendOn:true,legendPosition:pos}));
     }
     const barApplyBtn=event.target.closest?.('[data-pbar-apply]');
@@ -2837,16 +3382,20 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     if(expItem){
       const k=expItem.dataset.pexportCmd;
       closeExportMenus();
+      if(k==='openMethods')return enqueue(()=>command('methodsOpen','',event));
       return enqueue(()=>runExportAction(k));
     }
     const el=event.target.closest?.('[data-pcmd]');
     if(el&&!el.disabled){
       if(el.dataset.pcmd==='exportMenu'){openExportDropdown(el);return;}
-      closeExportMenus();
+      if(el.dataset.pcmd==='popToggle'){openPrismPop(el.dataset.arg,el);return;}
+      const keepPopOpen=ui.pop==='view'&&['dark','grayscale','toggleTransparentBg'].includes(el.dataset.pcmd);
+      if(!keepPopOpen)closeExportMenus();
       if(ui.ctx&&!event.target.closest?.('#p-ctx-menu')&&!['itemMenu','colMenu'].includes(el.dataset.pcmd))ui.ctx=null;
       return enqueue(()=>command(el.dataset.pcmd,el.dataset.arg||'',event));
     }
-    if(!event.target.closest?.('#p-export-menu')&&!event.target.closest?.('#p-paper-ctx-menu')&&!event.target.closest?.('#p-paper-ctx-sub')&&!event.target.closest?.('#p-bar-ctx-menu')&&!event.target.closest?.('#p-bar-ctx-sub')&&!event.target.closest?.('#p-legend-ctx-menu'))closeExportMenus();
+    if(event.target.closest?.('#p-ui-popover'))return;
+    if(!event.target.closest?.('#p-export-menu')&&!event.target.closest?.('#p-paper-ctx-menu')&&!event.target.closest?.('#p-paper-ctx-sub')&&!event.target.closest?.('#p-bar-ctx-menu')&&!event.target.closest?.('#p-bar-ctx-sub')&&!event.target.closest?.('#p-legend-ctx-menu')&&!event.target.closest?.('#p-sig-ctx-menu'))closeExportMenus();
     if(ui.ctx&&!event.target.closest?.('#p-ctx-menu')){ui.ctx=null;render();}
   });
   document.addEventListener('pointerover',event=>{
@@ -2920,6 +3469,11 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     const key=el?.dataset?.pfield;
     if(!key)return;
     if(key==='palLabel'&&ui.paletteDraft){ui.paletteDraft.label=el.value;return;}
+    if(key.startsWith('refDraft.')){
+      const sub=key.slice(9);
+      ui.refDraft={...(ui.refDraft||{axis:'y',value:'1.0',style:'dashed',color:'#64748B',label:''}),[sub]:el.value};
+      return;
+    }
     if(key.startsWith('palHex:')&&ui.paletteDraft){
       const idx=Number(key.split(':')[1]);
       if(/^#[0-9a-fA-F]{6}$/.test(el.value.trim())){
@@ -2980,6 +3534,23 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
   document.addEventListener('change',e=>{
     const el=e.target,key=el.dataset?.pfield;
     if(e.isComposing)return;
+    if(el.id==='p-excel-file-input'){
+      const files=Array.from(el.files||[]);
+      if(!files.length)return;
+      Promise.all(files.map(async f=>{
+        const buf=await f.arrayBuffer();
+        const bytes=new Uint8Array(buf);
+        let bin='';const chunk=0x8000;
+        for(let i=0;i<bytes.length;i+=chunk)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));
+        return {name:f.name,contentBase64:btoa(bin)};
+      })).then(list=>{
+        ui.excelQueuedFiles=list;ui.error='';render();
+      }).catch(err=>{ui.error=err?.message||'读取文件失败';render();});
+      return;
+    }
+    if(el.dataset?.pexportTransparent){
+      return enqueue(()=>style({transparentBg:!!el.checked}));
+    }
     if(el.dataset?.pcell&&el.dataset.committed!==el.value)return commit(el);
     if(el.dataset?.prename&&ui.renaming)return enqueue(()=>commitRename(el.dataset.prename,el.value));
     if(key){
@@ -3042,8 +3613,9 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     enqueue(()=>cutRange(selRange(table()),e));
   });
   document.addEventListener('paste',e=>{
-    const text=e.clipboardData?.getData('text/plain');
-    if(e.target.dataset?.pcell&&(!ui.sel.editing||/[\n\r\t]/.test(text))){
+    if(state.scene!=='data')return;
+    const text=e.clipboardData?.getData?.('text/plain')||'';
+    if(e.target?.dataset?.pcell&&(!ui.sel.editing||/[\n\r\t]/.test(text))){
       e.preventDefault();return enqueue(()=>pasteAtSelection(text,e));
     }
   });
@@ -3068,7 +3640,16 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       ui.ctx={scope:'cell',row:r,col:c,x:e.clientX,y:e.clientY};render();return;
     }
     if((ui.group==='graph'||ui.group==='figure')&&!ui.canvasEdit&&e.target.closest?.('.prism-paper-canvas')){
-      const legNode=ui.group==='graph'?e.target.closest?.('[data-role="legend"]'):null;
+      const sigHandle=ui.group==='graph'?(e.target.closest?.('[data-direct-handle="sig-single-bracket"]')||e.target.closest?.('[data-pair-key]')):null;
+      if(sigHandle){
+        const pk=sigHandle.dataset?.pairKey||sigHandle.getAttribute?.('data-pair-key')||'';
+        if(pk){
+          e.preventDefault();
+          openSigCtxMenu(pk,e.clientX,e.clientY);
+          return;
+        }
+      }
+      const legNode=ui.group==='graph'?(e.target.closest?.('[data-legend-drag]')||e.target.closest?.('[data-role="legend"]')):null;
       if(legNode){
         e.preventDefault();
         openLegendCtxMenu(e.clientX,e.clientY);
@@ -3096,6 +3677,9 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       if(e.key==='Escape'){e.preventDefault();ui.renaming=null;render();return;}
       if(e.key==='Enter'){e.preventDefault();return enqueue(()=>commitRename(el.dataset.prename,el.value));}
       return;
+    }
+    if(e.key==='Escape'&&ui.pop){
+      e.preventDefault();closePrismPop(true);return;
     }
     if(e.key==='Escape'&&(ui.exportMenuOpen||ui.paperCtxOpen||ui.legendCtxOpen||ui.colorPicker||ui.modal||ui.ctx||ui.outlierOpen)){
       closeExportMenus();
@@ -3173,14 +3757,42 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       const st=selected().style;
       if(legG&&geo&&beginDrag(e,legHandle,completed=>{
         const d=legendDrag;legendDrag=null;
+        canvas?.classList?.remove('is-direct-dragging');
+        legHandle.classList?.remove('is-dragging');
+        hideDirectPill();
         if(completed&&d?.moved){
           void enqueue(()=>style({legendOffsetX:d.nextX,legendOffsetY:d.nextY}));
         }else if(d?.legG){
           if(d.prevTransform!=null)d.legG.setAttribute('transform',d.prevTransform);
           else d.legG.removeAttribute?.('transform');
+          if(d.legHandle){
+            d.legHandle.style.left=`${d.origLeft.toFixed(1)}px`;
+            d.legHandle.style.top=`${d.origTop.toFixed(1)}px`;
+          }
         }
       })){
-        legendDrag={id:e.pointerId,legG,geo,startX:e.clientX,startY:e.clientY,baseX:Number(st.legendOffsetX||0),baseY:Number(st.legendOffsetY||0),prevTransform:legG.getAttribute?.('transform'),nextX:0,nextY:0,moved:false};
+        canvas?.classList?.add('is-direct-dragging');
+        legHandle.classList?.add('is-dragging');
+        const legRectEl=legG.querySelector?.('rect');
+        let bx=0,by=0,bw=124,bh=60;
+        if(legRectEl){
+          bx=Number(legRectEl.getAttribute?.('x'))||0;
+          by=Number(legRectEl.getAttribute?.('y'))||0;
+          bw=Number(legRectEl.getAttribute?.('width'))||124;
+          bh=Number(legRectEl.getAttribute?.('height'))||60;
+        }else if(typeof legG.getBBox==='function'){
+          try{const bb=legG.getBBox();bx=bb.x;by=bb.y;bw=bb.width;bh=bb.height;}catch(_){}
+        }
+        const minStepX=Math.min(0,6-bx),maxStepX=Math.max(0,geo.vbW-bw-6-bx);
+        const minStepY=Math.min(0,6-by),maxStepY=Math.max(0,geo.vbH-bh-6-by);
+        const origLeft=parseFloat(legHandle.style.left)||0;
+        const origTop=parseFloat(legHandle.style.top)||0;
+        legendDrag={
+          id:e.pointerId,legG,legHandle,geo,startX:e.clientX,startY:e.clientY,
+          baseX:Number(st.legendOffsetX||0),baseY:Number(st.legendOffsetY||0),
+          minStepX,maxStepX,minStepY,maxStepY,origLeft,origTop,
+          prevTransform:legG.getAttribute?.('transform'),nextX:Number(st.legendOffsetX||0),nextY:Number(st.legendOffsetY||0),moved:false,
+        };
       }
       return;
     }
@@ -3277,6 +3889,12 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
               if(d.snap.sigTransform!=null)d.sigG.setAttribute('transform',d.snap.sigTransform);
               else d.sigG.removeAttribute?.('transform');
             }
+            if(d.pairEls){
+              for(const pe of d.pairEls){
+                if(pe.prevTransform!=null)pe.el.setAttribute('transform',pe.prevTransform);
+                else pe.el.removeAttribute?.('transform');
+              }
+            }
             const sl=$('p-s.barWidthPct');if(sl&&d.snap.barSliderVal!=null)sl.value=d.snap.barSliderVal;
             const pv=$('pv-s-barWidthPct');if(pv&&d.snap.barReadoutTxt!=null)pv.textContent=d.snap.barReadoutTxt;
           }
@@ -3295,6 +3913,8 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
           if(Object.keys(patch).length)void enqueue(()=>style(patch));
         }else if(d.kind==='sig-bracket'){
           if(d.nextSigY!=null)void enqueue(()=>style({sigOffsetY:d.nextSigY}));
+        }else if(d.kind==='sig-single-bracket'){
+          if(d.pairKey&&d.nextPairDy!=null)void enqueue(()=>style({sigOverrides:{[d.pairKey]:{dy:d.nextPairDy}}}));
         }
       })){
         canvas?.classList?.add('is-direct-dragging');
@@ -3307,6 +3927,9 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
           el,x:Number(el.getAttribute('x')),w:Number(el.getAttribute('width')),cx:Number(el.getAttribute('x'))+Number(el.getAttribute('width'))/2
         }));
         const sigG=svg.querySelector?.('g[data-role="sig-brackets"]');
+        const pairKey=kind==='sig-single-bracket'?(dHandle.dataset.pairKey||''):'';
+        const pairEls=pairKey?Array.from(sigG?.querySelectorAll?.('[data-pair-key]')||[]).filter(el=>el.getAttribute?.('data-pair-key')===pairKey).map(el=>({el,prevTransform:el.getAttribute?.('transform')})):null;
+        const basePairDy=pairKey?Number(st.sigOverrides?.[pairKey]?.dy||0):0;
         const snap={
           bars:bars.map(b=>({el:b.el,x:b.el.getAttribute('x'),width:b.el.getAttribute('width')})),
           x2:xAxis?xAxis.getAttribute('x2'):null,
@@ -3318,7 +3941,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
         directDrag={
           id:e.pointerId,kind,svg,geo,startX:e.clientX,startY:e.clientY,moved:false,
           basePct:Number(st.barWidthPct??62),basePlotW,basePlotH,
-          baseSigY:Number(st.sigOffsetY||0),
+          baseSigY:Number(st.sigOffsetY||0),pairKey,pairEls,basePairDy,nextPairDy:null,
           baseX2:xAxis?Number(xAxis.getAttribute('x2')):null,
           baseY1:yAxis?Number(yAxis.getAttribute('y1')):null,
           xAxis,yAxis,bars,sigG,snap,
@@ -3351,11 +3974,21 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
   document.addEventListener('pointermove',e=>{
     if(legendDrag&&legendDrag.id===e.pointerId){
       const d=legendDrag;
-      const dx=(e.clientX-d.startX)/d.geo.sx,dy=(e.clientY-d.startY)/d.geo.sy;
-      if(Math.hypot(dx,dy)>=1)d.moved=true;
-      d.nextX=Math.round(clampNum(d.baseX+dx,-400,400));
-      d.nextY=Math.round(clampNum(d.baseY+dy,-400,400));
-      d.legG.setAttribute('transform',`translate(${(d.nextX-d.baseX).toFixed(1)} ${(d.nextY-d.baseY).toFixed(1)})`);
+      const rawDx=(e.clientX-d.startX)/d.geo.sx,rawDy=(e.clientY-d.startY)/d.geo.sy;
+      if(Math.hypot(rawDx,rawDy)>=1)d.moved=true;
+      const stepX=clampNum(rawDx,d.minStepX,d.maxStepX);
+      const stepY=clampNum(rawDy,d.minStepY,d.maxStepY);
+      const nextX=Math.round(clampNum(d.baseX+stepX,-800,800));
+      const nextY=Math.round(clampNum(d.baseY+stepY,-800,800));
+      const appliedDx=nextX-d.baseX,appliedDy=nextY-d.baseY;
+      d.nextX=nextX;
+      d.nextY=nextY;
+      d.legG.setAttribute('transform',`translate(${appliedDx.toFixed(1)} ${appliedDy.toFixed(1)})`);
+      if(d.legHandle){
+        d.legHandle.style.left=`${(d.origLeft+appliedDx*d.geo.sx).toFixed(1)}px`;
+        d.legHandle.style.top=`${(d.origTop+appliedDy*d.geo.sy).toFixed(1)}px`;
+      }
+      showDirectPill(`图例偏移 (${nextX>=0?'+':''}${nextX}, ${nextY>=0?'+':''}${nextY})`,e.clientX,e.clientY);
       return;
     }
     if(directDrag&&directDrag.id===e.pointerId){
@@ -3394,6 +4027,12 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
         d.nextSigY=nextY;
         if(d.sigG)d.sigG.setAttribute('transform',`translate(0 ${(nextY-d.baseSigY).toFixed(1)})`);
         showDirectPill(`显著性偏移 ${nextY>=0?'+':''}${nextY} px`,e.clientX,e.clientY);
+      }else if(d.kind==='sig-single-bracket'){
+        const nextDy=Math.round(clampNum(d.basePairDy+dySvg,-160,160));
+        d.nextPairDy=nextDy;
+        const delta=(nextDy-d.basePairDy).toFixed(1);
+        for(const pe of (d.pairEls||[]))pe.el.setAttribute('transform',`translate(0 ${delta})`);
+        showDirectPill(`单条括号微调 ${nextDy>=0?'+':''}${nextDy} px`,e.clientX,e.clientY);
       }
       return;
     }
@@ -3493,11 +4132,15 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       const t=table();
       if(!t)return '尚未建表';
       const rg=selRange(t);
+      const isSummary=t.entryFormat==='mean_sd_n';
+      const emptyCnt=Math.max(0,t.rowCount*(t.columns?.length||0)-t.validCount-t.excludedCount-(t.textCount||0));
       if(rg.multi){
-        const st=computeSelectionStats(t,rg);
-        return st.count?`选区 ${st.count} 项 · 均值 ${fmtCell(st.mean)}`:`${t.name} · 有效 ${t.validCount} · 排除 ${t.excludedCount}`;
+        const values=selectionValues(t,rg);
+        const key=values.length>=2?JSON.stringify([t.tableId,t.documentVersion,rg,values]):'';
+        const st=(key&&selectionJob?.key===key)?selectionJob.result:null;
+        return st?.count?`选区 ${st.count} 项 · 均值 ${fmtCell(st.mean,t?.source?.unit||'')} · 求和 ${fmtCell(st.sum,t?.source?.unit||'')} · ${t.name}`:`${t.name} · 有效 ${t.validCount} · 排除 ${t.excludedCount} · 空 ${emptyCnt}`;
       }
-      return `${t.name} · 有效 ${t.validCount} · 排除 ${t.excludedCount}`;
+      return `${t.name} · ${isSummary?'汇总直录 · ':''}有效 ${t.validCount} · 排除 ${t.excludedCount} · 空 ${emptyCnt}`;
     }
     if(ui?.group==='analysis'&&ui?.id){
       const a=get('analysis',ui.id);
@@ -3582,5 +4225,14 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     ui.legacy=false;
     return preview();
   }
-  return {load,reset,active,render:paint,bindingStatus,activeSummary,listAnalyses,paperSyncInfo,selectForPaper,historyHint,runHistory,fmtCell,fmtP,openTarget,computePopoverPos,hexToHsv,hsvToHex,computeCanvasEditPos,selectionToTsv,parseTabular,computeFillEdits,computeSelectionStats,syncDirectOverlay};
+  function openExcelImportModal(defaultStrategy='timepoint_merge'){
+    ui.excelStrategy=defaultStrategy;
+    ui.excelQueuedFiles=[];
+    ui.excelTableName='';
+    ui.error='';
+    ui.modal='importExcel';
+    ui.legacy=false;
+    render();
+  }
+  return {load,reset,active,render:paint,stopObservers:stopFitObserver,bindingStatus,activeSummary,listAnalyses,paperSyncInfo,selectForPaper,historyHint,runHistory,fmtCell,fmtP,openTarget,openExcelImportModal,computePopoverPos,hexToHsv,hsvToHex,computeCanvasEditPos,selectionToTsv,parseTabular,computeFillEdits,computeSelectionStats,syncDirectOverlay};
 };

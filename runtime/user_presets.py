@@ -1,8 +1,8 @@
-"""Persistent user-level presets (WB MRU groups and custom chart palettes).
+"""Persistent user-level presets (WB MRU groups, custom chart palettes, and cross-project graph templates).
 
 Stored outside project folders so presets follow the user across projects while
-never modifying original project files. Tests isolate storage via the
-LABARCHIVE_USER_PRESETS_PATH environment variable.
+never modifying original project files. Tests isolate storage via
+LABARCHIVE_USER_PRESETS_PATH or LABARCHIVE_PRESETS_DIR.
 """
 from __future__ import annotations
 
@@ -24,12 +24,20 @@ GROUP_COLOR_POOL = [
     "#0F6270", "#B84231", "#4E6B1E", "#4A6074", "#9E6A1A",
 ]
 HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+TEMPLATE_SKIP_KEYS = frozenset({
+    "title", "xLabel", "yLabel", "groupOrder", "hiddenGroups", "groupDividers",
+    "seriesOverrides", "sigOverrides", "significanceVisibility", "chartType",
+    "previewTheme",
+})
 
 
 def presets_path() -> Path:
     override = os.environ.get("LABARCHIVE_USER_PRESETS_PATH")
     if override:
         return Path(override).expanduser()
+    override_dir = os.environ.get("LABARCHIVE_PRESETS_DIR")
+    if override_dir:
+        return Path(override_dir).expanduser() / "user_presets.json"
     return Path.home() / "Library" / "Application Support" / "LabArchiveWorkstation" / "user_presets.json"
 
 
@@ -38,8 +46,62 @@ def _default_state():
         "schema": SCHEMA,
         "wbGroups": deepcopy(BUILTIN_WB_GROUPS),
         "customPalettes": [],
+        "graphTemplates": [],
         "wbAutoCrop": True,
     }
+
+
+def sanitize_template_style(raw_style):
+    """Retain only safe, reusable visual style attributes (never data/text/chartType)."""
+    if not isinstance(raw_style, dict):
+        return {}
+    clean = {}
+    for k, v in raw_style.items():
+        if not isinstance(k, str) or k in TEMPLATE_SKIP_KEYS or len(k) > 64:
+            continue
+        if k == "yAxis" and isinstance(v, dict):
+            ya = {}
+            if v.get("scale") in ("linear", "log10", "log2"):
+                ya["scale"] = v["scale"]
+            if v.get("tickDecimals") in ("auto", 0, 1, 2, 3, "0", "1", "2", "3"):
+                ya["tickDecimals"] = v["tickDecimals"]
+            if ya:
+                clean["yAxis"] = ya
+            continue
+        if k == "xAxis" and isinstance(v, dict):
+            xa = {}
+            if v.get("labelAngle") in (0, 45, 90):
+                xa["labelAngle"] = int(v["labelAngle"])
+            if "logScale" in v and isinstance(v["logScale"], bool):
+                xa["logScale"] = v["logScale"]
+            if xa:
+                clean["xAxis"] = xa
+            continue
+        if k == "referenceLines":
+            if isinstance(v, list):
+                lines = []
+                for rl in v[:12]:
+                    if not isinstance(rl, dict):
+                        continue
+                    try:
+                        val = float(rl.get("value"))
+                    except (TypeError, ValueError):
+                        continue
+                    lines.append({
+                        "axis": "x" if rl.get("axis") == "x" else "y",
+                        "value": val,
+                        "style": rl.get("style") if rl.get("style") in ("solid", "dashed", "dotted") else "dashed",
+                        "color": str(rl.get("color") or "#64748B")[:16],
+                        "width": float(rl.get("width") or 1.2),
+                        "label": str(rl.get("label") or "")[:40],
+                    })
+                clean["referenceLines"] = lines
+            continue
+        if isinstance(v, (bool, int, float)) or v is None:
+            clean[k] = v
+        elif isinstance(v, str) and len(v) <= 120:
+            clean[k] = v
+    return clean
 
 
 def _normalize(raw):
@@ -92,8 +154,27 @@ def _normalize(raw):
             "description": "用户自定义配色", "custom": True,
             "updatedAt": float(p.get("updatedAt") or 0.0),
         })
+    templates = []
+    seen_tids = set()
+    for t in raw.get("graphTemplates") or []:
+        if not isinstance(t, dict):
+            continue
+        tid = str(t.get("id") or "").strip()
+        name = str(t.get("name") or "").strip()
+        style = sanitize_template_style(t.get("style"))
+        if not tid or tid in seen_tids or not name or len(name) > 60 or not style:
+            continue
+        seen_tids.add(tid)
+        templates.append({
+            "id": tid,
+            "name": name,
+            "updatedAt": float(t.get("updatedAt") or 0.0),
+            "style": style,
+        })
+    templates.sort(key=lambda item: (-item["updatedAt"], item["name"]))
     state["wbGroups"] = groups
     state["customPalettes"] = palettes
+    state["graphTemplates"] = templates[:48]
     state["wbAutoCrop"] = bool(raw.get("wbAutoCrop", True))
     return state
 
@@ -245,4 +326,46 @@ def custom_palette_map():
 def set_wb_auto_crop(enabled: bool):
     state = load_presets()
     state["wbAutoCrop"] = bool(enabled)
+    return save_presets(state)
+
+
+def save_graph_template(name, style, template_id=None):
+    clean_name = str(name or "").strip()
+    if not clean_name or len(clean_name) > 60:
+        raise ValueError("模板名称需为 1–60 个字符")
+    clean_style = sanitize_template_style(style)
+    if not clean_style:
+        raise ValueError("模板缺少可保存的外观样式属性")
+    state = load_presets()
+    templates = state.get("graphTemplates") or []
+    tid = str(template_id or "").strip()
+    target = next((t for t in templates if tid and t["id"] == tid), None)
+    if target is None:
+        target = next((t for t in templates if t["name"].casefold() == clean_name.casefold()), None)
+        if target:
+            tid = target["id"]
+    if not tid:
+        tid = "tpl-" + secrets.token_hex(4)
+    stamp = _now_after(templates, "updatedAt")
+    if target is not None:
+        target.update(name=clean_name, updatedAt=stamp, style=clean_style)
+    else:
+        templates.append({
+            "id": tid,
+            "name": clean_name,
+            "updatedAt": stamp,
+            "style": clean_style,
+        })
+    state["graphTemplates"] = templates
+    saved = save_presets(state)
+    return saved, tid
+
+
+def delete_graph_template(template_id):
+    tid = str(template_id or "").strip()
+    state = load_presets()
+    before = len(state["graphTemplates"])
+    state["graphTemplates"] = [t for t in state["graphTemplates"] if t["id"] != tid]
+    if len(state["graphTemplates"]) == before:
+        raise ValueError("未找到该图表模板")
     return save_presets(state)

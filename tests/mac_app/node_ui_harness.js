@@ -576,10 +576,12 @@ async function replay271(script,storage) {
   imageOnly.fileCount = 1;
   imageOnly.roles = { image:'/ImageOnly/images/wide-wb.png' };
   hook.acceptProject(imageOnly);
+  hook.state.scene = 'wb';
   await hook.refreshActiveScene();
   const autoImageOnly = hook.state.scene === 'wb' && hook.state.image?.path === imageOnly.roles.image &&
     (current.elements.get('stage')?.innerHTML || '').includes('导入图片');
   await hook.action('import-images');
+  hook.state.scene = 'wb';
   await hook.refreshActiveScene();
   const nativeImport = current.calls.some(c => c.method === 'host.importImages');
   const importAutoOpen = hook.state.scene === 'wb' && hook.state.image?.path === '/Imported/images/first.png';
@@ -734,6 +736,10 @@ async function replayPrism(scriptPath,storage){
     await h.refreshActiveScene();
     const get=d.getElementById, html=()=>get('stage').innerHTML;
     const click=(cmd,arg)=>d.fire('click',c.find('pcmd',cmd,arg));
+    const clickPop=(popKind,cmd,arg='')=>click('popToggle',popKind).then(()=>{
+      const n={dataset:{pcmd:cmd,arg},closest:s=>s.includes('data-pcmd')?n:null};
+      return d.fire('click',n);
+    });
     const clickExp=k=>{const n={dataset:{pexportCmd:k},closest:s=>s.includes('data-pexport-cmd')?n:null};return d.fire('click',n);};
     const change=(key,value)=>{const el=c.find('pfield',key);el.value=value;return d.fire('change',el);};
     const paste=async text=>{const el=get('pc-1:0');el.focus();await d.fire('paste',el,{clipboardData:{getData:()=>text}});};
@@ -886,14 +892,14 @@ async function replayPrism(scriptPath,storage){
     check(docAfterBind.frozen.display===frozen&&(await send({id:-3,method:'stats.view'})).result.result.values.pValue===(await ws()).paperBinding.pValue,'backend paper sync preserved');
     await click('new','graph');
     check(html().includes('data-view="graph"') && (html().split('<div class="prism-view-body')[0].match(/pux-btn-primary/g)||[]).length===1,'graph single primary CTA');
-    await change('s.chartType','box_whisker');await click('palette','science');await click('inspTab','series');await change('s.errorBars','sem');
+    await clickPop('chartType','chartType','box_whisker');await clickPop('palette','palette','science');await click('inspTab','series');await change('s.errorBars','sem');
     const graph=(await ws()).activeGraph;
     check(html().includes('<svg')&&graph.style.chartType==='box_whisker'&&graph.style.palette==='science'&&graph.style.errorBars==='sem','chart type palette SEM');
     await click('inspTab','sig');
     const key='sig.'+(await ws()).analyses[0].comparisons[0].comparisonId;
     const sig=c.find('pfield',key);sig.checked=true;await d.fire('change',sig);
     check(html().includes('data-layer="0"'),'toggle bracket');
-    await click('dark');check(html().includes('is-dark-preview'),'preview theme');
+    await clickPop('view','dark');check(html().includes('is-dark-preview'),'preview theme');
     await click('exportMenu');await clickExp('exportSvg');check(html().includes('exports/'),'single SVG');
     await click('modal','add');await click('place');
     check(html().includes('data-view="figure"') && (html().split('<div class="prism-view-body')[0].match(/pux-btn-primary/g)||[]).length===1,'figure single primary CTA');
@@ -1210,6 +1216,10 @@ async function replayMac07(scriptPath,storage){
     h.state.scene='data';
     await h.refreshActiveScene();
     const click=(cmd,arg)=>d.fire('click',c.find('pcmd',cmd,arg));
+    const clickPop=(popKind,cmd,arg='')=>click('popToggle',popKind).then(()=>{
+      const n={dataset:{pcmd:cmd,arg},closest:s=>s.includes('data-pcmd')?n:null};
+      return d.fire('click',n);
+    });
     const clickExp=k=>{const n={dataset:{pexportCmd:k},closest:s=>s.includes('data-pexport-cmd')?n:null};return d.fire('click',n);};
     const change=(key,value,type)=>{const el=c.find('pfield',key);el.value=value;if(type)el.type=type;return d.fire('change',el);};
     const t=await send('prism.table.create',{kind:'column',name:'Live Graph'});
@@ -1218,7 +1228,7 @@ async function replayMac07(scriptPath,storage){
     const gid=a.result.createdGraph.graphId;
     await h.refreshActiveScene();
     await click('go','graph:'+gid);
-    await click('palNew');
+    await clickPop('palette','palNew');
     const labelIn=c.find('pfield','palLabel');labelIn.value='我的测试色';await d.fire('input',labelIn);
     const hex0=c.find('pfield','palHex:0');hex0.value='#114477';await d.fire('input',hex0);
     await click('palAddColor');
@@ -1281,7 +1291,7 @@ async function replayMac07(scriptPath,storage){
 
     // Delete custom palette falls back to nature cleanly.
     await click('inspTab','overview');
-    await click('palDelete',savedPalId);
+    await clickPop('palette','palDelete',savedPalId);
     const afterDel=(await send('prism.graph.render',{graphId:gid})).result.svg;
     check(!afterDel.includes('#114477'),'deleted custom palette falls back cleanly');
     check(errors.length===0,'MAC-APP-07 Node zero unexpected RPC errors');
@@ -1411,6 +1421,10 @@ async function replayMac08(scriptPath,storage){
     h.state.scene='data';
     await h.refreshActiveScene();
     const click=(cmd,arg)=>d.fire('click',c.find('pcmd',cmd,arg));
+    const clickPop=(popKind,cmd,arg='')=>click('popToggle',popKind).then(()=>{
+      const n={dataset:{pcmd:cmd,arg},closest:s=>s.includes('data-pcmd')?n:null};
+      return d.fire('click',n);
+    });
     const clickExp=k=>{const n={dataset:{pexportCmd:k},closest:s=>s.includes('data-pexport-cmd')?n:null};return d.fire('click',n);};
     await click('modal','import');
     check(get('stage').innerHTML.includes('跨条带内参配对'),'Prism sync modal has WB pair tab');
@@ -1658,21 +1672,21 @@ async function replayMac09A(scriptPath,storage){
     check(html.includes('自动聚焦：白底膜')&&html.includes('自动聚焦：暗盒白膜'),'auto-crop badges rendered');
     const rels=[...html.matchAll(/data-nb-rel="([^"]+)"/g)].map(m=>Number(m[1]));
     check(rels.length===12&&Math.min(...rels)>=0.0&&Math.max(...rels)<=1.0&&Math.min(...rels)<0.25&&Math.max(...rels)>0.75,'bubbles tightly span cropped ROI [0..1]');
-    // 4. Open inline drawer -> default tab 1 (splits), switch to tab 2 (crop) for large ROI editor.
+    // 4. Open inline drawer -> default tab 1 (geom), switch to crop for large ROI editor, and bg tab for polarity.
     await d.fire('click',c.find('nbToggleDrawer','blot-1-target-1'));
     const drTab1Html=d.getElementById('stage').innerHTML;
-    check(drTab1Html.includes('① 调分割线与波峰')&&drTab1Html.includes('② 重新框选原图区域')&&
-      !drTab1Html.includes('data-roi-viewport="blot-1-target-1"'),'drawer defaults to compact splits tab');
+    check(drTab1Html.includes('几何与泳道')&&drTab1Html.includes('扣背景与极性')&&drTab1Html.includes('预览与Marker')&&drTab1Html.includes('重框原图')&&
+      !drTab1Html.includes('data-roi-viewport="blot-1-target-1"'),'drawer defaults to compact 3-tab geom view');
     check(drTab1Html.includes('点主图或曲线空白处加线 · 拖线微调')&&drTab1Html.includes('一键按当前 6 孔均分')&&
       drTab1Html.includes('恢复自动分割')&&drTab1Html.includes('data-nb-ghost="blot-1-target-1"')&&drTab1Html.includes('wb-nb-strip-overlay')&&
       !drTab1Html.includes('wb-nb-drawer-strip'),'split-line toolbar, ghost cursor, single main strip overlay (zero duplicate drawer image) rendered');
     await d.fire('click',c.find('nbDrawerTab','blot-1-target-1|crop'));
     const drHtml=d.getElementById('stage').innerHTML;
     check(drHtml.includes('data-roi-viewport="blot-1-target-1"')&&drHtml.includes('data-roi-box="blot-1-target-1"')&&
-      drHtml.includes('深色条带（白底）')===false&&drHtml.includes('完成框选，返回调分割线 →'),'crop tab shows large ROI editor');
-    await d.fire('click',c.find('nbDrawerTab','blot-1-target-1|splits'));
+      drHtml.includes('深色条带（白底）')===false&&drHtml.includes('完成框选，返回几何与泳道 →'),'crop tab shows large ROI editor');
+    await d.fire('click',c.find('nbDrawerTab','blot-1-target-1|bg'));
     const drBackHtml=d.getElementById('stage').innerHTML;
-    check(drBackHtml.includes('深色条带（白底）')&&drBackHtml.includes('浅色条带（黑底）'),'Chinese polarity rendered in splits tab');
+    check(drBackHtml.includes('深色条带（白底）')&&drBackHtml.includes('浅色条带（黑底）'),'Chinese polarity rendered in bg tab');
     // Zoom clamp [1, 6] + reset.
     h.nbSetRoiZoom('blot-1-target-1',3.5);
     check(sDb.roiZoom===3.5,'ROI zoom set to 3.5x');
@@ -1951,7 +1965,9 @@ async function replayMac11(scriptPath,storage){
     h.render();
     const beforeWarn=(await h.nbReadyResults());
     check(beforeWarn.warnings.length>0,'7 vs 6 bands initially shows alignment warning');
-    // Mark band #1 of internal strip as Marker.
+    // Mark band #1 of internal strip as Marker via「更多精修」→「预览与Marker」.
+    await d.fire('click',c.find('nbToggleDrawer','blot-1-internal-1'));
+    await d.fire('click',c.find('nbDrawerTab','blot-1-internal-1|visual'));
     await d.fire('click',c.find('nbMarker','blot-1-internal-1|1'));
     const afterRes=(await h.nbReadyResults());
     const sInt=nb.blots[0].strips[0];
@@ -2203,7 +2219,8 @@ async function replayMac11A(scriptPath,storage){
     const gHtml=d.getElementById('stage').innerHTML;
     check(gHtml.includes('id="p-export-trigger"')&&gHtml.includes('导出 ▾')&&!gHtml.includes('>复制图<')&&!gHtml.includes('id="p-dpi"')&&
       (gHtml.split('<div class="prism-view-body')[0].match(/pux-btn-primary/g)||[]).length===1,'compact graph toolbar keeps single 导出 ▾ primary CTA');
-    await d.fire('click',c.find('pcmd','palNew'));
+    await d.fire('click',c.find('pcmd','popToggle','palette'));
+    await d.fire('click',{dataset:{pcmd:'palNew',arg:''},closest:s=>s.includes('data-pcmd')?{dataset:{pcmd:'palNew',arg:''}}:null});
     const palHtml=d.getElementById('stage').innerHTML;
     check(!/type\s*=\s*["']color["']/i.test(palHtml)&&palHtml.includes('id="p-swatch-0"'),'palette modal uses custom swatch buttons');
     await d.fire('click',c.find('pcmd','pickOpen','0'));
@@ -2301,6 +2318,10 @@ async function replayMac11B(scriptPath,storage){
     h.state.scene='data';
     await h.refreshActiveScene();
     const click=(cmd,arg)=>d.fire('click',c.find('pcmd',cmd,arg));
+    const clickPop=(popKind,cmd,arg='')=>click('popToggle',popKind).then(()=>{
+      const n={dataset:{pcmd:cmd,arg},closest:s=>s.includes('data-pcmd')?n:null};
+      return d.fire('click',n);
+    });
     const clickExp=k=>{const n={dataset:{pexportCmd:k},closest:s=>s.includes('data-pexport-cmd')?n:null};return d.fire('click',n);};
     const ws=async()=>(await send('prism.workspace')).result;
     await click('new','table');await click('create','column');
@@ -2492,12 +2513,21 @@ async function replayMac12(scriptPath,storage){
     check(html1.includes('wb-nb-ubox-ring')&&html1.includes('wb-nb-box-overlay'),'uniform box and upper/lower background rings overlaid');
     const res1=(await h.nbReadyResults());
     check(res1.tsv.includes('测量模式')&&res1.tsv.includes('位深')&&res1.tsv.includes('框坐标(x,y,w,h)')&&res1.tsv.includes('背景均值')&&res1.tsv.includes('饱和占比%'),'TSV includes full box/ring/saturation provenance columns');
-    // 3. One-stop workbench controls all on Tab 1 + pure visual sliders never alter netIntDen!
+    // 3. Compact 3-tab workbench controls across geom / bg / visual tabs + pure visual sliders never alter netIntDen!
     await d.fire('click',c.find('nbToggleDrawer','blot-1-internal-1'));
-    const drHtml=d.getElementById('stage').innerHTML;
-    for(const tok of ['一键自动拉直','等宽框逐道（推荐）','波峰切分','框宽','框高','背景环','首道=Marker','右键拖画布','亮度','对比度','仅视觉增强，定量始终读取原始像素']){
-      check(drHtml.includes(tok),'one-stop workbench renders '+tok);
+    const drHtmlGeom=d.getElementById('stage').innerHTML;
+    for(const tok of ['一键自动拉直','等宽框（推荐）','波峰切分','框宽','框高','首道=Marker','右键拖画布']){
+      check(drHtmlGeom.includes(tok),'geom tab renders '+tok);
     }
+    await d.fire('click',c.find('nbDrawerTab','blot-1-internal-1|bg'));
+    const drHtmlBg=d.getElementById('stage').innerHTML;
+    check(drHtmlBg.includes('背景环')&&drHtmlBg.includes('扣背景'),'bg tab renders 背景环 and 扣背景');
+    await d.fire('click',c.find('nbDrawerTab','blot-1-internal-1|visual'));
+    const drHtmlVis=d.getElementById('stage').innerHTML;
+    for(const tok of ['亮度','对比度','仅视觉增强，定量始终读取原始像素']){
+      check(drHtmlVis.includes(tok),'visual tab renders '+tok);
+    }
+    await d.fire('click',c.find('nbDrawerTab','blot-1-internal-1|geom'));
     const netBefore=sInt.profile.bands.map(b=>b.netIntDen);
     sInt.visualBrightness=1.8;sInt.visualContrast=1.6;
     check(h.nbVisualFilterStyle(sInt).includes('brightness(1.80)')&&h.nbVisualFilterStyle(sInt).includes('contrast(1.60)'),'visual enhancement builds CSS filter');
@@ -2637,6 +2667,7 @@ async function replayMac12A(scriptPath,storage){
     check(sv0.ok,'save 0-box notebook');
     const reo0=await send('project.open',{path:rootDir});
     h.acceptProject({...reo0.result,files:created.result.files});
+    h.state.scene='wb';
     await h.nbRestoreStrips(reo0.result.projectId);
     check(h.ensureNotebook().blots[0].strips[0].profile.bands.length===0,'reopen preserves exact 0-box state');
     const sI=h.ensureNotebook().blots[0].strips[0];

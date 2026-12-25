@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 from unittest.mock import patch
@@ -62,7 +63,20 @@ def verify():
             original = path.read_bytes()
             src = root/"Oracle.java"
             src.write_text(ORACLE)
-            subprocess.run([ij.IJ/"jdk-21/Contents/Home/bin/javac","--release","21","-cp",
+            javac_bin = None
+            for cand in (
+                os.environ.get("LABARCHIVE_JAVAC"),
+                str(ij.IJ/"jdk-21/Contents/Home/bin/javac"),
+                os.path.expanduser("~/Library/Application Support/craft-anything/engines/jdk/Home/bin/javac"),
+                shutil.which("javac"),
+            ):
+                if cand and Path(cand).is_file():
+                    chk = subprocess.run([cand, "-version"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                    if chk.returncode == 0:
+                        javac_bin = cand
+                        break
+            assert javac_bin, "No working JDK 21 javac found"
+            subprocess.run([javac_bin,"--release","21","-cp",
                             bundle/"ij-1.54p.jar",src],check=True)
             values = subprocess.check_output([bundle/"jre-21/Contents/Home/bin/java","-Djava.awt.headless=true",
                 "-cp",str(root)+":"+str(bundle/"ij-1.54p.jar"),"Oracle",path],text=True)

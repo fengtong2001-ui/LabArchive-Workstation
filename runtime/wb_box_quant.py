@@ -32,22 +32,24 @@ def rotate_native_bilinear(width, height, pixels_native, bit_depth, angle_deg, p
     return result["width"], result["height"], result["pixelsNative"]
 
 
-def measure_centers(w,h,pixels,centers,bw,bh,polarity,band,method,limit):
+def measure_centers(w,h,pixels,centers,bw,bh,polarity,band,method,limit,rolling_radius=0):
     boxes = [dict(x=_clamp(round(x-bw/2),0,max(0,w-bw)), y=_clamp(round(y-bh/2),0,max(0,h-bh)),
                   width=min(w,bw),height=min(h,bh)) for x,y in centers]
     if not boxes:
         return []
+    rb = max(0.0, min(500.0, float(rolling_radius or 0.0)))
     rows = ij.plane("boxes",w,h,pixels,16 if limit>255 else 8,boxes=boxes,band=band,
-                    median=method=="ring_median",sat=0 if polarity=="dark_bands" else limit)
+                    median=method=="ring_median",sat=0 if polarity=="dark_bands" else limit,
+                    radius=rb)
     if len(rows) != len(boxes):
         raise ValueError("ImageJ ROI count mismatch")
     return [measure_box_with_ring(w,h,pixels,b,polarity=polarity,bg_band_px=band,bg_method=method,
-                                  max_val=limit,stats=r) for b,r in zip(boxes,rows)]
+                                  max_val=limit,stats=r,rolling_radius=rb) for b,r in zip(boxes,rows)]
 
 
 def measure_box_with_ring(w, h, pixels, box, *, polarity="dark_bands", bg_band_px=8,
-                          bg_method="ring_mean", max_val=255, stats=None):
-    """Exact ImageJ1 rectangular box integral minus upper/lower ring background.
+                          bg_method="ring_mean", max_val=255, stats=None, rolling_radius=0):
+    """Exact ImageJ1 rectangular box integral minus upper/lower ring or Rolling Ball background.
 
     For ``dark_bands``: signal = max_val - raw; saturation checks raw == 0.
     For ``bright_bands``: signal = raw; saturation checks raw == max_val.
@@ -61,12 +63,14 @@ def measure_box_with_ring(w, h, pixels, box, *, polarity="dark_bands", bg_band_p
     bw = _clamp(int(round(box["width"])), 1, w - bx)
     bh = _clamp(int(round(box["height"])), 1, h - by)
     bg_px = _clamp(int(round(bg_band_px if bg_band_px is not None else 8)), 1, 64)
+    rb = max(0.0, min(500.0, float(rolling_radius or 0.0)))
     dark = polarity == "dark_bands"
     box_area = bw * bh
     if stats is None:
         stats = ij.plane("boxes",w,h,pixels,16 if max_val>255 else 8,
                          boxes=[dict(x=bx,y=by,width=bw,height=bh)],band=bg_px,
-                         median=bg_method=="ring_median",sat=0 if dark else max_val)[0]
+                         median=bg_method=="ring_median",sat=0 if dark else max_val,
+                         radius=rb)[0]
     box_sum, minimum, maximum, sat_count, bg_raw = stats
     box_sum = round(box_sum)
     peak_sig = max_val-minimum if dark else maximum
@@ -186,9 +190,10 @@ def detect_uniform_boxes(w, h, pixels_native, pixels8=None, *, roi=None, polarit
                          box_w=None, box_h=None, bg_band_px=8, bg_method="ring_mean",
                          smoothing=3, sensitivity=0.65, min_prominence=0.0,
                          min_peak_distance=0, custom_boxes=None,
-                         first_lane_marker=False):
+                         first_lane_marker=False, rolling_radius=0):
     """Detect lanes inside ROI, assign uniform boxW x boxH with per-lane Y tracking, and integrate."""
     max_val = int(max_val or (65535 if bit_depth == 16 else 255))
+    rb = max(0.0, min(500.0, float(rolling_radius or 0.0)))
     if pixels8 is None:
         if bit_depth == 16:
             pixels8 = (np.asarray(pixels_native,dtype=np.uint16)>>8).astype("u1").tobytes()
@@ -284,7 +289,7 @@ def detect_uniform_boxes(w, h, pixels_native, pixels8=None, *, roi=None, polarit
 
     bands = []
     total_net = 0.0
-    measures = measure_centers(w,h,pixels_native,raw_centers,uni_w,uni_h,polarity,bg_px,bg_method,max_val)
+    measures = measure_centers(w,h,pixels_native,raw_centers,uni_w,uni_h,polarity,bg_px,bg_method,max_val,rolling_radius=rb)
     for idx, ((cx_v, cy_v), m) in enumerate(zip(raw_centers, measures), 1):
         bx, by = m["box"]["x"], m["box"]["y"]
         total_net += m["netIntDen"]
@@ -329,10 +334,13 @@ def detect_uniform_boxes(w, h, pixels_native, pixels8=None, *, roi=None, polarit
     else:
         bnds = []
 
+    prov_method = ("ImageJ1.BackgroundSubtracter.rollingBallBackground/ImageJ1.ImageStatistics/scipy.signal.peak_widths/scipy.stats.linregress"
+                   if rb > 0 else "ImageJ1.ImageStatistics/scipy.signal.peak_widths/scipy.stats.linregress")
     out = dict(base_profile)
     out.update({
-        "engineProvenance": provenance("ImageJ1.ImageStatistics/scipy.signal.peak_widths/scipy.stats.linregress", imageJ=ij.call("version"), bitDepth=bit_depth,
-            bgMethod=bg_method, bgBandPx=bg_px, boxW=uni_w, boxH=uni_h, polarity=polarity),
+        "engineProvenance": provenance(prov_method, imageJ=ij.call("version"), bitDepth=bit_depth,
+            bgMethod=("rolling_ball" if rb > 0 else bg_method), bgBandPx=bg_px, rollingBallRadius=rb,
+            boxW=uni_w, boxH=uni_h, polarity=polarity),
         "quantMethod": "uniform_box",
         "bitDepth": bit_depth,
         "maxVal": max_val,
@@ -340,6 +348,7 @@ def detect_uniform_boxes(w, h, pixels_native, pixels8=None, *, roi=None, polarit
         "boxH": uni_h,
         "bgBandPx": bg_px,
         "bgMethod": bg_method,
+        "rollingBallRadius": rb,
         "estimatedTiltDeg": tilt_deg,
         "suggestedRotationDeg": suggested_rot,
         "firstLaneMarker": bool(first_lane_marker),

@@ -8,6 +8,7 @@ import os
 import secrets
 import math
 import re
+import zlib
 from decimal import Decimal, InvalidOperation
 from copy import deepcopy
 
@@ -19,8 +20,8 @@ KEY = dict(table="tables", analysis="analyses", graph="graphs", figure="figures"
 METRIC_PRIORITY = {
     "wb": ["peakAUC", "foldChange", "normRatio", "ratio", "netIntDen"],
     "wound": ["healingRatePct", "woundArea", "areaUm2", "areaPx"],
-    "transwell": ["cellCount", "netCount"],
-    "if_ihc": ["positiveAreaPct", "meanIntensity", "mean"],
+    "transwell": ["cellCount", "stain_area_pct", "netCount"],
+    "if_ihc": ["positiveAreaPct", "positiveInsideMean", "aod", "meanIntensity", "mean"],
 }
 METRIC_LABELS = {
     "peakAUC": "WB 波峰定量",
@@ -33,8 +34,11 @@ METRIC_LABELS = {
     "areaUm2": "区域面积",
     "areaPx": "区域面积",
     "cellCount": "Transwell 细胞计数",
+    "stain_area_pct": "Transwell 结晶紫阳性面积占比",
     "netCount": "Transwell 细胞计数",
     "positiveAreaPct": "阳性面积占比",
+    "positiveInsideMean": "阳性平均荧光强度 (MFI)",
+    "aod": "平均光密度 (AOD)",
     "meanIntensity": "平均荧光强度",
     "mean": "灰度均值",
 }
@@ -252,12 +256,96 @@ def restore(state):
     refresh_binding(state)
 
 
+def _pack(obj):
+    return zlib.compress(
+        json.dumps(obj, allow_nan=False, ensure_ascii=False, separators=(",", ":")).encode("utf-8"),
+        level=1,
+    )
+
+
+def _unpack(blob):
+    return json.loads(zlib.decompress(blob).decode("utf-8"))
+
+
+def _extract_table_delta(state, tid):
+    table = next((x for x in state["tables"] if x["tableId"] == tid), None)
+    analyses = [a for a in state["analyses"] if a["tableId"] == tid]
+    graphs = [g for g in state["graphs"] if g["tableId"] == tid]
+    gids = {g["graphId"] for g in graphs}
+    fig_hashes = {
+        f["figureId"]: f.get("svgSha256")
+        for f in state["figures"]
+        if any(z.get("graphId") in gids for z in f.get("slots", []))
+    }
+    return {
+        "tableId": tid,
+        "table": table,
+        "analyses": analyses,
+        "graphs": graphs,
+        "figureHashes": fig_hashes,
+        "activeSelection": state["activeSelection"],
+        "paperBinding": state["paperBinding"],
+    }
+
+
+def _stage_table_state(state, tid):
+    s = dict(state)
+    s["activeSelection"] = dict(state["activeSelection"])
+    s["paperBinding"] = dict(state["paperBinding"])
+    s["tables"] = [deepcopy(x) if x["tableId"] == tid else x for x in state["tables"]]
+    s["analyses"] = [deepcopy(a) if a["tableId"] == tid else a for a in state["analyses"]]
+    gids = set()
+    staged_graphs = []
+    for g in state["graphs"]:
+        if g["tableId"] == tid:
+            gids.add(g["graphId"])
+            staged_graphs.append(deepcopy(g))
+        else:
+            staged_graphs.append(g)
+    s["graphs"] = staged_graphs
+    if gids:
+        s["figures"] = [
+            deepcopy(f) if any(z.get("graphId") in gids for z in f.get("slots", [])) else f
+            for f in state["figures"]
+        ]
+    else:
+        s["figures"] = list(state["figures"])
+    return s
+
+
+def _apply_table_delta(state, delta):
+    tid = delta["tableId"]
+    s = dict(state)
+    s["activeSelection"] = dict(delta["activeSelection"])
+    s["paperBinding"] = dict(delta["paperBinding"])
+    s["tables"] = [delta["table"] if x["tableId"] == tid else x for x in state["tables"]]
+    a_iter = iter(delta["analyses"])
+    s["analyses"] = [next(a_iter) if a["tableId"] == tid else a for a in state["analyses"]]
+    g_iter = iter(delta["graphs"])
+    s["graphs"] = [next(g_iter) if g["tableId"] == tid else g for g in state["graphs"]]
+    fig_hashes = delta.get("figureHashes") or {}
+    if fig_hashes:
+        staged_figs = []
+        for f in state["figures"]:
+            if f["figureId"] in fig_hashes:
+                f2 = dict(f)
+                f2["svgSha256"] = fig_hashes[f["figureId"]]
+                staged_figs.append(f2)
+            else:
+                staged_figs.append(f)
+        s["figures"] = staged_figs
+    else:
+        s["figures"] = list(state["figures"])
+    return s
+
+
 class Workspace:
     def __init__(self,root):
         self.root=root
         self.path=root/".labarchive_workstation"/"prism_workspace.json"
         self.check()
         self.undo,self.redo=[],[]
+        self._needs_fsync=False
         self.state=json.loads(self.path.read_text()) if self.path.exists() else dict(
             schema="prism-workspace.v2.8",workspaceVersion="w0",tables=[],analyses=[],graphs=[],figures=[],
             paperBinding=dict(analysisId=None),activeSelection=dict(group="table",id=None),saveStage="clean")
@@ -269,7 +357,7 @@ class Workspace:
         if self.path.is_symlink() or self.path.parent.is_symlink() or self.root.resolve()!=self.root:
             raise ValueError("symlink_not_allowed")
 
-    def save(self,s):
+    def save(self,s,sync_disk=True):
         self.check()
         self.path.parent.mkdir(exist_ok=True)
         # Pin the private directory for the complete create/rename sequence.
@@ -278,16 +366,29 @@ class Workspace:
         try:
             fd = os.open(name, os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_WRONLY, 0o600, dir_fd=directory)
             try:
-                with os.fdopen(fd, "wb") as f:
-                    f.write(json.dumps(s,allow_nan=False,ensure_ascii=False).encode())
+                with os.fdopen(fd, "w", encoding="utf-8") as f:
+                    json.dump(s,f,allow_nan=False,ensure_ascii=False,separators=(",",":"))
                     f.flush()
-                    os.fsync(f.fileno())
+                    if sync_disk:
+                        os.fsync(f.fileno())
                 os.replace(name, self.path.name, src_dir_fd=directory, dst_dir_fd=directory)
+                self._needs_fsync = not sync_disk
             except BaseException:
                 os.unlink(name, dir_fd=directory)
                 raise
         finally:
             os.close(directory)
+
+    def flush_disk(self):
+        if not self._needs_fsync or not self.path.exists():
+            return
+        self.check()
+        fd = os.open(self.path, os.O_RDONLY | os.O_NOFOLLOW)
+        try:
+            os.fsync(fd)
+            self._needs_fsync = False
+        finally:
+            os.close(fd)
 
     def paper(self):
         b=self.state["paperBinding"]
@@ -299,27 +400,65 @@ class Workspace:
                     unverifiedNote=a["unverifiedNote"])
 
     def call(self,m,p,rows):
-        s=deepcopy(self.state)
         out={}
         change=True
+        delta_tid=None
+        delta_before=None
+        full_before=None
         if m in ("undo","redo"):
             src,dst=(self.undo,self.redo) if m=="undo" else (self.redo,self.undo)
             if not src:
                 raise ValueError("no_history")
-            snapshot, action = src[-1]
-            s=deepcopy(snapshot)
+            kind, tid, blob, action = src[-1]
+            if kind == "table_delta":
+                reverse_entry = ("table_delta", tid, _pack(_extract_table_delta(self.state, tid)), action)
+                s = _apply_table_delta(self.state, _unpack(blob))
+            else:
+                reverse_entry = ("full", None, _pack(self.state), action)
+                s = _unpack(blob)
             out["undoneAction" if m=="undo" else "redoneAction"] = action
             out["focus"] = dict(s["activeSelection"])
         elif m=="legacy":
+            s=deepcopy(self.state)
             s["paperBinding"]=dict(analysisId=None)
         elif m=="prism.workspace":
             change=False
+            s=dict(self.state)
             if p.get("activeId"):
                 k=p["activeGroup"]
                 find(s[KEY[k]],k+"Id",p["activeId"])
                 s["activeSelection"]=dict(group=k,id=p["activeId"])
         else:
             _,k,op=m.split(".")
+            is_table_delta = (
+                k == "table"
+                and (op in ("edit", "exclude", "paste") or (op == "structure" and p.get("op") not in ("delete_table", "duplicate_table")))
+                and bool(p.get("tableId"))
+                and any(x["tableId"] == p.get("tableId") for x in self.state["tables"])
+            )
+            is_readonly_chart = (
+                (k == "graph" and ((op == "render" and bool(p.get("graphId")) and not p.get("action")) or op == "export_svg"))
+                or (k == "figure" and op == "export_svg")
+            )
+            if is_table_delta:
+                delta_tid = p["tableId"]
+                delta_before = _pack(_extract_table_delta(self.state, delta_tid))
+                s = _stage_table_state(self.state, delta_tid)
+            elif is_readonly_chart:
+                s = dict(self.state)
+                s["activeSelection"] = dict(self.state["activeSelection"])
+                if k == "graph":
+                    gid = p.get("graphId")
+                    s["graphs"] = [deepcopy(g) if g["graphId"] == gid else g for g in self.state["graphs"]]
+                else:
+                    fid = p.get("figureId")
+                    fig_ref = next((f for f in self.state["figures"] if f["figureId"] == fid), None)
+                    slot_gids = {z["graphId"] for z in (fig_ref or {}).get("slots", []) if z.get("graphId")}
+                    s["figures"] = [deepcopy(f) if f["figureId"] == fid else f for f in self.state["figures"]]
+                    if slot_gids:
+                        s["graphs"] = [deepcopy(g) if g["graphId"] in slot_gids else g for g in self.state["graphs"]]
+            else:
+                s = deepcopy(self.state)
             obj,change=mutate(s,k,op,p,rows,out,self.root)
             out[k]=obj
             s["activeSelection"]=dict(group=k,id=obj[k+"Id"] if obj else None)
@@ -328,13 +467,19 @@ class Workspace:
             s["workspaceVersion"]="w"+str(int(self.state["workspaceVersion"][1:])+1)
             s["saveStage"]="draft"
             out["publish"]=s["paperBinding"]!=self.state["paperBinding"]
-            self.save(s)
+            hot_edit = m in ("prism.table.edit", "prism.table.exclude")
+            self.save(s, sync_disk=not hot_edit)
             if m in ("undo","redo"):
                 src.pop()
-                dst.append((self.state, action))
+                dst.append(reverse_entry)
             else:
                 action = p.get("op") or p.get("action") or m
-                self.undo=(self.undo+[(self.state, action)])[-30:]
+                if delta_tid is not None and delta_before is not None:
+                    entry = ("table_delta", delta_tid, delta_before, action)
+                else:
+                    full_before = _pack(self.state)
+                    entry = ("full", None, full_before, action)
+                self.undo=(self.undo+[entry])[-30:]
                 self.redo=[]
             self.state=s
         from runtime.prism_svg import all_palettes
@@ -677,17 +822,27 @@ def sync(s,p,rows,out):
     data={}
     skipped=0
     selected=[]
+    if_metric_units={"positiveAreaPct":"%","positiveInsideMean":"MFI","aod":"AOD"}
     for r in rows:
-        if (r.get("mode")!=mode or r.get("primaryMetric")!=metric or not r.get("group")
-            or not isinstance(r.get("primaryValue"),(float,int)) or isinstance(r.get("primaryValue"),bool)
+        if (r.get("mode")!=mode or not r.get("group")
             or any(source[k] and str(source[k])!=str(r.get(k)) for k in ("timepoint","channel"))
             or (p.get("rowIds") and r.get("rowId") not in p["rowIds"])):
             continue
-        if str(r.get("included")).lower() in ("false","0","no","否","excluded"):
+        if r.get("primaryMetric")==metric:
+            val=r.get("primaryValue")
+            row_use=r
+        elif mode=="if_ihc" and metric in if_metric_units and isinstance(r.get(metric),(float,int)) and not isinstance(r.get(metric),bool):
+            val=float(r[metric])
+            row_use=dict(r,primaryMetric=metric,primaryValue=val,unit=if_metric_units[metric])
+        else:
+            continue
+        if not isinstance(val,(float,int)) or isinstance(val,bool):
+            continue
+        if str(row_use.get("included")).lower() in ("false","0","no","否","excluded"):
             skipped+=1
             continue
-        selected.append(r)
-        data.setdefault(str(r["group"]),{}).setdefault(str(r.get("timepoint") or ""),[]).append(r)
+        selected.append(row_use)
+        data.setdefault(str(row_use["group"]),{}).setdefault(str(row_use.get("timepoint") or ""),[]).append(row_use)
     if not selected:
         raise ValueError("no_image_measurements")
     for key in ("channel","unit"):
@@ -873,17 +1028,22 @@ def update(s,k,op,p,rows,out,root):
         if obj is not None:
             obj["updatedAt"]=now_iso()
     if k=="table" or (k=="analysis" and op=="run"):
+        skip_draw = (k == "table" and op in ("edit", "exclude"))
         from runtime.prism_svg import draw
         for g in s["graphs"]:
             if g["tableId"]==t["tableId"]:
-                g.update(svgSha256=None,inputDigest=t["inputDigest"],dataVersion=t["documentVersion"])
+                a_link = next((a for a in s["analyses"] if a["analysisId"] == g.get("analysisId")), None)
+                g.update(svgSha256=None,inputDigest=t["inputDigest"],dataVersion=t["documentVersion"],
+                         resultVersion=a_link.get("resultVersion") if a_link else None,dirty=skip_draw)
                 for f in s["figures"]:
                     if any(z["graphId"]==g["graphId"] for z in f["slots"]):
                         f["svgSha256"]=None
-                try:
-                    draw(s,g)
-                except (ValueError,ArithmeticError) as exc:
-                    g["warning"]=str(exc)
+                if not skip_draw:
+                    try:
+                        draw(s,g)
+                    except (ValueError,ArithmeticError) as exc:
+                        g["notices"]=[]
+                        g["warning"]=str(exc)
     for t in tables:
         for group in ("analysis","graph"):
             t[group+"Ids"]=[v[group+"Id"] for v in s[KEY[group]] if v["tableId"]==t["tableId"]]

@@ -95,6 +95,14 @@ class CDPClient {
     this.pending = new Map();
     this.exceptions = [];
     this.consoleErrors = [];
+    this.closed = false;
+    this.closeReason = '';
+  }
+  _rejectAllPending(reason) {
+    for (const [id, p] of this.pending.entries()) {
+      this.pending.delete(id);
+      p.reject(new Error(`CDP WebSocket closed (${reason}) while awaiting command ${id}`));
+    }
   }
   async connect() {
     await new Promise((resolve, reject) => {
@@ -102,11 +110,10 @@ class CDPClient {
       this.ws = ws;
       ws.addEventListener('open', resolve, { once: true });
       ws.addEventListener('error', reject, { once: true });
-      ws.addEventListener('close', () => {
-        for (const [id, p] of this.pending.entries()) {
-          this.pending.delete(id);
-          p.reject(new Error('CDP WebSocket closed while awaiting command ' + id));
-        }
+      ws.addEventListener('close', ev => {
+        this.closed = true;
+        const why = this.closeReason || `code=${ev?.code ?? 'unknown'}`;
+        this._rejectAllPending(why);
       });
       ws.addEventListener('message', ev => {
         const msg = JSON.parse(String(ev.data));
@@ -119,7 +126,11 @@ class CDPClient {
           }
           return;
         }
-        if (msg.method === 'Runtime.exceptionThrown') {
+        if (msg.method === 'Inspector.detached') {
+          this.closed = true;
+          this.closeReason = msg.params?.reason || 'Inspector.detached';
+          this._rejectAllPending(this.closeReason);
+        } else if (msg.method === 'Runtime.exceptionThrown') {
           this.exceptions.push(msg.params?.exceptionDetails?.exception?.description || msg.params?.exceptionDetails?.text || 'Runtime exception');
         } else if (msg.method === 'Runtime.consoleAPICalled' && msg.params?.type === 'error') {
           this.consoleErrors.push((msg.params.args || []).map(a => a.value ?? a.description ?? '').join(' '));
@@ -129,11 +140,15 @@ class CDPClient {
   }
   send(method, params = {}, timeoutMs = 20000) {
     const id = ++this.seq;
+    const hint = params?.expression ? ' expr=' + String(params.expression).slice(0, 80).replace(/\s+/g, ' ') : '';
+    if (this.closed || !this.ws || this.ws.readyState !== WebSocket.OPEN) {
+      const why = this.closeReason ? `, reason=${this.closeReason}` : '';
+      return Promise.reject(new Error(`CDP WebSocket not open (readyState=${this.ws?.readyState}${why}) on ${method} (id=${id})${hint}`));
+    }
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         if (this.pending.has(id)) {
           this.pending.delete(id);
-          const hint = params?.expression ? ' expr=' + String(params.expression).slice(0, 80).replace(/\s+/g, ' ') : '';
           reject(new Error(`CDP timeout after ${timeoutMs}ms on ${method} (id=${id})${hint}`));
         }
       }, timeoutMs);
@@ -186,8 +201,6 @@ async function runEdgeVerify(appPath = DEFAULT_APP) {
   const webRoot = path.join(resources, 'Web');
   const ij = path.join(resources, 'ImageJ');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mac12c-edge-'));
-  const edgeProfile = path.join(tmp, 'edge-profile');
-  fs.mkdirSync(edgeProfile, { recursive: true });
 
   const env = {
     ...process.env, TMPDIR: tmp, PYTHONDONTWRITEBYTECODE: '1',
@@ -198,13 +211,18 @@ async function runEdgeVerify(appPath = DEFAULT_APP) {
     LABARCHIVE_IMAGEJ_HELPER_CLASSES: path.join(ij, 'helper/ImageJHelper.class'),
     PYTHONPATH: path.join(resources, 'AppRuntime'),
   };
-  const bridge = spawn('/usr/bin/python3', [path.join(resources, 'AppRuntime/runtime/mac_bridge.py')], { env });
+  const bridge = spawn('/usr/bin/python3', ['-B', path.join(resources, 'AppRuntime/runtime/mac_bridge.py')], { env });
   let rpcBuf = '';
+  let bridgeStderr = '';
   const rpcPending = new Map();
   let rpcSeq = 10;
   const bridgeErrors = [];
   const rpcTimings = [];
   const bridgeExit = new Promise(resolve => bridge.on('exit', resolve));
+  bridge.stderr.on('data', chunk => {
+    bridgeStderr += chunk.toString();
+    if (bridgeStderr.length > 4096) bridgeStderr = bridgeStderr.slice(-4096);
+  });
   bridge.stdout.on('data', chunk => {
     rpcBuf += chunk.toString();
     let idx;
@@ -308,7 +326,81 @@ window.webkit = {
 
   let edge = null;
   let cdp = null;
+  let edgeSessionSeq = 0;
+  const allExceptions = [];
+  const allConsoleErrors = [];
   const checks = [];
+
+  const closeEdgeSession = async () => {
+    if (cdp) {
+      if (cdp.exceptions.length) allExceptions.push(...cdp.exceptions.splice(0));
+      if (cdp.consoleErrors.length) allConsoleErrors.push(...cdp.consoleErrors.splice(0));
+      try { cdp.close(); } catch (_) {}
+      cdp = null;
+    }
+    if (edge) {
+      const proc = edge;
+      edge = null;
+      if (proc.exitCode === null) {
+        try { proc.kill('SIGTERM'); } catch (_) {}
+        await Promise.race([new Promise(r => proc.once('exit', r)), sleep(2000)]);
+        if (proc.exitCode === null) {
+          try { proc.kill('SIGKILL'); } catch (_) {}
+          await Promise.race([new Promise(r => proc.once('exit', r)), sleep(1000)]);
+        }
+      }
+    }
+  };
+
+  // Start a fresh headless Edge session so no single windowless GUI app instance
+  // approaches macOS loginwindow's 30s Background Task Management (BTM) force-quit limit.
+  const openEdgeSession = async (width = 1360, height = 960) => {
+    await closeEdgeSession();
+    const edgeProfile = path.join(tmp, `edge-profile-${++edgeSessionSeq}`);
+    fs.mkdirSync(edgeProfile, { recursive: true });
+    edge = spawn(EDGE_PATH, [
+      '--headless=new', '--disable-gpu', '--disable-dev-shm-usage',
+      '--no-first-run', '--no-default-browser-check', '--disable-extensions',
+      '--disable-background-networking', '--disable-component-update',
+      '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows',
+      '--disable-renderer-backgrounding', '--disable-ipc-flooding-protection',
+      '--disable-sync', '--metrics-recording-only',
+      `--window-size=${width},${height}`, '--remote-debugging-port=0',
+      '--user-data-dir=' + edgeProfile, 'about:blank',
+    ], { stdio: ['ignore', 'ignore', 'pipe'] });
+
+    const wsBrowser = await new Promise((resolve, reject) => {
+      let errText = '';
+      const timer = setTimeout(() => reject(new Error('Edge CDP startup timeout: ' + errText)), 15000);
+      edge.stderr.on('data', d => {
+        const s = d.toString();
+        errText = (errText + s).slice(-8192);
+        const m = s.match(/DevTools listening on (ws:\/\/[^\s]+)/);
+        if (m) { clearTimeout(timer); resolve(m[1]); }
+      });
+      edge.once('exit', code => { clearTimeout(timer); reject(new Error('Edge exited early: ' + code + ' ' + errText)); });
+    });
+
+    const dbgPort = new URL(wsBrowser).port;
+    const targets = await (await fetch(`http://127.0.0.1:${dbgPort}/json/list`)).json();
+    const pageTarget = targets.find(t => t.type === 'page') || targets[0];
+    cdp = new CDPClient(pageTarget.webSocketDebuggerUrl);
+    await cdp.connect();
+    await cdp.send('Page.enable');
+    await cdp.send('Runtime.enable');
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+
+    const loadedP = new Promise((resolve, reject) => {
+      const handler = ev => {
+        const m = JSON.parse(String(ev.data));
+        if (m.method === 'Page.loadEventFired') { cdp.ws.removeEventListener('message', handler); resolve(); }
+      };
+      cdp.ws.addEventListener('message', handler);
+      cdp.ws.addEventListener('close', () => reject(new Error('CDP WebSocket closed before Page.loadEventFired')), { once: true });
+    });
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/app.html` });
+    await loadedP;
+  };
   const shotDir = process.env.EDGE_SHOT_DIR || '';
   const shotPrefix = process.env.EDGE_SHOT_PREFIX || '';
   if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
@@ -347,42 +439,7 @@ window.webkit = {
     created.result.files.push({ path: 'images/align.png', extension: '.png', bytes: 100 });
     created.result.files.push({ path: 'images/edge_wb.png', extension: '.png', bytes: 100 });
 
-    edge = spawn(EDGE_PATH, [
-      '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
-      '--disable-extensions', '--window-size=1360,960', '--remote-debugging-port=0',
-      '--user-data-dir=' + edgeProfile, 'about:blank',
-    ], { stdio: ['ignore', 'ignore', 'pipe'] });
-    const edgeExit = new Promise(resolve => edge.on('exit', resolve));
-
-    const wsBrowser = await new Promise((resolve, reject) => {
-      let errText = '';
-      const timer = setTimeout(() => reject(new Error('Edge CDP startup timeout: ' + errText)), 15000);
-      edge.stderr.on('data', d => {
-        const s = d.toString(); errText += s;
-        const m = s.match(/DevTools listening on (ws:\/\/[^\s]+)/);
-        if (m) { clearTimeout(timer); resolve(m[1]); }
-      });
-      edge.once('exit', code => { clearTimeout(timer); reject(new Error('Edge exited early: ' + code + ' ' + errText)); });
-    });
-
-    const dbgPort = new URL(wsBrowser).port;
-    const targets = await (await fetch(`http://127.0.0.1:${dbgPort}/json/list`)).json();
-    const pageTarget = targets.find(t => t.type === 'page') || targets[0];
-    cdp = new CDPClient(pageTarget.webSocketDebuggerUrl);
-    await cdp.connect();
-    await cdp.send('Page.enable');
-    await cdp.send('Runtime.enable');
-    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1360, height: 960, deviceScaleFactor: 1, mobile: false });
-
-    const loadedP = new Promise(resolve => {
-      const handler = ev => {
-        const m = JSON.parse(String(ev.data));
-        if (m.method === 'Page.loadEventFired') { cdp.ws.removeEventListener('message', handler); resolve(); }
-      };
-      cdp.ws.addEventListener('message', handler);
-    });
-    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/app.html` });
-    await loadedP;
+    await openEdgeSession(1360, 960);
     if (process.env.CLOUD_SHOTS === '1') {
       await cdp.eval('window.__edgeHook.startup.catch(()=>{})');
       await cdp.eval('window.__edgeHook.acceptProject(null)');
@@ -686,10 +743,16 @@ window.webkit = {
     await dragPeak(hit);
     const manual = await lines();
     for(const [key,value] of [['baseline','none'],['sensitivity',.4]]) {
-      await cdp.eval(`(() => { const el=document.querySelector('[data-nb-opt$="|${key}"]'); el.value='${value}'; el.dispatchEvent(new Event('change',{bubbles:true})); })()`);
+      await cdp.eval(`(() => {
+        if (!document.querySelector('[data-nb-opt$="|${key}"]')) {
+          document.querySelector('[data-nb-drawer-tab$="|bg"]')?.click();
+        }
+        const el=document.querySelector('[data-nb-opt$="|${key}"]'); el.value='${value}'; el.dispatchEvent(new Event('change',{bubbles:true}));
+      })()`);
       await until(()=>cdp.eval(strip+'.profile.'+key+'==='+JSON.stringify(value)),key);
       assertCheck(JSON.stringify(await lines())===JSON.stringify(manual),'edge preserves manual line '+key);
     }
+    await cdp.eval(`document.querySelector('[data-nb-drawer-tab$="|geom"]')?.click()`);
     for (const key of ['Delete','Backspace']) {
       await cdp.clickAt(...await point(hit));
       await cdp.send('Input.dispatchKeyEvent',{type:'keyDown',key,code:key,windowsVirtualKeyCode:key==='Delete'?46:8});
@@ -1302,7 +1365,9 @@ window.webkit = {
     await saveShot('prism9-01-white-control-default.png');
 
     // V0.4.1 manual zoom lock & restore fit, legend right-click menu, top-level font switch to Times New Roman, Songti SC!
-    await cdp.eval(`document.querySelector('[data-pcmd="plus"]')?.click()`);
+    await cdp.eval(`document.getElementById('p-zoom-menu-trigger')?.click()`);
+    await sleep(40);
+    await cdp.eval(`document.querySelector('#p-ui-popover [data-pcmd="plus"]')?.click()`);
     await sleep(60);
     const manualInfo = await cdp.eval(`({
       fitActive: !!document.getElementById('p-zoom-fit')?.classList.contains('is-active'),
@@ -1347,12 +1412,13 @@ window.webkit = {
     })()`);
     await cdp.eval(`document.querySelector('[data-pcmd="inspTab"][data-arg="axes"]')?.click()`);
     await sleep(60);
-    const sAxVal = await cdp.eval(`document.getElementById('p-s.fontFamily-ax')?.value || ''`);
+    const hasDupFontAx = await cdp.eval(`!!document.getElementById('p-s.fontFamily-ax')`);
     await cdp.eval(`document.querySelector('[data-pcmd="inspTab"][data-arg="overview"]')?.click()`);
     await sleep(60);
-    const fontCheck = { ...fontCheckMain, sAx: sAxVal };
-    assertCheck(fontCheck.sMain === 'Times New Roman, Songti SC' && fontCheck.sAx === 'Times New Roman, Songti SC' && fontCheck.allMatch && fontCheck.noSysFont,
-      'edge V0.4.1 overview fontFamily syncs bidirectionally & inlines on 100% SVG <text>/<tspan>', JSON.stringify(fontCheck));
+    const sMainAfter = await cdp.eval(`document.getElementById('p-s.fontFamily')?.value || ''`);
+    const fontCheck = { ...fontCheckMain, hasDupFontAx, sMainAfter };
+    assertCheck(fontCheck.sMain === 'Times New Roman, Songti SC' && !fontCheck.hasDupFontAx && fontCheck.sMainAfter === 'Times New Roman, Songti SC' && fontCheck.allMatch && fontCheck.noSysFont,
+      'edge V0.4.1 overview fontFamily persists without duplicate axes dropdown & inlines on 100% SVG <text>/<tspan>', JSON.stringify(fontCheck));
     // Verify right-click legend menu opens cleanly
     const legPt = await cdp.eval(`(() => {
       const r = document.querySelector('.prism-paper-canvas svg [data-role="legend"]')?.getBoundingClientRect();
@@ -1452,7 +1518,11 @@ window.webkit = {
 
     // Style Wand copies visual style to g2 while preserving g2 title!
     await cdp.eval(`(async () => {
+      document.getElementById('p-styletpl-trigger')?.click();
+      await new Promise(r => setTimeout(r, 40));
       document.querySelector('[data-pcmd="wandCopy"]')?.click();
+      await new Promise(r => setTimeout(r, 40));
+      document.getElementById('p-styletpl-trigger')?.click();
       await new Promise(r => setTimeout(r, 40));
       document.querySelector('[data-pcmd="wandOpen"]')?.click();
       await new Promise(r => setTimeout(r, 40));
@@ -1521,8 +1591,14 @@ window.webkit = {
     await sleep(200);
     await cdp.eval(`document.querySelector('[data-pcmd="go"][data-arg="graph:${sciSetup.gid}"]')?.click()`);
     await sleep(200);
-    // One single click on the top SCI 黑白发表（Prism） preset button!
-    await cdp.eval(`document.querySelector('[data-pcmd="palette"][data-arg="sci_bw"]')?.click()`);
+    // Open palette secondary popover and click top SCI 黑白发表（Prism） preset button!
+    const firstPalInPop = await cdp.eval(`(async () => {
+      document.getElementById('p-palette-trigger')?.click();
+      await new Promise(r => setTimeout(r, 60));
+      const first = document.querySelector('#p-ui-popover .prism-palette-opt')?.getAttribute('data-arg') || '';
+      document.querySelector('#p-ui-popover [data-pcmd="palette"][data-arg="sci_bw"]')?.click();
+      return first;
+    })()`);
     await sleep(260);
     const sciCheck = await cdp.eval(`(() => {
       const vp = document.querySelector('.prism-canvas-viewport')?.getBoundingClientRect();
@@ -1540,7 +1616,7 @@ window.webkit = {
       const tickTexts = Array.from(svg?.querySelectorAll('text[text-anchor="end"]') || []).map(n => n.textContent.trim()).filter(s => /^[0-9.]+$/.test(s));
       const allTxt = Array.from(svg?.querySelectorAll('text, tspan') || []);
       const html = svg?.outerHTML || '';
-      const firstPal = document.querySelector('.prism-palette-opt')?.getAttribute('data-arg') || '';
+      const firstPal = ${JSON.stringify(firstPalInPop)};
       return {
         firstPal,
         ticks: tickTexts,
@@ -1805,7 +1881,12 @@ window.webkit = {
 
     // =========================================================================
     // V0.6.0-PURE-MEASUREMENT-STUDIO real headless Edge checks & 4 new shots
+    // Recycle headless Edge cleanly before the V0.6.x suite so each browser
+    // process stays well under macOS loginwindow's 30s BTM windowless-app limit.
     // =========================================================================
+    await openEdgeSession(1360, 960);
+    await sleep(160);
+
     const waitFor = async (expr, timeoutMs = 6000, label = 'cond') => {
       const deadline = Date.now() + timeoutMs;
       while (Date.now() < deadline) {
@@ -1818,6 +1899,8 @@ window.webkit = {
     // Shot 2: Step 1 WB clean 2-step topbar (check zero paper/archive noise & roomy project name)
     await cdp.eval(`(async () => {
       const h = window.__edgeHook;
+      await h.startup.catch(() => {});
+      h.acceptProject(${JSON.stringify(created.result)});
       h.state.scene = 'wb';
       h.state.quant.mode = 'wb';
       h.render();
@@ -1841,8 +1924,8 @@ window.webkit = {
         hasAutoSave: !!document.querySelector('#auto-save-hint') && !document.querySelector('#auto-save-hint').hidden,
       };
     })()`);
-    assertCheck(topbarWb.stepCount === 2 && topbarWb.steps.join(',') === 'wb,data' && topbarWb.overflowX <= 1 && !topbarWb.hasForbidden && topbarWb.hasCloudBtn && topbarWb.hasAutoSave,
-      'V0.6.0 pure 2-step topbar on WB with zero paper/archive noise', JSON.stringify(topbarWb));
+    assertCheck(topbarWb.stepCount === 3 && topbarWb.steps.join(',') === 'hub,wb,data' && topbarWb.overflowX <= 1 && !topbarWb.hasForbidden && topbarWb.hasCloudBtn && topbarWb.hasAutoSave,
+      'V0.6.0 pure topbar on WB with zero paper/archive noise', JSON.stringify(topbarWb));
     assertCheck(topbarWb.projW >= 120,
       'V0.6.0 topbar project-path roomy >= 120px on WB', JSON.stringify(topbarWb));
     await saveShot('v06-02-step1-wb-clean-topbar.png');
@@ -1875,6 +1958,8 @@ window.webkit = {
       aItem?.click();
     })()`);
     await sleep(260);
+    await cdp.eval(`document.querySelector('[data-pcmd="insp"]')?.click()`);
+    await sleep(80);
     const prismClean = await cdp.eval(`(() => {
       const bodyTxt = document.body.innerText || '';
       const nextBtn = document.querySelector('#btn-step-next');
@@ -2511,19 +2596,16 @@ window.webkit = {
     await saveShot('v062-06-layout-equalize-preview.png');
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1360, height: 960, deviceScaleFactor: 1, mobile: false });
 
-    // 9. Zero exceptions / console errors / RPC errors!
-    assertCheck(cdp.exceptions.length === 0, 'edge zero uncaught exceptions', JSON.stringify(cdp.exceptions));
-    assertCheck(cdp.consoleErrors.length === 0, 'edge zero console errors', JSON.stringify(cdp.consoleErrors));
+    // 9. Zero exceptions / console errors / RPC errors across all Edge sessions!
+    const totalExceptions = [...allExceptions, ...(cdp?.exceptions || [])];
+    const totalConsoleErrors = [...allConsoleErrors, ...(cdp?.consoleErrors || [])];
+    assertCheck(totalExceptions.length === 0, 'edge zero uncaught exceptions', JSON.stringify(totalExceptions));
+    assertCheck(totalConsoleErrors.length === 0, 'edge zero console errors', JSON.stringify(totalConsoleErrors));
     assertCheck(bridgeErrors.length === 0, 'edge zero bridge RPC errors', JSON.stringify(bridgeErrors));
 
     return { pass: true, browser: 'Microsoft Edge headless=new', checks, alignment, peakMs, zoom4, delLat, delRpcs, clrLat, clrRpcs, rotImmediate, rotFinal, expOpen, vecRes, bmpRes, pCtxOpen };
   } finally {
-    try { cdp?.close(); } catch (_) {}
-    if (edge && edge.exitCode === null) {
-      edge.kill('SIGTERM');
-      await Promise.race([new Promise(r => edge.once('exit', r)), sleep(2000)]);
-      if (edge.exitCode === null) edge.kill('SIGKILL');
-    }
+    await closeEdgeSession();
     try { server.closeAllConnections?.(); server.close(); } catch (_) {}
     try { await callBridge('runtime.close'); } catch (_) {}
     try { bridge.stdin.end(); } catch (_) {}

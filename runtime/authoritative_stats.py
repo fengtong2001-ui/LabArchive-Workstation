@@ -1,4 +1,5 @@
 """Scientific runtime adapters. Return ordinary finite JSON numbers at RPC boundaries."""
+import gc
 from functools import lru_cache
 from itertools import combinations
 from math import sqrt
@@ -11,6 +12,10 @@ from statsmodels.stats.oneway import anova_generic, anova_oneway
 from statsmodels.formula.api import ols
 from statsmodels.stats.anova import anova_lm
 import scikit_posthocs as sp
+
+# Move immutable scientific module objects out of cyclic GC traversal so
+# statsmodels' internal gc.collect() in multipletests(method='holm') stays O(1).
+gc.freeze()
 
 VERSIONS = {"numpy": np.__version__, "scipy": scipy.__version__,
             "statsmodels": statsmodels.__version__, "scikit-posthocs": sp.__version__}

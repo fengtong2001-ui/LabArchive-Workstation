@@ -10,6 +10,7 @@ from __future__ import annotations
 import base64
 import copy
 import hashlib
+import io
 import json
 import errno
 import os
@@ -71,6 +72,7 @@ MEASUREMENT_HEADERS = {
     "AI1": "峰值高度", "AJ1": "峰面积占比(%)", "AK1": "相对基准峰",
     "AL1": "局部基线起点", "AM1": "局部基线终点", "AN1": "主轴方向", "AO1": "条带名称",
     "AP1": "泳道号", "AQ1": "条带角色", "AR1": "蛋白名称", "AS1": "膜组名称",
+    "AT1": "阳性平均强度(MFI)", "AU1": "阳性积分光密度(IOD)", "AV1": "平均光密度(AOD)",
 }
 MEASUREMENT_FIELDS = {"mode": "F", "group": "G", "sample": "H", "timepoint": "I",
                       "channel": "J", "roiType": "K", "areaPx": "L", "areaUm2": "M",
@@ -83,7 +85,8 @@ MEASUREMENT_FIELDS.update({"rotationDeg": "AC", "peakPolarity": "AD", "peakLeft"
                            "peakRight": "AF", "peakAUC": "AG", "peakTotalArea": "AH",
                            "peakHeight": "AI", "peakAreaPct": "AJ", "relativePeakRatio": "AK",
                            "peakBaselineStart": "AL", "peakBaselineEnd": "AM", "profileAxis": "AN", "label": "AO",
-                           "laneIndex": "AP", "proteinRole": "AQ", "proteinName": "AR", "blotId": "AS"})
+                           "laneIndex": "AP", "proteinRole": "AQ", "proteinName": "AR", "blotId": "AS",
+                           "positiveInsideMean": "AT", "positiveIod": "AU", "aod": "AV"})
 
 
 def _sha(data):
@@ -148,11 +151,14 @@ class MacRuntime:
         self.wb_slots = {}
         self.wb_notebook_state = None
         self._thumb_cache = OrderedDict()
+        self._rgb_preview_cache = OrderedDict()
         self.workspace_warnings = []
         self.image_batch_undo_rows = []
         self.image_threshold_result = None
         self.transwell_particles = []
         self.transwell_manual = []
+        self.transwell_meta = {}
+        self.transwell_stain_result = None
         self.quant_mode = "wb"
         self.gray_rel = None
         self.prism = None
@@ -432,6 +438,7 @@ class MacRuntime:
         self.wb_slots = {}
         self.wb_notebook_state = None
         self._thumb_cache = OrderedDict()
+        self._rgb_preview_cache = OrderedDict()
         self.image_batch_undo_rows = []
         self.image_source_sha256 = None
         self.image_conversion = None
@@ -439,6 +446,8 @@ class MacRuntime:
         self.image_threshold_result = None
         self.transwell_particles = []
         self.transwell_manual = []
+        self.transwell_meta = {}
+        self.transwell_stain_result = None
         self.image_channel = "gray"
         self.quant_mode = "wb"
         self.grid_sessions = {}
@@ -449,6 +458,11 @@ class MacRuntime:
         self.document_rel = None
         self.references = None
         self.citation_port = None
+        if self.workbench is not None:
+            try:
+                self.workbench.flush_disk()
+            except Exception:
+                pass
         self.prism = None
         self.workbench = None
         self.analysis_result = None
@@ -784,7 +798,8 @@ class MacRuntime:
         java = os.environ.get("LABARCHIVE_IMAGEJ_JAVA")
         jar = os.environ.get("LABARCHIVE_IMAGEJ_JAR")
         classes = os.environ.get("LABARCHIVE_IMAGEJ_HELPER_CLASSES")
-        return ImageJEngine(java_path=java, jar_path=jar, helper_classes=classes)
+        return ImageJEngine(java_path=java, jar_path=jar, helper_classes=classes,
+                            heap_mb=ij.get_max_heap_mb())
 
     def _load_grid(self, role, rel):
         raw = self._read(rel)
@@ -904,7 +919,9 @@ class MacRuntime:
                            "peakBaselineStart": cells.get("AL"), "peakBaselineEnd": cells.get("AM"),
                            "profileAxis": cells.get("AN"), "label": cells.get("AO"),
                            "laneIndex": cells.get("AP"), "proteinRole": cells.get("AQ"),
-                           "proteinName": cells.get("AR"), "blotId": cells.get("AS")})
+                           "proteinName": cells.get("AR"), "blotId": cells.get("AS"),
+                           "positiveInsideMean": cells.get("AT"),
+                           "positiveIod": cells.get("AU"), "aod": cells.get("AV")})
         return result
 
     @staticmethod
@@ -1134,6 +1151,47 @@ class MacRuntime:
             if self.document.to_snapshot() != before:
                 self._mark_document_draft()
 
+    def _hub_stats(self):
+        """Lightweight project-level counts for the Experiment Hub cards."""
+        if not self.project_root:
+            return {}
+        nb = self.wb_notebook_state if isinstance(self.wb_notebook_state, dict) else {}
+        wb_blots = len(nb.get("blots") or [])
+        wb_strips = sum(len(b.get("strips") or []) for b in (nb.get("blots") or []) if isinstance(b, dict))
+        mode_counts = {"wb": 0, "wound": 0, "transwell": 0, "if_ihc": 0}
+        try:
+            for r in self._gray_measurement_rows():
+                m = str(r.get("mode") or "").strip().lower()
+                if m in mode_counts:
+                    mode_counts[m] += 1
+        except Exception:
+            pass
+        img_count = sum(1 for f in self.files if str(f.get("extension") or "").lower() in (".png", ".tif", ".tiff", ".jpg", ".jpeg"))
+        data_file_count = sum(1 for f in self.files if str(f.get("extension") or "").lower() in (".xlsx", ".xls", ".csv", ".tsv"))
+        cck8_sources = 0
+        try:
+            cck8_sess = self._load_cck8_session(create_if_missing=False)
+            if isinstance(cck8_sess, dict):
+                cck8_sources = len(cck8_sess.get("sources") or [])
+        except Exception:
+            pass
+        ws_state = self.workbench.state if getattr(self, "workbench", None) else {}
+        return {
+            "images": img_count,
+            "dataFiles": data_file_count,
+            "wbBlots": wb_blots,
+            "wbStrips": wb_strips,
+            "wbRecords": mode_counts["wb"],
+            "woundRecords": mode_counts["wound"],
+            "transwellRecords": mode_counts["transwell"],
+            "ifIhcRecords": mode_counts["if_ihc"],
+            "cck8Sources": cck8_sources,
+            "prismTables": len(ws_state.get("tables") or []),
+            "prismAnalyses": len(ws_state.get("analyses") or []),
+            "prismGraphs": len(ws_state.get("graphs") or []),
+            "prismFigures": len(ws_state.get("figures") or []),
+        }
+
     def project_summary(self):
         store_status = self.project_store.recovery_report() if self.project_store else None
         return {"projectId": self.project_id, "projectPath": self.project_path,
@@ -1147,6 +1205,7 @@ class MacRuntime:
                 "saveStage": self.save_stage,
                 "warnings": list(self.workspace_warnings),
                 "wbNotebook": self.wb_notebook_state,
+                "hubStats": self._hub_stats(),
                 "roles": {"experiment": self.grid_rel_by_role.get("experiment"),
                           "control": self.grid_rel_by_role.get("control"),
                           "grayRecords": self.gray_rel, "document": self.document_rel,
@@ -1208,6 +1267,66 @@ class MacRuntime:
         for item in imported:
             self._record_project_asset(item["path"], self._project_child(item["path"]).read_bytes())
         self.image_rel = imported[0]["path"]
+        result = self.project_summary()
+        result["importedImages"] = imported
+        return result
+
+    def project_import_image_bytes(self, data_base64, filename_hint=None):
+        """Decode clipboard/pasted image bytes via PIL and save lossless PNG into images/."""
+        self._require_project()
+        if not isinstance(data_base64, str) or not data_base64.strip():
+            raise RuntimeErrorResponse("invalid_request", "剪贴板图片数据为空", "empty_image_bytes")
+        raw_b64 = data_base64.strip()
+        if raw_b64.startswith("data:") and "," in raw_b64:
+            raw_b64 = raw_b64.split(",", 1)[1]
+        if len(raw_b64) > 96 * 1024 * 1024:
+            raise RuntimeErrorResponse("validation_failed", "粘贴图片体积超过上限（64 MB）", "image_too_large")
+        try:
+            raw = base64.b64decode(raw_b64, validate=True)
+        except Exception as exc:
+            raise RuntimeErrorResponse("validation_failed", "剪贴板图片 Base64 数据无效", "invalid_base64") from exc
+        if not raw or len(raw) > 64 * 1024 * 1024:
+            raise RuntimeErrorResponse("validation_failed", "剪贴板图片字节大小无效", "invalid_image_size")
+        try:
+            from PIL import Image
+            with Image.open(io.BytesIO(raw)) as img:
+                fmt = (img.format or "").upper()
+                if fmt and fmt not in ("PNG", "JPEG", "TIFF", "BMP", "WEBP"):
+                    raise RuntimeErrorResponse("unsupported_capability", "仅支持 PNG/JPEG/TIFF/BMP/WebP 剪贴板图片",
+                                               "unsupported_image_format", {"format": fmt})
+                img.load()
+                if img.mode not in ("L", "I;16", "I;16B", "I;16L", "RGB", "RGBA"):
+                    img = img.convert("RGB")
+                buf = io.BytesIO()
+                img.save(buf, format="PNG", compress_level=6)
+                png_bytes = buf.getvalue()
+        except RuntimeErrorResponse:
+            raise
+        except Exception as exc:
+            raise RuntimeErrorResponse("validation_failed", "剪贴板数据不是有效的图片格式", "invalid_image_data",
+                                       {"detail": str(exc)[:200]}) from exc
+        images_dir = self._project_child("images", allow_missing=True)
+        if images_dir.exists() and not images_dir.is_dir():
+            raise RuntimeErrorResponse("permission_denied", "项目 images 路径不是目录", "not_a_directory",
+                                       {"path": "images"})
+        images_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+        stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime())
+        stem = "pasted-" + stamp
+        if isinstance(filename_hint, str) and filename_hint.strip():
+            safe_hint = re.sub(r"[^A-Za-z0-9_\-\u4e00-\u9fff]+", "-", Path(filename_hint).stem).strip("-")[:32]
+            if safe_hint and not safe_hint.lower().startswith("pasted-"):
+                stem = f"pasted-{stamp}-{safe_hint}"
+        name = stem + ".png"
+        ordinal = 2
+        while (images_dir / name).exists():
+            name = f"{stem}-{ordinal}.png"
+            ordinal += 1
+        relative = "images/" + name
+        self._write_new(relative, png_bytes)
+        imported = [{"path": relative, "bytes": len(png_bytes), "sha256": _sha(png_bytes)}]
+        self._scan_files()
+        self._record_project_asset(relative, png_bytes)
+        self.image_rel = relative
         result = self.project_summary()
         result["importedImages"] = imported
         return result
@@ -1279,6 +1398,8 @@ class MacRuntime:
             raise RuntimeErrorResponse(result.get("error", {}).get("code", "validation_failed"),
                                        result.get("error", {}).get("message", "表格编辑失败"),
                                        details=result.get("error", {}).get("details"))
+        if role == "wb":
+            self._recompute_wound_healing_rates()
         self._mark_grid_draft(role)
         self._stats_sync(run=True)
         self._document_publish_current()
@@ -1399,7 +1520,7 @@ class MacRuntime:
         selection, clipboard = session.selection, session.clipboard
         redo = list(session.redo_stack)
         try:
-            if not (session.select_range(f"A{first+1}:AS{last+1}", sheet["name"]).get("ok")
+            if not (session.select_range(f"A{first+1}:AV{last+1}", sheet["name"]).get("ok")
                     and session.copy_selection(sheet["name"]).get("ok")
                     and session.paste_clipboard(f"A{first}", sheet["name"],
                                                 command_id="measurement-delete-" + secrets.token_hex(5)).get("ok")):
@@ -1409,6 +1530,7 @@ class MacRuntime:
 
         if staged:
             return
+        self._recompute_wound_healing_rates()
         rel = self.grid_rel_by_role["wb"]
         previous = self.drafts.get(rel)
         stage = self.save_stage
@@ -1533,6 +1655,8 @@ class MacRuntime:
             self.image_profile_sequence += 1
             self.transwell_particles = []
             self.transwell_manual = []
+            self.transwell_meta = {}
+            self.transwell_stain_result = None
             return self._image_preview_response(candidate, preview_png)
         except Exception:
             if opened is not None and opened is not self.image:
@@ -2042,7 +2166,7 @@ class MacRuntime:
     @staticmethod
     def _measure_custom_boxes_fast(w, h, pixels_native, roi, polarity, bit_depth, max_val,
                                    box_w, box_h, bg_band_px, bg_method, smoothing,
-                                   custom_boxes, first_lane_marker=False):
+                                   custom_boxes, first_lane_marker=False, rolling_radius=0):
         """Batch all manual boxes without redetecting lanes."""
         if roi:
             rx = max(0, min(w - 1, int(roi.get("x", 0))))
@@ -2054,6 +2178,7 @@ class MacRuntime:
         use_roi = {"x": rx, "y": ry, "width": rw, "height": rh}
         bg_px = max(1, min(64, int(round(bg_band_px if bg_band_px is not None else 8))))
         bg_m = "ring_median" if bg_method == "ring_median" else "ring_mean"
+        rb = max(0.0, min(500.0, float(rolling_radius or 0.0)))
         clean_cb = sorted(
             [cb for cb in custom_boxes if isinstance(cb, dict) and "cx" in cb and "cy" in cb],
             key=lambda cb: float(cb["cx"]),
@@ -2090,7 +2215,7 @@ class MacRuntime:
         suggested_rot = round(-tilt_deg, 2) if abs(tilt_deg) >= 0.3 else 0.0
         bands = []
         total_net = 0.0
-        measures = measure_centers(w,h,pixels_native,raw_centers,uni_w,uni_h,polarity,bg_px,bg_m,max_val)
+        measures = measure_centers(w,h,pixels_native,raw_centers,uni_w,uni_h,polarity,bg_px,bg_m,max_val,rolling_radius=rb)
         for idx, ((cx_v, cy_v), m) in enumerate(zip(raw_centers, measures), 1):
             bx, by = m["box"]["x"], m["box"]["y"]
             total_net += m["netIntDen"]
@@ -2118,15 +2243,19 @@ class MacRuntime:
             bnds.append(bands[-1]["right"])
         else:
             bnds = []
+        prov_method = ("ImageJ1.BackgroundSubtracter.rollingBallBackground/ImageJ1.ImageStatistics/scipy.stats.linregress"
+                       if rb > 0 else "ImageJ1.ImageStatistics/scipy.stats.linregress")
         return {
-            "engineProvenance": auth.provenance("ImageJ1.ImageStatistics/scipy.stats.linregress", imageJ=ij.call("version")),
+            "engineProvenance": auth.provenance(prov_method, imageJ=ij.call("version"),
+                                                bgMethod=("rolling_ball" if rb > 0 else bg_m),
+                                                rollingBallRadius=rb),
             "width": w, "height": h, "axis": "x", "polarity": polarity,
             "baseline": "local", "smoothing": int(smoothing or 3),
             "positions": [], "raw": [], "smoothed": [],
             "quantMethod": "uniform_box", "bitDepth": int(bit_depth), "maxVal": int(max_val),
             "boxW": uni_w if bands else None, "boxH": uni_h if bands else None,
             "boxes": [b["box"] for b in bands if b.get("box")],
-            "bgBandPx": bg_px, "bgMethod": bg_m,
+            "bgBandPx": bg_px, "bgMethod": bg_m, "rollingBallRadius": rb,
             "estimatedTiltDeg": tilt_deg, "suggestedRotationDeg": suggested_rot,
             "firstLaneMarker": bool(first_lane_marker), "customBoxes": True,
             "peakCount": len(bands), "bands": bands, "boundaries": bnds,
@@ -2196,6 +2325,12 @@ class MacRuntime:
         for key_name in ("boxW", "boxH", "bgBandPx", "bgMethod", "firstLaneMarker"):
             if key_name in options:
                 slot[key_name] = options[key_name]
+        if "rollingBallRadius" in options:
+            try:
+                slot["rollingBallRadius"] = max(0.0, min(500.0, float(options.get("rollingBallRadius") or 0.0)))
+            except (TypeError, ValueError):
+                slot["rollingBallRadius"] = 0.0
+        rb_radius = max(0.0, min(500.0, float(slot.get("rollingBallRadius") or 0.0)))
         if "customBoxes" in options:
             slot["customBoxes"] = options["customBoxes"]
         if options.get("resetBoxes") or options.get("autoDetectBoxes"):
@@ -2220,7 +2355,7 @@ class MacRuntime:
                     "quantMethod": "uniform_box",
                     "bitDepth": int(slot.get("bitDepth", 8)), "maxVal": int(slot.get("maxVal", 255)),
                     "boxW": None, "boxH": None, "boxes": [],
-                    "bgBandPx": bg_px, "bgMethod": bg_method,
+                    "bgBandPx": bg_px, "bgMethod": bg_method, "rollingBallRadius": rb_radius,
                     "estimatedTiltDeg": 0.0, "suggestedRotationDeg": 0.0,
                     "firstLaneMarker": bool(slot.get("firstLaneMarker", False)),
                     "customBoxes": True, "peakCount": 0, "bands": [], "boundaries": [],
@@ -2237,6 +2372,7 @@ class MacRuntime:
                         slot.get("bgBandPx", 8), slot.get("bgMethod", "ring_mean") or "ring_mean",
                         int(options.get("smoothing", slot.get("smoothing", 3))),
                         cb_slot, bool(slot.get("firstLaneMarker", False)),
+                        rolling_radius=rb_radius,
                     )
                 except (ValueError, TypeError, OverflowError) as exc:
                     raise RuntimeErrorResponse("validation_failed", "等宽框测量参数无效", "invalid_box_parameters", {"detail": str(exc)})
@@ -2256,6 +2392,7 @@ class MacRuntime:
                         min_peak_distance=int(options.get("minPeakDistance", slot.get("minPeakDistance", 0)) or 0),
                         custom_boxes=cb_slot,
                         first_lane_marker=bool(slot.get("firstLaneMarker", False)),
+                        rolling_radius=rb_radius,
                     )
                 except (ValueError, TypeError, OverflowError) as exc:
                     raise RuntimeErrorResponse("validation_failed", "等宽框测量参数无效", "invalid_box_parameters", {"detail": str(exc)})
@@ -2418,7 +2555,7 @@ class MacRuntime:
             reloaded = self._wb_slot_load_pixels(slot["path"], new_ch, new_rot, new_pad, src_cache=slot.get("srcCache"))
             reloaded["slotId"] = slot_id
             for k in ("polarity", "axis", "smoothing", "sensitivity", "minProminence", "minPeakDistance",
-                      "baseline", "allowAutoCrop", "manualBounds", "keepEmptySegments", "boxKind", "quantMethod", "boxW", "boxH", "bgBandPx", "bgMethod", "firstLaneMarker"):
+                      "baseline", "allowAutoCrop", "manualBounds", "keepEmptySegments", "boxKind", "quantMethod", "boxW", "boxH", "bgBandPx", "bgMethod", "rollingBallRadius", "firstLaneMarker"):
                 if k in slot:
                     reloaded[k] = slot[k]
             delta_rot = new_rot - old_rot
@@ -2473,7 +2610,7 @@ class MacRuntime:
         for k in ("cropRoi", "polarity", "axis", "smoothing", "sensitivity", "minProminence",
                   "minPeakDistance", "baseline", "boundaries", "equalSplitCount", "resetSplits", "autoSplits", "keepEmptySegments",
                   "targetCount", "trimEdgesPct", "quantMethod", "boxW", "boxH", "bgBandPx",
-                  "bgMethod", "customBoxes", "resetBoxes", "autoDetectBoxes", "initialEmpty", "firstLaneMarker"):
+                  "bgMethod", "rollingBallRadius", "customBoxes", "resetBoxes", "autoDetectBoxes", "initialEmpty", "firstLaneMarker"):
             if k in params:
                 opts[k] = params[k]
         if params.get("autoCrop"):
@@ -2488,6 +2625,24 @@ class MacRuntime:
         out = self._wb_slot_analyze(slot, opts, profile_id=keep_pid, pixels_unchanged=not need_reload and matched)
         self.wb_slots[slot_id] = slot
         return out
+
+    def wb_slot_close(self, params=None):
+        params = dict(params or {})
+        closed = []
+        if params.get("all"):
+            closed = list(self.wb_slots.keys())
+            self.wb_slots.clear()
+        else:
+            ids = []
+            if params.get("slotId"):
+                ids.append(str(params["slotId"]).strip())
+            if isinstance(params.get("slotIds"), list):
+                ids.extend(str(x).strip() for x in params["slotIds"] if str(x).strip())
+            for sid in ids:
+                if sid in self.wb_slots:
+                    self.wb_slots.pop(sid, None)
+                    closed.append(sid)
+        return {"ok": True, "closed": closed, "remaining": len(self.wb_slots)}
 
     def wb_notebook_save(self, params=None):
         self._require_project()
@@ -2601,7 +2756,23 @@ class MacRuntime:
         strips = params.get("strips") or []
         saved_strips = []
         total_rows = 0
+        prune_orphans = bool(params.get("pruneOrphans", True)) and len(strips) > 0
+        active_proteins = set()
         for strip in strips:
+            if not isinstance(strip, dict):
+                raise RuntimeErrorResponse("validation_failed", "条带数据无效", "invalid_strip")
+            sid_pre = str(strip.get("slotId") or "").strip()
+            slot_pre = self.wb_slots.get(sid_pre)
+            if not slot_pre or not slot_pre.get("profile"):
+                raise RuntimeErrorResponse("validation_failed", "条带未就绪，请重新载入", "wb_slot_not_found")
+            active_proteins.add(str(strip.get("proteinName") or "").strip() or slot_pre["imageFile"])
+        orphan_ids = []
+        if prune_orphans:
+            for existing_row in self._measurement_rows():
+                if (existing_row.get("mode") == "wb" and existing_row.get("blotId") == blot_id
+                        and existing_row.get("proteinName") not in active_proteins and existing_row.get("rowId")):
+                    orphan_ids.append(existing_row["rowId"])
+        for strip_idx, strip in enumerate(strips):
             if not isinstance(strip, dict):
                 raise RuntimeErrorResponse("validation_failed", "条带数据无效", "invalid_strip")
             slot_id = str(strip.get("slotId") or "").strip()
@@ -2633,6 +2804,8 @@ class MacRuntime:
                 chosen.append((b, lane_idx, grp, lbl))
             existing = find_existing_blot_protein_rows(self._measurement_rows(), blot_id, protein_name)
             replace = [old["rowId"] for old in existing if old.get("rowId")]
+            if orphan_ids and strip_idx == len(strips) - 1:
+                replace = list(dict.fromkeys(replace + orphan_ids))
             area_w, area_h = profile["roi"]["width"], profile["roi"]["height"]
             pending = []
             for b, lane_idx, grp, lbl in chosen:
@@ -2820,15 +2993,56 @@ class MacRuntime:
                                        details=result.get("error", {}).get("details"))
         return result
 
-    def image_calibration(self, pixel_width, pixel_height=None, unit="um"):
+    def _physical_area_um2(self, area_px):
+        if area_px is None or self.image is None:
+            return None
+        cal = dict(self.image.calibration or {})
+        unit = str(cal.get("unit") or "").lower()
+        pw = float(cal.get("pixelWidth") or 1.0)
+        ph = float(cal.get("pixelHeight") or pw)
+        if unit in ("um", "μm", "µm", "micron", "microns"):
+            return float(area_px) * pw * ph
+        if unit == "mm":
+            return float(area_px) * pw * ph * 1e6
+        return None
+
+    def image_calibration(self, pixel_width, pixel_height=None, unit="um", clear=False):
         if not self.image:
             raise RuntimeErrorResponse("not_found", "请先打开图像", "image_not_open")
-        result = self.image.set_calibration(float(pixel_width), float(pixel_height or pixel_width), unit)
+        unit_str = str(unit or "um").strip()
+        is_clear = bool(clear) or unit_str.lower() in ("pixel", "px", "pixels")
+        if is_clear:
+            result = self.image.set_calibration(1.0, 1.0, "pixel")
+        else:
+            if pixel_width is None:
+                raise RuntimeErrorResponse("validation_failed", "缺少比例尺数值", "invalid_calibration")
+            pw = float(pixel_width)
+            ph = float(pixel_height if pixel_height is not None else pw)
+            if unit_str.lower() == "mm":
+                pw *= 1000.0
+                ph *= 1000.0
+                unit_str = "um"
+            result = self.image.set_calibration(pw, ph, unit_str)
         if not result.get("ok"):
             err = result.get("error") or {}
             raise RuntimeErrorResponse(err.get("code", "validation_failed"),
                                        err.get("message", "比例尺标定失败"), err.get("reason"), err.get("details"))
-        return result
+        out = dict(result)
+        out["calibrated"] = not is_clear
+        if self.transwell_particles:
+            deleted = {p.get("particleIndex") for p in self.transwell_manual if p.get("kind") == "auto-delete"}
+            added = [p for p in self.transwell_manual if p.get("kind") == "manual-add"]
+            net_count = max(0, len(self.transwell_particles) - len(deleted) + len(added))
+            detected_area_px = sum(float(p.get("Area") or 0.0) for i, p in enumerate(self.transwell_particles) if i not in deleted)
+            roi_area_px = int((self.transwell_meta or {}).get("roiAreaPx") or (self.image.width * self.image.height))
+            density_mm2, density_10k = self._transwell_density(net_count, roi_area_px)
+            out.update({
+                "densityPerMm2": density_mm2,
+                "densityPer10kPx": density_10k,
+                "detectedAreaUm2": self._physical_area_um2(detected_area_px),
+                "roiAreaUm2": self._physical_area_um2(roi_area_px),
+            })
+        return out
 
     def image_threshold(self, low, high):
         if not self.image:
@@ -2860,22 +3074,298 @@ class MacRuntime:
                          thresholdDomain="selected-roi",roiKind=roi.get("kind"))
         return {"threshold":threshold}
 
-    def image_particle_analysis(self, low, high, min_size=0.0, max_size=None):
-        if not self.image:
+    def _resolve_effective_roi(self, params=None):
+        params = params if isinstance(params, dict) else {}
+        if params.get("fullImage") is True:
+            return None
+        if isinstance(params.get("roi"), dict):
+            return params["roi"]
+        if params.get("points"):
+            return {"kind": "polygon", "points": params["points"]}
+        if all(params.get(k) is not None for k in ("x", "y", "width", "height")):
+            return {"kind": params.get("kind", "rectangle"), "x": params["x"], "y": params["y"],
+                    "width": params["width"], "height": params["height"]}
+        if self.image is not None:
+            active = self.image.get_roi()
+            if active.get("ok") and isinstance(active.get("roi"), dict):
+                return active["roi"]
+        return None
+
+    def _transwell_density(self, count, roi_area_px):
+        roi_area_px = float(roi_area_px or 0)
+        density_10k = (float(count) / (roi_area_px / 10000.0)) if roi_area_px > 0 else None
+        density_mm2 = None
+        cal = dict(self.image.calibration) if self.image is not None else {}
+        pw = float(cal.get("pixelWidth") or 1.0)
+        ph = float(cal.get("pixelHeight") or pw)
+        unit = str(cal.get("unit") or "").lower()
+        if roi_area_px > 0 and unit in ("um", "μm", "µm", "micron", "microns"):
+            area_mm2 = (roi_area_px * pw * ph) / 1e6
+            if area_mm2 > 0:
+                density_mm2 = float(count) / area_mm2
+        elif roi_area_px > 0 and unit == "mm":
+            area_mm2 = roi_area_px * pw * ph
+            if area_mm2 > 0:
+                density_mm2 = float(count) / area_mm2
+        return density_mm2, density_10k
+
+    def _recompute_wound_healing_rates(self):
+        session = self.grid_sessions.get("wb")
+        if not session:
+            return 0
+        rows = self._measurement_rows()
+        wound_rows = [r for r in rows if r.get("mode") == "wound"]
+        if not wound_rows:
+            return 0
+        by_gs = {}
+        by_g = {}
+        for r in wound_rows:
+            if str(r.get("included", "true")).strip().lower() in ("false", "0", "no", "否", "excluded"):
+                continue
+            if str(r.get("timepoint") or "").strip() != "0h":
+                continue
+            area = r.get("areaPx")
+            if not isinstance(area, (int, float)) or isinstance(area, bool) or not math.isfinite(float(area)):
+                continue
+            grp = str(r.get("group") or "").strip()
+            smp = str(r.get("sample") or "").strip()
+            by_gs.setdefault((grp, smp), []).append(float(area))
+            by_g.setdefault(grp, []).append(float(area))
+        changes = []
+        updated_rows = 0
+        def _differs(old_v, new_v):
+            if old_v is None and new_v is None:
+                return False
+            if (old_v is None) != (new_v is None):
+                return True
+            if isinstance(old_v, (int, float)) and isinstance(new_v, (int, float)) and not isinstance(old_v, bool):
+                return abs(float(old_v) - float(new_v)) > 1e-9
+            return old_v != new_v
+        for r in wound_rows:
+            rnum = int(r["row"])
+            grp = str(r.get("group") or "").strip()
+            smp = str(r.get("sample") or "").strip()
+            tp = str(r.get("timepoint") or "").strip()
+            area = r.get("areaPx")
+            chosen = by_gs.get((grp, smp)) or by_g.get(grp) or []
+            baseline = (sum(chosen) / len(chosen)) if chosen else None
+            healing = None
+            if tp != "0h" and baseline is not None and baseline != 0 and isinstance(area, (int, float)) and not isinstance(area, bool):
+                healing = (baseline - float(area)) / baseline * 100.0
+            row_changed = False
+            if _differs(r.get("healingRatePct"), healing):
+                changes.append((f"Z{rnum}", healing, "number" if healing is not None else "null"))
+                row_changed = True
+            if _differs(r.get("baselineAreaPx"), baseline):
+                changes.append((f"AA{rnum}", baseline, "number" if baseline is not None else "null"))
+                row_changed = True
+            if r.get("primaryMetric") == "healingRatePct" and _differs(r.get("primaryValue"), healing):
+                changes.append((f"W{rnum}", healing, "number" if healing is not None else "null"))
+                row_changed = True
+            if row_changed:
+                updated_rows += 1
+        if changes:
+            res = session.set_cells_batch(changes, command_id="wound-recompute-" + secrets.token_hex(5))
+            if not res.get("ok"):
+                raise RuntimeErrorResponse("validation_failed", "划痕愈合率回算失败", "wound_recompute_failed", res.get("error"))
+        return updated_rows
+
+    def image_threshold_mask(self, params=None):
+        if not self.image or not self.image_quant_path:
             raise RuntimeErrorResponse("not_found", "请先打开图像", "image_not_open")
-        result = self.image.particle_analysis(float(low), float(high), float(min_size),
-                                              None if max_size in (None, "") else float(max_size))
-        if not result.get("ok"):
-            err = result.get("error") or {}
-            raise RuntimeErrorResponse(err.get("code", "validation_failed"),
-                                       err.get("message", "ImageJ1 颗粒分析失败"), err.get("reason"), err.get("details"))
-        particles = result.get("particles") or {}
+        params = dict(params or {})
+        roi = self._resolve_effective_roi(params)
+        auto_otsu = bool(params.get("autoOtsu", False))
+        mode = str(params.get("mode") or "").strip().lower()
+        default_color = "#10B981" if mode == "if_ihc" else ("#06B6D4" if mode == "transwell" else "#F59E0B")
+        ij_params = {
+            "autoOtsu": auto_otsu,
+            "color": str(params.get("color") or default_color),
+            "alpha": int(params.get("alpha", 112)),
+            "maxWidth": int(params.get("maxWidth", 1200)),
+        }
+        if not auto_otsu:
+            max_val = (1 << int(self.image.summary().get("bitDepth", 8))) - 1
+            if params.get("low") is not None:
+                ij_params["low"] = float(params["low"])
+            if params.get("high") is not None:
+                ij_params["high"] = float(params["high"])
+            else:
+                ij_params["high"] = float(max_val)
+        if params.get("darkObjects") is not None:
+            ij_params["darkObjects"] = params["darkObjects"]
+        elif mode == "transwell":
+            ij_params["darkObjects"] = True
+        if roi is not None:
+            ij_params["roi"] = roi
+        try:
+            res = ij.threshold_mask(self.image_quant_path, **ij_params)
+        except (ValueError, RuntimeError) as exc:
+            raise RuntimeErrorResponse("validation_failed", "ImageJ1 阈值掩膜计算失败", "invalid_threshold",
+                                       {"detail": str(exc)}) from exc
+        if params.get("includeOriginalRgb") and self.image_rel:
+            cache_key = (self.image_source_sha256, float(self.image_rotation_normalized_deg))
+            rgb_url = self._rgb_preview_cache.get(cache_key)
+            if not rgb_url:
+                try:
+                    pad_val = 0.0 if self.image_pad_color == "000000" else 255.0
+                    rgb_url, _rw, _rh = ij.display_rgb(
+                        self._project_child(self.image_rel),
+                        angle=float(self.image_rotation_normalized_deg),
+                        pad=pad_val,
+                        max_width=1200,
+                    )
+                    self._rgb_preview_cache[cache_key] = rgb_url
+                    while len(self._rgb_preview_cache) > 8:
+                        self._rgb_preview_cache.popitem(last=False)
+                except Exception:
+                    rgb_url = None
+            res["originalRgbDataURL"] = rgb_url
+        return res
+
+    def image_particle_analysis(self, low=None, high=None, min_size=0.0, max_size=None,
+                                roi=None, watershed=True, min_circularity=0.0, max_circularity=1.0,
+                                exclude_edges=False, auto_otsu=False, dark_objects=None,
+                                include_mask=False, full_image=False, x=None, y=None,
+                                width=None, height=None, kind=None, points=None):
+        if not self.image or not self.image_quant_path:
+            raise RuntimeErrorResponse("not_found", "请先打开图像", "image_not_open")
+        roi_spec = {"roi": roi, "fullImage": full_image, "x": x, "y": y,
+                    "width": width, "height": height, "kind": kind, "points": points}
+        effective_roi = self._resolve_effective_roi(roi_spec)
+        max_val = (1 << int(self.image.summary().get("bitDepth", 8))) - 1
+        ij_params = {
+            "watershed": bool(watershed),
+            "minArea": float(min_size or 0.0),
+            "minCircularity": float(min_circularity or 0.0),
+            "maxCircularity": float(1.0 if max_circularity in (None, "") else max_circularity),
+            "excludeEdges": bool(exclude_edges),
+            "autoOtsu": bool(auto_otsu) or (low in (None, "")),
+            "includeMask": bool(include_mask),
+        }
+        if not ij_params["autoOtsu"]:
+            ij_params["low"] = float(low)
+            ij_params["high"] = float(max_val if high in (None, "") else high)
+        elif dark_objects is not None:
+            ij_params["darkObjects"] = dark_objects
+        else:
+            ij_params["darkObjects"] = True
+        if max_size not in (None, ""):
+            ij_params["maxArea"] = float(max_size)
+        if effective_roi is not None:
+            ij_params["roi"] = effective_roi
+        try:
+            particles = ij.particles_v2(self.image_quant_path, **ij_params)
+        except (ValueError, RuntimeError) as exc:
+            raise RuntimeErrorResponse("validation_failed", "ImageJ1 颗粒分析失败", "invalid_particles",
+                                       {"detail": str(exc)}) from exc
         self.transwell_particles = list(particles.get("particles") or [])
         self.transwell_manual = []
+        roi_area_px = int(particles.get("roiAreaPx") or (self.image.width * self.image.height))
+        total_area_px = float(particles.get("totalAreaPx") or 0.0)
+        density_mm2, density_10k = self._transwell_density(len(self.transwell_particles), roi_area_px)
+        self.transwell_meta = {
+            "totalAreaPx": total_area_px,
+            "roiAreaPx": roi_area_px,
+            "roiApplied": bool(particles.get("roiApplied")),
+            "watershed": bool(particles.get("watershed", True)),
+            "excludeEdges": bool(particles.get("excludeEdges", False)),
+            "minCircularity": float(particles.get("minCircularity", 0.0)),
+            "maxCircularity": float(particles.get("maxCircularity", 1.0)),
+            "autoOtsu": bool(particles.get("autoOtsu", False)),
+            "low": particles.get("low"),
+            "high": particles.get("high"),
+            "minArea": particles.get("minArea"),
+            "maxArea": particles.get("maxArea"),
+        }
         return {"particles": particles, "automaticCount": len(self.transwell_particles),
                 "manual": [], "netCount": len(self.transwell_particles),
                 "markers": self._transwell_markers(),
-                "rawPixelHash": result.get("rawPixelHash"), "imageVersion": result.get("imageVersion")}
+                "totalAreaPx": total_area_px, "detectedAreaPx": total_area_px,
+                "detectedAreaUm2": self._physical_area_um2(total_area_px),
+                "roiAreaPx": roi_area_px, "roiAreaUm2": self._physical_area_um2(roi_area_px),
+                "roiApplied": bool(particles.get("roiApplied")),
+                "watershed": bool(particles.get("watershed", True)),
+                "excludeEdges": bool(particles.get("excludeEdges", False)),
+                "minCircularity": float(particles.get("minCircularity", 0.0)),
+                "maxCircularity": float(particles.get("maxCircularity", 1.0)),
+                "autoOtsu": bool(particles.get("autoOtsu", False)),
+                "low": particles.get("low"), "high": particles.get("high"),
+                "densityPerMm2": density_mm2, "densityPer10kPx": density_10k,
+                "calibration": dict(self.image.calibration or {}),
+                "maskDataURL": particles.get("maskDataURL"),
+                "rawPixelHash": self.image.raw_pixel_hash(),
+                "imageVersion": particles.get("imagejVersion") or self.image.measurement_engine_info.get("imagejVersion")}
+
+    def image_transwell_stain_area(self, params=None):
+        """Authoritative NIH ImageJ1 1.54p RGB->HSB Color Threshold + RankFilters.MEDIAN + ParticleAnalyzer."""
+        if not self.image or not self.image_rel:
+            raise RuntimeErrorResponse("not_found", "请先打开图像", "image_not_open")
+        params = dict(params or {})
+        roi = self._resolve_effective_roi(params)
+        hue_min = int(params.get("hueMin", 170))
+        hue_max = int(params.get("hueMax", 225))
+        sat_min = int(params.get("satMin", 100))
+        sat_max = int(params.get("satMax", 255))
+        bri_min = int(params.get("briMin", 0))
+        bri_max = int(params.get("briMax", 200))
+        median_radius = float(params.get("medianRadius", 8.0))
+        min_area = float(params.get("minArea", 1800.0))
+        include_mask = bool(params.get("includeMask", True))
+        pad_val = 0.0 if self.image_pad_color == "000000" else 255.0
+        ij_params = {
+            "angle": float(self.image_rotation_normalized_deg),
+            "pad": pad_val,
+            "hueMin": max(0, min(255, hue_min)),
+            "hueMax": max(0, min(255, hue_max)),
+            "satMin": max(0, min(255, sat_min)),
+            "satMax": max(0, min(255, sat_max)),
+            "briMin": max(0, min(255, bri_min)),
+            "briMax": max(0, min(255, bri_max)),
+            "medianRadius": max(0.0, median_radius),
+            "minArea": max(0.0, min_area),
+            "includeMask": include_mask,
+            "color": str(params.get("color") or "#8B5CF6"),
+            "alpha": int(params.get("alpha", 116)),
+            "maxWidth": int(params.get("maxWidth", 1200)),
+        }
+        if roi is not None:
+            ij_params["roi"] = roi
+        src_path = self._project_child(self.image_rel)
+        try:
+            res = ij.hsb_area(src_path, **ij_params)
+        except (ValueError, RuntimeError) as exc:
+            raise RuntimeErrorResponse("validation_failed", "ImageJ1 结晶紫 HSB 面积计算失败", "invalid_hsb_area",
+                                       {"detail": str(exc)}) from exc
+        rgb_url = None
+        if params.get("includeOriginalRgb", True):
+            cache_key = (self.image_source_sha256, float(self.image_rotation_normalized_deg))
+            rgb_url = self._rgb_preview_cache.get(cache_key)
+            if not rgb_url:
+                try:
+                    rgb_url, _rw, _rh = ij.display_rgb(
+                        src_path,
+                        angle=float(self.image_rotation_normalized_deg),
+                        pad=pad_val,
+                        max_width=1200,
+                    )
+                    self._rgb_preview_cache[cache_key] = rgb_url
+                    while len(self._rgb_preview_cache) > 8:
+                        self._rgb_preview_cache.popitem(last=False)
+                except Exception:
+                    rgb_url = None
+        stain_px = float(res.get("stainAreaPx") or 0.0)
+        roi_px = int(res.get("roiAreaPx") or (self.image.width * self.image.height))
+        out = dict(res)
+        out.update({
+            "stainAreaUm2": self._physical_area_um2(stain_px),
+            "roiAreaUm2": self._physical_area_um2(roi_px),
+            "originalRgbDataURL": rgb_url,
+            "rawPixelHash": self.image.raw_pixel_hash(),
+            "calibration": dict(self.image.calibration or {}),
+        })
+        self.transwell_stain_result = out
+        return out
 
     def measurement_manual_point(self, action, x, y, radius=10):
         if action not in ("add", "delete"):
@@ -2906,9 +3396,18 @@ class MacRuntime:
                                               "x": x, "y": y})
         deleted_auto = {p.get("particleIndex") for p in self.transwell_manual if p.get("kind") == "auto-delete"}
         added = [p for p in self.transwell_manual if p.get("kind") == "manual-add"]
+        net_count = max(0, len(self.transwell_particles) - len(deleted_auto) + len(added))
+        detected_area = sum(float(p.get("Area") or 0.0) for i, p in enumerate(self.transwell_particles) if i not in deleted_auto)
+        roi_area = int((self.transwell_meta or {}).get("roiAreaPx") or (self.image.width * self.image.height if self.image else 0))
+        density_mm2, density_10k = self._transwell_density(net_count, roi_area)
         return {"automaticCount": len(self.transwell_particles), "manualAddCount": len(added),
                 "manualDeleteCount": len(deleted_auto),
-                "netCount": max(0, len(self.transwell_particles) - len(deleted_auto) + len(added)),
+                "netCount": net_count,
+                "detectedAreaPx": detected_area,
+                "detectedAreaUm2": self._physical_area_um2(detected_area),
+                "roiAreaPx": roi_area,
+                "roiAreaUm2": self._physical_area_um2(roi_area),
+                "densityPerMm2": density_mm2, "densityPer10kPx": density_10k,
                 "markers": self._transwell_markers()}
 
     def _transwell_markers(self):
@@ -2939,7 +3438,7 @@ class MacRuntime:
         saved = []
         for row, data in enumerate(rows, last + 1 - len(removed)):
             saved.append(self._collect_measurement(data, row, changes))
-        result = grid.set_cells_batch(changes, remove_rows=removed, last_column="AS",
+        result = grid.set_cells_batch(changes, remove_rows=removed, last_column="AV",
                                       command_id="measurement-rows-" + secrets.token_hex(5))
         if not result.get("ok"):
             raise RuntimeErrorResponse("validation_failed", "测量记录无法追加到工作簿",
@@ -2973,33 +3472,137 @@ class MacRuntime:
         auto_select_image_source = isinstance(params, dict) and bool(params)
         params = params if isinstance(params, dict) else {}
         mode = params.get("mode", "wb")
+        if mode == "transwell" and (params.get("transwellMethod") == "stain_area_pct" or params.get("metric") == "stain_area_pct"):
+            hsb_res = self.image_transwell_stain_area(params)
+            stain_pct = float(hsb_res.get("stainAreaPct") or 0.0)
+            stain_px = float(hsb_res.get("stainAreaPx") or 0.0)
+            roi_px = int(hsb_res.get("roiAreaPx") or (self.image.width * self.image.height))
+            region_cnt = int(hsb_res.get("regionCount") or 0)
+            stain_um2 = self._physical_area_um2(stain_px)
+            roi_um2 = self._physical_area_um2(roi_px)
+            hr = hsb_res.get("hueRange") or [170, 225]
+            sr = hsb_res.get("satRange") or [100, 255]
+            br = hsb_res.get("briRange") or [0, 200]
+            thr_str = f"H={hr[0]}-{hr[1]};S={sr[0]}-{sr[1]};B={br[0]}-{br[1]};med={hsb_res.get('medianRadius')};minArea={hsb_res.get('minArea')}"
+            roi_type = "hsb-roi" if hsb_res.get("roiApplied") else "hsb-full"
+            data = {
+                "mode": "transwell",
+                "group": params.get("group", "实验组"),
+                "sample": params.get("sample", "视野1"),
+                "timepoint": params.get("timepoint", ""),
+                "channel": "rgb-hsb",
+                "roiType": roi_type,
+                "areaPx": stain_px,
+                "areaUm2": stain_um2,
+                "positiveAreaPct": stain_pct,
+                "cellCount": region_cnt,
+                "unit": "%",
+                "included": True,
+                "primaryMetric": "stain_area_pct",
+                "primaryValue": stain_pct,
+                "originalSha256": self.image_source_sha256,
+                "method": "ImageJ1 ColorProcessor.getHSBStack + RankFilters.MEDIAN + ParticleAnalyzer",
+                "thresholdRange": thr_str,
+                "imageFile": Path(self.image_rel).name,
+                "roiId": roi_type,
+            }
+            saved = self._append_measurement(data)
+            data["rowId"] = saved["rowId"]
+            data.update({
+                "stainAreaPct": stain_pct,
+                "stainAreaPx": stain_px,
+                "stainAreaUm2": stain_um2,
+                "roiAreaPx": roi_px,
+                "roiAreaUm2": roi_um2,
+                "regionCount": region_cnt,
+                "hueRange": hr, "satRange": sr, "briRange": br,
+                "medianRadius": hsb_res.get("medianRadius"),
+                "minArea": hsb_res.get("minArea"),
+                "roiApplied": bool(hsb_res.get("roiApplied")),
+                "rawPixelHash": hsb_res.get("rawPixelHash"),
+            })
+            if auto_select_image_source:
+                self.stats_source, self.stats_mode, self.stats_metric, self.stats_timepoint = "image", "transwell", "stain_area_pct", None
+            self._stats_sync(run=True); self._document_publish_current(); self._save_workspace_state()
+            return {
+                "measurement": data,
+                "stainAreaPct": stain_pct,
+                "stainAreaPx": stain_px,
+                "stainAreaUm2": stain_um2,
+                "roiAreaPx": roi_px,
+                "roiAreaUm2": roi_um2,
+                "regionCount": region_cnt,
+                "maskDataURL": hsb_res.get("maskDataURL"),
+                "originalRgbDataURL": hsb_res.get("originalRgbDataURL"),
+                "grid": saved["grid"],
+                "stats": self.stats_view(),
+                "saveStage": self.save_stage,
+            }
         if mode == "transwell":
-            if not self.transwell_particles:
-                self.image_particle_analysis(params.get("low", 100), params.get("high", 255),
-                                             params.get("minSize", 1), params.get("maxSize"))
+            if not self.transwell_particles or params.get("recount"):
+                self.image_particle_analysis(
+                    low=params.get("low", params.get("thresholdLow", 100)),
+                    high=params.get("high", params.get("thresholdHigh", 255)),
+                    min_size=params.get("minSize", 1),
+                    max_size=params.get("maxSize"),
+                    roi=params.get("roi"),
+                    watershed=params.get("watershed", True),
+                    min_circularity=params.get("minCircularity", 0.0),
+                    max_circularity=params.get("maxCircularity", 1.0),
+                    exclude_edges=params.get("excludeEdges", False),
+                    auto_otsu=params.get("autoOtsu", False),
+                    dark_objects=params.get("darkObjects"),
+                    full_image=bool(params.get("fullImage", False)),
+                    x=params.get("x"), y=params.get("y"),
+                    width=params.get("width"), height=params.get("height"),
+                    kind=params.get("kind"), points=params.get("points"),
+                )
             automatic = len(self.transwell_particles)
             deleted = {p.get("particleIndex") for p in self.transwell_manual if p.get("kind") == "auto-delete"}
             added = [p for p in self.transwell_manual if p.get("kind") == "manual-add"]
             count = max(0, automatic - len(deleted) + len(added))
-            row = {"rowId": "", "mean": None, "intDen": None, "areaPx": None,
-                   "roiId": "particle-analysis", "roiKind": "full", "values": {}}
-            result = {"ok": True, "row": row}
-            threshold_range = "%s-%s;area=%s..%s" % (params.get("low", 100), params.get("high", 255),
+            meta = dict(self.transwell_meta or {})
+            detected_area_px = sum(float(p.get("Area") or 0.0) for i, p in enumerate(self.transwell_particles) if i not in deleted)
+            roi_area_px = int(meta.get("roiAreaPx") or (self.image.width * self.image.height))
+            area_um2 = self._physical_area_um2(detected_area_px)
+            roi_area_um2 = self._physical_area_um2(roi_area_px)
+            density_mm2, density_10k = self._transwell_density(count, roi_area_px)
+            lo_used = meta.get("low", params.get("low", params.get("thresholdLow", 100)))
+            hi_used = meta.get("high", params.get("high", params.get("thresholdHigh", 255)))
+            threshold_range = "%s-%s;area=%s..%s" % (lo_used, hi_used,
                                                       params.get("minSize", 1), params.get("maxSize", "∞"))
+            method_name = ("ImageJ1 ParticleAnalyzer (Watershed)"
+                           if meta.get("watershed", True) else "ImageJ1 ParticleAnalyzer")
+            roi_type = "particle-roi" if meta.get("roiApplied") else "particle-analysis"
             data = {"mode": mode, "group": params.get("group", "实验组"),
                     "sample": params.get("sample", "视野1"), "timepoint": params.get("timepoint", ""),
-                    "channel": self.image_channel, "roiType": "particle-analysis", "cellCount": count,
-                    "unit": "cells/field", "included": True, "primaryMetric": "cellCount",
-                    "primaryValue": count, "originalSha256": self.image_source_sha256,
-                    "method": "ImageJ1 ParticleAnalyzer", "thresholdRange": threshold_range,
-                    "imageFile": Path(self.image_rel).name, "roiId": "particle-analysis"}
+                    "channel": self.image_channel, "roiType": roi_type,
+                    "areaPx": detected_area_px, "areaUm2": area_um2,
+                    "cellCount": count, "unit": "cells/field", "included": True,
+                    "primaryMetric": "cellCount", "primaryValue": count,
+                    "originalSha256": self.image_source_sha256,
+                    "method": method_name, "thresholdRange": threshold_range,
+                    "imageFile": Path(self.image_rel).name, "roiId": roi_type}
             saved = self._append_measurement(data)
             data["rowId"] = saved["rowId"]
+            data.update({"automaticCount": automatic, "manualAddCount": len(added),
+                         "manualDeleteCount": len(deleted), "detectedAreaPx": detected_area_px,
+                         "detectedAreaUm2": area_um2, "roiAreaPx": roi_area_px,
+                         "roiAreaUm2": roi_area_um2, "densityPerMm2": density_mm2,
+                         "densityPer10kPx": density_10k, "watershed": bool(meta.get("watershed", True)),
+                         "excludeEdges": bool(meta.get("excludeEdges", False)),
+                         "minCircularity": float(meta.get("minCircularity", 0.0)),
+                         "roiApplied": bool(meta.get("roiApplied", False))})
             if auto_select_image_source:
                 self.stats_source, self.stats_mode, self.stats_metric, self.stats_timepoint = "image", "transwell", "cellCount", None
             self._stats_sync(run=True); self._document_publish_current(); self._save_workspace_state()
             return {"measurement": data, "count": count, "automaticCount": automatic,
-                    "manual": self.transwell_manual, "grid": saved["grid"], "stats": self.stats_view(),
+                    "manualAddCount": len(added), "manualDeleteCount": len(deleted),
+                    "detectedAreaPx": detected_area_px, "detectedAreaUm2": area_um2,
+                    "areaUm2": area_um2, "roiAreaPx": roi_area_px, "roiAreaUm2": roi_area_um2,
+                    "densityPerMm2": density_mm2, "densityPer10kPx": density_10k,
+                    "manual": self.transwell_manual, "markers": self._transwell_markers(),
+                    "grid": saved["grid"], "stats": self.stats_view(),
                     "saveStage": self.save_stage}
 
         if params.get("points"):
@@ -3021,14 +3624,13 @@ class MacRuntime:
         row = measured["row"]
         values = row.get("values") or {}
         area_px = values.get("areaPx")
-        area_um2 = values.get("areaUm2")
+        area_um2 = self._physical_area_um2(area_px)
         int_den = values.get("intDen")
         if wound_threshold:
-            threshold = self._threshold_roi(None if params.get("autoThreshold") else params.get("thresholdLow", 220), params.get("thresholdHigh", (1 << self.image.summary()["bitDepth"])-1), area_px)
+            threshold = self._threshold_roi(None if (params.get("autoThreshold") or params.get("autoOtsu")) else params.get("thresholdLow", 220), params.get("thresholdHigh", (1 << self.image.summary()["bitDepth"])-1), area_px)
             threshold_stats = threshold.get("threshold") or {}
             area_px = int(threshold_stats.get("insideCount", 0))
-            calibration = self.image.calibration
-            area_um2 = area_px * float(calibration.get("pixelWidth", 1.0)) * float(calibration.get("pixelHeight", 1.0))
+            area_um2 = self._physical_area_um2(area_px)
             inside_mean = threshold_stats.get("insideMean")
             if inside_mean is not None:
                 int_den = float(inside_mean) * area_px
@@ -3044,12 +3646,22 @@ class MacRuntime:
         sample = str(params.get("sample") or Path(self.image_rel).stem).strip()
         timepoint = str(params.get("timepoint") or "").strip()
         mode = mode if mode in ("wb", "wound", "if_ihc") else "wb"
-        if mode == "if_ihc" and (params.get("autoThreshold") or params.get("thresholdLow") is not None):
-            threshold = self._threshold_roi(None if params.get("autoThreshold") else params["thresholdLow"], params.get("thresholdHigh", (1 << self.image.summary()["bitDepth"])-1), area_px)
+        if mode == "if_ihc" and (params.get("autoThreshold") or params.get("autoOtsu") or params.get("thresholdLow") is not None):
+            threshold = self._threshold_roi(None if (params.get("autoThreshold") or params.get("autoOtsu")) else params["thresholdLow"], params.get("thresholdHigh", (1 << self.image.summary()["bitDepth"])-1), area_px)
         threshold_data = (threshold or {}).get("threshold") if threshold else None
         positive_pct = None
+        positive_inside_mean = None
+        positive_iod = None
+        aod = None
+        positive_count = None
         if threshold_data and threshold_data.get("totalPixels"):
-            positive_pct = 100.0 * float(threshold_data.get("insideCount", 0)) / float(threshold_data["totalPixels"])
+            positive_count = int(threshold_data.get("insideCount", 0))
+            total_px_val = float(threshold_data["totalPixels"])
+            positive_pct = 100.0 * float(positive_count) / total_px_val
+            raw_im = threshold_data.get("insideMean")
+            positive_inside_mean = float(raw_im) if (positive_count > 0 and raw_im is not None) else 0.0
+            positive_iod = positive_inside_mean * float(positive_count)
+            aod = positive_iod / total_px_val if total_px_val > 0 else 0.0
         healing_rate = None
         baseline = None
         baseline_rows = []
@@ -3066,7 +3678,13 @@ class MacRuntime:
         if mode == "wound":
             primary_metric, primary_value, unit = "healingRatePct", healing_rate, "%"
         elif mode == "if_ihc":
-            primary_metric, primary_value, unit = "positiveAreaPct", positive_pct, "%"
+            req_metric = str(params.get("primaryMetric") or "positiveAreaPct").strip()
+            if req_metric == "positiveInsideMean":
+                primary_metric, primary_value, unit = "positiveInsideMean", positive_inside_mean, "MFI"
+            elif req_metric == "aod":
+                primary_metric, primary_value, unit = "aod", aod, "AOD"
+            else:
+                primary_metric, primary_value, unit = "positiveAreaPct", positive_pct, "%"
         else:
             primary_metric, primary_value, unit = "netIntDen", net, "intensity·px²"
         roi = row.get("roi") or {}
@@ -3075,7 +3693,10 @@ class MacRuntime:
                 "channel": self.image_channel, "roiType": roi_type,
                 "areaPx": area_px, "areaUm2": area_um2, "backgroundMean": bg,
                 "netIntDen": net, "referenceValue": reference, "ratio": ratio,
-                "positiveAreaPct": positive_pct, "included": True,
+                "positiveAreaPct": positive_pct,
+                "positiveInsideMean": positive_inside_mean,
+                "positiveIod": positive_iod, "aod": aod,
+                "included": True,
                 "primaryMetric": primary_metric, "primaryValue": primary_value, "unit": unit,
                 "originalSha256": self.image_source_sha256,
                 "method": ("ImageJ1.threshold" if wound_threshold else row.get("method", "ImageJ1 measure_roi")),
@@ -3085,15 +3706,26 @@ class MacRuntime:
                 "imageFile": Path(self.image_rel).name, "roiId": row.get("roiId"),
                 "mean": values.get("mean"), "intDen": int_den}
         saved = self._append_measurement(data)
+        recomputed_wound = 0
+        if mode == "wound":
+            recomputed_wound = self._recompute_wound_healing_rates()
+            if recomputed_wound:
+                self._mark_grid_draft("wb")
+            saved["grid"] = self.grid_view("wb")
+            if timepoint == "0h":
+                baseline = float(area_px) if isinstance(area_px, (int, float)) else baseline
         row.update({"mode": mode, "group": group, "sample": sample, "timepoint": timepoint,
                     "channelName": self.image_channel, "originalSha256": self.image_source_sha256,
                     "method": data["method"], "roiType": roi_type,
                     "areaPx": area_px, "areaUm2": area_um2, "mean": values.get("mean"), "intDen": int_den,
                     "backgroundMean": bg, "netIntDen": net, "referenceValue": reference,
                     "ratio": ratio, "positiveAreaPct": positive_pct,
+                    "positiveCount": positive_count, "positiveInsideMean": positive_inside_mean,
+                    "positiveIod": positive_iod, "aod": aod,
                     "healingRatePct": healing_rate, "baselineAreaPx": baseline,
-                    "baselineCount": len(baseline_rows), "notes": ("未找到同组 0h 基准；愈合率留空" if mode == "wound" and baseline is None else
-                                                                      ("0h基准为零；愈合率未定义" if mode == "wound" and baseline == 0 else None)),
+                    "baselineCount": len(baseline_rows), "recomputedWoundRows": recomputed_wound,
+                    "notes": ("未找到同组 0h 基准；愈合率留空" if mode == "wound" and timepoint != "0h" and baseline is None else
+                              ("0h基准为零；愈合率未定义" if mode == "wound" and baseline == 0 else None)),
                     "primaryMetric": primary_metric, "primaryValue": primary_value, "unit": unit})
         row["rowId"] = saved["rowId"]
         if auto_select_image_source:
@@ -3105,7 +3737,531 @@ class MacRuntime:
         return {"measurement": row, "grid": saved["grid"], "stats": self.stats_view(),
                 "saveStage": self.save_stage, "originalSha256": self.image_source_sha256,
                 "channel": self.image_channel, "conversion": self.image_conversion,
-                "precisionLimit": self.image_precision_limit}
+                "precisionLimit": self.image_precision_limit,
+                "recomputedWoundRows": recomputed_wound}
+
+    def image_send_to_prism(self, params=None):
+        self._require_project()
+        params = dict(params or {})
+        mode = str(params.get("mode") or "wound").strip().lower()
+        if mode not in ("wound", "transwell", "if_ihc"):
+            raise RuntimeErrorResponse("validation_failed", "仅支持划痕、Transwell 或 IF-IHC 一键送入 Prism", "invalid_quant_mode")
+        if mode == "wound":
+            if self._recompute_wound_healing_rates():
+                self._mark_grid_draft("wb")
+        default_metric = {"wound": "healingRatePct", "transwell": "cellCount", "if_ihc": "positiveAreaPct"}[mode]
+        metric = str(params.get("metric") or default_metric).strip()
+        save_as_new = bool(params.get("saveAsNew", False))
+        imp_params = {
+            "mode": mode,
+            "metric": metric,
+            "replaceExisting": not save_as_new,
+        }
+        if params.get("timepoint"):
+            imp_params["timepoint"] = str(params["timepoint"]).strip()
+        if params.get("channel"):
+            imp_params["channel"] = str(params["channel"]).strip()
+        if params.get("tableKind"):
+            imp_params["tableKind"] = str(params["tableKind"]).strip()
+        sync_res = self.prism_call("prism.table.import_image", imp_params)
+        tbl = sync_res["table"]
+        tid = tbl["tableId"]
+        analysis_id = None
+        if tbl.get("kind") == "column":
+            group_counts = {}
+            for cid, _cname, _gid, gname in tbl["columns"]:
+                vals = [c for c in (tbl["layout"]["cells"].get(cid) or {}).values()
+                        if not c.get("excluded") and isinstance(c.get("value"), (int, float))]
+                if vals:
+                    group_counts[gname] = len(vals)
+            if len(group_counts) >= 2 and all(n >= 2 for n in group_counts.values()):
+                test = "ttest_welch" if len(group_counts) == 2 else "one_way_anova"
+                a_params = {"tableId": tid, "test": test}
+                if not save_as_new:
+                    existing_a = [a for a in self.workbench.state["analyses"] if a.get("tableId") == tid]
+                    match_a = next((a for a in reversed(existing_a) if a.get("test") == test), None) or (existing_a[-1] if existing_a else None)
+                    if match_a is not None:
+                        a_params["analysisId"] = match_a["analysisId"]
+                try:
+                    a_res = self.prism_call("prism.analysis.run", a_params)
+                    analysis_id = a_res["analysis"]["analysisId"]
+                except Exception:
+                    analysis_id = None
+        existing_g = None if save_as_new else next(
+            (g for g in reversed(self.workbench.state["graphs"]) if g.get("tableId") == tid), None)
+        if existing_g is not None:
+            gid = existing_g["graphId"]
+            if analysis_id is not None and existing_g.get("analysisId") != analysis_id:
+                self.prism_call("prism.graph.update_style", {"graphId": gid, "analysisId": analysis_id})
+            reused = True
+        else:
+            g_res = self.prism_call("prism.graph.render", {"tableId": tid, "analysisId": analysis_id})
+            gid = g_res["graph"]["graphId"]
+            reused = False
+        ws = self.prism_call("prism.workspace", {"activeGroup": "graph", "activeId": gid})
+        return {"ok": True, "mode": mode, "metric": metric, "tableId": tid, "tableName": tbl["name"],
+                "analysisId": analysis_id, "graphId": gid, "reused": reused,
+                "syncedRowCount": sync_res.get("syncedRowCount", 0),
+                "workspace": ws, "projectSaveStage": self.save_stage}
+
+    def _cck8_session_path(self):
+        self._require_project()
+        return self._project_child(WORKSPACE_DIR + "/cck8_session.json", allow_missing=True)
+
+    def _load_cck8_session(self, create_if_missing=True):
+        from runtime.cck8_multisource import default_cck8_session
+        if not self.project_root:
+            return default_cck8_session() if create_if_missing else None
+        p = self._cck8_session_path()
+        if p.is_file():
+            try:
+                loaded = json.loads(p.read_text(encoding="utf-8"))
+                if isinstance(loaded, dict):
+                    base = default_cck8_session()
+                    base.update(loaded)
+                    if not isinstance(base.get("sources"), list):
+                        base["sources"] = []
+                    if not isinstance(base.get("groups"), list) or not base["groups"]:
+                        base["groups"] = default_cck8_session()["groups"]
+                    return base
+            except Exception:
+                pass
+        return default_cck8_session() if create_if_missing else None
+
+    def _save_cck8_session(self, session):
+        self._require_project()
+        p = self._cck8_session_path()
+        p.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        tmp = p.with_name(p.name + ".tmp")
+        tmp.write_text(json.dumps(session, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        try:
+            tmp.chmod(0o600)
+        except OSError:
+            pass
+        os.replace(str(tmp), str(p))
+        return session
+
+    def _import_data_files_internal(self, paths=None, files=None, expand_sheets=True):
+        """Copy Excel/CSV/TSV files into data/imports/ (read-only originals) and parse them."""
+        from runtime.cck8_multisource import (
+            SUPPORTED_DATA_EXTS,
+            expand_multisheet_sources,
+            parse_spreadsheet_file,
+        )
+        self._require_project()
+        raw_paths = list(paths or [])
+        raw_files = list(files or [])
+        if not raw_paths and not raw_files:
+            raise RuntimeErrorResponse("run_cancelled", "未选择要导入的 Excel 或 CSV 文件", "user_cancelled",
+                                       recoverable=True, actions=["retry"])
+        if len(raw_paths) + len(raw_files) > 64:
+            raise RuntimeErrorResponse("validation_failed", "一次最多导入 64 份表格文件", "too_many_data_files")
+
+        imports_dir = self._project_child("data/imports", allow_missing=True)
+        if imports_dir.exists() and not imports_dir.is_dir():
+            raise RuntimeErrorResponse("permission_denied", "项目 data/imports 路径不是目录", "not_a_directory")
+        imports_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+        imported_meta = []
+        parsed_sources = []
+        reserved = set()
+
+        def _stage_bytes(orig_name, payload_bytes):
+            safe_base = Path(str(orig_name or "data.xlsx")).name
+            suffix = Path(safe_base).suffix.lower()
+            if suffix not in SUPPORTED_DATA_EXTS:
+                raise RuntimeErrorResponse("unsupported_capability",
+                                           f"不支持的文件格式 {suffix}（请使用 .xlsx / .csv / .tsv）",
+                                           "unsupported_data_format", {"extension": suffix})
+            if len(payload_bytes) > 50 * 1024 * 1024:
+                raise RuntimeErrorResponse("validation_failed", "单个表格文件超过 50 MB 上限", "file_too_large")
+            stem = Path(safe_base).stem or "spreadsheet"
+            stem = re.sub(r"[^0-9A-Za-z\u4e00-\u9fff._-]+", "_", stem).strip("._-") or "spreadsheet"
+            name = stem + suffix
+            ordinal = 2
+            while name in reserved or (imports_dir / name).exists():
+                name = f"{stem}-{ordinal}{suffix}"
+                ordinal += 1
+            rel = "data/imports/" + name
+            self._write_new(rel, payload_bytes)
+            reserved.add(name)
+            dest_path = self._project_child(rel)
+            try:
+                parsed = parse_spreadsheet_file(dest_path, rel_path=rel, filename=safe_base)
+            except Exception as exc:
+                try:
+                    dest_path.unlink()
+                except OSError:
+                    pass
+                raise RuntimeErrorResponse("validation_failed", f"解析表格 {safe_base} 失败：{exc}",
+                                           "spreadsheet_parse_failed")
+            imported_meta.append({"path": rel, "filename": safe_base, "bytes": len(payload_bytes), "sha256": _sha(payload_bytes)})
+            expanded = expand_multisheet_sources(parsed) if expand_sheets else [parsed]
+            parsed_sources.extend(expanded)
+
+        for raw_path in raw_paths:
+            if not isinstance(raw_path, str) or not raw_path:
+                raise RuntimeErrorResponse("invalid_request", "表格文件路径为空", "invalid_data_path")
+            src_path = Path(raw_path).expanduser()
+            if not src_path.is_absolute() or src_path.is_symlink() or not src_path.is_file():
+                raise RuntimeErrorResponse("permission_denied", "只接受本地普通表格文件", "invalid_selected_file")
+            _stage_bytes(src_path.name, src_path.read_bytes())
+
+        for item in raw_files:
+            if not isinstance(item, dict):
+                continue
+            fname = str(item.get("name") or item.get("filename") or "table.csv")
+            if item.get("contentBase64"):
+                try:
+                    raw_b = base64.b64decode(str(item["contentBase64"]), validate=False)
+                except Exception as exc:
+                    raise RuntimeErrorResponse("validation_failed", f"Base64 解码失败：{exc}", "invalid_base64")
+            elif item.get("text") is not None:
+                raw_b = str(item["text"]).encode("utf-8")
+            else:
+                raise RuntimeErrorResponse("invalid_request", f"缺少文件 {fname} 的内容", "missing_file_payload")
+            _stage_bytes(fname, raw_b)
+
+        self._scan_files()
+        for item in imported_meta:
+            try:
+                self._record_project_asset(item["path"], self._project_child(item["path"]).read_bytes())
+            except Exception:
+                pass
+        return parsed_sources, imported_meta
+
+    def data_import_files(self, params=None):
+        from runtime.cck8_multisource import timepoint_sort_key
+        params = dict(params or {})
+        expand = bool(params.get("expandSheets", True))
+        sources, imported_meta = self._import_data_files_internal(
+            paths=params.get("paths"), files=params.get("files"), expand_sheets=expand
+        )
+        if len(sources) > 1 and any(s.get("timepoint") for s in sources):
+            sources = [s for _i, s in sorted(
+                enumerate(sources),
+                key=lambda pair: timepoint_sort_key(pair[1].get("timepoint") or "", pair[0]),
+            )]
+        add_to_cck8 = bool(params.get("addToCck8", False))
+        cck8_payload = None
+        if add_to_cck8:
+            from runtime.cck8_multisource import compute_cck8
+            sess = self._load_cck8_session()
+            combined = list(sess.get("sources") or []) + sources
+            if len(combined) > 1 and any(s.get("timepoint") for s in combined):
+                combined = [s for _i, s in sorted(
+                    enumerate(combined),
+                    key=lambda pair: timepoint_sort_key(pair[1].get("timepoint") or "", pair[0]),
+                )]
+            sess["sources"] = combined
+            if not sess.get("activeSourceId") and combined:
+                sess["activeSourceId"] = combined[0]["sourceId"]
+            sess["updatedAt"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+            self._save_cck8_session(sess)
+            cck8_payload = {"session": sess, "computed": compute_cck8(sess)}
+        return {
+            "ok": True,
+            "sources": sources,
+            "importedFiles": imported_meta,
+            "cck8": cck8_payload,
+            "project": self.project_summary(),
+        }
+
+    def cck8_state(self, params=None):
+        from runtime.cck8_multisource import compute_cck8
+        self._require_project()
+        sess = self._load_cck8_session()
+        return {"ok": True, "session": sess, "computed": compute_cck8(sess)}
+
+    def cck8_update(self, params=None):
+        from runtime.cck8_multisource import compute_cck8, default_cck8_session
+        self._require_project()
+        params = dict(params or {})
+        sess = self._load_cck8_session()
+        if params.get("resetAll"):
+            sess = default_cck8_session()
+        if params.get("mode") in ("viability", "proliferation", "ic50"):
+            sess["mode"] = params["mode"]
+        if params.get("metric") in ("net_od", "viability_pct", "fold_0h"):
+            sess["metric"] = params["metric"]
+        if params.get("chartStyle") in ("line", "bar"):
+            sess["chartStyle"] = params["chartStyle"]
+        if "shareLayout" in params:
+            sess["shareLayout"] = bool(params["shareLayout"])
+        if "activeSourceId" in params:
+            sess["activeSourceId"] = params["activeSourceId"]
+        if isinstance(params.get("groups"), list) and params["groups"]:
+            sess["groups"] = params["groups"]
+        if isinstance(params.get("sharedWells"), dict):
+            sess["sharedWells"] = {str(k): str(v) for k, v in params["sharedWells"].items() if v}
+        if isinstance(params.get("perSourceWells"), dict):
+            sess["perSourceWells"] = params["perSourceWells"]
+        if isinstance(params.get("tableMapping"), dict):
+            tm = dict(sess.get("tableMapping") or {})
+            tm.update(params["tableMapping"])
+            sess["tableMapping"] = tm
+        if params.get("resetWells"):
+            if sess.get("shareLayout", True):
+                sess["sharedWells"] = {}
+            elif sess.get("activeSourceId"):
+                psw = dict(sess.get("perSourceWells") or {})
+                psw[sess["activeSourceId"]] = {}
+                sess["perSourceWells"] = psw
+        if isinstance(params.get("addSources"), list) and params["addSources"]:
+            sess["sources"] = list(sess.get("sources") or []) + list(params["addSources"])
+            if not sess.get("activeSourceId") and sess["sources"]:
+                sess["activeSourceId"] = sess["sources"][0]["sourceId"]
+        if params.get("removeSourceId"):
+            rid = str(params["removeSourceId"])
+            sess["sources"] = [s for s in (sess.get("sources") or []) if s.get("sourceId") != rid]
+            if sess.get("activeSourceId") == rid:
+                sess["activeSourceId"] = sess["sources"][0]["sourceId"] if sess["sources"] else None
+        if isinstance(params.get("updateSource"), dict):
+            upd = params["updateSource"]
+            sid = str(upd.get("sourceId") or "")
+            for s in sess.get("sources") or []:
+                if s.get("sourceId") == sid:
+                    if "timepoint" in upd:
+                        s["timepoint"] = str(upd["timepoint"] or "").strip()
+                    if "replicateLabel" in upd:
+                        s["replicateLabel"] = str(upd["replicateLabel"] or "").strip()
+                    if "activeSheet" in upd:
+                        sh_name = str(upd["activeSheet"] or "")
+                        match_sh = next((sh for sh in (s.get("sheets") or []) if sh.get("name") == sh_name), None)
+                        if match_sh:
+                            s["activeSheet"] = sh_name
+                            s["detectedKind"] = match_sh.get("detectedKind", s.get("detectedKind"))
+        if sess.get("sources") and not any(s.get("sourceId") == sess.get("activeSourceId") for s in sess["sources"]):
+            sess["activeSourceId"] = sess["sources"][0]["sourceId"]
+        sess["updatedAt"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        self._save_cck8_session(sess)
+        return {"ok": True, "session": sess, "computed": compute_cck8(sess)}
+
+    def cck8_compute(self, params=None):
+        from runtime.cck8_multisource import compute_cck8
+        self._require_project()
+        params = dict(params or {})
+        sess = params.get("session") if isinstance(params.get("session"), dict) else self._load_cck8_session()
+        return {"ok": True, "computed": compute_cck8(sess)}
+
+    def _materialize_prism_payload(self, payload, auto_analyze=True, auto_graph=True):
+        """Create a Prism table + optional analysis & graph from a normalized table payload."""
+        from runtime.prism_workspace import _unique_name
+        kind = payload["kind"]
+        unique_tname = _unique_name(self.workbench.state["tables"], payload.get("name") or "导入数据表", "name")
+
+        # Ensure unique case-insensitive group/column names
+        def _dedup_names(items, key="name"):
+            seen = set()
+            out = []
+            for it in items:
+                d = dict(it)
+                base = str(d.get(key) or "组").strip()[:60] or "组"
+                cand = base
+                idx = 2
+                while cand.casefold() in seen:
+                    cand = f"{base} ({idx})"
+                    idx += 1
+                seen.add(cand.casefold())
+                d[key] = cand
+                out.append(d)
+            return out
+
+        if kind == "column":
+            groups = _dedup_names(payload.get("groups") or [{"name": "A"}, {"name": "B"}])
+            col_vals = payload.get("columnValues") or []
+            init_rows = max(1, max((len(v) for v in col_vals), default=1))
+            c_res = self.prism_call("prism.table.create", {
+                "kind": "column", "name": unique_tname, "groups": groups, "initialRows": min(500, init_rows)
+            })
+            tbl = c_res["table"]
+            tid = tbl["tableId"]
+            edits = []
+            for ci, vals in enumerate(col_vals):
+                if ci >= len(tbl["columns"]):
+                    break
+                cid = tbl["columns"][ci][0]
+                for ri, v in enumerate(vals, 1):
+                    if v is not None and isinstance(v, (int, float)) and math.isfinite(float(v)):
+                        edits.append({"row": ri, "columnId": cid, "value": float(v)})
+            if edits:
+                e_res = self.prism_call("prism.table.edit", {"tableId": tid, "edits": edits})
+                tbl = e_res["table"]
+        elif kind == "grouped":
+            groups = _dedup_names(payload.get("groups") or [{"name": "A", "subcolumns": ["Rep 1"]}])
+            row_labels = payload.get("rowLabels") or {}
+            init_rows = max(1, len(row_labels))
+            c_res = self.prism_call("prism.table.create", {
+                "kind": "grouped", "name": unique_tname, "groups": groups, "initialRows": min(500, init_rows)
+            })
+            tbl = c_res["table"]
+            tid = tbl["tableId"]
+            for r_str, label in sorted(row_labels.items(), key=lambda kv: int(kv[0])):
+                self.prism_call("prism.table.structure", {
+                    "tableId": tid, "op": "rename_row", "payload": {"rowIndex": int(r_str), "label": str(label)[:80]}
+                })
+            # Map (group_idx, sub_idx) -> subcolumnId
+            l_groups = tbl["layout"]["groups"]
+            edits = []
+            for gi, subs_data in enumerate(payload.get("groupedCells") or []):
+                if gi >= len(l_groups):
+                    break
+                l_subs = l_groups[gi]["subcolumns"]
+                for si, row_map in enumerate(subs_data):
+                    if si >= len(l_subs):
+                        break
+                    sub_id = l_subs[si]["subcolumnId"]
+                    for ri, val in row_map.items():
+                        if val is not None and isinstance(val, (int, float)) and math.isfinite(float(val)):
+                            edits.append({"row": int(ri), "columnId": sub_id, "value": float(val)})
+            if edits:
+                e_res = self.prism_call("prism.table.edit", {"tableId": tid, "edits": edits})
+                tbl = e_res["table"]
+        elif kind == "xy":
+            x_vals = payload.get("xValues") or []
+            y_series = _dedup_names(payload.get("ySeries") or [{"name": "Y", "values": []}])
+            init_rows = max(1, len(x_vals))
+            c_res = self.prism_call("prism.table.create", {
+                "kind": "xy", "name": unique_tname,
+                "xColumn": {"name": payload.get("xTitle") or "X"},
+                "yColumns": [{"name": ys["name"]} for ys in y_series],
+                "initialRows": min(500, init_rows),
+            })
+            tbl = c_res["table"]
+            tid = tbl["tableId"]
+            edits = []
+            x_cid = tbl["columns"][0][0]
+            for ri, xv in enumerate(x_vals, 1):
+                if xv is not None and isinstance(xv, (int, float)) and math.isfinite(float(xv)):
+                    edits.append({"row": ri, "columnId": x_cid, "value": float(xv)})
+            for yi, ys in enumerate(y_series):
+                if yi + 1 >= len(tbl["columns"]):
+                    break
+                y_cid = tbl["columns"][yi + 1][0]
+                for ri, yv in enumerate(ys.get("values") or [], 1):
+                    if yv is not None and isinstance(yv, (int, float)) and math.isfinite(float(yv)):
+                        edits.append({"row": ri, "columnId": y_cid, "value": float(yv)})
+            if edits:
+                e_res = self.prism_call("prism.table.edit", {"tableId": tid, "edits": edits})
+                tbl = e_res["table"]
+        else:
+            raise RuntimeErrorResponse("validation_failed", f"不支持的表格类型：{kind}", "invalid_table_kind")
+
+        # Attach unit metadata cleanly if provided
+        if payload.get("unit"):
+            t_ref = next((t for t in self.workbench.state["tables"] if t["tableId"] == tid), None)
+            if t_ref is not None:
+                t_ref.setdefault("source", {})["unit"] = payload["unit"]
+                self.workbench.save(self.workbench.state, sync_disk=True)
+
+        analysis_id = None
+        if auto_analyze and payload.get("recommendedTest"):
+            try:
+                a_res = self.prism_call("prism.analysis.run", {
+                    "tableId": tid,
+                    "test": payload["recommendedTest"],
+                    "params": payload.get("analysisParams") or {},
+                })
+                analysis_id = a_res["analysis"]["analysisId"]
+            except Exception:
+                analysis_id = None
+
+        graph_id = None
+        graph_svg = None
+        if auto_graph:
+            try:
+                g_res = self.prism_call("prism.graph.render", {"tableId": tid, "analysisId": analysis_id})
+                graph_id = g_res["graph"]["graphId"]
+                graph_svg = g_res.get("svg")
+                style_patch = dict(payload.get("graphStyle") or {})
+                if style_patch:
+                    u_res = self.prism_call("prism.graph.update_style", {"graphId": graph_id, "style": style_patch})
+                    if u_res.get("svg"):
+                        graph_svg = u_res["svg"]
+            except Exception:
+                graph_id = None
+
+        return {"tableId": tid, "tableName": unique_tname, "kind": kind,
+                "analysisId": analysis_id, "graphId": graph_id, "svg": graph_svg}
+
+    def cck8_send_to_prism(self, params=None):
+        from runtime.cck8_multisource import build_cck8_prism_payload, compute_cck8
+        self._require_project()
+        params = dict(params or {})
+        sess = self._load_cck8_session()
+        computed = compute_cck8(sess)
+        try:
+            payload = build_cck8_prism_payload(
+                sess, computed,
+                table_name=params.get("tableName"),
+                table_kind=str(params.get("tableKind") or "auto"),
+                chart_style=params.get("chartStyle"),
+            )
+        except ValueError as exc:
+            raise RuntimeErrorResponse("validation_failed", str(exc), "cck8_send_failed")
+        built = self._materialize_prism_payload(payload, auto_analyze=True, auto_graph=True)
+        target_group = "graph" if built.get("graphId") else "table"
+        target_id = built.get("graphId") or built["tableId"]
+        ws = self.prism_call("prism.workspace", {"activeGroup": target_group, "activeId": target_id})
+        self._save_workspace_state()
+        return {
+            "ok": True,
+            "mode": computed["mode"],
+            "metric": computed["metric"],
+            "tableId": built["tableId"],
+            "tableName": built["tableName"],
+            "analysisId": built.get("analysisId"),
+            "graphId": built.get("graphId"),
+            "svg": built.get("svg"),
+            "computed": computed,
+            "workspace": ws,
+            "projectSaveStage": self.save_stage,
+        }
+
+    def table_import_spreadsheets(self, params=None):
+        """Universal multi-file Excel/CSV/TSV importer directly into Prism Workbench."""
+        from runtime.cck8_multisource import merge_spreadsheets_for_prism
+        self._require_project()
+        params = dict(params or {})
+        strategy = str(params.get("strategy") or "separate").strip()
+        if strategy not in ("timepoint_merge", "row_append", "separate"):
+            raise RuntimeErrorResponse("validation_failed", f"未知合并策略：{strategy}", "invalid_merge_strategy")
+        expand = bool(params.get("expandSheets", True))
+        sources, imported_meta = self._import_data_files_internal(
+            paths=params.get("paths"), files=params.get("files"), expand_sheets=expand
+        )
+        # Apply optional per-source timepoint overrides
+        tp_overrides = params.get("timepoints") or {}
+        if isinstance(tp_overrides, dict):
+            for idx, src in enumerate(sources):
+                key = str(src.get("filename") or idx)
+                if key in tp_overrides:
+                    src["timepoint"] = str(tp_overrides[key])
+                elif str(idx) in tp_overrides:
+                    src["timepoint"] = str(tp_overrides[str(idx)])
+        try:
+            payloads = merge_spreadsheets_for_prism(sources, strategy=strategy, base_name=params.get("tableName"))
+        except ValueError as exc:
+            raise RuntimeErrorResponse("validation_failed", str(exc), "spreadsheet_merge_failed")
+        auto_analyze = bool(params.get("autoAnalyze", True))
+        auto_graph = bool(params.get("autoGraph", True))
+        created = [self._materialize_prism_payload(p, auto_analyze=auto_analyze, auto_graph=auto_graph) for p in payloads]
+        first = created[0]
+        active_grp = "graph" if (params.get("openGraph") and first.get("graphId")) else "table"
+        active_id = first["graphId"] if active_grp == "graph" else first["tableId"]
+        ws = self.prism_call("prism.workspace", {"activeGroup": active_grp, "activeId": active_id})
+        self._save_workspace_state()
+        return {
+            "ok": True,
+            "strategy": strategy,
+            "importedFiles": imported_meta,
+            "sourceCount": len(sources),
+            "tables": created,
+            "tableIds": [c["tableId"] for c in created],
+            "graphIds": [c["graphId"] for c in created if c.get("graphId")],
+            "workspace": ws,
+            "project": self.project_summary(),
+        }
 
     def _create_gray_records(self):
         rel = "gray_records.xlsx"
@@ -3531,13 +4687,31 @@ class MacRuntime:
 
     def _presets_call(self, kind, params):
         from runtime.user_presets import (
-            load_presets, upsert_wb_group, delete_wb_group, rename_wb_group,
+            load_presets, save_presets, upsert_wb_group, delete_wb_group, rename_wb_group,
             save_custom_palette, delete_custom_palette, set_wb_auto_crop,
+            save_graph_template, delete_graph_template,
         )
         params = dict(params or {})
         try:
             if kind == "get":
                 return load_presets()
+            if kind == "save":
+                state = load_presets()
+                if "wbAutoCrop" in params:
+                    state["wbAutoCrop"] = bool(params["wbAutoCrop"])
+                if isinstance(params.get("graphTemplates"), list):
+                    state["graphTemplates"] = params["graphTemplates"]
+                if isinstance(params.get("customPalettes"), list):
+                    state["customPalettes"] = params["customPalettes"]
+                if isinstance(params.get("wbGroups"), list):
+                    state["wbGroups"] = params["wbGroups"]
+                return save_presets(state)
+            if kind == "templates_save":
+                saved, tid = save_graph_template(params.get("name"), params.get("style"), params.get("id"))
+                return {"presets": saved, "templateId": tid, "graphTemplates": saved["graphTemplates"]}
+            if kind == "templates_delete":
+                saved = delete_graph_template(params.get("id"))
+                return {"presets": saved, "graphTemplates": saved["graphTemplates"]}
             if kind == "wb_group":
                 action = params.get("action", "upsert")
                 if action in ("upsert", "touch"):
@@ -3563,6 +4737,24 @@ class MacRuntime:
             raise ValueError("未知的预设类型")
         except ValueError as exc:
             raise RuntimeErrorResponse("validation_failed", str(exc), "invalid_preset")
+
+    def reports_methods_text(self, params=None):
+        self._require_project()
+        from runtime.prism_methods import format_methods_and_legend
+        params = dict(params or {})
+        state = self.workbench.state
+        graph = None
+        if params.get("graphId"):
+            graph = next((g for g in state.get("graphs", []) if g.get("graphId") == params["graphId"]), None)
+        aid = params.get("analysisId") or (graph.get("analysisId") if graph else None)
+        analysis = next((a for a in state.get("analyses", []) if a.get("analysisId") == aid), None)
+        if not analysis:
+            raise RuntimeErrorResponse("not_found", "未找到对应的统计分析结果，请先运行分析", "analysis_not_found", recoverable=True)
+        table = next((t for t in state.get("tables", []) if t.get("tableId") == analysis.get("tableId")), None)
+        try:
+            return format_methods_and_legend(analysis, table=table, graph=graph)
+        except ValueError as exc:
+            raise RuntimeErrorResponse("validation_failed", str(exc), "invalid_analysis_state", recoverable=True) from None
 
     def close(self):
         self._close_sessions()
@@ -3628,6 +4820,8 @@ class MacRuntime:
             "project.open": lambda: self.project_open(params.get("path")),
             "project.create_demo": lambda: self.project_create_demo(params.get("parent")),
             "project.import_images": lambda: self.project_import_images(params.get("paths")),
+            "project.import_image_bytes": lambda: self.project_import_image_bytes(
+                params.get("dataBase64", params.get("data")), params.get("filenameHint")),
             "project.summary": self.project_summary,
             "project.files": self.project_files,
             "grid.open": lambda: self.grid_open(params.get("role", "experiment"), params.get("path")),
@@ -3657,9 +4851,13 @@ class MacRuntime:
                                                               params.get("metric"), params.get("timepoint"),
                                                               params.get("channel"), params.get("keepBinding", False)),
             "presets.get": lambda: self._presets_call("get", params),
+            "presets.save": lambda: self._presets_call("save", params),
+            "presets.templates.save": lambda: self._presets_call("templates_save", params),
+            "presets.templates.delete": lambda: self._presets_call("templates_delete", params),
             "presets.wb_group": lambda: self._presets_call("wb_group", params),
             "presets.palette": lambda: self._presets_call("palette", params),
             "presets.settings": lambda: self._presets_call("settings", params),
+            "reports.methods_text": lambda: self.reports_methods_text(params),
             "image.open": lambda: self.image_open(params.get("path"), params.get("channel", "gray"),
                                                     params.get("profile"), params.get("rotationDeg"),
                                                     params.get("padColor")),
@@ -3672,6 +4870,7 @@ class MacRuntime:
             "image.wb_pair_preview": lambda: self.image_wb_pair_preview(params),
             "wb_slot.open": lambda: self.wb_slot_open(params),
             "wb_slot.update": lambda: self.wb_slot_update(params),
+            "wb_slot.close": lambda: self.wb_slot_close(params),
             "wb_slot.sync_blot": lambda: self.wb_slot_sync_blot(params),
             "wb_slot.send_to_prism": lambda: self.wb_slot_send_to_prism(params),
             "wb_notebook.save": lambda: self.wb_notebook_save(params),
@@ -3680,11 +4879,36 @@ class MacRuntime:
                                                 params.get("width"), params.get("height"),
                                                 params.get("kind", "rectangle"), params.get("points")),
             "image.measure": lambda: self.image_measure(params),
+            "image.send_to_prism": lambda: self.image_send_to_prism(params),
+            "data.import_files": lambda: self.data_import_files(params),
+            "cck8.state": lambda: self.cck8_state(params),
+            "cck8.update": lambda: self.cck8_update(params),
+            "cck8.compute": lambda: self.cck8_compute(params),
+            "cck8.send_to_prism": lambda: self.cck8_send_to_prism(params),
+            "table.import_spreadsheets": lambda: self.table_import_spreadsheets(params),
             "image.threshold": lambda: self.image_threshold(params.get("low"), params.get("high")),
-            "image.particles": lambda: self.image_particle_analysis(params.get("low"), params.get("high"),
-                                                                      params.get("minSize", 0), params.get("maxSize")),
+            "image.threshold_mask": lambda: self.image_threshold_mask(params),
+            "image.transwell_stain_area": lambda: self.image_transwell_stain_area(params),
+            "image.particles": lambda: self.image_particle_analysis(
+                params.get("low"), params.get("high"),
+                params.get("minSize", params.get("minArea", 0)),
+                params.get("maxSize", params.get("maxArea")),
+                roi=params.get("roi"),
+                watershed=params.get("watershed", True),
+                min_circularity=params.get("minCircularity", 0.0),
+                max_circularity=params.get("maxCircularity", 1.0),
+                exclude_edges=params.get("excludeEdges", False),
+                auto_otsu=params.get("autoOtsu", False),
+                dark_objects=params.get("darkObjects"),
+                include_mask=params.get("includeMask", False),
+                full_image=bool(params.get("fullImage", False)),
+                x=params.get("x"), y=params.get("y"),
+                width=params.get("width"), height=params.get("height"),
+                kind=params.get("kind"), points=params.get("points"),
+            ),
             "image.calibration": lambda: self.image_calibration(params.get("pixelWidth"),
-                                                                  params.get("pixelHeight"), params.get("unit", "um")),
+                                                                  params.get("pixelHeight"), params.get("unit", "um"),
+                                                                  clear=bool(params.get("clear", False))),
             "measurement.point": lambda: self.measurement_manual_point(params.get("action"),
                                                                          params.get("x"), params.get("y"),
                                                                          params.get("radius", 10)),
@@ -3777,10 +5001,12 @@ def _sanitize_wb_notebook(raw):
                 "boxH": (int(s["boxH"]) if s.get("boxH") else None),
                 "bgBandPx": max(1, min(64, int(s.get("bgBandPx") or 8))),
                 "bgMethod": bg_m,
+                "rollingBallRadius": max(0.0, min(500.0, float(s.get("rollingBallRadius") or 0.0))),
                 "customBoxes": clean_cb,
                 "firstLaneMarker": bool(s.get("firstLaneMarker")),
                 "visualBrightness": max(0.5, min(2.5, float(s.get("visualBrightness") if s.get("visualBrightness") is not None else 1.0))),
                 "visualContrast": max(0.5, min(3.0, float(s.get("visualContrast") if s.get("visualContrast") is not None else 1.0))),
+                "visualInvert": bool(s.get("visualInvert")),
                 "boundaries": clean_bounds,
                 "manualSplits": bool(s.get("manualSplits")),
                 "keepEmptySegments": bool(s.get("keepEmptySegments")),

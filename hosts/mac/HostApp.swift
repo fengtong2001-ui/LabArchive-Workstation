@@ -9,6 +9,7 @@ private func jsonData(_ value: Any) -> Data? {
 }
 
 private let supportedImageExts: Set<String> = ["png", "tif", "tiff", "jpg", "jpeg"]
+private let supportedDataExts: Set<String> = ["xlsx", "xls", "csv", "tsv", "txt"]
 private let recentProjectsKey = "labarchive.recentProjects"
 
 private func findPythonExecutable() -> URL? {
@@ -18,6 +19,8 @@ private func findPythonExecutable() -> URL? {
 
 final class WorkstationWebView: WKWebView {
     var onFilesDropped: (([String]) -> Void)?
+    var onDataFilesDropped: (([String]) -> Void)?
+    var onProjectFolderDropped: ((String) -> Void)?
 
     override init(frame: CGRect, configuration: WKWebViewConfiguration) {
         super.init(frame: frame, configuration: configuration)
@@ -27,6 +30,18 @@ final class WorkstationWebView: WKWebView {
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         registerForDraggedTypes([.fileURL])
+    }
+
+    private func extractDroppedDirectory(from info: NSDraggingInfo) -> String? {
+        guard let urls = info.draggingPasteboard.readObjects(
+            forClasses: [NSURL.self],
+            options: [.urlReadingFileURLsOnly: true]
+        ) as? [URL], urls.count == 1, let url = urls.first, url.isFileURL else { return nil }
+        guard url.pathExtension.lowercased() != "app" else { return nil }
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory),
+              isDirectory.boolValue else { return nil }
+        return url.path
     }
 
     private func extractImagePaths(from info: NSDraggingInfo) -> [String] {
@@ -46,15 +61,45 @@ final class WorkstationWebView: WKWebView {
         }
     }
 
+    private func extractDataFilePaths(from info: NSDraggingInfo) -> [String] {
+        guard let urls = info.draggingPasteboard.readObjects(
+            forClasses: [NSURL.self],
+            options: [.urlReadingFileURLsOnly: true]
+        ) as? [URL] else { return [] }
+        return urls.compactMap { url in
+            guard url.isFileURL else { return nil }
+            let ext = url.pathExtension.lowercased()
+            guard supportedDataExts.contains(ext) else { return nil }
+            var isDir: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), !isDir.boolValue else {
+                return nil
+            }
+            return url.path
+        }
+    }
+
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
-        extractImagePaths(from: sender).isEmpty ? [] : .copy
+        (extractDroppedDirectory(from: sender) != nil
+            || !extractImagePaths(from: sender).isEmpty
+            || !extractDataFilePaths(from: sender).isEmpty) ? .copy : []
     }
 
     override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
-        extractImagePaths(from: sender).isEmpty ? [] : .copy
+        (extractDroppedDirectory(from: sender) != nil
+            || !extractImagePaths(from: sender).isEmpty
+            || !extractDataFilePaths(from: sender).isEmpty) ? .copy : []
     }
 
     override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        if let dirPath = extractDroppedDirectory(from: sender) {
+            onProjectFolderDropped?(dirPath)
+            return true
+        }
+        let dataPaths = extractDataFilePaths(from: sender)
+        if !dataPaths.isEmpty {
+            onDataFilesDropped?(dataPaths)
+            return true
+        }
         let paths = extractImagePaths(from: sender)
         guard !paths.isEmpty else { return false }
         onFilesDropped?(paths)
@@ -62,9 +107,15 @@ final class WorkstationWebView: WKWebView {
     }
 }
 
+private final class RequestTimeoutState: @unchecked Sendable {
+    var timedOut = false
+}
+
 final class PythonBridge {
+    private static let stderrRotateMaxBytes: UInt64 = 2 * 1024 * 1024
     private let resources: URL
     private let queue = DispatchQueue(label: "org.labarchive.mac.python-rpc")
+    private let ioQueue = DispatchQueue(label: "org.labarchive.mac.python-rpc-io")
     private let stateLock = NSLock()
     private var process: Process?
     private var input: Pipe?
@@ -79,6 +130,19 @@ final class PythonBridge {
     init(resources: URL) throws {
         self.resources = resources
         try startProcessLocked()
+    }
+
+    static func rotateStderrLogIfNeeded(at logURL: URL, maxBytes: UInt64 = stderrRotateMaxBytes) {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: logURL.path),
+              let attrs = try? fm.attributesOfItem(atPath: logURL.path),
+              let size = (attrs[.size] as? NSNumber)?.uint64Value,
+              size > maxBytes else { return }
+        let oldURL = URL(fileURLWithPath: logURL.path + ".old")
+        if fm.fileExists(atPath: oldURL.path) {
+            try? fm.removeItem(at: oldURL)
+        }
+        try? fm.moveItem(at: logURL, to: oldURL)
     }
 
     private func startProcessLocked() throws {
@@ -99,6 +163,7 @@ final class PythonBridge {
         try FileManager.default.createDirectory(at: appSupport, withIntermediateDirectories: true,
                                                 attributes: [.posixPermissions: 0o700])
         let logURL = appSupport.appendingPathComponent("runtime-stderr.log")
+        Self.rotateStderrLogIfNeeded(at: logURL)
         if !FileManager.default.fileExists(atPath: logURL.path) {
             FileManager.default.createFile(atPath: logURL.path, contents: nil,
                                            attributes: [.posixPermissions: 0o600])
@@ -158,7 +223,7 @@ final class PythonBridge {
     }
 
     func restartIfNeeded() -> Bool {
-        queue.sync {
+        ioQueue.sync {
             stateLock.lock()
             defer { stateLock.unlock() }
             guard !stopped else { return false }
@@ -186,7 +251,7 @@ final class PythonBridge {
 
     func request(id: Any, method: String, params: [String: Any], timeoutSeconds: TimeInterval = 45,
                  completion: @escaping ([String: Any]) -> Void) {
-        queue.async { [weak self] in
+        ioQueue.async { [weak self] in
             guard let self = self else { return }
             self.stateLock.lock()
             let isStopped = self.stopped
@@ -212,26 +277,38 @@ final class PythonBridge {
                 return
             }
             data.append(0x0A)
-            var timedOut = false
+            // All reads and writes to timeoutState.timedOut are strictly serialized on self.queue.
+            let timeoutState = RequestTimeoutState()
             let timer = DispatchWorkItem { [weak proc] in
-                timedOut = true
+                timeoutState.timedOut = true
                 if let p = proc, p.isRunning { p.terminate() }
             }
-            DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + timeoutSeconds, execute: timer)
-            defer { timer.cancel() }
+            self.queue.asyncAfter(deadline: .now() + timeoutSeconds, execute: timer)
+            let finishAndCheckTimeout: () -> Bool = { [weak self] in
+                guard let self = self else {
+                    timer.cancel()
+                    return false
+                }
+                return self.queue.sync {
+                    timer.cancel()
+                    return timeoutState.timedOut
+                }
+            }
             do {
                 try handle.write(contentsOf: data)
                 let responseData = try reader.readLine()
+                _ = finishAndCheckTimeout()
                 guard let object = try JSONSerialization.jsonObject(with: responseData) as? [String: Any] else {
                     throw NSError(domain: "LabArchiveHost", code: 2,
                                   userInfo: [NSLocalizedDescriptionKey: "本地分析服务返回了无效响应"])
                 }
                 completion(object)
             } catch {
-                let msg = timedOut ? "本地分析服务响应超时，正在自动恢复…" : "本地分析服务连接中断，正在自动恢复…"
+                let didTimeOut = finishAndCheckTimeout()
+                let msg = didTimeOut ? "本地分析服务响应超时，正在自动恢复…" : "本地分析服务连接中断，正在自动恢复…"
                 completion(["id": id, "ok": false, "result": NSNull(),
                             "error": ["code": "internal_error", "message": msg,
-                                      "reason": timedOut ? "rpc_timeout" : "rpc_io_error",
+                                      "reason": didTimeOut ? "rpc_timeout" : "rpc_io_error",
                                       "recoverable": true, "actions": ["retry"]]])
             }
         }
@@ -243,9 +320,9 @@ final class PythonBridge {
         stopped = true
         let child = process
         stateLock.unlock()
-        // A pending RPC may itself be blocked on the serial queue.
+        // A pending RPC may itself be blocked on the serial I/O queue.
         let finished = DispatchSemaphore(value: 0)
-        queue.async { [weak self] in
+        ioQueue.async { [weak self] in
             guard let self = self else { return }
             defer { finished.signal() }
             if let proc = child, proc.isRunning, let handle = self.input?.fileHandleForWriting {
@@ -431,7 +508,25 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
     private var recovering = false
     private var currentProjectPath: String?
     private var currentSaveStage: String = "clean"
+    private var pendingWrites: Int = 0
     private var pdfExporters: [UUID: OffscreenPdfExporter] = [:]
+
+    private static let writeMethods: Set<String> = [
+        "grid.edit", "prism.table.create", "prism.table.import_image", "prism.table.paste",
+        "prism.table.edit", "prism.table.exclude", "prism.table.structure",
+        "prism.analysis.run", "prism.analysis.select_for_paper",
+        "prism.graph.update_style", "prism.figure.create", "prism.figure.update",
+        "wb_slot.sync_blot", "wb_slot.send_to_prism", "wb_notebook.save",
+        "project.import_image_bytes",
+        "data.import_files", "cck8.update", "cck8.send_to_prism", "table.import_spreadsheets",
+        "image.measure", "image.measure_batch", "image.measure_batch_undo", "image.send_to_prism",
+        "measurement.point", "measurement.delete",
+        "document.create_blank", "project.import_docx", "document.insert_text",
+        "document.insert_citation", "document.citation_style", "document.upgrade_frozen",
+        "references.merge", "history.undo", "history.redo",
+        "files.save_draft", "files.confirm", "files.commit", "files.save_as", "files.reload",
+        "export.save_asset"
+    ]
 
     init(window: NSWindow, webView: WorkstationWebView, webRoot: URL, bridge: PythonBridge) {
         self.window = window
@@ -441,6 +536,12 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
         super.init()
         self.webView.onFilesDropped = { [weak self] paths in
             self?.handleDroppedImages(paths: paths)
+        }
+        self.webView.onDataFilesDropped = { [weak self] paths in
+            self?.handleDroppedDataFiles(paths: paths)
+        }
+        self.webView.onProjectFolderDropped = { [weak self] folderPath in
+            self?.handleDroppedProjectFolder(path: folderPath)
         }
         self.bridge.onUnexpectedExit = { [weak self] in
             self?.recoverBridgeAfterCrash()
@@ -525,6 +626,14 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
             chooseImagesForImport(id: id)
             return
         }
+        if method == "host.importDataFiles" {
+            chooseDataFilesForImport(id: id, params: params)
+            return
+        }
+        if method == "host.pasteImage" {
+            pasteImageFromClipboard(id: id)
+            return
+        }
         if method == "host.importDocx" {
             chooseDocxForImport(id: id)
             return
@@ -557,7 +666,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
         let allowed: Set<String> = [
             "updater.status", "updater.prefs", "updater.check", "updater.verify_and_stage", "updater.apply",
             "cloud.detect", "cloud.status", "cloud.hydrate", "cloud.migrate", "cloud.webdav.test", "cloud.webdav.configure", "cloud.webdav.preview", "cloud.webdav.sync",
-            "ping", "project.summary", "project.files", "grid.open", "grid.view", "grid.edit",
+            "ping", "project.summary", "project.files", "project.import_image_bytes", "grid.open", "grid.view", "grid.edit",
             "prism.selection_stats",
             "wb.notebook.compute",
             "prism.workspace",
@@ -576,14 +685,17 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
             "prism.figure.update",
             "prism.figure.export_svg",
             "stats.view", "stats.set_welch", "stats.configure",
-            "presets.get", "presets.wb_group", "presets.palette", "presets.settings",
+            "presets.get", "presets.save", "presets.templates.save", "presets.templates.delete",
+            "presets.wb_group", "presets.palette", "presets.settings",
+            "reports.methods_text",
             "image.open", "image.set_display", "image.profile", "image.thumbnail",
             "image.profile_recompute", "image.measure_batch", "image.measure_batch_undo", "image.wb_pair_preview",
-            "wb_slot.open", "wb_slot.update", "wb_slot.sync_blot", "wb_slot.send_to_prism",
+            "wb_slot.open", "wb_slot.update", "wb_slot.close", "wb_slot.sync_blot", "wb_slot.send_to_prism",
             "wb_notebook.save",
             "export.save_asset",
-            "image.roi", "image.measure",
-            "image.threshold", "image.particles", "image.calibration", "measurement.point", "measurement.delete",
+            "image.roi", "image.measure", "image.send_to_prism",
+            "data.import_files", "cck8.state", "cck8.update", "cck8.compute", "cck8.send_to_prism", "table.import_spreadsheets",
+            "image.threshold", "image.threshold_mask", "image.transwell_stain_area", "image.particles", "image.calibration", "measurement.point", "measurement.delete",
             "document.view", "document.open", "document.create_blank", "project.import_docx", "document.insert_text", "document.insert_citation",
             "document.citation_style", "document.upgrade_frozen", "references.view", "references.open",
             "references.merge", "history.undo", "history.redo", "files.save_draft", "files.confirm",
@@ -596,8 +708,13 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
                                                  "actions": ["none"]]])
             return
         }
+        let isWrite = Self.writeMethods.contains(method)
+        if isWrite { pendingWrites += 1 }
         bridge.request(id: id, method: method, params: params, timeoutSeconds: method.hasPrefix("cloud.") || method.hasPrefix("updater.") ? 600 : 45) { [weak self] response in
             DispatchQueue.main.async {
+                if isWrite, let self = self {
+                    self.pendingWrites = max(0, self.pendingWrites - 1)
+                }
                 if method == "updater.status", let state = self?.transferState,
                    var result = response["result"] as? [String: Any] {
                     result["state"] = state
@@ -617,7 +734,131 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
     func openProjectFromMenu() { chooseProjectFolder(id: "menu-open") }
     func newDemoFromMenu() { chooseDemoParent(id: "menu-demo") }
     func saveDraftFromMenu() {
-        webView.evaluateJavaScript("window.__menuAction && window.__menuAction('save-draft');", completionHandler: nil)
+        webView.evaluateJavaScript("window.__menuAction && window.__menuAction('sync-save');", completionHandler: nil)
+    }
+    func performEditHistory(redo: Bool) {
+        let checkEditable = """
+        (() => {
+          const ae = document.activeElement;
+          if (!ae) return false;
+          const tag = String(ae.tagName || '').toUpperCase();
+          return tag === 'INPUT' || tag === 'TEXTAREA' || Boolean(ae.isContentEditable);
+        })()
+        """
+        webView.evaluateJavaScript(checkEditable) { [weak self] value, _ in
+            guard let self = self, !self.disposed else { return }
+            if (value as? Bool) == true {
+                let sel = redo ? Selector(("redo:")) : Selector(("undo:"))
+                NSApp.sendAction(sel, to: nil, from: nil)
+            } else {
+                let actionName = redo ? "redo" : "undo"
+                self.webView.evaluateJavaScript(
+                    "window.__menuAction && window.__menuAction('\(actionName)');",
+                    completionHandler: nil
+                )
+            }
+        }
+    }
+
+    static func extractClipboardImagePngData(from pasteboard: NSPasteboard = .general) -> (Data, String)? {
+        if let pngData = pasteboard.data(forType: .png), !pngData.isEmpty {
+            return (pngData, "clipboard.png")
+        }
+        if let tiffData = pasteboard.data(forType: .tiff),
+           let rep = NSBitmapImageRep(data: tiffData),
+           let pngData = rep.representation(using: .png, properties: [:]),
+           !pngData.isEmpty {
+            return (pngData, "clipboard.png")
+        }
+        let imageExts: Set<String> = ["png", "jpg", "jpeg", "tif", "tiff", "bmp", "webp"]
+        if let urls = pasteboard.readObjects(forClasses: [NSURL.self],
+                                             options: [.urlReadingFileURLsOnly: true]) as? [URL] {
+            for url in urls {
+                let ext = url.pathExtension.lowercased()
+                guard imageExts.contains(ext) else { continue }
+                if ext == "png", let raw = try? Data(contentsOf: url), !raw.isEmpty {
+                    return (raw, url.lastPathComponent)
+                }
+                if let img = NSImage(contentsOf: url),
+                   let tiff = img.tiffRepresentation,
+                   let rep = NSBitmapImageRep(data: tiff),
+                   let pngData = rep.representation(using: .png, properties: [:]),
+                   !pngData.isEmpty {
+                    return (pngData, url.lastPathComponent)
+                }
+            }
+        }
+        if let img = NSImage(pasteboard: pasteboard),
+           let tiff = img.tiffRepresentation,
+           let rep = NSBitmapImageRep(data: tiff),
+           let pngData = rep.representation(using: .png, properties: [:]),
+           !pngData.isEmpty {
+            return (pngData, "clipboard.png")
+        }
+        return nil
+    }
+
+    func performSmartPaste() {
+        let checkContext = """
+        (() => {
+          const ae = document.activeElement;
+          if (ae) {
+            const tag = String(ae.tagName || '').toUpperCase();
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || Boolean(ae.isContentEditable)) return 'editable';
+          }
+          if (window.__LABARCHIVE_SCENE__ === 'data') return 'prism';
+          return 'step1';
+        })()
+        """
+        webView.evaluateJavaScript(checkContext) { [weak self] value, _ in
+            guard let self = self, !self.disposed else { return }
+            let ctx = (value as? String) ?? "editable"
+            guard ctx == "step1",
+                  self.currentProjectPath != nil,
+                  let (pngData, hint) = Self.extractClipboardImagePngData(from: .general) else {
+                NSApp.sendAction(#selector(NSText.paste(_:)), to: nil, from: nil)
+                return
+            }
+            self.importClipboardPng(id: "paste-\(UUID().uuidString)", pngData: pngData, filenameHint: hint, notifyRpc: false)
+        }
+    }
+
+    private func pasteImageFromClipboard(id: Any) {
+        guard currentProjectPath != nil else {
+            deliver(id: id, response: ["id": id, "ok": false, "result": NSNull(),
+                                       "error": ["code": "not_found", "message": "请先打开一个项目再粘贴图片",
+                                                 "reason": "project_not_open", "recoverable": true, "actions": ["open"]]])
+            return
+        }
+        guard let (pngData, hint) = Self.extractClipboardImagePngData(from: .general) else {
+            deliver(id: id, response: ["id": id, "ok": false, "result": NSNull(),
+                                       "error": ["code": "not_found", "message": "剪贴板中没有可粘贴的图片",
+                                                 "reason": "no_clipboard_image", "recoverable": true, "actions": ["retry"]]])
+            return
+        }
+        importClipboardPng(id: id, pngData: pngData, filenameHint: hint, notifyRpc: true)
+    }
+
+    private func importClipboardPng(id: Any, pngData: Data, filenameHint: String, notifyRpc: Bool) {
+        pendingWrites += 1
+        let params: [String: Any] = [
+            "dataBase64": pngData.base64EncodedString(),
+            "filenameHint": filenameHint
+        ]
+        bridge.request(id: id, method: "project.import_image_bytes", params: params, timeoutSeconds: 45) { [weak self] response in
+            DispatchQueue.main.async {
+                guard let self = self, !self.disposed else { return }
+                self.pendingWrites = max(0, self.pendingWrites - 1)
+                self.trackProjectState(response: response)
+                if notifyRpc {
+                    self.deliver(id: id, response: response)
+                }
+                if let data = jsonData(response), let json = String(data: data, encoding: .utf8) {
+                    self.webView.evaluateJavaScript("window.__imagesImported && window.__imagesImported(\(json));",
+                                                    completionHandler: nil)
+                }
+            }
+        }
     }
     func adjustZoom(delta: CGFloat?, reset: Bool = false) {
         if reset {
@@ -629,13 +870,21 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
 
     private func validRecentProjects() -> [[String: String]] {
         let raw = UserDefaults.standard.stringArray(forKey: recentProjectsKey) ?? []
+        let fmt = DateFormatter()
+        fmt.locale = Locale(identifier: "zh_CN")
+        fmt.dateFormat = "MM月dd日 HH:mm"
         var out: [[String: String]] = []
         var kept: [String] = []
         for path in raw {
             var isDir: ObjCBool = false
             if FileManager.default.fileExists(atPath: path, isDirectory: &isDir), isDir.boolValue {
                 kept.append(path)
-                out.append(["path": path, "name": URL(fileURLWithPath: path).lastPathComponent])
+                var entry: [String: String] = ["path": path, "name": URL(fileURLWithPath: path).lastPathComponent]
+                if let attrs = try? FileManager.default.attributesOfItem(atPath: path),
+                   let modDate = attrs[.modificationDate] as? Date {
+                    entry["modifiedAt"] = fmt.string(from: modDate)
+                }
+                out.append(entry)
             }
         }
         if kept.count != raw.count {
@@ -698,6 +947,10 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
         webView.evaluateJavaScript("window.__toast && window.__toast(\(json));", completionHandler: nil)
     }
 
+    private func handleDroppedProjectFolder(path: String) {
+        openProject(path: path, id: "drop-open-project")
+    }
+
     private func handleDroppedImages(paths: [String]) {
         guard currentProjectPath != nil else {
             let alert = NSAlert()
@@ -715,6 +968,79 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
                 self.trackProjectState(response: response)
                 self.webView.evaluateJavaScript("window.__imagesDropped && window.__imagesDropped(\(json));",
                                                 completionHandler: nil)
+            }
+        }
+    }
+
+    private func handleDroppedDataFiles(paths: [String]) {
+        guard currentProjectPath != nil else {
+            let alert = NSAlert()
+            alert.alertStyle = .informational
+            alert.messageText = "尚未打开项目"
+            alert.informativeText = "请先打开或新建项目文件夹后再拖入 Excel / CSV 数据文件。"
+            alert.addButton(withTitle: "知道了")
+            alert.runModal()
+            return
+        }
+        bridge.request(id: "drop-data-import", method: "data.import_files", params: ["paths": paths, "expandSheets": true]) {
+            [weak self] response in
+            DispatchQueue.main.async {
+                guard let self = self, !self.disposed,
+                      let data = jsonData(response), let json = String(data: data, encoding: .utf8) else { return }
+                self.trackProjectState(response: response)
+                self.webView.evaluateJavaScript("window.__dataFilesDropped && window.__dataFilesDropped(\(json));",
+                                                completionHandler: nil)
+            }
+        }
+    }
+
+    private func chooseDataFilesForImport(id: Any, params: [String: Any]) {
+        let panel = NSOpenPanel()
+        panel.title = "导入多个 Excel / CSV / TSV 数据文件"
+        panel.prompt = "导入数据"
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = true
+        var types: [UTType] = [.commaSeparatedText, .tabSeparatedText, .plainText]
+        for ext in ["xlsx", "xls", "csv", "tsv", "txt"] {
+            if let ut = UTType(filenameExtension: ext), !types.contains(ut) {
+                types.append(ut)
+            }
+        }
+        panel.allowedContentTypes = types
+        panel.begin { [weak self] result in
+            guard let self = self else { return }
+            guard result == .OK else {
+                self.deliver(id: id, response: ["id": id, "ok": false, "result": NSNull(),
+                                                 "error": ["code": "run_cancelled", "message": "已取消导入数据文件",
+                                                           "reason": "user_cancelled", "recoverable": true,
+                                                           "actions": ["retry"]]])
+                return
+            }
+            let paths = panel.urls.map { $0.path }
+            guard !paths.isEmpty else {
+                self.deliver(id: id, response: ["id": id, "ok": false, "result": NSNull(),
+                                                 "error": ["code": "run_cancelled", "message": "未选择数据文件",
+                                                           "reason": "user_cancelled", "recoverable": true,
+                                                           "actions": ["retry"]]])
+                return
+            }
+            let mode = params["mode"] as? String ?? "data"
+            let rpcMethod = mode == "prism" ? "table.import_spreadsheets" : "data.import_files"
+            var rpcParams: [String: Any] = ["paths": paths, "expandSheets": params["expandSheets"] as? Bool ?? true]
+            if mode == "prism" {
+                rpcParams["strategy"] = params["strategy"] as? String ?? "separate"
+                if let name = params["tableName"] as? String, !name.isEmpty { rpcParams["tableName"] = name }
+                rpcParams["autoAnalyze"] = params["autoAnalyze"] as? Bool ?? true
+                rpcParams["autoGraph"] = params["autoGraph"] as? Bool ?? true
+                rpcParams["openGraph"] = params["openGraph"] as? Bool ?? false
+            } else {
+                rpcParams["addToCck8"] = params["addToCck8"] as? Bool ?? false
+            }
+            self.bridge.request(id: id, method: rpcMethod, params: rpcParams) { [weak self] response in
+                DispatchQueue.main.async {
+                    self?.deliver(id: id, response: response)
+                }
             }
         }
     }
@@ -792,7 +1118,11 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
             self.bridge.request(id: id, method: "project.import_images", params: ["paths": paths]) {
                 [weak self] response in
                 DispatchQueue.main.async {
-                    self?.deliver(id: id, response: response, projectOpened: true)
+                    guard let self = self, !self.disposed,
+                          let data = jsonData(response), let json = String(data: data, encoding: .utf8) else { return }
+                    self.trackProjectState(response: response)
+                    self.webView.evaluateJavaScript("window.__imagesImported && window.__imagesImported(\(json));",
+                                                    completionHandler: nil)
                 }
             }
         }
@@ -856,7 +1186,8 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
             }
             let ptW = max(120, min(1400, widthMm * 72.0 / 25.4))
             let ptH = max(80, min(1400, ptW * max(0.25, min(3.0, aspect))))
-            let exporter = OffscreenPdfExporter(svg: svgText, sizePt: CGSize(width: ptW, height: ptH))
+            let transparent = (params["transparent"] as? Bool) ?? false
+            let exporter = OffscreenPdfExporter(svg: svgText, sizePt: CGSize(width: ptW, height: ptH), transparent: transparent)
             let exportID = UUID()
             self.pdfExporters[exportID] = exporter
             exporter.render { [weak self] result in
@@ -930,7 +1261,8 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
         let aspect = CGFloat((params["aspect"] as? Double) ?? 0.72)
         let ptW = max(120, min(1400, widthMm * 72.0 / 25.4))
         let ptH = max(80, min(1400, ptW * max(0.25, min(3.0, aspect))))
-        let exporter = OffscreenPdfExporter(svg: svg, sizePt: CGSize(width: ptW, height: ptH))
+        let transparent = (params["transparent"] as? Bool) ?? false
+        let exporter = OffscreenPdfExporter(svg: svg, sizePt: CGSize(width: ptW, height: ptH), transparent: transparent)
         let exportID = UUID()
         self.pdfExporters[exportID] = exporter
         exporter.render { [weak self] result in
@@ -1045,10 +1377,18 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
         if ProcessInfo.processInfo.environment["LABARCHIVE_ALLOW_MULTI_INSTANCE"] == "1" {
             return true
         }
-        if currentProjectPath != nil && currentSaveStage == "draft" {
+        if currentProjectPath != nil && currentSaveStage == "conflict" {
             let alert = NSAlert()
-            alert.messageText = "仍有未提交到原件的工作站草稿"
-            alert.informativeText = "草稿已保存在项目私有目录中，下次打开该文件夹可继续编辑。确定关闭窗口吗？"
+            alert.messageText = "检测到外部文件冲突"
+            alert.informativeText = "项目磁盘原件已被外部修改，建议先另存安全副本或重载原件。确定仍要关闭窗口吗？"
+            alert.addButton(withTitle: "继续关闭")
+            alert.addButton(withTitle: "取消")
+            return alert.runModal() == .alertFirstButtonReturn
+        }
+        if currentProjectPath != nil && pendingWrites > 0 {
+            let alert = NSAlert()
+            alert.messageText = "仍有正在落盘的写入操作"
+            alert.informativeText = "当前有 \(pendingWrites) 项修改正在写入项目目录，建议稍候片刻。确定立即关闭窗口吗？"
             alert.addButton(withTitle: "继续关闭")
             alert.addButton(withTitle: "取消")
             return alert.runModal() == .alertFirstButtonReturn
@@ -1061,6 +1401,8 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
         disposed = true
         updates.cancel()
         webView.onFilesDropped = nil
+        webView.onDataFilesDropped = nil
+        webView.onProjectFolderDropped = nil
         bridge.onUnexpectedExit = nil
         webView.stopLoading()
         webView.navigationDelegate = nil
@@ -1164,25 +1506,30 @@ final class AppController: NSObject, NSApplicationDelegate {
         demoItem.target = self
         fileMenu.addItem(demoItem)
         fileMenu.addItem(.separator())
-        let saveItem = NSMenuItem(title: "保存工作站草稿", action: #selector(saveDraftMenu), keyEquivalent: "s")
+        let saveItem = NSMenuItem(title: "立即同步存盘", action: #selector(saveDraftMenu), keyEquivalent: "s")
         saveItem.target = self
         fileMenu.addItem(saveItem)
         fileMenu.addItem(.separator())
         fileMenu.addItem(withTitle: "关闭窗口", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         fileItem.submenu = fileMenu
 
-        // 编辑（绑定第一响应者，恢复 WKWebView 原生复制粘贴与文本撤销）
+        // 编辑（文本输入态走 WKWebView 原生撤销/重做，非文本态可靠路由到工作站历史栈）
         let editItem = NSMenuItem()
         menu.addItem(editItem)
         let editMenu = NSMenu(title: "编辑")
-        editMenu.addItem(withTitle: "撤销", action: Selector(("undo:")), keyEquivalent: "z")
-        let redoItem = NSMenuItem(title: "重做", action: Selector(("redo:")), keyEquivalent: "Z")
+        let undoItem = NSMenuItem(title: "撤销", action: #selector(undoMenu), keyEquivalent: "z")
+        undoItem.target = self
+        editMenu.addItem(undoItem)
+        let redoItem = NSMenuItem(title: "重做", action: #selector(redoMenu), keyEquivalent: "Z")
         redoItem.keyEquivalentModifierMask = [.command, .shift]
+        redoItem.target = self
         editMenu.addItem(redoItem)
         editMenu.addItem(.separator())
         editMenu.addItem(withTitle: "剪切", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
         editMenu.addItem(withTitle: "复制", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        editMenu.addItem(withTitle: "粘贴", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        let pasteItem = NSMenuItem(title: "粘贴", action: #selector(pasteMenu), keyEquivalent: "v")
+        pasteItem.target = self
+        editMenu.addItem(pasteItem)
         editMenu.addItem(withTitle: "全选", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         editItem.submenu = editMenu
 
@@ -1219,6 +1566,9 @@ final class AppController: NSObject, NSApplicationDelegate {
     @objc private func openProjectMenu() { host?.openProjectFromMenu() }
     @objc private func newDemoMenu() { host?.newDemoFromMenu() }
     @objc private func saveDraftMenu() { host?.saveDraftFromMenu() }
+    @objc private func undoMenu() { host?.performEditHistory(redo: false) }
+    @objc private func redoMenu() { host?.performEditHistory(redo: true) }
+    @objc private func pasteMenu() { host?.performSmartPaste() }
     @objc private func zoomInMenu() { host?.adjustZoom(delta: 0.1) }
     @objc private func zoomOutMenu() { host?.adjustZoom(delta: -0.1) }
     @objc private func zoomResetMenu() { host?.adjustZoom(delta: nil, reset: true) }
@@ -1234,22 +1584,28 @@ private final class OffscreenPdfExporter: NSObject, WKNavigationDelegate {
     private let webView: WKWebView
     private let svg: String
     private let sizePt: CGSize
+    private let transparent: Bool
     private var completion: ((Result<Data, Error>) -> Void)?
 
-    init(svg: String, sizePt: CGSize) {
+    init(svg: String, sizePt: CGSize, transparent: Bool = false) {
         self.svg = svg
         self.sizePt = sizePt
+        self.transparent = transparent
         let config = WKWebViewConfiguration()
         self.webView = WKWebView(frame: CGRect(origin: .zero, size: sizePt), configuration: config)
         super.init()
+        if transparent {
+            self.webView.setValue(false, forKey: "drawsBackground")
+        }
         self.webView.navigationDelegate = self
     }
 
     func render(completion: @escaping (Result<Data, Error>) -> Void) {
         self.completion = completion
+        let bg = transparent ? "transparent" : "#ffffff"
         let html = """
         <!doctype html><html><head><meta charset="utf-8"><style>
-        html,body{margin:0;padding:0;background:#ffffff;width:\(sizePt.width)px;height:\(sizePt.height)px;overflow:hidden}
+        html,body{margin:0;padding:0;background:\(bg);width:\(sizePt.width)px;height:\(sizePt.height)px;overflow:hidden}
         svg{display:block;width:100%;height:100%}
         </style></head><body>\(svg)</body></html>
         """

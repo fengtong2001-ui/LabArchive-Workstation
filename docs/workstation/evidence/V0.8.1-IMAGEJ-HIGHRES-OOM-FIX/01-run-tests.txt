@@ -1,0 +1,102 @@
+V0.8.1-IMAGEJ-HIGHRES-OOM-FIX offline integration tests: PASS
+Version 0.8.1 / build 51
+v081_imagej_highres_stress_checks.py: PASS (11 checks, exit 0)
+v080_cck8_multisource_checks.py: PASS (21 checks, exit 0)
+V0.8.0 Experiment Hub & CCK-8 Multi-Source Edge UI: 10 checks PASS
+updater_checks.py: PASS (exit 0)
+V0.6.3 updater Edge UI: 13 checks PASS (topbar zero overflow, silent offline, zero XSS, progress 0%->65%, cancel, prefs, Cmd+K)
+prism_v062_checks.py: PASS (exit 0)
+prism_p0_checks.py: PASS (exit 0)
+V0.6.0 backend compatibility: WB->Prism reuse, saveAsNew clone, Chinese analysis name, blank DOCX, sentState: PASS
+export_fix_checks.py: PASS (exit 0)
+Python: Python 3.9.6
+Build exit: 0
+codesign --verify --strict exit: 0
+Node / inline JS: PASS (0 inline blocks)
+Prism packaged bridge: 106 Node event checks, 53 numeric checks, 38 XML checks
+Node 2.8.1 selection/drag/input: 54 event checks passed
+Node stepper and naming: 61 event checks passed
+Node V2.7 UI: PASS (stacked full-width canvas, SVG profile, split/group/batch controls, fine rotation/grid)
+Swift JSON Lines pipe harness: PASS (short frame, sticky/cross-chunk LF, EOF, 32 MiB cap, reset)
+1 MiB response calls: legacy=1048577, chunked=65; elapsed 1651.28 ms -> 7.76 ms
+Python assertions: 7082
+tools/arch/check_deps.py: exit 0 (RESULT: ARCH CHECK PASS)
+ImageJ1 ROI mean=200.0 integratedDensity=1600.0
+ImageJ1 TIFF ROI mean=200.0 integratedDensity=1600.0
+V2.6 regression: RGB channels, TIFF/JPEG extraction, WB/Wound/Transwell/IF-IHC RPC scenarios: PASS
+PreviewDataURL: 104 responses passed PNG magic, runtime _decode_png and sips dimension checks
+16-bit preview high-byte conversion and 90-degree pixel order: [192, 64, 0, 32, 128, 255]
+1919x149 RGBA image-only project edge ROI and step 2 row: PASS
+V2.7 floating rotation, positive angle normalization, direct-source rerotation and original hash: PASS
+V2.7 Gel Lane Profile: 8 synthetic peaks, known trapezoid AUC, axis/polarity/baselines, empty/zero-reference: PASS
+V2.7 batch workbook rows, persisted undo/reopen, t-test, ANOVA, dynamic/frozen paper: PASS
+Private image check measured-read-only-copy
+MAC-APP-07: 23 Node UI checks, presets isolated, custom palette export/fallback, WB optional ref, 2D Net IntDen IJ reconcile={'status': 'PASS', 'bandCount': 8, 'allWithin1Pct': True, 'maxDeviationPct': 0.11}
+MAC-APP-08: 23 Node UI checks, AP..AS single-blot pairing, multi-target tables, conflict guard, thumbnails/TSV, paper dynamic link: PASS
+MAC-APP-09: 19 Node notebook checks, independent multi-strip slots/rotation, live SVG preview, one-click send to Prism: PASS
+MAC-APP-09A: 26 Node UI checks, 4:3 auto-crop/dark-box polarity, zero-drift bubble imgRect, 1x-6x ROI zoom, split add/drag/3-way delete/equal-split/reset: PASS
+MAC-APP-10: 15 Node UI checks, all 9 P0s (WB->archive fix, clean welcome zero-null, topbar overflow guard, single-instance/UTType, WB notebook persist/restore, Cmd+Z input guard & native menus, Finder drag-drop, footer next->Prism & empty legacy leak fix, crash recovery/corrupt bak/Chinese errors/dark SVG): PASS
+MAC-APP-11: 25 Node UI checks, 300/600 DPI PNG (pHYs) + vector PDF + NSPasteboard copy + WB Marker skip/renumber/persist + compact 2-tab drawer + paper P=P= fix: PASS
+MAC-APP-11A: 32 Node UI checks, wbAutoCrop default on/persist + tight ROI/split coord mapping + anchored color popover (zero native color input) + compact single-row toolbar: PASS
+MAC-APP-11B: 71 Node UI checks, fixed-anchor title portal + Excel-grade continuous range/dual-mode/keyboard/TSV clipboard/auto-expand/undo-redo/fill-handle/stats/context-menu: PASS
+MAC-APP-12: 29 Node UI checks, uniform_box vs ImageJ1 diff=(0.0,0.0) + tilt/ROI stable + 16-bit + saturation + zero-scroll-jump + one-stop workbench: PASS
+MAC-APP-12A: 28 Node UI checks, default 0-box + draw-to-size + stamp + 8-handle uniform resize + Shift move-all + 3-way delete + clear-all + copy ref + card zoom: PASS
+MAC-APP-12B: 31 Node UI checks, rot8=48.4ms (<150ms), rot16=44.1ms (<250ms), real Edge headless=131 checks (clear/4x layout-zoom/pan/0ms-rot/0 errors): PASS
+MAC-APP-12C: open=33.1ms (<250ms), del=1.2ms (<30ms), add=1.2ms (<30ms), move/resize=1.7ms (<30ms), clear=0.1ms (<30ms), fast-diff=0.0, right-drag+nested-menu+0ms-optimistic Edge PASS
+MAC-APP-13: isolated NSPasteboard PASS
+V0.2.1-PEAK-UX-THUMB: image.thumbnail warm=8.24ms (<15ms), cache=0.07ms (<2ms), pathSafety=PASS, single-img peak card + direct-draw + hover thumb preview + clean #nb-status: PASS
+SCI BW Prism 1:1 look, above-bar star, aligned decimals, compact aspect, 2:1 rect legend, headless Edge: PASS
+Native import core collision rename/cancel/source symlink/project symlink tests: PASS
+Image measurements: 2-group t-test + 3-group Prism ANOVA and Holm comparisons: PASS
+Image source SVG, paper dynamic/frozen link, row edit/delete/reopen persistence: PASS
+RIS/BibTeX import, DOI duplicate merge/undo, attachment lookup, reference-only workspace version: PASS
+Prism p initial=0.021311641128756727 experiment edit=0.01613008990009254 control edit=0.013235599563682695 Welch df=2.5600000000000005
+Three-step originals unchanged through steps 1 and 2; step 3 batch backup/replace: PASS
+External change block + safe copy + reload: PASS; partial batch write: 0
+Python process and ImageJ Java helper cleanup: PASS
+Protected baseline files checked: 302, changed=0, missing=0
+No visible .app launch or visible browser window was performed (Edge ran --headless=new).
+Edge geometry (CSS px), rotation and save status {"rotation": [{"roi": {"x": 128, "y": 88, "width": 514, "height": 204}, "auto": true, "angle": 0, "cuts": [128, 256, 384, 513, 641], "areas": [446400.00000000006, 446400.00000000006, 446400.00000000006, 446400.00000000006]}, {"roi": {"x": 138, "y": 110, "width": 514, "height": 204}, "auto": true, "angle": -3, "cuts": [138, 266, 394, 523, 651], "areas": [446396.99999999994, 446401, 446398, 446398.99999999994]}], "g": {"width": 605, "canvas": 1136, "overlay": [0, 0, 0, 0], "layer": [0, 0], "xs": [378.5, 529.4375, 680.390625, 832.546875, 983.5], "bubbles": [454, 604.9375, 756.5, 907.984375], "inside": true}, "ratio": 0.3489278752436647, "error": 0.671875, "post": {"width": 605, "canvas": 1136, "overlay": [0, 0, 0, 0], "layer": [0, 0], "xs": [378.5, 529.4375, 589.578125, 680.390625, 832.546875, 983.5], "bubbles": [454, 559.515625, 635.015625, 756.5, 907.984375], "inside": true}, "saved": true, "resized": {"width": 605, "canvas": 1048, "overlay": [0, 0, 0, 0], "layer": [0, 0], "xs": [258.5, 409.4375, 469.578125, 560.390625, 712.546875, 863.5], "bubbles": [334, 439.515625, 515.015625, 636.5, 787.984375], "inside": true}, "errorShown": true, "uniformLayer": [0, 0]}
+RPC warm median ms / strict limit (one warmup, five samples)
+open8 28.649 / 100
+peak8 5.448 / 50
+open16 26.392 / 150
+detect16 53.358 / 150
+peak16 5.703 / 50
+add 1.824 / 25
+move 1.798 / 25
+delete 1.774 / 25
+equal 1.89 / 25
+reset 1.934 / 25
+baseline 1.919 / 25
+sensitivity 1.947 / 25
+peakRotate 63.945 / 150
+sync6 17.23 / 60
+send6 24.789 / 120
+image.open 16.58 / 180
+image.rotate 27.335 / 180
+image.profile 3.095 / 150
+image.recompute 3.056 / 25
+paste500 13.306 / 30
+project.open 10.279 / 100
+document.open 1.182 / 50
+document.insert_text 0.557 / 50
+history.undo 0.49 / 30
+history.redo 0.485 / 30
+document.upgrade_frozen 1.69 / 50
+references.open 0.807 / 50
+references.merge 0.348 / 50
+files.commit 2.691 / 80
+table.edit 0.63 / 30
+table.exclude 0.636 / 30
+table.structure 0.659 / 30
+analysis.run 2.905 / 80
+graph.render 3.895 / 60
+graph.update_style 4.249 / 60
+graph.export_svg 2.045 / 60
+export.save_asset 6.761 / 80
+measure.wb 14.023 / 180
+measure.wound 14.286 / 180
+measure.transwell 7.299 / 180
+measure.if_ihc 17.381 / 180
+image.measure_batch 32.381 / 80

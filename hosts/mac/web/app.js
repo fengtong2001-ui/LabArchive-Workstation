@@ -1,8 +1,8 @@
 (() => {
   'use strict';
 
-  const ORDER = ['wb', 'data'];
-  const LABELS = { wb: '图像定量', data: '数据与作图' };
+  const ORDER = ['hub', 'wb', 'data'];
+  const LABELS = { hub: '实验大厅', wb: '图像定量', cck8: 'CCK-8 增殖/毒性', data: '数据与作图' };
   const SAVE_STAGE_LABELS = { clean: '已自动保存', draft: '已自动保存', confirmed: '已自动保存', conflict: '发现外部改动', readonly: '只读' };
   const humanSaveStage = s => SAVE_STAGE_LABELS[s] || '已自动保存';
   const METHOD_LABELS = {
@@ -21,11 +21,19 @@
   const humanP = p => p == null || !Number.isFinite(Number(p)) ? '—' : (Number(p) < 0.0001 ? '< 0.0001' : Number(p).toFixed(4));
   const state = { scene: 'wb', project: null, files: [], recentProjects: [], gridRole: 'experiment', grid: null, wbGrid: null,
     stats: null, image: null, roi: null, document: null, references: null,
-    guideOn: true, splitPaper: true, citationStyle: 'numeric', selectedReference: '',
+    guideOn: false, splitPaper: true, citationStyle: 'numeric', selectedReference: '',
     pending: new Map(), rpcSeq: 0, dragging: null, runtime: null, conflictPath: null,
     quant: { mode: 'wb', group: '实验组', sample: '视野1', timepoint: '0h', channel: 'gray',
       tool: 'rect', points: [], woundMethod: 'polygon', thresholdLow: 100, thresholdHigh: 255,
       minSize: 1, maxSize: 5000, backgroundMean: 0, referenceValue: '', pixelWidth: 1, pixelHeight: 1,
+      calibrated: false, scaleLine: null,
+      previewBrightness: 1.0, previewContrast: 1.0, previewInvert: false,
+      watershed: true, excludeEdges: false, minCircularity: 0, maxCircularity: 1,
+      transwellSubMode: 'count', transwellBrightCells: false,
+      hsbHueMin: 170, hsbHueMax: 225, hsbSatMin: 100, hsbSatMax: 255, hsbBriMin: 0, hsbBriMax: 200,
+      hsbMedianRadius: 8, hsbMinArea: 1800, transwellStainResult: null,
+      showThresholdMask: true, ifPrimaryMetric: 'positiveAreaPct', ifViewMode: 'channel_mask',
+      thresholdMask: null, transwellMeta: null, sendingNonWb: false, pendingImportSlotId: null,
       zoomScale: null, fitScale: 1, wbMode: 'batch', polarity: 'dark_bands', profileAxis: 'auto',
       smoothing: 3, sensitivity: 0.65, minProminence: 0, minPeakDistance: 0,
       baseline: 'local', referencePeak: null, profile: null, activePeak: null, profileBoundaries: null,
@@ -37,8 +45,10 @@
       wbLayout: 'notebook',
       wbMeta: { wbBlots: [], wbSuggestedPairs: [], blotLaneTemplates: {} } },
     wbNotebook: null,
+    wbNotebookUndo: [],
+    wbNotebookRedo: [],
     modeImageMap: { wb: null, wound: null, transwell: null, if_ihc: null },
-    userPresets: { wbGroups: [{ name: '对照组', color: '#1A5FA3', builtin: true }, { name: '实验组', color: '#0D7A5F', builtin: true }], customPalettes: [], wbAutoCrop: true },
+    userPresets: { wbGroups: [{ name: '对照组', color: '#1A5FA3', builtin: true }, { name: '实验组', color: '#0D7A5F', builtin: true }], customPalettes: [], graphTemplates: [], wbAutoCrop: true },
     statsSource: 'workbook', transwellMarkers: [], lastMeasurement: null };
   const $ = id => document.getElementById(id);
   let imageEpoch = 0;
@@ -75,11 +85,42 @@
     if (!result?.ok) return showError(result?.error);
     acceptProject(result.result);
   };
+  window.__dataFilesDropped = async response => {
+    if (!response?.ok) return showError(response?.error);
+    const sources = response.result?.sources || [];
+    if (response.result?.project) {
+      state.project = response.result.project;
+      state.files = state.project.files || state.files;
+    }
+    const hasPlate96 = sources.some(s => s.detectedKind === 'plate96');
+    if (state.scene === 'cck8' || hasPlate96) {
+      state.scene = 'cck8';
+      await refreshActiveScene();
+      await cck8?.handleDroppedData?.(response);
+      return;
+    }
+    state.scene = 'data';
+    await refreshActiveScene();
+    prism.openExcelImportModal?.('timepoint_merge');
+    toast(`已接收 ${sources.length} 份 Excel / CSV 文件，可在弹窗选择合并方式`);
+  };
   window.__toast = message => toast(message);
   window.__menuAction = name => {
-    if (name === 'save-draft') {
+    if (name === 'undo' || name === 'redo') {
+      const ae = typeof document !== 'undefined' ? document.activeElement : null;
+      const tag = String(ae?.tagName || '').toUpperCase();
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || ae?.isContentEditable) return;
+      runAppHistory(name).catch(() => {});
+      return;
+    }
+    if (name === 'save-draft' || name === 'sync-save') {
       if (!state.project) return toast('请先打开或新建项目文件夹');
-      if ((state.project.saveStage || 'clean') === 'clean') return toast('当前没有待保存的草稿改动');
+      if (nbSaveTimer) {
+        clearTimeout(nbSaveTimer);
+        nbSaveTimer = null;
+        request('wb_notebook.save', { wbNotebook: nbSerialize() }).catch(() => {});
+      }
+      if ((state.project.saveStage || 'clean') === 'clean') return toast('所有改动已自动存盘');
       action('save-draft').catch(() => {});
     }
   };
@@ -91,40 +132,167 @@
       toast('本地分析服务已自动重启，请重新打开当前项目');
     }
   };
+  function extractImportedPaths(res) {
+    const raw = Array.isArray(res?.importedImages) ? res.importedImages : [];
+    const out = [];
+    for (const item of raw) {
+      const relPath = typeof item === 'string' ? item : (item && typeof item === 'object' ? item.path : '');
+      if (typeof relPath === 'string' && relPath.trim()) out.push(relPath.trim());
+    }
+    return out;
+  }
+  async function nbLoadImportedStrips(relPaths) {
+    const nb = ensureNotebook();
+    const blot = nbActiveBlot();
+    let loadedCount = 0;
+    const failedNames = [];
+    for (const relPath of relPaths) {
+      const guess = inferProteinFromFilename(relPath);
+      let slot = null;
+      let createdTemp = false;
+      if (guess.proteinRole === 'internal') {
+        slot = blot.strips.find(s => s.role === 'internal' && !s.path);
+      }
+      if (!slot) slot = blot.strips.find(s => s.role === 'target' && !s.path);
+      if (!slot && guess.proteinRole !== 'internal') {
+        nbStripSeq++;
+        slot = makeEmptyStrip(blot.id, 'target', Date.now().toString(36) + '-' + nbStripSeq);
+        blot.strips.push(slot);
+        createdTemp = true;
+      }
+      if (!slot) slot = blot.strips.find(s => !s.path) || blot.strips[0];
+      if (!slot) {
+        failedNames.push(relPath.split(/[/\\]/).pop() || relPath);
+        continue;
+      }
+      try {
+        await nbOpenStripImage(slot.slotId, relPath);
+        if (slot.path === relPath && slot.profile) {
+          loadedCount++;
+        } else {
+          if (createdTemp) blot.strips = blot.strips.filter(s => s.slotId !== slot.slotId);
+          failedNames.push(relPath.split(/[/\\]/).pop() || relPath);
+        }
+      } catch (_) {
+        if (createdTemp) blot.strips = blot.strips.filter(s => s.slotId !== slot.slotId);
+        failedNames.push(relPath.split(/[/\\]/).pop() || relPath);
+      }
+    }
+    return { loadedCount, failedNames };
+  }
+  function mergeImportedProjectMeta(res) {
+    if (!res || typeof res !== 'object') return;
+    if (Array.isArray(res.files)) state.files = res.files;
+    if (state.project && (!res.projectPath || res.projectPath === state.project.projectPath)) {
+      state.project = { ...state.project, ...res };
+    } else if (!state.project && res.projectPath) {
+      state.project = res;
+    }
+  }
   window.__imagesDropped = async response => {
     if (!response?.ok) return showError(response?.error || '拖入图片导入失败');
     const res = response.result || {};
-    state.project = res;
-    state.files = res.files || state.files;
-    const imported = res.importedImages || [];
-    if (!imported.length) return toast('未检测到可导入的新图片');
+    mergeImportedProjectMeta(res);
+    const relPaths = extractImportedPaths(res);
+    if (!relPaths.length) return toast('未检测到可导入的新图片');
     if (state.scene === 'wb' && state.quant.mode === 'wb' && state.quant.wbLayout !== 'legacy') {
-      const nb = ensureNotebook();
-      const blot = nbActiveBlot();
-      let loadedCount = 0;
-      for (const relPath of imported) {
-        const guess = inferProteinFromFilename(relPath);
-        let slot = null;
-        if (guess.proteinRole === 'internal') {
-          slot = blot.strips.find(s => s.role === 'internal' && !s.path);
-        }
-        if (!slot) slot = blot.strips.find(s => s.role === 'target' && !s.path);
-        if (!slot && guess.proteinRole !== 'internal') {
-          nbStripSeq++;
-          slot = makeEmptyStrip(blot.id, 'target', Date.now().toString(36) + '-' + nbStripSeq);
-          blot.strips.push(slot);
-        }
-        if (!slot) slot = blot.strips.find(s => !s.path) || blot.strips[0];
-        if (slot) {
-          try { await nbOpenStripImage(slot.slotId, relPath); loadedCount++; }
-          catch (_) {}
-        }
+      const { loadedCount, failedNames } = await nbLoadImportedStrips(relPaths);
+      if (loadedCount > 0 && failedNames.length === 0) {
+        toast(`已拖入并载入 ${loadedCount} 张条带图`);
+      } else if (loadedCount > 0) {
+        render();
+        toast(`已载入 ${loadedCount} 张条带图，${failedNames.length} 张失败（${failedNames.join('、')}）`);
+      } else {
+        render();
+        toast(`拖入图片载入失败（${failedNames.join('、') || '无法读取'}），已清理空槽位`);
       }
-      toast(`已拖入并载入 ${loadedCount || imported.length} 张条带图`);
+      return;
+    }
+    if (state.scene === 'wb' && ['wound', 'transwell', 'if_ihc'].includes(state.quant.mode)) {
+      try {
+        await openImage(relPaths[0], state.quant.channel);
+        toast(`已拖入 ${relPaths.length} 张图片并载入当前画布`);
+      } catch (_) {
+        render();
+        toast('已导入图片到项目，但载入画布失败');
+      }
       return;
     }
     render();
-    toast(`已导入 ${imported.length} 张图片到项目`);
+    toast(`已导入 ${relPaths.length} 张图片到项目`);
+  };
+  window.__imagesImported = async response => {
+    const targetSlotId = state.quant.pendingImportSlotId || null;
+    state.quant.pendingImportSlotId = null;
+    if (!response?.ok) return showError(response?.error || '导入图片失败');
+    const res = response.result || {};
+    mergeImportedProjectMeta(res);
+    const relPaths = extractImportedPaths(res);
+    if (!relPaths.length) {
+      render();
+      return toast('未检测到可导入的新图片');
+    }
+    if (targetSlotId && nbFindStrip(targetSlotId)) {
+      let loadedCount = 0;
+      const failedNames = [];
+      try {
+        await nbOpenStripImage(targetSlotId, relPaths[0]);
+        const hit = nbFindStrip(targetSlotId);
+        if (hit?.strip?.path === relPaths[0] && hit.strip.profile) loadedCount++;
+        else failedNames.push(relPaths[0].split(/[/\\]/).pop() || relPaths[0]);
+      } catch (_) {
+        failedNames.push(relPaths[0].split(/[/\\]/).pop() || relPaths[0]);
+      }
+      if (relPaths.length > 1) {
+        const rest = await nbLoadImportedStrips(relPaths.slice(1));
+        loadedCount += rest.loadedCount;
+        failedNames.push(...rest.failedNames);
+      }
+      if (loadedCount > 0 && failedNames.length === 0) {
+        toast(`已导入并载入 ${loadedCount} 张条带图`);
+      } else if (loadedCount > 0) {
+        render();
+        toast(`已载入 ${loadedCount} 张条带图，${failedNames.length} 张失败（${failedNames.join('、')}）`);
+      } else {
+        render();
+        toast(`导入图片载入失败（${failedNames.join('、') || '无法读取'}）`);
+      }
+      return;
+    }
+    if (state.scene === 'wb' && ['wound', 'transwell', 'if_ihc'].includes(state.quant.mode)) {
+      try {
+        await openImage(relPaths[0], state.quant.channel);
+        toast(`已导入 ${relPaths.length} 张图片并载入当前画布`);
+      } catch (_) {
+        render();
+        toast('已导入图片到项目，但载入画布失败');
+      }
+      return;
+    }
+    if (state.scene === 'wb' && state.quant.mode === 'wb' && state.quant.wbLayout !== 'legacy') {
+      const { loadedCount, failedNames } = await nbLoadImportedStrips(relPaths);
+      if (loadedCount > 0 && failedNames.length === 0) {
+        toast(`已导入并载入 ${loadedCount} 张条带图`);
+      } else if (loadedCount > 0) {
+        render();
+        toast(`已载入 ${loadedCount} 张条带图，${failedNames.length} 张失败（${failedNames.join('、')}）`);
+      } else {
+        render();
+        toast(`导入图片载入失败（${failedNames.join('、') || '无法读取'}）`);
+      }
+      return;
+    }
+    if (state.scene === 'wb') {
+      try {
+        await openImage(relPaths[0], state.quant.channel);
+        toast(`已导入 ${relPaths.length} 张图片并载入画布`);
+      } catch (_) {
+        render();
+      }
+      return;
+    }
+    render();
+    toast(`已导入 ${relPaths.length} 张图片到项目`);
   };
   // Hide debug QA control unless explicitly requested in dev/test URL or runtime flag.
   try {
@@ -277,13 +445,23 @@
       renderWelcome();
       return;
     }
+    if (state.wbNotebook && Array.isArray(state.wbNotebook.blots)) {
+      const loadedIds = state.wbNotebook.blots.flatMap(b => (b.strips || []).filter(s => s.path).map(s => s.slotId));
+      if (loadedIds.length) request('wb_slot.close', { all: true }).catch(() => {});
+    }
     deleting = new Set();
     prism.reset();
+    cck8?.reset?.();
     state.gridRole='experiment';
     resetImageContext();
     state.lastBatchWrite = null;
     state.quant.wbMeta = { wbBlots: [], wbSuggestedPairs: [], blotLaneTemplates: {} };
     state.wbNotebook = null;
+    state.wbNotebookUndo = [];
+    state.wbNotebookRedo = [];
+    state.quant.thresholdMask = null;
+    state.quant.transwellMeta = null;
+    state.quant.pendingImportSlotId = null;
     state.modeImageMap = { wb: null, wound: null, transwell: null, if_ihc: null };
     state.quant.roiUndoStack = [];
     ++nbSaveRevision;
@@ -299,8 +477,7 @@
       nbHydrateFromSaved(project.wbNotebook);
     }
     loadUserPresets().then(() => { if (state.scene === 'wb' && state.quant.profile) refreshChoices(); }).catch(() => {});
-    if (state.scene !== 'wb' && state.scene !== 'data') state.scene = 'wb';
-    state.scene = 'wb';
+    state.scene = 'hub';
     state.grid = null;
     state.wbGrid = null;
     state.stats = null;
@@ -323,7 +500,7 @@
       bar.hidden = true;
     }
     render();
-    refreshActiveScene().catch(() => {});
+    refreshActiveScene({ skipSummaryRefresh: true }).catch(() => {});
     if (project.wbNotebook?.blots?.length) {
       nbRestoreStrips(project.projectId).catch(() => {});
     }
@@ -348,11 +525,31 @@
       if (error?.reason !== 'project_not_open') showError(error);
     }
   }
-  async function refreshActiveScene() {
+  async function refreshActiveScene(opts = {}) {
     if (!state.project) return;
     const pRef = state.project;
-    if (state.scene !== 'wb' && state.scene !== 'data') state.scene = 'wb';
-    if (state.scene === 'data') {
+    if (!['hub', 'wb', 'cck8', 'data'].includes(state.scene)) state.scene = 'wb';
+    if (state.scene === 'hub') {
+      prism.stopObservers?.();
+      if (!opts?.skipSummaryRefresh) {
+        try {
+          const fresh = await request('project.summary');
+          if (state.project === pRef && fresh?.projectId === state.project.projectId) {
+            state.project.hubStats = fresh.hubStats || state.project.hubStats;
+            state.project.saveStage = fresh.saveStage || state.project.saveStage;
+            state.project.fileCount = fresh.fileCount ?? state.project.fileCount;
+            if (Array.isArray(fresh.files) && fresh.files.length >= (state.files?.length || 0)) {
+              state.files = fresh.files;
+            }
+          }
+        } catch (_) {}
+      }
+      if (state.project !== pRef || state.scene !== 'hub') return;
+    } else if (state.scene === 'cck8') {
+      prism.stopObservers?.();
+      if (cck8) await cck8.load();
+      if (state.project !== pRef || state.scene !== 'cck8') return;
+    } else if (state.scene === 'data') {
       await prism.load();
       if (state.project !== pRef || state.scene !== 'data') return;
       try { state.stats = await request('stats.view'); } catch (_) { state.stats = null; }
@@ -363,6 +560,7 @@
       catch (error) { state.grid = null; if(error.reason!=='workbook_not_found')showError(error); }
       if (state.project !== pRef || state.scene !== 'data') return;
     } else if (state.scene === 'wb') {
+      prism.stopObservers?.();
       try { state.wbGrid = await request('grid.view', { role: 'wb' }); }
       catch (_) { state.wbGrid = null; }
       if (state.project !== pRef || state.scene !== 'wb') return;
@@ -385,18 +583,22 @@
   }
   function renderWelcome() {
     if ($('cloud-badge')) $('cloud-badge').hidden = true;
-    closeCloudDrawer();
+    closeCloudDrawer({ restoreFocus: false });
     updateShell();
     const recent = Array.isArray(state.recentProjects) ? state.recentProjects.filter(r => r?.path) : [];
     const recentHtml = recent.length ? `<div class="project-empty-recent">
       <div class="project-empty-recent-title">最近打开</div>
-      ${recent.map(r => `<button type="button" class="recent-project-btn" data-open-recent="${esc(r.path)}"><strong>${esc(r.name || r.path.split(/[/\\]/).pop() || '本地项目')}</strong><span class="recent-project-path">${esc(r.path)}</span></button>`).join('')}
+      ${recent.map(r => {
+        const name = r.name || r.path.split(/[/\\]/).filter(Boolean).pop() || '本地项目';
+        const meta = r.modifiedAt || r.updatedAt || '本地项目';
+        return `<button type="button" class="recent-project-btn" data-open-recent="${esc(r.path)}" title="${esc(r.path)}"><span class="recent-project-row1"><strong class="recent-project-name">${esc(name)}</strong><span class="recent-project-meta">${esc(meta)}</span></span><span class="recent-project-path">${esc(r.path)}</span></button>`;
+      }).join('')}
     </div>` : '';
     $('stage').innerHTML = `<div class="work-content"><section class="work-card project-empty">
       <img src="app-icon.png" alt="实验档案" class="brand-icon-img is-welcome" width="48" height="48">
       <h1 class="work-title" style="font-size:20px;margin:0">实验档案工作站</h1>
       <p class="work-muted" style="margin:0;font-weight:600;color:var(--ink-2)">纯粹的科研图像定量与统计作图工具（NIH ImageJ 1.54p · SciPy · Prism 级出图）</p>
-      <p class="work-muted" style="margin:0">打开或新建项目文件夹即可开始 WB / 划痕 / Transwell / IF-IHC 测量与发表级作图；支持顶栏一键云同步。</p>
+      <p class="work-muted project-empty-sub" style="margin:0">打开、新建或直接拖入项目文件夹，即刻开展 WB、划痕、Transwell 与 IF-IHC 定量作图。</p>
       <div class="work-actions" style="justify-content:center;margin-top:6px">
         <button class="btn btn-primary" id="welcome-open" data-action="host-open">打开项目文件夹…</button>
         <button class="btn" id="welcome-demo" data-action="host-demo">新建示例项目…</button>
@@ -408,68 +610,243 @@
     if (state.scene === 'data') return prism.active() ? 'prism' : state.gridRole;
     return 'wb';
   }
+  async function runAppHistory(kind) {
+    if (!state.project) return;
+    if (state.scene === 'data' && prism.active?.() && prism.runHistory) {
+      await prism.runHistory(kind);
+    } else if (state.scene === 'wb' && state.quant.mode === 'wb' && state.quant.wbLayout !== 'legacy'
+               && (kind === 'redo' ? state.wbNotebookRedo?.length : state.wbNotebookUndo?.length)) {
+      await nbRunHistory(kind);
+    } else {
+      await call(kind === 'redo' ? 'history.redo' : 'history.undo', { role: currentRoute() });
+      await refreshAll();
+    }
+  }
   function updateShell() {
-    if (state.scene !== 'wb' && state.scene !== 'data') state.scene = 'wb';
-    document.querySelectorAll('[data-scene-go]').forEach(button =>
-      button.classList.toggle('is-active', Boolean(state.project) && button.dataset.sceneGo === state.scene));
-    const env = { wb: '图像定量工作区', data: '数据与作图工作区' }[state.scene];
-    $('env-tag').textContent = state.project ? (env + (state.scene === 'wb' ? ' · ImageJ1 1.54p + SciPy' : ' · Prism · SciPy / NumPy')) : '';
+    if (!['hub', 'wb', 'cck8', 'data'].includes(state.scene)) state.scene = 'wb';
+    if (typeof window !== 'undefined') window.__LABARCHIVE_SCENE__ = state.scene;
+    const activeExpLabels = { wb: 'WB 定量', wound: '细胞划痕', transwell: 'Transwell', if_ihc: 'IF-IHC' };
+    if (state.scene === 'cck8') state.lastExpScene = 'cck8';
+    else if (state.scene === 'wb') state.lastExpScene = 'wb';
+    const expBtn = $('btn-active-exp');
+    const expLabel = $('active-exp-label');
+    if (expBtn && expLabel) {
+      const showCck8 = state.scene === 'cck8' || (state.scene === 'data' && state.lastExpScene === 'cck8');
+      if (showCck8) {
+        expLabel.textContent = 'CCK-8 增殖/毒性';
+      } else {
+        expLabel.textContent = activeExpLabels[state.quant.mode] || '图像定量';
+      }
+    }
+    document.querySelectorAll('[data-scene-go]').forEach(button => {
+      const target = button.dataset.sceneGo;
+      const isActive = Boolean(state.project) && (target === state.scene || (target === 'wb' && state.scene === 'cck8'));
+      button.classList.toggle('is-active', isActive);
+    });
+    const env = {
+      hub: '项目实验大厅',
+      wb: activeExpLabels[state.quant.mode] || '图像定量工作区',
+      cck8: 'CCK-8 增殖与毒性工作区',
+      data: '数据与作图工作区',
+    }[state.scene];
+    $('env-tag').textContent = state.project ? (env + (
+      state.scene === 'wb' ? ' · ImageJ1 1.54p + SciPy' :
+      state.scene === 'cck8' ? ' · openpyxl + SciPy' :
+      state.scene === 'data' ? ' · Prism · SciPy / NumPy' :
+      ' · 实验专精工作站'
+    )) : '';
+    const wbNext = (state.project && state.scene === 'wb' && state.quant.mode === 'wb' && state.quant.wbLayout !== 'legacy')
+      ? nbNextActionState(nbComputeResults(), ensureNotebook()) : null;
+    const nonWbRowsCount = (state.project && state.scene === 'wb' && state.quant.mode !== 'wb')
+      ? quantImageRows().filter(r => r.cells?.F?.value === state.quant.mode).length : 0;
+    const wbNextLabel = wbNext ? wbNext.footerLabel
+      : (state.quant.mode !== 'wb' && nonWbRowsCount > 0 ? '一键送入 Prism 作图 →' : '直接进入数据与作图 →');
+    const wbGuideBtnText = wbNextLabel.replace(/\s*→$/, '');
     const showGuide = Boolean(state.project && state.guideOn);
     $('guide-strip').hidden = !showGuide;
     $('guide-strip').innerHTML = showGuide ? `<div class="guide-left"><span class="guide-badge">本步指引</span>
-      <span>${esc({ wb: '目标：框选条带或测区完成定量 → 下一步：核对结果后点底部「生成/更新表和图」 → 完成标志：显示已对齐并自动存盘',
-        data: '目标：整理数据、权威统计与发表级出图 → 下一步：调样式或点右上「导出 ▾」贴进 AI / PPT → 完成标志：结果自动存盘并随时可导出' }[state.scene])}</span></div>
+      <span>${esc({
+        hub: '从下方实验大厅选择本次要开展的专项实验（WB / 划痕 / Transwell / IF-IHC / CCK-8 / 通用 Excel 导入），或直接进入 Prism 作图中心',
+        wb: `目标：框选条带或测区完成定量 → 下一步：核对结果后点底部「${wbGuideBtnText}」 → 完成标志：结果自动存盘并可随时作图`,
+        cck8: '目标：批量导入多时间点 96 孔板 Excel/CSV 并分配空白/对照/实验组 → 下一步：点右侧「一键生成 Prism 数据表与科研图」',
+        data: '目标：整理数据、权威统计与发表级出图 → 下一步：调样式或点右上「导出 ▾」贴进 AI / PPT → 完成标志：结果自动存盘并随时可导出',
+      }[state.scene])}</span></div>
       <button class="btn btn-ghost btn-sm" id="btn-guide-hide">收起引导 ×</button>` : '';
-    $('btn-guide').classList.toggle('is-active', state.guideOn);
+    if ($('btn-guide')) {
+      $('btn-guide').hidden = !state.project;
+      $('btn-guide').classList.toggle('is-active', Boolean(state.project && state.guideOn));
+    }
+    if ($('btn-undo')) $('btn-undo').hidden = !state.project || state.scene === 'hub';
+    if ($('btn-redo')) $('btn-redo').hidden = !state.project || state.scene === 'hub';
     if ($('auto-save-hint')) {
       $('auto-save-hint').hidden = !state.project;
       const ss = state.project?.saveStage || 'clean';
-      $('auto-save-hint').textContent = ss === 'conflict' ? '● 发现外部改动' : (ss === 'readonly' ? '● 只读' : '● 已自动保存');
+      $('auto-save-hint').textContent = ss === 'conflict' ? '● 外部改动' : (ss === 'readonly' ? '● 只读' : '● 已保存');
+      $('auto-save-hint').title = ss === 'conflict' ? '发现外部改动，请注意备份' : (ss === 'readonly' ? '当前项目为只读模式' : '结果已自动保存');
     }
     if ($('project-path')) {
       $('project-path').textContent = state.project ? (state.project.name || String(state.project.projectPath || '').split(/[/\\]/).filter(Boolean).pop() || '本地项目') : '尚未打开项目';
       $('project-path').title = state.project?.projectPath || '';
     }
-    const index = ORDER.indexOf(state.scene);
-    const wbNext = (state.project && state.scene === 'wb' && state.quant.mode === 'wb' && state.quant.wbLayout !== 'legacy')
-      ? nbNextActionState(nbComputeResults(), ensureNotebook()) : null;
     if (!state.project) {
+      $('btn-step-prev').hidden = true;
       $('btn-step-prev').disabled = true;
       $('btn-step-prev').textContent = '← 已是首步';
       $('btn-step-next').hidden = true;
       $('btn-step-next').disabled = true;
+    } else if (state.scene === 'hub') {
+      $('btn-step-prev').hidden = true;
+      $('btn-step-prev').disabled = true;
+      $('btn-step-next').hidden = false;
+      $('btn-step-next').disabled = false;
+      $('btn-step-next').textContent = '进入 Prism 作图中心 →';
     } else {
-      $('btn-step-prev').disabled = index === 0;
-      $('btn-step-prev').textContent = index ? '← 返回图像定量' : '← 已是首步';
+      const showPrev = state.scene === 'data' || state.scene === 'cck8';
+      $('btn-step-prev').hidden = !showPrev;
+      $('btn-step-prev').disabled = !showPrev;
+      $('btn-step-prev').textContent = state.scene === 'data' ? '← 返回图像定量' : (state.scene === 'cck8' ? '← 返回实验大厅' : '← 已是首步');
       if (state.scene === 'data') {
         $('btn-step-next').hidden = true;
         $('btn-step-next').disabled = true;
+      } else if (state.scene === 'cck8') {
+        $('btn-step-next').hidden = false;
+        $('btn-step-next').disabled = false;
+        $('btn-step-next').textContent = '直接进入数据与作图 →';
       } else {
         $('btn-step-next').hidden = false;
         $('btn-step-next').disabled = false;
-        $('btn-step-next').textContent = wbNext ? wbNext.footerLabel : '直接进入数据与作图 →';
+        $('btn-step-next').textContent = wbNextLabel;
       }
     }
     $('foot-status').textContent = state.project ? `${env} · ${state.project.name || state.project.projectPath}` : '尚未打开项目';
-    const histTip = state.scene === 'data' && prism.historyHint ? prism.historyHint() : null;
+    const wbHistTip = (state.scene === 'wb' && state.quant.mode === 'wb' && state.quant.wbLayout !== 'legacy')
+      ? { undo: (state.wbNotebookUndo || []).length, redo: (state.wbNotebookRedo || []).length } : null;
+    const histTip = state.scene === 'data' && prism.historyHint ? prism.historyHint() : wbHistTip;
     if ($('btn-undo')) $('btn-undo').title = histTip ? `撤销当前修改 (⌘Z) · 可撤销 ${histTip.undo} 步` : '撤销当前修改 (⌘Z)';
     if ($('btn-redo')) $('btn-redo').title = histTip ? `重做 (⇧⌘Z) · 可重做 ${histTip.redo} 步` : '重做 (⇧⌘Z)';
     const prismOn = state.scene === 'data' && prism.active?.();
     const dataFoot = prismOn ? (prism.activeSummary?.() || '数据与作图工作区') : '';
+    const hs = state.project?.hubStats || {};
     $('foot-metric').textContent = !state.project ? '请选择或新建本地项目文件夹' :
       prismOn ? dataFoot :
+      state.scene === 'hub' ? `图像 ${hs.images ?? 0} · 数据表 ${hs.prismTables ?? 0} · 科研图 ${hs.prismGraphs ?? 0} · CCK-8 板 ${hs.cck8Sources ?? 0}` :
+      state.scene === 'cck8' ? `CCK-8 多源酶标仪工作台 · openpyxl + SciPy` :
       state.scene === 'data' && state.stats?.result?.values ?
       `${state.stats.result.values.pValue == null ? 'F = ' + Number(state.stats.result.values.fValue).toFixed(3) : 'P = ' + humanP(state.stats.result.values.pValue)} · ${humanMethod(state.stats.result.values.method)}` :
       state.scene === 'data' && state.stats?.error ? state.stats.error.message :
       state.scene === 'wb' && state.image ? `${state.image.path} · ImageJ1` :
       `项目文件 ${state.project.fileCount || 0} 个 · 已自动保存`;
   }
+  function renderHub() {
+    const p = state.project || {};
+    const hs = p.hubStats || {};
+    const displayName = p.name || String(p.projectPath || '').split(/[/\\]/).filter(Boolean).pop() || '当前科研项目';
+    const wbHas = (hs.wbStrips || 0) + (hs.wbRecords || 0);
+    const badge = (n, unit) => n > 0 ? `<span class="hub-card-badge is-live">${n} ${unit}</span>` : '<span class="hub-card-badge">点击开始</span>';
+    $('stage').innerHTML = `<div class="work-content hub-stage" id="experiment-hub">
+      <div class="hub-hero">
+        <div class="hub-hero-left">
+          <div class="hub-kicker">实验大厅 · EXPERIMENT HUB</div>
+          <h1 class="hub-title">${esc(displayName)}</h1>
+          <p class="hub-sub">按实验类型进入专注工作台，所有测量与酶标仪计算均自动保存并直连 Prism 统计出图。</p>
+        </div>
+        <div class="hub-hero-right">
+          <div class="hub-stat-pills">
+            <span class="hub-pill"><strong>${hs.images ?? 0}</strong> 图像</span>
+            <span class="hub-pill"><strong>${hs.prismTables ?? 0}</strong> 数据表</span>
+            <span class="hub-pill"><strong>${hs.prismGraphs ?? 0}</strong> 科研图</span>
+            <span class="hub-pill"><strong>${hs.prismFigures ?? 0}</strong> 拼版</span>
+          </div>
+        </div>
+      </div>
+
+      <section class="hub-section" data-hub-section="image">
+        <div class="hub-sec-hd">
+          <div><h2 class="hub-sec-title">图像定量专精实验</h2><span class="hub-sec-sub">权威 NIH ImageJ1 1.54p 引擎 · 原图全程只读</span></div>
+        </div>
+        <div class="hub-grid cols-4">
+          <button type="button" class="hub-card" data-hub-enter="wb">
+            <div class="hub-card-top"><span class="hub-icon is-wb">WB</span>${badge(wbHas, '条带/记录')}</div>
+            <div class="hub-card-name">Western Blot (WB)</div>
+            <p class="hub-card-desc">胶条记录本、多块重复胶、等宽框定量与内参归一化，一键直出发表图。</p>
+          </button>
+          <button type="button" class="hub-card" data-hub-enter="wound">
+            <div class="hub-card-top"><span class="hub-icon is-wound">划</span>${badge(hs.woundRecords || 0, '条记录')}</div>
+            <div class="hub-card-name">细胞划痕 (Wound Healing)</div>
+            <p class="hub-card-desc">多时间点划痕空白面积、实时阈值掩膜叠加、双向动态愈合率测算。</p>
+          </button>
+          <button type="button" class="hub-card" data-hub-enter="transwell">
+            <div class="hub-card-top"><span class="hub-icon is-tw">TW</span>${badge(hs.transwellRecords || 0, '条记录')}</div>
+            <div class="hub-card-name">Transwell 迁移/侵袭</div>
+            <p class="hub-card-desc">EDM 粘连分水岭自动计数、手动补点删点、多视野密度汇总。</p>
+          </button>
+          <button type="button" class="hub-card" data-hub-enter="if_ihc">
+            <div class="hub-card-top"><span class="hub-icon is-if">IF</span>${badge(hs.ifIhcRecords || 0, '条记录')}</div>
+            <div class="hub-card-name">免疫荧光 / 组化 (IF / IHC)</div>
+            <p class="hub-card-desc">单通道分离阈值、阳性面积占比、平均荧光强度 MFI 与光密度 AOD。</p>
+          </button>
+        </div>
+      </section>
+
+      <section class="hub-section" data-hub-section="plate">
+        <div class="hub-sec-hd">
+          <div><h2 class="hub-sec-title">酶标仪与表格实验</h2><span class="hub-sec-sub">权威 openpyxl + NumPy / SciPy 引擎 · 多文件多时间点批量导入</span></div>
+        </div>
+        <div class="hub-grid cols-2">
+          <button type="button" class="hub-card is-featured" data-hub-enter="cck8">
+            <div class="hub-card-top"><span class="hub-icon is-cck8">96</span>${badge(hs.cck8Sources || 0, '份孔板')}</div>
+            <div class="hub-card-name">CCK-8 细胞增殖与毒性</div>
+            <p class="hub-card-desc">多文件 / 多时间点 Excel (<code>.xlsx</code>/<code>.csv</code>/<code>.tsv</code>) 批量导入、96 孔板可视化排板映射、各板独立扣空白算活力% / 增殖倍数 / 4PL IC50、一键直出科研图。</p>
+          </button>
+          <button type="button" class="hub-card" data-hub-enter="excel_import">
+            <div class="hub-card-top"><span class="hub-icon is-xls">XL</span>${badge(hs.dataFiles || 0, '份表格')}</div>
+            <div class="hub-card-name">通用多源 Excel / CSV 导入作图</div>
+            <p class="hub-card-desc">同时导入 1 个或多个 Excel / CSV 表格，支持按时间点合并、纵向追加或分表导入，直接进入 Prism 统计检验与发表级作图。</p>
+          </button>
+        </div>
+      </section>
+
+      <section class="hub-section" data-hub-section="prism">
+        <div class="hub-sec-hd">
+          <div><h2 class="hub-sec-title">项目汇总与出图中心</h2><span class="hub-sec-sub">Prism 级统计分析 · SCI 配色与矢量导出 · 多图综合拼版</span></div>
+        </div>
+        <div class="hub-grid cols-1">
+          <button type="button" class="hub-card is-prism-wide" data-hub-enter="data">
+            <div class="hub-prism-left">
+              <span class="hub-icon is-prism">PR</span>
+              <div>
+                <div class="hub-card-name">数据统计与科研作图中心（Prism 工作台）</div>
+                <p class="hub-card-desc">统一管理本项目全部实验生成的数据表、ANOVA / t 检验 / 4PL 拟合、顶刊图表样式与多图拼版导出。</p>
+              </div>
+            </div>
+            <div class="hub-prism-counts">
+              <span><strong>${hs.prismTables ?? 0}</strong> 数据表</span>
+              <span><strong>${hs.prismAnalyses ?? 0}</strong> 统计分析</span>
+              <span><strong>${hs.prismGraphs ?? 0}</strong> 科研图表</span>
+              <span><strong>${hs.prismFigures ?? 0}</strong> 多图拼版</span>
+            </div>
+          </button>
+        </div>
+      </section>
+    </div>`;
+  }
+  function renderCck8() {
+    const stage = $('stage');
+    if (!cck8) {
+      stage.innerHTML = '<div class="work-content"><section class="work-card"><p class="work-muted">CCK-8 模块未加载。</p></section></div>';
+      return;
+    }
+    stage.innerHTML = cck8.renderHtml();
+    cck8.bind(stage);
+  }
   function render() {
     cancelDrag();
     if (!state.project) return renderWelcome();
     updateShell();
     try {
-      if (state.scene === 'data') renderData();
+      if (state.scene === 'hub') renderHub();
+      else if (state.scene === 'cck8') renderCck8();
+      else if (state.scene === 'data') renderData();
       else renderWB();
     } catch (error) {
       $('stage').innerHTML = `<div class="work-content"><section class="work-card"><h2 class="work-title">视图渲染异常</h2><p class="work-muted">已安全隔离错误，其他页面仍可正常切换。</p><div class="error-line">${esc(error?.message || '未知界面错误')}</div></section></div>`;
@@ -488,20 +865,143 @@
   function options(values, selected, labels = {}) {
     return (values || []).map(value => `<option value="${esc(value)}" ${value === selected ? 'selected' : ''}>${esc(labels[value] || value)}</option>`).join('');
   }
-  function quantImageRows() {
-    return (state.wbGrid?.rows || []).filter(row => row.cells?.F?.value && row.cells?.A?.value);
+  function quantImageRows(rawRows = null) {
+    const HEADER_A = new Set(['记录编号', '记录', 'rowId', 'ID', 'id']);
+    const HEADER_F = new Set(['实验模式', '模式', 'mode', 'Mode']);
+    const items = Array.isArray(rawRows) ? rawRows : (state.wbGrid?.rows || []);
+    return items.filter(row => {
+      const a = String(row.cells?.A?.value ?? '').trim();
+      const f = String(row.cells?.F?.value ?? '').trim();
+      if (!a || !f) return false;
+      if (row.row === 1 && (HEADER_A.has(a) || HEADER_F.has(f))) return false;
+      if (HEADER_A.has(a) && HEADER_F.has(f)) return false;
+      return true;
+    });
+  }
+  function fmtPhysicalArea(areaUm2, areaPx, calibrated = state.quant.calibrated) {
+    const pxNum = Number(areaPx);
+    const pxText = areaPx != null && Number.isFinite(pxNum) ? `${Math.round(pxNum).toLocaleString('en-US')} px²` : '—';
+    const umNum = Number(areaUm2);
+    if (!calibrated || areaUm2 == null || !Number.isFinite(umNum)) return { primary: pxText, secondary: '', calibrated: false };
+    const main = umNum >= 1e6
+      ? `${(umNum / 1e6).toFixed(3)} mm²`
+      : (umNum >= 1000 ? `${Math.round(umNum).toLocaleString('en-US')} μm²` : `${umNum.toFixed(1)} μm²`);
+    return { primary: main, secondary: pxText, calibrated: true };
+  }
+  function nonWbPreviewFilterStyle() {
+    const q = state.quant;
+    const b = Math.max(0.5, Math.min(2.0, Number(q.previewBrightness ?? 1.0)));
+    const c = Math.max(0.5, Math.min(2.0, Number(q.previewContrast ?? 1.0)));
+    const inv = !!q.previewInvert;
+    if (Math.abs(b - 1) < 1e-3 && Math.abs(c - 1) < 1e-3 && !inv) return '';
+    const parts = [];
+    if (Math.abs(b - 1) >= 1e-3) parts.push(`brightness(${b.toFixed(2)})`);
+    if (Math.abs(c - 1) >= 1e-3) parts.push(`contrast(${c.toFixed(2)})`);
+    if (inv) parts.push('invert(100%)');
+    return `filter:${parts.join(' ')}`;
+  }
+  function applyNonWbPreviewFilterDom() {
+    const img = $('wb-image');
+    if (img) {
+      const st = nonWbPreviewFilterStyle();
+      img.style.filter = st ? st.slice(7) : '';
+    }
+    const q = state.quant;
+    const prevChanged = Math.abs(Number(q.previewBrightness ?? 1) - 1) > 1e-3 ||
+      Math.abs(Number(q.previewContrast ?? 1) - 1) > 1e-3 || !!q.previewInvert;
+    $('btn-qpop-preview')?.classList?.toggle?.('has-active', prevChanged);
+  }
+  let step1Pop = { id: null, triggerId: null, kind: null };
+  function placeStep1Popover(popEl, triggerEl, opts = {}) {
+    if (!popEl || typeof window === 'undefined') return;
+    const ar = triggerEl?.getBoundingClientRect?.() || { left: 960, right: 1180, top: 180, bottom: 212, width: 120, height: 32 };
+    const vw = window.innerWidth || 1280, vh = window.innerHeight || 800, pad = 10;
+    const mw = popEl.offsetWidth || opts.fallbackW || 248;
+    const mh = popEl.offsetHeight || opts.fallbackH || 180;
+    const rawLeft = opts.align === 'left' ? ar.left : (ar.right - mw);
+    const left = Math.round(Math.max(pad, Math.min(vw - mw - pad, rawLeft)));
+    let top;
+    if (ar.bottom + 6 + mh <= vh - pad) top = ar.bottom + 6;
+    else if (ar.top - 6 - mh >= pad) top = ar.top - 6 - mh;
+    else top = Math.max(pad, Math.min(vh - mh - pad, ar.bottom + 6));
+    popEl.style.left = `${left}px`;
+    popEl.style.top = `${Math.round(top)}px`;
+  }
+  function closeStep1Pop(restoreFocus = false) {
+    const prevTrigId = step1Pop.triggerId;
+    if (typeof document !== 'undefined') {
+      for (const pid of ['hud-pop-zoom', 'hud-pop-rotate', 'qpop-filter', 'qpop-scale', 'qpop-preview', 'qpop-imginfo', 'project-menu-pop']) {
+        const el = $(pid);
+        if (el) el.hidden = true;
+      }
+      document.getElementById?.('wb-nb-prot-popover')?.remove?.();
+      for (const b of document.querySelectorAll?.('[data-hud-pop],[data-qpop],[data-nb-prot-pop]') || []) {
+        b.classList?.remove?.('is-open');
+        b.setAttribute?.('aria-expanded', 'false');
+      }
+    }
+    step1Pop = { id: null, triggerId: null, kind: null };
+    if (restoreFocus && prevTrigId) {
+      document.getElementById?.(prevTrigId)?.focus?.();
+    }
+  }
+  function toggleStep1Pop(popId, triggerEl, opts = {}) {
+    const wasOpen = step1Pop.id === popId && $(popId) && !$(popId).hidden;
+    closeStep1Pop(false);
+    nbCloseCtxMenu();
+    nbCloseImgPicker();
+    if (wasOpen) return;
+    const popEl = $(popId);
+    if (!popEl) return;
+    popEl.hidden = false;
+    triggerEl?.classList?.add?.('is-open');
+    triggerEl?.setAttribute?.('aria-expanded', 'true');
+    placeStep1Popover(popEl, triggerEl, opts);
+    step1Pop = { id: popId, triggerId: triggerEl?.id || null, kind: opts.kind || popId };
+  }
+  function openNbProtPop(slotId, triggerEl) {
+    if (typeof document === 'undefined' || !document.createElement) return;
+    const wasSame = step1Pop.id === 'wb-nb-prot-popover' && step1Pop.kind === slotId;
+    closeStep1Pop(false);
+    nbCloseCtxMenu();
+    nbCloseImgPicker();
+    if (wasSame) return;
+    const hit = nbFindStrip(slotId);
+    if (!hit) return;
+    const curName = String(hit.strip.proteinName || '').trim();
+    const pop = document.createElement('div');
+    pop.id = 'wb-nb-prot-popover';
+    pop.className = 'ui-popover wb-nb-prot-popover';
+    pop.setAttribute?.('role', 'menu');
+    pop.innerHTML = `<div class="ui-pop-hd"><span>常用内参蛋白</span></div>` +
+      WB_INTERNAL_PRESETS.map(p => `<button type="button" class="ui-pop-menu-item ${curName === p ? 'is-active' : ''}" data-nb-preset-prot="${esc(slotId)}|${esc(p)}"><span>${curName === p ? '✓ ' : ''}${esc(p)}</span></button>`).join('');
+    document.body?.appendChild?.(pop);
+    triggerEl?.classList?.add?.('is-open');
+    triggerEl?.setAttribute?.('aria-expanded', 'true');
+    placeStep1Popover(pop, triggerEl, { align: 'left', fallbackW: 164, fallbackH: 156 });
+    step1Pop = { id: 'wb-nb-prot-popover', triggerId: triggerEl?.id || null, kind: slotId };
   }
   function quantRowsHtml(rows) {
     if (!rows.length) return '<p class="work-muted">尚无测量记录。完成第 1 步测量后，这张表会直接出现在第 2 步。</p>';
-    return `<div class="work-table-wrap"><table class="work-table"><thead><tr><th>记录</th><th>模式</th><th>组别</th><th>条带名称</th><th>样本/时间点</th><th>主指标</th><th>数值</th><th>单位</th><th>动作</th></tr></thead><tbody>
+    const hasPhysArea = rows.some(r => ['wound', 'transwell', 'if_ihc'].includes(r.cells?.F?.value) && r.cells?.M?.value != null && Number.isFinite(Number(r.cells.M.value)));
+    return `<div class="work-table-wrap"><table class="work-table"><thead><tr><th>记录</th><th>模式</th><th>组别</th><th>条带名称</th><th>样本/时间点</th><th>主指标</th><th>数值</th>${hasPhysArea ? '<th>物理面积</th>' : ''}<th>单位</th><th>动作</th></tr></thead><tbody>
       ${rows.map(row => {
         const cells = row.cells || {};
         const busy = deleting.has(cells.A?.value);
-        return `<tr><th>${esc(cells.A?.value || row.row)}</th><td>${esc(cells.F?.value || '')}</td>
+        const modeVal = cells.F?.value || '';
+        const areaUm = cells.M?.value;
+        const areaPx = cells.L?.value;
+        const physCell = hasPhysArea ? (() => {
+          if (!['wound', 'transwell', 'if_ihc'].includes(modeVal) || areaUm == null || !Number.isFinite(Number(areaUm))) return '<td class="work-muted">—</td>';
+          const fa = fmtPhysicalArea(areaUm, areaPx, true);
+          return `<td class="mono" title="${esc(fa.secondary)}">${esc(fa.primary)}</td>`;
+        })() : '';
+        return `<tr><th>${esc(cells.A?.value || row.row)}</th><td>${esc(modeVal)}</td>
           <td><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-cell text-cell" data-grid-role="wb" data-cell="G${row.row}" data-type="text" value="${esc(cells.G?.value || '')}" aria-label="编辑组别"></td>
           <td>${esc(cells.AO?.value)}</td><td>${esc(cells.H?.value || '')}${cells.I?.value ? ` · ${esc(cells.I.value)}` : ''}</td>
           <td>${esc(cells.V?.value || '')}</td>
           <td><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-cell" data-grid-role="wb" data-cell="W${row.row}" data-type="number" value="${esc(cells.W?.value ?? '')}" aria-label="编辑指标值"></td>
+          ${physCell}
           <td>${esc(cells.T?.value || '')}</td><td><button class="btn btn-danger-ghost btn-xs" data-delete-measure="${esc(cells.A?.value || '')}" ${busy ? 'disabled' : ''}>${busy ? '删除中…' : '删除'}</button></td></tr>`;
       }).join('')}</tbody></table></div>`;
   }
@@ -599,6 +1099,14 @@
     if (status) status.textContent = rotationJob ? '旋转预览 · 等待精确图像' : '原图只读 · ' + (state.image?.channel || q.channel);
     const reset = $('rotation-reset');
     if (reset) reset.disabled = q.rotationDeg === 0;
+    const rotBtn = $('btn-hud-rot-pop');
+    const rotBadge = $('hud-rot-badge');
+    const rotOn = Math.abs(Number(q.rotationDeg || 0)) > 1e-6;
+    if (rotBtn) rotBtn.classList?.toggle?.('has-active', rotOn || !!q.alignGrid);
+    if (rotBadge) {
+      rotBadge.textContent = rotOn ? `↻ ${Number(q.rotationDeg).toFixed(1)}°` : (q.alignGrid ? '网格' : '');
+      rotBadge.hidden = !rotOn && !q.alignGrid;
+    }
     $('image-frame')?.classList.toggle('show-align-grid', q.alignGrid);
     $('alignment-grid')?.setAttribute('aria-pressed', String(q.alignGrid));
     $('image-frame')?.setAttribute('aria-busy', String(!!rotationJob));
@@ -1121,8 +1629,8 @@
       fullPreviewDataURL: '', sourceWidth: 0, sourceHeight: 0,
       cropRoi: null, autoCropped: false, boxKind: 'already_cropped',
       quantMethod: 'uniform_box', bitDepth: 8, maxVal: 255,
-      boxW: null, boxH: null, bgBandPx: 8, bgMethod: 'ring_mean', customBoxes: [],
-      firstLaneMarker: false, visualBrightness: 1.0, visualContrast: 1.0,
+      boxW: null, boxH: null, bgBandPx: 8, bgMethod: 'ring_mean', rollingBallRadius: 0, customBoxes: [],
+      firstLaneMarker: false, visualBrightness: 1.0, visualContrast: 1.0, visualInvert: false,
       cardZoom: 1, cardPanX: 0, cardPanY: 0, cardTool: 'box', moveAllMode: false, selectedBoxNum: null,
       roiZoom: 1, roiPanX: 0, roiPanY: 0, selectedSplit: null,
       markerBandNumbers: [], drawerTab: 'splits',
@@ -1133,8 +1641,13 @@
   function nbVisualFilterStyle(strip) {
     const b = Math.max(0.5, Math.min(2.5, Number(strip?.visualBrightness ?? 1.0)));
     const c = Math.max(0.5, Math.min(3.0, Number(strip?.visualContrast ?? 1.0)));
-    if (Math.abs(b - 1) < 1e-3 && Math.abs(c - 1) < 1e-3) return '';
-    return `filter:brightness(${b.toFixed(2)}) contrast(${c.toFixed(2)})`;
+    const inv = !!strip?.visualInvert;
+    if (Math.abs(b - 1) < 1e-3 && Math.abs(c - 1) < 1e-3 && !inv) return '';
+    const parts = [];
+    if (Math.abs(b - 1) >= 1e-3) parts.push(`brightness(${b.toFixed(2)})`);
+    if (Math.abs(c - 1) >= 1e-3) parts.push(`contrast(${c.toFixed(2)})`);
+    if (inv) parts.push('invert(100%)');
+    return `filter:${parts.join(' ')}`;
   }
   function nbPreserveScroll(fn) {
     const sc = $('stage')?.querySelector?.('.work-content');
@@ -1348,18 +1861,170 @@
   function nbStripBands(strip) {
     return nbAllStripBands(strip).filter(b => !b.isMarker);
   }
+  function nbSyncLanesToMaxActive(blot) {
+    if (!blot) return false;
+    const loadedStrips = (blot.strips || []).filter(s => s.path && s.profile);
+    if (!loadedStrips.length) return false;
+    const maxActive = Math.max(0, ...loadedStrips.map(s => nbStripBands(s).length));
+    if (!maxActive) return false;
+    const beforeLen = (blot.lanes || []).length;
+    if (!beforeLen || beforeLen < maxActive) {
+      nbEnsureLanesForCount(blot, maxActive);
+    } else if (beforeLen > maxActive) {
+      while (blot.lanes.length > maxActive && !blot.lanes[blot.lanes.length - 1]?.manualAdded) {
+        blot.lanes.pop();
+      }
+    }
+    return blot.lanes.length !== beforeLen;
+  }
+  const NB_UNDO_LIMIT = 25;
+  let nbApplyingUndo = false;
+  let nbNudgeTimer = null;
+  let nbNudgePending = null;
+  function nbCaptureUndoSnapshot() {
+    const nb = ensureNotebook();
+    return {
+      activeBlotId: nb.activeBlotId,
+      selectedBoxSlotId: nb.selectedBoxSlotId || null,
+      blots: (nb.blots || []).map(b => ({
+        id: b.id,
+        name: b.name,
+        lanes: (b.lanes || []).map(l => ({
+          laneIndex: Number(l.laneIndex),
+          group: String(l.group || ''),
+          included: l.included !== false,
+          ...(l.manualAdded ? { manualAdded: true } : {}),
+        })),
+        strips: (b.strips || []).map(s => {
+          const qm = s.profile?.quantMethod || s.quantMethod || 'uniform_box';
+          const boxes = qm === 'uniform_box'
+            ? (Array.isArray(s.customBoxes) ? s.customBoxes.map(c => ({ cx: Number(c.cx), cy: Number(c.cy) }))
+               : (s.profile?.bands || []).map(bd => ({ cx: Number(bd.cx), cy: Number(bd.cy) })))
+            : null;
+          return {
+            slotId: s.slotId,
+            proteinName: s.proteinName || '',
+            denominatorSlotId: s.denominatorSlotId || 'auto',
+            quantMethod: qm,
+            boxW: s.profile?.boxW ?? s.boxW ?? null,
+            boxH: s.profile?.boxH ?? s.boxH ?? null,
+            bgBandPx: s.profile?.bgBandPx ?? s.bgBandPx ?? 8,
+            bgMethod: s.profile?.bgMethod ?? s.bgMethod ?? 'ring_mean',
+            customBoxes: boxes,
+            markerBandNumbers: [...(s.markerBandNumbers || []).map(Number)],
+            firstLaneMarker: !!s.firstLaneMarker,
+            laneOffset: Number(s.laneOffset || 0),
+            rotationDeg: Number(s.rotationDeg || 0),
+            cropRoi: s.cropRoi ? { ...s.cropRoi } : null,
+            boundaries: qm === 'profile_peak' && Array.isArray(s.profile?.boundaries) ? [...s.profile.boundaries] : null,
+            selectedBoxNum: s.selectedBoxNum != null ? Number(s.selectedBoxNum) : null,
+          };
+        }),
+      })),
+    };
+  }
+  function nbPushUndo(label = '') {
+    if (nbApplyingUndo || !state.wbNotebook) return;
+    if (!Array.isArray(state.wbNotebookUndo)) state.wbNotebookUndo = [];
+    if (!Array.isArray(state.wbNotebookRedo)) state.wbNotebookRedo = [];
+    const snap = nbCaptureUndoSnapshot();
+    snap._label = label;
+    state.wbNotebookUndo.push(snap);
+    if (state.wbNotebookUndo.length > NB_UNDO_LIMIT) state.wbNotebookUndo.shift();
+    state.wbNotebookRedo = [];
+    updateShell();
+  }
+  async function nbRestoreUndoSnapshot(snap) {
+    if (!snap || !state.wbNotebook) return false;
+    nbApplyingUndo = true;
+    try {
+      const nb = ensureNotebook();
+      nb.activeBlotId = snap.activeBlotId || nb.activeBlotId;
+      nb.selectedBoxSlotId = snap.selectedBoxSlotId || null;
+      const pendingUpdates = [];
+      for (const bSnap of snap.blots || []) {
+        const blot = nb.blots.find(b => b.id === bSnap.id);
+        if (!blot) continue;
+        blot.lanes = (bSnap.lanes || []).map(l => ({ ...l }));
+        for (const sSnap of bSnap.strips || []) {
+          const strip = blot.strips.find(s => s.slotId === sSnap.slotId);
+          if (!strip) continue;
+          strip.proteinName = sSnap.proteinName;
+          strip.denominatorSlotId = sSnap.denominatorSlotId;
+          strip.markerBandNumbers = [...(sSnap.markerBandNumbers || [])];
+          strip.firstLaneMarker = !!sSnap.firstLaneMarker;
+          strip.laneOffset = Number(sSnap.laneOffset || 0);
+          strip.selectedBoxNum = sSnap.selectedBoxNum != null ? Number(sSnap.selectedBoxNum) : null;
+          if (!strip.path || !strip.profile) continue;
+          const curQm = strip.profile?.quantMethod || strip.quantMethod || 'uniform_box';
+          const curBoxes = (strip.profile?.bands || []).map(bd => ({ cx: Number(bd.cx), cy: Number(bd.cy) }));
+          const curRoi = strip.cropRoi ? JSON.stringify(strip.cropRoi) : 'null';
+          const tgtRoi = sSnap.cropRoi ? JSON.stringify(sSnap.cropRoi) : 'null';
+          const rotChanged = Math.abs(Number(strip.rotationDeg || 0) - Number(sSnap.rotationDeg || 0)) > 1e-6;
+          const qmChanged = curQm !== sSnap.quantMethod;
+          const roiChanged = curRoi !== tgtRoi;
+          const boxChanged = sSnap.quantMethod === 'uniform_box' && (
+            JSON.stringify(curBoxes) !== JSON.stringify(sSnap.customBoxes || [])
+            || Number(strip.profile?.boxW || 0) !== Number(sSnap.boxW || 0)
+            || Number(strip.profile?.boxH || 0) !== Number(sSnap.boxH || 0)
+            || Number(strip.profile?.bgBandPx || 8) !== Number(sSnap.bgBandPx || 8)
+            || (strip.profile?.bgMethod || 'ring_mean') !== (sSnap.bgMethod || 'ring_mean')
+          );
+          const bndChanged = sSnap.quantMethod === 'profile_peak' && Array.isArray(sSnap.boundaries)
+            && JSON.stringify(strip.profile?.boundaries || []) !== JSON.stringify(sSnap.boundaries);
+          if (rotChanged || qmChanged || roiChanged || boxChanged || bndChanged) {
+            const patch = { quantMethod: sSnap.quantMethod };
+            if (rotChanged) patch.rotationDeg = sSnap.rotationDeg;
+            if (roiChanged) patch.cropRoi = sSnap.cropRoi;
+            if (sSnap.quantMethod === 'uniform_box') {
+              patch.customBoxes = sSnap.customBoxes || [];
+              patch.boxW = sSnap.boxW;
+              patch.boxH = sSnap.boxH;
+              patch.bgBandPx = sSnap.bgBandPx;
+              patch.bgMethod = sSnap.bgMethod;
+            } else if (Array.isArray(sSnap.boundaries)) {
+              patch.boundaries = sSnap.boundaries;
+            }
+            pendingUpdates.push([strip.slotId, patch]);
+          }
+        }
+      }
+      for (const [sid, patch] of pendingUpdates) {
+        await nbUpdateStrip(sid, patch);
+      }
+      nbScheduleSave();
+      nbPreserveScroll(renderWbNotebook);
+      updateShell();
+      return true;
+    } finally {
+      nbApplyingUndo = false;
+    }
+  }
+  async function nbRunHistory(kind = 'undo') {
+    const isRedo = kind === 'redo';
+    const src = isRedo ? state.wbNotebookRedo : state.wbNotebookUndo;
+    const dst = isRedo ? state.wbNotebookUndo : state.wbNotebookRedo;
+    if (!Array.isArray(src) || !src.length) return false;
+    const current = nbCaptureUndoSnapshot();
+    const target = src.pop();
+    dst.push(current);
+    if (dst.length > NB_UNDO_LIMIT) dst.shift();
+    await nbRestoreUndoSnapshot(target);
+    toast(isRedo ? '已重做 WB 操作' : '已撤销 WB 操作');
+    return true;
+  }
   function nbToggleMarker(slotId, bandNumber) {
     const hit = nbFindStrip(slotId);
     if (!hit) return;
+    nbPushUndo('marker');
     const num = Number(bandNumber);
     const cur = new Set((hit.strip.markerBandNumbers || []).map(Number));
     if (cur.has(num)) cur.delete(num); else cur.add(num);
     hit.strip.markerBandNumbers = [...cur].sort((a, b) => a - b);
     hit.strip.firstLaneMarker = cur.has(1);
-    const activeCount = nbStripBands(hit.strip).length;
-    if (activeCount > 0 && !hit.blot.lanes.length) nbEnsureLanesForCount(hit.blot, activeCount);
+    const lanesChanged = nbSyncLanesToMaxActive(hit.blot);
     nbScheduleSave();
-    if (!nbPatchStripCard(slotId)) nbPreserveScroll(renderWbNotebook);
+    if (lanesChanged || !nbPatchStripCard(slotId)) nbPreserveScroll(renderWbNotebook);
     else nbPatchResults();
   }
   function nbResolveDenom(blot, strip) {
@@ -1546,10 +2211,12 @@
           boxH: s.boxH ? Number(s.boxH) : null,
           bgBandPx: Number(s.bgBandPx || 8),
           bgMethod: s.bgMethod === 'ring_median' ? 'ring_median' : 'ring_mean',
+          rollingBallRadius: Math.max(0, Math.min(500, Number(s.rollingBallRadius || 0))),
           customBoxes: Array.isArray(s.customBoxes) ? s.customBoxes.map(cb => ({ cx: Number(cb.cx), cy: Number(cb.cy) })) : null,
           firstLaneMarker: !!s.firstLaneMarker,
           visualBrightness: Number(s.visualBrightness ?? 1.0),
           visualContrast: Number(s.visualContrast ?? 1.0),
+          visualInvert: !!s.visualInvert,
           boundaries: s.profile?.manualSplits && Array.isArray(s.profile?.boundaries) ? [...s.profile.boundaries] : (Array.isArray(s._savedBoundaries) ? [...s._savedBoundaries] : null),
           manualSplits: !!(s.profile?.manualSplits || s._savedManualSplits),
           keepEmptySegments: !!(s._keepEmptySegments || s.profile?.manualSplits),
@@ -1584,10 +2251,12 @@
           boxH: s.boxH ? Number(s.boxH) : null,
           bgBandPx: Number(s.bgBandPx || 8),
           bgMethod: s.bgMethod === 'ring_median' ? 'ring_median' : 'ring_mean',
+          rollingBallRadius: Math.max(0, Math.min(500, Number(s.rollingBallRadius || 0))),
           customBoxes: Array.isArray(s.customBoxes) ? s.customBoxes : null,
           firstLaneMarker: !!s.firstLaneMarker,
           visualBrightness: Number(s.visualBrightness ?? 1.0),
           visualContrast: Number(s.visualContrast ?? 1.0),
+          visualInvert: !!s.visualInvert,
           _savedBoundaries: Array.isArray(s.boundaries) ? s.boundaries : null,
           _savedManualSplits: !!s.manualSplits,
           _keepEmptySegments: !!s.keepEmptySegments,
@@ -1632,6 +2301,7 @@
             quantMethod: strip.quantMethod === 'profile_peak' ? 'profile_peak' : 'uniform_box',
             bgBandPx: Number(strip.bgBandPx || 8),
             bgMethod: strip.bgMethod === 'ring_median' ? 'ring_median' : 'ring_mean',
+            rollingBallRadius: Math.max(0, Math.min(500, Number(strip.rollingBallRadius || 0))),
             firstLaneMarker: !!strip.firstLaneMarker,
           };
           if (strip.boxW) openParams.boxW = Number(strip.boxW);
@@ -1671,6 +2341,7 @@
       }
     }
     if (missing.length) toast(`以下已保存条带图缺失或无法读取：${missing.slice(0, 3).join('、')}`);
+    nbComputeResults();
     render();
   }
   function nbPreviewSvg(res) {
@@ -1778,6 +2449,7 @@
       slotId, path: relPath, channel: 'gray', rotationDeg: 0, padColor: strip.padColor || 'FFFFFF',
       autoCrop: !!state.userPresets?.wbAutoCrop,
       quantMethod: reqMethod,
+      rollingBallRadius: Math.max(0, Math.min(500, Number(strip.rollingBallRadius || 0))),
       initialEmpty: useInitialEmpty,
       ...extraOpts,
     });
@@ -1899,6 +2571,8 @@
       if ('boxH' in patch) strip.boxH = patch.boxH;
       if ('bgBandPx' in patch) strip.bgBandPx = patch.bgBandPx;
       if ('bgMethod' in patch) strip.bgMethod = patch.bgMethod;
+      if ('rollingBallRadius' in patch) strip.rollingBallRadius = Math.max(0, Math.min(500, Number(patch.rollingBallRadius || 0)));
+      else if (out.profile?.rollingBallRadius != null) strip.rollingBallRadius = Number(out.profile.rollingBallRadius);
       if ('customBoxes' in patch) strip.customBoxes = patch.customBoxes;
       if ('firstLaneMarker' in patch) strip.firstLaneMarker = !!patch.firstLaneMarker;
       if (patch.resetBoxes || patch.autoDetectBoxes) { strip.customBoxes = null; strip.boxW = null; strip.boxH = null; strip.selectedBoxNum = null; }
@@ -2428,22 +3102,32 @@
     if (!nbPatchStripCard(slotId)) nbPreserveScroll(renderWbNotebook);
     else nbPatchResults();
   }
+  function nbBakePreviewSvgText(svgEl) {
+    const vb = String(svgEl?.getAttribute?.('viewBox') || '0 0 420 230').trim().split(/[\s,]+/).map(Number);
+    const vw = vb.length === 4 && vb[2] > 0 ? vb[2] : 420;
+    const vh = vb.length === 4 && vb[3] > 0 ? vb[3] : 230;
+    // Always bake publication-grade dark ink onto white paper backing (never inherit dark-mode UI text color).
+    const fg = '#172033';
+    const mutedInk = '#475569';
+    let svgText = String(svgEl?.outerHTML || '');
+    if (!/\bxmlns=/.test(svgText)) svgText = svgText.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+    svgText = svgText
+      .replace(/currentColor/g, fg)
+      .replace(/var\(--panel\s*,\s*#ffffff\)/gi, '#ffffff')
+      .replace(/var\(--panel\)/gi, '#ffffff')
+      .replace(/var\(--ink-3\s*,\s*#64748b\)/gi, mutedInk)
+      .replace(/var\(--ink-3\)/gi, mutedInk);
+    // Add crisp white backing rect so Adobe Illustrator & PPT never render transparent black.
+    svgText = svgText.replace(/(<svg[^>]*>)/, `$1<rect x="0" y="0" width="${vw}" height="${vh}" fill="#ffffff"/>`);
+    return { svgText, vw, vh };
+  }
   async function nbCopyPreviewSvg(mode) {
     const svgEl = $('stage')?.querySelector?.('.wb-nb-preview-svg');
     if (!svgEl) return toast('当前没有可复制的 WB 预览图');
-    const vb = String(svgEl.getAttribute?.('viewBox') || '0 0 420 230').trim().split(/[\s,]+/).map(Number);
-    const vw = vb.length === 4 && vb[2] > 0 ? vb[2] : 420;
-    const vh = vb.length === 4 && vb[3] > 0 ? vb[3] : 230;
+    const { svgText, vw, vh } = nbBakePreviewSvgText(svgEl);
     const aspect = vh / vw;
     const widthMm = 110;
     const dpi = 300;
-    let fg = '#1e293b';
-    try { const c = window.getComputedStyle?.(svgEl)?.color; if (c) fg = c; } catch (_) {}
-    let svgText = String(svgEl.outerHTML || '');
-    if (!/\bxmlns=/.test(svgText)) svgText = svgText.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
-    svgText = svgText.replace(/currentColor/g, fg);
-    // Add crisp white backing rect so Adobe Illustrator & PPT never render transparent black.
-    svgText = svgText.replace(/(<svg[^>]*>)/, `$1<rect x="0" y="0" width="${vw}" height="${vh}" fill="#ffffff"/>`);
     let pngDataUrl = '';
     try {
       if (document.createElement && typeof Image !== 'undefined' && typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
@@ -2850,6 +3534,7 @@
   async function nbDeleteBox(slotId, bandNumber) {
     const hit = nbFindStrip(slotId);
     if (!hit?.strip?.profile?.bands) return;
+    nbPushUndo('delete-box');
     nbRememberBoxes(hit.strip);
     const delNum = Number(bandNumber);
     const next = hit.strip.profile.bands.filter(b => Number(b.number) !== delNum).map(b => ({ cx: b.cx, cy: b.cy }));
@@ -2871,6 +3556,7 @@
   async function nbClearBoxes(slotId) {
     const hit = nbFindStrip(slotId);
     if (!hit) return;
+    nbPushUndo('clear-boxes');
     nbRememberBoxes(hit.strip);
     hit.strip.markerBandNumbers = [];
     hit.strip.firstLaneMarker = false;
@@ -2930,9 +3616,8 @@
   function nbApplyVisualToSlot(slotId) {
     const hit = nbFindStrip(slotId);
     if (!hit || typeof document.querySelectorAll !== 'function') return;
-    const b = Math.max(0.5, Math.min(2.5, Number(hit.strip.visualBrightness ?? 1.0)));
-    const c = Math.max(0.5, Math.min(3.0, Number(hit.strip.visualContrast ?? 1.0)));
-    const filt = (Math.abs(b - 1) < 1e-3 && Math.abs(c - 1) < 1e-3) ? '' : `brightness(${b.toFixed(2)}) contrast(${c.toFixed(2)})`;
+    const st = nbVisualFilterStyle(hit.strip);
+    const filt = st ? st.slice(7) : '';
     document.querySelectorAll(`#nb-img-${slotId}, #nb-drawer-img-${slotId}`).forEach(img => { img.style.filter = filt; });
   }
   function nbResultsInnerHtml(nb, blot, res) {
@@ -2981,6 +3666,7 @@
     if (footNext && state.project && state.scene === 'wb') {
       footNext.textContent = na.footerLabel;
     }
+    updateShell();
     return true;
   }
   function nbPatchStripCard(slotId) {
@@ -3073,7 +3759,7 @@
     }).join('');
     const valsHtml = allBands.map(b => {
       if (b.isMarker) {
-        return `<div class="wb-nb-val-chip is-marker" data-nb-band-chip="${b.number}"><span>M</span><strong>已忽略</strong><button type="button" class="wb-nb-marker-btn" data-nb-marker="${slotId}|${b.number}" title="取消 Marker 标记，重新纳入编号与计算">取消 Marker</button></div>`;
+        return `<div class="wb-nb-val-chip is-marker" data-nb-band-chip="${b.number}"><button type="button" class="wb-nb-marker-pill-inline" data-nb-marker="${slotId}|${b.number}" title="点击或右键取消 Marker 标记，重新纳入编号与计算">Marker ×</button></div>`;
       }
       const excl = laneMap.get(Number(b.laneIndex))?.included === false;
       const pr = rowByLane.get(Number(b.laneIndex));
@@ -3081,16 +3767,15 @@
       const ratioPill = (!isInternal && pr && dStrip && res.ok)
         ? `<span class="wb-nb-val-ratio">÷ 内参 ${Number(pr.rawRatio).toFixed(2)}${res.useFold ? ` · 归1 ${Number(pr.normalizedValue).toFixed(2)}×` : ''}</span>` : '';
       const satBadge = b.saturatedWarning
-        ? `<span class="wb-nb-sat-badge">⚠️ 过曝 ${(Number(b.saturatedPct || 0) * 100).toFixed(1)}%（定量可能偏低）</span>` : '';
-      return `<div class="wb-nb-val-chip ${excl ? 'is-excluded' : ''} ${ratioPill ? 'is-fc' : ''}" data-nb-band-chip="${b.number}">
-        <span>L${b.laneIndex}</span><span class="wb-nb-val-k">净灰度</span><strong>${esc(rawNet)}</strong>${ratioPill}${satBadge}
-        <button type="button" class="wb-nb-marker-btn" data-nb-marker="${slotId}|${b.number}" title="标为蛋白 Marker（跳过不编号不参与计算）">标为 Marker</button></div>`;
+        ? `<span class="wb-nb-sat-badge">⚠️ 过曝 ${(Number(b.saturatedPct || 0) * 100).toFixed(1)}%</span>` : '';
+      return `<div class="wb-nb-val-chip ${excl ? 'is-excluded' : ''} ${ratioPill ? 'is-fc' : ''}" data-nb-band-chip="${b.number}" title="右键条带或在「更多精修」中可标为 Marker">
+        <span>L${b.laneIndex}</span><span class="wb-nb-val-k">净灰度</span><strong>${esc(rawNet)}</strong>${ratioPill}${satBadge}</div>`;
     }).join('');
     const denomSelect = !isInternal ? `<select class="work-select" data-nb-denom="${slotId}" aria-label="选择分母条带" style="height:26px;font-size:11.5px">
       <option value="auto" ${strip.denominatorSlotId === 'auto' ? 'selected' : ''}>分母：默认内参</option>
       ${denomCandidates.filter(c => c.slotId !== strip.slotId).map(c => `<option value="${esc(c.slotId)}" ${strip.denominatorSlotId === c.slotId ? 'selected' : ''}>分母：${esc(c.proteinName || c.imageFile)}</option>`).join('')}
       <option value="none" ${strip.denominatorSlotId === 'none' ? 'selected' : ''}>不归一化（仅看灰度）</option></select>` : '';
-    const quickChips = isInternal ? `<span class="wb-protein-chips">${WB_INTERNAL_PRESETS.map(p => `<button type="button" class="btn btn-xs" data-nb-preset-prot="${slotId}|${esc(p)}">${esc(p)}</button>`).join('')}</span>` : '';
+    const quickChips = isInternal ? `<button type="button" class="btn btn-xs wb-nb-prot-pop-btn" id="nb-prot-pop-${slotId}" data-nb-prot-pop="${slotId}" aria-haspopup="menu" aria-expanded="false" title="快捷填入常用内参蛋白名">常用蛋白 ▾</button>` : '';
     const cropBadge = strip.cropRoi ? `<span class="wb-nb-crop-badge">${esc(strip.autoCropped ? (NB_BOX_LABELS[strip.boxKind] || '自动聚焦') : '已框选')}</span>` : '';
     const bitBadge = (strip.profile?.bitDepth || strip.bitDepth) === 16 ? '<span class="pill p-info">16-bit</span>' : '';
     const markerCnt = allBands.length - tBands.length;
@@ -3098,71 +3783,89 @@
     const satCnt = Number(strip.profile?.saturatedBandCount || 0);
     const satStripBadge = satCnt > 0 ? `<span class="wb-nb-sat-badge">⚠️ ${satCnt} 道过曝</span>` : '';
     const laneGoal = Math.max(1, blot.lanes.length || tBands.length || 6);
-    const activeDrawerTab = strip.drawerTab === 'crop' ? 'crop' : 'splits';
+    const activeDrawerTab = ['geom', 'bg', 'visual', 'crop'].includes(strip.drawerTab) ? strip.drawerTab : 'geom';
     const markerPills = allBands.map(b =>
       `<button type="button" class="wb-nb-marker-pill ${b.isMarker ? 'is-active' : ''}" data-nb-marker="${slotId}|${b.number}">${b.isMarker ? `M (#${b.number})` : `L${b.laneIndex}`}</button>`
     ).join('');
     const suggRot = Number(strip.profile?.suggestedRotationDeg || 0);
     const autoStraightBtn = Math.abs(suggRot) >= 0.3
       ? `<button type="button" class="btn btn-xs wb-nb-straighten-btn" data-nb-auto-straighten="${slotId}|${suggRot}">一键自动拉直（${suggRot > 0 ? '+' : ''}${suggRot.toFixed(1)}°）</button>` : '';
-    const visB = Number(strip.visualBrightness ?? 1.0), visC = Number(strip.visualContrast ?? 1.0);
+    const visB = Number(strip.visualBrightness ?? 1.0), visC = Number(strip.visualContrast ?? 1.0), visInv = !!strip.visualInvert;
     const visFilter = nbVisualFilterStyle(strip);
+    const rbRadius = Math.max(0, Math.min(500, Number(strip.profile?.rollingBallRadius ?? strip.rollingBallRadius ?? 0)));
+    const rbOn = rbRadius > 0;
+    const rbBadge = rbOn ? `<span class="wb-nb-rb-badge">Rolling Ball ${Math.round(rbRadius)}px</span>` : '';
     const modeSeg = `<span class="wb-nb-qmethod-seg" role="group" aria-label="定量方法">
-      <button type="button" class="${qMethod === 'uniform_box' ? 'is-active' : ''}" data-nb-qmethod="${slotId}|uniform_box">等宽框逐道（推荐）</button>
+      <button type="button" class="${qMethod === 'uniform_box' ? 'is-active' : ''}" data-nb-qmethod="${slotId}|uniform_box">等宽框（推荐）</button>
       <button type="button" class="${qMethod === 'profile_peak' ? 'is-active' : ''}" data-nb-qmethod="${slotId}|profile_peak">波峰切分</button>
     </span>`;
-    const boxBar = qMethod === 'uniform_box' ? `<div class="wb-nb-drawer-bar">
-      <label class="work-muted" style="font-size:11.5px">框宽 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" type="number" min="6" max="400" style="width:54px;height:24px" data-nb-box-opt="${slotId}|boxW" value="${esc(strip.profile?.boxW || strip.boxW || '')}"></label>
-      <label class="work-muted" style="font-size:11.5px">框高 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" type="number" min="6" max="300" style="width:54px;height:24px" data-nb-box-opt="${slotId}|boxH" value="${esc(strip.profile?.boxH || strip.boxH || '')}"></label>
-      <label class="work-muted" style="font-size:11.5px">背景环 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" type="number" min="1" max="64" style="width:48px;height:24px" data-nb-box-opt="${slotId}|bgBandPx" value="${esc(strip.profile?.bgBandPx || strip.bgBandPx || 8)}"></label>
-      <label class="work-muted" style="font-size:11.5px">背景法 <select class="work-select" data-nb-box-opt="${slotId}|bgMethod"><option value="ring_mean" ${(strip.profile?.bgMethod || strip.bgMethod) !== 'ring_median' ? 'selected' : ''}>环带均值（ImageJ）</option><option value="ring_median" ${(strip.profile?.bgMethod || strip.bgMethod) === 'ring_median' ? 'selected' : ''}>环带中位数</option></select></label>
-      <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;cursor:pointer"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="checkbox" data-nb-first-marker="${slotId}" ${strip.firstLaneMarker ? 'checked' : ''}>首道=Marker</label>
-    </div>` : '';
     const visualBar = `<div class="wb-nb-visual-bar">
       <label>亮度 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="range" min="0.5" max="2.5" step="0.05" data-nb-visual="${slotId}|brightness" value="${visB.toFixed(2)}"><span id="nb-vb-${slotId}">${visB.toFixed(2)}</span></label>
       <label>对比度 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="range" min="0.5" max="3.0" step="0.05" data-nb-visual="${slotId}|contrast" value="${visC.toFixed(2)}"><span id="nb-vc-${slotId}">${visC.toFixed(2)}</span></label>
+      <label class="wb-nb-invert-toggle"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="checkbox" data-nb-visual-invert="${slotId}" ${visInv ? 'checked' : ''}><span>反相显示 (Invert LUT)</span></label>
       <button type="button" class="btn btn-xs" data-nb-reset-visual="${slotId}">重置视图</button>
       <span class="wb-nb-visual-hint">仅视觉增强，定量始终读取原始像素</span>
     </div>`;
-    const interactiveCanvas = qMethod === 'uniform_box'
-      ? `<div class="wb-nb-split-toolbar"><span class="wb-nb-split-hint">${allBands.length ? '直接可在上方主卡片操作：左键盖章加框 · 拖边角同步改大小 · 右键拖画布 · 右键菜单删框/清空/切换测量法' : '直接在上方主卡片按住左键拉出第 1 个框（右键菜单可自动找条带或切换波峰切分）'}</span></div>`
-      : `<div class="wb-nb-split-toolbar"><span class="wb-nb-split-hint">直接在上方唯一主条带图或紧贴其下的波峰曲线上加/拖/删分割线；拖绿色大方框边角调测区，右键主图可重画大方框或切换测量法。</span></div>`;
     const drawerBody = activeDrawerTab === 'crop'
-      ? `${visualBar}${nbRoiEditorHtml(strip)}<div class="wb-nb-drawer-bar" style="justify-content:flex-end"><button type="button" class="btn btn-primary btn-xs" data-nb-drawer-tab="${slotId}|splits">完成框选，返回调分割线 →</button></div>`
+      ? `${visualBar}${nbRoiEditorHtml(strip)}<div class="wb-nb-drawer-bar" style="justify-content:flex-end"><button type="button" class="btn btn-primary btn-xs" data-nb-drawer-tab="${slotId}|geom">完成框选，返回几何与泳道 →</button></div>`
+      : activeDrawerTab === 'bg'
+      ? `<div class="wb-nb-drawer-bar wb-nb-rb-bar" data-nb-rb-bar="${slotId}">
+          <label class="work-muted" style="font-size:11.5px">扣背景 <select class="work-select" data-nb-rb-mode="${slotId}">
+            <option value="ring" ${!rbOn ? 'selected' : ''}>上下环带（默认）</option>
+            <option value="rolling" ${rbOn ? 'selected' : ''}>滚动球 Rolling Ball (ImageJ)</option>
+          </select></label>
+          ${rbOn
+            ? `<label class="work-muted" style="font-size:11.5px">半径 px <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" type="number" min="1" max="500" step="5" style="width:60px;height:24px" data-nb-rb-radius="${slotId}" value="${esc(Math.round(rbRadius))}"></label>
+               <span class="wb-nb-rb-presets">${[20, 50, 100].map(r => `<button type="button" class="btn btn-xs ${Math.round(rbRadius) === r ? 'is-active' : ''}" data-nb-rb-preset="${slotId}|${r}">${r}px</button>`).join('')}</span>`
+            : (qMethod === 'uniform_box'
+              ? `<label class="work-muted" style="font-size:11.5px">背景环 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" type="number" min="1" max="64" style="width:48px;height:24px" data-nb-box-opt="${slotId}|bgBandPx" value="${esc(strip.profile?.bgBandPx || strip.bgBandPx || 8)}"></label>
+                 <label class="work-muted" style="font-size:11.5px">背景法 <select class="work-select" data-nb-box-opt="${slotId}|bgMethod"><option value="ring_mean" ${(strip.profile?.bgMethod || strip.bgMethod) !== 'ring_median' ? 'selected' : ''}>环带均值（ImageJ）</option><option value="ring_median" ${(strip.profile?.bgMethod || strip.bgMethod) === 'ring_median' ? 'selected' : ''}>环带中位数</option></select></label>`
+              : `<label class="work-muted" style="font-size:11.5px">基线 <select class="work-select" data-nb-opt="${slotId}|baseline"><option value="local" ${strip.baseline === 'local' ? 'selected' : ''}>局部基线</option><option value="global_min" ${strip.baseline === 'global_min' ? 'selected' : ''}>全局最低</option><option value="none" ${strip.baseline === 'none' ? 'selected' : ''}>不扣基线</option></select></label>`)}
+        </div>
+        <div class="wb-nb-drawer-bar">
+          <label class="work-muted" style="font-size:11.5px">条带极性 <select class="work-select" data-nb-opt="${slotId}|polarity"><option value="dark_bands" ${strip.polarity === 'dark_bands' ? 'selected' : ''}>深色条带（白底）</option><option value="bright_bands" ${strip.polarity === 'bright_bands' ? 'selected' : ''}>浅色条带（黑底）</option></select></label>
+          <label class="work-muted" style="font-size:11.5px">灵敏度 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" type="number" min="0" max="1" step="0.05" style="width:62px;height:24px" data-nb-opt="${slotId}|sensitivity" value="${esc(strip.sensitivity)}"></label>
+          <span class="work-muted" style="font-size:11px;margin-left:auto">${rbOn ? 'ImageJ1 BackgroundSubtracter 实时扣底' : '背景不均/梯度条带可切 Rolling Ball'}</span>
+        </div>`
+      : activeDrawerTab === 'visual'
+      ? `${visualBar}
+        <div class="wb-nb-marker-bar"><span>点此忽略蛋白 Marker（其余自动从 L1 顺排）：</span>${markerPills}</div>`
       : `<div class="wb-nb-drawer-bar">
-        <span class="work-muted" style="font-size:11.5px">拉直旋转</span>
-        <button type="button" class="btn btn-xs" data-nb-rot="${slotId}|-0.5">−0.5°</button>
-        <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" type="number" step="any" min="-360" max="360" style="width:68px;height:24px" data-nb-rot-input="${slotId}" value="${esc(strip.rotationDeg)}">
-        <button type="button" class="btn btn-xs" data-nb-rot="${slotId}|0.5">+0.5°</button>
-        <button type="button" class="btn btn-xs" data-nb-rot="${slotId}|0">0°</button>
-        ${autoStraightBtn}
-        ${modeSeg}
-        <button type="button" class="btn btn-xs" data-nb-auto-crop="${slotId}">一键自动定位</button>
-      </div>
-      ${boxBar}
-      <div class="wb-nb-drawer-bar">
-        <label class="work-muted" style="font-size:11.5px">极性 <select class="work-select" data-nb-opt="${slotId}|polarity"><option value="dark_bands" ${strip.polarity === 'dark_bands' ? 'selected' : ''}>深色条带（白底）</option><option value="bright_bands" ${strip.polarity === 'bright_bands' ? 'selected' : ''}>浅色条带（黑底）</option></select></label>
-        ${qMethod === 'uniform_box' ? '' : `<label class="work-muted" style="font-size:11.5px">基线 <select class="work-select" data-nb-opt="${slotId}|baseline"><option value="local" ${strip.baseline === 'local' ? 'selected' : ''}>局部基线</option><option value="global_min" ${strip.baseline === 'global_min' ? 'selected' : ''}>全局最低</option><option value="none" ${strip.baseline === 'none' ? 'selected' : ''}>不扣基线</option></select></label>`}
-        <label class="work-muted" style="font-size:11.5px">灵敏度 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" type="number" min="0" max="1" step="0.05" style="width:62px;height:24px" data-nb-opt="${slotId}|sensitivity" value="${esc(strip.sensitivity)}"></label>
-        <span class="wb-lane-tools">
-          <button type="button" class="btn btn-xs" data-nb-lane-shift="${slotId}|-1">泳道 −1</button>
-          <button type="button" class="btn btn-xs" data-nb-lane-shift="${slotId}|1">泳道 +1</button>
-        </span>
-        <button type="button" class="btn btn-xs wb-nb-pick-trigger" data-nb-open-picker="${slotId}" style="margin-left:auto">更换图片 ▾</button>
-        <button type="button" class="btn btn-xs" data-nb-toggle-drawer="${slotId}">收起</button>
-      </div>
-      ${visualBar}
-      <div class="wb-nb-marker-bar"><span>点此忽略蛋白 Marker（其余自动从 L1 顺排）：</span>${markerPills}</div>
-      ${interactiveCanvas}`;
+          <span class="work-muted" style="font-size:11.5px">旋转</span>
+          <button type="button" class="btn btn-xs" data-nb-rot="${slotId}|-0.5">−0.5°</button>
+          <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" type="number" step="any" min="-360" max="360" style="width:62px;height:24px" data-nb-rot-input="${slotId}" value="${esc(strip.rotationDeg)}">
+          <button type="button" class="btn btn-xs" data-nb-rot="${slotId}|0.5">+0.5°</button>
+          <button type="button" class="btn btn-xs" data-nb-rot="${slotId}|0">0°</button>
+          ${autoStraightBtn}
+          ${modeSeg}
+          <button type="button" class="btn btn-xs" data-nb-auto-crop="${slotId}">自动定位</button>
+        </div>
+        <div class="wb-nb-drawer-bar">
+          ${qMethod === 'uniform_box'
+            ? `<label class="work-muted" style="font-size:11.5px">框宽 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" type="number" min="6" max="400" style="width:52px;height:24px" data-nb-box-opt="${slotId}|boxW" value="${esc(strip.profile?.boxW || strip.boxW || '')}"></label>
+               <label class="work-muted" style="font-size:11.5px">框高 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" type="number" min="6" max="300" style="width:52px;height:24px" data-nb-box-opt="${slotId}|boxH" value="${esc(strip.profile?.boxH || strip.boxH || '')}"></label>
+               <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;cursor:pointer"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="checkbox" data-nb-first-marker="${slotId}" ${strip.firstLaneMarker ? 'checked' : ''}>首道=Marker</label>`
+            : `<label class="work-muted" style="font-size:11.5px">基线 <select class="work-select" data-nb-opt="${slotId}|baseline"><option value="local" ${strip.baseline === 'local' ? 'selected' : ''}>局部基线</option><option value="global_min" ${strip.baseline === 'global_min' ? 'selected' : ''}>全局最低</option><option value="none" ${strip.baseline === 'none' ? 'selected' : ''}>不扣基线</option></select></label>`}
+          <span class="wb-lane-tools">
+            <button type="button" class="btn btn-xs" data-nb-lane-shift="${slotId}|-1">泳道 −1</button>
+            <button type="button" class="btn btn-xs" data-nb-lane-shift="${slotId}|1">泳道 +1</button>
+          </span>
+          <button type="button" class="btn btn-xs wb-nb-pick-trigger" data-nb-open-picker="${slotId}" style="margin-left:auto">更换图片 ▾</button>
+          <button type="button" class="btn btn-xs" data-nb-toggle-drawer="${slotId}">收起</button>
+        </div>`;
     const autoCropOn = state.userPresets?.wbAutoCrop !== false;
     const firstDrawer = blot.strips.find(s => s.expanded && s.path);
-    const drawer = strip.expanded ? `<div class="wb-nb-drawer" id="nb-drawer-${slotId}">
+    const drawer = strip.expanded ? `<div class="wb-nb-drawer is-compact-tabs" id="nb-drawer-${slotId}">
       <div class="wb-nb-drawer-toprow">
         <div class="wb-nb-drawer-tabs" role="tablist" aria-label="微调工具切换">
-          <button type="button" class="wb-nb-drawer-tab ${activeDrawerTab === 'splits' ? 'is-active' : ''}" data-nb-drawer-tab="${slotId}|splits">① 调分割线与波峰</button>
-          <button type="button" class="wb-nb-drawer-tab ${activeDrawerTab === 'crop' ? 'is-active' : ''}" data-nb-drawer-tab="${slotId}|crop">② 重新框选原图区域</button>
+          <button type="button" role="tab" aria-selected="${activeDrawerTab === 'geom' ? 'true' : 'false'}" class="wb-nb-drawer-tab ${activeDrawerTab === 'geom' ? 'is-active' : ''}" data-nb-drawer-tab="${slotId}|geom">几何与泳道</button>
+          <button type="button" role="tab" aria-selected="${activeDrawerTab === 'bg' ? 'true' : 'false'}" class="wb-nb-drawer-tab ${activeDrawerTab === 'bg' ? 'is-active' : ''}" data-nb-drawer-tab="${slotId}|bg">扣背景与极性${rbOn ? ' •' : ''}</button>
+          <button type="button" role="tab" aria-selected="${activeDrawerTab === 'visual' ? 'true' : 'false'}" class="wb-nb-drawer-tab ${activeDrawerTab === 'visual' ? 'is-active' : ''}" data-nb-drawer-tab="${slotId}|visual">预览与Marker${visInv || markerCnt > 0 ? ' •' : ''}</button>
         </div>
-        <label class="wb-nb-autocrop-toggle" title="开启后导入 4:3 大图会自动聚焦膜区；关闭则保留完整原图由你手动框选"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="checkbox" data-auto-crop-toggle id="nb-auto-crop-toggle${firstDrawer === strip ? '' : '-' + slotId}" ${autoCropOn ? 'checked' : ''}><span>自动框选条带</span></label>
+        <div class="wb-nb-drawer-top-right">
+          <button type="button" class="btn btn-xs ${activeDrawerTab === 'crop' ? 'is-active' : ''}" data-nb-drawer-tab="${slotId}|crop">重框原图</button>
+          <label class="wb-nb-autocrop-toggle" title="开启后导入 4:3 大图会自动聚焦膜区；关闭则保留完整原图由你手动框选"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="checkbox" data-auto-crop-toggle id="nb-auto-crop-toggle${firstDrawer === strip ? '' : '-' + slotId}" ${autoCropOn ? 'checked' : ''}><span>自动框选</span></label>
+        </div>
       </div>
       ${drawerBody}
     </div>` : '';
@@ -3174,20 +3877,23 @@
       : (isPeakDrawing
           ? '按住左键在条带上直接拉出一个大方框（框住要测的一排条带），松手即生成波峰曲线与分割线'
           : '拖绿色框边角调测区 · 点空白加分割线 · 拖线微调 · 右键拖画布/重画大方框');
-    const cardTools = `<div class="wb-nb-card-tools ${isPeakDrawing ? 'is-peak-draw' : ''}">
+    const hdrZoomGroup = `<span class="wb-nb-hd-zoom" role="group" aria-label="条带缩放">
+      <button type="button" class="btn btn-xs" data-nb-card-zoom="${slotId}|out" title="缩小条带">−</button>
+      <button type="button" class="btn btn-xs wb-nb-zoom-reset" data-nb-card-zoom="${slotId}|reset" data-nb-card-zoom-label="${slotId}" title="点击复位为 100% 适应">${Math.round(cZoom * 100)}%</button>
+      <button type="button" class="btn btn-xs" data-nb-card-zoom="${slotId}|in" title="放大条带">+</button>
+    </span><span class="wb-nb-help-tip" tabindex="0" title="${esc(cardHintText)}" aria-label="${esc(cardHintText)}">?</span>`;
+    const cardTools = isPeakDrawing ? `<div class="wb-nb-card-tools is-peak-draw">
       <span class="wb-nb-card-hint" data-nb-card-hint="${slotId}">${cardHintText}</span>
-      <div class="wb-nb-card-tools-right">
-        <button type="button" class="btn btn-xs" data-nb-card-zoom="${slotId}|out">−</button>
-        <button type="button" class="btn btn-xs wb-nb-zoom-reset" data-nb-card-zoom="${slotId}|reset" data-nb-card-zoom-label="${slotId}" title="点击复位为 100% 适应">${Math.round(cZoom * 100)}%</button>
-        <button type="button" class="btn btn-xs" data-nb-card-zoom="${slotId}|in">+</button>
-      </div>
-    </div>`;
+    </div>` : '';
     const zeroBoxNote = qMethod === 'uniform_box' && allBands.length === 0
       ? `<div class="wb-nb-empty-box-note"><span>当前 0 框 · 在上方图片第 1 条带上按住左键拉出第 1 个框（或右键选择「自动找条带」/「切换测量方式」）。</span></div>`
       : (isPeakDrawing ? `<div class="wb-nb-empty-box-note"><span>请先在上方条带上拉出波峰测区大方框（松手后立即更新本条带的波峰数值与曲线）。</span></div>` : '');
     const roiInfo = nbCardDisplayRoi(strip);
-    const maxCardH = qMethod === 'profile_peak' ? 310 : 260;
-    const minCardH = qMethod === 'profile_peak' ? 140 : 96;
+    const roiAspect = roiInfo.width / Math.max(1, roiInfo.height);
+    const maxCardH = strip.expanded
+      ? (qMethod === 'profile_peak' ? 240 : 196)
+      : (qMethod === 'profile_peak' ? 160 : (roiAspect >= 4.5 ? 88 : 138));
+    const minCardH = qMethod === 'profile_peak' ? 84 : 56;
     const cardScale = Math.min(820 / Math.max(1, roiInfo.width), maxCardH / Math.max(1, roiInfo.height));
     const cardDispW = Math.max(160, Math.round(roiInfo.width * cardScale));
     const cardDispH = Math.max(minCardH, Math.round(roiInfo.height * cardScale));
@@ -3204,12 +3910,12 @@
     const cardCanvasHtml = `<div class="wb-nb-card-viewport ${qMethod === 'profile_peak' ? 'is-peak-viewport' : ''} ${spaceHeld ? 'is-space-pan' : ''}" data-nb-card-viewport="${slotId}" data-nb-canvas="${slotId}" data-base-w="${cardDispW}" data-base-h="${cardDispH}">
         <div class="wb-nb-card-world" data-nb-card-world="${slotId}" data-base-w="${cardDispW}" data-base-h="${cardDispH}" style="width:${cardWorldW}px;height:${cardWorldH}px">${cardInnerHtml}</div>
       </div>${(qMethod === 'profile_peak' && !isPeakDrawing) ? `<div class="wb-nb-peak-inline-curve"><div class="wb-nb-split-toolbar"><span class="wb-nb-split-hint">点主图或曲线空白处加线 · 拖线微调 · 顶部×/右键/双击/Delete 删线 · 右键主图重画大方框</span><div class="wb-nb-split-actions"><button type="button" class="btn btn-xs" data-nb-equal-split="${slotId}|${laneGoal}">一键按当前 ${laneGoal} 孔均分</button><button type="button" class="btn btn-xs" data-nb-reset-splits="${slotId}">恢复自动分割</button></div></div>${nbStripProfileSvg(strip)}</div>` : ''}`;
-    return `<div class="wb-nb-strip ${isInternal ? 'is-internal' : 'is-target'} ${mismatch ? 'is-mismatch' : ''}" data-nb-strip="${slotId}">
+    return `<div class="wb-nb-strip ${isInternal ? 'is-internal' : 'is-target'} ${mismatch ? 'is-mismatch' : ''} ${strip.expanded ? 'is-expanded' : ''}" data-nb-strip="${slotId}">
       <div class="wb-nb-strip-hd">
-        <div class="wb-nb-strip-meta"><span class="wb-nb-role-tag">${roleTag}</span>${nameHtml}${cropBadge}${bitBadge}${markerBadge}${satStripBadge}${quickChips}
+        <div class="wb-nb-strip-meta"><span class="wb-nb-role-tag">${roleTag}</span>${nameHtml}${cropBadge}${bitBadge}${rbBadge}${markerBadge}${satStripBadge}${quickChips}
           <span class="work-muted" style="font-size:11.5px"><button type="button" class="wb-nb-file-trigger" data-nb-open-picker="${slotId}" title="点击更换图片（悬停预览缩略图）">${esc(strip.imageFile)} ▾</button> · ${tBands.length} 道 · <span data-nb-rot-label="${slotId}">${Number(strip.rotationDeg || 0).toFixed(1)}°</span> · ${qMethod === 'uniform_box' ? (allBands.length ? `等宽框 ${strip.profile?.boxW || ''}×${strip.profile?.boxH || ''}` : '0 框') : '波峰切分'}</span></div>
-        <div class="wb-nb-strip-actions">${denomSelect}
-          <button type="button" class="btn btn-sm" data-nb-toggle-drawer="${slotId}">${strip.expanded ? '收起精修' : '更多精修（旋转/裁切/亮度）'}</button>
+        <div class="wb-nb-strip-actions">${denomSelect}${hdrZoomGroup}
+          <button type="button" class="btn btn-sm" data-nb-toggle-drawer="${slotId}">${strip.expanded ? '收起精修' : '更多精修 ▾'}</button>
           ${canRemove ? `<button type="button" class="btn btn-xs" data-nb-remove-strip="${slotId}" title="移除此条带">×</button>` : ''}</div>
       </div>
       ${mismatch && !isPeakDrawing ? `<div class="wb-nb-mismatch-banner">⚠️ 当前检出 ${tBands.length} 道，分母「${esc(dStrip.proteinName || dStrip.imageFile)}」有 ${dBands.length} 道（差 ${Math.abs(tBands.length - dBands.length)} 道）；可直接删/加测量框或右键选「自动找条带」。</div>` : ''}
@@ -3238,39 +3944,41 @@
     ).join('');
     const lanesHtml = blot.lanes.length ? `<div class="wb-nb-lane-rail">${blot.lanes.map(l => {
       const excl = l.included === false;
-      return `<div class="wb-nb-lane-card ${excl ? 'is-excluded' : ''}" data-nb-lane="${l.laneIndex}" style="--group-color:${colorFor(l.group, choices)}">
+      return `<div class="wb-nb-lane-card ${excl ? 'is-excluded' : ''}" data-nb-lane="${l.laneIndex}" style="--group-color:${colorFor(l.group, choices)}" title="点击涂色为当前分组 · 右侧按钮排除/恢复本孔">
         <span class="wb-nb-lane-id">L${l.laneIndex}</span>
         <span class="wb-nb-lane-grp"><i></i>${esc(l.group)}</span>
-        <button type="button" class="wb-nb-lane-toggle" data-nb-lane-toggle="${l.laneIndex}">${excl ? '已排除·恢复' : '排除本孔'}</button>
+        <button type="button" class="wb-nb-lane-toggle" data-nb-lane-toggle="${l.laneIndex}" title="${excl ? '恢复本孔参与定量' : '排除本孔（或右键菜单）'}" aria-label="${excl ? '恢复本孔' : '排除本孔'}">${excl ? '↺' : '×'}</button>
       </div>`;
     }).join('')}</div>` : '<div class="work-muted" style="font-size:12px">放入第一张条带图后，自动按检出条带数生成 L1…LN 上样孔位。</div>';
     const legacyRows = quantImageRows();
     const topStatus = nbFormatTopStatus(res, nb);
 
-    $('stage').innerHTML = `<div class="work-content"><div class="quant-head"><div class="mode-seg">${modeTabs}</div><span class="pill p-info">一页式 WB 实验记录本 · ImageJ 金标准等宽框</span></div>
-      <div class="wb-nb" id="wb-notebook">
-        <div class="wb-nb-topbar">
-          <div class="wb-nb-blots">${blotTabs}<button type="button" class="btn btn-sm" id="nb-add-blot" data-action="nb-add-blot">＋ 加一块重复胶</button>
-            </div>
+    $('stage').innerHTML = `<div class="work-content"><div class="wb-nb" id="wb-notebook">
+        <div class="quant-head wb-nb-topbar wb-nb-unified-top">
+          <div class="wb-nb-blots"><div class="mode-seg">${modeTabs}</div><span class="wb-nb-top-sep" aria-hidden="true"></span>${blotTabs}<button type="button" class="btn btn-xs" id="nb-add-blot" data-action="nb-add-blot" title="添加一块重复胶">＋ 重复胶</button></div>
           <div class="wb-nb-top-right">
             <span class="wb-nb-status is-${res.statusTone}" id="nb-status">${esc(topStatus)}</span>
-            ${(() => { const na = nbNextActionState(res, nb); return `${(na.kind === 'update' || na.kind === 'navigate') ? '<button type="button" class="btn btn-sm ps5-save-new-btn" data-action="nb-send-prism-new">另存为新表</button>' : ''}<button type="button" class="btn btn-primary" id="nb-send-prism-top" data-action="nb-send-prism" ${na.disabled || nb.sendingToPrism ? 'disabled' : ''}>${nb.sendingToPrism ? '正在送达 Prism…' : na.topLabel}</button>`; })()}
+            ${(() => { const na = nbNextActionState(res, nb); return `${(na.kind === 'update' || na.kind === 'navigate') ? '<button type="button" class="btn btn-sm ps5-save-new-btn" data-action="nb-send-prism-new">另存为新表</button>' : ''}<button type="button" class="btn btn-primary btn-sm" id="nb-send-prism-top" data-action="nb-send-prism" ${na.disabled || nb.sendingToPrism ? 'disabled' : ''}>${nb.sendingToPrism ? '正在送达 Prism…' : na.topLabel}</button>`; })()}
           </div>
         </div>
-        <section class="wb-nb-card">
-          <div class="wb-nb-sec-hd"><h3 class="wb-nb-sec-title"><span class="wb-nb-sec-step">1</span>上样顺序排布栏（整块胶共享）</h3>
-            <div style="display:flex;align-items:center;gap:6px"><button type="button" class="btn btn-xs" data-action="nb-lane-dec">−1 孔</button><span class="work-muted" style="font-size:11.5px">${blot.lanes.length} 孔</span><button type="button" class="btn btn-xs" data-action="nb-lane-inc">+1 孔</button></div></div>
-          <div class="wb-nb-brush-bar"><span>先选组别画笔，再点击或拖过下方孔位：</span><span id="group-chips">${brushChips}</span>
-            <button type="button" class="btn btn-xs" id="btn-add-group" data-action="toggle-add-group">＋ 新增分组</button>
-            ${state.quant.addingGroup ? `<span class="wb-inline-pop"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="new-group-input" placeholder="输入新组名…" style="width:110px;height:24px"><button type="button" class="btn btn-primary btn-xs" data-action="nb-confirm-add-group">添加</button><button type="button" class="btn btn-xs" data-action="cancel-add-group">取消</button></span>` : ''}
-            ${overflowGroupsHtml(choices)}</div>
+        <section class="wb-nb-card wb-nb-order-card">
+          <div class="wb-nb-order-hd" title="先选组别画笔，再点击或拖过下方孔位分组">
+            <div class="wb-nb-order-left">
+              <h3 class="wb-nb-sec-title"><span class="wb-nb-sec-step">1</span>上样顺序</h3>
+              <span class="wb-nb-brush-inline" id="group-chips">${brushChips}</span>
+              <button type="button" class="btn btn-xs" id="btn-add-group" data-action="toggle-add-group">＋ 分组</button>
+              ${state.quant.addingGroup ? `<span class="wb-inline-pop"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="new-group-input" placeholder="输入新组名…" style="width:104px;height:22px"><button type="button" class="btn btn-primary btn-xs" data-action="nb-confirm-add-group">添加</button><button type="button" class="btn btn-xs" data-action="cancel-add-group">取消</button></span>` : ''}
+              ${overflowGroupsHtml(choices)}
+            </div>
+            <div class="wb-nb-order-right"><button type="button" class="btn btn-xs" data-action="nb-lane-dec">−1</button><span class="work-muted" style="font-size:11px">${blot.lanes.length} 孔</span><button type="button" class="btn btn-xs" data-action="nb-lane-inc">+1</button></div>
+          </div>
           ${lanesHtml}
         </section>
         <section class="wb-nb-card">
-          <div class="wb-nb-sec-hd"><h3 class="wb-nb-sec-title"><span class="wb-nb-sec-step">2</span>条带贴纸区（上下垂直对齐，一眼看清）</h3>
-            <span class="work-muted" style="font-size:11.5px">ImageJ1 1.54p · ImageStatistics 等宽框与上下环带扣背景</span></div>
+          <div class="wb-nb-sec-hd"><h3 class="wb-nb-sec-title"><span class="wb-nb-sec-step">2</span>条带贴纸区</h3>
+            <span class="work-muted" style="font-size:11px">ImageJ1 1.54p · 等宽框定量</span></div>
           <div class="wb-nb-strips">${blot.strips.map(s => nbStripCardHtml(blot, s, images, res, loadedStrips)).join('')}</div>
-          <div style="margin-top:10px"><button type="button" class="btn btn-sm" id="nb-add-target" data-action="nb-add-target">＋ 再贴一条同胶目的蛋白</button></div>
+          <div style="margin-top:6px"><button type="button" class="btn btn-xs" id="nb-add-target" data-action="nb-add-target">＋ 再贴一条同胶目的蛋白</button></div>
         </section>
         <section class="wb-nb-card" id="nb-results-section">${nbResultsInnerHtml(nb, blot, res)}</section>
         <details class="wb-nb-advanced" id="wb-nb-advanced" ${nb.advancedOpen ? 'open' : ''}>
@@ -3361,19 +4069,347 @@
         <button type="button" class="btn btn-primary" id="btn-import-wb-pair" data-action="import-wb-pair" ${p.ok ? '' : 'disabled'}>导入 Prism 工作台</button>
       </div></div></div>`;
   }
+  let maskReqSeq = 0;
+  let maskDebounceTimer = null;
+  function currentRoiPayload() {
+    const q = state.quant;
+    if (state.roi) return { roi: { kind: 'rectangle', ...state.roi } };
+    if (q.mode === 'wound' && q.woundMethod === 'polygon' && (q.points || []).length >= 3) {
+      return { roi: { kind: 'polygon', points: q.points.map(p => [p.x, p.y]) } };
+    }
+    return { fullImage: true };
+  }
+  function modeMaskEnabled() {
+    const q = state.quant;
+    if (!state.image?.previewDataURL) return false;
+    if (q.mode === 'transwell') return q.transwellSubMode === 'stain_area';
+    if (!q.showThresholdMask) return false;
+    if (q.mode === 'wound') return q.woundMethod === 'threshold';
+    if (q.mode === 'if_ihc') return q.ifViewMode === 'channel_mask';
+    return false;
+  }
+  function activeMaskColor() {
+    const q = state.quant;
+    if (q.mode === 'if_ihc') return q.channel === 'r' ? '#F43F5E' : (q.channel === 'b' ? '#38BDF8' : '#10B981');
+    if (q.mode === 'transwell') return q.transwellSubMode === 'stain_area' ? '#8B5CF6' : '#06B6D4';
+    return '#F59E0B';
+  }
+  function activeMaskDataUrl() {
+    const q = state.quant;
+    if (q.mode === 'transwell' && q.transwellSubMode === 'stain_area') {
+      return q.transwellStainResult?.maskDataURL || '';
+    }
+    return q.thresholdMask?.maskDataURL || '';
+  }
+  function patchLiveMaskDom() {
+    const q = state.quant;
+    const frame = $('image-frame');
+    if (frame) {
+      const img = $('wb-image');
+      if (img && q.mode === 'if_ihc') {
+        const wantRgb = q.ifViewMode === 'original_rgb' && q.thresholdMask?.originalRgbDataURL;
+        const targetSrc = wantRgb ? q.thresholdMask.originalRgbDataURL : state.image?.previewDataURL;
+        if (targetSrc && img.getAttribute?.('src') !== targetSrc) img.setAttribute?.('src', targetSrc);
+      } else if (img && q.mode === 'transwell') {
+        const wantRgb = q.transwellSubMode === 'stain_area' && q.transwellStainResult?.originalRgbDataURL;
+        const targetSrc = wantRgb ? q.transwellStainResult.originalRgbDataURL : state.image?.previewDataURL;
+        if (targetSrc && img.getAttribute?.('src') !== targetSrc) img.setAttribute?.('src', targetSrc);
+      }
+      const existing = $('threshold-mask-img');
+      const maskUrl = activeMaskDataUrl();
+      const showMask = modeMaskEnabled() && maskUrl;
+      if (showMask) {
+        if (existing) {
+          existing.setAttribute?.('src', maskUrl);
+          existing.style.display = 'block';
+        } else if (typeof document.createElement === 'function') {
+          const m = document.createElement('img');
+          m.id = 'threshold-mask-img';
+          m.className = 'threshold-mask';
+          m.draggable = false;
+          m.alt = '阈值掩膜预览';
+          m.src = maskUrl;
+          const refEl = $('wb-image')?.nextSibling || null;
+          if (refEl) frame.insertBefore(m, refEl);
+          else frame.appendChild(m);
+        }
+      } else if (existing) {
+        existing.style.display = 'none';
+      }
+    }
+    const liveCard = $('w1-live-card');
+    if (liveCard && 'innerHTML' in liveCard) {
+      liveCard.innerHTML = nonWbLiveCardInnerHtml();
+    }
+  }
+  async function refreshTranswellStainArea(opts = {}) {
+    const q = state.quant;
+    if (!state.project || !state.image?.previewDataURL) return null;
+    if (q.mode !== 'transwell' || (q.transwellSubMode !== 'stain_area' && !opts.force)) return null;
+    const seq = ++maskReqSeq;
+    const imgPathAtCall = state.image.path;
+    const payload = {
+      hueMin: Number($('tw-hsb-hmin')?.value ?? q.hsbHueMin ?? 170),
+      hueMax: Number($('tw-hsb-hmax')?.value ?? q.hsbHueMax ?? 225),
+      satMin: Number($('tw-hsb-smin')?.value ?? q.hsbSatMin ?? 100),
+      satMax: Number($('tw-hsb-smax')?.value ?? q.hsbSatMax ?? 255),
+      briMin: Number($('tw-hsb-bmin')?.value ?? q.hsbBriMin ?? 0),
+      briMax: Number($('tw-hsb-bmax')?.value ?? q.hsbBriMax ?? 200),
+      medianRadius: Number($('tw-hsb-med')?.value ?? q.hsbMedianRadius ?? 8),
+      minArea: Number($('tw-hsb-minarea')?.value ?? q.hsbMinArea ?? 1800),
+      includeMask: true,
+      includeOriginalRgb: true,
+      color: '#8B5CF6',
+      alpha: 116,
+      ...currentRoiPayload(),
+    };
+    try {
+      const res = await request('image.transwell_stain_area', payload);
+      if (seq !== maskReqSeq || state.quant.mode !== 'transwell' || state.image?.path !== imgPathAtCall) return null;
+      if (!res || typeof res !== 'object') return null;
+      const prevRgb = q.transwellStainResult?.originalRgbDataURL || null;
+      q.transwellStainResult = { ...res, originalRgbDataURL: res.originalRgbDataURL || prevRgb };
+      patchLiveMaskDom();
+      return q.transwellStainResult;
+    } catch (_) {
+      return null;
+    }
+  }
+  function scheduleTranswellStainRefresh(delayMs = 180) {
+    if (maskDebounceTimer) { clearTimeout(maskDebounceTimer); maskDebounceTimer = null; }
+    if (typeof setTimeout !== 'function') return;
+    maskDebounceTimer = setTimeout(() => {
+      maskDebounceTimer = null;
+      refreshTranswellStainArea().catch(() => {});
+    }, delayMs);
+  }
+  async function refreshThresholdMask(opts = {}) {
+    const q = state.quant;
+    if (!state.project || !state.image?.previewDataURL) return null;
+    if (!['wound', 'if_ihc', 'transwell'].includes(q.mode)) return null;
+    if (q.mode === 'wound' && q.woundMethod !== 'threshold' && !opts.force) return null;
+    const seq = ++maskReqSeq;
+    const modeAtCall = q.mode;
+    const imgPathAtCall = state.image.path;
+    const maxVal = state.image?.summary?.bitDepth === 16 ? 65535 : 255;
+    const low = Number($('quant-low')?.value ?? q.thresholdLow);
+    const high = Number($('quant-high')?.value ?? q.thresholdHigh);
+    const autoOtsu = !!opts.autoOtsu;
+    const includeOriginalRgb = !!(opts.includeOriginalRgb || (q.mode === 'if_ihc' && q.ifViewMode === 'original_rgb'));
+    const payload = {
+      mode: q.mode,
+      autoOtsu,
+      darkObjects: q.mode === 'transwell' ? !q.transwellBrightCells : false,
+      color: activeMaskColor(),
+      alpha: q.mode === 'if_ihc' ? 120 : 112,
+      includeOriginalRgb,
+      ...currentRoiPayload(),
+    };
+    if (!autoOtsu) {
+      payload.low = Number.isFinite(low) ? low : 0;
+      payload.high = Number.isFinite(high) ? high : maxVal;
+    }
+    try {
+      const res = await request('image.threshold_mask', payload);
+      if (seq !== maskReqSeq || state.quant.mode !== modeAtCall || state.image?.path !== imgPathAtCall) return null;
+      if (!res || typeof res !== 'object' || !res.maskDataURL) return null;
+      const prevRgb = q.thresholdMask?.originalRgbDataURL || null;
+      q.thresholdMask = { ...res, originalRgbDataURL: res.originalRgbDataURL || prevRgb };
+      if (autoOtsu) {
+        q.thresholdLow = Math.round(Number(res.low));
+        q.thresholdHigh = Math.round(Number(res.high));
+        if ($('quant-low')) $('quant-low').value = String(q.thresholdLow);
+        if ($('quant-high')) $('quant-high').value = String(q.thresholdHigh);
+      }
+      patchLiveMaskDom();
+      return q.thresholdMask;
+    } catch (_) {
+      return null;
+    }
+  }
+  function scheduleThresholdMaskRefresh(delayMs = 180) {
+    if (maskDebounceTimer) { clearTimeout(maskDebounceTimer); maskDebounceTimer = null; }
+    if (typeof setTimeout !== 'function') return;
+    maskDebounceTimer = setTimeout(() => {
+      maskDebounceTimer = null;
+      refreshThresholdMask().catch(() => {});
+    }, delayMs);
+  }
+  function nonWbModeRows(mode = state.quant.mode) {
+    return quantImageRows().filter(r => r.cells?.F?.value === mode);
+  }
+  function findWoundBaselineArea(group, sample) {
+    const rows = nonWbModeRows('wound');
+    const matchGs = [];
+    const matchG = [];
+    for (const r of rows) {
+      const inc = String(r.cells?.U?.value ?? 'true').trim().toLowerCase();
+      if (['false', '0', 'no', '否', 'excluded'].includes(inc)) continue;
+      if (String(r.cells?.I?.value || '').trim() !== '0h') continue;
+      const area = Number(r.cells?.L?.value);
+      if (!Number.isFinite(area)) continue;
+      const g = String(r.cells?.G?.value || '').trim();
+      const s = String(r.cells?.H?.value || '').trim();
+      if (g === String(group || '').trim()) {
+        matchG.push(area);
+        if (s === String(sample || '').trim()) matchGs.push(area);
+      }
+    }
+    const chosen = matchGs.length ? matchGs : matchG;
+    return chosen.length ? chosen.reduce((a, b) => a + b, 0) / chosen.length : null;
+  }
+  function fmtInt(value) {
+    return value == null || !Number.isFinite(Number(value)) ? '—' : String(Math.round(Number(value)));
+  }
+  function fmtShort(value, digits = 2) {
+    return value == null || !Number.isFinite(Number(value)) ? '—' : Number(value).toFixed(digits);
+  }
+  function transwellSummarySnapshot() {
+    const markers = state.transwellMarkers || [];
+    const autoCnt = markers.filter(m => m.kind === 'auto').length;
+    const delCnt = markers.filter(m => m.kind === 'auto' && m.excluded).length;
+    const addCnt = markers.filter(m => m.kind === 'manual-add').length;
+    const last = state.lastMeasurement?.mode === 'transwell' ? state.lastMeasurement : null;
+    const meta = state.quant.transwellMeta || {};
+    const netCount = markers.length
+      ? Math.max(0, autoCnt - delCnt + addCnt)
+      : (last?.cellCount ?? meta.netCount ?? null);
+    const automatic = markers.length ? autoCnt : (last?.automaticCount ?? meta.automaticCount ?? null);
+    const manualAdd = markers.length ? addCnt : (last?.manualAddCount ?? 0);
+    const manualDel = markers.length ? delCnt : (last?.manualDeleteCount ?? 0);
+    const detectedAreaPx = meta.detectedAreaPx ?? last?.detectedAreaPx ?? last?.areaPx ?? null;
+    const detectedAreaUm2 = meta.detectedAreaUm2 ?? last?.detectedAreaUm2 ?? last?.areaUm2
+      ?? (state.quant.calibrated && detectedAreaPx != null ? Number(detectedAreaPx) * Number(state.quant.pixelWidth || 1) * Number(state.quant.pixelHeight || state.quant.pixelWidth || 1) : null);
+    const densityMm2 = meta.densityPerMm2 ?? last?.densityPerMm2 ?? null;
+    const density10k = meta.densityPer10kPx ?? last?.densityPer10kPx ?? null;
+    const densityText = state.quant.calibrated && densityMm2 != null && Number.isFinite(Number(densityMm2))
+      ? `${Number(densityMm2).toFixed(1)} cells/mm²`
+      : (density10k != null && Number.isFinite(Number(density10k)) ? `${Number(density10k).toFixed(1)} /10⁴px²` : '—');
+    return { netCount, automatic, manualAdd, manualDel, detectedAreaPx, detectedAreaUm2, densityMm2, densityText };
+  }
+  function nonWbLiveCardInnerHtml() {
+    const q = state.quant;
+    const rows = nonWbModeRows(q.mode);
+    const groups = [...new Set(rows.map(r => String(r.cells?.G?.value || '').trim()).filter(Boolean))];
+    const last = state.lastMeasurement?.mode === q.mode ? state.lastMeasurement : null;
+    const mask = q.thresholdMask;
+    const badge = `已测 ${rows.length} 条${groups.length ? ` · ${groups.length} 组` : ''}`;
+    let itemsHtml = '';
+    if (q.mode === 'wound') {
+      const liveArea = (q.woundMethod === 'threshold' && mask) ? mask.insideCount : last?.areaPx;
+      const grp = $('quant-group')?.value || q.group;
+      const smp = $('quant-sample')?.value || q.sample;
+      const tp = $('quant-timepoint')?.value || q.timepoint;
+      const baseArea = last?.baselineAreaPx ?? findWoundBaselineArea(grp, smp);
+      let liveRate = last?.healingRatePct ?? null;
+      if (liveRate == null && tp !== '0h' && baseArea != null && baseArea > 0 && Number.isFinite(Number(liveArea))) {
+        liveRate = (baseArea - Number(liveArea)) / baseArea * 100;
+      }
+      // Also check latest non-0h row in workbook after reverse recomputation
+      if (liveRate == null) {
+        const healedRow = [...rows].reverse().find(r => r.cells?.Z?.value != null && Number.isFinite(Number(r.cells.Z.value)));
+        if (healedRow) liveRate = Number(healedRow.cells.Z.value);
+      }
+      const pw2 = Number(q.pixelWidth || 1) * Number(q.pixelHeight || q.pixelWidth || 1);
+      const liveUm2 = q.calibrated && liveArea != null ? Number(liveArea) * pw2 : last?.areaUm2;
+      const baseUm2 = q.calibrated && baseArea != null ? Number(baseArea) * pw2 : null;
+      const liveAreaFmt = fmtPhysicalArea(liveUm2, liveArea, q.calibrated);
+      const baseAreaFmt = fmtPhysicalArea(baseUm2, baseArea, q.calibrated);
+      itemsHtml = `<div class="w1-live-item"><div class="w1-live-label">划痕空白面积</div><div class="w1-live-val">${esc(liveAreaFmt.primary)}${liveAreaFmt.secondary ? `<span class="p1-sub-px">${esc(liveAreaFmt.secondary)}</span>` : ''}</div></div>
+        <div class="w1-live-item"><div class="w1-live-label">0h 基准面积</div><div class="w1-live-val">${baseArea == null ? '待测 0h' : `${esc(baseAreaFmt.primary)}${baseAreaFmt.secondary ? `<span class="p1-sub-px">${esc(baseAreaFmt.secondary)}</span>` : ''}`}</div></div>
+        <div class="w1-live-item is-kpi"><div class="w1-live-label">实时愈合率</div><div class="w1-live-val">${liveRate == null ? '—' : `${fmtShort(liveRate, 2)}%`}</div></div>
+        <div class="w1-live-item"><div class="w1-live-label">当前阈值</div><div class="w1-live-val">${q.woundMethod === 'threshold' ? `${q.thresholdLow}–${q.thresholdHigh}` : '多边形'}</div></div>`;
+    } else if (q.mode === 'transwell' && q.transwellSubMode === 'stain_area') {
+      const sr = q.transwellStainResult || (last?.primaryMetric === 'stain_area_pct' ? last : null);
+      const pw2 = Number(q.pixelWidth || 1) * Number(q.pixelHeight || q.pixelWidth || 1);
+      const stPx = sr?.stainAreaPx ?? null;
+      const stUm2 = sr?.stainAreaUm2 ?? (q.calibrated && stPx != null ? Number(stPx) * pw2 : null);
+      const stFmt = fmtPhysicalArea(stUm2, stPx, q.calibrated);
+      itemsHtml = `<div class="w1-live-item is-kpi"><div class="w1-live-label">结晶紫阳性面积占比</div><div class="w1-live-val">${sr?.stainAreaPct == null ? '—' : `${fmtShort(sr.stainAreaPct, 2)}%`}</div></div>
+        <div class="w1-live-item"><div class="w1-live-label">紫染阳性面积</div><div class="w1-live-val">${esc(stFmt.primary)}${stFmt.secondary ? `<span class="p1-sub-px">${esc(stFmt.secondary)}</span>` : ''}</div></div>
+        <div class="w1-live-item"><div class="w1-live-label">过滤后细胞簇</div><div class="w1-live-val">${sr?.regionCount == null ? '—' : `${fmtInt(sr.regionCount)} 簇`}</div></div>
+        <div class="w1-live-item"><div class="w1-live-label">HSB / 去孔参数</div><div class="w1-live-val">H ${q.hsbHueMin}–${q.hsbHueMax} · 中值 ${q.hsbMedianRadius}px</div></div>`;
+    } else if (q.mode === 'transwell') {
+      const tw = transwellSummarySnapshot();
+      const twAreaFmt = fmtPhysicalArea(tw.detectedAreaUm2, tw.detectedAreaPx, q.calibrated);
+      itemsHtml = `<div class="w1-live-item is-kpi"><div class="w1-live-label">最终细胞数</div><div class="w1-live-val">${fmtInt(tw.netCount)}</div></div>
+        <div class="w1-live-item"><div class="w1-live-label">自动 / 手动校正</div><div class="w1-live-val">${tw.automatic == null ? '—' : `${fmtInt(tw.automatic)} (+${tw.manualAdd}/−${tw.manualDel})`}</div></div>
+        <div class="w1-live-item"><div class="w1-live-label">检出面积</div><div class="w1-live-val">${esc(twAreaFmt.primary)}${twAreaFmt.secondary ? `<span class="p1-sub-px">${esc(twAreaFmt.secondary)}</span>` : ''}</div></div>
+        <div class="w1-live-item"><div class="w1-live-label">计数密度</div><div class="w1-live-val">${esc(tw.densityText)}</div></div>`;
+    } else {
+      const pct = mask?.positiveAreaPct ?? last?.positiveAreaPct ?? null;
+      const mfi = mask?.insideMean ?? last?.positiveInsideMean ?? null;
+      const aod = mask?.aod ?? last?.aod ?? null;
+      const posPx = mask?.insideCount ?? last?.positiveCount ?? null;
+      const pw2 = Number(q.pixelWidth || 1) * Number(q.pixelHeight || q.pixelWidth || 1);
+      const posFmt = fmtPhysicalArea(q.calibrated && posPx != null ? Number(posPx) * pw2 : null, posPx, q.calibrated);
+      itemsHtml = `<div class="w1-live-item ${q.ifPrimaryMetric === 'positiveAreaPct' ? 'is-kpi' : ''}"><div class="w1-live-label">阳性面积占比</div><div class="w1-live-val">${pct == null ? '—' : `${fmtShort(pct, 2)}%`}</div></div>
+        <div class="w1-live-item ${q.ifPrimaryMetric === 'positiveInsideMean' ? 'is-kpi' : ''}"><div class="w1-live-label">阳性平均强度 MFI</div><div class="w1-live-val">${fmtShort(mfi, 2)}</div></div>
+        <div class="w1-live-item ${q.ifPrimaryMetric === 'aod' ? 'is-kpi' : ''}"><div class="w1-live-label">平均光密度 AOD</div><div class="w1-live-val">${fmtShort(aod, 3)}</div></div>
+        <div class="w1-live-item"><div class="w1-live-label">${q.calibrated ? '阳性面积' : '阳性像素数'}</div><div class="w1-live-val">${esc(posFmt.primary)}${posFmt.secondary ? `<span class="p1-sub-px">${esc(posFmt.secondary)}</span>` : ''}</div></div>`;
+    }
+    const canSend = rows.length > 0 && !q.sendingNonWb;
+    const sendLabel = q.sendingNonWb ? '正在送入 Prism…' : '一键送入 Prism 作图统计 →';
+    return `<div class="w1-live-hd"><span>首屏实时结果</span><span class="w1-live-badge">${esc(badge)}</span></div>
+      <div class="w1-live-grid">${itemsHtml}</div>
+      <button type="button" class="btn btn-primary btn-sm w1-send-prism-btn" id="btn-nonwb-send-prism" data-action="quant-send-prism" ${canSend ? '' : 'disabled'} title="${rows.length ? '按当前模式主指标同步生成 Prism 数据表、运行统计检验并出图' : '请先完成至少 1 条测量记录'}">${sendLabel}</button>`;
+  }
+  async function sendNonWbToPrism(opts = {}) {
+    const q = state.quant;
+    if (!['wound', 'transwell', 'if_ihc'].includes(q.mode)) return;
+    const rows = nonWbModeRows(q.mode);
+    if (!rows.length) return toast('请先记录至少 1 条测量结果，再送入 Prism');
+    const metric = q.mode === 'wound' ? 'healingRatePct'
+      : (q.mode === 'transwell'
+        ? (q.transwellSubMode === 'stain_area' ? 'stain_area_pct' : 'cellCount')
+        : (q.ifPrimaryMetric || 'positiveAreaPct'));
+    const req = { mode: q.mode, metric, saveAsNew: !!opts.saveAsNew };
+    if (q.mode === 'if_ihc' && (state.image?.channel || q.channel)) {
+      req.channel = state.image?.channel || q.channel;
+    }
+    q.sendingNonWb = true;
+    patchLiveMaskDom();
+    try {
+      const out = await call('image.send_to_prism', req);
+      state.scene = 'data';
+      state.project = await call('project.summary').catch(() => state.project);
+      await prism.openTarget(out.graphId ? 'graph' : 'table', out.graphId || out.tableId, out.workspace);
+      render();
+      toast(out.reused ? `已更新 Prism 表图：${out.tableName}` : `已送入 Prism：${out.tableName}（同步 ${out.syncedRowCount || rows.length} 条）`);
+    } finally {
+      q.sendingNonWb = false;
+    }
+  }
   function measurementResults() {
     const rows = quantImageRows(), last = state.lastMeasurement || {}, q = state.quant;
     const profile = q.profile, image = state.image;
     let metricCards;
     if (q.mode === 'wound') {
       const tpSet = [...new Set(rows.filter(r => r.cells?.F?.value === 'wound' && r.cells?.I?.value).map(r => String(r.cells.I.value)))];
-      metricCards = `<div class="metric-grid cols-3"><div class="metric-card"><div class="metric-label">划痕空白面积 px²</div><div class="metric-value">${fmt(last.areaPx)}</div></div><div class="metric-card"><div class="metric-label">当前愈合率</div><div class="metric-value">${last.healingRatePct == null ? '—' : fmt(last.healingRatePct) + '%'}</div></div><div class="metric-card"><div class="metric-label">已测时间点</div><div class="metric-value">${tpSet.length ? esc(tpSet.join(' / ')) : esc(q.timepoint || '0h')}</div></div><div class="metric-card"><div class="metric-label">识别方式</div><div class="metric-value">${q.woundMethod === 'threshold' ? '阈值识别' : '多边形 ROI'}</div></div><div class="metric-card"><div class="metric-label">旋转 / 通道</div><div class="metric-value">${Number(q.rotationDeg).toFixed(1)}° · ${esc(image?.channel || q.channel)}</div></div><div class="metric-card"><div class="metric-label">分组</div><div class="metric-value">${esc(last.group || q.group)}</div></div></div>`;
+      const baseArea = last.baselineAreaPx ?? findWoundBaselineArea(last.group || q.group, last.sample || q.sample);
+      const pw2 = Number(q.pixelWidth || 1) * Number(q.pixelHeight || q.pixelWidth || 1);
+      const aFmt = fmtPhysicalArea(last.areaUm2 ?? (q.calibrated && last.areaPx != null ? Number(last.areaPx) * pw2 : null), last.areaPx, q.calibrated);
+      const bFmt = fmtPhysicalArea(q.calibrated && baseArea != null ? Number(baseArea) * pw2 : null, baseArea, q.calibrated);
+      metricCards = `<div class="spatial-result-summary"><span>划痕空白面积 <strong>${esc(aFmt.primary)}</strong></span><span>0h 基准 <strong>${esc(bFmt.primary)}</strong></span><span>愈合率 <strong>${last.healingRatePct == null ? '—' : fmtShort(last.healingRatePct, 2) + '%'}</strong></span><span>时间点 <strong>${tpSet.length ? esc(tpSet.join('/')) : esc(q.timepoint || '0h')}</strong></span></div>`;
+    } else if (q.mode === 'transwell' && q.transwellSubMode === 'stain_area') {
+      const sr = q.transwellStainResult || (last?.primaryMetric === 'stain_area_pct' ? last : null);
+      const stFmt = fmtPhysicalArea(sr?.stainAreaUm2, sr?.stainAreaPx, q.calibrated);
+      metricCards = `<div class="spatial-result-summary"><span>结晶紫面积占比 <strong>${sr?.stainAreaPct == null ? '—' : fmtShort(sr.stainAreaPct, 2) + '%'}</strong></span><span>紫染面积 <strong>${esc(stFmt.primary)}</strong></span><span>细胞簇 <strong>${sr?.regionCount == null ? '—' : fmtInt(sr.regionCount)}</strong></span><span>组别 <strong>${esc(last.group || q.group)}</strong></span></div>`;
     } else if (q.mode === 'transwell') {
-      metricCards = `<div class="metric-grid cols-3"><div class="metric-card"><div class="metric-label">计数区域 px²</div><div class="metric-value">${fmt(last.areaPx)}</div></div><div class="metric-card"><div class="metric-label">平均灰度</div><div class="metric-value">${fmt(last.mean ?? last.primaryValue)}</div></div><div class="metric-card"><div class="metric-label">检出细胞数</div><div class="metric-value">${fmt(last.cellCount)}</div></div><div class="metric-card"><div class="metric-label">阳性面积占比</div><div class="metric-value">${last.positiveAreaPct == null ? '—' : fmt(last.positiveAreaPct) + '%'}</div></div><div class="metric-card"><div class="metric-label">旋转 / 通道</div><div class="metric-value">${Number(q.rotationDeg).toFixed(1)}° · ${esc(image?.channel || q.channel)}</div></div><div class="metric-card"><div class="metric-label">分组</div><div class="metric-value">${esc(last.group || q.group)}</div></div></div>`;
+      const tw = transwellSummarySnapshot();
+      const twArea = fmtPhysicalArea(tw.detectedAreaUm2, tw.detectedAreaPx, q.calibrated);
+      metricCards = `<div class="spatial-result-summary"><span>最终细胞数 <strong>${fmtInt(tw.netCount)}</strong></span><span>检出面积 <strong>${esc(twArea.primary)}</strong></span><span>计数密度 <strong>${esc(tw.densityText)}</strong></span><span>组别 <strong>${esc(last.group || q.group)}</strong></span></div>`;
     } else if (q.mode === 'if_ihc') {
-      metricCards = `<div class="metric-grid cols-3"><div class="metric-card"><div class="metric-label">分析面积 px²</div><div class="metric-value">${fmt(last.areaPx)}</div></div><div class="metric-card"><div class="metric-label">阳性面积占比</div><div class="metric-value">${last.positiveAreaPct == null ? '—' : fmt(last.positiveAreaPct) + '%'}</div></div><div class="metric-card"><div class="metric-label">阳性像素 / 均值</div><div class="metric-value">${fmt(last.mean ?? last.primaryValue)}</div></div><div class="metric-card"><div class="metric-label">比例尺标定</div><div class="metric-value">${esc(q.pixelWidth)} μm/px</div></div><div class="metric-card"><div class="metric-label">旋转 / 通道</div><div class="metric-value">${Number(q.rotationDeg).toFixed(1)}° · ${esc(image?.channel || q.channel)}</div></div><div class="metric-card"><div class="metric-label">分组</div><div class="metric-value">${esc(last.group || q.group)}</div></div></div>`;
+      const mfi = last.positiveInsideMean ?? q.thresholdMask?.insideMean ?? null;
+      const aod = last.aod ?? q.thresholdMask?.aod ?? null;
+      const pct = last.positiveAreaPct ?? q.thresholdMask?.positiveAreaPct ?? null;
+      metricCards = `<div class="spatial-result-summary"><span>阳性面积占比 <strong>${pct == null ? '—' : fmtShort(pct, 2) + '%'}</strong></span><span>MFI <strong>${fmtShort(mfi, 2)}</strong></span><span>AOD <strong>${fmtShort(aod, 3)}</strong></span><span>通道 <strong>${esc(image?.channel || q.channel)}</strong></span></div>`;
     } else {
       metricCards = `<div class="metric-grid cols-3"><div class="metric-card"><div class="metric-label">面积 px²</div><div class="metric-value">${fmt(last.areaPx)}</div></div><div class="metric-card"><div class="metric-label">均值 / 峰 AUC</div><div class="metric-value">${fmt(last.primaryValue ?? last.mean)}</div></div><div class="metric-card"><div class="metric-label">峰数 / 净计数</div><div class="metric-value">${fmt(profile?.peakCount ?? last.cellCount)}</div></div><div class="metric-card"><div class="metric-label">峰面积占比</div><div class="metric-value">${fmt(last.peakAreaPct ?? last.healingRatePct ?? last.positiveAreaPct)}%</div></div><div class="metric-card"><div class="metric-label">旋转 / 通道</div><div class="metric-value">${Number(q.rotationDeg).toFixed(1)}° · ${esc(image?.channel || q.channel)}</div></div><div class="metric-card"><div class="metric-label">分组 · 内参比值</div><div class="metric-value">${esc(last.group || q.group)} · ${fmt(last.relativePeakRatio ?? last.ratio)}</div></div></div>`;
+    }
+    const isSpatial = ['wound', 'transwell', 'if_ihc'].includes(q.mode);
+    if (isSpatial) {
+      return `<div class="spatial-result-hd"><h3 class="work-title" style="margin:0;font-size:12.5px">测量记录 · 直连第 2 步</h3><div style="display:flex;align-items:center;gap:6px"><span class="work-muted" style="font-size:11px">${esc(state.project.roles?.grayRecords || 'gray_records.xlsx')}</span><button type="button" class="btn btn-ghost btn-xs" data-action="open-excel-import" title="从外部 Excel / CSV 导入补充数据到 Prism">＋ 导入外部 Excel/CSV</button></div></div>${metricCards}${quantRowsHtml(rows)}`;
     }
     return `<h3 class="work-title">实时指标</h3>${metricCards}${wbBlotSummaryHtml()}<h3 class="work-title result-table-title">测量结果表 · 直连第 2 步</h3><p class="work-muted">${esc(state.project.roles?.grayRecords || 'gray_records.xlsx')} · 记录先进入项目草稿；第 2 步按相同主指标计算统计。</p>${quantRowsHtml(rows)}`;
   }
@@ -3387,7 +4423,14 @@
     const polygon = displayPoints.length >= 2 ? `<svg class="quant-overlay-svg" viewBox="0 ${0} ${geometry.width || 1} ${geometry.height || 1}" preserveAspectRatio="none"><polyline class="roi-polyline-draft" points="${displayPoints.map(p => `${p.x},${p.y}`).join(' ')}"/>${displayPoints.length >= 3 ? `<polygon class="roi-polygon" points="${displayPoints.map(p => `${p.x},${p.y}`).join(' ')}"/>` : ''}</svg>` : '';
     const rectOverlay = `<div class="roi-overlay" id="roi-overlay" style="display:${shownRoi ? 'block' : 'none'};left:${geometry.width && shownRoi ? shownRoi.x / geometry.width * 100 : 0}%;top:${geometry.height && shownRoi ? shownRoi.y / geometry.height * 100 : 0}%;width:${geometry.width && shownRoi ? shownRoi.width / geometry.width * 100 : 0}%;height:${geometry.height && shownRoi ? shownRoi.height / geometry.height * 100 : 0}%">${q.mode !== 'wb' && shownRoi ? ['nw','n','ne','e','se','s','sw','w'].map(h => `<span class="roi-handle" data-roi-handle="${h}" aria-label="调整测区大小"></span>`).join('') : ''}</div>`;
     const highlight = '<div class="peak-highlight" id="peak-highlight" style="display:none"></div>';
-    const markers = state.transwellMarkers.map(marker => { const p = sourcePointToDisplay(marker.x, marker.y); return `<span class="cell-marker ${marker.kind === 'manual-add' ? 'is-manual' : ''} ${marker.excluded ? 'is-deleted' : ''}" style="left:${geometry.width ? p.x / geometry.width * 100 : 0}%;top:${geometry.height ? p.y / geometry.height * 100 : 0}%">${marker.excluded ? '×' : marker.kind === 'manual-add' ? '+' : ''}</span>`; }).join('');
+    const markers = (q.mode === 'transwell' && q.transwellSubMode === 'stain_area') ? '' : state.transwellMarkers.map(marker => { const p = sourcePointToDisplay(marker.x, marker.y); return `<span class="cell-marker ${marker.kind === 'manual-add' ? 'is-manual' : ''} ${marker.excluded ? 'is-deleted' : ''}" style="left:${geometry.width ? p.x / geometry.width * 100 : 0}%;top:${geometry.height ? p.y / geometry.height * 100 : 0}%">${marker.excluded ? '×' : marker.kind === 'manual-add' ? '+' : ''}</span>`; }).join('');
+    const curMaskUrl = activeMaskDataUrl();
+    const showMaskOverlay = modeMaskEnabled() && curMaskUrl;
+    const maskOverlay = showMaskOverlay ? `<img class="threshold-mask" id="threshold-mask-img" draggable="false" src="${curMaskUrl}" alt="阈值掩膜预览">` : '';
+    const imgDisplaySrc = (q.mode === 'if_ihc' && q.ifViewMode === 'original_rgb' && q.thresholdMask?.originalRgbDataURL)
+      ? q.thresholdMask.originalRgbDataURL
+      : ((q.mode === 'transwell' && q.transwellSubMode === 'stain_area' && q.transwellStainResult?.originalRgbDataURL)
+        ? q.transwellStainResult.originalRgbDataURL : image?.previewDataURL);
     const modeFullLabels = { wb: 'WB 定量', wound: '划痕愈合', transwell: 'Transwell', if_ihc: 'IF-IHC' };
     const modeEmptyCard = `<div class="ps5-mode-empty" data-mode-empty="${esc(q.mode)}">
       <h3 class="ps5-mode-empty-title">尚未选择【${esc(modeFullLabels[q.mode] || q.mode)}】图片</h3>
@@ -3397,29 +4440,112 @@
         <button type="button" class="btn" data-action="import-images">从访达导入新图…</button>
       </div>
     </div>`;
+    const scaleLineSvg = (() => {
+      const sl = q.scaleLine;
+      if (!sl || !(geometry.width > 0 && geometry.height > 0)) return '<svg class="p1-scale-svg" id="scale-line-svg" viewBox="0 0 1 1" preserveAspectRatio="none" style="display:none"></svg>';
+      const mx = (sl.x1 + sl.x2) / 2, my = (sl.y1 + sl.y2) / 2;
+      const pxLen = Number(sl.pixelLen || 0);
+      return `<svg class="p1-scale-svg" id="scale-line-svg" viewBox="0 0 ${geometry.width} ${geometry.height}" preserveAspectRatio="none">
+        <line x1="${sl.x1}" y1="${sl.y1}" x2="${sl.x2}" y2="${sl.y2}" class="p1-scale-line-halo"/>
+        <line x1="${sl.x1}" y1="${sl.y1}" x2="${sl.x2}" y2="${sl.y2}" class="p1-scale-line"/>
+        <circle cx="${sl.x1}" cy="${sl.y1}" r="3.5" class="p1-scale-dot"/>
+        <circle cx="${sl.x2}" cy="${sl.y2}" r="3.5" class="p1-scale-dot"/>
+      </svg><span class="p1-scale-badge" id="scale-line-badge" style="left:${mx / geometry.width * 100}%;top:${Math.max(6, my / geometry.height * 100 - 4)}%">${pxLen.toFixed(1)} px</span>`;
+    })();
+    const scalePopoverHtml = (() => {
+      const sl = q.scaleLine;
+      if (!sl || !sl.popoverOpen) return '';
+      const pxLen = Number(sl.pixelLen || 0);
+      const knownVal = sl.knownLength ?? 100;
+      const unitVal = sl.unit === 'mm' ? 'mm' : 'um';
+      const umPerPx = pxLen > 0 ? ((unitVal === 'mm' ? Number(knownVal) * 1000 : Number(knownVal)) / pxLen) : 0;
+      return `<div class="p1-scale-popover" id="scale-line-popover" role="dialog" aria-label="标尺物理校准">
+        <div class="p1-scale-pop-hd"><strong>📏 标尺校准</strong><span class="mono">${pxLen.toFixed(1)} px</span></div>
+        <div class="p1-scale-pop-row">
+          <label>已知实际长度 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="scale-known-length" type="number" min="0.0001" step="any" value="${esc(knownVal)}" style="width:82px;height:26px"></label>
+          <select class="work-select" id="scale-known-unit" style="height:26px"><option value="um" ${unitVal === 'um' ? 'selected' : ''}>μm</option><option value="mm" ${unitVal === 'mm' ? 'selected' : ''}>mm</option></select>
+        </div>
+        <div class="p1-scale-pop-calc" id="scale-pop-calc">换算比例：<strong>${umPerPx > 0 && Number.isFinite(umPerPx) ? `${umPerPx.toPrecision(4)} μm/px` : '—'}</strong>（写入 ImageJ1 Calibration）</div>
+        <div class="p1-scale-pop-actions">
+          <button type="button" class="btn btn-xs" data-action="scale-line-cancel">取消</button>
+          <button type="button" class="btn btn-primary btn-xs" id="btn-scale-line-apply" data-action="scale-line-apply">应用标定</button>
+        </div>
+      </div>`;
+    })();
+    const previewFilterStyle = nonWbPreviewFilterStyle();
+    const rotOn = Math.abs(Number(q.rotationDeg || 0)) > 1e-6;
+    const zoomPctLabel = q.zoomScale && Math.abs(Number(q.zoomScale) - 1) > 0.02 ? `缩放 ${Math.round(Number(q.zoomScale) * 100)}%` : '缩放';
     const preview = image?.previewDataURL ? `<div class="img-canvas-mat"><div class="canvas-hud"><div class="canvas-tools">
       <button class="tool-btn ${q.tool === 'rect' ? 'is-active' : ''}" data-quant-tool="rect">▭ 选框</button>
       <button class="tool-btn ${q.tool === 'polygon' ? 'is-active' : ''}" data-quant-tool="polygon">⌁ 多边形</button>
-      ${q.mode === 'transwell' ? `<button class="tool-btn ${q.tool === 'add-point' ? 'is-active' : ''}" data-quant-tool="add-point">+ 补点</button><button class="tool-btn ${q.tool === 'del-point' ? 'is-active' : ''}" data-quant-tool="del-point">× 删误判</button>` : ''}
-      </div><div class="canvas-zoom"><button class="tool-btn" data-action="zoom-out">缩小</button><button class="tool-btn" data-action="zoom-in">放大</button><button class="tool-btn" data-action="zoom-fit">适配</button></div>
-      <div class="rotation-stepper" role="group" aria-label="精细旋转">
-        <button data-rotate-step="-0.5" aria-label="逆时针 0.5 度">−</button>
-        <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" id="rotation-number" type="number" step="any" min="-360" max="360" value="${q.rotationDeg}" aria-label="旋转角度">
-        <span>°</span><button data-rotate-step="0.5" aria-label="顺时针 0.5 度">+</button>
+      ${q.mode === 'transwell' && q.transwellSubMode !== 'stain_area' ? `<button class="tool-btn ${q.tool === 'add-point' ? 'is-active' : ''}" data-quant-tool="add-point">+ 补点</button><button class="tool-btn ${q.tool === 'del-point' ? 'is-active' : ''}" data-quant-tool="del-point">× 删误判</button>` : ''}
       </div>
-      <button class="tool-btn" id="rotation-reset" data-rotate-step="0" ${q.rotationDeg ? '' : 'disabled'} title="复位">0°</button>
-      <button class="tool-btn" id="alignment-grid" data-action="grid-toggle" aria-pressed="${q.alignGrid}" title="对齐参考网格线">网格</button>
-      <button class="tool-btn" data-action="rotate-large-left">−90°</button>
-      <button class="tool-btn" data-action="rotate-large-right">+90°</button>
+      <div class="hud-pop-group">
+        <button type="button" class="tool-btn hud-pop-trigger" id="btn-hud-zoom-pop" data-hud-pop="zoom" aria-haspopup="dialog" aria-expanded="false"><span id="hud-zoom-label">${zoomPctLabel}</span> <span class="hud-caret">▾</span></button>
+        <div class="ui-popover is-hud-pop" id="hud-pop-zoom" role="dialog" aria-label="画布缩放" hidden>
+          <div class="ui-pop-hd"><span>画布缩放</span></div>
+          <div class="hud-pop-row">
+            <button type="button" class="tool-btn" data-action="zoom-out">− 缩小</button>
+            <button type="button" class="tool-btn" data-action="zoom-fit">适配画面</button>
+            <button type="button" class="tool-btn" data-action="zoom-in">+ 放大</button>
+          </div>
+        </div>
+        <button type="button" class="tool-btn hud-pop-trigger ${rotOn || q.alignGrid ? 'has-active' : ''}" id="btn-hud-rot-pop" data-hud-pop="rotate" aria-haspopup="dialog" aria-expanded="false"><span>旋转与网格</span><span class="hud-rot-badge" id="hud-rot-badge" ${rotOn || q.alignGrid ? '' : 'hidden'}>${rotOn ? `↻ ${Number(q.rotationDeg).toFixed(1)}°` : '网格'}</span> <span class="hud-caret">▾</span></button>
+        <div class="ui-popover is-hud-pop" id="hud-pop-rotate" role="dialog" aria-label="旋转与对齐网格" hidden>
+          <div class="ui-pop-hd"><span>旋转与对齐网格</span></div>
+          <div class="hud-pop-row">
+            <div class="rotation-stepper" role="group" aria-label="精细旋转">
+              <button data-rotate-step="-0.5" aria-label="逆时针 0.5 度">−</button>
+              <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" id="rotation-number" type="number" step="any" min="-360" max="360" value="${q.rotationDeg}" aria-label="旋转角度">
+              <span>°</span><button data-rotate-step="0.5" aria-label="顺时针 0.5 度">+</button>
+            </div>
+            <button class="tool-btn" id="rotation-reset" data-rotate-step="0" ${q.rotationDeg ? '' : 'disabled'} title="复位">0°</button>
+          </div>
+          <div class="hud-pop-row">
+            <button class="tool-btn" data-action="rotate-large-left">−90°</button>
+            <button class="tool-btn" data-action="rotate-large-right">+90°</button>
+            <button class="tool-btn" id="alignment-grid" data-action="grid-toggle" aria-pressed="${q.alignGrid}" title="对齐参考网格线">显示网格</button>
+          </div>
+        </div>
+      </div>
       <span class="canvas-status" id="rotation-status">原图只读 · ${esc(image.channel || q.channel)}</span></div>
-      <div class="canvas-viewport" id="canvas-viewport"><div class="image-frame ${q.alignGrid ? 'show-align-grid' : ''}" id="image-frame" data-tool="${esc(q.tool)}"><img id="wb-image" draggable="false" src="${image.previewDataURL}" alt="${esc(image.path || '项目图像')}">${rectOverlay}${highlight}${polygon}${markers}</div></div></div>` : (q.mode !== 'wb' ? modeEmptyCard : `<div class="img-canvas-mat"><div class="canvas-viewport"><div class="error-line">${esc(image?.previewError?.message || '选择项目内 PNG、TIFF 或 JPG 图像；原图只读。')}</div></div></div>`);
+      <div class="canvas-viewport" id="canvas-viewport" style="position:relative"><div class="image-frame ${q.alignGrid ? 'show-align-grid' : ''}" id="image-frame" data-tool="${esc(q.tool)}"><img id="wb-image" draggable="false" src="${imgDisplaySrc}" style="${previewFilterStyle}" alt="${esc(image.path || '项目图像')}">${maskOverlay}${rectOverlay}${highlight}${polygon}${markers}${scaleLineSvg}</div>${scalePopoverHtml}</div></div>` : (q.mode !== 'wb' ? modeEmptyCard : `<div class="img-canvas-mat"><div class="canvas-viewport"><div class="error-line">${esc(image?.previewError?.message || '选择项目内 PNG、TIFF 或 JPG 图像；原图只读。')}</div></div></div>`);
     const modeTabLabels = { wb: 'WB', wound: '划痕', transwell: 'Transwell', if_ihc: 'IF-IHC' };
     const modeTabs = Object.keys(modeTabLabels).map(mode => `<button class="mode-btn ${q.mode === mode ? 'is-active' : ''}" data-quant-mode="${mode}">${modeTabLabels[mode]}</button>`).join('');
     const wbMode = `<div class="mode-seg wb-mode-tabs"><button class="mode-btn ${q.wbMode === 'batch' ? 'is-active' : ''}" data-wb-measure-mode="batch">波峰批量测多条带</button><button class="mode-btn ${q.wbMode === 'single' ? 'is-active' : ''}" data-wb-measure-mode="single">单框精测</button><button class="mode-btn" type="button" data-action="nb-back-notebook">← 返回一页式记录本</button></div>`;
+    const maxBitVal = image?.summary?.bitDepth === 16 ? 65535 : 255;
     const params = q.mode === 'wb' ? `<label class="param-control">背景均值<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-background" type="number" step="any" value="${esc(q.backgroundMean)}"></label><label class="param-control">内参积分密度<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-reference" type="number" step="any" value="${esc(q.referenceValue)}" placeholder="可留空"></label>` :
-      q.mode === 'wound' ? `<label class="param-control">识别方式<select class="work-select" id="quant-wound-method"><option value="polygon" ${q.woundMethod === 'polygon' ? 'selected' : ''}>多边形 ROI</option><option value="threshold" ${q.woundMethod === 'threshold' ? 'selected' : ''}>ImageJ 阈值识别空白区</option></select></label><label class="param-control">阈值下限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-low" type="number" min="0" max="${image?.summary?.bitDepth === 16 ? 65535 : 255}" value="${esc(q.thresholdLow)}"></label><label class="param-control">阈值上限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-high" type="number" min="0" max="${image?.summary?.bitDepth === 16 ? 65535 : 255}" value="${esc(q.thresholdHigh)}"></label>` :
-      q.mode === 'transwell' ? `<label class="param-control">阈值下限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-low" type="number" min="0" max="${image?.summary?.bitDepth === 16 ? 65535 : 255}" value="${esc(q.thresholdLow)}"></label><label class="param-control">阈值上限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-high" type="number" min="0" max="${image?.summary?.bitDepth === 16 ? 65535 : 255}" value="${esc(q.thresholdHigh)}"></label><label class="param-control">最小面积 px²<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-min-size" type="number" min="0" value="${esc(q.minSize)}"></label><label class="param-control">最大面积 px²<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-max-size" type="number" min="0" value="${esc(q.maxSize)}"></label>` :
-      `<label class="param-control">阳性阈值下限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-low" type="number" min="0" max="${image?.summary?.bitDepth === 16 ? 65535 : 255}" value="${esc(q.thresholdLow)}"></label><label class="param-control">阳性阈值上限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-high" type="number" min="0" max="${image?.summary?.bitDepth === 16 ? 65535 : 255}" value="${esc(q.thresholdHigh)}"></label><label class="param-control">比例尺 μm/px<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-pixel-width" type="number" min="0.000001" step="any" value="${esc(q.pixelWidth)}"></label>`;
+      q.mode === 'wound' ? `<label class="param-control is-full">识别方式<select class="work-select" id="quant-wound-method"><option value="polygon" ${q.woundMethod === 'polygon' ? 'selected' : ''}>多边形 ROI</option><option value="threshold" ${q.woundMethod === 'threshold' ? 'selected' : ''}>ImageJ 阈值识别空白区</option></select></label>
+        <label class="param-control">阈值下限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-low" type="number" min="0" max="${maxBitVal}" value="${esc(q.thresholdLow)}"></label>
+        <label class="param-control">阈值上限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-high" type="number" min="0" max="${maxBitVal}" value="${esc(q.thresholdHigh)}"></label>
+        <div class="w1-otsu-row">
+          <button type="button" class="btn btn-xs" id="btn-auto-otsu" data-action="quant-auto-otsu" ${image?.previewDataURL ? '' : 'disabled'}>Auto-Otsu 自动阈值</button>
+          <label class="w1-check-label"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="checkbox" id="quant-show-mask" ${q.showThresholdMask ? 'checked' : ''}>显示阈值掩膜</label>
+        </div>` :
+      q.mode === 'transwell' && q.transwellSubMode === 'stain_area' ? `<div class="param-control is-full tw-hsb-range-row"><span>色相 H (0–255)</span><div class="tw-hsb-pair"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="tw-hsb-hmin" type="number" min="0" max="255" value="${esc(q.hsbHueMin)}"><span>–</span><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="tw-hsb-hmax" type="number" min="0" max="255" value="${esc(q.hsbHueMax)}"></div></div>
+        <div class="param-control is-full tw-hsb-range-row"><span>饱和度 S (0–255)</span><div class="tw-hsb-pair"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="tw-hsb-smin" type="number" min="0" max="255" value="${esc(q.hsbSatMin)}"><span>–</span><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="tw-hsb-smax" type="number" min="0" max="255" value="${esc(q.hsbSatMax)}"></div></div>
+        <div class="param-control is-full tw-hsb-range-row"><span>亮度 B (0–255)</span><div class="tw-hsb-pair"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="tw-hsb-bmin" type="number" min="0" max="255" value="${esc(q.hsbBriMin)}"><span>–</span><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="tw-hsb-bmax" type="number" min="0" max="255" value="${esc(q.hsbBriMax)}"></div></div>
+        <label class="param-control">去孔中值半径 px<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="tw-hsb-med" type="number" min="0" max="32" step="1" value="${esc(q.hsbMedianRadius)}"></label>
+        <label class="param-control">最小簇面积 px²<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="tw-hsb-minarea" type="number" min="0" step="100" value="${esc(q.hsbMinArea)}"></label>` :
+      q.mode === 'transwell' ? `<label class="param-control">阈值下限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-low" type="number" min="0" max="${maxBitVal}" value="${esc(q.thresholdLow)}"></label>
+        <label class="param-control">阈值上限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-high" type="number" min="0" max="${maxBitVal}" value="${esc(q.thresholdHigh)}"></label>
+        <div class="w1-otsu-row">
+          <button type="button" class="btn btn-xs" id="btn-auto-otsu" data-action="quant-auto-otsu" ${image?.previewDataURL ? '' : 'disabled'}>Auto-Otsu 自动阈值</button>
+          <label class="w1-check-label"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="checkbox" id="quant-watershed" ${q.watershed ? 'checked' : ''}>分水岭分离粘连</label>
+        </div>` :
+      `<label class="param-control is-full">主统计指标<select class="work-select" id="quant-if-metric">
+          <option value="positiveAreaPct" ${q.ifPrimaryMetric === 'positiveAreaPct' ? 'selected' : ''}>阳性面积占比 (%)</option>
+          <option value="positiveInsideMean" ${q.ifPrimaryMetric === 'positiveInsideMean' ? 'selected' : ''}>阳性平均强度 (MFI)</option>
+          <option value="aod" ${q.ifPrimaryMetric === 'aod' ? 'selected' : ''}>平均光密度 (AOD)</option>
+        </select></label>
+        <label class="param-control">阳性阈值下限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-low" type="number" min="0" max="${maxBitVal}" value="${esc(q.thresholdLow)}"></label>
+        <label class="param-control">阳性阈值上限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-high" type="number" min="0" max="${maxBitVal}" value="${esc(q.thresholdHigh)}"></label>
+        <div class="param-control is-full" style="justify-content:flex-end"><button type="button" class="btn btn-xs" id="btn-auto-otsu" data-action="quant-auto-otsu" ${image?.previewDataURL ? '' : 'disabled'}>Auto-Otsu 自动阈值</button></div>
+        <div class="param-control is-full">画布视图<div class="w1-if-view-seg" role="group" aria-label="IF-IHC 画布视图">
+          <button type="button" class="${q.ifViewMode === 'channel_mask' ? 'is-active' : ''}" data-if-view="channel_mask">单通道 + 掩膜</button>
+          <button type="button" class="${q.ifViewMode === 'channel_only' ? 'is-active' : ''}" data-if-view="channel_only">仅单通道</button>
+          <button type="button" class="${q.ifViewMode === 'original_rgb' ? 'is-active' : ''}" data-if-view="original_rgb">原图 RGB 参照</button>
+        </div></div>`;
     const profile = q.profile;
     const profileControls = q.mode === 'wb' && q.wbMode === 'batch' ? `<section class="work-card profile-card"><div class="work-row profile-head"><div><h3 class="work-title">ImageJ Gel Lane Profile · Peak AUC</h3><p class="work-muted">${profile ? `${profile.peakCount} 个候选波峰 · ${esc(profile.axis)} 轴 · ${esc(profile.baseline)} 基线` : '默认反相：白底黑条带转为黑底高峰。拖框或全图扫峰。'}</p></div><div class="work-actions"><button class="btn" data-action="profile-scan">一键全图扫峰</button><button class="btn btn-primary" id="profile-write" data-action="profile-write" ${!profile?.bands?.length ? 'disabled' : ''}>批量写入全部选中波峰（${profile?.bands?.filter(b => b.included !== false).length || 0} 条）</button></div></div>
       <div class="profile-options"><label>条带极性<select id="profile-polarity" class="work-select"><option value="dark_bands" ${q.polarity === 'dark_bands' ? 'selected' : ''}>白底黑条带 · 反相 255−灰度</option><option value="bright_bands" ${q.polarity === 'bright_bands' ? 'selected' : ''}>黑底白条带 · 正向灰度</option></select></label><label>主轴<select id="profile-axis" class="work-select"><option value="auto" ${q.profileAxis === 'auto' ? 'selected' : ''}>按选框自动</option><option value="x" ${q.profileAxis === 'x' ? 'selected' : ''}>横向 · 按列均值</option><option value="y" ${q.profileAxis === 'y' ? 'selected' : ''}>纵向 · 按行均值</option></select></label><label>平滑<select id="profile-smoothing" class="work-select"><option value="1" ${q.smoothing === 1 ? 'selected' : ''}>关闭</option><option value="3" ${q.smoothing === 3 ? 'selected' : ''}>3 点</option><option value="5" ${q.smoothing === 5 ? 'selected' : ''}>5 点</option></select></label><label>灵敏度<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" id="profile-sensitivity" class="work-input" type="number" min="0" max="1" step="0.05" value="${esc(q.sensitivity)}"></label><label>最小突出度<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" id="profile-prominence" class="work-input" type="number" min="0" step="0.1" value="${esc(q.minProminence)}"></label><label>最小峰距 px<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" id="profile-distance" class="work-input" type="number" min="0" step="1" value="${esc(q.minPeakDistance)}"></label><label>封底基线<select id="profile-baseline" class="work-select"><option value="local" ${q.baseline === 'local' ? 'selected' : ''}>局部线性基线</option><option value="global_min" ${q.baseline === 'global_min' ? 'selected' : ''}>全局最低基线</option><option value="none" ${q.baseline === 'none' ? 'selected' : ''}>不扣基线</option></select></label></div>
@@ -3445,6 +4571,47 @@
       : (nonWb ? `<span class="ps5-mode-badge">当前模式：${esc(modeFullLabels[q.mode] || q.mode)} · 未选图</span>` : '');
     const roiUndoLen = (q.roiUndoStack || []).length;
     const hasRoiOrPts = !!(state.roi || (q.points || []).length);
+    const prevChanged = Math.abs(Number(q.previewBrightness ?? 1) - 1) > 1e-3 || Math.abs(Number(q.previewContrast ?? 1) - 1) > 1e-3 || !!q.previewInvert;
+    const filterActive = q.mode === 'transwell' && q.transwellSubMode !== 'stain_area' && (!!q.excludeEdges || !!q.transwellBrightCells || Number(q.minCircularity || 0) > 0);
+    const advTriggerBar = nonWb ? `<div class="q-adv-bar" id="q-adv-bar" role="group" aria-label="进阶设置二级菜单">
+      ${q.mode === 'transwell' && q.transwellSubMode !== 'stain_area' ? `<button type="button" class="q-adv-btn ${filterActive ? 'has-active' : ''}" id="btn-qpop-filter" data-qpop="filter" aria-haspopup="dialog" aria-expanded="false"><span>过滤</span><span class="q-adv-caret">▾</span></button>` : ''}
+      <button type="button" class="q-adv-btn ${q.calibrated ? 'has-active' : ''}" id="btn-qpop-scale" data-qpop="scale" aria-haspopup="dialog" aria-expanded="false"><span class="truncate">${q.calibrated ? `${Number(q.pixelWidth).toPrecision(4)} μm/px` : '标尺'}</span><span class="q-adv-caret">▾</span></button>
+      <button type="button" class="q-adv-btn ${prevChanged ? 'has-active' : ''}" id="btn-qpop-preview" data-qpop="preview" aria-haspopup="dialog" aria-expanded="false"><span>预览</span><span class="q-adv-caret">▾</span></button>
+    </div>` : '';
+    const advPopoversHtml = nonWb ? `${q.mode === 'transwell' && q.transwellSubMode !== 'stain_area' ? `<div class="ui-popover q-adv-popover" id="qpop-filter" role="dialog" aria-label="细胞颗粒过滤" hidden>
+      <div class="ui-pop-hd"><span>细胞颗粒过滤（ImageJ）</span></div>
+      <div class="quant-param-grid q-adv-pop-grid">
+        <label class="param-control">最小面积 px²<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-min-size" type="number" min="0" value="${esc(q.minSize)}"></label>
+        <label class="param-control">最大面积 px²<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-max-size" type="number" min="0" value="${esc(q.maxSize)}"></label>
+        <label class="param-control is-full">最小圆度 (0–1)<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-min-circ" type="number" min="0" max="1" step="0.05" value="${esc(q.minCircularity)}"></label>
+      </div>
+      <label class="w1-check-label" style="margin-top:6px"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="checkbox" id="quant-exclude-edges" ${q.excludeEdges ? 'checked' : ''}>排除裁边细胞（Exclude on edges）</label>
+      <label class="w1-check-label" style="margin-top:4px"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="checkbox" id="quant-transwell-bright" ${q.transwellBrightCells ? 'checked' : ''}>暗场/亮色细胞（黑底亮细胞）</label>
+    </div>` : ''}
+    <div class="ui-popover q-adv-popover" id="qpop-scale" role="dialog" aria-label="物理标尺校准" hidden>
+      <div class="ui-pop-hd"><span>物理标尺校准</span><span class="p1-cal-pill ${q.calibrated ? 'is-calibrated' : ''}" id="p1-cal-status">${q.calibrated ? `${Number(q.pixelWidth).toPrecision(4)} μm/px` : '仅像素 (px)'}</span></div>
+      <button type="button" class="btn btn-sm ${q.tool === 'scale-line' ? 'btn-primary is-active' : 'btn-primary'} q-adv-scale-cta" id="btn-scale-line" data-quant-tool="scale-line" ${image?.previewDataURL ? '' : 'disabled'} title="在左图显微镜标尺上拖出一条直线，输入已知长度即可自动换算 μm/px">📏 在左图画线量标尺</button>
+      <div class="ui-pop-sep"></div>
+      <div class="p1-cal-controls">
+        <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input p1-cal-input" id="quant-pixel-width" type="number" min="0.000001" step="any" value="${esc(q.pixelWidth)}" aria-label="比例尺 μm/px" title="手动输入 μm/px">
+        <span class="work-muted" style="font-size:11px;white-space:nowrap">μm/px</span>
+        <button type="button" class="btn btn-xs" id="btn-quant-calibrate" data-action="quant-calibrate" ${image?.previewDataURL ? '' : 'disabled'}>应用</button>
+        ${q.calibrated ? `<button type="button" class="btn btn-xs btn-ghost" id="btn-quant-cal-clear" data-action="quant-cal-clear" title="恢复仅像素模式">清除</button>` : ''}
+      </div>
+    </div>
+    <div class="ui-popover q-adv-popover" id="qpop-preview" role="dialog" aria-label="纯预览显示调节" hidden>
+      <div class="ui-pop-hd"><span>纯预览调节</span><button type="button" class="btn btn-xs" id="btn-nonwb-preview-reset" data-action="nonwb-preview-reset">重置</button></div>
+      <div class="p1-preview-body">
+        <label class="p1-preview-row"><span>亮度</span><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="range" id="nonwb-preview-brightness" min="0.5" max="2.0" step="0.05" value="${Number(q.previewBrightness ?? 1.0).toFixed(2)}"><span class="mono" id="nonwb-pb-val">${Math.round(Number(q.previewBrightness ?? 1.0) * 100)}%</span></label>
+        <label class="p1-preview-row"><span>对比度</span><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="range" id="nonwb-preview-contrast" min="0.5" max="2.0" step="0.05" value="${Number(q.previewContrast ?? 1.0).toFixed(2)}"><span class="mono" id="nonwb-pc-val">${Math.round(Number(q.previewContrast ?? 1.0) * 100)}%</span></label>
+        <label class="w1-check-label"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="checkbox" id="nonwb-preview-invert" ${q.previewInvert ? 'checked' : ''}>反相显示 (Invert LUT)</label>
+        <div class="work-muted" style="font-size:10.5px">仅视觉预览，不改变 ImageJ 原图定量</div>
+      </div>
+    </div>` : '';
+    const twSubmodeSeg = q.mode === 'transwell' ? `<div class="mode-seg tw-submode-seg" role="tablist" aria-label="Transwell 定量方式">
+      <button type="button" class="mode-btn ${q.transwellSubMode !== 'stain_area' ? 'is-active' : ''}" id="btn-tw-mode-count" data-tw-submode="count">单细胞计数</button>
+      <button type="button" class="mode-btn ${q.transwellSubMode === 'stain_area' ? 'is-active' : ''}" id="btn-tw-mode-stain" data-tw-submode="stain_area">结晶紫面积 %</button>
+    </div>` : '';
     const sideParamsPanel = nonWb ? `<aside class="ps5-side-params" id="non-wb-params-panel">
       <div class="ps5-roi-actions-bar">
         <strong style="font-size:13px">${esc(modeFullLabels[q.mode] || q.mode)}参数</strong>
@@ -3453,21 +4620,40 @@
           <button type="button" class="btn btn-sm" id="btn-roi-reset" data-action="roi-reset" ${hasRoiOrPts ? '' : 'disabled'}>重置测区</button>
         </div>
       </div>
+      ${twSubmodeSeg}
       <div class="quant-param-grid">${params}</div>
-      <div class="work-actions" style="margin-top:12px;flex-wrap:wrap">
-        <button class="btn btn-primary" data-action="quant-measure" ${image?.previewDataURL ? '' : 'disabled'}>${q.mode === 'wound' ? '计算划痕面积与愈合率' : q.mode === 'transwell' ? '保存当前视野计数' : '测量 ROI 并追加记录'}</button>
-        ${q.mode === 'transwell' ? '<button class="btn" data-action="quant-auto-count" ' + (image?.previewDataURL ? '' : 'disabled') + '>ImageJ 一键数细胞</button>' : ''}
-        ${q.mode === 'if_ihc' ? '<button class="btn" data-action="quant-calibrate" ' + (image?.previewDataURL ? '' : 'disabled') + '>应用比例尺标定</button>' : ''}
+      ${advTriggerBar}
+      ${advPopoversHtml}
+      <div class="work-actions" style="margin-top:8px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-sm" data-action="quant-measure" ${image?.previewDataURL ? '' : 'disabled'}>${q.mode === 'wound' ? '计算划痕面积与愈合率' : q.mode === 'transwell' ? (q.transwellSubMode === 'stain_area' ? '保存结晶紫面积 %' : '保存当前视野计数') : '测量 ROI 并追加记录'}</button>
+        ${q.mode === 'transwell' && q.transwellSubMode === 'stain_area' ? '<button class="btn btn-sm" id="btn-tw-hsb-refresh" data-action="tw-hsb-refresh" ' + (image?.previewDataURL ? '' : 'disabled') + '>刷新 HSB 掩膜</button>' : (q.mode === 'transwell' ? '<button class="btn btn-sm" data-action="quant-auto-count" ' + (image?.previewDataURL ? '' : 'disabled') + '>ImageJ 一键数细胞</button>' : '')}
       </div>
-      <p class="status-line">${q.mode === 'wound' ? '分别测完 0h 与 24h 后自动配对计算愈合率。' : '提示：调参时左图保持同屏可见；测量记录先入草稿，不修改原图。'}</p>
+      <div class="w1-live-card" id="w1-live-card">${nonWbLiveCardInnerHtml()}</div>
+      <p class="status-line">${q.mode === 'wound' ? '支持先测 24h 后补测 0h，系统自动双向回算同组愈合率。' : '提示：调参时左图保持同屏可见；测量记录先入草稿，不修改原图。'}</p>
     </aside>` : '';
-    const content = `<div class="work-content"><div class="quant-head"><div class="mode-seg">${modeTabs}</div><span class="pill p-info">ImageJ1 1.54p · 离线分析</span></div>
-      <div class="quant-meta-bar"><label class="meta-field">图像 ${fileSelect('wb-image-select', images, image?.path || '', 'image-select', nonWb ? '— 请选择图片 —' : '')}</label><button class="btn btn-sm" data-action="import-images">导入图片…</button><label class="meta-field">分组 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-group" value="${esc(q.group)}"></label><label class="meta-field">样本/视野 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-sample" value="${esc(q.sample)}"></label><label class="meta-field">时间点 <select id="quant-timepoint" class="work-select">${options(['0h','12h','24h','48h'], q.timepoint)}</select></label><label class="meta-field">通道 <select id="quant-channel" class="work-select">${options(['gray','r','g','b'], q.channel, {gray:'灰阶',r:'R',g:'G',b:'B'})}</select></label></div>${wbBlotBar}
-      <div class="image-layout${nonWb ? ' is-side-by-side' : ''}"><section class="work-card image-work-card"><div class="work-row"><div><h2 class="work-title">${modeLabels[q.mode]}</h2><p class="work-muted">${esc(image?.path || '尚未选择')} · 原图 SHA-256 ${esc(image?.originalSha256 || '—')}</p></div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${q.mode === 'wb' ? wbMode : modeHeaderBadge}</div></div>${preview}
-        ${nonWb ? `<div class="ps5-roi-cue"><span>拖出测区 → 拖角微调（手柄热区已放大）→ 点右侧执行测量</span>${image?.previewDataURL ? `<span>${state.roi ? `当前测区：${state.roi.width} × ${state.roi.height} px` : '未框选时将按整图或已点多边形测算'}</span>` : ''}</div>` : ''}
+    const timepointField = q.mode === 'wound'
+      ? `<label class="meta-field">时间点 <select id="quant-timepoint" class="work-select">${options(['0h','12h','24h','48h'], q.timepoint)}</select></label>` : '';
+    const imgInfoChip = nonWb ? `<button type="button" class="q-imginfo-chip" id="btn-img-info" data-qpop="imginfo" aria-haspopup="dialog" aria-expanded="false" title="${esc(image?.path || '尚未选择图片')}${image?.originalSha256 ? ' · SHA-256: ' + image.originalSha256 : ''}">原图只读 · 信息 ▾</button>` : '';
+    const imgInfoPop = nonWb ? `<div class="ui-popover q-imginfo-popover" id="qpop-imginfo" role="dialog" aria-label="原图只读与指纹信息" hidden>
+      <div class="ui-pop-hd"><span>原图只读溯源</span><span class="pill p-info">仅读取不改原件</span></div>
+      <div class="q-imginfo-grid">
+        <div class="q-imginfo-row"><span class="q-imginfo-k">文件</span><span class="q-imginfo-v">${esc(image?.path || '尚未选择')}</span></div>
+        ${image?.width ? `<div class="q-imginfo-row"><span class="q-imginfo-k">尺寸</span><span class="q-imginfo-v mono">${image.width} × ${image.height} px · 旋转 ${Number(q.rotationDeg).toFixed(1)}°</span></div>` : ''}
+        <div class="q-imginfo-row"><span class="q-imginfo-k">SHA-256</span><span class="q-imginfo-v mono copy-text">${esc(image?.originalSha256 || '—')}</span></div>
+        ${image?.precisionLimit ? `<div class="q-imginfo-row"><span class="q-imginfo-k">精度</span><span class="q-imginfo-v">${esc(image.precisionLimit)}</span></div>` : ''}
+      </div>
+    </div>` : '';
+    const spatialSingleCue = nonWb
+      ? `<div class="status-line ps5-roi-cue-inline"><span>拖出测区 / 拖角微调 → 点右侧执行测量</span><span>${image?.previewDataURL ? (state.roi ? `测区 ${state.roi.width}×${state.roi.height} px` : '未框选时按整图或多边形测算') : '请先在上方选择或导入图片'} · ${Number(q.rotationDeg).toFixed(1)}°${image?.precisionLimit ? ' · ' + esc(image.precisionLimit) : ''}</span></div>`
+      : '';
+    const content = `<div class="work-content"><div class="quant-head"><div class="mode-seg">${modeTabs}</div><div class="quant-head-right">${imgInfoChip}<span class="pill p-info">ImageJ1 1.54p · 离线分析</span></div></div>
+      ${imgInfoPop}
+      <div class="quant-meta-bar"><label class="meta-field">图像 ${fileSelect('wb-image-select', images, image?.path || '', 'image-select', nonWb ? '— 请选择图片 —' : '')}</label><button class="btn btn-sm" data-action="import-images">导入图片…</button><label class="meta-field">分组 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-group" value="${esc(q.group)}"></label><label class="meta-field">样本/视野 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-sample" value="${esc(q.sample)}"></label>${timepointField}<label class="meta-field">通道 <select id="quant-channel" class="work-select">${options(['gray','r','g','b'], q.channel, {gray:'灰阶',r:'R',g:'G',b:'B'})}</select></label></div>${wbBlotBar}
+      <div class="image-layout${nonWb ? ' is-side-by-side' : ''}"><section class="work-card image-work-card${nonWb ? ' is-spatial-slim' : ''}">${nonWb ? '' : `<div class="work-row"><div><h2 class="work-title">${modeLabels[q.mode]}</h2><p class="work-muted">${esc(image?.path || '尚未选择')} · 原图 SHA-256 ${esc(image?.originalSha256 || '—')}</p></div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${wbMode}</div></div>`}${preview}
+        ${spatialSingleCue}
         ${q.mode === 'wb' && q.wbMode === 'single' ? `<div class="quant-param-grid">${params}</div><div class="work-actions"><button class="btn btn-primary" data-action="quant-measure" ${image?.previewDataURL ? '' : 'disabled'}>单框精测并追加记录</button></div>` : ''}
-        <div class="status-line">拖动画布创建大选框；当前图像为从原图一次性派生的 ${Number(q.rotationDeg).toFixed(1)}° 预览。${esc(image?.precisionLimit || '')}</div></section>
-      ${sideParamsPanel}${profileControls}<section class="work-card result-work-card">${measurementResults()}</section></div>${wbConflictModalHtml()}${wbPairModalHtml()}</div>`;
+        ${nonWb ? '' : `<div class="status-line">拖动画布创建大选框；当前图像为从原图一次性派生的 ${Number(q.rotationDeg).toFixed(1)}° 预览。${esc(image?.precisionLimit || '')}</div>`}</section>
+      ${nonWb ? `<div class="spatial-right-pane" id="spatial-right-pane">${sideParamsPanel}<section class="work-card result-work-card is-spatial-result">${measurementResults()}</section></div>` : `${sideParamsPanel}${profileControls}<section class="work-card result-work-card">${measurementResults()}</section>`}</div>${wbConflictModalHtml()}${wbPairModalHtml()}</div>`;
     // Keep the live stepper and any text being typed during the RPC.
     const stage = $('stage');
     if (keepToolbar && stage.querySelector?.('.canvas-hud')) {
@@ -3506,7 +4692,23 @@
       }).join('')}</tr>`).join('')}
       </tbody></table></div>`;
   }
-  const prism = window.createPrism({state, beginDrag, call, esc, $, render, showError, errorText, configureStats, toast});
+  const prism = window.createPrism({state, beginDrag, call, esc, $, render, showError, errorText, configureStats, toast, onShellChange: updateShell});
+  const cck8 = typeof window.createCck8Controller === 'function' ? window.createCck8Controller({
+    call,
+    request,
+    render,
+    toast,
+    showError,
+    isNative: () => Boolean(typeof window !== 'undefined' && window.webkit?.messageHandlers?.labarchive),
+    onProjectUpdated: proj => { if (proj?.projectId) { state.project = proj; state.files = proj.files || state.files; } },
+    openPrismResult: async out => {
+      state.scene = 'data';
+      state.project = await call('project.summary').catch(() => state.project);
+      await prism.openTarget(out.graphId ? 'graph' : 'table', out.graphId || out.tableId, out.workspace);
+      render();
+      toast(`已生成 Prism 数据表与图表：${out.tableName || 'CCK-8'}`);
+    },
+  }) : null;
   function renderData() {
     prism.render(legacyData);
   }
@@ -3528,7 +4730,7 @@
       ${(stats.options?.timepoints || []).length ? `<label>时间点 <select class="work-select" id="stats-timepoint">${options(stats.options.timepoints, stats.timepoint)}</select></label>` : ''}
       ${(stats.options?.channels || []).length > 1 ? `<label>通道 <select class="work-select" id="stats-channel">${options(stats.options.channels, stats.selection?.channel)}</select></label>` : ''}</div>` :
       `<div class="work-row" style="margin-top:10px"><label>工作簿 <select class="work-select" id="grid-role"><option value="experiment" ${state.gridRole === 'experiment' ? 'selected' : ''}>实验组工作簿</option><option value="control" ${state.gridRole === 'control' ? 'selected' : ''}>对照组工作簿</option></select></label>${fileSelect('grid-file', books, state.grid?.path, 'grid-file')}</div>`;
-    const inputGrid = imageSource ? quantRowsHtml((state.grid?.rows || []).filter(row => row.cells?.F?.value && row.cells?.A?.value)) : gridHtml(state.grid, state.gridRole);
+    const inputGrid = imageSource ? quantRowsHtml(quantImageRows(state.grid?.rows || [])) : gridHtml(state.grid, state.gridRole);
     const groups = (stats.groups || []).map(group => `<div class="metric-card"><div class="metric-label">${esc(group.name)} · n=${esc(group.n)}</div><div class="metric-value copy-text">${fmt(group.mean)} ± ${fmt(group.sd)}</div></div>`).join('');
     const anova = result.anova || {};
     const comparisons = result.multipleComparisons?.comparisons || [];
@@ -3558,21 +4760,81 @@
         return v < 0.0001 ? 'P < 0.0001' : `P = ${v.toFixed(4)}`;
       });
   }
+  const drawerFocusState = { activeBackdrop: null, activeDrawer: null, previouslyFocused: null };
+  function getDrawerFocusables(container) {
+    if (!container?.querySelectorAll) return [];
+    const sel = 'button:not([disabled]):not([hidden]), [href], input:not([disabled]):not([hidden]), select:not([disabled]):not([hidden]), textarea:not([disabled]):not([hidden]), [tabindex]:not([tabindex="-1"])';
+    return Array.from(container.querySelectorAll(sel)).filter(el => {
+      if (el.hidden || el.closest?.('[hidden]')) return false;
+      if (typeof el.getBoundingClientRect === 'function' && typeof window !== 'undefined' && window.navigator) {
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 && r.height === 0) return false;
+      }
+      return true;
+    });
+  }
+  function activateDrawerFocus(bgEl, drawerEl, fallbackTrigger = null) {
+    const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+    if (!drawerFocusState.activeBackdrop) {
+      const candidate = (activeEl && activeEl !== document.body && !drawerEl?.contains?.(activeEl))
+        ? activeEl : (fallbackTrigger || null);
+      drawerFocusState.previouslyFocused = candidate;
+    }
+    drawerFocusState.activeBackdrop = bgEl;
+    drawerFocusState.activeDrawer = drawerEl;
+    const focusables = getDrawerFocusables(drawerEl);
+    (focusables[0] || drawerEl)?.focus?.();
+  }
+  function releaseDrawerFocus(bgEl, restoreFocus = true) {
+    if (drawerFocusState.activeBackdrop !== bgEl) return;
+    const prev = drawerFocusState.previouslyFocused;
+    drawerFocusState.activeBackdrop = null;
+    drawerFocusState.activeDrawer = null;
+    drawerFocusState.previouslyFocused = null;
+    if (restoreFocus && prev && prev.isConnected !== false && typeof prev.focus === 'function') {
+      prev.focus();
+    }
+  }
+  function trapDrawerTab(event) {
+    const bg = drawerFocusState.activeBackdrop;
+    const drawer = drawerFocusState.activeDrawer;
+    if (!bg || bg.hidden || !drawer) return false;
+    const focusables = getDrawerFocusables(drawer);
+    if (!focusables.length) return false;
+    const first = focusables[0], last = focusables[focusables.length - 1];
+    const cur = typeof document !== 'undefined' ? document.activeElement : null;
+    if (event.shiftKey) {
+      if (cur === first || !drawer.contains?.(cur)) {
+        event.preventDefault();
+        last.focus?.();
+        return true;
+      }
+    } else {
+      if (cur === last || !drawer.contains?.(cur)) {
+        event.preventDefault();
+        first.focus?.();
+        return true;
+      }
+    }
+    return false;
+  }
   function openCloudDrawer() {
-    closeUpdaterDrawer();
-    const bg = $('cloud-drawer-bg');
+    closeUpdaterDrawer({ restoreFocus: false });
+    const bg = $('cloud-drawer-bg'), drawer = $('cloud-drawer');
     if (!bg) return;
     bg.hidden = false;
+    activateDrawerFocus(bg, drawer, $('cloud-badge'));
     cloudStatus($('cloud-panel'));
-    $('btn-cloud-close')?.focus?.();
   }
-  function closeCloudDrawer() {
+  function closeCloudDrawer(opts = {}) {
     const bg = $('cloud-drawer-bg');
-    if (bg) bg.hidden = true;
+    if (!bg || bg.hidden) return;
+    bg.hidden = true;
+    releaseDrawerFocus(bg, opts.restoreFocus !== false);
   }
   const updaterState = {
-    currentVersion: '0.6.3',
-    build: '42',
+    currentVersion: '0.8.2',
+    build: '51',
     prefs: { autoCheckOnLaunch: true, skippedVersion: '', lastCheckedAt: null, lastKnownVersion: '' },
     lastCheck: null,
     phase: 'idle', // idle | checking | available | current | downloading | verifying | installing | offline | error
@@ -3821,12 +5083,43 @@
       panel.appendChild(c);
     }
 
-    // 3. Sync static preferences footer checkbox
+    // 3. Security & rollback trust summary card
+    const trustCard = updEl('section', 'ps63-upd-card w3-upd-trust-card');
+    trustCard.id = 'updater-trust-card';
+    trustCard.appendChild(updEl('div', 'w3-upd-trust-title', '安全校验与回滚保障'));
+    const trustList = updEl('ul', 'w3-upd-trust-list');
+    [
+      ['SHA-256 指纹与签名核验', '安装包仅从官方 GitHub Releases 获取，校验不通过自动清除损坏文件。'],
+      ['旧版自动备份与原子回滚', '切换前自动备份当前版本副本，若新版启动异常将自动恢复旧版。'],
+      ['离线静默检查不打扰', '无网络或受代理限制时启动检查静默跳过，本地定量与作图全程离线可用。'],
+    ].forEach(([headTxt, descTxt]) => {
+      const li = updEl('li', 'w3-upd-trust-item');
+      li.appendChild(updEl('strong', '', headTxt));
+      li.appendChild(updEl('span', '', descTxt));
+      trustList.appendChild(li);
+    });
+    trustCard.appendChild(trustList);
+    trustCard.appendChild(updEl('div', 'w3-upd-trust-foot', '发布通道：GitHub Releases（HTTPS 校验 · 代码签名 · 原子交换）'));
+    panel.appendChild(trustCard);
+
+    // 4. Sync static preferences footer checkbox
     const autoChk = $('updater-auto-check');
     if (autoChk) autoChk.checked = updaterState.prefs?.autoCheckOnLaunch !== false;
+    // Keep keyboard focus inside the updater drawer if a re-render replaced the focused control.
+    const updBg = $('updater-drawer-bg'), updDrawer = $('updater-drawer');
+    if (updBg && !updBg.hidden && updDrawer) {
+      const cur = typeof document !== 'undefined' ? document.activeElement : null;
+      if (!cur || cur === document.body || !updDrawer.contains?.(cur)) {
+        const focusables = getDrawerFocusables(updDrawer);
+        (focusables[0] || updDrawer)?.focus?.();
+      }
+    }
   }
+  let updaterActionEpoch = 0;
+  const UPDATER_BUSY_PHASES = new Set(['checking', 'downloading', 'verifying', 'installing']);
   window.__labUpdaterProgress = evt => {
     if (!evt || typeof evt !== 'object') return;
+    ++updaterActionEpoch;
     updaterState.progress = {
       phase: evt.phase || 'download',
       bytesReceived: Number(evt.bytesReceived || 0),
@@ -3845,15 +5138,20 @@
     if (!fill && !$('updater-drawer-bg')?.hidden) updRenderPanel();
   };
   async function updaterRefreshStatus() {
+    const startEpoch = updaterActionEpoch;
     try {
       const st = await request('updater.status');
       if (st?.currentVersion) updaterState.currentVersion = st.currentVersion;
       if (st?.build) updaterState.build = String(st.build);
       if (st?.prefs) updaterState.prefs = { ...updaterState.prefs, ...st.prefs };
+      // Never let a stale status poll clobber an active user-initiated check/download/cancel/skip transition.
+      if (startEpoch !== updaterActionEpoch || UPDATER_BUSY_PHASES.has(updaterState.phase)) {
+        return st;
+      }
       if (st?.lastCheck) updaterState.lastCheck = st.lastCheck;
       if (st?.state === 'available' && st?.lastCheck?.updateAvailable) updaterState.phase = 'available';
       else if (st?.state === 'current') updaterState.phase = 'current';
-      else if (st?.state === 'checking' || st?.state === 'downloading' || st?.state === 'verifying' || st?.state === 'installing') updaterState.phase = st.state;
+      else if (UPDATER_BUSY_PHASES.has(st?.state)) updaterState.phase = st.state;
       updRenderPanel();
       return st;
     } catch (_) {
@@ -3861,7 +5159,8 @@
     }
   }
   async function updaterCheckNow({ silent = false } = {}) {
-    if (['checking', 'downloading', 'verifying', 'installing'].includes(updaterState.phase)) return null;
+    if (UPDATER_BUSY_PHASES.has(updaterState.phase)) return null;
+    ++updaterActionEpoch;
     if (!silent) {
       updaterState.phase = 'checking';
       updaterState.errorCode = '';
@@ -3917,6 +5216,7 @@
   }
   async function updaterStartDownload() {
     if (!updaterState.lastCheck?.updateAvailable) return;
+    ++updaterActionEpoch;
     updaterState.phase = 'downloading';
     updaterState.progress = { phase: 'download', bytesReceived: 0, totalBytes: Number(updaterState.lastCheck?.size || 0), percent: 0 };
     updaterState.errorCode = '';
@@ -3949,12 +5249,14 @@
     }
   }
   async function updaterCancelDownload() {
+    ++updaterActionEpoch;
     try { await request('host.updaterCancel'); } catch (_) {}
     updaterState.phase = updaterState.lastCheck?.updateAvailable ? 'available' : 'idle';
     updRenderPanel();
     toast('已取消下载');
   }
   async function updaterSkipVersion(ver) {
+    ++updaterActionEpoch;
     try {
       const saved = await request('updater.prefs', { skippedVersion: ver || '' });
       updaterState.prefs = { ...updaterState.prefs, ...saved };
@@ -3973,17 +5275,19 @@
     }
   }
   function openUpdaterDrawer() {
-    closeCloudDrawer();
-    const bg = $('updater-drawer-bg');
+    closeCloudDrawer({ restoreFocus: false });
+    const bg = $('updater-drawer-bg'), drawer = $('updater-drawer');
     if (!bg) return;
     bg.hidden = false;
     updRenderPanel();
+    activateDrawerFocus(bg, drawer, $('btn-update'));
     updaterRefreshStatus();
-    $('btn-updater-close')?.focus?.();
   }
-  function closeUpdaterDrawer() {
+  function closeUpdaterDrawer(opts = {}) {
     const bg = $('updater-drawer-bg');
-    if (bg) bg.hidden = true;
+    if (!bg || bg.hidden) return;
+    bg.hidden = true;
+    releaseDrawerFocus(bg, opts.restoreFocus !== false);
   }
   async function updaterSilentLaunchCheck() {
     const st = await updaterRefreshStatus();
@@ -3991,13 +5295,37 @@
     if (st.state && st.state !== 'idle' && st.state !== 'current') return;
     await updaterCheckNow({ silent: true });
   }
+  function sanitizeCloudErrorMessage(err) {
+    const raw = typeof err === 'string' ? err : String(err?.message || '');
+    if (!raw.trim() || /TypeError|ReferenceError|SyntaxError|Cannot read propert|undefined is not|null is not/i.test(raw)) {
+      return '读取云同步状态时遇到数据格式异常，本地项目数据安全无损，请点击重新检测。';
+    }
+    return raw;
+  }
   async function cloudStatus(panel) {
     const badge = $('cloud-badge'), project = state.project?.projectPath;
     if (!badge || !project) return;
+    const keepFocusInDrawer = () => {
+      const drawer = $('cloud-drawer'), bg = $('cloud-drawer-bg');
+      if (!drawer || !bg || bg.hidden) return;
+      const cur = typeof document !== 'undefined' ? document.activeElement : null;
+      if (!cur || cur === document.body || !drawer.contains?.(cur)) {
+        const focusables = getDrawerFocusables(drawer);
+        (focusables[0] || drawer)?.focus?.();
+      }
+    };
     try {
-      const s = await request('cloud.status');
+      const raw = await request('cloud.status');
       if (project !== state.project?.projectPath) return;
-      const cfg = s.webdav, warnings = s.conflicts.length + s.placeholders.length;
+      if (!raw || typeof raw !== 'object' || (!('provider' in raw) && !('webdav' in raw) && !('conflicts' in raw))) {
+        throw new Error('云同步状态返回格式不完整');
+      }
+      const s = raw;
+      const cfg = (s?.webdav && typeof s.webdav === 'object') ? s.webdav : {};
+      const conflicts = Array.isArray(s?.conflicts) ? s.conflicts : [];
+      const placeholders = Array.isArray(s?.placeholders) ? s.placeholders : [];
+      const providers = Array.isArray(s?.providers) ? s.providers : [];
+      const warnings = conflicts.length + placeholders.length;
       badge.classList?.toggle('is-warn', warnings > 0);
       badge.textContent = warnings ? `☁️ 云同步 · 冲突(${warnings})` : (s.provider ? `☁️ ${s.provider}` : (cfg.url ? '☁️ WebDAV' : '☁️ 云同步'));
       badge.title = '打开云同步与备份抽屉';
@@ -4005,52 +5333,62 @@
       const button = (id, label, primary = false) => `<button type="button" class="btn ${primary?'btn-primary':''}" data-cloud="${id}">${label}</button>`;
       panel.innerHTML = `<section class="work-card">
         <div class="work-row"><h3 class="work-title">系统云盘</h3>${button('refresh','重新检测')}</div>
-        <p>${esc(s.provider || '项目位于本机')} · ${s.conflicts.length} 个冲突副本 · ${s.placeholders.length} 个待下载</p>
-        <div class="file-list">${s.conflicts.map(p=>`<div>${esc(p)}</div>`).join('')}
-        ${s.placeholders.map((p,i)=>`<div>${esc(p)} ${button('hydrate-'+i,'请求下载')}</div>`).join('')}</div>
+        <p>${esc(s.provider || '项目位于本机')} · ${conflicts.length} 个冲突副本 · ${placeholders.length} 个待下载</p>
+        <div class="file-list">${conflicts.map(p=>`<div>${esc(p)}</div>`).join('')}
+        ${placeholders.map((p,i)=>`<div>${esc(p)} ${button('hydrate-'+i,'请求下载')}</div>`).join('')}</div>
         <p class="work-muted">由云盘客户端自动同步。复制后会完整保留本机原件作备份，下次请直接打开云盘里的新项目文件夹继续工作。</p>
-        ${s.providers.length ? `<select aria-label="目标云盘">${s.providers.map(d=>`<option value="${esc(d.path)}">${esc(d.name)}</option>`).join('')}</select> ${button('copy','复制到云盘')}` : '未检测到云盘，请先在系统中登录云盘客户端。'}
+        ${providers.length ? `<select aria-label="目标云盘">${providers.map(d=>`<option value="${esc(d?.path || '')}">${esc(d?.name || d?.path || '云盘')}</option>`).join('')}</select> ${button('copy','复制到云盘')}` : '未检测到云盘，请先在系统中登录云盘客户端。'}
         </section><section class="work-card"><h3 class="work-title">WebDAV 手动同步</h3>
         <p class="work-muted">使用项目专属目录。密码只存入本机钥匙串。局域网 HTTP 会明文传输，请优先使用 HTTPS。</p>
-        <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="服务器地址" placeholder="https://服务器/项目/" value="${esc(cfg.url||'')}">
-        <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="用户名" placeholder="用户名" value="${esc(cfg.username||'')}">
-        <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="密码" type="password" placeholder="密码">
+        <div class="w3-field-group"><label class="w3-field-label" for="cloud-webdav-url">WebDAV 地址</label><input id="cloud-webdav-url" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="服务器地址" placeholder="https://服务器/项目/" value="${esc(cfg.url||'')}"></div>
+        <div class="w3-field-group"><label class="w3-field-label" for="cloud-webdav-user">用户名</label><input id="cloud-webdav-user" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="用户名" placeholder="用户名" value="${esc(cfg.username||'')}"></div>
+        <div class="w3-field-group"><label class="w3-field-label" for="cloud-webdav-pass">密码</label><div class="w3-pass-wrap"><input id="cloud-webdav-pass" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="密码" type="password" placeholder="仅存入本机钥匙串"><button type="button" class="btn btn-ghost btn-xs w3-pass-toggle" id="btn-cloud-pass-toggle" data-cloud-pass-toggle="1" aria-pressed="false" aria-label="显示密码">显示</button></div></div>
         <div class="work-actions">${button('test','测试连接')}${button('configure','验证并保存')}${cfg.url ? button('forget','移除配置') : ''}</div>
         <p>${cfg.lastSync ? '上次同步 '+new Date(cfg.lastSync*1000).toLocaleString() : '尚未同步'} · 冲突时保留本地并另存远端副本</p>
         <div class="work-actions"><select id="cloud-mode" aria-label="同步方向"><option value="both">双向同步</option><option value="push">仅推送</option><option value="pull">仅拉取</option></select>
         ${button('preview','预览变更')}${button('sync','执行同步',true)}</div></section>
         <pre role="status" style="grid-column:1/-1;white-space:pre-wrap;overflow-wrap:anywhere"></pre>`;
       const out = panel.querySelector('pre'), mode = $('cloud-mode');
-      const [url, username, password] = panel.querySelectorAll('input');
+      const url = $('cloud-webdav-url'), username = $('cloud-webdav-user'), password = $('cloud-webdav-pass');
       const run = panel.querySelector('[data-cloud="sync"]'), preview = panel.querySelector('[data-cloud="preview"]');
       let token;
       const reset = () => {
         token = null;
-        run.disabled = true;
-        preview.disabled = !cfg.url || cfg.url !== url.value || cfg.username !== username.value || !!password.value;
-        out.textContent = '';
+        if (run) run.disabled = true;
+        if (preview) preview.disabled = !cfg.url || cfg.url !== (url?.value || '') || cfg.username !== (username?.value || '') || !!(password?.value || '');
+        if (out) out.textContent = '';
       };
       panel.oninput = reset;
       reset();
+      keepFocusInDrawer();
       panel.onclick = async e => {
-        const op = e.target.closest('[data-cloud]')?.dataset.cloud;
+        const toggleBtn = e.target.closest?.('[data-cloud-pass-toggle]');
+        if (toggleBtn && password) {
+          const showing = password.type === 'password';
+          password.type = showing ? 'text' : 'password';
+          toggleBtn.textContent = showing ? '隐藏' : '显示';
+          toggleBtn.setAttribute('aria-pressed', String(showing));
+          toggleBtn.setAttribute('aria-label', showing ? '隐藏密码' : '显示密码');
+          return;
+        }
+        const op = e.target.closest?.('[data-cloud]')?.dataset.cloud;
         if (!op || panel.inert || project !== state.project?.projectPath) return;
         panel.inert = true;
-        out.textContent = '正在处理…';
+        if (out) out.textContent = '正在处理…';
         try {
           let message = '';
           if (op === 'copy') {
             const result = await request('cloud.migrate', {destination:panel.querySelector('select').value});
             message = '已校验副本。复制后会完整保留本机原件作备份，下次请直接打开云盘里的新项目文件夹继续工作：'+result.path;
           } else if (op.startsWith('hydrate-')) {
-            await request('cloud.hydrate',{path:s.placeholders[Number(op.slice(8))]});
+            await request('cloud.hydrate',{path:placeholders[Number(op.slice(8))]});
             message = '已请求下载，稍后请重新检测。';
           } else if (op === 'test' || op === 'configure') {
             const params = {url:url.value, username:username.value, password:password.value};
             password.value = '';
             if (op === 'test') await request('cloud.webdav.test', params);
             else await request('cloud.webdav.configure', params);
-            if (op === 'test') { out.textContent = '连接成功'; return; }
+            if (op === 'test') { if (out) out.textContent = '连接成功'; return; }
             message = '配置已保存';
           } else if (op === 'forget') {
             await request('cloud.webdav.configure',{forget:true});
@@ -4059,21 +5397,38 @@
             const result = op === 'preview' ? await request('cloud.webdav.preview',{mode:mode.value})
               : await request('cloud.webdav.sync',{mode:mode.value,token});
             const labels = {push:'上传',pull:'下载',conflict:'另存冲突副本',skip:'跳过'};
-            const lines = result.changes.map(c=>labels[c.action]+'  '+(c.saved||c.path)).join('\n');
+            const changes = Array.isArray(result?.changes) ? result.changes : [];
+            const lines = changes.map(c=>(labels[c?.action]||c?.action||'变更')+'  '+(c?.saved||c?.path||'')).join('\n');
             if (op === 'preview') {
-              token = result.token;
-              run.disabled = false;
-              out.textContent = lines || '内容一致，可执行同步以记录基线。';
+              token = result?.token;
+              if (run) run.disabled = false;
+              if (out) out.textContent = lines || '内容一致，可执行同步以记录基线。';
               return;
             }
             message = '同步完成，下载后请重新打开项目。\n'+lines;
           }
           await cloudStatus(panel);
-          panel.querySelector('pre').textContent = message;
-        } catch (error) { reset(); out.textContent = error.message; }
+          const nextOut = panel.querySelector('pre');
+          if (nextOut) nextOut.textContent = message;
+        } catch (error) { reset(); if (out) out.textContent = sanitizeCloudErrorMessage(error); }
         finally { panel.inert = false; }
       };
-    } catch (error) { badge.textContent = '云盘检测失败'; if (panel) panel.textContent = error.message; }
+    } catch (error) {
+      badge.classList?.toggle('is-warn', true);
+      badge.textContent = '☁️ 云同步 · 检测失败';
+      if (panel?.isConnected) {
+        const msg = sanitizeCloudErrorMessage(error);
+        panel.innerHTML = `<section class="work-card w3-cloud-err-card" role="alert">
+          <h3 class="work-title">云同步状态暂时不可用</h3>
+          <p class="work-muted">${esc(msg)}</p>
+          <div class="work-actions"><button type="button" class="btn btn-sm" id="btn-cloud-retry" data-cloud-retry="1">重新检测</button></div>
+        </section>`;
+        panel.onclick = e => {
+          if (e.target.closest?.('[data-cloud-retry]')) cloudStatus(panel);
+        };
+        keepFocusInDrawer();
+      }
+    }
   }
 
   async function refreshAll() {
@@ -4124,6 +5479,15 @@
         state.dragging = { id: event.pointerId, resizeHandle: dir, startRoi, rect, startX: event.clientX, startY: event.clientY, currentX: event.clientX, currentY: event.clientY };
         return;
       }
+      if (state.quant.tool === 'scale-line') {
+        const pt = imagePoint(event);
+        if (!pt) return;
+        if (!beginDrag(event, frame, () => { state.dragging = null; })) return;
+        state.quant.scaleLine = { x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y, pixelLen: 0, popoverOpen: false, knownLength: state.quant.scaleLine?.knownLength ?? 100, unit: state.quant.scaleLine?.unit || 'um' };
+        state.dragging = { id: event.pointerId, scaleLineMode: true, rect, startX: event.clientX, startY: event.clientY, currentX: event.clientX, currentY: event.clientY, startPt: pt };
+        paintScaleLinePreview(pt.x, pt.y, pt.x, pt.y);
+        return;
+      }
       if (state.quant.mode === 'transwell' && ['add-point', 'del-point'].includes(state.quant.tool)) return;
       if (state.quant.mode === 'wound' && state.quant.tool === 'polygon') return;
       if (!beginDrag(event, frame, committed => {
@@ -4138,6 +5502,16 @@
       event.preventDefault();
       state.dragging.currentX = event.clientX;
       state.dragging.currentY = event.clientY;
+      if (state.dragging.scaleLineMode) {
+        const pt = imagePoint(event);
+        if (pt && state.quant.scaleLine) {
+          state.quant.scaleLine.x2 = pt.x;
+          state.quant.scaleLine.y2 = pt.y;
+          state.quant.scaleLine.pixelLen = Math.hypot(pt.x - state.quant.scaleLine.x1, pt.y - state.quant.scaleLine.y1);
+          paintScaleLinePreview(state.quant.scaleLine.x1, state.quant.scaleLine.y1, pt.x, pt.y);
+        }
+        return;
+      }
       if (state.dragging.resizeHandle) {
         const d = state.dragging, r = d.rect, geometry = imagePreviewGeometry(), ov = $('roi-overlay');
         if (ov && r.width > 0 && r.height > 0 && geometry.width > 0 && geometry.height > 0) {
@@ -4163,6 +5537,25 @@
       if (state.dragging?.id !== event.pointerId) return;
       const drag = state.dragging;
       endDrag(event);
+      if (drag.scaleLineMode) {
+        const pt = imagePoint(event) || { x: state.quant.scaleLine?.x2 ?? drag.startPt.x, y: state.quant.scaleLine?.y2 ?? drag.startPt.y };
+        const x1 = drag.startPt.x, y1 = drag.startPt.y, x2 = pt.x, y2 = pt.y;
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        if (len < 3) {
+          state.quant.scaleLine = null;
+          render();
+          toast('请拖动至少 3 px 以量取显微镜标尺');
+          return;
+        }
+        state.quant.scaleLine = {
+          x1, y1, x2, y2, pixelLen: len, popoverOpen: true,
+          knownLength: state.quant.scaleLine?.knownLength ?? 100,
+          unit: state.quant.scaleLine?.unit || 'um',
+        };
+        render();
+        setTimeout(() => $('scale-known-length')?.focus?.(), 20);
+        return;
+      }
       if (drag.resizeHandle) {
         if (!drag.nextRoi || openingImage || rotationJob) return;
         const epoch = imageEpoch;
@@ -4173,6 +5566,11 @@
           state.roi = drag.nextRoi;
           snapshotModeImage();
           render();
+          if (state.quant.mode === 'if_ihc' || (state.quant.mode === 'wound' && state.quant.woundMethod === 'threshold')) {
+            scheduleThresholdMaskRefresh(60);
+          } else if (state.quant.mode === 'transwell' && state.quant.transwellSubMode === 'stain_area') {
+            scheduleTranswellStainRefresh(60);
+          }
         } catch (_) {}
         return;
       }
@@ -4195,7 +5593,12 @@
       pushRoiUndo();
       try { await call('image.roi', roi);
         if (epoch !== imageEpoch || rotationJob) return;
-        state.roi = roi; snapshotModeImage(); render(); await refreshProfile(); render(); }
+        state.roi = roi; snapshotModeImage(); render(); await refreshProfile(); render();
+        if (state.quant.mode === 'if_ihc' || (state.quant.mode === 'wound' && state.quant.woundMethod === 'threshold')) {
+          scheduleThresholdMaskRefresh(60);
+        } else if (state.quant.mode === 'transwell' && state.quant.transwellSubMode === 'stain_area') {
+          scheduleTranswellStainRefresh(60);
+        } }
       catch (_) {}
     });
     frame.addEventListener('click', async event => {
@@ -4224,6 +5627,17 @@
         try {
           const out = await call('measurement.point', { action: actionName, x: point.x, y: point.y });
           state.transwellMarkers = out.markers || [];
+          state.quant.transwellMeta = {
+            ...(state.quant.transwellMeta || {}),
+            automaticCount: out.automaticCount,
+            manualAddCount: out.manualAddCount,
+            manualDeleteCount: out.manualDeleteCount,
+            netCount: out.netCount,
+            detectedAreaPx: out.detectedAreaPx,
+            roiAreaPx: out.roiAreaPx,
+            densityPerMm2: out.densityPerMm2,
+            densityPer10kPx: out.densityPer10kPx,
+          };
           render();
         } catch (_) {}
       }
@@ -4248,6 +5662,30 @@
         render();
       } catch (_) {}
     });
+  }
+  function paintScaleLinePreview(x1, y1, x2, y2) {
+    const svg = $('scale-line-svg');
+    const geometry = imagePreviewGeometry();
+    if (!svg || !(geometry.width > 0 && geometry.height > 0)) return;
+    svg.setAttribute('viewBox', `0 0 ${geometry.width} ${geometry.height}`);
+    svg.style.display = 'block';
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    svg.innerHTML = `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="p1-scale-line-halo"/>
+      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="p1-scale-line"/>
+      <circle cx="${x1}" cy="${y1}" r="3.5" class="p1-scale-dot"/>
+      <circle cx="${x2}" cy="${y2}" r="3.5" class="p1-scale-dot"/>`;
+    let badge = $('scale-line-badge');
+    if (!badge && svg.parentNode) {
+      badge = document.createElement('span');
+      badge.id = 'scale-line-badge';
+      badge.className = 'p1-scale-badge';
+      svg.parentNode.appendChild(badge);
+    }
+    if (badge) {
+      badge.textContent = `${len.toFixed(1)} px`;
+      badge.style.left = `${((x1 + x2) / 2) / geometry.width * 100}%`;
+      badge.style.top = `${Math.max(6, ((y1 + y2) / 2) / geometry.height * 100 - 4)}%`;
+    }
   }
   function paintRoiPreview(img) {
     const drag = state.dragging; const overlay = $('roi-overlay'); if (!drag || !overlay) return;
@@ -4292,6 +5730,14 @@
       q.polygonClosed = false;
       state.transwellMarkers = [];
       q.roiUndoStack = [];
+      q.thresholdMask = null;
+      q.transwellMeta = null;
+      q.transwellStainResult = null;
+      q.scaleLine = null;
+      q.calibrated = false;
+      q.pixelWidth = 1;
+      q.pixelHeight = 1;
+      if (q.tool === 'scale-line') q.tool = 'rect';
       snapshotModeImage(q.mode);
     } finally {
       if (epoch === imageEpoch) {
@@ -4301,12 +5747,18 @@
         render();
       }
     }
+    if (epoch === imageEpoch && (q.mode === 'if_ihc' || (q.mode === 'wound' && q.woundMethod === 'threshold'))) {
+      await refreshThresholdMask({ includeOriginalRgb: q.mode === 'if_ihc' && q.ifViewMode === 'original_rgb' });
+    } else if (epoch === imageEpoch && q.mode === 'transwell' && q.transwellSubMode === 'stain_area') {
+      await refreshTranswellStainArea({ force: true });
+    }
     if (epoch === imageEpoch && await refreshProfile()) render();
   }
   function quantParams() {
     const q = state.quant;
     const params = { mode: q.mode, group: $('quant-group')?.value || q.group,
-      sample: $('quant-sample')?.value || q.sample, timepoint: $('quant-timepoint')?.value || q.timepoint,
+      sample: $('quant-sample')?.value || q.sample,
+      timepoint: q.mode === 'wound' ? ($('quant-timepoint')?.value || q.timepoint) : '',
       thresholdLow: Number($('quant-low')?.value ?? q.thresholdLow),
       thresholdHigh: Number($('quant-high')?.value ?? q.thresholdHigh),
       minSize: Number($('quant-min-size')?.value ?? q.minSize),
@@ -4316,13 +5768,36 @@
     if (q.mode === 'wound') {
       params.woundMethod = $('quant-wound-method')?.value || q.woundMethod;
       if (params.woundMethod === 'polygon') params.points = q.points.map(p => [p.x, p.y]);
+    } else if (q.mode === 'transwell' && q.transwellSubMode === 'stain_area') {
+      params.transwellMethod = 'stain_area_pct';
+      params.metric = 'stain_area_pct';
+      params.hueMin = Number($('tw-hsb-hmin')?.value ?? q.hsbHueMin ?? 170);
+      params.hueMax = Number($('tw-hsb-hmax')?.value ?? q.hsbHueMax ?? 225);
+      params.satMin = Number($('tw-hsb-smin')?.value ?? q.hsbSatMin ?? 100);
+      params.satMax = Number($('tw-hsb-smax')?.value ?? q.hsbSatMax ?? 255);
+      params.briMin = Number($('tw-hsb-bmin')?.value ?? q.hsbBriMin ?? 0);
+      params.briMax = Number($('tw-hsb-bmax')?.value ?? q.hsbBriMax ?? 200);
+      params.medianRadius = Number($('tw-hsb-med')?.value ?? q.hsbMedianRadius ?? 8);
+      params.minArea = Number($('tw-hsb-minarea')?.value ?? q.hsbMinArea ?? 1800);
+      Object.assign(params, currentRoiPayload());
+    } else if (q.mode === 'transwell') {
+      params.low = params.thresholdLow;
+      params.high = params.thresholdHigh;
+      params.watershed = $('quant-watershed') ? !!$('quant-watershed').checked : !!q.watershed;
+      params.excludeEdges = $('quant-exclude-edges') ? !!$('quant-exclude-edges').checked : !!q.excludeEdges;
+      params.darkObjects = !($('quant-transwell-bright') ? !!$('quant-transwell-bright').checked : !!q.transwellBrightCells);
+      params.minCircularity = Number($('quant-min-circ')?.value ?? q.minCircularity ?? 0);
+      params.maxCircularity = Number(q.maxCircularity ?? 1);
+      Object.assign(params, currentRoiPayload());
+    } else if (q.mode === 'if_ihc') {
+      params.primaryMetric = $('quant-if-metric')?.value || q.ifPrimaryMetric || 'positiveAreaPct';
     }
     if (q.mode === 'if_ihc' && !state.roi) {
       params.x = 0; params.y = 0;
       params.width = state.image?.summary?.width || 1;
       params.height = state.image?.summary?.height || 1;
       params.kind = 'rectangle';
-    } else if (state.roi) {
+    } else if (state.roi && q.mode !== 'transwell') {
       Object.assign(params, state.roi, { kind: 'rectangle' });
     }
     return params;
@@ -4340,6 +5815,12 @@
   }
   async function action(action, target) {
     if (action === 'host-open') return native('host.openProject');
+    if (action === 'open-excel-import') {
+      state.scene = 'data';
+      await refreshActiveScene();
+      prism.openExcelImportModal?.('timepoint_merge');
+      return;
+    }
     if (action === 'host-demo') return native('host.newDemo');
     if (action === 'import-images') return native('host.importImages');
     if (action === 'roi-undo') {
@@ -4354,6 +5835,9 @@
       }
       snapshotModeImage();
       render();
+      if (state.quant.mode === 'if_ihc' || (state.quant.mode === 'wound' && state.quant.woundMethod === 'threshold')) {
+        scheduleThresholdMaskRefresh(60);
+      }
       return;
     }
     if (action === 'roi-reset') {
@@ -4364,6 +5848,9 @@
       state.quant.polygonClosed = false;
       snapshotModeImage();
       render();
+      if (state.quant.mode === 'if_ihc' || (state.quant.mode === 'wound' && state.quant.woundMethod === 'threshold')) {
+        scheduleThresholdMaskRefresh(60);
+      }
       return;
     }
     if (action === 'zoom-in') {
@@ -4378,7 +5865,7 @@
       render();
       return;
     }
-    if (action === 'zoom-fit') { state.quant.zoomScale = null; render(); return; }
+    if (action === 'zoom-fit') { closeStep1Pop(false); state.quant.zoomScale = null; render(); return; }
     if (action === 'rotate-large-left') { await rotateImage(Number(state.quant.rotationDeg || 0) - 90); return; }
     if (action === 'rotate-large-right') { await rotateImage(Number(state.quant.rotationDeg || 0) + 90); return; }
     if (action === 'profile-scan') {
@@ -4408,12 +5895,14 @@
     }
     if (action === 'nb-lane-inc') {
       const blot = nbActiveBlot();
+      nbPushUndo('lane-inc');
       nbEnsureLanesForCount(blot, blot.lanes.length + 1);
+      if (blot.lanes.length) blot.lanes[blot.lanes.length - 1].manualAdded = true;
       nbScheduleSave(); render(); return;
     }
     if (action === 'nb-lane-dec') {
       const blot = nbActiveBlot();
-      if (blot.lanes.length > 1) { blot.lanes.pop(); nbScheduleSave(); render(); }
+      if (blot.lanes.length > 1) { nbPushUndo('lane-dec'); blot.lanes.pop(); nbScheduleSave(); render(); }
       return;
     }
     if (action === 'nb-confirm-add-group') {
@@ -4566,32 +6055,214 @@
     if (action === 'clear-reference') { setReference(null); if (state.scene === 'wb' && state.quant.profile) render(); return; }
     if (action === 'quant-measure') {
       if (rotationJob || openingImage) return toast('请等待图像更新完成');
-      const out = await call('image.measure', quantParams());
+      const p = quantParams();
+      const out = await call('image.measure', p);
       state.lastMeasurement = out.measurement || {};
       state.wbGrid = out.grid;
       state.stats = out.stats;
       state.statsSource = out.stats?.source || 'image';
       state.transwellMarkers = out.markers || state.transwellMarkers;
+      if (p.mode === 'transwell' && p.transwellMethod === 'stain_area_pct') {
+        state.quant.transwellStainResult = {
+          ...(state.quant.transwellStainResult || {}),
+          stainAreaPct: out.stainAreaPct,
+          stainAreaPx: out.stainAreaPx,
+          stainAreaUm2: out.stainAreaUm2,
+          roiAreaPx: out.roiAreaPx,
+          roiAreaUm2: out.roiAreaUm2,
+          regionCount: out.regionCount,
+          maskDataURL: out.maskDataURL || state.quant.transwellStainResult?.maskDataURL,
+          originalRgbDataURL: out.originalRgbDataURL || state.quant.transwellStainResult?.originalRgbDataURL,
+        };
+      } else if (p.mode === 'transwell') {
+        state.quant.transwellMeta = {
+          ...(state.quant.transwellMeta || {}),
+          automaticCount: out.automaticCount,
+          manualAddCount: out.manualAddCount ?? 0,
+          manualDeleteCount: out.manualDeleteCount ?? 0,
+          netCount: out.count,
+          detectedAreaPx: out.detectedAreaPx,
+          roiAreaPx: out.roiAreaPx,
+          densityPerMm2: out.densityPerMm2,
+          densityPer10kPx: out.densityPer10kPx,
+        };
+      }
       state.project = await call('project.summary');
-      toast(`ImageJ1 已记录 ${state.lastMeasurement.primaryMetric || '测量值'}：${fmt(state.lastMeasurement.primaryValue ?? state.lastMeasurement.mean)}`);
+      if (p.mode === 'wound' && out.recomputedWoundRows > 0) {
+        toast(`ImageJ1 已记录并自动回算 ${out.recomputedWoundRows} 条划痕愈合率`);
+      } else if (p.mode === 'transwell' && p.transwellMethod === 'stain_area_pct') {
+        toast(`已保存 Transwell 结晶紫阳性面积占比：${fmtShort(out.stainAreaPct, 2)}%`);
+      } else if (p.mode === 'transwell') {
+        toast(`已保存 Transwell 细胞计数：${fmtInt(out.count)} 个细胞`);
+      } else {
+        toast(`ImageJ1 已记录 ${state.lastMeasurement.primaryMetric || '测量值'}：${fmt(state.lastMeasurement.primaryValue ?? state.lastMeasurement.mean)}`);
+      }
       render();
+      return;
+    }
+    if (action === 'tw-hsb-refresh') {
+      if (rotationJob || openingImage || !state.image?.previewDataURL) return;
+      const res = await refreshTranswellStainArea({ force: true });
+      if (res) toast(`ImageJ1 HSB 结晶紫阳性面积占比：${fmtShort(res.stainAreaPct, 2)}%（${fmtInt(res.regionCount)} 簇）`);
       return;
     }
     if (action === 'quant-auto-count') {
       if (rotationJob || openingImage) return;
       const p = quantParams();
-      const out = await call('image.particles', { low: p.thresholdLow, high: p.thresholdHigh, minSize: p.minSize, maxSize: p.maxSize });
+      const out = await call('image.particles', {
+        low: p.thresholdLow, high: p.thresholdHigh,
+        minSize: p.minSize, maxSize: p.maxSize,
+        watershed: p.watershed, excludeEdges: p.excludeEdges,
+        minCircularity: p.minCircularity, maxCircularity: p.maxCircularity,
+        ...(p.roi ? { roi: p.roi } : { fullImage: true }),
+      });
       state.transwellMarkers = out.markers || [];
-      state.lastMeasurement = { cellCount: out.netCount };
+      state.quant.transwellMeta = {
+        automaticCount: out.automaticCount,
+        manualAddCount: 0,
+        manualDeleteCount: 0,
+        netCount: out.netCount,
+        detectedAreaPx: out.detectedAreaPx ?? out.totalAreaPx,
+        roiAreaPx: out.roiAreaPx,
+        densityPerMm2: out.densityPerMm2,
+        densityPer10kPx: out.densityPer10kPx,
+        watershed: out.watershed,
+        roiApplied: out.roiApplied,
+      };
+      state.lastMeasurement = {
+        mode: 'transwell',
+        cellCount: out.netCount,
+        automaticCount: out.automaticCount,
+        manualAddCount: 0,
+        manualDeleteCount: 0,
+        detectedAreaPx: out.detectedAreaPx ?? out.totalAreaPx,
+        areaPx: out.detectedAreaPx ?? out.totalAreaPx,
+        roiAreaPx: out.roiAreaPx,
+        densityPerMm2: out.densityPerMm2,
+        densityPer10kPx: out.densityPer10kPx,
+        group: p.group,
+      };
       render();
-      toast(`ImageJ1 ParticleAnalyzer 自动检出 ${out.automaticCount} 个颗粒`);
+      toast(`ImageJ1 ${out.watershed ? 'Watershed + ' : ''}ParticleAnalyzer 自动检出 ${out.automaticCount} 个细胞`);
       return;
     }
+    if (action === 'quant-auto-otsu') {
+      if (rotationJob || openingImage || !state.image?.previewDataURL) return;
+      const q = state.quant;
+      if (q.mode === 'wound') {
+        q.woundMethod = 'threshold';
+        q.tool = 'rect';
+        q.showThresholdMask = true;
+        render();
+        const mask = await refreshThresholdMask({ autoOtsu: true, force: true });
+        if (mask) toast(`ImageJ Auto-Otsu 阈值：${Math.round(mask.low)}–${Math.round(mask.high)}`);
+        return;
+      }
+      if (q.mode === 'transwell') {
+        const p = quantParams();
+        const out = await call('image.particles', {
+          autoOtsu: true, darkObjects: !q.transwellBrightCells,
+          minSize: p.minSize, maxSize: p.maxSize,
+          watershed: p.watershed, excludeEdges: p.excludeEdges,
+          minCircularity: p.minCircularity, maxCircularity: p.maxCircularity,
+          ...(p.roi ? { roi: p.roi } : { fullImage: true }),
+        });
+        if (out.low != null) q.thresholdLow = Math.round(Number(out.low));
+        if (out.high != null) q.thresholdHigh = Math.round(Number(out.high));
+        state.transwellMarkers = out.markers || [];
+        state.quant.transwellMeta = {
+          automaticCount: out.automaticCount, manualAddCount: 0, manualDeleteCount: 0,
+          netCount: out.netCount, detectedAreaPx: out.detectedAreaPx ?? out.totalAreaPx,
+          roiAreaPx: out.roiAreaPx, densityPerMm2: out.densityPerMm2, densityPer10kPx: out.densityPer10kPx,
+          watershed: out.watershed, roiApplied: out.roiApplied,
+        };
+        state.lastMeasurement = {
+          mode: 'transwell', cellCount: out.netCount, automaticCount: out.automaticCount,
+          manualAddCount: 0, manualDeleteCount: 0,
+          detectedAreaPx: out.detectedAreaPx ?? out.totalAreaPx, areaPx: out.detectedAreaPx ?? out.totalAreaPx,
+          roiAreaPx: out.roiAreaPx, densityPerMm2: out.densityPerMm2, densityPer10kPx: out.densityPer10kPx,
+          group: p.group,
+        };
+        render();
+        toast(`ImageJ Auto-Otsu (${q.thresholdLow}–${q.thresholdHigh}) 检出 ${out.automaticCount} 个细胞`);
+        return;
+      }
+      if (q.mode === 'if_ihc') {
+        q.showThresholdMask = true;
+        if (q.ifViewMode === 'channel_only') q.ifViewMode = 'channel_mask';
+        const mask = await refreshThresholdMask({ autoOtsu: true, force: true });
+        render();
+        if (mask) toast(`ImageJ Auto-Otsu 阳性阈值：${Math.round(mask.low)}–${Math.round(mask.high)}（占比 ${fmtShort(mask.positiveAreaPct, 2)}%）`);
+        return;
+      }
+      return;
+    }
+    if (action === 'quant-send-prism') return sendNonWbToPrism();
     if (action === 'quant-calibrate') {
       const pixelWidth = Number($('quant-pixel-width')?.value || state.quant.pixelWidth);
-      await call('image.calibration', { pixelWidth, pixelHeight: pixelWidth, unit: 'um' });
+      if (!Number.isFinite(pixelWidth) || pixelWidth <= 0) return toast('请输入大于 0 的比例尺数值（μm/px）');
+      const out = await call('image.calibration', { pixelWidth, pixelHeight: pixelWidth, unit: 'um' });
       state.quant.pixelWidth = pixelWidth;
-      toast(`已应用 ${fmt(pixelWidth)} μm/px ImageJ1 标定`);
+      state.quant.pixelHeight = pixelWidth;
+      state.quant.calibrated = true;
+      if (out.densityPerMm2 != null && state.quant.transwellMeta) {
+        state.quant.transwellMeta.densityPerMm2 = out.densityPerMm2;
+        state.quant.transwellMeta.detectedAreaUm2 = out.detectedAreaUm2;
+      }
+      closeStep1Pop(false);
+      render();
+      toast(`已应用 ${pixelWidth.toPrecision(4)} μm/px ImageJ1 标定`);
+      return;
+    }
+    if (action === 'quant-cal-clear') {
+      const out = await call('image.calibration', { pixelWidth: 1, pixelHeight: 1, unit: 'pixel', clear: true });
+      state.quant.pixelWidth = 1;
+      state.quant.pixelHeight = 1;
+      state.quant.calibrated = false;
+      state.quant.scaleLine = null;
+      if (state.quant.transwellMeta) {
+        state.quant.transwellMeta.densityPerMm2 = out.densityPerMm2 ?? null;
+        state.quant.transwellMeta.detectedAreaUm2 = null;
+      }
+      closeStep1Pop(false);
+      render();
+      toast('已恢复仅像素 (px) 模式');
+      return;
+    }
+    if (action === 'scale-line-cancel') {
+      state.quant.scaleLine = null;
+      if (state.quant.tool === 'scale-line') state.quant.tool = state.quant.mode === 'wound' && state.quant.woundMethod === 'polygon' ? 'polygon' : 'rect';
+      render();
+      return;
+    }
+    if (action === 'scale-line-apply') {
+      const sl = state.quant.scaleLine;
+      if (!sl || !(sl.pixelLen > 0)) return toast('请先在图上画一条标尺线');
+      const known = Number($('scale-known-length')?.value ?? sl.knownLength);
+      const unit = $('scale-known-unit')?.value === 'mm' ? 'mm' : 'um';
+      if (!Number.isFinite(known) || known <= 0) return toast('请输入大于 0 的已知标尺长度');
+      const knownUm = unit === 'mm' ? known * 1000.0 : known;
+      const pixelWidth = knownUm / sl.pixelLen;
+      const out = await call('image.calibration', { pixelWidth, pixelHeight: pixelWidth, unit: 'um' });
+      state.quant.pixelWidth = pixelWidth;
+      state.quant.pixelHeight = pixelWidth;
+      state.quant.calibrated = true;
+      state.quant.scaleLine = { ...sl, knownLength: known, unit, popoverOpen: false };
+      if (state.quant.tool === 'scale-line') state.quant.tool = state.quant.mode === 'wound' && state.quant.woundMethod === 'polygon' ? 'polygon' : 'rect';
+      if (out.densityPerMm2 != null && state.quant.transwellMeta) {
+        state.quant.transwellMeta.densityPerMm2 = out.densityPerMm2;
+        state.quant.transwellMeta.detectedAreaUm2 = out.detectedAreaUm2;
+      }
+      render();
+      toast(`标尺校准完成：${pixelWidth.toPrecision(4)} μm/px（ImageJ1 Calibration）`);
+      return;
+    }
+    if (action === 'nonwb-preview-reset') {
+      state.quant.previewBrightness = 1.0;
+      state.quant.previewContrast = 1.0;
+      state.quant.previewInvert = false;
+      render();
+      toast('已重置纯预览显示（原始定量不受影响）');
       return;
     }
     if (action === 'image-next') { const images = selectFiles(['.png', '.tif', '.tiff', '.jpg', '.jpeg']); const i = images.findIndex(f => f.path === state.image?.path); return openImage(images[(i + 1) % images.length].path); }
@@ -4684,28 +6355,72 @@
       else if (el.dataset.nbBoxOpt) {
         const [sid, key] = el.dataset.nbBoxOpt.split('|');
         const val = key === 'bgMethod' ? el.value : Math.max(1, Math.round(Number(el.value || 1)));
+        nbPushUndo('box-opt');
         await nbUpdateStrip(sid, { [key]: val });
+      }
+      else if (el.dataset.nbRbMode) {
+        const sid = el.dataset.nbRbMode, hit = nbFindStrip(sid);
+        if (hit) {
+          nbPushUndo('rolling-ball');
+          const nextR = el.value === 'rolling' ? Math.max(5, Number(hit.strip.rollingBallRadius || 50)) : 0;
+          hit.strip.rollingBallRadius = nextR;
+          await nbUpdateStrip(sid, { rollingBallRadius: nextR });
+          toast(nextR > 0 ? `已启用 ImageJ Rolling Ball 扣背景（半径 ${Math.round(nextR)} px）` : '已切回上下环带扣背景');
+        }
+      }
+      else if (el.dataset.nbRbRadius) {
+        const sid = el.dataset.nbRbRadius, hit = nbFindStrip(sid);
+        if (hit) {
+          const r = Math.max(0, Math.min(500, Math.round(Number(el.value || 0))));
+          nbPushUndo('rolling-ball-radius');
+          hit.strip.rollingBallRadius = r;
+          await nbUpdateStrip(sid, { rollingBallRadius: r });
+        }
+      }
+      else if (el.dataset.nbVisualInvert) {
+        const sid = el.dataset.nbVisualInvert, hit = nbFindStrip(sid);
+        if (hit) {
+          hit.strip.visualInvert = !!el.checked;
+          nbApplyVisualToSlot(sid);
+          nbScheduleSave();
+        }
+      }
+      else if (el.id === 'nonwb-preview-invert') {
+        state.quant.previewInvert = !!el.checked;
+        applyNonWbPreviewFilterDom();
+      }
+      else if (el.id === 'scale-known-unit') {
+        if (state.quant.scaleLine) {
+          state.quant.scaleLine.unit = el.value === 'mm' ? 'mm' : 'um';
+          const calc = $('scale-pop-calc');
+          const kv = Number($('scale-known-length')?.value ?? state.quant.scaleLine.knownLength);
+          const umPx = state.quant.scaleLine.pixelLen > 0 ? ((state.quant.scaleLine.unit === 'mm' ? kv * 1000 : kv) / state.quant.scaleLine.pixelLen) : 0;
+          if (calc) calc.innerHTML = `换算比例：<strong>${umPx > 0 && Number.isFinite(umPx) ? `${umPx.toPrecision(4)} μm/px` : '—'}</strong>（写入 ImageJ1 Calibration）`;
+        }
       }
       else if (el.dataset.nbFirstMarker) {
         const sid = el.dataset.nbFirstMarker, hit = nbFindStrip(sid);
         if (hit) {
+          nbPushUndo('first-marker');
           const on = !!el.checked;
           hit.strip.firstLaneMarker = on;
           const set = new Set((hit.strip.markerBandNumbers || []).map(Number));
           if (on) set.add(1); else set.delete(1);
           hit.strip.markerBandNumbers = [...set].sort((a, b) => a - b);
+          const lanesChanged = nbSyncLanesToMaxActive(hit.blot);
           nbScheduleSave();
-          if (!nbPatchStripCard(sid)) nbPreserveScroll(renderWbNotebook);
+          if (lanesChanged || !nbPatchStripCard(sid)) nbPreserveScroll(renderWbNotebook);
           else nbPatchResults();
         }
       }
       else if (el.dataset.nbRotInput) {
         const angle = Number(el.value);
-        if (Number.isFinite(angle)) nbScheduleRotate(el.dataset.nbRotInput, angle, 180);
+        if (Number.isFinite(angle)) { nbPushUndo('rotate'); nbScheduleRotate(el.dataset.nbRotInput, angle, 180); }
       }
       else if (el.dataset.nbOpt) {
         const [sid, key] = el.dataset.nbOpt.split('|');
         const val = key === 'sensitivity' ? Number(el.value) : el.value;
+        nbPushUndo('strip-opt');
         await nbUpdateStrip(sid, { [key]: val });
       }
       else if (el.dataset.nbRename) {
@@ -4754,14 +6469,35 @@
         await refreshWbPairPreview(false);
         render();
       }
-      else if (el.id === 'quant-sample') state.quant.sample = el.value;
-      else if (el.id === 'quant-timepoint') state.quant.timepoint = el.value;
+      else if (el.id === 'quant-sample') { state.quant.sample = el.value; patchLiveMaskDom(); }
+      else if (el.id === 'quant-timepoint') { state.quant.timepoint = el.value; patchLiveMaskDom(); }
       else if (el.id === 'quant-background') state.quant.backgroundMean = Number(el.value || 0);
       else if (el.id === 'quant-reference') state.quant.referenceValue = el.value;
-      else if (el.id === 'quant-low') state.quant.thresholdLow = Number(el.value);
-      else if (el.id === 'quant-high') state.quant.thresholdHigh = Number(el.value);
+      else if (el.id === 'quant-low') { state.quant.thresholdLow = Number(el.value); if (state.quant.mode === 'if_ihc' || (state.quant.mode === 'wound' && state.quant.woundMethod === 'threshold')) scheduleThresholdMaskRefresh(180); }
+      else if (el.id === 'quant-high') { state.quant.thresholdHigh = Number(el.value); if (state.quant.mode === 'if_ihc' || (state.quant.mode === 'wound' && state.quant.woundMethod === 'threshold')) scheduleThresholdMaskRefresh(180); }
       else if (el.id === 'quant-min-size') state.quant.minSize = Number(el.value);
       else if (el.id === 'quant-max-size') state.quant.maxSize = Number(el.value);
+      else if (el.id === 'quant-min-circ') state.quant.minCircularity = Math.max(0, Math.min(1, Number(el.value || 0)));
+      else if (el.id === 'quant-watershed') { state.quant.watershed = !!el.checked; patchLiveMaskDom(); }
+      else if (el.id === 'quant-exclude-edges') { state.quant.excludeEdges = !!el.checked; }
+      else if (el.id === 'quant-transwell-bright') { state.quant.transwellBrightCells = !!el.checked; }
+      else if (el.id === 'tw-hsb-hmin') { state.quant.hsbHueMin = Math.max(0, Math.min(255, Number(el.value || 0))); scheduleTranswellStainRefresh(180); }
+      else if (el.id === 'tw-hsb-hmax') { state.quant.hsbHueMax = Math.max(0, Math.min(255, Number(el.value || 255))); scheduleTranswellStainRefresh(180); }
+      else if (el.id === 'tw-hsb-smin') { state.quant.hsbSatMin = Math.max(0, Math.min(255, Number(el.value || 0))); scheduleTranswellStainRefresh(180); }
+      else if (el.id === 'tw-hsb-smax') { state.quant.hsbSatMax = Math.max(0, Math.min(255, Number(el.value || 255))); scheduleTranswellStainRefresh(180); }
+      else if (el.id === 'tw-hsb-bmin') { state.quant.hsbBriMin = Math.max(0, Math.min(255, Number(el.value || 0))); scheduleTranswellStainRefresh(180); }
+      else if (el.id === 'tw-hsb-bmax') { state.quant.hsbBriMax = Math.max(0, Math.min(255, Number(el.value || 255))); scheduleTranswellStainRefresh(180); }
+      else if (el.id === 'tw-hsb-med') { state.quant.hsbMedianRadius = Math.max(0, Number(el.value || 0)); scheduleTranswellStainRefresh(180); }
+      else if (el.id === 'tw-hsb-minarea') { state.quant.hsbMinArea = Math.max(0, Number(el.value || 0)); scheduleTranswellStainRefresh(180); }
+      else if (el.id === 'quant-show-mask') {
+        state.quant.showThresholdMask = !!el.checked;
+        patchLiveMaskDom();
+        if (state.quant.showThresholdMask && !state.quant.thresholdMask) refreshThresholdMask().catch(() => {});
+      }
+      else if (el.id === 'quant-if-metric') {
+        state.quant.ifPrimaryMetric = el.value || 'positiveAreaPct';
+        patchLiveMaskDom();
+      }
       else if (el.id === 'quant-pixel-width') state.quant.pixelWidth = Number(el.value);
       else if (el.id === 'profile-polarity') {
         state.quant.polarity = el.value;
@@ -4792,7 +6528,12 @@
       else if (el.dataset.peakGroup || el.dataset.peakLabel || ['profile-group-list','profile-protein'].includes(el.id)) {
         editBandInput(el, !composing);
       }
-      else if (el.id === 'quant-wound-method') { state.quant.woundMethod = el.value; state.quant.tool = el.value === 'polygon' ? 'polygon' : 'rect'; render(); }
+      else if (el.id === 'quant-wound-method') {
+        state.quant.woundMethod = el.value;
+        state.quant.tool = el.value === 'polygon' ? 'polygon' : 'rect';
+        render();
+        if (el.value === 'threshold') refreshThresholdMask({ force: true }).catch(() => {});
+      }
       else if (el.id === 'stats-mode') await configureStats({ source: 'image', mode: el.value, metric: '', timepoint: '', channel: '' });
       else if (el.id === 'stats-metric') await configureStats({ source: 'image', mode: state.stats.mode, metric: el.value, timepoint: state.stats.timepoint || '', channel: state.stats.selection?.channel || '' });
       else if (el.id === 'stats-timepoint') await configureStats({ source: 'image', mode: state.stats.mode, metric: state.stats.metric, timepoint: el.value, channel: state.stats.selection?.channel || '' });
@@ -4803,7 +6544,16 @@
   function editBandInput(el, commit = false) {
     const q = state.quant;
     if (el.id === 'rotation-number') el.dataset.editing = '1';
-    else if (el.id === 'profile-group-list') {
+    else if (el.id === 'quant-low' || el.id === 'quant-high') {
+      const v = Number(el.value);
+      if (Number.isFinite(v)) {
+        if (el.id === 'quant-low') q.thresholdLow = v;
+        else q.thresholdHigh = v;
+        if (q.mode === 'if_ihc' || (q.mode === 'wound' && q.woundMethod === 'threshold')) {
+          scheduleThresholdMaskRefresh(180);
+        }
+      }
+    } else if (el.id === 'profile-group-list') {
       q.groupList = el.value;
       if (!composing) refreshChoices();
     } else if (el.id === 'profile-protein') {
@@ -4936,7 +6686,7 @@
       event.preventDefault();
       return submitRotation(el, key === 'Enter' ? 0 : key === 'ArrowUp' ? .5 : -.5);
     }
-    if (el.dataset.peakLabel || el.dataset.peakGroup) {
+    if (el?.dataset?.peakLabel || el?.dataset?.peakGroup) {
       event.preventDefault();
       const prefix = el.dataset.peakGroup ? 'group-' : 'label-';
       const next = $(prefix + (Number(el.dataset.peakLabel || el.dataset.peakGroup) + (key === 'ArrowUp' ? -1 : 1)));
@@ -4994,7 +6744,61 @@
     if (nbPickerState && !event.target.closest?.('#wb-nb-img-picker') && !event.target.closest?.('#wb-nb-thumb-preview')) {
       nbCloseImgPicker();
     }
-    const scene = event.target.closest('[data-scene-go]'); if (scene) { state.scene = scene.dataset.sceneGo; await refreshActiveScene(); return; }
+    const hudPopBtn = event.target.closest?.('[data-hud-pop]');
+    if (hudPopBtn) {
+      const kind = hudPopBtn.dataset.hudPop;
+      toggleStep1Pop(kind === 'zoom' ? 'hud-pop-zoom' : 'hud-pop-rotate', hudPopBtn, { align: 'left', fallbackW: kind === 'zoom' ? 210 : 256, fallbackH: 132, kind });
+      return;
+    }
+    const qPopBtn = event.target.closest?.('[data-qpop]');
+    if (qPopBtn) {
+      const kind = qPopBtn.dataset.qpop;
+      const popMap = { filter: 'qpop-filter', scale: 'qpop-scale', preview: 'qpop-preview', imginfo: 'qpop-imginfo', project: 'project-menu-pop' };
+      const popId = popMap[kind] || 'qpop-preview';
+      toggleStep1Pop(popId, qPopBtn, { align: 'right', fallbackW: kind === 'project' ? 164 : (kind === 'imginfo' ? 304 : 256), fallbackH: kind === 'project' ? 84 : 184, kind });
+      return;
+    }
+    const nbProtPopBtn = event.target.closest?.('[data-nb-prot-pop]');
+    if (nbProtPopBtn) {
+      openNbProtPop(nbProtPopBtn.dataset.nbProtPop, nbProtPopBtn);
+      return;
+    }
+    if (step1Pop.id && !event.target.closest?.('#' + step1Pop.id) && !event.target.closest?.('[data-hud-pop],[data-qpop],[data-nb-prot-pop]')) {
+      closeStep1Pop(false);
+    }
+    const hubEnter = event.target.closest('[data-hub-enter]');
+    if (hubEnter) {
+      closeStep1Pop(false);
+      const target = hubEnter.dataset.hubEnter;
+      if (target === 'data') {
+        state.scene = 'data';
+        await refreshActiveScene();
+      } else if (target === 'cck8') {
+        state.scene = 'cck8';
+        await refreshActiveScene();
+      } else if (target === 'excel_import') {
+        state.scene = 'data';
+        await refreshActiveScene();
+        prism.openExcelImportModal?.('timepoint_merge');
+      } else if (['wb', 'wound', 'transwell', 'if_ihc'].includes(target)) {
+        state.scene = 'wb';
+        if (state.quant.mode !== target) {
+          state.quant.mode = target;
+          state.quant.thresholdMask = null;
+          state.quant.transwellMeta = null;
+          state.image = null;
+          state.roi = null;
+          state.quant.points = [];
+          state.transwellMarkers = [];
+          if (target === 'wound') { state.quant.tool = 'rect'; state.quant.woundMethod = 'threshold'; }
+          else if (target === 'transwell') { state.quant.tool = 'rect'; }
+          else if (target === 'if_ihc') { state.quant.tool = 'rect'; }
+        }
+        await refreshActiveScene();
+      }
+      return;
+    }
+    const scene = event.target.closest('[data-scene-go]'); if (scene) { closeStep1Pop(false); state.scene = scene.dataset.sceneGo; await refreshActiveScene(); return; }
     const row = event.target.closest('tr[data-profile-band]');
     if (row) updatePeakHighlight(row.dataset.profileBand);
     const ref = event.target.closest('[data-reference]');
@@ -5041,7 +6845,7 @@
       const [sid, tab] = nbDrawerTab.dataset.nbDrawerTab.split('|');
       const hit = nbFindStrip(sid);
       if (hit) {
-        hit.strip.drawerTab = tab === 'crop' ? 'crop' : 'splits';
+        hit.strip.drawerTab = ['geom', 'bg', 'visual', 'crop'].includes(tab) ? tab : 'geom';
         if (!nbPatchStripCard(sid)) nbPreserveScroll(renderWbNotebook);
       }
       return;
@@ -5057,6 +6861,7 @@
       const [sid, rawDeg] = nbAutoStr.dataset.nbAutoStraighten.split('|');
       const hit = nbFindStrip(sid), d = Number(rawDeg || 0);
       if (hit && Number.isFinite(d)) {
+        nbPushUndo('auto-straighten');
         const base = nbRotPending.get(sid)?.targetDeg ?? Number(hit.strip.rotationDeg || 0);
         const nextA = Math.round((base + d) * 100) / 100;
         nbScheduleRotate(sid, nextA, 180);
@@ -5097,9 +6902,9 @@
       if (act === 'delete-box' && ctx.bandNumber != null) await nbDeleteBox(ctx.slotId, ctx.bandNumber);
       else if (act === 'toggle-marker' && ctx.bandNumber != null) nbToggleMarker(ctx.slotId, ctx.bandNumber);
       else if (act === 'clear-boxes') await nbClearBoxes(ctx.slotId);
-      else if (act === 'auto-detect') await nbUpdateStrip(ctx.slotId, { quantMethod: 'uniform_box', autoDetectBoxes: true });
-      else if (act === 'qmethod|uniform_box') await nbUpdateStrip(ctx.slotId, { quantMethod: 'uniform_box' });
-      else if (act === 'qmethod|profile_peak') await nbUpdateStrip(ctx.slotId, { quantMethod: 'profile_peak' });
+      else if (act === 'auto-detect') { nbPushUndo('auto-detect'); await nbUpdateStrip(ctx.slotId, { quantMethod: 'uniform_box', autoDetectBoxes: true }); }
+      else if (act === 'qmethod|uniform_box') { nbPushUndo('qmethod'); await nbUpdateStrip(ctx.slotId, { quantMethod: 'uniform_box' }); }
+      else if (act === 'qmethod|profile_peak') { nbPushUndo('qmethod'); await nbUpdateStrip(ctx.slotId, { quantMethod: 'profile_peak' }); }
       else if (act === 'reset-zoom') nbSetCardZoom(ctx.slotId, 1);
       else if (act === 'peak-redraw') {
         const hit = nbFindStrip(ctx.slotId);
@@ -5116,12 +6921,14 @@
           if (!nbPatchStripCard(ctx.slotId)) nbPreserveScroll(renderWbNotebook);
         }
       } else if (act === 'peak-reset-roi') {
+        nbPushUndo('peak-reset-roi');
         await nbUpdateStrip(ctx.slotId, { cropRoi: null, autoCrop: false, resetSplits: true });
       }
       return;
     }
     const nbAutoDetect = event.target.closest('[data-nb-auto-detect]');
     if (nbAutoDetect) {
+      nbPushUndo('auto-detect');
       await nbUpdateStrip(nbAutoDetect.dataset.nbAutoDetect, { quantMethod: 'uniform_box', autoDetectBoxes: true });
       return;
     }
@@ -5142,14 +6949,27 @@
       return;
     }
     const nbResetBoxes = event.target.closest('[data-nb-reset-boxes]');
-    if (nbResetBoxes) { await nbUpdateStrip(nbResetBoxes.dataset.nbResetBoxes, { resetBoxes: true, quantMethod: 'uniform_box' }); return; }
+    if (nbResetBoxes) { nbPushUndo('reset-boxes'); await nbUpdateStrip(nbResetBoxes.dataset.nbResetBoxes, { resetBoxes: true, quantMethod: 'uniform_box' }); return; }
     const nbResetVis = event.target.closest('[data-nb-reset-visual]');
     if (nbResetVis) {
       const sid = nbResetVis.dataset.nbResetVisual, hit = nbFindStrip(sid);
       if (hit) {
-        hit.strip.visualBrightness = 1.0; hit.strip.visualContrast = 1.0;
+        hit.strip.visualBrightness = 1.0; hit.strip.visualContrast = 1.0; hit.strip.visualInvert = false;
         nbApplyVisualToSlot(sid); nbScheduleSave();
         if (!nbPatchStripCard(sid)) nbPreserveScroll(renderWbNotebook);
+      }
+      return;
+    }
+    const nbRbPreset = event.target.closest('[data-nb-rb-preset]');
+    if (nbRbPreset) {
+      const [sid, rawR] = nbRbPreset.dataset.nbRbPreset.split('|');
+      const r = Math.max(1, Math.min(500, Number(rawR || 50)));
+      const hit = nbFindStrip(sid);
+      if (hit) {
+        nbPushUndo('rolling-ball-preset');
+        hit.strip.rollingBallRadius = r;
+        await nbUpdateStrip(sid, { rollingBallRadius: r });
+        toast(`ImageJ Rolling Ball 半径已设为 ${r} px`);
       }
       return;
     }
@@ -5169,10 +6989,12 @@
     if (nbRemoveStrip) {
       const hit = nbFindStrip(nbRemoveStrip.dataset.nbRemoveStrip);
       if (hit) {
+        const closedSlotId = hit.strip.slotId;
+        if (hit.strip.path) request('wb_slot.close', { slotId: closedSlotId }).catch(() => {});
         if (hit.strip.role === 'internal') {
-          Object.assign(hit.strip, makeEmptyStrip(hit.blot.id, 'internal', 1), { slotId: hit.strip.slotId });
+          Object.assign(hit.strip, makeEmptyStrip(hit.blot.id, 'internal', 1), { slotId: closedSlotId });
         } else {
-          hit.blot.strips = hit.blot.strips.filter(s => s.slotId !== hit.strip.slotId);
+          hit.blot.strips = hit.blot.strips.filter(s => s.slotId !== closedSlotId);
         }
         nbScheduleSave(); render();
       }
@@ -5188,6 +7010,7 @@
     if (nbPresetProt) {
       const [sid, pname] = nbPresetProt.dataset.nbPresetProt.split('|');
       const hit = nbFindStrip(sid);
+      closeStep1Pop(false);
       if (hit) { hit.strip.proteinName = pname; nbScheduleSave(); render(); }
       return;
     }
@@ -5196,6 +7019,7 @@
       const [sid, rawDelta] = nbRot.dataset.nbRot.split('|');
       const hit = nbFindStrip(sid);
       if (hit) {
+        if (!nbRotPending.has(sid)) nbPushUndo('rotate');
         const d = Number(rawDelta);
         const base = nbRotPending.get(sid)?.targetDeg ?? Number(hit.strip.rotationDeg || 0);
         const nextAngle = d === 0 ? 0 : Math.round((base + d) * 1e4) / 1e4;
@@ -5208,6 +7032,7 @@
       const [sid, raw] = nbLaneShift.dataset.nbLaneShift.split('|');
       const hit = nbFindStrip(sid);
       if (hit) {
+        nbPushUndo('lane-shift');
         hit.strip.laneOffset = raw === 'reset' ? 0 : Math.max(-10, Number(hit.strip.laneOffset || 0) + Number(raw));
         nbScheduleSave(); render();
       }
@@ -5217,7 +7042,7 @@
     if (laneToggle) {
       const laneIdx = Number(laneToggle.dataset.nbLaneToggle);
       const lane = nbActiveBlot().lanes.find(l => Number(l.laneIndex) === laneIdx);
-      if (lane) { lane.included = lane.included === false; nbScheduleSave(); nbPreserveScroll(renderWbNotebook); }
+      if (lane) { nbPushUndo('lane-toggle'); lane.included = lane.included === false; nbScheduleSave(); nbPreserveScroll(renderWbNotebook); }
       return;
     }
     const nbRoiZoom = event.target.closest('[data-roi-zoom]');
@@ -5232,20 +7057,22 @@
       return;
     }
     const nbAutoCrop = event.target.closest('[data-nb-auto-crop]');
-    if (nbAutoCrop) { await nbUpdateStrip(nbAutoCrop.dataset.nbAutoCrop, { autoCrop: true }); return; }
+    if (nbAutoCrop) { nbPushUndo('auto-crop'); await nbUpdateStrip(nbAutoCrop.dataset.nbAutoCrop, { autoCrop: true }); return; }
     const nbResetCrop = event.target.closest('[data-nb-reset-crop]');
-    if (nbResetCrop) { await nbUpdateStrip(nbResetCrop.dataset.nbResetCrop, { cropRoi: null }); return; }
+    if (nbResetCrop) { nbPushUndo('reset-crop'); await nbUpdateStrip(nbResetCrop.dataset.nbResetCrop, { cropRoi: null }); return; }
     const nbEqSplit = event.target.closest('[data-nb-equal-split]');
     if (nbEqSplit) {
+      nbPushUndo('equal-split');
       const [sid, rawN] = nbEqSplit.dataset.nbEqualSplit.split('|');
       await nbUpdateStrip(sid, { equalSplitCount: Math.max(1, Number(rawN || 6)) });
       return;
     }
     const nbResetSplits = event.target.closest('[data-nb-reset-splits]');
-    if (nbResetSplits) { await nbUpdateStrip(nbResetSplits.dataset.nbResetSplits, { resetSplits: true }); return; }
+    if (nbResetSplits) { nbPushUndo('reset-splits'); await nbUpdateStrip(nbResetSplits.dataset.nbResetSplits, { resetSplits: true }); return; }
     const nbSplitDel = event.target.closest('[data-nb-split-del]');
     if (nbSplitDel) {
       event.stopPropagation?.();
+      nbPushUndo('delete-split');
       await nbDeleteSplit(nbSplitDel.dataset.nbSlot, Number(nbSplitDel.dataset.nbSplitDel));
       return;
     }
@@ -5254,6 +7081,7 @@
       const sid = nbSurface.dataset.nbSurface, hit = nbFindStrip(sid);
       const svg = nbSurface.closest?.('[data-nb-profile-svg]');
       if (hit?.strip?.profile && svg) {
+        nbPushUndo('add-split');
         const minX = Number(svg.dataset.minX ?? hit.strip.profile.positions[0] ?? 0);
         const maxX = Number(svg.dataset.maxX ?? hit.strip.profile.positions[hit.strip.profile.positions.length - 1] ?? 1);
         const { pos } = nbClientToSplitPos(svg, 'svg', minX, maxX, event.clientX);
@@ -5263,6 +7091,7 @@
     }
     const nbStripOv = event.target.closest('[data-nb-strip-overlay]');
     if (nbStripOv && !event.target.closest('[data-nb-split-drag]') && !event.target.closest('[data-nb-split-del]')) {
+      nbPushUndo('add-split');
       const sid = nbStripOv.dataset.nbStripOverlay;
       const minX = Number(nbStripOv.dataset.minX || 0), maxX = minX + Math.max(1, Number(nbStripOv.dataset.spanX || 1));
       const { pos } = nbClientToSplitPos(nbStripOv, 'strip', minX, maxX, event.clientX);
@@ -5328,11 +7157,37 @@
       await configureStats({ source: chosen });
       return;
     }
+    const twSubBtn = event.target.closest?.('[data-tw-submode]');
+    if (twSubBtn) {
+      const nextSub = twSubBtn.dataset.twSubmode === 'stain_area' ? 'stain_area' : 'count';
+      state.quant.transwellSubMode = nextSub;
+      if (nextSub === 'stain_area' && ['add-point', 'del-point'].includes(state.quant.tool)) {
+        state.quant.tool = 'rect';
+      }
+      render();
+      if (nextSub === 'stain_area' && state.image?.previewDataURL) {
+        await refreshTranswellStainArea({ force: true });
+      }
+      return;
+    }
+    const ifViewBtn = event.target.closest?.('[data-if-view]');
+    if (ifViewBtn) {
+      const nextView = ifViewBtn.dataset.ifView || 'channel_mask';
+      state.quant.ifViewMode = nextView;
+      if (nextView === 'channel_mask') state.quant.showThresholdMask = true;
+      render();
+      if (state.image?.previewDataURL && (nextView === 'original_rgb' || (nextView === 'channel_mask' && !state.quant.thresholdMask))) {
+        await refreshThresholdMask({ includeOriginalRgb: nextView === 'original_rgb', force: true });
+      }
+      return;
+    }
     const mode = event.target.closest('[data-quant-mode]'); if (mode) {
+      closeStep1Pop(false);
       const prevMode = state.quant.mode;
       const nextMode = mode.dataset.quantMode;
       if (prevMode !== nextMode) snapshotModeImage(prevMode);
       state.quant.mode = nextMode;
+      state.quant.thresholdMask = null;
       profileMetadata(); state.quant.profile = null; state.quant.profileRequestSeq++; state.quant.scanning = false;
       if (nextMode === 'wb') {
         restoreModeImage('wb');
@@ -5341,17 +7196,32 @@
       }
       state.quant.tool = nextMode === 'wound' ? (state.quant.woundMethod === 'threshold' ? 'rect' : 'polygon') : 'rect';
       render();
+      if (state.image?.previewDataURL && (nextMode === 'if_ihc' || (nextMode === 'wound' && state.quant.woundMethod === 'threshold'))) {
+        await refreshThresholdMask({ includeOriginalRgb: nextMode === 'if_ihc' && state.quant.ifViewMode === 'original_rgb' });
+      } else if (state.image?.previewDataURL && nextMode === 'transwell' && state.quant.transwellSubMode === 'stain_area') {
+        await refreshTranswellStainArea({ force: true });
+      }
       if (nextMode === 'wb' && state.quant.wbLayout === 'legacy' && state.quant.wbMode === 'batch' && state.image && !state.quant.profile) {
         await refreshProfile(); render();
       }
       return;
     }
     const tool = event.target.closest('[data-quant-tool]'); if (tool) {
-      state.quant.tool = tool.dataset.quantTool;
+      const nextTool = tool.dataset.quantTool;
+      if (nextTool === 'scale-line') closeStep1Pop(false);
+      state.quant.tool = (nextTool === 'scale-line' && state.quant.tool === 'scale-line')
+        ? (state.quant.mode === 'wound' && state.quant.woundMethod === 'polygon' ? 'polygon' : 'rect')
+        : nextTool;
+      if (state.quant.tool === 'scale-line') {
+        toast('请在左图显微镜标尺上按住左键拖出一条直线');
+      }
       if (state.quant.mode === 'wound' && (state.quant.tool === 'polygon' || state.quant.tool === 'rect')) {
         state.quant.woundMethod = state.quant.tool === 'polygon' ? 'polygon' : 'threshold';
       }
       render();
+      if (state.quant.mode === 'wound' && state.quant.woundMethod === 'threshold' && state.image?.previewDataURL) {
+        refreshThresholdMask({ force: true }).catch(() => {});
+      }
       return;
     }
     const merge = event.target.closest('[data-merge]'); if (merge) { const [primaryId, duplicateId] = merge.dataset.merge.split('|'); state.references = await call('references.merge', { primaryId, duplicateId }); render(); return; }
@@ -5364,8 +7234,8 @@
       return;
     }
     if (button.dataset.action) { try { await action(button.dataset.action, button); } catch (_) {} return; }
-    if (id === 'btn-open-project') native('host.openProject');
-    else if (id === 'btn-new-demo') native('host.newDemo');
+    if (id === 'btn-open-project') { closeStep1Pop(false); native('host.openProject'); }
+    else if (id === 'btn-new-demo') { closeStep1Pop(false); native('host.newDemo'); }
     else if (id === 'btn-guide' || id === 'btn-guide-hide') { state.guideOn = id === 'btn-guide' ? !state.guideOn : false; render(); }
     else if (id === 'btn-cloud-close') { closeCloudDrawer(); }
     else if (id === 'btn-update') { openUpdaterDrawer(); }
@@ -5384,16 +7254,26 @@
     else if (id === 'btn-cmd') { openPalette(); }
     else if (id === 'btn-undo' || id === 'btn-redo') {
       const kind = id === 'btn-redo' ? 'redo' : 'undo';
-      if (state.scene === 'data' && prism.active?.() && prism.runHistory) {
-        await prism.runHistory(kind);
-      } else {
-        await call(kind === 'redo' ? 'history.redo' : 'history.undo', { role: currentRoute() });
-        await refreshAll();
-      }
+      await runAppHistory(kind);
     }
     else if (id === 'btn-step-prev' || id === 'btn-step-next') {
+      if (id === 'btn-step-next' && state.scene === 'hub') {
+        state.scene = 'data'; await refreshActiveScene(); return;
+      }
+      if (id === 'btn-step-prev' && (state.scene === 'wb' || state.scene === 'cck8')) {
+        state.scene = 'hub'; await refreshActiveScene(); return;
+      }
+      if (id === 'btn-step-prev' && state.scene === 'data') {
+        state.scene = 'wb'; await refreshActiveScene(); return;
+      }
+      if (id === 'btn-step-next' && state.scene === 'cck8') {
+        state.scene = 'data'; await refreshActiveScene(); return;
+      }
       if (id === 'btn-step-next' && state.scene === 'wb' && state.quant.mode === 'wb' && state.quant.wbLayout !== 'legacy' && nbComputeResults().ok) {
         await nbSendToPrism(); return;
+      }
+      if (id === 'btn-step-next' && state.scene === 'wb' && ['wound', 'transwell', 'if_ihc'].includes(state.quant.mode) && nonWbModeRows(state.quant.mode).length > 0) {
+        await sendNonWbToPrism(); return;
       }
       const i = ORDER.indexOf(state.scene); state.scene = ORDER[Math.max(0, Math.min(ORDER.length - 1, i + (id === 'btn-step-next' ? 1 : -1)))]; await refreshActiveScene();
     }
@@ -5405,8 +7285,11 @@
   });
   function paletteCommands() {
     return [
-      { id: 'go-wb', label: '1 · 图像定量（WB / 划痕 / Transwell / IF-IHC）', run: async () => { state.scene = 'wb'; await refreshActiveScene(); } },
-      { id: 'go-data', label: '2 · 数据与作图（Prism 统计与出图）', run: async () => { state.scene = 'data'; await refreshActiveScene(); } },
+      { id: 'go-hub', label: '⊞ 实验大厅（切换专项实验与项目总览）', run: async () => { state.scene = 'hub'; await refreshActiveScene(); } },
+      { id: 'go-wb', label: '图像定量（WB / 划痕 / Transwell / IF-IHC）', run: async () => { state.scene = 'wb'; await refreshActiveScene(); } },
+      { id: 'go-cck8', label: 'CCK-8 细胞增殖与毒性（多文件 96 孔板）', run: async () => { state.scene = 'cck8'; await refreshActiveScene(); } },
+      { id: 'go-excel', label: '导入多个 Excel / CSV 表格到 Prism…', run: async () => { state.scene = 'data'; await refreshActiveScene(); prism.openExcelImportModal?.('timepoint_merge'); } },
+      { id: 'go-data', label: '数据与作图（Prism 统计与出图中心）', run: async () => { state.scene = 'data'; await refreshActiveScene(); } },
       { id: 'cloud', label: '☁️ 云同步与备份（系统云盘 / WebDAV）', run: () => { if (state.project) openCloudDrawer(); } },
       { id: 'updater', label: '检查软件更新…', run: () => { openUpdaterDrawer(); } },
       { id: 'open', label: '打开项目文件夹…', run: () => native('host.openProject') },
@@ -5463,19 +7346,76 @@
   });
   document.addEventListener('keydown', event => {
     if (composing || event.isComposing || event.keyCode === 229) return;
+    if (event.key === 'Tab' && trapDrawerTab(event)) return;
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); openPalette(); }
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') {
       if (event.defaultPrevented) return;
       const tag = String(event.target?.tagName || '').toUpperCase();
       if (tag === 'INPUT' || tag === 'TEXTAREA' || event.target?.isContentEditable) return;
       event.preventDefault();
-      if (state.scene === 'data' && prism.active?.() && prism.runHistory) {
-        prism.runHistory(event.shiftKey ? 'redo' : 'undo').catch(() => {});
-      } else {
-        call(event.shiftKey ? 'history.redo' : 'history.undo', { role: currentRoute() }).then(refreshAll).catch(() => {});
+      const kind = event.shiftKey ? 'redo' : 'undo';
+      runAppHistory(kind).catch(() => {});
+    }
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)
+        && state.scene === 'wb' && state.quant.mode === 'wb' && state.quant.wbLayout !== 'legacy') {
+      const tag = String(event.target?.tagName || '').toUpperCase();
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.target?.isContentEditable) return;
+      const nb = ensureNotebook();
+      const bSid = nb.selectedBoxSlotId;
+      const bHit = bSid ? nbFindStrip(bSid) : null;
+      const strip = bHit?.strip;
+      if (strip && strip.selectedBoxNum != null && (strip.profile?.quantMethod || strip.quantMethod) === 'uniform_box') {
+        const bandsArr = strip.profile?.bands || [];
+        const targetBand = bandsArr.find(b => Number(b.number) === Number(strip.selectedBoxNum));
+        if (targetBand) {
+          event.preventDefault();
+          const step = event.shiftKey ? 5 : 1;
+          const dx = event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0;
+          const dy = event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0;
+          if (!nbNudgePending || nbNudgePending.slotId !== bSid) {
+            nbPushUndo('nudge-box');
+          }
+          const roi = nbGetRoi(strip);
+          const nextBoxes = bandsArr.map(b => {
+            if (Number(b.number) !== Number(strip.selectedBoxNum)) return { cx: Number(b.cx), cy: Number(b.cy) };
+            return {
+              cx: Math.max(roi.x, Math.min(roi.x + roi.width - 1, Number(b.cx) + dx)),
+              cy: Math.max(roi.y, Math.min(roi.y + roi.height - 1, Number(b.cy) + dy)),
+            };
+          });
+          const bw = strip.profile?.boxW || strip.boxW;
+          const bh = strip.profile?.boxH || strip.boxH;
+          nbApplyOptimisticBoxes(bSid, nextBoxes, bw, bh);
+          nbNudgePending = { slotId: bSid, customBoxes: nextBoxes, boxW: bw, boxH: bh };
+          if (nbNudgeTimer) { clearTimeout(nbNudgeTimer); nbNudgeTimer = null; }
+          if (typeof setTimeout === 'function') {
+            nbNudgeTimer = setTimeout(() => {
+              const job = nbNudgePending;
+              nbNudgeTimer = null;
+              nbNudgePending = null;
+              if (job) {
+                void nbUpdateStrip(job.slotId, {
+                  quantMethod: 'uniform_box', boxW: job.boxW, boxH: job.boxH, customBoxes: job.customBoxes,
+                });
+              }
+            }, 180);
+          } else {
+            const job = nbNudgePending;
+            nbNudgePending = null;
+            if (job) {
+              void nbUpdateStrip(job.slotId, {
+                quantMethod: 'uniform_box', boxW: job.boxW, boxH: job.boxH, customBoxes: job.customBoxes,
+              });
+            }
+          }
+          return;
+        }
       }
     }
-    if (event.key === 'Escape') { $('qa-pop').hidden = true; $('pal-bg').hidden = true; closeCloudDrawer(); closeUpdaterDrawer(); nbCloseCtxMenu(); }
+    if (event.key === 'Escape') {
+      if (step1Pop.id) { event.preventDefault(); closeStep1Pop(true); return; }
+      $('qa-pop').hidden = true; $('pal-bg').hidden = true; closeCloudDrawer(); closeUpdaterDrawer(); nbCloseCtxMenu();
+    }
     if (event.key === ' ' || event.code === 'Space') {
       const tag = String(event.target?.tagName || '').toUpperCase();
       if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !event.target?.isContentEditable &&
@@ -5557,6 +7497,66 @@
     if (rotSid) {
       const ang = Number(event.target.value);
       if (Number.isFinite(ang)) nbScheduleRotate(rotSid, ang, 180);
+      return;
+    }
+    if (event.target?.id === 'nonwb-preview-brightness' || event.target?.id === 'nonwb-preview-contrast') {
+      const v = Number(event.target.value);
+      if (Number.isFinite(v)) {
+        if (event.target.id === 'nonwb-preview-brightness') {
+          state.quant.previewBrightness = v;
+          const lb = $('nonwb-pb-val'); if (lb) lb.textContent = `${Math.round(v * 100)}%`;
+        } else {
+          state.quant.previewContrast = v;
+          const lc = $('nonwb-pc-val'); if (lc) lc.textContent = `${Math.round(v * 100)}%`;
+        }
+        applyNonWbPreviewFilterDom();
+      }
+      return;
+    }
+    if (event.target?.id === 'scale-known-length' && state.quant.scaleLine) {
+      const kv = Number(event.target.value);
+      state.quant.scaleLine.knownLength = event.target.value;
+      const unit = $('scale-known-unit')?.value === 'mm' ? 'mm' : 'um';
+      const umPx = (Number.isFinite(kv) && kv > 0 && state.quant.scaleLine.pixelLen > 0)
+        ? ((unit === 'mm' ? kv * 1000 : kv) / state.quant.scaleLine.pixelLen) : 0;
+      const calc = $('scale-pop-calc');
+      if (calc) calc.innerHTML = `换算比例：<strong>${umPx > 0 && Number.isFinite(umPx) ? `${umPx.toPrecision(4)} μm/px` : '—'}</strong>（写入 ImageJ1 Calibration）`;
+    }
+  });
+  document.addEventListener('paste', async event => {
+    if (state.scene !== 'wb' || !state.project) return;
+    const ae = document.activeElement;
+    if (ae) {
+      const tag = String(ae.tagName || '').toUpperCase();
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || Boolean(ae.isContentEditable)) return;
+    }
+    const items = event.clipboardData?.items;
+    if (!items || !items.length) return;
+    let imgFile = null;
+    for (const it of items) {
+      if (it && typeof it.type === 'string' && it.type.startsWith('image/')) {
+        imgFile = it.getAsFile?.();
+        if (imgFile) break;
+      }
+    }
+    if (!imgFile) return;
+    event.preventDefault();
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('读取剪贴板图片失败'));
+        reader.readAsDataURL(imgFile);
+      });
+      if (!dataUrl) return;
+      const res = await call('project.import_image_bytes', {
+        dataBase64: dataUrl,
+        filenameHint: imgFile.name || 'clipboard.png',
+      });
+      await window.__imagesImported({ ok: true, result: res, error: null });
+      toast('已从剪贴板 ⌘V 直接贴图并载入');
+    } catch (err) {
+      showError(err);
     }
   });
   document.addEventListener('contextmenu', event => {
@@ -5808,6 +7808,7 @@
         if (!d) return;
         nbHideStampGhost(d.ov, d.slotId);
         if (completed && d.moved && d.lastResult) {
+          nbPushUndo('resize-boxes');
           const sorted = d.lastResult.boxes.map(b => ({ cx: b.cx, cy: b.cy })).sort((a, b) => a.cx - b.cx);
           nbApplyOptimisticBoxes(d.slotId, sorted, d.lastResult.boxW, d.lastResult.boxH);
           void nbUpdateStrip(d.slotId, { quantMethod: 'uniform_box', boxW: d.lastResult.boxW, boxH: d.lastResult.boxH, customBoxes: sorted });
@@ -5836,6 +7837,7 @@
         if (!d) return;
         const h2 = nbFindStrip(d.slotId);
         if (completed && d.moved && d.lastBoxes && h2?.strip) {
+          nbPushUndo('move-box');
           const sorted = d.lastBoxes.map(b => ({ cx: b.cx, cy: b.cy })).sort((a, b) => a.cx - b.cx);
           nbApplyOptimisticBoxes(d.slotId, sorted, h2.strip.profile?.boxW, h2.strip.profile?.boxH);
           void nbUpdateStrip(d.slotId, { quantMethod: 'uniform_box', boxW: h2.strip.profile?.boxW, boxH: h2.strip.profile?.boxH, customBoxes: sorted });
@@ -5869,6 +7871,7 @@
           if (!d) return;
           nbHideStampGhost(d.ov, d.slotId);
           if (completed && d.curBox && d.curBox.width >= 6 && d.curBox.height >= 6) {
+            nbPushUndo('draw-first-box');
             const c = [{ cx: d.curBox.x + d.curBox.width / 2, cy: d.curBox.y + d.curBox.height / 2 }];
             nbApplyOptimisticBoxes(d.slotId, c, d.curBox.width, d.curBox.height);
             void nbUpdateStrip(d.slotId, {
@@ -5888,6 +7891,7 @@
           nbHideStampGhost(d.ov, d.slotId);
           const h2 = nbFindStrip(d.slotId);
           if (completed && h2?.strip?.profile) {
+            nbPushUndo('stamp-box');
             const next = [...(h2.strip.profile.bands || []).map(b => ({ cx: b.cx, cy: b.cy })), { cx: d.cx, cy: d.cy }].sort((a, b) => a.cx - b.cx);
             nbApplyOptimisticBoxes(d.slotId, next, d.bw, d.bh);
             void nbUpdateStrip(d.slotId, { quantMethod: 'uniform_box', boxW: d.bw, boxH: d.bh, customBoxes: next });
@@ -5909,6 +7913,7 @@
         if (!d) return;
         d.boxEl?.classList?.remove('is-dragging');
         if (completed && d.curRoi && d.curRoi.width >= 12 && d.curRoi.height >= 12) {
+          nbPushUndo('peak-roi-draw');
           void nbUpdateStrip(d.slotId, { cropRoi: d.curRoi, quantMethod: 'profile_peak', resetSplits: true, peakRedrawDone: true });
         }
       })) {
@@ -5939,6 +7944,7 @@
         d.boxEl?.classList?.remove('is-dragging');
         d.stageEl?.classList?.remove('is-peak-resizing');
         if (completed && d.moved && d.curRoi && d.curRoi.width >= 12 && d.curRoi.height >= 12) {
+          nbPushUndo('peak-roi-resize');
           void nbUpdateStrip(d.slotId, { cropRoi: d.curRoi, quantMethod: 'profile_peak', resetSplits: false });
         } else {
           if (d.boxEl?.style) { d.boxEl.style.left = '0'; d.boxEl.style.top = '0'; d.boxEl.style.right = '0'; d.boxEl.style.bottom = '0'; d.boxEl.style.width = ''; d.boxEl.style.height = ''; }
@@ -5969,6 +7975,7 @@
         if (!d) return;
         const h2 = nbFindStrip(d.slotId);
         if (completed && h2?.strip?.profile && d.moved && d.curPos !== d.origPos) {
+          nbPushUndo('move-split');
           const next = nbNextSplitBoundaries(h2.strip, 'move', d.curPos, d.origPos);
           h2.strip.selectedSplit = d.curPos;
           void nbUpdateStrip(d.slotId, { boundaries: next });
@@ -6031,7 +8038,7 @@
     })) return;
     const nb = ensureNotebook(), laneIdx = Number(laneEl.dataset.nbLane);
     const lane = nbActiveBlot().lanes.find(l => Number(l.laneIndex) === laneIdx);
-    if (lane) { lane.group = nb.activeBrushGroup; laneEl.classList.add('is-swept'); }
+    if (lane) { nbPushUndo('paint-lane'); lane.group = nb.activeBrushGroup; laneEl.classList.add('is-swept'); }
     nbDrag = { pointerId: event.pointerId, group: nb.activeBrushGroup };
   });
   document.addEventListener('pointerup', event => {
@@ -6302,6 +8309,8 @@
       computeUniformResize, nbBoxStagePoint, nbSetCardZoom, nbApplyBoxLayout, nbClearBoxes, nbDeleteBox, nbGetRefStripForCopy,
       nbPreviewRotate, nbScheduleRotate, nbSetCardTool,
       nbApplyOptimisticBoxes, nbOpenCtxMenu, nbCloseCtxMenu, nbRenameGroup, nbPeakRoiBoxHtml, nbOpenGroupCtxMenu,
-      nbOpenImgPicker, nbCloseImgPicker, nbPreviewPickerItem });
+      nbOpenImgPicker, nbCloseImgPicker, nbPreviewPickerItem,
+      nbPushUndo, nbRunHistory, nbSyncLanesToMaxActive, refreshThresholdMask, refreshTranswellStainArea, sendNonWbToPrism,
+      nbBakePreviewSvgText, nbCopyPreviewSvg, cloudStatus, drawerFocusState, runAppHistory, cck8, prism });
   }
 })();

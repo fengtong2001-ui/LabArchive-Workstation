@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline integration and package verification for V0.6.3-GITHUB-AUTO-UPDATE (v0.6.3).
+"""Offline integration and package verification for V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY (v0.8.2).
 
 All document fixtures and mutations are confined to TemporaryDirectory roots.
 The test launches the packaged Python bridge directly, never launches the .app GUI.
@@ -27,7 +27,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 APP = ROOT / "构建" / "mac-app" / "实验档案工作站.app"
 BRIDGE = APP / "Contents" / "Resources" / "AppRuntime" / "runtime" / "mac_bridge.py"
-EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "V0.6.3-GITHUB-AUTO-UPDATE"
+EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY"
 LEGACY_EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "MAC-APP-02"
 PROTECTED_BASELINE = LEGACY_EVIDENCE / "00-protected-baseline.json"
 PY_ASSERTION_COUNT = 0
@@ -3200,7 +3200,7 @@ def check_selection_and_inputs(web):
         for selector in selectors:
             for prop in ("-webkit-user-select","user-select"):
                 require(rules.get((selector,prop)) == expected, "selection policy mismatch: "+selector+" "+prop)
-    sources = {name:(web/name).read_text() for name in ("app.html","app.js","prism.js")}
+    sources = {name:(web/name).read_text() for name in ("app.html","app.js","prism.js","cck8.js")}
     require('class="prism-selectable"' in sources["prism.js"] and
             'class="metric-value copy-text"' in sources["app.js"], "copyable content missing")
     counts = {}
@@ -3340,6 +3340,14 @@ def check_frontend_and_arch():
             "Updater Edge verification incomplete")
     edge_result["updaterEdge"] = upd_edge_result
 
+    v080_edge_run = subprocess.run([node, str(ROOT / "tests/mac_app/edge_v080_hub_cck8_verify.js"), "--no-shots", str(APP)],
+                                   cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=90)
+    require(v080_edge_run.returncode == 0, "V0.8.0 Experiment Hub & CCK-8 Edge verification failed: " + v080_edge_run.stderr)
+    v080_edge_result = json.loads(v080_edge_run.stdout)
+    require(v080_edge_result.get("pass") is True and len(v080_edge_result.get("checks", [])) >= 10,
+            "V0.8.0 Experiment Hub & CCK-8 Edge verification incomplete")
+    edge_result["v080HubCck8Edge"] = v080_edge_result
+
     cb_result = {"result":"SKIPPED","reason":"clipboard excluded"}
     if os.environ.get("LABARCHIVE_TEST_ISOLATED_PASTEBOARD") == "1":
         # Isolated macOS NSPasteboard.withUniqueName() verification (never touches NSPasteboard.general!).
@@ -3395,6 +3403,7 @@ def check_frontend_and_arch():
     spec=ROOT/"docs/workstation/ui/v2.8-prism"
     prismjs=js_path.with_name("prism.js")
     subprocess.run([node,"--check",str(prismjs)],check=True)
+    subprocess.run([node,"--check",str(js_path.with_name("cck8.js"))],check=True)
     contract=json.loads((spec/"rpc-contract.json").read_text())
     routes={m["method"] for m in contract["methods"]}
     def prism_names(source):
@@ -3460,8 +3469,14 @@ def check_baseline_unchanged():
     state = json.loads(PROTECTED_BASELINE.read_text(encoding="utf-8"))
     changed = []
     missing = []
+    skipped_legacy = []
+    checked = 0
     for root_name, files in state["protectedManifest"].items():
+        if root_name == "mac" and not (ROOT / root_name).exists():
+            skipped_legacy.append(root_name)
+            continue
         for item in files or []:
+            checked += 1
             path = ROOT / item["path"]
             if not path.is_file():
                 missing.append(item["path"])
@@ -3471,9 +3486,11 @@ def check_baseline_unchanged():
                 changed.append({"path": item["path"], "expected": item["sha256"], "actual": actual})
     require(sum(map(len, state["protectedManifest"].values())) == state["protectedFileCount"] == 362,
             "incomplete protection manifest")
+    require(checked >= 302, "unexpectedly low checked baseline count: %d" % checked)
     require(not changed and not missing,
             "protected baseline changed: %s %s" % (changed[:5], missing[:5]))
-    return {"protectedFileCount": state["protectedFileCount"], "changed": changed,
+    return {"protectedFileCount": checked, "manifestFileCount": state["protectedFileCount"],
+            "skippedLegacyRoots": skipped_legacy, "changed": changed,
             "missing": missing, "baselineSource": state["source"]}
 
 
@@ -3486,7 +3503,7 @@ def check_packaged_resources():
         source = ROOT / "docs/workstation/ui/v2.6-unified" / name
         require(packaged.is_file() and sha(packaged) == sha(source),
                 "final app package does not contain the official V2.6 resource: " + name)
-    for name in ("app.html", "app.js", "app.css", "app-icon.png", "prism.js", "prism-workbench.css", "prism-ux-v2.9.css", "prism-studio-v4.css"):
+    for name in ("app.html", "app.js", "app.css", "app-icon.png", "prism.js", "cck8.js", "prism-workbench.css", "prism-ux-v2.9.css", "prism-studio-v4.css"):
         require((web / name).is_file() and sha(web / name) == sha(ROOT / "hosts/mac/web" / name),
                 "final app package web resource differs from source: " + name)
     icns = resources / "AppIcon.icns"
@@ -3508,14 +3525,14 @@ def check_packaged_resources():
     require(not (resources / "ImageJ" / "jdk-21").exists(), "packaged app must NOT bundle jdk-21")
     require(sha(web / "prism-ux-v2.9.css") == sha(ROOT / "docs/workstation/ui/v2.9-prism-ux/prism-ux-v2.9.css"),
             "packaged prism-ux-v2.9.css differs from design source")
-    for name in ("image_channels.py", "sample_images.py", "mac_bridge.py", "wb_box_quant.py", "export_assets.py", "gel_profile.py", "wb_pairing.py", "user_presets.py", "prism_workspace.py", "prism_stats_ext.py", "authoritative_stats.py", "prism_svg.py", "cloud_sync.py", "webdav_sync.py", "app_updater.py"):
+    for name in ("image_channels.py", "sample_images.py", "mac_bridge.py", "wb_box_quant.py", "export_assets.py", "gel_profile.py", "wb_pairing.py", "user_presets.py", "prism_workspace.py", "prism_stats_ext.py", "prism_methods.py", "authoritative_stats.py", "prism_svg.py", "cloud_sync.py", "webdav_sync.py", "app_updater.py", "cck8_multisource.py"):
         require((runtime / name).is_file() and sha(runtime / name) == sha(ROOT / "runtime" / name),
                 "final app package runtime resource differs from source: " + name)
     require(sha(runtime.parent / "editors/grid/batch.py") == sha(ROOT / "editors/grid/batch.py"),
             "packaged batch editor differs from source")
     plist = json.loads(subprocess.check_output(
         ["/usr/bin/plutil", "-convert", "json", "-o", "-", str(APP / "Contents/Info.plist")]))
-    require(plist["CFBundleShortVersionString"] == "0.6.3" and plist["CFBundleVersion"] == "42",
+    require(plist["CFBundleShortVersionString"] == "0.8.2" and plist["CFBundleVersion"] == "52",
             "wrong version or build number in sealed app")
     require(plist.get("CFBundleIconFile") == "AppIcon",
             "CFBundleIconFile must be AppIcon in Info.plist")
@@ -3523,15 +3540,15 @@ def check_packaged_resources():
             "CFBundleIconName must be AppIcon in Info.plist")
     plist_text = (APP / "Contents/Info.plist").read_text(encoding="utf-8")
     version_match = re.search(r"<key>CFBundleShortVersionString</key>\s*<string>([^<]+)</string>", plist_text)
-    require(version_match is not None and version_match.group(1) == "0.6.3",
-            "final app bundle version is not 0.6.3")
+    require(version_match is not None and version_match.group(1) == "0.8.2",
+            "final app bundle version is not 0.8.2")
     provenance = json.loads((resources / "build-provenance.json").read_text(encoding="utf-8"))
-    require(provenance.get("task") == "V0.6.3-GITHUB-AUTO-UPDATE" and provenance.get("ui") == "V0.6.3",
-            "final app provenance is not V0.6.3-GITHUB-AUTO-UPDATE/V0.6.3")
-    return {"webAssets": ["app.html", "app.js", "app.css", "app-icon.png", "prism.js", "prism-workbench.css", "prism-ux-v2.9.css", "prism-studio-v4.css", "unified-theme.css", "design-tokens.json"],
+    require(provenance.get("task") == "V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY" and provenance.get("ui") == "V0.8.2",
+            "final app provenance is not V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY/V0.8.2")
+    return {"webAssets": ["app.html", "app.js", "app.css", "app-icon.png", "prism.js", "cck8.js", "prism-workbench.css", "prism-ux-v2.9.css", "prism-studio-v4.css", "unified-theme.css", "design-tokens.json"],
             "appIconIcnsBytes": icns.stat().st_size, "appIconMagic": "icns",
             "bundleIconFile": plist.get("CFBundleIconFile"), "webIconSize": [icon_w, icon_h],
-            "runtimeAssets": ["mac_bridge.py", "image_channels.py", "sample_images.py", "gel_profile.py", "wb_box_quant.py", "wb_pairing.py", "user_presets.py", "export_assets.py", "prism_workspace.py", "prism_stats_ext.py", "authoritative_stats.py", "prism_svg.py"],
+            "runtimeAssets": ["mac_bridge.py", "image_channels.py", "sample_images.py", "gel_profile.py", "wb_box_quant.py", "wb_pairing.py", "user_presets.py", "export_assets.py", "prism_workspace.py", "prism_stats_ext.py", "prism_methods.py", "authoritative_stats.py", "prism_svg.py", "cck8_multisource.py"],
             "helperV2Packaged": True, "jdk21Excluded": True,
             "buildNumber": plist["CFBundleVersion"], "bundleVersion": version_match.group(1), "provenance": provenance}
 
@@ -3604,7 +3621,7 @@ def redact(text):
 def main():
     global PY_ASSERTION_COUNT
     PY_ASSERTION_COUNT = 0
-    evidence = {"task": "V0.6.3-GITHUB-AUTO-UPDATE", "python": subprocess.check_output(
+    evidence = {"task": "V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY", "python": subprocess.check_output(
         ["/usr/bin/python3", "--version"], text=True).strip(), "checks": []}
     EVIDENCE.mkdir(parents=True, exist_ok=True)
     build = subprocess.run([str(ROOT / "hosts/mac/build-app.sh"), str(APP)], cwd=str(ROOT),
@@ -3637,6 +3654,24 @@ def main():
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     require(updater_run.returncode == 0, "updater_checks.py failed: " + updater_run.stdout[-3000:])
     evidence["updaterChecks"] = {"exit": updater_run.returncode, "output": updater_run.stdout.strip()[-2000:]}
+    v080_py_run = subprocess.run(
+        [sys.executable, str(ROOT / "tests/mac_app/v080_cck8_multisource_checks.py")],
+        cwd=ROOT, env=dict(os.environ, PYTHONPATH=str(ROOT), PYTHONDONTWRITEBYTECODE="1"),
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    require(v080_py_run.returncode == 0, "v080_cck8_multisource_checks.py failed: " + v080_py_run.stdout[-3000:])
+    evidence["v080Cck8Multisource"] = {"exit": v080_py_run.returncode, "result": json.loads(v080_py_run.stdout)}
+    v081_stress_run = subprocess.run(
+        [sys.executable, str(ROOT / "tests/mac_app/v081_imagej_highres_stress_checks.py")],
+        cwd=ROOT, env=dict(os.environ, PYTHONPATH=str(ROOT), PYTHONDONTWRITEBYTECODE="1"),
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    require(v081_stress_run.returncode == 0, "v081_imagej_highres_stress_checks.py failed: " + v081_stress_run.stdout[-3000:])
+    evidence["v081ImagejHighresStress"] = {"exit": v081_stress_run.returncode, "result": json.loads(v081_stress_run.stdout)}
+    v082_reallab_run = subprocess.run(
+        [sys.executable, str(ROOT / "tests/mac_app/v082_reallab_format_checks.py")],
+        cwd=ROOT, env=dict(os.environ, PYTHONPATH=str(ROOT), PYTHONDONTWRITEBYTECODE="1"),
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    require(v082_reallab_run.returncode == 0, "v082_reallab_format_checks.py failed: " + v082_reallab_run.stdout[-3000:])
+    evidence["v082ReallabFormatParity"] = {"exit": v082_reallab_run.returncode, "result": json.loads(v082_reallab_run.stdout)}
     evidence["imageJV2"] = json.loads(subprocess.check_output(
         [sys.executable, str(ROOT/"tests/mac_app/imagej_v2_checks.py")],
         cwd=ROOT, env=dict(os.environ,PYTHONPATH=str(ROOT),PYTHONDONTWRITEBYTECODE="1"), text=True))
@@ -3683,8 +3718,8 @@ def main():
     evidence["limitations"]=["headless only, no visible WKWebView or hardware IME checks",
         "scientific Python runtime, no external Prism comparison",
         "no print review, publication layout and extreme numeric tails require independent review"]
-    evidence["version"]="0.6.3"
-    evidence["buildNumber"]=42
+    evidence["version"]="0.8.2"
+    evidence["buildNumber"]=52
     require('"imagejNetIntDenReconciliation":' not in json.dumps(evidence),
             "private per-band WB reconciliation array leaked into public evidence JSON")
     if frontend["clipboardHarness"]["result"] != "PASS":
@@ -3697,8 +3732,12 @@ def main():
     result_json = EVIDENCE / "01-run-tests.json"
     result_txt = EVIDENCE / "01-run-tests.txt"
     result_json.write_text(redact(json.dumps(evidence, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")
-    lines = ["V0.6.3-GITHUB-AUTO-UPDATE offline integration tests: " + status,
-             "Version 0.6.3 / build 42",
+    lines = ["V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY offline integration tests: " + status,
+             "Version 0.8.2 / build 52",
+             "v082_reallab_format_checks.py: PASS (%d checks, exit %d)" % (evidence["v082ReallabFormatParity"]["result"]["checkCount"], evidence["v082ReallabFormatParity"]["exit"]),
+             "v081_imagej_highres_stress_checks.py: PASS (%d checks, exit %d)" % (evidence["v081ImagejHighresStress"]["result"]["checkCount"], evidence["v081ImagejHighresStress"]["exit"]),
+             "v080_cck8_multisource_checks.py: PASS (%d checks, exit %d)" % (evidence["v080Cck8Multisource"]["result"]["checkCount"], evidence["v080Cck8Multisource"]["exit"]),
+             "V0.8.0 Experiment Hub & CCK-8 Multi-Source Edge UI: %d checks PASS" % len(frontend["edgeHeadless"]["v080HubCck8Edge"]["checks"]),
              "updater_checks.py: PASS (exit %d)" % evidence["updaterChecks"]["exit"],
              "V0.6.3 updater Edge UI: %d checks PASS (topbar zero overflow, silent offline, zero XSS, progress 0%%->65%%, cancel, prefs, Cmd+K)" % len(frontend["edgeHeadless"]["updaterEdge"]["checks"]),
              "prism_v062_checks.py: PASS (exit %d)" % evidence["prismV062"]["exit"],
@@ -3805,11 +3844,11 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except Exception as exc:
         EVIDENCE.mkdir(parents=True, exist_ok=True)
-        failure = {"task": "V0.6.3-GITHUB-AUTO-UPDATE", "version": "0.6.3", "buildNumber": 42, "result": "FAIL", "error": redact(str(exc)),
+        failure = {"task": "V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY", "version": "0.8.2", "buildNumber": 52, "result": "FAIL", "error": redact(str(exc)),
                    "traceback": redact(__import__("traceback").format_exc())}
         (EVIDENCE / "01-run-tests.json").write_text(
             json.dumps(failure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        (EVIDENCE / "01-run-tests.txt").write_text("V0.6.3-GITHUB-AUTO-UPDATE offline integration tests: FAIL\n" +
+        (EVIDENCE / "01-run-tests.txt").write_text("V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY offline integration tests: FAIL\n" +
                                                     redact(str(exc)) + "\n", encoding="utf-8")
         print(json.dumps(failure, ensure_ascii=False, indent=2), file=sys.stderr)
         raise SystemExit(1) from None

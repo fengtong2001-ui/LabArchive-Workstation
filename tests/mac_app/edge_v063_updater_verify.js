@@ -138,13 +138,13 @@ window.webkit = { messageHandlers: { labarchive: { postMessage(msg) {
       return Promise.resolve().then(() => window.__labReply?.(msg.id, { ok: false, error: { code: 'offline', message: 'Network unreachable' } }));
     }
     const rel = {
-      tag_name: 'v0.7.0',
+      tag_name: 'v0.9.0',
       body: window.__updXssBody
         ? '## 重点更新\\n- 安全测试\\n<scr' + 'ipt>window.__updXss = 1;</scr' + 'ipt>\\n<img src=x onerror="window.__updXss=2">'
         : '## 本次重点更新\\n- 新增批量条带对齐辅助线，多胶对比更省心\\n- 优化高清图导出与 AI / PPT 剪贴板粘贴稳定性\\n- 升级统计体检卡片与多图拼版等比例缩放\\n\\n## 兼容性说明\\n- 完全兼容既有项目文件与历史测量记录',
       assets: [
-        { name: 'LabArchive-Workstation-macOS.zip', size: 128 * 1024 * 1024, browser_download_url: 'https://github.com/fengtong2001-ui/LabArchive-Workstation/releases/download/v0.7.0/LabArchive-Workstation-macOS.zip' },
-        { name: 'SHA256SUMS.txt', size: 120, browser_download_url: 'https://github.com/fengtong2001-ui/LabArchive-Workstation/releases/download/v0.7.0/SHA256SUMS.txt' },
+        { name: 'LabArchive-Workstation-macOS.zip', size: 128 * 1024 * 1024, browser_download_url: 'https://github.com/fengtong2001-ui/LabArchive-Workstation/releases/download/v0.9.0/LabArchive-Workstation-macOS.zip' },
+        { name: 'SHA256SUMS.txt', size: 120, browser_download_url: 'https://github.com/fengtong2001-ui/LabArchive-Workstation/releases/download/v0.9.0/SHA256SUMS.txt' },
       ],
     };
     return Promise.resolve().then(() => window.__labReply?.(msg.id, { ok: true, result: { release: rel } }));
@@ -309,8 +309,8 @@ window.webkit = { messageHandlers: { labarchive: { postMessage(msg) {
       badNodes: document.querySelectorAll('#updater-notes script, #updater-notes img').length,
       notesTxt: document.getElementById('updater-notes')?.textContent || '',
     })`);
-    assertCheck(availChk.hasUpdateCls && availChk.dotVisible && availChk.btnLbl === 'v0.7.0' && availChk.xss === 0 && availChk.badNodes === 0 && availChk.notesTxt.includes('<script>'),
-      'V0.6.3 available v0.7.0 lights dot badge & renders notes safely (zero XSS)', JSON.stringify(availChk));
+    assertCheck(availChk.hasUpdateCls && availChk.dotVisible && availChk.btnLbl === 'v0.9.0' && availChk.xss === 0 && availChk.badNodes === 0 && availChk.notesTxt.includes('<script>'),
+      'V0.6.3 available v0.9.0 lights dot badge & renders notes safely (zero XSS)', JSON.stringify(availChk));
 
     // 6. Clean Chinese release notes for crisp drawer screenshot
     await cdp.eval(`window.__updXssBody = false; document.getElementById('btn-updater-check')?.click();`);
@@ -353,7 +353,7 @@ window.webkit = { messageHandlers: { labarchive: { postMessage(msg) {
     await cdp.eval(`document.getElementById('btn-updater-open-page')?.click()`);
     await sleep(80);
     const tail = await cdp.eval(`({ cancelled: window.__updCancelled, url: window.__updOpenUrl })`);
-    assertCheck(tail.cancelled && tail.url.includes('/releases/tag/v0.7.0'),
+    assertCheck(tail.cancelled && tail.url.includes('/releases/tag/v0.9.0'),
       'V0.6.3 cancel invokes host.updaterCancel & fallback opens tag URL', JSON.stringify(tail));
 
     assertCheck(cdp.exceptions.length === 0, 'V0.6.3 zero uncaught exceptions', JSON.stringify(cdp.exceptions));
