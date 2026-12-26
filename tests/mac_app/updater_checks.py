@@ -43,7 +43,7 @@ server.serve_forever()
 """
 
 
-def mock_archive(version="0.8.3", bad=None):
+def mock_archive(version="0.8.5", bad=None):
     data = io.BytesIO()
     with zipfile.ZipFile(data, "w") as z:
         prefix = "实验.app/Contents/"
@@ -51,7 +51,7 @@ def mock_archive(version="0.8.3", bad=None):
             <key>CFBundleIdentifier</key><string>{u.APP_ID}</string>
             <key>CFBundleExecutable</key><string>{u.EXE}</string>
             <key>CFBundleShortVersionString</key><string>{version}</string>
-            <key>CFBundleVersion</key><string>53</string></dict></plist>""")
+            <key>CFBundleVersion</key><string>57</string></dict></plist>""")
         binary = zipfile.ZipInfo(prefix + "MacOS/" + u.EXE)
         binary.external_attr = 0o100755 << 16
         z.writestr(binary, b"new")
@@ -88,7 +88,7 @@ class Checks(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
         self.runtime = MacRuntime()
-        self.release = dict(tag_name="v0.8.3", assets=[
+        self.release = dict(tag_name="v0.8.5", assets=[
             dict(name=name, browser_download_url=self.base + "/" + name)
             for name in ("macOS.zip", "SHA256SUMS.txt", "windows.zip")])
         self.latest.write_text(json.dumps(self.release))
@@ -113,15 +113,15 @@ class Checks(unittest.TestCase):
         for tag in ("0.6.3-rc1", "v1", "01.2", "v0.6.4/.."):
             with self.assertRaises(u.UpdateError):
                 u.semver(tag)
-        for tag, newer in [("v0.6", False), ("0.8.2", False), ("v0.8.3", True), ("v0.9", True), ("v1.0.0", True)]:
+        for tag, newer in [("v0.6", False), ("0.8.4", False), ("v0.8.5", True), ("v0.9", True), ("v1.0.0", True)]:
             result = self.call("check", release=dict(self.release, tag_name=tag))
             self.assertEqual(result["updateAvailable"], newer)
         for key in ("draft", "prerelease"):
             self.assertTrue(self.call("check", release={key: True})["ignored"])
-        self.call("prefs", skippedVersion="0.8.3", autoCheckOnLaunch=False)
+        self.call("prefs", skippedVersion="0.8.5", autoCheckOnLaunch=False)
         self.assertTrue(self.call("check")["skipped"])
         self.assertFalse(u.Updater().preferences()["autoCheckOnLaunch"])
-        self.assertEqual(self.call("status")["prefs"]["lastKnownVersion"], "0.8.3")
+        self.assertEqual(self.call("status")["prefs"]["lastKnownVersion"], "0.8.5")
 
     def test_install(self):
         for index in range(3):

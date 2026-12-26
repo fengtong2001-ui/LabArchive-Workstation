@@ -740,6 +740,18 @@ def edit(t,op,p,out):
         isinstance(table.cell_value(key(e),e["row"]),str) for e in edits))
 
 
+def _infer_wb_quant_method(row):
+    qm = str(row.get("quantMethod") or "").strip()
+    if qm:
+        return qm
+    rt = str(row.get("roiType") or "").strip().lower()
+    if rt == "wb-uniform-box":
+        return "uniform_box"
+    if rt == "gel-profile-peak":
+        return "profile_peak"
+    return str(row.get("method") or "").strip()
+
+
 def _sync_wb_pair(s,p,rows,out):
     from runtime.wb_pairing import pair_normalize_wb
     wp=dict(p.get("wbPair") or {})
@@ -749,26 +761,47 @@ def _sync_wb_pair(s,p,rows,out):
     metric=paired["metric"]
     target_name=paired["targetProtein"]
     internal_name=paired["internalProtein"]
-    blot_ids=list(paired["blotIds"])
+    blot_ids=sorted({str(b).strip() for b in (paired.get("blotIds") or []) if str(b).strip()})
     norm_mode=paired["normalizationMode"]
     control_group=paired["controlGroup"]
+    eff_channel=str(paired.get("channel") or wp.get("channel") or p.get("channel") or "").strip() or None
+    eff_method=str(paired.get("quantMethod") or wp.get("quantMethod") or p.get("quantMethod") or "").strip() or None
     source_pair_key=dict(targetProtein=target_name,internalProtein=internal_name,
-                         blotIds=blot_ids,normalizationMode=norm_mode)
+                         blotIds=blot_ids,normalizationMode=norm_mode,
+                         channel=eff_channel,quantMethod=eff_method)
     source=dict(kind="image",mode="wb",metric=metric,wbPair=dict(source_pair_key,
                 controlGroup=control_group,valueMetric=paired["valueMetric"],
                 excludedPairKeys=sorted(str(k) for k in (wp.get("excludedPairKeys") or []))))
+    if eff_channel is not None:
+        source["channel"]=eff_channel
+    if eff_method is not None:
+        source["quantMethod"]=eff_method
     suffix="相对表达量" if metric=="foldChange" else "内参比值"
     default_name=f"{target_name} / {internal_name}（{suffix}）"
     target_id=p.get("targetTableId")
+    def _norm_blots(raw):
+        return sorted({str(b).strip() for b in (raw or []) if str(b).strip()})
+    def _norm_opt(val):
+        s_val=str(val or "").strip()
+        return s_val or None
     def _matches(v):
-        vp=(v.get("source") or {}).get("wbPair") or {}
-        return (v.get("kind")=="column" and v.get("source",{}).get("kind")=="image" and
+        vs=v.get("source") or {}
+        vp=vs.get("wbPair") or {}
+        if not vp:
+            return False
+        return (v.get("kind")=="column" and vs.get("kind")=="image" and
                 vp.get("targetProtein")==target_name and vp.get("internalProtein")==internal_name and
-                list(vp.get("blotIds") or [])==blot_ids and vp.get("normalizationMode")==norm_mode)
+                _norm_blots(vp.get("blotIds"))==blot_ids and vp.get("normalizationMode")==norm_mode and
+                _norm_opt(vp.get("channel") or vs.get("channel"))==eff_channel and
+                _norm_opt(vp.get("quantMethod") or vs.get("quantMethod"))==eff_method)
     t=find(s["tables"],"tableId",target_id) if target_id else next(
         (v for v in s["tables"] if _matches(v) and p.get("replaceExisting",True)),None)
     if t and (t["kind"]!="column" or t["source"]["kind"]!="image"):
         raise ValueError("invalid_sync_target")
+    if t and not _matches(t):
+        # Explicit targetTableId points to a different blot/channel/method/protein/normMode
+        # or mismatched metadata presence: isolate into matching or new table instead of overwriting!
+        t=next((v for v in s["tables"] if _matches(v) and p.get("replaceExisting",True)),None)
     data={}
     for item in paired["pairs"]:
         if item.get("excluded"):
@@ -851,6 +884,28 @@ def sync(s,p,rows,out):
             raise ValueError("mixed_"+key+"s · "+", ".join(sorted(opts)))
     if any(not r.get("rowId") for r in selected) or len({r["rowId"] for r in selected})!=len(selected):
         raise ValueError("ambiguous_source_row · 定量记录编号缺失或重复")
+    if mode=="wb":
+        inferred_proteins=sorted({str(r.get("proteinName") or r.get("targetProtein") or "").strip()
+                                  for r in selected if str(r.get("proteinName") or r.get("targetProtein") or "").strip()})
+        eff_target=str(p.get("targetProtein") or p.get("proteinName") or "").strip() or (
+            inferred_proteins[0] if len(inferred_proteins)==1 else (",".join(inferred_proteins) if inferred_proteins else None)
+        )
+        inferred_blots=sorted({str(r.get("blotId") or "").strip() for r in selected if str(r.get("blotId") or "").strip()})
+        eff_blots=sorted({str(b).strip() for b in (p.get("blotIds") or []) if str(b).strip()}) or inferred_blots
+        inferred_methods=sorted({_infer_wb_quant_method(r)
+                                 for r in selected if _infer_wb_quant_method(r)})
+        eff_method=str(p.get("quantMethod") or "").strip() or (
+            inferred_methods[0] if len(inferred_methods)==1 else (",".join(inferred_methods) if inferred_methods else None)
+        )
+        eff_channel=str(p.get("channel") or "").strip() or (str(selected[0].get("channel") or "").strip() or None)
+        if eff_target:
+            source["targetProtein"]=eff_target
+        if eff_blots:
+            source["blotIds"]=eff_blots
+        if eff_method:
+            source["quantMethod"]=eff_method
+        if eff_channel:
+            source["channel"]=eff_channel
     times=sorted({v for d in data.values() for v in d})
     def time_number(z):
         return float(z.lower().removesuffix("h"))
@@ -862,12 +917,55 @@ def sync(s,p,rows,out):
     if kind=="auto":
         kind="grouped" if mode=="wound" and len(times)>1 else "column"
     target=p.get("targetTableId")
+    def _matches_sync(v):
+        vs=v.get("source") or {}
+        if v.get("kind")!=kind or vs.get("wbPair"):
+            return False
+        if not all(vs.get(k)==val for k,val in source.items()):
+            return False
+        if mode=="wb":
+            if (str(vs.get("targetProtein") or "").strip() or None)!=(str(source.get("targetProtein") or "").strip() or None):
+                return False
+            if sorted({str(b).strip() for b in (vs.get("blotIds") or []) if str(b).strip()})!=sorted({str(b).strip() for b in (source.get("blotIds") or []) if str(b).strip()}):
+                return False
+            if (str(vs.get("channel") or "").strip() or None)!=(str(source.get("channel") or "").strip() or None):
+                return False
+            if (str(vs.get("quantMethod") or "").strip() or None)!=(str(source.get("quantMethod") or "").strip() or None):
+                return False
+        return True
     t=find(s["tables"],"tableId",target) if target else next((v for v in s["tables"] if
-        v["kind"]==kind and all(v["source"].get(k)==val for k,val in source.items()) and p.get("replaceExisting",True)),None)
+        _matches_sync(v) and p.get("replaceExisting",True)),None)
     if t and (t["kind"]!=kind or t["source"]["kind"]!="image"):
         raise ValueError("invalid_sync_target")
+    if t and mode=="wb":
+        prev_src=t.get("source") or {}
+        prev_tp=str(prev_src.get("targetProtein") or "").strip() or None
+        curr_tp=str(source.get("targetProtein") or "").strip() or None
+        if curr_tp and prev_tp and prev_tp!=curr_tp:
+            raise ValueError("invalid_sync_target · 目标表属于另一蛋白，已拒绝覆盖")
+        prev_blots=sorted({str(b).strip() for b in (prev_src.get("blotIds") or []) if str(b).strip()})
+        curr_blots=sorted({str(b).strip() for b in (source.get("blotIds") or []) if str(b).strip()})
+        prev_ch=str(prev_src.get("channel") or "").strip() or None
+        curr_ch=str(source.get("channel") or "").strip() or None
+        prev_qm=str(prev_src.get("quantMethod") or "").strip() or None
+        curr_qm=str(source.get("quantMethod") or "").strip() or None
+        if (
+            bool(prev_src.get("wbPair"))
+            or prev_tp!=curr_tp
+            or prev_blots!=curr_blots
+            or prev_ch!=curr_ch
+            or prev_qm!=curr_qm
+        ):
+            # Membrane / channel / quantMethod / pairing / metadata presence changed:
+            # isolate into a matching or brand-new table instead of overwriting!
+            t=next((v for v in s["tables"] if _matches_sync(v) and p.get("replaceExisting",True)),None)
     sizes={name:max(map(len,d.values())) for name,d in data.items()}
-    table_name=t["name"] if t else _human_sync_name(s["tables"],mode,metric,source.get("timepoint"))
+    if t:
+        table_name=t["name"]
+    elif mode=="wb" and source.get("targetProtein"):
+        table_name=_unique_name(s["tables"],f"{source['targetProtein']}（WB 定量）","name")
+    else:
+        table_name=_human_sync_name(s["tables"],mode,metric,source.get("timepoint"))
     new=create(dict(kind=kind,name=table_name,groups=[dict(name=n,subcolumns=["Rep "+str(i+1) for i in range(sizes[n])]) for n in data],
                     yColumns=[dict(name=n) for n in data]))
     if not t:
@@ -1005,13 +1103,37 @@ def update(s,k,op,p,rows,out,root):
             s["paperBinding"]=dict(analysisId=a["analysisId"],label=p.get("fieldLabel") or "P")
         else:
             t=find(tables,"tableId",p["tableId"])
+            is_new_analysis=a is None
             if not a:
-                a=dict(analysisId=uid("analysis"),tableId=t["tableId"])
+                a=dict(analysisId=uid("analysis"),tableId=t["tableId"],autoManaged=bool(p.get("autoManaged",False)))
                 analyses.append(a)
             if a["tableId"]!=t["tableId"]:
                 raise ValueError("analysis_table_mismatch")
             default_a_name=f"{TEST_LABELS.get(p['test'], p['test'])} · {t['name']}"
-            a.update(name=p.get("name") or default_a_name,test=p["test"],params=p.get("params") or {},updatedAt=now_iso())
+            if p.get("preserveAutoManaged"):
+                next_auto=a.get("autoManaged") is True
+                eff_test=p["test"]
+                eff_params=p.get("params") or {}
+                eff_name=p.get("name") or a.get("name") or default_a_name
+            elif p.get("autoManaged") is True:
+                if is_new_analysis or a.get("autoManaged") is True:
+                    next_auto=True
+                    eff_test=p["test"]
+                    eff_params=p.get("params") or {}
+                    eff_name=p.get("name") or default_a_name
+                else:
+                    # Protect legacy (autoManaged is None) and manual (autoManaged is False) analyses from auto overwrite!
+                    next_auto=False
+                    eff_test=a["test"]
+                    eff_params=dict(a.get("params") or {})
+                    eff_name=a.get("name") or default_a_name
+            else:
+                next_auto=False
+                eff_test=p["test"]
+                eff_params=p.get("params") or {}
+                eff_name=p.get("name") or default_a_name
+            a.update(name=eff_name,test=eff_test,params=eff_params,
+                     autoManaged=next_auto,updatedAt=now_iso())
             compute(t,a)
             out["createdGraph"]=None
             if p.get("autoCreateGraph"):

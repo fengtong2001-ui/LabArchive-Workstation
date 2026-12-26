@@ -268,8 +268,15 @@ def native(result):
         raw = base64.b64decode(data)
     px = np.frombuffer(raw, dtype="<u2") if depth == 16 else raw
     preview = (px >> 8).astype("u1").tobytes() if depth == 16 else raw
-    return dict(width=w, height=h, bitDepth=depth, maxVal=(1 << depth)-1,
-                pixelsNative=px, pixels8=preview)
+    out = dict(width=w, height=h, bitDepth=depth, maxVal=(1 << depth)-1,
+               pixelsNative=px, pixels8=preview)
+    if len(result) >= 6 and isinstance(result[5], dict):
+        meta = result[5]
+        if meta.get("float32Converted"):
+            out["float32Converted"] = True
+            out["floatMin"] = meta.get("floatMin")
+            out["floatMax"] = meta.get("floatMax")
+    return out
 
 
 def display(w, h, pixels, roi=None, max_width=1200):

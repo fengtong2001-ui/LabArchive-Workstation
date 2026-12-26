@@ -57,6 +57,18 @@ def row_protein_role(row: Dict[str, Any]) -> str:
     return ""
 
 
+def row_quant_method(row: Dict[str, Any]) -> str:
+    qm = str(row.get("quantMethod") or "").strip()
+    if qm:
+        return qm
+    rt = str(row.get("roiType") or "").strip().lower()
+    if rt == "wb-uniform-box":
+        return "uniform_box"
+    if rt == "gel-profile-peak":
+        return "profile_peak"
+    return str(row.get("method") or "").strip()
+
+
 def row_lane_index(row: Dict[str, Any]) -> Optional[int]:
     raw = row.get("laneIndex")
     if raw is None or raw == "" or isinstance(raw, bool):
@@ -293,6 +305,7 @@ def pair_normalize_wb(rows: List[Dict[str, Any]], params: Optional[Dict[str, Any
     blot_filter = {norm_key(b) for b in requested_blots}
     excluded_keys = {str(k).strip() for k in (p.get("excludedPairKeys") or []) if str(k).strip()}
     channel_filter = str(p.get("channel") or "").strip()
+    method_filter = str(p.get("quantMethod") or "").strip()
 
     t_key = norm_key(target_name)
     i_key = norm_key(internal_name)
@@ -306,8 +319,6 @@ def pair_normalize_wb(rows: List[Dict[str, Any]], params: Optional[Dict[str, Any
     for r in rows:
         if r.get("mode") != "wb" or not is_included(r):
             continue
-        if channel_filter and str(r.get("channel") or "") != channel_filter:
-            continue
         bid = row_blot_id(r)
         pname = row_protein_name(r)
         if not bid or not pname:
@@ -318,6 +329,11 @@ def pair_normalize_wb(rows: List[Dict[str, Any]], params: Optional[Dict[str, Any
         p_key = norm_key(pname)
         if p_key not in (t_key, i_key):
             continue
+        if p_key == t_key:
+            if channel_filter and str(r.get("channel") or "") != channel_filter:
+                continue
+            if method_filter and row_quant_method(r) and row_quant_method(r) != method_filter:
+                continue
         lane = row_lane_index(r)
         if lane is None:
             warnings.append(f"{bid} · {pname} 存在缺少泳道号的记录（行 {r.get('row')}），已跳过")
@@ -345,6 +361,7 @@ def pair_normalize_wb(rows: List[Dict[str, Any]], params: Optional[Dict[str, Any
     )
     raw_pairs: List[Dict[str, Any]] = []
     seen_groups: List[str] = []
+    group_mismatch_count = 0
     target_image_file = ""
     internal_image_file = ""
     target_sha = ""
@@ -354,6 +371,14 @@ def pair_normalize_wb(rows: List[Dict[str, Any]], params: Optional[Dict[str, Any
         bid = blot_display.get(b_key, b_key)
         t_rows = target_map.get((b_key, lane), [])
         i_rows = internal_map.get((b_key, lane), [])
+        if len(i_rows) > 1 and channel_filter:
+            narrowed = [r for r in i_rows if str(r.get("channel") or "") == channel_filter]
+            if narrowed:
+                i_rows = narrowed
+        if len(i_rows) > 1 and method_filter:
+            narrowed = [r for r in i_rows if row_quant_method(r) == method_filter]
+            if narrowed:
+                i_rows = narrowed
         if len(t_rows) > 1 or len(i_rows) > 1:
             msg = f"{bid} 泳道 {lane} 存在重复记录（目的 {len(t_rows)} 条 / 内参 {len(i_rows)} 条），已跳过防错位"
             warnings.append(msg)
@@ -383,7 +408,15 @@ def pair_normalize_wb(rows: List[Dict[str, Any]], params: Optional[Dict[str, Any
             warnings.append(msg)
             skipped.append({"blotId": bid, "laneIndex": lane, "reason": "invalid_ratio", "message": msg})
             continue
-        group = str(tr.get("group") or ir.get("group") or "").strip()
+        t_group = str(tr.get("group") or "").strip()
+        i_group = str(ir.get("group") or "").strip()
+        group_mismatch = bool(t_group and i_group and norm_key(t_group) != norm_key(i_group))
+        if group_mismatch:
+            group_mismatch_count += 1
+            warnings.append(
+                f"group_mismatch · {bid} 泳道 {lane} 目的蛋白「{target_name}」分组（{t_group}）与内参「{internal_name}」分组（{i_group}）不一致，请核对泳道分组"
+            )
+        group = t_group or i_group
         if not group:
             msg = f"{bid} 泳道 {lane} 未指定分组，已跳过"
             warnings.append(msg)
@@ -403,6 +436,8 @@ def pair_normalize_wb(rows: List[Dict[str, Any]], params: Optional[Dict[str, Any
             "blotId": bid,
             "laneIndex": lane,
             "group": group,
+            "internalGroup": i_group,
+            "groupMismatch": group_mismatch,
             "excluded": pair_key in excluded_keys,
             "targetProtein": target_name,
             "internalProtein": internal_name,
@@ -417,7 +452,12 @@ def pair_normalize_wb(rows: List[Dict[str, Any]], params: Optional[Dict[str, Any
             "rawRatio": ratio,
             "normalizedValue": ratio,
             "row": tr.get("row"),
-            "channel": tr.get("channel") or ir.get("channel") or "",
+            "channel": str(tr.get("channel") or ir.get("channel") or "").strip(),
+            "targetChannel": str(tr.get("channel") or "").strip(),
+            "internalChannel": str(ir.get("channel") or "").strip(),
+            "quantMethod": row_quant_method(tr) or row_quant_method(ir),
+            "targetQuantMethod": row_quant_method(tr),
+            "internalQuantMethod": row_quant_method(ir),
         })
 
     if not raw_pairs:
@@ -495,12 +535,29 @@ def pair_normalize_wb(rows: List[Dict[str, Any]], params: Optional[Dict[str, Any
             if not item["excluded"]:
                 grouped.setdefault(item["group"], []).append(float(item["normalizedValue"]))
 
+    t_chs = sorted({str(x.get("targetChannel") or "").strip() for x in raw_pairs if str(x.get("targetChannel") or "").strip()})
+    i_chs = sorted({str(x.get("internalChannel") or "").strip() for x in raw_pairs if str(x.get("internalChannel") or "").strip()})
+    if t_chs and i_chs and t_chs != i_chs:
+        eff_channel = f"{','.join(t_chs)}/{','.join(i_chs)}"
+    else:
+        merged_chs = t_chs or i_chs
+        eff_channel = (",".join(merged_chs) if merged_chs else None) or (channel_filter or None)
+    t_qms = sorted({str(x.get("targetQuantMethod") or "").strip() for x in raw_pairs if str(x.get("targetQuantMethod") or "").strip()})
+    i_qms = sorted({str(x.get("internalQuantMethod") or "").strip() for x in raw_pairs if str(x.get("internalQuantMethod") or "").strip()})
+    if t_qms and i_qms and t_qms != i_qms:
+        eff_method = f"{','.join(t_qms)}/{','.join(i_qms)}"
+    else:
+        merged_qms = t_qms or i_qms
+        eff_method = (",".join(merged_qms) if merged_qms else None) or (method_filter or None)
+
     return {
         "ok": error_msg is None,
         "error": error_msg,
         "targetProtein": target_name,
         "internalProtein": internal_name,
         "blotIds": sorted({x["blotId"] for x in raw_pairs}),
+        "channel": eff_channel,
+        "quantMethod": eff_method,
         "valueMetric": value_metric,
         "normalizationMode": mode,
         "controlGroup": control_group,
@@ -521,6 +578,7 @@ def pair_normalize_wb(rows: List[Dict[str, Any]], params: Optional[Dict[str, Any
         "diagnostics": {
             "warnings": warnings,
             "skippedCount": len(skipped),
+            "groupMismatchCount": group_mismatch_count,
             "pairCount": len(raw_pairs),
             "activeCount": sum(1 for x in raw_pairs if not x["excluded"]),
             "excludedCount": sum(1 for x in raw_pairs if x["excluded"]),

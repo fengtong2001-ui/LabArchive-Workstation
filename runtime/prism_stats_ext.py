@@ -360,7 +360,7 @@ def anova(gs,p,alpha,test):
     method=p.get("multipleComparison","holm") if test=="one_way_anova" else test.partition("multiple_comparisons_")[2]
     if test!="one_way_anova" and test!="multiple_comparisons_"+method:
         raise ValueError("invalid_analysis")
-    if method not in ("holm","bonferroni","none","tukey","dunnett"):
+    if method not in ("holm","bonferroni","sidak","none","tukey","dunnett"):
         raise ValueError("invalid_correction")
     v,items=one_way(gs,method,p.get("controlGroupId"),p.get("pairs"))
     rows=[dict(rowLabel=x,ss=v["ss"+x],df=v["df"+x],ms=v.get("ms"+x),stat=v["F"] if x=="Between" else None,
@@ -526,6 +526,7 @@ def aggregate_test(groups, test, p, alpha, alternative):
     if k<2:
         raise ValueError("至少需要两组")
     welch=test=="welch_anova"
+    means=sd=n=None
     if welch and "values" in groups[0]:
         result=anova_oneway([g["values"] for g in groups],use_var="unequal",welch_correction=True)
     else:
@@ -538,8 +539,14 @@ def aggregate_test(groups, test, p, alpha, alternative):
                                              equal_var=equal,alternative=alternative)
             if not np.isfinite(t):
                 raise ValueError("组内变异不足")
+            if equal:
+                df_t=float(n[0]+n[1]-2)
+            else:
+                v0,v1=(sd[0]**2)/n[0],(sd[1]**2)/n[1]
+                denom=(v0**2)/(n[0]-1)+(v1**2)/(n[1]-1)
+                df_t=float(((v0+v1)**2)/denom) if denom>0 else None
             d=float(means[0]-means[1])
-            return dict(t=float(t),difference=d,pValue=float(pv)),[pair(*ids,d,float(t),None,float(pv),float(pv),test,alpha)]
+            return dict(t=float(t),df=df_t,difference=d,pValue=float(pv)),[pair(*ids,d,float(t),df_t,float(pv),float(pv),test,alpha)]
         if test not in ("one_way_anova","multiple_comparisons_tukey","welch_anova"):
             raise ValueError("该检验需要个体数据，无法使用汇总表")
         result=anova_generic(means,sd**2,n,use_var="unequal" if welch else "equal",welch_correction=True)
@@ -549,12 +556,15 @@ def aggregate_test(groups, test, p, alpha, alternative):
            dfWithin=float(result.df_denom),k=k,N=int(result.nobs_t))
     if not welch:
         v["pValue"]=float(stats.f.sf(v["F"],v["dfBetween"],v["dfWithin"]))
+        if sd is not None and n is not None and v["dfWithin"]>0:
+            v["msWithin"]=float(np.sum((n-1)*(sd**2))/v["dfWithin"])
+            v["ssWithin"]=float(v["msWithin"]*v["dfWithin"])
     correction="tukey" if test=="multiple_comparisons_tukey" else p.get("multipleComparison","holm")
     if correction=="none":
         return v,[]
     indices=list(combinations(range(k),2))
     if correction=="tukey" and not welch:
-        mse=float(np.average(sd**2,weights=n-1))
+        mse=float(np.sum((n-1)*(sd**2))/v["dfWithin"])
         tukey=tukeyhsd(means,n,mse,alpha=alpha)
         q=np.abs(tukey[2])/tukey[3]
         adj=stats.studentized_range.sf(q,k,v["dfWithin"])
@@ -563,16 +573,59 @@ def aggregate_test(groups, test, p, alpha, alternative):
                        float(raw[z]),float(adj[z]),correction,alpha) for z,(i,j) in enumerate(indices)]
     if correction not in ("holm","bonferroni","sidak"):
         raise ValueError("请选择 Holm、Bonferroni 或 Sidak 校正")
+    if not welch:
+        # Unify ordinary one-way ANOVA post-hoc with raw one_way():
+        # pooled residual MS_within and df_within = N_total - k!
+        df_within=float(v["dfWithin"])
+        mse=float(np.sum((n-1)*(sd**2))/df_within) if df_within>0 else 0.0
+        if not np.isfinite(mse) or mse<=0:
+            raise ValueError("组内变异不足，无法事后比较")
+        if p.get("pairs") is not None:
+            def _resolve(ref):
+                key=ref.strip() if isinstance(ref,str) else ""
+                if key in ids:
+                    return ids.index(key)
+                for idx_g,grp in enumerate(groups):
+                    if str(grp.get("name") or "").casefold()==key.casefold():
+                        return idx_g
+                raise ValueError("unknown_group")
+            indices=[]
+            for item in p["pairs"]:
+                if isinstance(item,dict):
+                    item=(item.get("groupA"),item.get("groupB"))
+                if not isinstance(item,(list,tuple)) or len(item)!=2:
+                    raise ValueError("invalid_comparison_pair")
+                indices.append(tuple(map(_resolve,item)))
+            if not indices or any(i==j for i,j in indices) or len(set(map(frozenset,indices)))!=len(indices):
+                raise ValueError("invalid_pairs")
+        t_stats=[]
+        diffs=[]
+        for i,j in indices:
+            d=float(means[i]-means[j])
+            t_val=d/sqrt(mse*(1.0/float(n[i])+1.0/float(n[j])))
+            diffs.append(d)
+            t_stats.append(float(t_val))
+        raw_ps=[float(2.0*stats.t.sf(abs(tv),df_within)) for tv in t_stats]
+        adj=multipletests(raw_ps,method=correction,alpha=alpha)[1]
+        return v,[pair(ids[i],ids[j],d,tv,df_within,rp,float(av),correction,alpha)
+                  for (i,j),d,tv,rp,av in zip(indices,diffs,t_stats,raw_ps,adj)]
+    # Welch ANOVA: pairwise unequal-variance Welch t-test with Welch-Satterthwaite df
     tests=[]
+    dfs=[]
     for i,j in indices:
         if "values" in groups[0]:
             res=stats.ttest_ind(groups[i]["values"],groups[j]["values"],equal_var=False)
+            df_w=float(res.df) if hasattr(res,"df") else None
         else:
-            res=stats.ttest_ind_from_stats(means[i],sd[i],n[i],means[j],sd[j],n[j],equal_var=not welch)
+            res=stats.ttest_ind_from_stats(means[i],sd[i],n[i],means[j],sd[j],n[j],equal_var=False)
+            v_i,v_j=(sd[i]**2)/n[i],(sd[j]**2)/n[j]
+            denom=(v_i**2)/(n[i]-1)+(v_j**2)/(n[j]-1)
+            df_w=float(res.df) if hasattr(res,"df") else (float(((v_i+v_j)**2)/denom) if denom>0 else None)
         if not np.isfinite(res.statistic):
             raise ValueError("两组变异不足，无法事后比较")
         tests.append(res)
+        dfs.append(df_w)
     adj=multipletests([r.pvalue for r in tests],method=correction,alpha=alpha)[1]
     return v,[pair(ids[i],ids[j],float(result.means[i]-result.means[j]),float(r.statistic),
-                   float(r.df) if hasattr(r,"df") else None,float(r.pvalue),float(av),correction,alpha)
-              for (i,j),r,av in zip(indices,tests,adj)]
+                   df_w,float(r.pvalue),float(av),correction,alpha)
+              for (i,j),r,df_w,av in zip(indices,tests,dfs,adj)]

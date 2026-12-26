@@ -38,14 +38,27 @@ def ignored(name):
             or name.startswith(".env.") or ".remote-" in name)
 
 
+_IGNORED_REL_PREFIXES = (".labarchive_workstation/project-store/tx",)
+
+
 def walk(root):
+    root_path = Path(root)
     def fail(error):
         raise error
-    for parent, dirs, files in os.walk(root, onerror=fail):
+    for parent, dirs, files in os.walk(root_path, onerror=fail):
         base = Path(parent)
-        dirs[:] = [d for d in dirs if not ignored(d) and not (base/d).is_symlink()]
+        rel_base = base.relative_to(root_path).as_posix()
+        kept_dirs = []
+        for d in dirs:
+            if ignored(d) or (base / d).is_symlink():
+                continue
+            rel_d = d if rel_base == "." else f"{rel_base}/{d}"
+            if any(rel_d == pref or rel_d.startswith(pref + "/") for pref in _IGNORED_REL_PREFIXES):
+                continue
+            kept_dirs.append(d)
+        dirs[:] = kept_dirs
         for name in files:
-            path = base/name
+            path = base / name
             if not path.is_symlink() and path.is_file():
                 yield path
 

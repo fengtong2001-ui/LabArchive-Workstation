@@ -623,7 +623,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     w=null;
     stopFitObserver();
     ui={group:'table',id:null,table:null,row:1,col:0,sel:{anchor:{r:1,c:0},focus:{r:1,c:0},editing:false},internalClipboard:'',
-        css:{},widths:{},mode:null,modal:null,zoom:0,zoomMode:'fit',fitScale:1,width:85,dpi:300,lastExport:null,colorPicker:null,
+        css:{},widths:{},mode:null,modal:null,zoom:0,zoomMode:'fit',fitScale:1,width:85,svgWidthPx:640,printWidthMm:85,dpi:300,lastExport:null,colorPicker:null,
         inspectorTarget:'chart',inspectorTab:'overview',selectedGroupId:null,selectedGroupName:'',seriesScope:'single',groupFoldOpen:false,
         inspAutoCollapsed:false,assumpExpanded:false,sigFilter:'all',
         styleClipboard:null,wandTargets:[],treeQuery:'',confirmDelete:null,
@@ -1229,8 +1229,10 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       content=select('dest',{'':'新建 2×2 拼版',...names(w.figures,'figureId')},'')+
         `<div class="prism-modal-ft" style="padding:10px 0 0;background:none;border:none">${pbtn('close','取消','secondary')}${pbtn('place','放入首个空槽','primary')}</div>`;
     }else if(m==='export'){
-      content=field('','导出宽度',select('width',{85:'期刊单栏 85 mm',175:'期刊双栏 175 mm',mm:'自定义 mm',px:'自定义 px'},ui.width))+
-        (isNaN(ui.width)?field('','数值',input('custom',ui.custom||(ui.width==='mm'?85:600),'number')):'')+
+      const customVal = ui.width==='px' ? (ui.svgWidthPx || 640) : (ui.printWidthMm || 85);
+      const customLabel = ui.width==='px' ? 'SVG 宽度 (px)' : '物理宽度 (mm)';
+      content=field('','导出宽度',select('width',{85:'期刊单栏 85 mm',175:'期刊双栏 175 mm',mm:'自定义 mm',px:'自定义 px（仅 SVG）'},ui.width))+
+        (isNaN(ui.width)?field('',customLabel,input(ui.width==='px'?'svgWidthPx':'printWidthMm',customVal,'number')):'')+
         `<div class="prism-modal-ft" style="padding:10px 0 0;background:none;border:none">${pbtn('close','取消','secondary')}${pbtn('export','导出纯矢量 SVG','primary')}</div>`;
     }else if(m==='palette'){
       const pd=ui.paletteDraft||{id:'',label:'我的配色',colors:['#2B4C7E','#B84231','#0E7C6B']};
@@ -1305,7 +1307,10 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       </div>`;
     }else if(m==='importExcel'){
       const strat=ui.excelStrategy||'timepoint_merge';
+      const preloaded=Array.isArray(ui.excelPreloadedSources)?ui.excelPreloadedSources:[];
       const queued=Array.isArray(ui.excelQueuedFiles)?ui.excelQueuedFiles:[];
+      const allNames=[...preloaded.map(x=>x.filename||x.name||'表格'),...queued.map(x=>x.name||x.filename||'表格')];
+      const totalSelected=allNames.length;
       const strats=[
         {id:'timepoint_merge',title:'按时间点 / 批次合并为多组表',desc:'将多个 Excel/CSV 按文件名或工作表时间点合并为 1 张分组表（Grouped）'},
         {id:'row_append',title:'纵向追加合并（多批重复）',desc:'合并相同表头列的多个文件，纵向追加全部重复样本到 1 张列式表'},
@@ -1319,10 +1324,10 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
         ${field('','目标表名（可选）',`<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" id="p-excel-name" data-pfield="excelTableName" type="text" value="${esc(ui.excelTableName||'')}" placeholder="留空则按文件名自动命名" maxlength="64">`)}
         <div class="p8-excel-files-bar">
           <button type="button" class="btn btn-secondary btn-sm" id="btn-p-excel-pick" data-pcmd="excelPickFiles">＋ 选择多个 Excel / CSV 文件…</button>
-          <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="file" id="p-excel-file-input" multiple accept=".xlsx,.xls,.csv,.tsv,.txt" hidden>
-          <span class="work-muted" style="font-size:11.5px">${queued.length?`已选 ${queued.length} 份：${esc(queued.map(x=>x.name).join('、'))}`:'尚未选择文件（或点右侧直接打开访达）'}</span>
+          <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="file" id="p-excel-file-input" multiple accept=".xlsx,.xlsm,.csv,.tsv,.txt" hidden>
+          <span class="work-muted" id="p-excel-selected-summary" style="font-size:11.5px">${totalSelected?`已选 ${totalSelected} 份：${esc(allNames.join('、'))}`:'尚未选择文件（或点右侧直接打开访达）'}</span>
         </div>
-        <div class="prism-modal-ft" style="padding:10px 0 0;background:none;border:none">${pbtn('close','取消','secondary')}${pbtn('excelCommit','导入并建表','primary','',!queued.length)}</div>
+        <div class="prism-modal-ft" style="padding:10px 0 0;background:none;border:none">${pbtn('close','取消','secondary')}${pbtn('excelCommit','导入并建表','primary','',!totalSelected)}</div>
       </div>`;
     }
     const title={create:'新建数据表',paste:'粘贴 Excel / TSV',import:'从第 1 步同步',importExcel:'导入多个 Excel / CSV 表格',add:'加入多图拼版',export:'导出纯矢量 SVG',confirmDelete:'确认删除项目',styleWand:'样式刷 · 套用到其他图表',palette:ui.paletteDraft?.id?'编辑自定义配色':'新建自定义配色',methods:'论文统计描述 · Methods & 图注',saveTemplate:'存为课题组图表模板',templateLib:'课题组图表模板库'}[m]||'操作';
@@ -1494,7 +1499,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       `<span class="prism-chip">α=${esc(p.alpha??0.05)}${esc(mcTag)}</span>`);
     const staleBtn=ui.pending||a?.status==='stale';
     const tbRight=zone(pbtn('run','刷新结果',staleBtn?'secondary is-active':'secondary','',false,'按当前已保存参数重新计算结果')+
-      pbtn('methodsOpen','论文描述','secondary','',!a||a.status!=='ok','一键生成中/英文论文 Methods 与 Figure Legend')+
+      pbtn('methodsOpen','论文描述','secondary','',!a||a.status!=='ok'||ui.pending,staleBtn?'统计结果已过期，请先刷新结果后再生成论文描述':'一键生成中/英文论文 Methods 与 Figure Legend')+
       pbtn('new','生成科研图','primary','graph',!a)+pbtn('insp','参数',!ui.css.insp?'secondary is-active pux-insp-toggle':'ghost pux-insp-toggle'));
     const inspector=sec('分析参数 · '+t.name,settings+pbtn('run','应用参数并重算','primary'))+sec('显著性规则','ns ≥ 0.05 · * < 0.05 · ** < 0.01 · *** < 0.001 · **** < 0.0001');
     if(!a||a.test!==test||ui.pending)return [tbLeft,tbRight,'<div class="prism-empty-state"><h3>准备运行统计分析</h3><p>确认左侧检验方法与右侧参数后点击「重新计算」。</p>'+
@@ -2530,6 +2535,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       <button type="button" class="prism-export-item" data-pexport-cmd="exportSvg"><span>导出 SVG 矢量文件</span></button>
       <button type="button" class="prism-export-item" data-pexport-cmd="exportPdf"><span>导出 PDF 矢量文件</span></button>
       <button type="button" class="prism-export-item" data-pexport-cmd="exportPng"><span>导出 PNG 高清文件</span></button>
+      ${isGraph?`<button type="button" class="prism-export-item" data-pexport-cmd="openExportSettings"><span>自定义导出尺寸（mm / px）…</span></button>`:''}
       ${isGraph&&selected()?.analysisId?`<div class="wb-nb-ctx-sep"></div><button type="button" class="prism-export-item" data-pexport-cmd="openMethods"><span>生成论文统计描述（Methods & 图注）…</span></button>`:''}
       <div class="wb-nb-ctx-sep"></div>
       ${isGraph?`<label class="prism-export-check"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="checkbox" data-pexport-transparent="1" ${isTransparent?'checked':''}><span>透明背景导出（贴深色 PPT 无白块）</span></label>`:''}
@@ -2593,12 +2599,18 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     const here=ui,obj=selected(),isFig=ui.group==='figure';
     if(!obj||(ui.group!=='graph'&&ui.group!=='figure'))return;
     const dpi=Number(ui.dpi||300)>=450?600:300;
-    const widthMm=isFig?Number(obj?.widthMm||175):(isNaN(ui.width)?Number(ui.custom||85):Number(ui.width||85));
+    const printMm=isFig
+      ? Number(obj?.widthMm||175)
+      : (ui.width==='mm' ? Number(ui.printWidthMm||85) : (ui.width==='px' ? Number(ui.printWidthMm||85) : Number(ui.width||85)));
+    const widthMm=Math.max(20,Math.min(400,Number.isFinite(printMm)?printMm:85));
     const baseName=(isFig?obj?.title:obj?.style?.title)||'prism-figure';
     const isTransparent=!isFig&&!!obj?.style?.transparentBg;
     if(kind==='exportSvg'){
+      const svgDim = ui.width==='px'
+        ? {widthPx: Math.max(100, Number(ui.svgWidthPx||640))}
+        : {widthMm: ui.width==='mm' ? Math.max(20, Number(ui.printWidthMm||85)) : Number(ui.width||85)};
       const result=isFig?await call('prism.figure.export_svg',{figureId:ui.id,transparent:isTransparent}):
-        await call('prism.graph.export_svg',{graphId:ui.id,transparent:isTransparent,...(ui.width==='px'?{widthPx:num('custom')}:{widthMm:ui.width==='mm'?num('custom'):Number(ui.width)})});
+        await call('prism.graph.export_svg',{graphId:ui.id,transparent:isTransparent,...svgDim});
       const savedPath=result.savedPath||result.path;
       const fileName=savedPath.split('/').pop();
       here.path=savedPath;
@@ -2669,6 +2681,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       ui.sigFilter=['sig','ctrl'].includes(arg)?arg:'all';render();return;
     }else if(cmd==='modal'||cmd==='close'){
       ui.ctx=null;ui.colorPicker=null;ui.modal=cmd==='close'?null:(arg||null);
+      if(cmd==='close'||arg==='importExcel'){ui.excelPreloadedSources=[];ui.excelQueuedFiles=[];}
       if(ui.modal==='import'){
         const meta=w.imageSourceMeta||{},modes=meta.modes||[];
         const mode=modes.includes(ui.mode)?ui.mode:modes[0];
@@ -2750,7 +2763,11 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
             if(firstTid)choose('table',firstTid);
             ui.modal=null;ui.excelQueuedFiles=[];ui.excelTableName='';
             render();
-            toast(`已导入 ${out.tables?.length||1} 张 Prism 数据表`);
+            const truncNames=(out.perFileResults||[]).filter(r=>r?.truncated).map(r=>r.filename).filter(Boolean);
+            const parts=[`已导入 ${out.tables?.length||1} 张 Prism 数据表`];
+            if(truncNames.length)parts.push(`注意：${truncNames.join('、')} 超过 4000 行/64 列已截断`);
+            if(out.partialFailure)parts.push(`部分步骤未完成：${out.partialError||'自动分析或绘图失败，数据表已保留'}`);
+            toast(parts.join('；'));
           }
         }catch(err){if(err?.reason!=='user_cancelled')ui.error=err?.message||'导入失败';render();}
         return;
@@ -2759,10 +2776,12 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       if(finp){finp.value='';finp.click();}
       return;
     }else if(cmd==='excelCommit'){
+      const preloaded=Array.isArray(ui.excelPreloadedSources)?ui.excelPreloadedSources:[];
       const queued=Array.isArray(ui.excelQueuedFiles)?ui.excelQueuedFiles:[];
-      if(!queued.length){ui.error='请先选择至少 1 个 Excel / CSV 文件';render();return;}
+      if(!preloaded.length&&!queued.length){ui.error='请先选择至少 1 个 Excel / CSV 文件';render();return;}
       const out=await call('table.import_spreadsheets',{
-        files:queued,
+        ...(preloaded.length?{sources:preloaded}:{}),
+        ...(queued.length?{files:queued}:{}),
         strategy:ui.excelStrategy||'timepoint_merge',
         tableName:(ui.excelTableName||'').trim()||undefined,
         autoAnalyze:true,autoGraph:true,openGraph:false
@@ -2772,9 +2791,13 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
         const firstTid=out.tableIds?.[0];
         if(firstTid)choose('table',firstTid);
       }
-      ui.modal=null;ui.excelQueuedFiles=[];ui.excelTableName='';ui.error='';
+      ui.modal=null;ui.excelQueuedFiles=[];ui.excelPreloadedSources=[];ui.excelTableName='';ui.error='';
       render();
-      toast(`已导入 ${out?.tables?.length||1} 张 Prism 数据表`);
+      const truncNames=(out?.perFileResults||[]).filter(r=>r?.truncated).map(r=>r.filename).filter(Boolean);
+      const parts=[`已导入 ${out?.tables?.length||1} 张 Prism 数据表`];
+      if(truncNames.length)parts.push(`注意：${truncNames.join('、')} 超过 4000 行/64 列已截断`);
+      if(out?.partialFailure)parts.push(`部分步骤未完成：${out.partialError||'自动分析或绘图失败，数据表已保留'}`);
+      toast(parts.join('；'));
       return;
     }else if(cmd==='create'){
       if(arg==='column_summary')return mutate('prism.table.create',{kind:'column',entryFormat:'mean_sd_n',name:'汇总表 '+(w.tables.length+1)});
@@ -2966,6 +2989,8 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       const aid=ui.group==='analysis'?ui.id:(ui.group==='graph'?obj?.analysisId:null);
       const gid=ui.group==='graph'?ui.id:null;
       if(!aid)throw Error('请先运行统计分析后再生成论文描述');
+      const aObj=(w?.analyses||[]).find(x=>x.analysisId===aid);
+      if(ui.pending||aObj?.status==='stale')throw Error('统计结果已过期，请先点击「刷新结果」重算后再生成论文描述');
       ui.methodsReport=await call('reports.methods_text',{analysisId:aid,graphId:gid});
       ui.modal='methods';
     }else if(cmd==='methodsLang'){
@@ -3265,9 +3290,18 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     }else if(key==='xrange'){
       ui.xmanual=v;
       if(v==='auto')return style({xAxis:{mode:'auto'}});
-    }else if(key==='width'){ui.width=v;ui.custom=null;}
+    }else if(key==='width'){ui.width=v;if(v==='85'||v==='175')ui.printWidthMm=Number(v);}
     else if(key==='dpi'){ui.dpi=Number(v)>=450?600:300;return;}
-    else if(key==='custom'){ui.custom=v;return;}
+    else if(key==='svgWidthPx'){const n=Number(v);if(Number.isFinite(n)&&n>0)ui.svgWidthPx=n;return;}
+    else if(key==='printWidthMm'){const n=Number(v);if(Number.isFinite(n)&&n>0)ui.printWidthMm=n;return;}
+    else if(key==='custom'){
+      const n=Number(v);
+      if(Number.isFinite(n)&&n>0){
+        if(ui.width==='px')ui.svgWidthPx=n;
+        else ui.printWidthMm=n;
+      }
+      return;
+    }
     else if(key==='title')return struct('rename_table',{name:v});
     else if(key==='test'){ui.test=v;ui.params={};ui.pending=true;}
     else if(ui.group==='analysis'&&!ui.modal){
@@ -3383,6 +3417,7 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
       const k=expItem.dataset.pexportCmd;
       closeExportMenus();
       if(k==='openMethods')return enqueue(()=>command('methodsOpen','',event));
+      if(k==='openExportSettings')return enqueue(()=>command('modal','export',event));
       return enqueue(()=>runExportAction(k));
     }
     const el=event.target.closest?.('[data-pcmd]');
@@ -4225,14 +4260,15 @@ window.createPrism = ({state,beginDrag,call,esc,$,render,showError,errorText=e=>
     ui.legacy=false;
     return preview();
   }
-  function openExcelImportModal(defaultStrategy='timepoint_merge'){
+  function openExcelImportModal(defaultStrategy='timepoint_merge', preloadedSources=null){
     ui.excelStrategy=defaultStrategy;
     ui.excelQueuedFiles=[];
+    ui.excelPreloadedSources=Array.isArray(preloadedSources)?preloadedSources.filter(Boolean):[];
     ui.excelTableName='';
     ui.error='';
     ui.modal='importExcel';
     ui.legacy=false;
     render();
   }
-  return {load,reset,active,render:paint,stopObservers:stopFitObserver,bindingStatus,activeSummary,listAnalyses,paperSyncInfo,selectForPaper,historyHint,runHistory,fmtCell,fmtP,openTarget,openExcelImportModal,computePopoverPos,hexToHsv,hsvToHex,computeCanvasEditPos,selectionToTsv,parseTabular,computeFillEdits,computeSelectionStats,syncDirectOverlay};
+  return {load,reset,active,render:paint,stopObservers:stopFitObserver,bindingStatus,activeSummary,listAnalyses,paperSyncInfo,selectForPaper,historyHint,runHistory,fmtCell,fmtP,openTarget,openExcelImportModal,computePopoverPos,hexToHsv,hsvToHex,computeCanvasEditPos,selectionToTsv,parseTabular,computeFillEdits,computeSelectionStats,syncDirectOverlay,runExportAction,exportPrefs:()=>({width:ui.width,svgWidthPx:ui.svgWidthPx,printWidthMm:ui.printWidthMm,dpi:ui.dpi})};
 };

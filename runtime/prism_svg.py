@@ -2270,7 +2270,16 @@ def chart(s, k, op, p, out, root):
             st0 = deepcopy(STYLE)
             st0["chartType"] = typ
             st0["title"] = title
-            obj = dict(graphId=uid("graph"), tableId=t["tableId"], analysisId=p.get("analysisId"), name=title, style=st0)
+            obj = dict(
+                graphId=uid("graph"),
+                tableId=t["tableId"],
+                analysisId=p.get("analysisId"),
+                name=title,
+                style=st0,
+                autoManaged=bool(p.get("autoManaged", False)),
+            )
+            if p.get("sourceKey"):
+                obj["sourceKey"] = str(p["sourceKey"])
             s["graphs"].append(obj)
             change = True
         if op == "update_style" or change:

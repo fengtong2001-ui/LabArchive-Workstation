@@ -251,7 +251,7 @@ def main() -> int:
                     ["/usr/bin/plutil", "-convert", "json", "-o", "-", str(APP / "Contents/Info.plist")], text=True))
                 ver_tuple = tuple(int(x) for x in plist["CFBundleShortVersionString"].split("."))
                 check(ver_tuple >= (0, 8, 0) and int(plist["CFBundleVersion"]) >= 50
-                      and prov.get("task") in ("V0.8.0-EXPERIMENT-HUB-AND-CCK8-MULTISOURCE", "V0.8.1-IMAGEJ-HIGHRES-OOM-FIX", "V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY")
+                      and prov.get("task") in ("V0.8.0-EXPERIMENT-HUB-AND-CCK8-MULTISOURCE", "V0.8.1-IMAGEJ-HIGHRES-OOM-FIX", "V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY", "V0.8.3-AUDIT-P0-CLEARANCE", "V0.8.4-AUDIT-P1-CLEARANCE")
                       and (APP / "Contents/Resources/AppRuntime/runtime/cck8_multisource.py").is_file()
                       and (APP / "Contents/Resources/Web/cck8.js").is_file(),
                       "V080-PY-21 sealed app bundle >=0.8.0/50 packages cck8_multisource.py & cck8.js")

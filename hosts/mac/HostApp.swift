@@ -9,7 +9,7 @@ private func jsonData(_ value: Any) -> Data? {
 }
 
 private let supportedImageExts: Set<String> = ["png", "tif", "tiff", "jpg", "jpeg"]
-private let supportedDataExts: Set<String> = ["xlsx", "xls", "csv", "tsv", "txt"]
+private let supportedDataExts: Set<String> = ["xlsx", "xlsm", "csv", "tsv", "txt"]
 private let recentProjectsKey = "labarchive.recentProjects"
 
 private func findPythonExecutable() -> URL? {
@@ -515,7 +515,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
         "grid.edit", "prism.table.create", "prism.table.import_image", "prism.table.paste",
         "prism.table.edit", "prism.table.exclude", "prism.table.structure",
         "prism.analysis.run", "prism.analysis.select_for_paper",
-        "prism.graph.update_style", "prism.figure.create", "prism.figure.update",
+        "prism.graph.update_style", "prism.graph.export_svg", "prism.figure.create", "prism.figure.update", "prism.figure.export_svg",
         "wb_slot.sync_blot", "wb_slot.send_to_prism", "wb_notebook.save",
         "project.import_image_bytes",
         "data.import_files", "cck8.update", "cck8.send_to_prism", "table.import_spreadsheets",
@@ -525,6 +525,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
         "document.insert_citation", "document.citation_style", "document.upgrade_frozen",
         "references.merge", "history.undo", "history.redo",
         "files.save_draft", "files.confirm", "files.commit", "files.save_as", "files.reload",
+        "cloud.migrate", "cloud.webdav.configure", "cloud.webdav.sync",
         "export.save_asset"
     ]
 
@@ -666,7 +667,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
         let allowed: Set<String> = [
             "updater.status", "updater.prefs", "updater.check", "updater.verify_and_stage", "updater.apply",
             "cloud.detect", "cloud.status", "cloud.hydrate", "cloud.migrate", "cloud.webdav.test", "cloud.webdav.configure", "cloud.webdav.preview", "cloud.webdav.sync",
-            "ping", "project.summary", "project.files", "project.import_image_bytes", "grid.open", "grid.view", "grid.edit",
+            "ping", "project.summary", "project.files", "project.reload_current", "project.import_image_bytes", "grid.open", "grid.view", "grid.edit",
             "prism.selection_stats",
             "wb.notebook.compute",
             "prism.workspace",
@@ -960,10 +961,13 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
             alert.runModal()
             return
         }
+        pendingWrites += 1
         bridge.request(id: "drop-import", method: "project.import_images", params: ["paths": paths]) {
             [weak self] response in
             DispatchQueue.main.async {
-                guard let self = self, !self.disposed,
+                guard let self = self else { return }
+                self.pendingWrites = max(0, self.pendingWrites - 1)
+                guard !self.disposed,
                       let data = jsonData(response), let json = String(data: data, encoding: .utf8) else { return }
                 self.trackProjectState(response: response)
                 self.webView.evaluateJavaScript("window.__imagesDropped && window.__imagesDropped(\(json));",
@@ -982,10 +986,13 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
             alert.runModal()
             return
         }
+        pendingWrites += 1
         bridge.request(id: "drop-data-import", method: "data.import_files", params: ["paths": paths, "expandSheets": true]) {
             [weak self] response in
             DispatchQueue.main.async {
-                guard let self = self, !self.disposed,
+                guard let self = self else { return }
+                self.pendingWrites = max(0, self.pendingWrites - 1)
+                guard !self.disposed,
                       let data = jsonData(response), let json = String(data: data, encoding: .utf8) else { return }
                 self.trackProjectState(response: response)
                 self.webView.evaluateJavaScript("window.__dataFilesDropped && window.__dataFilesDropped(\(json));",
@@ -1002,7 +1009,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = true
         var types: [UTType] = [.commaSeparatedText, .tabSeparatedText, .plainText]
-        for ext in ["xlsx", "xls", "csv", "tsv", "txt"] {
+        for ext in ["xlsx", "xlsm", "csv", "tsv", "txt"] {
             if let ut = UTType(filenameExtension: ext), !types.contains(ut) {
                 types.append(ut)
             }
@@ -1037,8 +1044,12 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
             } else {
                 rpcParams["addToCck8"] = params["addToCck8"] as? Bool ?? false
             }
+            self.pendingWrites += 1
             self.bridge.request(id: id, method: rpcMethod, params: rpcParams) { [weak self] response in
                 DispatchQueue.main.async {
+                    if let self = self {
+                        self.pendingWrites = max(0, self.pendingWrites - 1)
+                    }
                     self?.deliver(id: id, response: response)
                 }
             }
@@ -1081,10 +1092,13 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
                                                            "actions": ["retry"]]])
                 return
             }
-            self.bridge.request(id: id, method: "project.create_demo", params: ["parent": url.path]) {
-                [weak self] response in
-                DispatchQueue.main.async {
-                    self?.deliver(id: id, response: response, projectOpened: true)
+            self.flushWebBeforeProjectSwitch { [weak self] in
+                guard let self = self, !self.disposed else { return }
+                self.bridge.request(id: id, method: "project.create_demo", params: ["parent": url.path]) {
+                    [weak self] response in
+                    DispatchQueue.main.async {
+                        self?.deliver(id: id, response: response, projectOpened: true)
+                    }
                 }
             }
         }
@@ -1115,10 +1129,13 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
                                                            "actions": ["retry"]]])
                 return
             }
+            self.pendingWrites += 1
             self.bridge.request(id: id, method: "project.import_images", params: ["paths": paths]) {
                 [weak self] response in
                 DispatchQueue.main.async {
-                    guard let self = self, !self.disposed,
+                    guard let self = self else { return }
+                    self.pendingWrites = max(0, self.pendingWrites - 1)
+                    guard !self.disposed,
                           let data = jsonData(response), let json = String(data: data, encoding: .utf8) else { return }
                     self.trackProjectState(response: response)
                     self.webView.evaluateJavaScript("window.__imagesImported && window.__imagesImported(\(json));",
@@ -1147,9 +1164,13 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
                                                            "actions": ["retry"]]])
                 return
             }
+            self.pendingWrites += 1
             self.bridge.request(id: id, method: "project.import_docx", params: ["path": url.path]) {
                 [weak self] response in
                 DispatchQueue.main.async {
+                    if let self = self {
+                        self.pendingWrites = max(0, self.pendingWrites - 1)
+                    }
                     self?.deliver(id: id, response: response, projectOpened: true)
                 }
             }
@@ -1298,9 +1319,49 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
         deliver(id: id, response: ["id": id, "ok": true, "result": ["revealed": true], "error": NSNull()])
     }
 
+    private func flushWebBeforeProjectSwitch(then proceed: @escaping () -> Void) {
+        let runFlush = { [weak self] in
+            guard let self = self, !self.disposed else { return }
+            guard self.currentProjectPath != nil else {
+                proceed()
+                return
+            }
+            let body = "return window.__flushBeforeProjectSwitch ? await window.__flushBeforeProjectSwitch() : { ok: true };"
+            self.webView.callAsyncJavaScript(body, arguments: [:], in: nil, in: .page) { [weak self] result in
+                DispatchQueue.main.async {
+                    guard let self = self, !self.disposed else { return }
+                    switch result {
+                    case .success(let value):
+                        if let dict = value as? [String: Any], (dict["ok"] as? Bool) == true {
+                            proceed()
+                        } else if value is NSNull {
+                            proceed()
+                        } else {
+                            // Abort project switch: dirty WB save failed; web toast already notifies the user.
+                            let hasError = (value as? [String: Any])?["error"] as? String
+                            if hasError == nil {
+                                self.evalToast("切换前保存失败，已保留当前项目改动待重试")
+                            }
+                        }
+                    case .failure:
+                        self.evalToast("切换项目前保存检查失败，已保留当前项目改动待重试")
+                    }
+                }
+            }
+        }
+        if Thread.isMainThread {
+            runFlush()
+        } else {
+            DispatchQueue.main.async(execute: runFlush)
+        }
+    }
+
     private func openProject(path: String, id: Any) {
-        bridge.request(id: id, method: "project.open", params: ["path": path]) { [weak self] response in
-            DispatchQueue.main.async { self?.deliver(id: id, response: response, projectOpened: true) }
+        flushWebBeforeProjectSwitch { [weak self] in
+            guard let self = self, !self.disposed else { return }
+            self.bridge.request(id: id, method: "project.open", params: ["path": path]) { [weak self] response in
+                DispatchQueue.main.async { self?.deliver(id: id, response: response, projectOpened: true) }
+            }
         }
     }
 

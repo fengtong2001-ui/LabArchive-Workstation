@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline integration and package verification for V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY (v0.8.2).
+"""Offline integration and package verification for V0.8.4-AUDIT-P1-CLEARANCE (v0.8.4).
 
 All document fixtures and mutations are confined to TemporaryDirectory roots.
 The test launches the packaged Python bridge directly, never launches the .app GUI.
@@ -27,7 +27,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 APP = ROOT / "构建" / "mac-app" / "实验档案工作站.app"
 BRIDGE = APP / "Contents" / "Resources" / "AppRuntime" / "runtime" / "mac_bridge.py"
-EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY"
+EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "V0.8.4-AUDIT-P1-CLEARANCE"
 LEGACY_EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "MAC-APP-02"
 PROTECTED_BASELINE = LEGACY_EVIDENCE / "00-protected-baseline.json"
 PY_ASSERTION_COUNT = 0
@@ -3348,6 +3348,22 @@ def check_frontend_and_arch():
             "V0.8.0 Experiment Hub & CCK-8 Edge verification incomplete")
     edge_result["v080HubCck8Edge"] = v080_edge_result
 
+    v083_edge_run = subprocess.run([node, str(ROOT / "tests/mac_app/edge_v083_wave1_verify.js"), "--no-shots", str(APP)],
+                                   cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=60)
+    require(v083_edge_run.returncode == 0, "V0.8.3 Wave 1 Audit P0 Clearance Edge verification failed: " + v083_edge_run.stderr)
+    v083_edge_result = json.loads(v083_edge_run.stdout)
+    require(v083_edge_result.get("pass") is True and len(v083_edge_result.get("checks", [])) >= 8,
+            "V0.8.3 Wave 1 Edge verification incomplete")
+    edge_result["v083Wave1AuditEdge"] = v083_edge_result
+
+    v084_edge_run = subprocess.run([node, str(ROOT / "tests/mac_app/edge_v084_wave2_verify.js"), "--no-shots", str(APP)],
+                                   cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=60)
+    require(v084_edge_run.returncode == 0, "V0.8.4 Wave 2 Audit P1 Clearance Edge verification failed: " + v084_edge_run.stderr)
+    v084_edge_result = json.loads(v084_edge_run.stdout)
+    require(v084_edge_result.get("pass") is True and len(v084_edge_result.get("checks", [])) >= 12,
+            "V0.8.4 Wave 2 Edge verification incomplete")
+    edge_result["v084Wave2AuditEdge"] = v084_edge_result
+
     cb_result = {"result":"SKIPPED","reason":"clipboard excluded"}
     if os.environ.get("LABARCHIVE_TEST_ISOLATED_PASTEBOARD") == "1":
         # Isolated macOS NSPasteboard.withUniqueName() verification (never touches NSPasteboard.general!).
@@ -3532,7 +3548,7 @@ def check_packaged_resources():
             "packaged batch editor differs from source")
     plist = json.loads(subprocess.check_output(
         ["/usr/bin/plutil", "-convert", "json", "-o", "-", str(APP / "Contents/Info.plist")]))
-    require(plist["CFBundleShortVersionString"] == "0.8.2" and plist["CFBundleVersion"] == "52",
+    require(plist["CFBundleShortVersionString"] == "0.8.4" and plist["CFBundleVersion"] == "56",
             "wrong version or build number in sealed app")
     require(plist.get("CFBundleIconFile") == "AppIcon",
             "CFBundleIconFile must be AppIcon in Info.plist")
@@ -3540,11 +3556,11 @@ def check_packaged_resources():
             "CFBundleIconName must be AppIcon in Info.plist")
     plist_text = (APP / "Contents/Info.plist").read_text(encoding="utf-8")
     version_match = re.search(r"<key>CFBundleShortVersionString</key>\s*<string>([^<]+)</string>", plist_text)
-    require(version_match is not None and version_match.group(1) == "0.8.2",
-            "final app bundle version is not 0.8.2")
+    require(version_match is not None and version_match.group(1) == "0.8.4",
+            "final app bundle version is not 0.8.4")
     provenance = json.loads((resources / "build-provenance.json").read_text(encoding="utf-8"))
-    require(provenance.get("task") == "V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY" and provenance.get("ui") == "V0.8.2",
-            "final app provenance is not V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY/V0.8.2")
+    require(provenance.get("task") == "V0.8.4-AUDIT-P1-CLEARANCE" and provenance.get("ui") == "V0.8.4",
+            "final app provenance is not V0.8.4-AUDIT-P1-CLEARANCE/V0.8.4")
     return {"webAssets": ["app.html", "app.js", "app.css", "app-icon.png", "prism.js", "cck8.js", "prism-workbench.css", "prism-ux-v2.9.css", "prism-studio-v4.css", "unified-theme.css", "design-tokens.json"],
             "appIconIcnsBytes": icns.stat().st_size, "appIconMagic": "icns",
             "bundleIconFile": plist.get("CFBundleIconFile"), "webIconSize": [icon_w, icon_h],
@@ -3621,7 +3637,7 @@ def redact(text):
 def main():
     global PY_ASSERTION_COUNT
     PY_ASSERTION_COUNT = 0
-    evidence = {"task": "V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY", "python": subprocess.check_output(
+    evidence = {"task": "V0.8.4-AUDIT-P1-CLEARANCE", "python": subprocess.check_output(
         ["/usr/bin/python3", "--version"], text=True).strip(), "checks": []}
     EVIDENCE.mkdir(parents=True, exist_ok=True)
     build = subprocess.run([str(ROOT / "hosts/mac/build-app.sh"), str(APP)], cwd=str(ROOT),
@@ -3672,6 +3688,18 @@ def main():
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     require(v082_reallab_run.returncode == 0, "v082_reallab_format_checks.py failed: " + v082_reallab_run.stdout[-3000:])
     evidence["v082ReallabFormatParity"] = {"exit": v082_reallab_run.returncode, "result": json.loads(v082_reallab_run.stdout)}
+    v083_audit_run = subprocess.run(
+        [sys.executable, str(ROOT / "tests/mac_app/v083_audit_p0_clearance_checks.py")],
+        cwd=ROOT, env=dict(os.environ, PYTHONPATH=str(ROOT), PYTHONDONTWRITEBYTECODE="1"),
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    require(v083_audit_run.returncode == 0, "v083_audit_p0_clearance_checks.py failed: " + v083_audit_run.stdout[-3000:])
+    evidence["v083AuditP0Clearance"] = {"exit": v083_audit_run.returncode, "result": json.loads(v083_audit_run.stdout)}
+    v084_audit_run = subprocess.run(
+        [sys.executable, str(ROOT / "tests/mac_app/v084_audit_p1_clearance_checks.py")],
+        cwd=ROOT, env=dict(os.environ, PYTHONPATH=str(ROOT), PYTHONDONTWRITEBYTECODE="1"),
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    require(v084_audit_run.returncode == 0, "v084_audit_p1_clearance_checks.py failed: " + v084_audit_run.stdout[-3000:])
+    evidence["v084AuditP1Clearance"] = {"exit": v084_audit_run.returncode, "result": json.loads(v084_audit_run.stdout)}
     evidence["imageJV2"] = json.loads(subprocess.check_output(
         [sys.executable, str(ROOT/"tests/mac_app/imagej_v2_checks.py")],
         cwd=ROOT, env=dict(os.environ,PYTHONPATH=str(ROOT),PYTHONDONTWRITEBYTECODE="1"), text=True))
@@ -3718,8 +3746,8 @@ def main():
     evidence["limitations"]=["headless only, no visible WKWebView or hardware IME checks",
         "scientific Python runtime, no external Prism comparison",
         "no print review, publication layout and extreme numeric tails require independent review"]
-    evidence["version"]="0.8.2"
-    evidence["buildNumber"]=52
+    evidence["version"]="0.8.4"
+    evidence["buildNumber"]=56
     require('"imagejNetIntDenReconciliation":' not in json.dumps(evidence),
             "private per-band WB reconciliation array leaked into public evidence JSON")
     if frontend["clipboardHarness"]["result"] != "PASS":
@@ -3732,8 +3760,12 @@ def main():
     result_json = EVIDENCE / "01-run-tests.json"
     result_txt = EVIDENCE / "01-run-tests.txt"
     result_json.write_text(redact(json.dumps(evidence, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")
-    lines = ["V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY offline integration tests: " + status,
-             "Version 0.8.2 / build 52",
+    lines = ["V0.8.4-AUDIT-P1-CLEARANCE offline integration tests: " + status,
+             "Version 0.8.4 / build 56",
+             "v084_audit_p1_clearance_checks.py: PASS (%d checks, exit %d)" % (evidence["v084AuditP1Clearance"]["result"]["checkCount"], evidence["v084AuditP1Clearance"]["exit"]),
+             "V0.8.4 Wave 2 Audit P1 Clearance Edge UI: %d checks PASS" % len(frontend["edgeHeadless"]["v084Wave2AuditEdge"]["checks"]),
+             "v083_audit_p0_clearance_checks.py: PASS (%d checks, exit %d)" % (evidence["v083AuditP0Clearance"]["result"]["checkCount"], evidence["v083AuditP0Clearance"]["exit"]),
+             "V0.8.3 Wave 1 Audit P0 Clearance Edge UI: %d checks PASS" % len(frontend["edgeHeadless"]["v083Wave1AuditEdge"]["checks"]),
              "v082_reallab_format_checks.py: PASS (%d checks, exit %d)" % (evidence["v082ReallabFormatParity"]["result"]["checkCount"], evidence["v082ReallabFormatParity"]["exit"]),
              "v081_imagej_highres_stress_checks.py: PASS (%d checks, exit %d)" % (evidence["v081ImagejHighresStress"]["result"]["checkCount"], evidence["v081ImagejHighresStress"]["exit"]),
              "v080_cck8_multisource_checks.py: PASS (%d checks, exit %d)" % (evidence["v080Cck8Multisource"]["result"]["checkCount"], evidence["v080Cck8Multisource"]["exit"]),
@@ -3844,11 +3876,11 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except Exception as exc:
         EVIDENCE.mkdir(parents=True, exist_ok=True)
-        failure = {"task": "V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY", "version": "0.8.2", "buildNumber": 52, "result": "FAIL", "error": redact(str(exc)),
+        failure = {"task": "V0.8.4-AUDIT-P1-CLEARANCE", "version": "0.8.4", "buildNumber": 56, "result": "FAIL", "error": redact(str(exc)),
                    "traceback": redact(__import__("traceback").format_exc())}
         (EVIDENCE / "01-run-tests.json").write_text(
             json.dumps(failure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        (EVIDENCE / "01-run-tests.txt").write_text("V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY offline integration tests: FAIL\n" +
+        (EVIDENCE / "01-run-tests.txt").write_text("V0.8.4-AUDIT-P1-CLEARANCE offline integration tests: FAIL\n" +
                                                     redact(str(exc)) + "\n", encoding="utf-8")
         print(json.dumps(failure, ensure_ascii=False, indent=2), file=sys.stderr)
         raise SystemExit(1) from None

@@ -101,7 +101,8 @@
     }
     state.scene = 'data';
     await refreshActiveScene();
-    prism.openExcelImportModal?.('timepoint_merge');
+    const defaultStrat = sources.length > 1 ? 'timepoint_merge' : 'separate';
+    prism.openExcelImportModal?.(defaultStrat, sources);
     toast(`已接收 ${sources.length} 份 Excel / CSV 文件，可在弹窗选择合并方式`);
   };
   window.__toast = message => toast(message);
@@ -115,13 +116,19 @@
     }
     if (name === 'save-draft' || name === 'sync-save') {
       if (!state.project) return toast('请先打开或新建项目文件夹');
-      if (nbSaveTimer) {
-        clearTimeout(nbSaveTimer);
-        nbSaveTimer = null;
-        request('wb_notebook.save', { wbNotebook: nbSerialize() }).catch(() => {});
-      }
-      if ((state.project.saveStage || 'clean') === 'clean') return toast('所有改动已自动存盘');
-      action('save-draft').catch(() => {});
+      (async () => {
+        const wbRes = await flushPendingWbSave();
+        if (wbRes && wbRes.ok === false) {
+          toast(`保存失败：${wbRes.error || '写入未完成'}，改动已保留待重试`);
+          return;
+        }
+        if ((state.project?.saveStage || 'clean') === 'clean') return toast('所有改动已自动存盘');
+        try {
+          await action('save-draft');
+        } catch (err) {
+          toast(`保存失败：${err?.message || '草稿保存未完成'}，改动已保留待重试`);
+        }
+      })();
     }
   };
   window.__runtimeRecovered = response => {
@@ -612,6 +619,12 @@
   }
   async function runAppHistory(kind) {
     if (!state.project) return;
+    if (state.scene === 'cck8') {
+      if (kind === 'redo') await cck8?.redo?.();
+      else await cck8?.undo?.();
+      updateShell();
+      return;
+    }
     if (state.scene === 'data' && prism.active?.() && prism.runHistory) {
       await prism.runHistory(kind);
     } else if (state.scene === 'wb' && state.quant.mode === 'wb' && state.quant.wbLayout !== 'legacy'
@@ -630,17 +643,14 @@
     else if (state.scene === 'wb') state.lastExpScene = 'wb';
     const expBtn = $('btn-active-exp');
     const expLabel = $('active-exp-label');
+    const expTarget = (state.scene === 'cck8' || (state.scene === 'data' && state.lastExpScene === 'cck8')) ? 'cck8' : 'wb';
     if (expBtn && expLabel) {
-      const showCck8 = state.scene === 'cck8' || (state.scene === 'data' && state.lastExpScene === 'cck8');
-      if (showCck8) {
-        expLabel.textContent = 'CCK-8 增殖/毒性';
-      } else {
-        expLabel.textContent = activeExpLabels[state.quant.mode] || '图像定量';
-      }
+      expBtn.dataset.sceneGo = expTarget;
+      expLabel.textContent = expTarget === 'cck8' ? 'CCK-8 增殖/毒性' : (activeExpLabels[state.quant.mode] || '图像定量');
     }
     document.querySelectorAll('[data-scene-go]').forEach(button => {
       const target = button.dataset.sceneGo;
-      const isActive = Boolean(state.project) && (target === state.scene || (target === 'wb' && state.scene === 'cck8'));
+      const isActive = Boolean(state.project) && (target === state.scene);
       button.classList.toggle('is-active', isActive);
     });
     const env = {
@@ -676,13 +686,29 @@
       $('btn-guide').hidden = !state.project;
       $('btn-guide').classList.toggle('is-active', Boolean(state.project && state.guideOn));
     }
-    if ($('btn-undo')) $('btn-undo').hidden = !state.project || state.scene === 'hub';
-    if ($('btn-redo')) $('btn-redo').hidden = !state.project || state.scene === 'hub';
+    if ($('btn-undo')) {
+      $('btn-undo').hidden = !state.project || state.scene === 'hub';
+      $('btn-undo').disabled = state.scene === 'cck8' ? !cck8?.canUndo?.() : false;
+    }
+    if ($('btn-redo')) {
+      $('btn-redo').hidden = !state.project || state.scene === 'hub';
+      $('btn-redo').disabled = state.scene === 'cck8' ? !cck8?.canRedo?.() : false;
+    }
     if ($('auto-save-hint')) {
       $('auto-save-hint').hidden = !state.project;
       const ss = state.project?.saveStage || 'clean';
-      $('auto-save-hint').textContent = ss === 'conflict' ? '● 外部改动' : (ss === 'readonly' ? '● 只读' : '● 已保存');
-      $('auto-save-hint').title = ss === 'conflict' ? '发现外部改动，请注意备份' : (ss === 'readonly' ? '当前项目为只读模式' : '结果已自动保存');
+      const saving = Boolean(nbSaveTimer || nbSaveInFlight || state.wbNotebook?.syncStatus === 'saving');
+      const saveErr = state.wbNotebook?.syncStatus === 'error';
+      if (saving) {
+        $('auto-save-hint').textContent = '保存中…';
+        $('auto-save-hint').title = '正在保存修改到项目目录…';
+      } else if (saveErr) {
+        $('auto-save-hint').textContent = '● 保存失败';
+        $('auto-save-hint').title = '自动保存失败，请按 ⌘S 重试';
+      } else {
+        $('auto-save-hint').textContent = ss === 'conflict' ? '● 外部改动' : (ss === 'readonly' ? '● 只读' : '● 已保存');
+        $('auto-save-hint').title = ss === 'conflict' ? '发现外部改动，请注意备份' : (ss === 'readonly' ? '当前项目为只读模式' : '结果已自动保存');
+      }
     }
     if ($('project-path')) {
       $('project-path').textContent = state.project ? (state.project.name || String(state.project.projectPath || '').split(/[/\\]/).filter(Boolean).pop() || '本地项目') : '尚未打开项目';
@@ -704,7 +730,8 @@
       const showPrev = state.scene === 'data' || state.scene === 'cck8';
       $('btn-step-prev').hidden = !showPrev;
       $('btn-step-prev').disabled = !showPrev;
-      $('btn-step-prev').textContent = state.scene === 'data' ? '← 返回图像定量' : (state.scene === 'cck8' ? '← 返回实验大厅' : '← 已是首步');
+      const backLabel = state.lastExpScene === 'cck8' ? '← 返回 CCK-8' : '← 返回图像定量';
+      $('btn-step-prev').textContent = state.scene === 'data' ? backLabel : (state.scene === 'cck8' ? '← 返回实验大厅' : '← 已是首步');
       if (state.scene === 'data') {
         $('btn-step-next').hidden = true;
         $('btn-step-next').disabled = true;
@@ -783,7 +810,7 @@
           <button type="button" class="hub-card" data-hub-enter="if_ihc">
             <div class="hub-card-top"><span class="hub-icon is-if">IF</span>${badge(hs.ifIhcRecords || 0, '条记录')}</div>
             <div class="hub-card-name">免疫荧光 / 组化 (IF / IHC)</div>
-            <p class="hub-card-desc">单通道分离阈值、阳性面积占比、平均荧光强度 MFI 与光密度 AOD。</p>
+            <p class="hub-card-desc">单通道分离阈值、阳性面积占比、平均荧光强度 MFI 与面均强度。</p>
           </button>
         </div>
       </section>
@@ -1598,7 +1625,7 @@
     if (clr) clr.hidden = q.referencePeak == null;
   }
   // ===== MAC-APP-09 / 09A (v2.12.1): Scheme B One-Page WB Notebook =====
-  let nbSaveTimer = null, nbSaveRevision = 0;
+  let nbSaveTimer = null, nbSaveRevision = 0, nbSaveInFlight = null;
   let nbDrag = null;
   let nbSplitDrag = null;
   let nbRoiDrag = null;
@@ -2399,39 +2426,122 @@
     if (!base) return hint ? hint.replace(/^ · /, '') : '';
     return base + hint;
   }
-  function nbScheduleSave() {
+  function nbUpdateAutoSaveHint() {
+    const el = $('auto-save-hint');
+    if (!el || !state.project) return;
+    const ss = state.project?.saveStage || 'clean';
+    const saving = Boolean(nbSaveTimer || nbSaveInFlight || state.wbNotebook?.syncStatus === 'saving');
+    if (saving) {
+      el.textContent = '保存中…';
+      el.title = '正在保存修改到项目目录…';
+    } else if (state.wbNotebook?.syncStatus === 'error') {
+      el.textContent = '● 保存失败';
+      el.title = '自动保存失败，请按 ⌘S 重试';
+    } else {
+      el.textContent = ss === 'conflict' ? '● 外部改动' : (ss === 'readonly' ? '● 只读' : '● 已保存');
+      el.title = ss === 'conflict' ? '发现外部改动，请注意备份' : (ss === 'readonly' ? '当前项目为只读模式' : '结果已自动保存');
+    }
+  }
+  async function nbExecuteSave(revision, projectId) {
     const nb = ensureNotebook();
-    const revision = ++nbSaveRevision;
-    const projectId = state.project?.projectId;
     const current = () => revision === nbSaveRevision && projectId === state.project?.projectId;
     function status(value) {
       if (!current()) return;
       nb.syncStatus = value;
       const st = $('nb-status');
       if (st) st.textContent = nbFormatTopStatus(nbComputeResults(), nb);
+      nbUpdateAutoSaveHint();
     }
-    status('saving');
-    if (nbSaveTimer) clearTimeout(nbSaveTimer);
-    nbSaveTimer = setTimeout(async () => {
-      nbSaveTimer = null;
-      if (!state.project || state.project.projectId !== projectId) return;
-      const blot = nbActiveBlot();
-      const payload = nbSyncPayload(blot);
+    if (!state.project || state.project.projectId !== projectId) return { ok: true, skipped: true };
+    const blot = nbActiveBlot();
+    const payload = nbSyncPayload(blot);
+    const p = (async () => {
       try {
         await request('wb_notebook.save', { wbNotebook: nbSerialize() });
-        if (!current()) return;
-        if (!payload.strips.length) { status('saved'); return; }
+        if (!current()) return { ok: true, superseded: true };
+        if (!payload.strips.length) {
+          nb.dirty = false;
+          status('saved');
+          return { ok: true };
+        }
         const out = await request('wb_slot.sync_blot', payload);
-        if (!current()) return;
+        if (!current()) return { ok: true, superseded: true };
+        nb.dirty = false;
         status('saved');
         if (out.wbMeta) state.quant.wbMeta = out.wbMeta;
         if (out.grid) state.wbGrid = out.grid;
         if (out.stats) state.stats = out.stats;
         if (out.projectSaveStage) state.project.saveStage = out.projectSaveStage;
-      } catch (_) {
+        return { ok: true };
+      } catch (err) {
+        nb.dirty = true;
         status('error');
+        return { ok: false, error: err?.message || String(err || '保存失败') };
+      } finally {
+        if (nbSaveInFlight === p) nbSaveInFlight = null;
+        nbUpdateAutoSaveHint();
       }
+    })();
+    nbSaveInFlight = p;
+    nbUpdateAutoSaveHint();
+    return p;
+  }
+  async function flushPendingWbSave() {
+    if (!state.project) return { ok: true };
+    if (nbSaveTimer) {
+      clearTimeout(nbSaveTimer);
+      nbSaveTimer = null;
+      return await nbExecuteSave(nbSaveRevision, state.project.projectId);
+    }
+    if (nbSaveInFlight) {
+      const res = await nbSaveInFlight;
+      if (res && res.ok === false) return res;
+      if (nbSaveTimer) {
+        clearTimeout(nbSaveTimer);
+        nbSaveTimer = null;
+        return await nbExecuteSave(nbSaveRevision, state.project.projectId);
+      }
+      if (state.wbNotebook && (state.wbNotebook.syncStatus === 'error' || state.wbNotebook.dirty)) {
+        return await nbExecuteSave(nbSaveRevision, state.project.projectId);
+      }
+      return res && typeof res === 'object' ? res : { ok: state.wbNotebook?.syncStatus !== 'error' };
+    }
+    if (state.wbNotebook && (state.wbNotebook.syncStatus === 'error' || state.wbNotebook.dirty)) {
+      return await nbExecuteSave(nbSaveRevision, state.project.projectId);
+    }
+    return { ok: true };
+  }
+  window.__flushBeforeProjectSwitch = async () => {
+    if (!state.project) return { ok: true, error: null };
+    const res = await flushPendingWbSave();
+    const ok = !(res && res.ok === false);
+    if (!ok) {
+      toast(`切换前保存失败：${res?.error || '写入未完成'}，改动已保留待重试`);
+    }
+    return { ok, error: ok ? null : (res?.error || '保存失败') };
+  };
+  async function switchProjectWithFlush(openFn) {
+    const res = await window.__flushBeforeProjectSwitch();
+    if (!res.ok) return res;
+    return openFn();
+  }
+  function nbScheduleSave() {
+    const nb = ensureNotebook();
+    const revision = ++nbSaveRevision;
+    const projectId = state.project?.projectId;
+    const current = () => revision === nbSaveRevision && projectId === state.project?.projectId;
+    nb.dirty = true;
+    if (current()) {
+      nb.syncStatus = 'saving';
+      const st = $('nb-status');
+      if (st) st.textContent = nbFormatTopStatus(nbComputeResults(), nb);
+    }
+    if (nbSaveTimer) clearTimeout(nbSaveTimer);
+    nbSaveTimer = setTimeout(() => {
+      nbSaveTimer = null;
+      nbExecuteSave(revision, projectId);
     }, 320);
+    nbUpdateAutoSaveHint();
   }
   async function nbOpenStripImage(slotId, relPath, extraOpts = {}) {
     const hit = nbFindStrip(slotId);
@@ -2622,21 +2732,47 @@
     if (!res?.ok) return '';
     const blot = nbActiveBlot();
     const selectedBlots = nb.blots.length > 1 ? nb.blots.filter(b => nb.mergeBlotIds.includes(b.id)) : [blot];
+    const normNum = v => (v == null || !Number.isFinite(Number(v))) ? null : Number(v);
     const parts = {
       norm: nb.normMode || 'fold_change_per_blot',
-      ctrl: res.controlGroup || '',
+      ctrl: res.controlGroup || nb.controlGroup || '',
+      hasDenom: !!res.hasDenom,
       blots: selectedBlots.map(b => ({
-        name: b.name,
-        lanes: (b.lanes || []).map(l => [l.laneIndex, l.group, l.included !== false]),
-        strips: (b.strips || []).filter(s => s.path && s.profile).map(s => [
-          s.role, s.proteinName || '', s.denominatorSlotId || '', s.path,
-          (nbStripBands(s) || []).map(bd => [bd.number, Math.round(Number(bd.netIntDen ?? bd.peakAUC ?? 0) * 100)]),
-          s.markerBandNumbers || [],
-        ]),
+        id: b.id || '',
+        name: b.name || '',
+        lanes: (b.lanes || []).map(l => [Number(l.laneIndex), String(l.group || ''), l.included !== false]),
+        strips: (b.strips || []).filter(s => s.path && s.profile).map(s => ({
+          slotId: s.slotId || '',
+          role: s.role || '',
+          proteinName: s.proteinName || '',
+          denominatorSlotId: s.denominatorSlotId || '',
+          path: s.path || '',
+          sourceSha256: s.originalSha256 || s.sourceSha256 || s.profile?.originalSha256 || s.profile?.sourceSha256 || '',
+          channel: s.channel || s.profile?.channel || '',
+          quantMethod: s.profile?.quantMethod || s.quantMethod || 'uniform_box',
+          rollingBallRadius: normNum(s.rollingBallRadius ?? s.profile?.rollingBallRadius),
+          invertLut: !!(s.invertLut ?? s.profile?.invertLut),
+          rotationDeg: normNum(s.rotationDeg ?? s.profile?.rotationDeg),
+          laneOffset: Number(s.laneOffset || 0),
+          markerBandNumbers: (s.markerBandNumbers || []).map(Number),
+          boxGeometry: s.profile?.boxSize || s.boxSize || null,
+          bands: (nbStripBands(s) || []).map(bd => ({
+            number: Number(bd.number),
+            laneIndex: bd.laneIndex != null ? Number(bd.laneIndex) : null,
+            netArea: normNum(bd.netArea),
+            netIntDen: normNum(bd.netIntDen),
+            peakAUC: normNum(bd.peakAUC),
+            signedNetIntDen: normNum(bd.signedNetIntDen),
+            left: normNum(bd.left),
+            right: normNum(bd.right),
+            box: bd.box ? [normNum(bd.box.x), normNum(bd.box.y), normNum(bd.box.w ?? bd.box.width), normNum(bd.box.h ?? bd.box.height)] : null,
+          })),
+        })),
       })),
     };
     return JSON.stringify(parts);
   }
+  const nbBuildSendDigest = nbDataDigest;
   function nbNextActionState(res, nb) {
     if (!res?.ok) {
       return { kind: 'empty', footerLabel: '直接进入数据与作图 →', topLabel: '送到 Prism 精修与出图 →', disabled: true };
@@ -2678,23 +2814,45 @@
       const selectedBlots = nb.blots.length > 1 ? nb.blots.filter(b => nb.mergeBlotIds.includes(b.id)) : [nbActiveBlot()];
       const syncBlots = selectedBlots.map(b => nbSyncPayload(b)).filter(p => p.strips.length);
       const targetSpecs = [];
-      const seen = new Set();
+      const specByGroupKey = new Map();
       for (const blot of selectedBlots) {
         for (const s of blot.strips) {
           if (s.role !== 'target' || !s.path || !s.profile) continue;
           if (nbStripBands(s).length === 0) continue;
           const tName = (s.proteinName || s.imageFile || '目的蛋白').trim();
-          if (seen.has(tName)) continue;
-          seen.add(tName);
           const dStrip = nbResolveDenom(blot, s);
           const iName = dStrip ? (dStrip.proteinName || dStrip.imageFile || '内参').trim() : '';
-          const tKey = `${tName}::${iName}`;
-          const prevMapped = (!saveAsNew && nb.sentState?.targetsMap?.[tKey]) || null;
-          targetSpecs.push({
-            targetProtein: tName, internalProtein: iName,
-            ...(prevMapped?.tableId ? { targetTableId: prevMapped.tableId } : {}),
-          });
+          const tChannel = String(s.channel || s.profile?.channel || '').trim();
+          const iChannel = dStrip ? String(dStrip.channel || dStrip.profile?.channel || '').trim() : '';
+          const pairChannel = (tChannel && iChannel && tChannel !== iChannel) ? `${tChannel}/${iChannel}` : (tChannel || iChannel);
+          const tQuantMethod = String(s.profile?.quantMethod || s.quantMethod || '').trim();
+          const iQuantMethod = dStrip ? String(dStrip.profile?.quantMethod || dStrip.quantMethod || '').trim() : '';
+          const pairQuantMethod = (tQuantMethod && iQuantMethod && tQuantMethod !== iQuantMethod) ? `${tQuantMethod}/${iQuantMethod}` : (tQuantMethod || iQuantMethod);
+          const groupKey = `${tName}::${iName}::${pairChannel}::${pairQuantMethod}`;
+          let spec = specByGroupKey.get(groupKey);
+          if (!spec) {
+            spec = {
+              targetProtein: tName,
+              internalProtein: iName,
+              blotIds: [],
+              ...(tChannel ? { channel: tChannel } : {}),
+              ...(tQuantMethod ? { quantMethod: tQuantMethod } : {}),
+              _pairChannel: pairChannel,
+              _pairQuantMethod: pairQuantMethod,
+            };
+            specByGroupKey.set(groupKey, spec);
+            targetSpecs.push(spec);
+          }
+          if (!spec.blotIds.includes(blot.name)) spec.blotIds.push(blot.name);
         }
+      }
+      for (const spec of targetSpecs) {
+        spec.blotIds.sort();
+        const fullKey = `${spec.targetProtein}::${spec.internalProtein}::${spec.blotIds.join(',')}::${spec._pairChannel || spec.channel || ''}::${spec._pairQuantMethod || spec.quantMethod || ''}`;
+        delete spec._pairChannel;
+        delete spec._pairQuantMethod;
+        const prevMapped = (!saveAsNew && nb.sentState?.targetsMap?.[fullKey]) || null;
+        if (prevMapped?.tableId) spec.targetTableId = prevMapped.tableId;
       }
       const excludedKeys = [];
       for (const blot of selectedBlots) {
@@ -2717,7 +2875,7 @@
         tableIds: (out.created || []).map(x => x.tableId).filter(Boolean),
         analysisIds: (out.created || []).map(x => x.analysisId).filter(Boolean),
         graphIds: (out.created || []).map(x => x.graphId).filter(Boolean),
-        targetsMap: out.targetsMap || {},
+        targetsMap: { ...(nb.sentState?.targetsMap || {}), ...(out.targetsMap || {}) },
         sentAt: new Date().toISOString(),
       };
       await request('wb_notebook.save', { wbNotebook: nbSerialize() }).catch(() => {});
@@ -4238,10 +4396,12 @@
   function nonWbModeRows(mode = state.quant.mode) {
     return quantImageRows().filter(r => r.cells?.F?.value === mode);
   }
-  function findWoundBaselineArea(group, sample) {
+  function findWoundBaselineArea(group, sample, allowGroupFallback = false) {
     const rows = nonWbModeRows('wound');
     const matchGs = [];
     const matchG = [];
+    const gKey = String(group || '').trim();
+    const sKey = String(sample || '').trim();
     for (const r of rows) {
       const inc = String(r.cells?.U?.value ?? 'true').trim().toLowerCase();
       if (['false', '0', 'no', '否', 'excluded'].includes(inc)) continue;
@@ -4250,12 +4410,12 @@
       if (!Number.isFinite(area)) continue;
       const g = String(r.cells?.G?.value || '').trim();
       const s = String(r.cells?.H?.value || '').trim();
-      if (g === String(group || '').trim()) {
+      if (g === gKey) {
         matchG.push(area);
-        if (s === String(sample || '').trim()) matchGs.push(area);
+        if (s === sKey) matchGs.push(area);
       }
     }
-    const chosen = matchGs.length ? matchGs : matchG;
+    const chosen = matchGs.length ? matchGs : (allowGroupFallback ? matchG : []);
     return chosen.length ? chosen.reduce((a, b) => a + b, 0) / chosen.length : null;
   }
   function fmtInt(value) {
@@ -4296,18 +4456,25 @@
     const badge = `已测 ${rows.length} 条${groups.length ? ` · ${groups.length} 组` : ''}`;
     let itemsHtml = '';
     if (q.mode === 'wound') {
-      const liveArea = (q.woundMethod === 'threshold' && mask) ? mask.insideCount : last?.areaPx;
-      const grp = $('quant-group')?.value || q.group;
-      const smp = $('quant-sample')?.value || q.sample;
-      const tp = $('quant-timepoint')?.value || q.timepoint;
-      const baseArea = last?.baselineAreaPx ?? findWoundBaselineArea(grp, smp);
-      let liveRate = last?.healingRatePct ?? null;
+      const grp = String($('quant-group')?.value || q.group || '').trim();
+      const smp = String($('quant-sample')?.value || q.sample || '').trim();
+      const tp = String($('quant-timepoint')?.value || q.timepoint || '').trim();
+      const lastMatchesActive = Boolean(
+        last && String(last.group || '').trim() === grp && String(last.sample || '').trim() === smp
+      );
+      const liveArea = (q.woundMethod === 'threshold' && mask) ? mask.insideCount : (lastMatchesActive ? last?.areaPx : null);
+      const baseArea = (lastMatchesActive ? last?.baselineAreaPx : null) ?? findWoundBaselineArea(grp, smp, false);
+      let liveRate = lastMatchesActive ? (last?.healingRatePct ?? null) : null;
       if (liveRate == null && tp !== '0h' && baseArea != null && baseArea > 0 && Number.isFinite(Number(liveArea))) {
         liveRate = (baseArea - Number(liveArea)) / baseArea * 100;
       }
-      // Also check latest non-0h row in workbook after reverse recomputation
-      if (liveRate == null) {
-        const healedRow = [...rows].reverse().find(r => r.cells?.Z?.value != null && Number.isFinite(Number(r.cells.Z.value)));
+      // Check latest non-0h row STRICTLY matching active (group, sample) — NEVER show another sample's healing rate!
+      if (liveRate == null && baseArea != null) {
+        const healedRow = [...rows].reverse().find(r =>
+          String(r.cells?.G?.value || '').trim() === grp &&
+          String(r.cells?.H?.value || '').trim() === smp &&
+          r.cells?.Z?.value != null && Number.isFinite(Number(r.cells.Z.value))
+        );
         if (healedRow) liveRate = Number(healedRow.cells.Z.value);
       }
       const pw2 = Number(q.pixelWidth || 1) * Number(q.pixelHeight || q.pixelWidth || 1);
@@ -4345,7 +4512,7 @@
       const posFmt = fmtPhysicalArea(q.calibrated && posPx != null ? Number(posPx) * pw2 : null, posPx, q.calibrated);
       itemsHtml = `<div class="w1-live-item ${q.ifPrimaryMetric === 'positiveAreaPct' ? 'is-kpi' : ''}"><div class="w1-live-label">阳性面积占比</div><div class="w1-live-val">${pct == null ? '—' : `${fmtShort(pct, 2)}%`}</div></div>
         <div class="w1-live-item ${q.ifPrimaryMetric === 'positiveInsideMean' ? 'is-kpi' : ''}"><div class="w1-live-label">阳性平均强度 MFI</div><div class="w1-live-val">${fmtShort(mfi, 2)}</div></div>
-        <div class="w1-live-item ${q.ifPrimaryMetric === 'aod' ? 'is-kpi' : ''}"><div class="w1-live-label">平均光密度 AOD</div><div class="w1-live-val">${fmtShort(aod, 3)}</div></div>
+        <div class="w1-live-item ${q.ifPrimaryMetric === 'aod' ? 'is-kpi' : ''}" title="阳性区原始像素强度积分 / ROI 总像素面积（非标定光密度）"><div class="w1-live-label">面均强度 (非标定 AOD)</div><div class="w1-live-val">${fmtShort(aod, 3)}</div></div>
         <div class="w1-live-item"><div class="w1-live-label">${q.calibrated ? '阳性面积' : '阳性像素数'}</div><div class="w1-live-val">${esc(posFmt.primary)}${posFmt.secondary ? `<span class="p1-sub-px">${esc(posFmt.secondary)}</span>` : ''}</div></div>`;
     }
     const canSend = rows.length > 0 && !q.sendingNonWb;
@@ -4403,7 +4570,7 @@
       const mfi = last.positiveInsideMean ?? q.thresholdMask?.insideMean ?? null;
       const aod = last.aod ?? q.thresholdMask?.aod ?? null;
       const pct = last.positiveAreaPct ?? q.thresholdMask?.positiveAreaPct ?? null;
-      metricCards = `<div class="spatial-result-summary"><span>阳性面积占比 <strong>${pct == null ? '—' : fmtShort(pct, 2) + '%'}</strong></span><span>MFI <strong>${fmtShort(mfi, 2)}</strong></span><span>AOD <strong>${fmtShort(aod, 3)}</strong></span><span>通道 <strong>${esc(image?.channel || q.channel)}</strong></span></div>`;
+      metricCards = `<div class="spatial-result-summary"><span>阳性面积占比 <strong>${pct == null ? '—' : fmtShort(pct, 2) + '%'}</strong></span><span>MFI <strong>${fmtShort(mfi, 2)}</strong></span><span title="阳性区原始像素强度积分 / ROI 总像素面积（非标定光密度）">面均强度 (非标定 AOD) <strong>${fmtShort(aod, 3)}</strong></span><span>通道 <strong>${esc(image?.channel || q.channel)}</strong></span></div>`;
     } else {
       metricCards = `<div class="metric-grid cols-3"><div class="metric-card"><div class="metric-label">面积 px²</div><div class="metric-value">${fmt(last.areaPx)}</div></div><div class="metric-card"><div class="metric-label">均值 / 峰 AUC</div><div class="metric-value">${fmt(last.primaryValue ?? last.mean)}</div></div><div class="metric-card"><div class="metric-label">峰数 / 净计数</div><div class="metric-value">${fmt(profile?.peakCount ?? last.cellCount)}</div></div><div class="metric-card"><div class="metric-label">峰面积占比</div><div class="metric-value">${fmt(last.peakAreaPct ?? last.healingRatePct ?? last.positiveAreaPct)}%</div></div><div class="metric-card"><div class="metric-label">旋转 / 通道</div><div class="metric-value">${Number(q.rotationDeg).toFixed(1)}° · ${esc(image?.channel || q.channel)}</div></div><div class="metric-card"><div class="metric-label">分组 · 内参比值</div><div class="metric-value">${esc(last.group || q.group)} · ${fmt(last.relativePeakRatio ?? last.ratio)}</div></div></div>`;
     }
@@ -4536,7 +4703,7 @@
       `<label class="param-control is-full">主统计指标<select class="work-select" id="quant-if-metric">
           <option value="positiveAreaPct" ${q.ifPrimaryMetric === 'positiveAreaPct' ? 'selected' : ''}>阳性面积占比 (%)</option>
           <option value="positiveInsideMean" ${q.ifPrimaryMetric === 'positiveInsideMean' ? 'selected' : ''}>阳性平均强度 (MFI)</option>
-          <option value="aod" ${q.ifPrimaryMetric === 'aod' ? 'selected' : ''}>平均光密度 (AOD)</option>
+          <option value="aod" ${q.ifPrimaryMetric === 'aod' ? 'selected' : ''}>面均强度 (非标定 AOD)</option>
         </select></label>
         <label class="param-control">阳性阈值下限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-low" type="number" min="0" max="${maxBitVal}" value="${esc(q.thresholdLow)}"></label>
         <label class="param-control">阳性阈值上限<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-high" type="number" min="0" max="${maxBitVal}" value="${esc(q.thresholdHigh)}"></label>
@@ -4700,13 +4867,20 @@
     toast,
     showError,
     isNative: () => Boolean(typeof window !== 'undefined' && window.webkit?.messageHandlers?.labarchive),
+    getProjectKey: () => state.project?.projectPath || state.project?.projectId || '',
+    getProjectId: () => state.project?.projectId || '',
     onProjectUpdated: proj => { if (proj?.projectId) { state.project = proj; state.files = proj.files || state.files; } },
     openPrismResult: async out => {
       state.scene = 'data';
       state.project = await call('project.summary').catch(() => state.project);
       await prism.openTarget(out.graphId ? 'graph' : 'table', out.graphId || out.tableId, out.workspace);
       render();
-      toast(`已生成 Prism 数据表与图表：${out.tableName || 'CCK-8'}`);
+      if (out.partialFailure || out.analysisOk === false || out.graphOk === false) {
+        const detail = out.partialError || out.graphError || out.analysisError || '请检查表格数据后重试';
+        toast(`已建数据表，但统计/绘图失败：${detail}`);
+      } else {
+        toast(`已生成 Prism 数据表与图表：${out.tableName || 'CCK-8'}`);
+      }
     },
   }) : null;
   function renderData() {
@@ -4833,8 +5007,8 @@
     releaseDrawerFocus(bg, opts.restoreFocus !== false);
   }
   const updaterState = {
-    currentVersion: '0.8.2',
-    build: '51',
+    currentVersion: '0.8.4',
+    build: '54',
     prefs: { autoCheckOnLaunch: true, skippedVersion: '', lastCheckedAt: null, lastKnownVersion: '' },
     lastCheck: null,
     phase: 'idle', // idle | checking | available | current | downloading | verifying | installing | offline | error
@@ -5405,7 +5579,20 @@
               if (out) out.textContent = lines || '内容一致，可执行同步以记录基线。';
               return;
             }
-            message = '同步完成，下载后请重新打开项目。\n'+lines;
+            const pulled = changes.some(c => c?.action === 'pull' || c?.action === 'conflict');
+            if (pulled && state.project?.projectPath) {
+              try {
+                const reloaded = await request('project.reload_current');
+                if (reloaded?.projectId) acceptProject(reloaded);
+                await prism.load?.().catch(() => {});
+                await cck8?.load?.().catch(() => {});
+                message = '同步完成，已自动重载最新项目数据。\n' + lines;
+              } catch (_) {
+                message = '同步完成，下载后请重新打开项目。\n' + lines;
+              }
+            } else {
+              message = '同步完成。\n' + lines;
+            }
           }
           await cloudStatus(panel);
           const nextOut = panel.querySelector('pre');
@@ -5814,14 +6001,14 @@
     render();
   }
   async function action(action, target) {
-    if (action === 'host-open') return native('host.openProject');
+    if (action === 'host-open') return switchProjectWithFlush(() => native('host.openProject'));
     if (action === 'open-excel-import') {
       state.scene = 'data';
       await refreshActiveScene();
       prism.openExcelImportModal?.('timepoint_merge');
       return;
     }
-    if (action === 'host-demo') return native('host.newDemo');
+    if (action === 'host-demo') return switchProjectWithFlush(() => native('host.newDemo'));
     if (action === 'import-images') return native('host.importImages');
     if (action === 'roi-undo') {
       const stack = state.quant.roiUndoStack || [];
@@ -7226,7 +7413,7 @@
     }
     const merge = event.target.closest('[data-merge]'); if (merge) { const [primaryId, duplicateId] = merge.dataset.merge.split('|'); state.references = await call('references.merge', { primaryId, duplicateId }); render(); return; }
     const recBtn = event.target.closest('[data-open-recent]');
-    if (recBtn && recBtn.dataset.openRecent) { native('host.openRecentProject', { path: recBtn.dataset.openRecent }); return; }
+    if (recBtn && recBtn.dataset.openRecent) { await switchProjectWithFlush(() => native('host.openRecentProject', { path: recBtn.dataset.openRecent })); return; }
     const button = event.target.closest('button'); if (!button) return;
     const id = button.id;
     if (button.dataset.deleteMeasure) {
@@ -7234,8 +7421,8 @@
       return;
     }
     if (button.dataset.action) { try { await action(button.dataset.action, button); } catch (_) {} return; }
-    if (id === 'btn-open-project') { closeStep1Pop(false); native('host.openProject'); }
-    else if (id === 'btn-new-demo') { closeStep1Pop(false); native('host.newDemo'); }
+    if (id === 'btn-open-project') { closeStep1Pop(false); await switchProjectWithFlush(() => native('host.openProject')); }
+    else if (id === 'btn-new-demo') { closeStep1Pop(false); await switchProjectWithFlush(() => native('host.newDemo')); }
     else if (id === 'btn-guide' || id === 'btn-guide-hide') { state.guideOn = id === 'btn-guide' ? !state.guideOn : false; render(); }
     else if (id === 'btn-cloud-close') { closeCloudDrawer(); }
     else if (id === 'btn-update') { openUpdaterDrawer(); }
@@ -7264,7 +7451,7 @@
         state.scene = 'hub'; await refreshActiveScene(); return;
       }
       if (id === 'btn-step-prev' && state.scene === 'data') {
-        state.scene = 'wb'; await refreshActiveScene(); return;
+        state.scene = state.lastExpScene === 'cck8' ? 'cck8' : 'wb'; await refreshActiveScene(); return;
       }
       if (id === 'btn-step-next' && state.scene === 'cck8') {
         state.scene = 'data'; await refreshActiveScene(); return;
@@ -7292,8 +7479,8 @@
       { id: 'go-data', label: '数据与作图（Prism 统计与出图中心）', run: async () => { state.scene = 'data'; await refreshActiveScene(); } },
       { id: 'cloud', label: '☁️ 云同步与备份（系统云盘 / WebDAV）', run: () => { if (state.project) openCloudDrawer(); } },
       { id: 'updater', label: '检查软件更新…', run: () => { openUpdaterDrawer(); } },
-      { id: 'open', label: '打开项目文件夹…', run: () => native('host.openProject') },
-      { id: 'demo', label: '新建示例项目…', run: () => native('host.newDemo') },
+      { id: 'open', label: '打开项目文件夹…', run: () => switchProjectWithFlush(() => native('host.openProject')) },
+      { id: 'demo', label: '新建示例项目…', run: () => switchProjectWithFlush(() => native('host.newDemo')) },
       { id: 'theme', label: '切换浅色 / 深色主题', run: () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark') },
     ];
   }
@@ -8298,6 +8485,7 @@
       refreshProfile, editProfileBoundaries, rotateImage,
       inferProteinFromFilename, formatWbPairTsv, refreshWbPairPreview,
       nbOpenStripImage, nbUpdateStrip, nbComputeResults, nbReadyResults, nbSendToPrism, ensureNotebook,
+      nbScheduleSave, flushPendingWbSave, findWoundBaselineArea,
       nbSerialize, nbRestoreStrips, renderWelcome, openCloudDrawer, closeCloudDrawer,
       openUpdaterDrawer, closeUpdaterDrawer, updaterRefreshStatus, updaterCheckNow, updaterSilentLaunchCheck, updaterCancelDownload, updaterState,
       humanSaveStage,

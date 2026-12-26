@@ -3719,8 +3719,12 @@ html[data-theme="dark"] .hub-prism-counts strong { color: #79c0ff; }
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
 }
 .cck8-top-bar {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3740,17 +3744,23 @@ html[data-theme="dark"] .hub-prism-counts strong { color: #79c0ff; }
   font-weight: 700;
   color: var(--ink, #0f172a);
 }
-.cck8-sources-strip {
+.cck8-sources-strip,
+.cck8-source-rail {
+  flex: 0 0 auto;
+  min-height: 82px;
   display: flex;
   align-items: stretch;
   gap: 8px;
   overflow-x: auto;
-  padding-bottom: 2px;
+  overflow-y: hidden;
+  padding: 2px 2px 10px;
+  box-sizing: border-box;
 }
 .cck8-src-card {
   flex: 0 0 auto;
-  min-width: 174px;
-  max-width: 220px;
+  min-width: 184px;
+  max-width: 230px;
+  min-height: 70px;
   padding: 7px 9px;
   border-radius: 10px;
   border: 1px solid var(--line, #e2e8f0);
@@ -3763,7 +3773,18 @@ html[data-theme="dark"] .hub-prism-counts strong { color: #79c0ff; }
 }
 .cck8-src-card.is-active {
   border-color: var(--accent, #1a5fa3);
+  border-width: 1.5px;
   box-shadow: 0 0 0 2px rgba(26, 95, 163, 0.14);
+}
+.cck8-src-active-badge {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(26, 95, 163, 0.14);
+  color: var(--accent, #1a5fa3);
+  white-space: nowrap;
 }
 .cck8-src-row1 {
   display: flex;
@@ -3836,12 +3857,22 @@ html[data-theme="dark"] .hub-prism-counts strong { color: #79c0ff; }
 }
 
 .cck8-split {
+  flex: 0 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1.48fr) minmax(300px, 390px);
   gap: 12px;
   align-items: start;
 }
 @media (max-width: 1020px) {
+  .cck8-stage {
+    overflow-y: auto;
+    max-height: 100%;
+  }
+  .cck8-sources-strip,
+  .cck8-source-rail {
+    flex: 0 0 auto;
+    min-height: 76px;
+  }
   .cck8-split {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -4153,27 +4184,60 @@ html[data-theme="dark"] .cck8-src-card,
 html[data-theme="dark"] .cck8-well,
 html[data-theme="dark"] .cck8-brush-btn {
   background: #161b22;
-  border-color: rgba(148, 163, 184, 0.25);
+  border-color: rgba(148, 163, 184, 0.28);
+}
+html[data-theme="dark"] .cck8-src-card.is-active {
+  border-color: #60a5fa;
+  border-width: 1.5px;
+  background: rgba(59, 130, 246, 0.16);
+  box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.28);
+}
+html[data-theme="dark"] .cck8-src-active-badge {
+  background: rgba(96, 165, 250, 0.22);
+  color: #93c5fd;
+  border: 1px solid rgba(96, 165, 250, 0.45);
+}
+html[data-theme="dark"] .cck8-src-kind {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+}
+html[data-theme="dark"] .cck8-plate-foot,
+html[data-theme="dark"] .cck8-prov,
+html[data-theme="dark"] .cck8-sd,
+html[data-theme="dark"] .cck8-src-blank,
+html[data-theme="dark"] .cck8-src-rm,
+html[data-theme="dark"] .cck8-corner,
+html[data-theme="dark"] .cck8-col-hd,
+html[data-theme="dark"] .cck8-row-hd,
+html[data-theme="dark"] .cck8-metric-label,
+html[data-theme="dark"] .cck8-share-toggle,
+html[data-theme="dark"] .cck8-res-hd .work-muted {
+  color: #a8b6c8;
 }
 html[data-theme="dark"] .cck8-plate-wrap {
   background: #0d1117;
-  border-color: rgba(148, 163, 184, 0.2);
+  border-color: rgba(148, 163, 184, 0.22);
 }
 html[data-theme="dark"] .cck8-tp-input,
 html[data-theme="dark"] .cck8-sheet-sel,
 html[data-theme="dark"] .cck8-dose-in {
   background: #0d1117;
-  border-color: rgba(148, 163, 184, 0.3);
+  border-color: rgba(148, 163, 184, 0.36);
   color: #f1f5f9;
 }
 html[data-theme="dark"] .cck8-blank-pill,
 html[data-theme="dark"] .cck8-n {
-  background: rgba(148, 163, 184, 0.14);
+  background: rgba(148, 163, 184, 0.16);
   color: #cbd5e1;
 }
 html[data-theme="dark"] .cck8-warn-box {
   background: rgba(245, 158, 11, 0.16);
   color: #fcd34d;
+}
+html[data-theme="dark"] .cck8-stat-card {
+  background: rgba(59, 130, 246, 0.14);
+  border-color: rgba(96, 165, 250, 0.35);
+  color: #e2e8f0;
 }
 
 /* Prism Universal Multi-Excel Import Modal */

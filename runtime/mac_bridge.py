@@ -22,6 +22,7 @@ import shutil
 import tempfile
 import time
 import traceback
+import uuid
 from collections import OrderedDict
 from pathlib import Path
 
@@ -57,7 +58,7 @@ from runtime.wb_pairing import (find_existing_blot_protein_rows, infer_protein_f
                                 next_blot_id, pair_normalize_wb, summarize_wb_blots)
 
 
-ALLOWED_SUFFIXES = {".xlsx", ".docx", ".png", ".tif", ".tiff", ".jpg", ".jpeg",
+ALLOWED_SUFFIXES = {".xlsx", ".xlsm", ".csv", ".tsv", ".txt", ".docx", ".png", ".tif", ".tiff", ".jpg", ".jpeg",
                    ".ris", ".bib", ".pdf"}
 WORKSPACE_DIR = ".labarchive_workstation"
 MEASUREMENT_HEADERS = {
@@ -139,6 +140,7 @@ class MacRuntime:
         self.image_source_sha256 = None
         self.image_conversion = None
         self.image_precision_limit = None
+        self.image_float_range = None
         self.image_conversion_temp = None
         self.image_rotation_temp = None
         self.image_quant_path = None
@@ -157,8 +159,13 @@ class MacRuntime:
         self.image_threshold_result = None
         self.transwell_particles = []
         self.transwell_manual = []
+        self._transwell_manual_seq = 0
+        self._transwell_delete_seq = 0
+        self._transwell_last_params_sig = None
         self.transwell_meta = {}
         self.transwell_stain_result = None
+        self._cck8_corrupt_warning = None
+        self._cck8_corrupt_backup = None
         self.quant_mode = "wb"
         self.gray_rel = None
         self.prism = None
@@ -193,6 +200,8 @@ class MacRuntime:
         self.confirmed = {}
         self.draft_paths = {}
         self.confirmed_paths = {}
+        self.confirm_intent_id = None
+        self.confirm_intent_seq = 0
         self.save_stage = "clean"
         self.welch = False
         self._image_index = 0
@@ -393,6 +402,8 @@ class MacRuntime:
                  "lastImageBatchRows": self.image_batch_undo_rows,
                  "draftPaths": self.draft_paths,
                  "confirmedPaths": self.confirmed_paths,
+                 "confirmIntentId": self.confirm_intent_id,
+                 "confirmIntentSeq": self.confirm_intent_seq,
                  "baseFingerprints": self.file_fingerprints,
                  "wbNotebook": self.wb_notebook_state}
         data = json.dumps(_json_safe(state), ensure_ascii=False, sort_keys=True,
@@ -443,11 +454,17 @@ class MacRuntime:
         self.image_source_sha256 = None
         self.image_conversion = None
         self.image_precision_limit = None
+        self.image_float_range = None
         self.image_threshold_result = None
         self.transwell_particles = []
         self.transwell_manual = []
+        self._transwell_manual_seq = 0
+        self._transwell_delete_seq = 0
+        self._transwell_last_params_sig = None
         self.transwell_meta = {}
         self.transwell_stain_result = None
+        self._cck8_corrupt_warning = None
+        self._cck8_corrupt_backup = None
         self.image_channel = "gray"
         self.quant_mode = "wb"
         self.grid_sessions = {}
@@ -485,6 +502,13 @@ class MacRuntime:
             self.project_store.close()
         self.project_store = None
 
+    def project_reload_current(self):
+        """Reload the currently open project from disk without accepting any caller-supplied path."""
+        self._require_project()
+        if not self.project_path:
+            raise RuntimeErrorResponse("project_not_open", "尚未打开项目", "project_not_open")
+        return self.project_open(self.project_path)
+
     def project_open(self, path):
         p = Path(str(path or "")).expanduser()
         if not p.is_absolute():
@@ -516,15 +540,28 @@ class MacRuntime:
         self.confirmed = {}
         self.draft_paths = {}
         self.confirmed_paths = {}
+        self.confirm_intent_id = None
+        self.confirm_intent_seq = 0
         self.save_stage = "clean"
         self.references_dirty = False
         self.reference_version_path = None
+        try:
+            rec = self.fileio.recover_pending()
+            if isinstance(rec, dict) and rec.get("ok"):
+                if rec.get("recovered") or rec.get("conflicts"):
+                    self.workspace_warnings.append(
+                        f"打开项目时已自动核验未完成原件事务（已恢复 {len(rec.get('recovered') or [])} 项，冲突 {len(rec.get('conflicts') or [])} 项）。"
+                    )
+        except Exception:
+            pass
         self._scan_files()
         state = self._load_workspace_state()
         if state and state.get("projectId") == self.project_id:
             self.welch = bool(state.get("welch", False))
             self.references_dirty = bool(state.get("referencesDirty", False))
             self.reference_version_path = state.get("referenceVersionPath")
+            self.confirm_intent_id = state.get("confirmIntentId")
+            self.confirm_intent_seq = int(state.get("confirmIntentSeq", 0) or 0)
             self.stats_source = state.get("statsSource", "workbook")
             self.stats_mode = state.get("statsMode")
             self.stats_metric = state.get("statsMetric")
@@ -1157,17 +1194,19 @@ class MacRuntime:
             return {}
         nb = self.wb_notebook_state if isinstance(self.wb_notebook_state, dict) else {}
         wb_blots = len(nb.get("blots") or [])
-        wb_strips = sum(len(b.get("strips") or []) for b in (nb.get("blots") or []) if isinstance(b, dict))
+        wb_strips = sum(
+            1
+            for b in (nb.get("blots") or []) if isinstance(b, dict)
+            for s in (b.get("strips") or [])
+            if isinstance(s, dict) and str(s.get("imagePath") or s.get("path") or "").strip()
+        )
         mode_counts = {"wb": 0, "wound": 0, "transwell": 0, "if_ihc": 0}
-        try:
-            for r in self._gray_measurement_rows():
-                m = str(r.get("mode") or "").strip().lower()
-                if m in mode_counts:
-                    mode_counts[m] += 1
-        except Exception:
-            pass
+        for r in self._measurement_rows():
+            m = str(r.get("mode") or "").strip().lower()
+            if m in mode_counts:
+                mode_counts[m] += 1
         img_count = sum(1 for f in self.files if str(f.get("extension") or "").lower() in (".png", ".tif", ".tiff", ".jpg", ".jpeg"))
-        data_file_count = sum(1 for f in self.files if str(f.get("extension") or "").lower() in (".xlsx", ".xls", ".csv", ".tsv"))
+        data_file_count = sum(1 for f in self.files if str(f.get("extension") or "").lower() in (".xlsx", ".xlsm", ".csv", ".tsv", ".txt"))
         cck8_sources = 0
         try:
             cck8_sess = self._load_cck8_session(create_if_missing=False)
@@ -1633,6 +1672,10 @@ class MacRuntime:
             self.image_source_sha256 = prepared.get("originalSha256")
             self.image_conversion = prepared.get("conversion")
             self.image_precision_limit = prepared.get("precisionLimit")
+            self.image_float_range = (
+                {"float32Converted": True, "floatMin": prepared.get("floatMin"), "floatMax": prepared.get("floatMax")}
+                if prepared.get("float32Converted") else None
+            )
             self.image_quant_path = Path(derived_path)
             if base and not reuse:
                 dispose_prepared(base[2])
@@ -1655,6 +1698,9 @@ class MacRuntime:
             self.image_profile_sequence += 1
             self.transwell_particles = []
             self.transwell_manual = []
+            self._transwell_manual_seq = 0
+            self._transwell_delete_seq = 0
+            self._transwell_last_params_sig = None
             self.transwell_meta = {}
             self.transwell_stain_result = None
             return self._image_preview_response(candidate, preview_png)
@@ -1777,6 +1823,9 @@ class MacRuntime:
                 "imagejVersion": self.image.measurement_engine_info.get("imagejVersion"),
                 "originalSha256": self.image_source_sha256, "channel": self.image_channel,
                 "conversion": self.image_conversion, "precisionLimit": self.image_precision_limit,
+                "float32Converted": bool((self.image_float_range or {}).get("float32Converted", False)),
+                "floatMin": (self.image_float_range or {}).get("floatMin"),
+                "floatMax": (self.image_float_range or {}).get("floatMax"),
                 "degraded": False}
 
     def image_set_display(self, params):
@@ -2875,35 +2924,54 @@ class MacRuntime:
             t_name = str(t_spec.get("targetProtein") or "").strip()
             i_name = str(t_spec.get("internalProtein") or "").strip()
             hint_table_id = str(t_spec.get("targetTableId") or "").strip() or None
+            spec_blot_ids = [str(b).strip() for b in (t_spec.get("blotIds") or []) if str(b).strip()] or blot_ids
+            spec_channel = str(t_spec.get("channel") or "").strip() or None
+            spec_method = str(t_spec.get("quantMethod") or "").strip() or None
             if not t_name:
                 continue
             if i_name:
+                wb_pair_spec = {
+                    "targetProtein": t_name, "internalProtein": i_name,
+                    "blotIds": spec_blot_ids, "normalizationMode": norm_mode,
+                    "controlGroup": control_group, "excludedPairKeys": excluded_keys,
+                }
+                if spec_channel:
+                    wb_pair_spec["channel"] = spec_channel
+                if spec_method:
+                    wb_pair_spec["quantMethod"] = spec_method
                 imp_params = {
                     "mode": "wb",
                     "replaceExisting": not save_as_new,
-                    "wbPair": {
-                        "targetProtein": t_name, "internalProtein": i_name,
-                        "blotIds": blot_ids, "normalizationMode": norm_mode,
-                        "controlGroup": control_group, "excludedPairKeys": excluded_keys,
-                    },
+                    "wbPair": wb_pair_spec,
                 }
                 if not save_as_new and hint_table_id:
                     if any(v["tableId"] == hint_table_id for v in self.workbench.state["tables"]):
                         imp_params["targetTableId"] = hint_table_id
                 sync_res = self.prism_call("prism.table.import_image", imp_params)
             else:
+                from runtime.wb_pairing import row_quant_method
                 all_rows = self._measurement_rows()
-                rids = [r["rowId"] for r in all_rows
-                        if r.get("mode") == "wb" and r.get("proteinName") == t_name
-                        and r.get("included") not in (False, 0, "false", "0", "否")
-                        and f"{r.get('blotId')}::{r.get('laneIndex')}" not in excluded_keys
-                        and (not blot_ids or r.get("blotId") in blot_ids)]
+                sel_rows = [r for r in all_rows
+                            if r.get("mode") == "wb" and r.get("proteinName") == t_name
+                            and r.get("included") not in (False, 0, "false", "0", "否")
+                            and f"{r.get('blotId')}::{r.get('laneIndex')}" not in excluded_keys
+                            and (not spec_blot_ids or r.get("blotId") in spec_blot_ids)
+                            and (not spec_channel or str(r.get("channel") or "") == spec_channel)
+                            and (not spec_method or not row_quant_method(r) or row_quant_method(r) == spec_method)]
+                rids = [r["rowId"] for r in sel_rows]
                 if not rids:
                     continue
+                sel_blots = sorted({str(r.get("blotId") or "").strip() for r in sel_rows if str(r.get("blotId") or "").strip()})
+                sel_methods = sorted({row_quant_method(r) for r in sel_rows if row_quant_method(r)})
                 imp_params = {
                     "mode": "wb", "metric": "peakAUC", "rowIds": rids, "tableKind": "column",
                     "replaceExisting": not save_as_new,
+                    "targetProtein": t_name,
+                    "blotIds": spec_blot_ids or sel_blots,
+                    "quantMethod": spec_method or (sel_methods[0] if len(sel_methods) == 1 else (",".join(sel_methods) if sel_methods else None)),
                 }
+                if spec_channel:
+                    imp_params["channel"] = spec_channel
                 if not save_as_new and hint_table_id:
                     if any(v["tableId"] == hint_table_id for v in self.workbench.state["tables"]):
                         imp_params["targetTableId"] = hint_table_id
@@ -2920,29 +2988,59 @@ class MacRuntime:
                     group_counts[gname] = len(vals)
             if len(group_counts) >= 2 and all(n >= 2 for n in group_counts.values()):
                 test = "ttest_welch" if len(group_counts) == 2 else "one_way_anova"
-                a_params = {"tableId": tid, "test": test}
+                a_params = {"tableId": tid, "test": test, "autoManaged": True}
                 if not save_as_new:
                     existing_analyses = [a for a in self.workbench.state["analyses"] if a.get("tableId") == tid]
-                    match_a = next((a for a in reversed(existing_analyses) if a.get("test") == test), None)
-                    if match_a is None and existing_analyses:
-                        match_a = existing_analyses[-1]
+                    # Protect ANY analysis whose autoManaged is NOT explicitly True (False OR legacy/missing None)!
+                    custom_a = next((a for a in reversed(existing_analyses) if a.get("autoManaged") is not True), None)
+                    auto_a = next((a for a in reversed(existing_analyses) if a.get("autoManaged") is True and a.get("test") == test), None)
+                    if auto_a is None:
+                        auto_a = next((a for a in reversed(existing_analyses) if a.get("autoManaged") is True), None)
+                    match_a = custom_a or auto_a
                     if match_a is not None:
-                        a_params["analysisId"] = match_a["analysisId"]
                         reused_a = True
+                        if match_a.get("autoManaged") is not True:
+                            a_params = {
+                                "analysisId": match_a["analysisId"],
+                                "tableId": tid,
+                                "test": match_a["test"],
+                                "name": match_a.get("name"),
+                                "params": dict(match_a.get("params") or {}),
+                                "preserveAutoManaged": True,
+                            }
+                        else:
+                            a_params["analysisId"] = match_a["analysisId"]
                 try:
                     a_res = self.prism_call("prism.analysis.run", a_params)
                     analysis_id = a_res["analysis"]["analysisId"]
                 except Exception:
                     analysis_id = None
-            existing_g = None if save_as_new else next(
-                (g for g in reversed(self.workbench.state["graphs"]) if g.get("tableId") == tid), None)
+            t_source_key = f"wb:{t_name}::{i_name}"
+            existing_g = None
+            if not save_as_new:
+                tbl_graphs = [g for g in self.workbench.state["graphs"] if g.get("tableId") == tid]
+                existing_g = next(
+                    (g for g in reversed(tbl_graphs) if g.get("autoManaged") is True and g.get("sourceKey") == t_source_key),
+                    None,
+                )
+                if existing_g is None:
+                    existing_g = next((g for g in reversed(tbl_graphs) if g.get("autoManaged") is True), None)
+                if existing_g is None:
+                    # Legacy graph without autoManaged: reuse ONLY if already bound to the same analysis (never hijack/rebind manual graphs!)
+                    existing_g = next(
+                        (g for g in reversed(tbl_graphs) if g.get("analysisId") == analysis_id),
+                        None,
+                    )
             if existing_g is not None:
                 gid = existing_g["graphId"]
-                if analysis_id is not None and existing_g.get("analysisId") != analysis_id:
+                if existing_g.get("autoManaged") is True and analysis_id is not None and existing_g.get("analysisId") != analysis_id:
                     self.prism_call("prism.graph.update_style", {"graphId": gid, "analysisId": analysis_id})
                 reused_g = True
             else:
-                g_res = self.prism_call("prism.graph.render", {"tableId": tid, "analysisId": analysis_id})
+                g_res = self.prism_call("prism.graph.render", {
+                    "tableId": tid, "analysisId": analysis_id,
+                    "autoManaged": True, "sourceKey": t_source_key,
+                })
                 gid = g_res["graph"]["graphId"]
                 reused_g = False
             is_reused = bool(reused_g or (reused_a and existing_g is not None))
@@ -2952,7 +3050,12 @@ class MacRuntime:
                 created_count += 1
             if first_table is None:
                 first_table, first_graph, first_analysis = tid, gid, analysis_id
-            t_key = f"{t_name}::{i_name}"
+            t_src = tbl.get("source") or {}
+            t_wp = t_src.get("wbPair") or {}
+            eff_blots = sorted({str(b).strip() for b in (t_wp.get("blotIds") or t_src.get("blotIds") or spec_blot_ids or []) if str(b).strip()})
+            eff_ch = str(t_wp.get("channel") or t_src.get("channel") or "").strip()
+            eff_qm = str(t_wp.get("quantMethod") or t_src.get("quantMethod") or "").strip()
+            t_key = f"{t_name}::{i_name}::{','.join(eff_blots)}::{eff_ch}::{eff_qm}"
             entry = {"tableId": tid, "tableName": tbl["name"], "analysisId": analysis_id,
                      "graphId": gid, "reused": is_reused}
             created.append(entry)
@@ -3109,7 +3212,7 @@ class MacRuntime:
                 density_mm2 = float(count) / area_mm2
         return density_mm2, density_10k
 
-    def _recompute_wound_healing_rates(self):
+    def _recompute_wound_healing_rates(self, allow_group_baseline_fallback=False):
         session = self.grid_sessions.get("wb")
         if not session:
             return 0
@@ -3147,7 +3250,13 @@ class MacRuntime:
             smp = str(r.get("sample") or "").strip()
             tp = str(r.get("timepoint") or "").strip()
             area = r.get("areaPx")
-            chosen = by_gs.get((grp, smp)) or by_g.get(grp) or []
+            same_sample = by_gs.get((grp, smp)) or []
+            if same_sample:
+                chosen = same_sample
+            elif allow_group_baseline_fallback:
+                chosen = by_g.get(grp) or []
+            else:
+                chosen = []
             baseline = (sum(chosen) / len(chosen)) if chosen else None
             healing = None
             if tp != "0h" and baseline is not None and baseline != 0 and isinstance(area, (int, float)) and not isinstance(area, bool):
@@ -3223,6 +3332,37 @@ class MacRuntime:
             res["originalRgbDataURL"] = rgb_url
         return res
 
+    def _transwell_params_signature(self, ij_params):
+        sig_obj = {
+            "sha": self.image_source_sha256,
+            "channel": self.image_channel,
+            "autoOtsu": bool(ij_params.get("autoOtsu", False)),
+            "low": None if ij_params.get("autoOtsu") else (float(ij_params["low"]) if ij_params.get("low") is not None else None),
+            "high": None if ij_params.get("autoOtsu") else (float(ij_params["high"]) if ij_params.get("high") is not None else None),
+            "minArea": float(ij_params.get("minArea", 0.0) or 0.0),
+            "maxArea": float(ij_params["maxArea"]) if ij_params.get("maxArea") not in (None, "") else None,
+            "watershed": bool(ij_params.get("watershed", True)),
+            "minCircularity": float(ij_params.get("minCircularity", 0.0) or 0.0),
+            "maxCircularity": float(ij_params.get("maxCircularity", 1.0) if ij_params.get("maxCircularity") not in (None, "") else 1.0),
+            "excludeEdges": bool(ij_params.get("excludeEdges", False)),
+            "darkObjects": ij_params.get("darkObjects"),
+            "roi": ij_params.get("roi"),
+        }
+        return json.dumps(sig_obj, sort_keys=True, separators=(",", ":"))
+
+    def _next_transwell_point_id(self, prefix="manual"):
+        max_existing = 0
+        pat = re.compile(r"^" + re.escape(prefix) + r"-(\d+)$")
+        for p in self.transwell_manual:
+            m = pat.match(str(p.get("id") or ""))
+            if m:
+                max_existing = max(max_existing, int(m.group(1)))
+        if prefix == "delete":
+            self._transwell_delete_seq = max(self._transwell_delete_seq, max_existing) + 1
+            return f"{prefix}-{self._transwell_delete_seq:04d}"
+        self._transwell_manual_seq = max(self._transwell_manual_seq, max_existing) + 1
+        return f"{prefix}-{self._transwell_manual_seq:04d}"
+
     def image_particle_analysis(self, low=None, high=None, min_size=0.0, max_size=None,
                                 roi=None, watershed=True, min_circularity=0.0, max_circularity=1.0,
                                 exclude_edges=False, auto_otsu=False, dark_objects=None,
@@ -3259,8 +3399,12 @@ class MacRuntime:
         except (ValueError, RuntimeError) as exc:
             raise RuntimeErrorResponse("validation_failed", "ImageJ1 颗粒分析失败", "invalid_particles",
                                        {"detail": str(exc)}) from exc
+        if isinstance(particles, dict) and particles.get("ok") is False:
+            raise RuntimeErrorResponse("validation_failed", "ImageJ1 颗粒分析未成功完成（ok=false），已拒绝保存 0 计数",
+                                       "particle_analysis_failed", {"imagejResult": particles})
         self.transwell_particles = list(particles.get("particles") or [])
         self.transwell_manual = []
+        self._transwell_last_params_sig = self._transwell_params_signature(ij_params)
         roi_area_px = int(particles.get("roiAreaPx") or (self.image.width * self.image.height))
         total_area_px = float(particles.get("totalAreaPx") or 0.0)
         density_mm2, density_10k = self._transwell_density(len(self.transwell_particles), roi_area_px)
@@ -3332,11 +3476,25 @@ class MacRuntime:
         if roi is not None:
             ij_params["roi"] = roi
         src_path = self._project_child(self.image_rel)
+        if self.image_source_sha256:
+            disk_sha = _sha(src_path.read_bytes())
+            if disk_sha != self.image_source_sha256:
+                raise RuntimeErrorResponse(
+                    "conflict",
+                    "磁盘上的原图在打开后已被外部修改，已阻止 HSB 测量，请重新打开图像",
+                    "source_changed",
+                    {"expectedSha256": self.image_source_sha256, "actualSha256": disk_sha},
+                    True,
+                    ["reopen"],
+                )
         try:
             res = ij.hsb_area(src_path, **ij_params)
         except (ValueError, RuntimeError) as exc:
             raise RuntimeErrorResponse("validation_failed", "ImageJ1 结晶紫 HSB 面积计算失败", "invalid_hsb_area",
                                        {"detail": str(exc)}) from exc
+        if isinstance(res, dict) and res.get("ok") is False:
+            raise RuntimeErrorResponse("validation_failed", "ImageJ1 结晶紫 HSB 分析未成功完成（ok=false），已拒绝保存 0 面积",
+                                       "hsb_analysis_failed", {"imagejResult": res})
         rgb_url = None
         if params.get("includeOriginalRgb", True):
             cache_key = (self.image_source_sha256, float(self.image_rotation_normalized_deg))
@@ -3372,7 +3530,7 @@ class MacRuntime:
             raise RuntimeErrorResponse("validation_failed", "手动点操作必须为 add 或 delete", "invalid_point_action")
         x, y = float(x), float(y)
         if action == "add":
-            point = {"id": "manual-%04d" % (len(self.transwell_manual) + 1), "x": x, "y": y,
+            point = {"id": self._next_transwell_point_id("manual"), "x": x, "y": y,
                      "kind": "manual-add", "excluded": False}
             self.transwell_manual.append(point)
         else:
@@ -3391,7 +3549,7 @@ class MacRuntime:
             if nearest[1] == "manual":
                 self.transwell_manual = [p for p in self.transwell_manual if p.get("id") != nearest[2]]
             else:
-                self.transwell_manual.append({"id": "delete-%04d" % (len(self.transwell_manual) + 1),
+                self.transwell_manual.append({"id": self._next_transwell_point_id("delete"),
                                               "particleIndex": nearest[2], "kind": "auto-delete",
                                               "x": x, "y": y})
         deleted_auto = {p.get("particleIndex") for p in self.transwell_manual if p.get("kind") == "auto-delete"}
@@ -3539,7 +3697,44 @@ class MacRuntime:
                 "saveStage": self.save_stage,
             }
         if mode == "transwell":
-            if not self.transwell_particles or params.get("recount"):
+            param_keys = ("low", "thresholdLow", "high", "thresholdHigh", "minSize", "maxSize",
+                          "watershed", "minCircularity", "maxCircularity", "excludeEdges",
+                          "autoOtsu", "darkObjects", "roi", "fullImage", "x", "y", "width", "height", "kind", "points")
+            has_explicit_params = any(k in params for k in param_keys)
+            stale_params = False
+            if has_explicit_params and self._transwell_last_params_sig is not None:
+                max_val = (1 << int(self.image.summary().get("bitDepth", 8))) - 1
+                roi_spec = {"roi": params.get("roi"), "fullImage": bool(params.get("fullImage", False)),
+                            "x": params.get("x"), "y": params.get("y"), "width": params.get("width"),
+                            "height": params.get("height"), "kind": params.get("kind"), "points": params.get("points")}
+                eff_roi = self._resolve_effective_roi(roi_spec)
+                meta_cur = dict(self.transwell_meta or {})
+                lo_val = params.get("low", params.get("thresholdLow", meta_cur.get("low", 100)))
+                hi_val = params.get("high", params.get("thresholdHigh", meta_cur.get("high", max_val)))
+                auto_o = bool(params.get("autoOtsu", meta_cur.get("autoOtsu", False))) or (lo_val in (None, ""))
+                cand_ij = {
+                    "watershed": bool(params.get("watershed", meta_cur.get("watershed", True))),
+                    "minArea": float(params.get("minSize", meta_cur.get("minArea", 1)) or 0.0),
+                    "minCircularity": float(params.get("minCircularity", meta_cur.get("minCircularity", 0.0)) or 0.0),
+                    "maxCircularity": float(params.get("maxCircularity", meta_cur.get("maxCircularity", 1.0)) if params.get("maxCircularity", meta_cur.get("maxCircularity", 1.0)) not in (None, "") else 1.0),
+                    "excludeEdges": bool(params.get("excludeEdges", meta_cur.get("excludeEdges", False))),
+                    "autoOtsu": auto_o,
+                }
+                if not auto_o:
+                    cand_ij["low"] = float(lo_val)
+                    cand_ij["high"] = float(max_val if hi_val in (None, "") else hi_val)
+                elif params.get("darkObjects") is not None:
+                    cand_ij["darkObjects"] = params.get("darkObjects")
+                else:
+                    cand_ij["darkObjects"] = True
+                ms = params.get("maxSize", meta_cur.get("maxArea"))
+                if ms not in (None, ""):
+                    cand_ij["maxArea"] = float(ms)
+                if eff_roi is not None:
+                    cand_ij["roi"] = eff_roi
+                stale_params = self._transwell_params_signature(cand_ij) != self._transwell_last_params_sig
+            never_counted = (self._transwell_last_params_sig is None and not self.transwell_particles and not self.transwell_manual)
+            if never_counted or params.get("recount") or stale_params:
                 self.image_particle_analysis(
                     low=params.get("low", params.get("thresholdLow", 100)),
                     high=params.get("high", params.get("thresholdHigh", 255)),
@@ -3664,13 +3859,24 @@ class MacRuntime:
             aod = positive_iod / total_px_val if total_px_val > 0 else 0.0
         healing_rate = None
         baseline = None
+        baseline_source = None
         baseline_rows = []
+        allow_group_fallback = bool(params.get("allowGroupBaselineFallback", False))
         if mode == "wound":
             baseline_rows = [r for r in self._measurement_rows()
                              if r.get("mode") == "wound" and r.get("group") == group and r.get("timepoint") == "0h"
-                             and isinstance(r.get("areaPx"), (int, float))]
+                             and str(r.get("included", "true")).strip().lower() not in ("false", "0", "no", "否", "excluded")
+                             and isinstance(r.get("areaPx"), (int, float)) and not isinstance(r.get("areaPx"), bool)]
             sample_baselines = [r for r in baseline_rows if r.get("sample") == sample]
-            chosen = sample_baselines or baseline_rows
+            if sample_baselines:
+                chosen = sample_baselines
+                baseline_source = "same_sample"
+            elif allow_group_fallback and baseline_rows:
+                chosen = baseline_rows
+                baseline_source = "group_mean"
+            else:
+                chosen = []
+                baseline_source = None
             if chosen:
                 baseline = sum(float(r["areaPx"]) for r in chosen) / len(chosen)
                 if baseline != 0 and timepoint != "0h":
@@ -3708,12 +3914,13 @@ class MacRuntime:
         saved = self._append_measurement(data)
         recomputed_wound = 0
         if mode == "wound":
-            recomputed_wound = self._recompute_wound_healing_rates()
+            recomputed_wound = self._recompute_wound_healing_rates(allow_group_baseline_fallback=allow_group_fallback)
             if recomputed_wound:
                 self._mark_grid_draft("wb")
             saved["grid"] = self.grid_view("wb")
             if timepoint == "0h":
                 baseline = float(area_px) if isinstance(area_px, (int, float)) else baseline
+                baseline_source = "same_sample"
         row.update({"mode": mode, "group": group, "sample": sample, "timepoint": timepoint,
                     "channelName": self.image_channel, "originalSha256": self.image_source_sha256,
                     "method": data["method"], "roiType": roi_type,
@@ -3723,8 +3930,9 @@ class MacRuntime:
                     "positiveCount": positive_count, "positiveInsideMean": positive_inside_mean,
                     "positiveIod": positive_iod, "aod": aod,
                     "healingRatePct": healing_rate, "baselineAreaPx": baseline,
+                    "baselineSource": baseline_source,
                     "baselineCount": len(baseline_rows), "recomputedWoundRows": recomputed_wound,
-                    "notes": ("未找到同组 0h 基准；愈合率留空" if mode == "wound" and timepoint != "0h" and baseline is None else
+                    "notes": ("未找到同样本 0h 基准；愈合率留空（不跨样本借用基线）" if mode == "wound" and timepoint != "0h" and baseline is None else
                               ("0h基准为零；愈合率未定义" if mode == "wound" and baseline == 0 else None)),
                     "primaryMetric": primary_metric, "primaryValue": primary_value, "unit": unit})
         row["rowId"] = saved["rowId"]
@@ -3776,26 +3984,53 @@ class MacRuntime:
                     group_counts[gname] = len(vals)
             if len(group_counts) >= 2 and all(n >= 2 for n in group_counts.values()):
                 test = "ttest_welch" if len(group_counts) == 2 else "one_way_anova"
-                a_params = {"tableId": tid, "test": test}
+                a_params = {"tableId": tid, "test": test, "autoManaged": True}
                 if not save_as_new:
                     existing_a = [a for a in self.workbench.state["analyses"] if a.get("tableId") == tid]
-                    match_a = next((a for a in reversed(existing_a) if a.get("test") == test), None) or (existing_a[-1] if existing_a else None)
+                    custom_a = next((a for a in reversed(existing_a) if a.get("autoManaged") is not True), None)
+                    auto_a = next((a for a in reversed(existing_a) if a.get("autoManaged") is True and a.get("test") == test), None)
+                    if auto_a is None:
+                        auto_a = next((a for a in reversed(existing_a) if a.get("autoManaged") is True), None)
+                    match_a = custom_a or auto_a
                     if match_a is not None:
-                        a_params["analysisId"] = match_a["analysisId"]
+                        if match_a.get("autoManaged") is not True:
+                            a_params = {
+                                "analysisId": match_a["analysisId"],
+                                "tableId": tid,
+                                "test": match_a["test"],
+                                "name": match_a.get("name"),
+                                "params": dict(match_a.get("params") or {}),
+                                "preserveAutoManaged": True,
+                            }
+                        else:
+                            a_params["analysisId"] = match_a["analysisId"]
                 try:
                     a_res = self.prism_call("prism.analysis.run", a_params)
                     analysis_id = a_res["analysis"]["analysisId"]
                 except Exception:
                     analysis_id = None
-        existing_g = None if save_as_new else next(
-            (g for g in reversed(self.workbench.state["graphs"]) if g.get("tableId") == tid), None)
+        img_source_key = f"image:{mode}:{metric}"
+        existing_g = None
+        if not save_as_new:
+            tbl_graphs = [g for g in self.workbench.state["graphs"] if g.get("tableId") == tid]
+            existing_g = next(
+                (g for g in reversed(tbl_graphs) if g.get("autoManaged") is True and g.get("sourceKey") == img_source_key),
+                None,
+            )
+            if existing_g is None:
+                existing_g = next((g for g in reversed(tbl_graphs) if g.get("autoManaged") is True), None)
+            if existing_g is None:
+                existing_g = next((g for g in reversed(tbl_graphs) if g.get("analysisId") == analysis_id), None)
         if existing_g is not None:
             gid = existing_g["graphId"]
-            if analysis_id is not None and existing_g.get("analysisId") != analysis_id:
+            if existing_g.get("autoManaged") is True and analysis_id is not None and existing_g.get("analysisId") != analysis_id:
                 self.prism_call("prism.graph.update_style", {"graphId": gid, "analysisId": analysis_id})
             reused = True
         else:
-            g_res = self.prism_call("prism.graph.render", {"tableId": tid, "analysisId": analysis_id})
+            g_res = self.prism_call("prism.graph.render", {
+                "tableId": tid, "analysisId": analysis_id,
+                "autoManaged": True, "sourceKey": img_source_key,
+            })
             gid = g_res["graph"]["graphId"]
             reused = False
         ws = self.prism_call("prism.workspace", {"activeGroup": "graph", "activeId": gid})
@@ -3804,41 +4039,106 @@ class MacRuntime:
                 "syncedRowCount": sync_res.get("syncedRowCount", 0),
                 "workspace": ws, "projectSaveStage": self.save_stage}
 
+    def _check_project_id(self, params=None):
+        req_pid = (params or {}).get("projectId")
+        if req_pid is not None and str(req_pid).strip() != "" and str(req_pid).strip() != str(self.project_id or ""):
+            raise RuntimeErrorResponse(
+                "conflict",
+                "请求所属项目与当前已打开项目不一致，已拒绝操作",
+                "project_id_mismatch",
+                {"expectedProjectId": self.project_id, "receivedProjectId": str(req_pid)},
+            )
+
     def _cck8_session_path(self):
         self._require_project()
         return self._project_child(WORKSPACE_DIR + "/cck8_session.json", allow_missing=True)
 
     def _load_cck8_session(self, create_if_missing=True):
-        from runtime.cck8_multisource import default_cck8_session
+        from runtime.cck8_multisource import CCK8_SESSION_SCHEMA_VERSION, default_cck8_session
+        self._cck8_session_corrupt = False
+        self._cck8_corrupt_warning = None
+        self._cck8_corrupt_backup = None
+        self._cck8_corrupt_backup_failed = False
         if not self.project_root:
             return default_cck8_session() if create_if_missing else None
         p = self._cck8_session_path()
         if p.is_file():
             try:
-                loaded = json.loads(p.read_text(encoding="utf-8"))
-                if isinstance(loaded, dict):
-                    base = default_cck8_session()
-                    base.update(loaded)
-                    if not isinstance(base.get("sources"), list):
-                        base["sources"] = []
-                    if not isinstance(base.get("groups"), list) or not base["groups"]:
-                        base["groups"] = default_cck8_session()["groups"]
-                    return base
-            except Exception:
-                pass
+                raw_text = p.read_text(encoding="utf-8")
+                loaded = json.loads(raw_text)
+                if not isinstance(loaded, dict):
+                    raise ValueError("cck8_session root is not a JSON object")
+                ver = loaded.get("version", 1)
+                if isinstance(ver, bool) or not isinstance(ver, int) or ver < 1 or ver > CCK8_SESSION_SCHEMA_VERSION:
+                    raise ValueError(f"unsupported_cck8_schema_version:{ver}")
+                if "sources" in loaded and (not isinstance(loaded["sources"], list) or not all(isinstance(s, dict) for s in loaded["sources"])):
+                    raise ValueError("invalid_cck8_sources_schema")
+                if "groups" in loaded and not isinstance(loaded["groups"], list):
+                    raise ValueError("invalid_cck8_groups_schema")
+                if "sharedWells" in loaded and not isinstance(loaded["sharedWells"], dict):
+                    raise ValueError("invalid_cck8_sharedWells_schema")
+                if "perSourceWells" in loaded and not isinstance(loaded["perSourceWells"], dict):
+                    raise ValueError("invalid_cck8_perSourceWells_schema")
+                base = default_cck8_session()
+                base.update(loaded)
+                if not base["groups"]:
+                    base["groups"] = default_cck8_session()["groups"]
+                return base
+            except Exception as exc:
+                # NEVER silently overwrite corrupted or schema-invalid cck8_session.json! Back it up immediately.
+                self._cck8_session_corrupt = True
+                ts = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+                backup = p.with_name(f"cck8_session.corrupt.{ts}-{secrets.token_hex(3)}.json")
+                try:
+                    raw_bytes = p.read_bytes()
+                    fd, tmp_bak = tempfile.mkstemp(prefix=".cck8_corrupt.", suffix=".tmp", dir=str(p.parent))
+                    try:
+                        os.write(fd, raw_bytes)
+                        os.fsync(fd)
+                    finally:
+                        os.close(fd)
+                    os.chmod(tmp_bak, 0o600)
+                    os.replace(tmp_bak, str(backup))
+                    self._cck8_corrupt_backup = str(backup)
+                    self._cck8_corrupt_backup_failed = False
+                    self._cck8_corrupt_warning = (
+                        f"cck8_session_corrupt · 检测到损坏或版本不兼容的 CCK-8 会话文件（{exc}），"
+                        f"已备份至 {backup.name}，未静默覆盖原数据"
+                    )
+                except OSError as bak_exc:
+                    self._cck8_corrupt_backup = None
+                    self._cck8_corrupt_backup_failed = True
+                    self._cck8_corrupt_warning = (
+                        f"cck8_session_corrupt · 检测到损坏或版本不兼容的 CCK-8 会话文件（{exc}），"
+                        f"备份创建失败（{bak_exc}），未静默覆盖原数据"
+                    )
         return default_cck8_session() if create_if_missing else None
 
     def _save_cck8_session(self, session):
         self._require_project()
+        if not isinstance(session, dict):
+            raise RuntimeErrorResponse("validation_failed", "CCK-8 会话格式无效", "invalid_cck8_session")
+        serialized = (json.dumps(session, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
         p = self._cck8_session_path()
         p.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        tmp = p.with_name(p.name + ".tmp")
-        tmp.write_text(json.dumps(session, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        fd, tmp_name = tempfile.mkstemp(prefix=".cck8_session.", suffix=".tmp", dir=str(p.parent))
         try:
-            tmp.chmod(0o600)
-        except OSError:
-            pass
-        os.replace(str(tmp), str(p))
+            try:
+                os.write(fd, serialized)
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+            try:
+                os.chmod(tmp_name, 0o600)
+            except OSError:
+                pass
+            os.replace(tmp_name, str(p))
+        except Exception:
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+            raise
         return session
 
     def _import_data_files_internal(self, paths=None, files=None, expand_sheets=True):
@@ -3863,6 +4163,7 @@ class MacRuntime:
         imports_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
 
         imported_meta = []
+        per_file_results = []
         parsed_sources = []
         reserved = set()
 
@@ -3871,7 +4172,7 @@ class MacRuntime:
             suffix = Path(safe_base).suffix.lower()
             if suffix not in SUPPORTED_DATA_EXTS:
                 raise RuntimeErrorResponse("unsupported_capability",
-                                           f"不支持的文件格式 {suffix}（请使用 .xlsx / .csv / .tsv）",
+                                           f"不支持的文件格式 {suffix}（请使用 .xlsx / .xlsm / .csv / .tsv）",
                                            "unsupported_data_format", {"extension": suffix})
             if len(payload_bytes) > 50 * 1024 * 1024:
                 raise RuntimeErrorResponse("validation_failed", "单个表格文件超过 50 MB 上限", "file_too_large")
@@ -3893,10 +4194,23 @@ class MacRuntime:
                     dest_path.unlink()
                 except OSError:
                     pass
+                per_file_results.append({
+                    "filename": safe_base, "path": rel, "ok": False, "error": str(exc),
+                })
                 raise RuntimeErrorResponse("validation_failed", f"解析表格 {safe_base} 失败：{exc}",
-                                           "spreadsheet_parse_failed")
+                                           "spreadsheet_parse_failed", {"perFileResults": per_file_results})
             imported_meta.append({"path": rel, "filename": safe_base, "bytes": len(payload_bytes), "sha256": _sha(payload_bytes)})
             expanded = expand_multisheet_sources(parsed) if expand_sheets else [parsed]
+            per_file_results.append({
+                "filename": safe_base,
+                "path": rel,
+                "ok": True,
+                "error": None,
+                "sheetCount": len(parsed.get("sheets") or []),
+                "expandedCount": len(expanded),
+                "truncated": bool(parsed.get("truncated", False)),
+                "warnings": list(parsed.get("warnings") or []),
+            })
             parsed_sources.extend(expanded)
 
         for raw_path in raw_paths:
@@ -3928,56 +4242,164 @@ class MacRuntime:
                 self._record_project_asset(item["path"], self._project_child(item["path"]).read_bytes())
             except Exception:
                 pass
-        return parsed_sources, imported_meta
+        return parsed_sources, imported_meta, per_file_results
 
     def data_import_files(self, params=None):
-        from runtime.cck8_multisource import timepoint_sort_key
-        params = dict(params or {})
-        expand = bool(params.get("expandSheets", True))
-        sources, imported_meta = self._import_data_files_internal(
-            paths=params.get("paths"), files=params.get("files"), expand_sheets=expand
+        from runtime.cck8_multisource import (
+            _sheet_summary,
+            compact_computed_for_ipc,
+            compact_source_for_ipc,
+            compute_cck8,
+            timepoint_sort_key,
         )
+        self._require_project()
+        params = dict(params or {})
+        self._check_project_id(params)
+        expand = bool(params.get("expandSheets", True))
+        preloaded_sources = [s for s in (params.get("sources") or []) if isinstance(s, dict)]
+        has_raw = bool(params.get("paths") or params.get("files"))
+        sources = list(preloaded_sources)
+        imported_meta = [
+            {
+                "path": s.get("relPath") or s.get("filename") or "",
+                "filename": s.get("filename") or "",
+                "bytes": int(s.get("bytes") or 0),
+                "sha256": s.get("sha256") or "",
+            }
+            for s in preloaded_sources
+        ]
+        per_file_results = [
+            {"filename": s.get("filename") or "", "path": s.get("relPath") or "", "ok": True, "error": None,
+             "truncated": bool(s.get("truncated", False)), "warnings": list(s.get("warnings") or [])}
+            for s in preloaded_sources
+        ]
+        if not has_raw and not sources:
+            raise RuntimeErrorResponse("invalid_request", "请先选择至少 1 个 Excel / CSV 文件", "no_data_files")
+        add_to_cck8 = bool(params.get("addToCck8", False))
+        sess = None
+        if add_to_cck8:
+            sess = self._load_cck8_session()
+            if self._cck8_session_corrupt or self._cck8_corrupt_warning:
+                raise RuntimeErrorResponse(
+                    "conflict",
+                    (self._cck8_corrupt_warning or "检测到损坏或版本不兼容的 CCK-8 会话文件")
+                    + "；已阻止导入写入以免覆盖原会话文件，请先处理或显式重置 CCK-8 会话",
+                    "cck8_session_corrupt",
+                    {
+                        "warningCode": "cck8_session_corrupt",
+                        "warning": self._cck8_corrupt_warning,
+                        "backupFailed": bool(self._cck8_corrupt_backup_failed),
+                        "corruptBackupPath": self._cck8_corrupt_backup,
+                    },
+                )
+        if has_raw:
+            new_sources, new_meta, new_per_file = self._import_data_files_internal(
+                paths=params.get("paths"), files=params.get("files"), expand_sheets=expand
+            )
+            sources.extend(new_sources)
+            imported_meta.extend(new_meta)
+            per_file_results.extend(new_per_file)
         if len(sources) > 1 and any(s.get("timepoint") for s in sources):
             sources = [s for _i, s in sorted(
                 enumerate(sources),
                 key=lambda pair: timepoint_sort_key(pair[1].get("timepoint") or "", pair[0]),
             )]
-        add_to_cck8 = bool(params.get("addToCck8", False))
         cck8_payload = None
         if add_to_cck8:
-            from runtime.cck8_multisource import compute_cck8
-            sess = self._load_cck8_session()
-            combined = list(sess.get("sources") or []) + sources
-            if len(combined) > 1 and any(s.get("timepoint") for s in combined):
-                combined = [s for _i, s in sorted(
-                    enumerate(combined),
+            combined_full = list(sess.get("sources") or []) + list(sources)
+            if len(combined_full) > 1 and any(s.get("timepoint") for s in combined_full):
+                combined_full = [s for _i, s in sorted(
+                    enumerate(combined_full),
                     key=lambda pair: timepoint_sort_key(pair[1].get("timepoint") or "", pair[0]),
                 )]
-            sess["sources"] = combined
-            if not sess.get("activeSourceId") and combined:
-                sess["activeSourceId"] = combined[0]["sourceId"]
+            sess["sources"] = [compact_source_for_ipc(s, preview_rows=40) for s in combined_full]
+            if not sess.get("activeSourceId") and sess["sources"]:
+                sess["activeSourceId"] = sess["sources"][0]["sourceId"]
             sess["updatedAt"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+            try:
+                computed = compute_cck8(dict(sess, sources=combined_full), project_root=self.project_root)
+            except ValueError as exc:
+                if str(exc).startswith("source_reload_failed"):
+                    raise RuntimeErrorResponse("validation_failed", str(exc), "source_reload_failed")
+                raise
             self._save_cck8_session(sess)
-            cck8_payload = {"session": sess, "computed": compute_cck8(sess)}
+            cck8_payload = {"session": sess, "computed": compact_computed_for_ipc(computed)}
+            # Avoid duplicating giant raw 2D tabular matrices across top-level `sources` AND `cck8.session.sources`
+            # (keep tiny active-sheet plate96 wells <= 96 floats for callers inspecting `imp["sources"]`).
+            top_sources = []
+            for s in sources:
+                act_name = s.get("activeSheet")
+                lite_sheets = []
+                for sh in (s.get("sheets") or []):
+                    sm = _sheet_summary(sh)
+                    if sh.get("name") == act_name and sh.get("plate96") is not None:
+                        sm["plate96"] = sh["plate96"]
+                    lite_sheets.append(sm)
+                top_sources.append({
+                    "sourceId": s.get("sourceId"),
+                    "filename": s.get("filename"),
+                    "relPath": s.get("relPath"),
+                    "sha256": s.get("sha256"),
+                    "bytes": s.get("bytes"),
+                    "format": s.get("format"),
+                    "parser": s.get("parser"),
+                    "activeSheet": act_name,
+                    "detectedKind": s.get("detectedKind"),
+                    "timepoint": s.get("timepoint"),
+                    "replicateLabel": s.get("replicateLabel"),
+                    "truncated": bool(s.get("truncated", False)),
+                    "warnings": list(s.get("warnings") or []),
+                    "sheetCount": len(s.get("sheets") or []),
+                    "sheets": lite_sheets,
+                })
+        else:
+            top_sources = [compact_source_for_ipc(s, preview_rows=40) for s in sources]
         return {
             "ok": True,
-            "sources": sources,
+            "sources": top_sources,
             "importedFiles": imported_meta,
+            "perFileResults": per_file_results,
             "cck8": cck8_payload,
             "project": self.project_summary(),
         }
 
     def cck8_state(self, params=None):
-        from runtime.cck8_multisource import compute_cck8
-        self._require_project()
-        sess = self._load_cck8_session()
-        return {"ok": True, "session": sess, "computed": compute_cck8(sess)}
-
-    def cck8_update(self, params=None):
-        from runtime.cck8_multisource import compute_cck8, default_cck8_session
+        from runtime.cck8_multisource import compact_computed_for_ipc, compact_source_for_ipc, compute_cck8
         self._require_project()
         params = dict(params or {})
+        self._check_project_id(params)
         sess = self._load_cck8_session()
+        try:
+            computed = compute_cck8(sess, project_root=self.project_root)
+        except ValueError as exc:
+            if str(exc).startswith("source_reload_failed"):
+                raise RuntimeErrorResponse("validation_failed", str(exc), "source_reload_failed")
+            raise
+        ipc_sess = dict(sess, sources=[compact_source_for_ipc(s, preview_rows=40) for s in (sess.get("sources") or [])])
+        out = {"ok": True, "session": ipc_sess, "computed": compact_computed_for_ipc(computed)}
+        if self._cck8_corrupt_warning:
+            out["warning"] = self._cck8_corrupt_warning
+            out["warningCode"] = "cck8_session_corrupt"
+            out["corruptBackupPath"] = self._cck8_corrupt_backup
+            out["backupFailed"] = bool(self._cck8_corrupt_backup_failed)
+        return out
+
+    def cck8_update(self, params=None):
+        from runtime.cck8_multisource import (
+            compact_computed_for_ipc,
+            compact_source_for_ipc,
+            compute_cck8,
+            default_cck8_session,
+            hydrate_source_sheet,
+            infer_timepoint,
+        )
+        self._require_project()
+        params = dict(params or {})
+        self._check_project_id(params)
+        sess = self._load_cck8_session()
+        corrupt_warn = self._cck8_corrupt_warning
+        corrupt_bak = self._cck8_corrupt_backup
+        corrupt_bak_failed = bool(self._cck8_corrupt_backup_failed)
         if params.get("resetAll"):
             sess = default_cck8_session()
         if params.get("mode") in ("viability", "proliferation", "ic50"):
@@ -3986,6 +4408,9 @@ class MacRuntime:
             sess["metric"] = params["metric"]
         if params.get("chartStyle") in ("line", "bar"):
             sess["chartStyle"] = params["chartStyle"]
+        if "ic50Timepoint" in params:
+            val_tp = params["ic50Timepoint"]
+            sess["ic50Timepoint"] = str(val_tp).strip() if val_tp is not None and str(val_tp).strip() else None
         if "shareLayout" in params:
             sess["shareLayout"] = bool(params["shareLayout"])
         if "activeSourceId" in params:
@@ -4008,7 +4433,8 @@ class MacRuntime:
                 psw[sess["activeSourceId"]] = {}
                 sess["perSourceWells"] = psw
         if isinstance(params.get("addSources"), list) and params["addSources"]:
-            sess["sources"] = list(sess.get("sources") or []) + list(params["addSources"])
+            added = [compact_source_for_ipc(s, preview_rows=40) for s in params["addSources"] if isinstance(s, dict)]
+            sess["sources"] = list(sess.get("sources") or []) + added
             if not sess.get("activeSourceId") and sess["sources"]:
                 sess["activeSourceId"] = sess["sources"][0]["sourceId"]
         if params.get("removeSourceId"):
@@ -4019,10 +4445,15 @@ class MacRuntime:
         if isinstance(params.get("updateSource"), dict):
             upd = params["updateSource"]
             sid = str(upd.get("sourceId") or "")
+            new_sources = []
             for s in sess.get("sources") or []:
                 if s.get("sourceId") == sid:
+                    s = dict(s)
                     if "timepoint" in upd:
                         s["timepoint"] = str(upd["timepoint"] or "").strip()
+                        s["timepointLocked"] = bool(upd.get("timepointLocked", True))
+                    elif "timepointLocked" in upd:
+                        s["timepointLocked"] = bool(upd["timepointLocked"])
                     if "replicateLabel" in upd:
                         s["replicateLabel"] = str(upd["replicateLabel"] or "").strip()
                     if "activeSheet" in upd:
@@ -4030,19 +4461,61 @@ class MacRuntime:
                         match_sh = next((sh for sh in (s.get("sheets") or []) if sh.get("name") == sh_name), None)
                         if match_sh:
                             s["activeSheet"] = sh_name
-                            s["detectedKind"] = match_sh.get("detectedKind", s.get("detectedKind"))
+                            try:
+                                s = hydrate_source_sheet(s, self.project_root, sheet_name=sh_name)
+                            except ValueError as exc:
+                                if str(exc).startswith("source_reload_failed"):
+                                    raise RuntimeErrorResponse("validation_failed", str(exc), "source_reload_failed")
+                                raise
+                            active_sh = next((sh for sh in (s.get("sheets") or []) if sh.get("name") == sh_name), match_sh)
+                            s["detectedKind"] = active_sh.get("detectedKind", s.get("detectedKind"))
+                            if not s.get("timepointLocked"):
+                                refreshed_tp = active_sh.get("inferredTimepoint") or infer_timepoint(s.get("filename") or "", sh_name)
+                                s["timepoint"] = refreshed_tp
+                            s = compact_source_for_ipc(s, preview_rows=40)
+                new_sources.append(s)
+            sess["sources"] = new_sources
         if sess.get("sources") and not any(s.get("sourceId") == sess.get("activeSourceId") for s in sess["sources"]):
             sess["activeSourceId"] = sess["sources"][0]["sourceId"]
+        sess["sources"] = [compact_source_for_ipc(s, preview_rows=40) for s in (sess.get("sources") or [])]
         sess["updatedAt"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        # Compute & validate BEFORE atomic save (P1-12)
+        try:
+            computed = compute_cck8(sess, project_root=self.project_root)
+        except ValueError as exc:
+            if str(exc).startswith("source_reload_failed"):
+                raise RuntimeErrorResponse("validation_failed", str(exc), "source_reload_failed")
+            raise
+        # If the disk file was corrupt and user did not explicitly reset, NEVER overwrite on-disk cck8_session.json!
+        ipc_computed = compact_computed_for_ipc(computed)
+        if corrupt_warn and not params.get("resetAll"):
+            out = {
+                "ok": True, "session": sess, "computed": ipc_computed,
+                "warning": corrupt_warn, "warningCode": "cck8_session_corrupt",
+                "corruptBackupPath": corrupt_bak, "backupFailed": corrupt_bak_failed, "saved": False,
+            }
+            return out
         self._save_cck8_session(sess)
-        return {"ok": True, "session": sess, "computed": compute_cck8(sess)}
+        out = {"ok": True, "session": sess, "computed": ipc_computed}
+        if corrupt_warn:
+            out["warning"] = corrupt_warn
+            out["warningCode"] = "cck8_session_corrupt"
+            out["corruptBackupPath"] = corrupt_bak
+            out["backupFailed"] = corrupt_bak_failed
+        return out
 
     def cck8_compute(self, params=None):
         from runtime.cck8_multisource import compute_cck8
         self._require_project()
         params = dict(params or {})
+        self._check_project_id(params)
         sess = params.get("session") if isinstance(params.get("session"), dict) else self._load_cck8_session()
-        return {"ok": True, "computed": compute_cck8(sess)}
+        try:
+            return {"ok": True, "computed": compute_cck8(sess, project_root=self.project_root)}
+        except ValueError as exc:
+            if str(exc).startswith("source_reload_failed"):
+                raise RuntimeErrorResponse("validation_failed", str(exc), "source_reload_failed")
+            raise
 
     def _materialize_prism_payload(self, payload, auto_analyze=True, auto_graph=True):
         """Create a Prism table + optional analysis & graph from a normalized table payload."""
@@ -4147,27 +4620,42 @@ class MacRuntime:
         else:
             raise RuntimeErrorResponse("validation_failed", f"不支持的表格类型：{kind}", "invalid_table_kind")
 
-        # Attach unit metadata cleanly if provided
-        if payload.get("unit"):
+        # Attach unit & source file provenance metadata cleanly if provided
+        if payload.get("unit") or payload.get("sourceMeta") or payload.get("importStrategy") or payload.get("sourceKind"):
             t_ref = next((t for t in self.workbench.state["tables"] if t["tableId"] == tid), None)
             if t_ref is not None:
-                t_ref.setdefault("source", {})["unit"] = payload["unit"]
+                src_obj = t_ref.setdefault("source", {})
+                if payload.get("sourceKind"):
+                    src_obj["kind"] = payload["sourceKind"]
+                if payload.get("unit"):
+                    src_obj["unit"] = payload["unit"]
+                if payload.get("sourceMeta"):
+                    src_obj["importedFiles"] = payload["sourceMeta"]
+                if payload.get("importStrategy"):
+                    src_obj["importStrategy"] = payload["importStrategy"]
                 self.workbench.save(self.workbench.state, sync_disk=True)
 
         analysis_id = None
+        analysis_ok = True
+        analysis_error = None
         if auto_analyze and payload.get("recommendedTest"):
             try:
                 a_res = self.prism_call("prism.analysis.run", {
                     "tableId": tid,
                     "test": payload["recommendedTest"],
                     "params": payload.get("analysisParams") or {},
+                    "autoManaged": True,
                 })
                 analysis_id = a_res["analysis"]["analysisId"]
-            except Exception:
+            except Exception as exc:
                 analysis_id = None
+                analysis_ok = False
+                analysis_error = str(exc)
 
         graph_id = None
         graph_svg = None
+        graph_ok = True
+        graph_error = None
         if auto_graph:
             try:
                 g_res = self.prism_call("prism.graph.render", {"tableId": tid, "analysisId": analysis_id})
@@ -4178,19 +4666,34 @@ class MacRuntime:
                     u_res = self.prism_call("prism.graph.update_style", {"graphId": graph_id, "style": style_patch})
                     if u_res.get("svg"):
                         graph_svg = u_res["svg"]
-            except Exception:
+            except Exception as exc:
                 graph_id = None
+                graph_ok = False
+                graph_error = str(exc)
 
-        return {"tableId": tid, "tableName": unique_tname, "kind": kind,
-                "analysisId": analysis_id, "graphId": graph_id, "svg": graph_svg}
+        return {
+            "tableId": tid,
+            "tableName": unique_tname,
+            "kind": kind,
+            "analysisId": analysis_id,
+            "graphId": graph_id,
+            "svg": graph_svg,
+            "tableOk": True,
+            "analysisOk": analysis_ok,
+            "analysisError": analysis_error,
+            "graphOk": graph_ok,
+            "graphError": graph_error,
+            "partialFailure": (not analysis_ok) or (not graph_ok),
+        }
 
     def cck8_send_to_prism(self, params=None):
-        from runtime.cck8_multisource import build_cck8_prism_payload, compute_cck8
+        from runtime.cck8_multisource import build_cck8_prism_payload, compact_computed_for_ipc, compute_cck8
         self._require_project()
         params = dict(params or {})
+        self._check_project_id(params)
         sess = self._load_cck8_session()
-        computed = compute_cck8(sess)
         try:
+            computed = compute_cck8(sess, project_root=self.project_root)
             payload = build_cck8_prism_payload(
                 sess, computed,
                 table_name=params.get("tableName"),
@@ -4198,12 +4701,15 @@ class MacRuntime:
                 chart_style=params.get("chartStyle"),
             )
         except ValueError as exc:
-            raise RuntimeErrorResponse("validation_failed", str(exc), "cck8_send_failed")
+            reason = "source_reload_failed" if str(exc).startswith("source_reload_failed") else "cck8_send_failed"
+            raise RuntimeErrorResponse("validation_failed", str(exc), reason)
+        payload["sourceKind"] = "cck8"
         built = self._materialize_prism_payload(payload, auto_analyze=True, auto_graph=True)
         target_group = "graph" if built.get("graphId") else "table"
         target_id = built.get("graphId") or built["tableId"]
         ws = self.prism_call("prism.workspace", {"activeGroup": target_group, "activeId": target_id})
         self._save_workspace_state()
+        partial_errors = [e for e in (built.get("analysisError"), built.get("graphError")) if e]
         return {
             "ok": True,
             "mode": computed["mode"],
@@ -4212,24 +4718,62 @@ class MacRuntime:
             "tableName": built["tableName"],
             "analysisId": built.get("analysisId"),
             "graphId": built.get("graphId"),
+            "tableOk": built["tableOk"],
+            "analysisOk": built["analysisOk"],
+            "analysisError": built.get("analysisError"),
+            "graphOk": built["graphOk"],
+            "graphError": built.get("graphError"),
+            "partialFailure": built["partialFailure"],
+            "partialError": "；".join(partial_errors) if partial_errors else None,
             "svg": built.get("svg"),
-            "computed": computed,
+            "computed": compact_computed_for_ipc(computed),
             "workspace": ws,
             "projectSaveStage": self.save_stage,
         }
 
     def table_import_spreadsheets(self, params=None):
         """Universal multi-file Excel/CSV/TSV importer directly into Prism Workbench."""
-        from runtime.cck8_multisource import merge_spreadsheets_for_prism
+        from runtime.cck8_multisource import hydrate_source_sheet, merge_spreadsheets_for_prism
         self._require_project()
         params = dict(params or {})
+        self._check_project_id(params)
         strategy = str(params.get("strategy") or "separate").strip()
         if strategy not in ("timepoint_merge", "row_append", "separate"):
             raise RuntimeErrorResponse("validation_failed", f"未知合并策略：{strategy}", "invalid_merge_strategy")
         expand = bool(params.get("expandSheets", True))
-        sources, imported_meta = self._import_data_files_internal(
-            paths=params.get("paths"), files=params.get("files"), expand_sheets=expand
-        )
+        try:
+            preloaded_sources = [
+                hydrate_source_sheet(s, self.project_root)
+                for s in (params.get("sources") or []) if isinstance(s, dict)
+            ]
+        except ValueError as exc:
+            reason = "source_reload_failed" if str(exc).startswith("source_reload_failed") else "spreadsheet_merge_failed"
+            raise RuntimeErrorResponse("validation_failed", str(exc), reason)
+        has_raw = bool(params.get("paths") or params.get("files"))
+        sources = list(preloaded_sources)
+        imported_meta = [
+            {
+                "path": s.get("relPath") or s.get("filename") or "",
+                "filename": s.get("filename") or "",
+                "bytes": int(s.get("bytes") or 0),
+                "sha256": s.get("sha256") or "",
+            }
+            for s in preloaded_sources
+        ]
+        per_file_results = [
+            {"filename": s.get("filename") or "", "path": s.get("relPath") or "", "ok": True, "error": None,
+             "truncated": bool(s.get("truncated", False)), "warnings": list(s.get("warnings") or [])}
+            for s in preloaded_sources
+        ]
+        if has_raw:
+            new_sources, new_meta, new_per_file = self._import_data_files_internal(
+                paths=params.get("paths"), files=params.get("files"), expand_sheets=expand
+            )
+            sources.extend(new_sources)
+            imported_meta.extend(new_meta)
+            per_file_results.extend(new_per_file)
+        elif not sources:
+            raise RuntimeErrorResponse("invalid_request", "请先选择至少 1 个 Excel / CSV 文件", "no_data_files")
         # Apply optional per-source timepoint overrides
         tp_overrides = params.get("timepoints") or {}
         if isinstance(tp_overrides, dict):
@@ -4240,9 +4784,12 @@ class MacRuntime:
                 elif str(idx) in tp_overrides:
                     src["timepoint"] = str(tp_overrides[str(idx)])
         try:
-            payloads = merge_spreadsheets_for_prism(sources, strategy=strategy, base_name=params.get("tableName"))
+            payloads = merge_spreadsheets_for_prism(
+                sources, strategy=strategy, base_name=params.get("tableName"), project_root=self.project_root
+            )
         except ValueError as exc:
-            raise RuntimeErrorResponse("validation_failed", str(exc), "spreadsheet_merge_failed")
+            reason = "source_reload_failed" if str(exc).startswith("source_reload_failed") else "spreadsheet_merge_failed"
+            raise RuntimeErrorResponse("validation_failed", str(exc), reason)
         auto_analyze = bool(params.get("autoAnalyze", True))
         auto_graph = bool(params.get("autoGraph", True))
         created = [self._materialize_prism_payload(p, auto_analyze=auto_analyze, auto_graph=auto_graph) for p in payloads]
@@ -4251,14 +4798,26 @@ class MacRuntime:
         active_id = first["graphId"] if active_grp == "graph" else first["tableId"]
         ws = self.prism_call("prism.workspace", {"activeGroup": active_grp, "activeId": active_id})
         self._save_workspace_state()
+        table_ok = all(c.get("tableOk") for c in created)
+        analysis_ok = all(c.get("analysisOk") for c in created)
+        graph_ok = all(c.get("graphOk") for c in created)
+        partial_errors = [
+            err for c in created for err in (c.get("analysisError"), c.get("graphError")) if err
+        ]
         return {
             "ok": True,
             "strategy": strategy,
             "importedFiles": imported_meta,
+            "perFileResults": per_file_results,
             "sourceCount": len(sources),
             "tables": created,
             "tableIds": [c["tableId"] for c in created],
             "graphIds": [c["graphId"] for c in created if c.get("graphId")],
+            "tableOk": table_ok,
+            "analysisOk": analysis_ok,
+            "graphOk": graph_ok,
+            "partialFailure": (not analysis_ok) or (not graph_ok),
+            "partialError": "；".join(partial_errors) if partial_errors else None,
             "workspace": ws,
             "project": self.project_summary(),
         }
@@ -4564,6 +5123,9 @@ class MacRuntime:
         if not self.drafts and not self.references_dirty:
             raise RuntimeErrorResponse("invalid_request", "没有待确认草稿", "no_draft")
         version = time.strftime("v%Y%m%d-%H%M%S") + "-" + secrets.token_hex(3)
+        self.confirm_intent_seq = int(getattr(self, "confirm_intent_seq", 0) or 0) + 1
+        intent_id = f"{version}-{self.confirm_intent_seq}-{uuid.uuid4().hex[:12]}"
+        self.confirm_intent_id = intent_id
         out = []
         for rel, data in sorted(self.drafts.items()):
             target = WORKSPACE_DIR + "/versions/" + version + "/" + rel.replace("/", "__")
@@ -4586,7 +5148,7 @@ class MacRuntime:
             self.document_source_hash = _sha(self.file_bytes.get(self.document_rel, b""))
             self.document_draft_hash = _sha(self.drafts[self.document_rel]) if self.document_rel in self.drafts else None
         self._save_workspace_state()
-        return {"stage": self.save_stage, "versionId": version, "files": out,
+        return {"stage": self.save_stage, "versionId": version, "confirmIntentId": intent_id, "files": out,
                 "originalsUnchanged": True}
 
     def commit_originals(self):
@@ -4596,6 +5158,7 @@ class MacRuntime:
         if not self.drafts:
             if self.references_dirty and self.reference_version_path:
                 self.references_dirty = False
+                self.confirm_intent_id = None
                 self.save_stage = "clean"
                 self._save_workspace_state()
                 return {"stage": self.save_stage, "committed": [], "backupCreated": False,
@@ -4610,8 +5173,15 @@ class MacRuntime:
                                            "missing_original_fingerprint", {"path": rel}, True,
                                            ["compare", "reload", "saveAs"])
             items.append({"path": rel, "data": data, "expected_fingerprint": expected})
-        payload_key = "mac-batch-" + _sha("".join(
+        intent_id = self.confirm_intent_id
+        if not intent_id:
+            self.confirm_intent_seq = int(getattr(self, "confirm_intent_seq", 0) or 0) + 1
+            intent_id = f"intent-{self.confirm_intent_seq}-{uuid.uuid4().hex[:12]}"
+            self.confirm_intent_id = intent_id
+            self._save_workspace_state()
+        payload_digest = _sha("".join(
             item["path"] + ":" + _sha(item["data"]) for item in items).encode("utf-8"))
+        payload_key = "mac-batch-" + _sha(f"{intent_id}:{payload_digest}".encode("utf-8"))
         response = self.fileio.commit_batch(items, idempotency_key=payload_key)
         if not response.get("ok"):
             err = response.get("error") or {}
@@ -4619,6 +5189,23 @@ class MacRuntime:
                                        err.get("message", "原件事务提交失败"),
                                        err.get("reason"), err.get("details"),
                                        err.get("recoverable", False), err.get("actions", ["none"]))
+        # Verify on-disk bytes/SHA-256 match committed payload BEFORE clearing drafts!
+        for rel, data in sorted(self.drafts.items()):
+            disk_path = self._project_child(rel)
+            actual_bytes = disk_path.read_bytes() if disk_path.is_file() else None
+            if actual_bytes is None or _sha(actual_bytes) != _sha(data):
+                raise RuntimeErrorResponse(
+                    "integrity_mismatch",
+                    f"原件 {rel} 落盘校验与待提交内容不一致，已保留草稿未清空",
+                    "disk_verification_failed",
+                    {
+                        "path": rel,
+                        "expectedSha256": _sha(data),
+                        "actualSha256": _sha(actual_bytes) if actual_bytes is not None else None,
+                    },
+                    True,
+                    ["compare", "saveAs"],
+                )
         results = []
         receipts = response.get("items") or []
         for index, (rel, data) in enumerate(sorted(self.drafts.items())):
@@ -4635,11 +5222,13 @@ class MacRuntime:
         self.draft_paths = {}
         self.confirmed = {}
         self.confirmed_paths = {}
+        self.confirm_intent_id = None
         self.references_dirty = False
         self.save_stage = "clean"
         self._scan_files()
         self._save_workspace_state()
         return {"stage": self.save_stage, "committed": results, "backupCreated": True,
+                "confirmIntentId": intent_id, "idempotencyKey": payload_key,
                 "transaction": response}
 
     def save_as(self, rel, dest_name=None):
@@ -4818,6 +5407,7 @@ class MacRuntime:
             "cloud.webdav.sync": lambda: self.cloud_call(method, params),
             "ping": lambda: {"ready": True, "pid": os.getpid(), "projectPath": self.project_path},
             "project.open": lambda: self.project_open(params.get("path")),
+            "project.reload_current": self.project_reload_current,
             "project.create_demo": lambda: self.project_create_demo(params.get("parent")),
             "project.import_images": lambda: self.project_import_images(params.get("paths")),
             "project.import_image_bytes": lambda: self.project_import_image_bytes(
@@ -5023,9 +5613,9 @@ def _sanitize_wb_notebook(raw):
     if isinstance(sent_raw, dict):
         tmap_clean = {}
         if isinstance(sent_raw.get("targetsMap"), dict):
-            for tk, tv in list(sent_raw["targetsMap"].items())[:32]:
+            for tk, tv in list(sent_raw["targetsMap"].items())[:64]:
                 if isinstance(tv, dict):
-                    tmap_clean[str(tk)[:160]] = {
+                    tmap_clean[str(tk)[:256]] = {
                         "tableId": str(tv.get("tableId") or "")[:64] or None,
                         "analysisId": str(tv.get("analysisId") or "")[:64] or None,
                         "graphId": str(tv.get("graphId") or "")[:64] or None,

@@ -1,9 +1,10 @@
-# 实验档案科研工作站（LabArchive Workstation）— 正式版 v0.8
+# 实验档案科研工作站（LabArchive Workstation）— 正式版 v0.8.4
 
 面向生物医学与理工科研日常的**按实验类型专精划分的桌面数据测量、统计与发表级作图工作站**（macOS 原生桌面端，离线本地优先）：打开项目即进入**实验大厅（Experiment Hub）**，涵盖 **Western Blot / 细胞划痕 / Transwell / IF-IHC（官方 `NIH ImageJ 1.54p`）** + **CCK-8 多时间点 Excel 工作台与通用多源表格导入（`openpyxl + NumPy / SciPy`）** ⇄ **Prism 科研统计与多图拼版中心**，辅以顶栏一键滑出的**双通道云同步**与 **GitHub 自动更新**。
 
 > **版本里程碑**：
-> - **`v0.8`（`0.8.2`，构建号 `52`，正式发布 macOS 安装包）**：**项目内实验大厅**（按实验类型专精分流，亮/暗双主题）+ **CCK-8 多文件 / 多时间点 Excel 专精工作台**（支持一次拖入/多选多份 `.xlsx/.csv/.tsv` 与多工作表，兼容真实酶标仪 `<dimension ref="A1"/>` 与复合时间文件名，8×12 96 孔板排板自动复用全部时间点、独立扣空白孔、支持分组折线图 / 柱状图 / 4PL IC50）+ **全站多源 Excel/CSV 批量合并导入** + **高分辨率大图 ImageJ1 引擎加固**（1GB 动态堆 + 5 分钟空闲休眠 + 64MB 像素预算缓存 + ROI 裁剪零副本分水岭 + 临时文件零膨胀通道直传 + 48-bit 压缩 TIFF / 32-bit Float TIFF 兼容 + OOM 自动重启恢复，实测 20MP 及 8×56MB 48-bit 显微镜大图零溢出秒过）+ **Transwell「结晶紫面积 %」官方 NIH ImageJ1 HSB 颜色阈值模式** + **全站深度界面瘦身与 4 波打磨**（图像定量大画布、WB 滚动球扣背景与 `⌘V` 贴图、划痕 0px 掩膜对齐、图内图例自由拖拽、全站 17 个二级菜单零溢出、原生深色画布、透明底 SVG/PNG/PDF 导出、论文统计描述与课题组跨项目模板）。
+> - **`v0.8.4`（构建号 `56`，独立深度代码审计全清零正式版）**：经独立高阶审查 + 三轮回归签核（`GO` 放行），清零全部 7 项 P0 科研数据风险与 18 项软件内 P1 隐患——涵盖稀疏空行导入防误配对、原始/汇总单因素 ANOVA Holm 统一残差误差项、WB 波峰重发摘要与跨膜/跨通道多蛋白表隔离、CCK-8 缺对照/非正分母硬拦截与平坦 IC50 拒绝及分时间点隔离、长表通信瘦身 62 倍（`< 0.6 MiB`）且零截断完整回读、原件反复提交独立确认意图 ID、论文图注 `Mean ± SEM/SD/CI` 严格一致、CCK-8 独立撤销与窄屏暗黑高对比度适配、原生全入口切项目自动落盘 WB 草稿、损坏会话防覆写及云同步拉取自动重载。
+> - **`v0.8.2`（构建号 `52`）**：项目内实验大厅 + CCK-8 多时间点 Excel 专精工作台 + 高分辨率 20MP/56MB 48-bit 显微镜大图零溢出加固 + Transwell 结晶紫 HSB 面积模式 + 全站深度界面瘦身。
 > - **`v0.6`（`0.6.3`，构建号 `42`）**：纯粹测量与作图工具大瘦身 + Prism 科研统计完全体 + **GitHub Releases 一键自动更新**。
 > - **`v0.5`（`0.5.2`，构建号 `38`）**：双通道云同步引擎（本地云盘同步目录适配 + 纯标准库 WebDAV 钥匙串直连）+ 全链路易用性打磨。
 > - **`v0.4`（`0.4.4`，构建号 `35`）**：100% 权威开源科学引擎零自写算法（`NIH ImageJ 1.54p` + `SciPy / statsmodels / scikit-posthocs / NumPy`）+ GraphPad Prism 9 深度作图工作台 + 微笑档案烧瓶 Mac 应用图标。
@@ -27,26 +28,26 @@
 
 ## 下载安装与本地构建（macOS）
 
-- **直接下载使用**：前往本仓库 [Releases 页面](https://github.com/fengtong2001-ui/LabArchive-Workstation/releases/latest) 下载 `LabArchive-Workstation-v0.8.2-macOS.zip`，解压后直接运行 `实验档案工作站.app`（已安装 `v0.6` 正式版的用户也可在软件右上角「更新」一键自动升级至 `v0.8.2`）。
+- **直接下载使用**：前往本仓库 [Releases 页面](https://github.com/fengtong2001-ui/LabArchive-Workstation/releases/latest) 下载 `LabArchive-Workstation-v0.8.4-macOS.zip`，解压后直接运行 `实验档案工作站.app`（已安装 `v0.6` / `v0.8.2` 正式版的用户也可在软件右上角「更新」一键自动升级至 `v0.8.4`）。
 - **本地从源码构建与验证**：需 macOS（Xcode Command Line Tools / `swiftc`、JDK 21 `javac`、系统 `python3` 及科学计算库 `numpy` / `scipy` / `statsmodels` / `scikit-posthocs` / `openpyxl`）。
 
 ```sh
 # 1. 构建并签名 macOS 本地桌面应用（产物生成在 构建/mac-app/实验档案工作站.app）
 bash hosts/mac/build-app.sh
 
-# 2. 运行架构、更新引擎、CCK-8 多源、20MP 大图压测、真实格式对拍与权威引擎检查
+# 2. 运行架构、审计回归（P0/P1 清零）、真实格式、20MP 大图压测、CCK-8 多源与更新引擎检查
 python3 tools/arch/check_deps.py
+PYTHONPATH=. python3 tests/mac_app/v084_audit_p1_clearance_checks.py
+PYTHONPATH=. python3 tests/mac_app/v083_audit_p0_clearance_checks.py
 PYTHONPATH=. python3 tests/mac_app/v082_reallab_format_checks.py
 PYTHONPATH=. python3 tests/mac_app/v081_imagej_highres_stress_checks.py
 PYTHONPATH=. python3 tests/mac_app/v080_cck8_multisource_checks.py
 PYTHONPATH=. python3 tests/mac_app/updater_checks.py
-PYTHONPATH=. python3 tests/mac_app/cloud_sync_checks.py
-PYTHONPATH=. python3 tests/mac_app/authoritative_checks.py
 node --check hosts/mac/web/app.js hosts/mac/web/prism.js hosts/mac/web/cck8.js
 ```
 
 ## 文档与验证证据
 
-- [正式 v0.8 收官与真实格式对拍证据（0.8.2 构建 52）](docs/workstation/evidence/V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY/01-run-tests.txt)（7,092 项 Python 断言、23/23 真实格式与 HSB 面积校验、11/11 20MP 大图压测与 OOM 自恢复、21/21 CCK-8 多源校验、全部无头 Edge 端到端实测、42/42 性能红线、Swift/Java 零警告构建与严格深度签名、架构 0 违规）
-- [v0.8.1 高清大图 OOM 修复证据](docs/workstation/evidence/V0.8.1-IMAGEJ-HIGHRES-OOM-FIX/01-run-tests.txt) · [v0.6 正式版证据](docs/workstation/evidence/V0.6.3-GITHUB-AUTO-UPDATE/README.md) · [v0.5 证据](docs/workstation/evidence/V0.5.2-BLIND-POLISH/README.md) · [v0.4 证据](docs/workstation/evidence/V0.4.4-APP-ICON/README.md)
+- [正式 v0.8.4 审计全清零证据（构建 56）](docs/workstation/evidence/V0.8.4-AUDIT-P1-CLEARANCE/01-run-tests.txt)（7,098 项 Python 断言、59/59 Wave 2 P1 专项、24/24 Wave 2 无头 Edge、40/40 Wave 1 P0 专项、10/10 Wave 1 无头 Edge、23/23 真实格式与 HSB 面积校验、11/11 20MP 大图压测、21/21 CCK-8 多源校验、42/42 性能红线、Swift/Java 零警告构建与严格深度签名、架构 0 违规）
+- [v0.8.3 7 P0 清零证据](docs/workstation/evidence/V0.8.3-AUDIT-P0-CLEARANCE/01-run-tests.txt) · [v0.8.2 真实格式对拍证据](docs/workstation/evidence/V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY/01-run-tests.txt) · [v0.8.1 高清大图 OOM 修复证据](docs/workstation/evidence/V0.8.1-IMAGEJ-HIGHRES-OOM-FIX/01-run-tests.txt) · [v0.6 正式版证据](docs/workstation/evidence/V0.6.3-GITHUB-AUTO-UPDATE/README.md)
 - [项目规划书](docs/workstation/PLAN.md) · [开发进度](docs/workstation/STATUS.md) · [任务表](docs/workstation/tasks.json) · [Agent 接手入口](AGENTS.md)

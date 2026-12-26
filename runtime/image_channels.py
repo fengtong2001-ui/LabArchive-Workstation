@@ -130,9 +130,21 @@ def prepare_image(path, channel="gray"):
     w, h, depth = plane["width"], plane["height"], plane["bitDepth"]
     directory = tempfile.mkdtemp(prefix="labarchive-channel-")
     output = Path(directory) / "channel.png"
+    is_float32 = bool(plane.get("float32Converted"))
+    fmin, fmax = plane.get("floatMin"), plane.get("floatMax")
+    conv_label = (
+        "ImageJ1 FloatProcessor -> 16-bit (min/max scaled)"
+        if is_float32 else "ImageJ1 Opener / ChannelSplitter"
+    )
+    if is_float32 and fmin is not None and fmax is not None:
+        prec_label = f"32-bit float scaled [{float(fmin):.6g}, {float(fmax):.6g}] -> 16-bit"
+    elif Path(path).suffix.lower() in (".jpg", ".jpeg"):
+        prec_label = "JPEG lossy 8-bit"
+    else:
+        prec_label = f"{depth}-bit ImageJ1"
     meta = dict(originalSha256=digest, channel=channel, fromOpen=True,
                 convertedWidth=w, convertedHeight=h, convertedBitDepth=depth,
-                conversion="ImageJ1 Opener / ChannelSplitter", precisionLimit=("JPEG lossy 8-bit" if Path(path).suffix.lower() in (".jpg",".jpeg") else f"{depth}-bit ImageJ1"),
+                conversion=conv_label, precisionLimit=prec_label,
                 temporaryDirectory=directory, **plane)
     try:
         write_native_gray_png(output,w,h,plane["pixelsNative"],depth)

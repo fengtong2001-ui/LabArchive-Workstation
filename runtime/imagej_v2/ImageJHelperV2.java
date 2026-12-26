@@ -22,6 +22,7 @@ public class ImageJHelperV2 extends ImageJHelper implements Measurements {
     static final long NATIVE_TEMP_FILE_PIXEL_THRESHOLD = 500_000L;
 
     static final LinkedHashMap<String, ImagePlus> cache = new LinkedHashMap<>(8, .75f, true);
+    static final LinkedHashMap<String, double[]> floatRangeCache = new LinkedHashMap<>(8, .75f, true);
     static long cacheBytes = 0L;
 
     static long planeBytes(ImageProcessor ip) {
@@ -31,6 +32,7 @@ public class ImageJHelperV2 extends ImageJHelper implements Measurements {
 
     static void clearCache() {
         cache.clear();
+        floatRangeCache.clear();
         cacheBytes = 0L;
     }
 
@@ -40,6 +42,7 @@ public class ImageJHelperV2 extends ImageJHelper implements Measurements {
             Map.Entry<String, ImagePlus> eldest = it.next();
             ImagePlus oldImp = eldest.getValue();
             if (oldImp != null) cacheBytes = Math.max(0L, cacheBytes - planeBytes(oldImp.getProcessor()));
+            floatRangeCache.remove(eldest.getKey());
             it.remove();
         }
     }
@@ -100,7 +103,12 @@ public class ImageJHelperV2 extends ImageJHelper implements Measurements {
             }
             if (ip instanceof FloatProcessor || ip.getBitDepth() == 32) {
                 ip.resetMinAndMax();
+                double fMin = ip.getMin();
+                double fMax = ip.getMax();
+                floatRangeCache.put(key, new double[]{fMin, fMax});
                 ip = ip.convertToShort(true);
+            } else {
+                floatRangeCache.remove(key);
             }
             imp = null;
         } else {
@@ -897,6 +905,14 @@ public class ImageJHelperV2 extends ImageJHelper implements Measurements {
             }
             case "native": {
                 String outFile = optString(p, "outFile", "");
+                double[] fRange = floatRangeCache.get(optString(p, "key", ""));
+                Map<String, Object> nativeMeta = null;
+                if (fRange != null) {
+                    nativeMeta = new LinkedHashMap<>();
+                    nativeMeta.put("float32Converted", true);
+                    nativeMeta.put("floatMin", fRange[0]);
+                    nativeMeta.put("floatMax", fRange[1]);
+                }
                 boolean useTempFile = !outFile.isEmpty() || ((long) w * (long) h >= NATIVE_TEMP_FILE_PIXEL_THRESHOLD);
                 if (useTempFile) {
                     File target = !outFile.isEmpty()
@@ -922,6 +938,9 @@ public class ImageJHelperV2 extends ImageJHelper implements Measurements {
                             fos.write((byte[]) ip.getPixels());
                         }
                     }
+                    if (nativeMeta != null) {
+                        return List.of(w, h, ip.getBitDepth(), "", target.getAbsolutePath(), nativeMeta);
+                    }
                     return List.of(w, h, ip.getBitDepth(), "", target.getAbsolutePath());
                 }
                 byte[] raw;
@@ -929,6 +948,9 @@ public class ImageJHelperV2 extends ImageJHelper implements Measurements {
                     raw = new byte[w * h * 2];
                     ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().put((short[]) ip.getPixels());
                 } else raw = (byte[]) ip.getPixels();
+                if (nativeMeta != null) {
+                    return List.of(w, h, ip.getBitDepth(), Base64.getEncoder().encodeToString(raw), "", nativeMeta);
+                }
                 return List.of(w, h, ip.getBitDepth(), Base64.getEncoder().encodeToString(raw));
             }
             default:

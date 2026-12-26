@@ -292,42 +292,102 @@ def _test_description(analysis, lang="en"):
     )
 
 
-def _format_n_clause(summaries, analysis, lang="en"):
+def _format_n_clause(summaries, analysis, table=None, lang="en"):
     values = analysis.get("values") if isinstance(analysis.get("values"), dict) else {}
+    tbl_src = (table.get("source") if isinstance(table, dict) else None) or {}
+    params = analysis.get("params") if isinstance(analysis.get("params"), dict) else {}
+    obs_unit = str(params.get("observationUnit") or tbl_src.get("observationUnit") or "").strip().lower()
+    src_kind = str(tbl_src.get("kind") or "").strip().lower()
+    is_bio = obs_unit == "biological"
+    is_wells_or_fields = (not is_bio) and (obs_unit in ("technical", "well", "wells", "field", "fields") or src_kind in ("cck8", "image"))
     if _is_num(values.get("completePairs")):
         n_pairs = int(values["completePairs"])
-        return (f"n = {n_pairs} paired biological replicates" if lang == "en" else f"n = {n_pairs} 对配对样本")
+        if is_bio:
+            return (f"n = {n_pairs} paired biological replicates" if lang == "en" else f"n = {n_pairs} 对配对生物学重复")
+        return (f"n = {n_pairs} paired observations" if lang == "en" else f"n = {n_pairs} 对配对观测")
     ns = [int(g["n"]) for g in (summaries or []) if isinstance(g, dict) and _is_num(g.get("n"))]
     if not ns:
         if _is_num(values.get("N")):
             n_tot = int(values["N"])
-            return (f"total N = {n_tot}" if lang == "en" else f"总样本量 N = {n_tot}")
+            return (f"total N = {n_tot}" if lang == "en" else f"总观测数 N = {n_tot}")
         return ""
-    if len(set(ns)) == 1:
-        return (f"n = {ns[0]} per group" if lang == "en" else f"每组 n = {ns[0]}")
-    return (f"n = {min(ns)}–{max(ns)} per group" if lang == "en" else f"每组 n = {min(ns)}–{max(ns)}")
+    n_span = str(ns[0]) if len(set(ns)) == 1 else f"{min(ns)}–{max(ns)}"
+    if is_bio:
+        return (f"n = {n_span} biological replicates per group" if lang == "en" else f"每组 n = {n_span} 个生物学重复")
+    if is_wells_or_fields:
+        return (f"n = {n_span} replicate wells/observations per group" if lang == "en" else f"每组 n = {n_span} 个复孔/观测值")
+    return (f"n = {n_span} per group" if lang == "en" else f"每组 n = {n_span}")
 
 
 def _is_nonparametric(test):
     return test in ("mann_whitney", "wilcoxon", "kruskal_wallis")
 
 
-def _format_group_summaries(summaries, nonparam, lang="en"):
+def _format_group_summaries(summaries, nonparam, error_bars="sd", lang="en"):
+    import math
+    from scipy import stats as _scipy_stats
     parts = []
+    err_mode = str(error_bars or "sd").lower()
     for g in (summaries or [])[:8]:
         if not isinstance(g, dict):
             continue
         name = str(g.get("name") or g.get("groupId") or "")
         if not name:
             continue
+        n_val = int(g["n"]) if _is_num(g.get("n")) else 0
+        mean_val = g.get("mean")
+        sd_val = g.get("sd")
+        sem_val = g.get("sem")
+        if not _is_num(sem_val) and _is_num(sd_val) and n_val >= 2:
+            sem_val = float(sd_val) / math.sqrt(n_val)
         if nonparam and _is_num(g.get("median")) and _is_num(g.get("q1")) and _is_num(g.get("q3")):
             parts.append(f"{name}: {_fmt_num(g['median'])} [{_fmt_num(g['q1'])}–{_fmt_num(g['q3'])}]")
-        elif _is_num(g.get("mean")) and _is_num(g.get("sd")):
-            parts.append(f"{name}: {_fmt_num(g['mean'])} ± {_fmt_num(g['sd'])}")
-        elif _is_num(g.get("mean")):
-            parts.append(f"{name}: {_fmt_num(g['mean'])}")
+        elif not _is_num(mean_val):
+            continue
+        elif err_mode == "none":
+            parts.append(f"{name}: {_fmt_num(mean_val)}")
+        elif err_mode == "sem":
+            if n_val >= 2 and _is_num(sem_val):
+                parts.append(f"{name}: {_fmt_num(mean_val)} ± {_fmt_num(sem_val)}")
+            else:
+                parts.append(f"{name}: {_fmt_num(mean_val)} ± —")
+        elif err_mode == "ci95":
+            lo, hi = g.get("ci95Low"), g.get("ci95High")
+            if (not _is_num(lo) or not _is_num(hi)) and n_val >= 2 and _is_num(sem_val):
+                half = float(_scipy_stats.t.ppf(0.975, n_val - 1)) * float(sem_val)
+                lo, hi = float(mean_val) - half, float(mean_val) + half
+            if n_val >= 2 and _is_num(lo) and _is_num(hi):
+                parts.append(f"{name}: {_fmt_num(mean_val)} (95% CI: {_fmt_num(lo)}–{_fmt_num(hi)})")
+            else:
+                parts.append(f"{name}: {_fmt_num(mean_val)} (95% CI: —)")
+        else:
+            if n_val >= 2 and _is_num(sd_val):
+                parts.append(f"{name}: {_fmt_num(mean_val)} ± {_fmt_num(sd_val)}")
+            else:
+                parts.append(f"{name}: {_fmt_num(mean_val)} ± —")
     sep = "; " if lang == "en" else "；"
     return sep.join(parts)
+
+
+def _star_thresholds_text(alpha, lang="en"):
+    a = float(alpha) if _is_num(alpha) else 0.05
+    a_str = f"{a:g}"
+    if abs(a - 0.05) < 1e-9:
+        if lang == "en":
+            return "*P < 0.05, **P < 0.01, ***P < 0.001, ****P < 0.0001; ns, not significant"
+        return "*P < 0.05，**P < 0.01，***P < 0.001，****P < 0.0001；ns 表示差异无统计学意义"
+    tiers = []
+    if a > 0.01:
+        tiers.extend([f"*P < {a_str}", "**P < 0.01", "***P < 0.001", "****P < 0.0001"])
+    elif a > 0.001:
+        tiers.extend([f"**P < {a_str}", "***P < 0.001", "****P < 0.0001"])
+    elif a > 0.0001:
+        tiers.extend([f"***P < {a_str}", "****P < 0.0001"])
+    else:
+        tiers.append(f"****P < {a_str}")
+    if lang == "en":
+        return ", ".join(tiers) + f"; ns, P ≥ {a_str} (not significant)"
+    return "，".join(tiers) + f"；ns 表示 P ≥ {a_str}（差异无统计学意义）"
 
 
 def _format_comparisons(analysis, names, lang="en"):
@@ -457,10 +517,12 @@ def format_methods_and_legend(analysis, table=None, graph=None):
     names = _resolve_group_names(table, analysis)
     nonparam = _is_nonparametric(test)
     err_mode = str(((graph or {}).get("style") or {}).get("errorBars") or "sd").lower()
-    err_en = {"sd": "mean ± SD", "sem": "mean ± SEM", "ci95": "mean ± 95% CI"}.get(err_mode, "mean ± SD")
-    err_zh = {"sd": "均数 ± 标准差（Mean ± SD）", "sem": "均数 ± 标准误（Mean ± SEM）", "ci95": "均数 ± 95% 置信区间"}.get(err_mode, "均数 ± 标准差（Mean ± SD）")
+    err_en = {"sd": "mean ± SD", "sem": "mean ± SEM", "ci95": "mean with 95% CI", "none": "mean"}.get(err_mode, "mean ± SD")
+    err_zh = {"sd": "均数 ± 标准差（Mean ± SD）", "sem": "均数 ± 标准误（Mean ± SEM）", "ci95": "均数与 95% 置信区间（Mean, 95% CI）", "none": "均数（Mean）"}.get(err_mode, "均数 ± 标准差（Mean ± SD）")
     summary_fmt_en = "median with interquartile range (IQR)" if nonparam else err_en
     summary_fmt_zh = "中位数与四分位距（Median [IQR]）" if nonparam else err_zh
+    stars_en = _star_thresholds_text(alpha, "en")
+    stars_zh = _star_thresholds_text(alpha, "zh")
 
     # --- Methods (EN) ---
     eng_en = _engine_label(prov, "en")
@@ -473,7 +535,7 @@ def format_methods_and_legend(analysis, table=None, graph=None):
         methods_en_parts.append(assump_en)
     methods_en_parts.append(test_en)
     methods_en_parts.append(
-        f"Statistical significance was set at α = {alpha_str} (*P < 0.05, **P < 0.01, ***P < 0.001, ****P < 0.0001; ns, not significant)."
+        f"Statistical significance was set at α = {alpha_str} ({stars_en})."
     )
     methods_en = " ".join(p for p in methods_en_parts if p)
 
@@ -488,21 +550,21 @@ def format_methods_and_legend(analysis, table=None, graph=None):
         methods_zh_parts.append(assump_zh)
     methods_zh_parts.append(test_zh)
     methods_zh_parts.append(
-        f"以 α = {alpha_str} 为显著性检验水准（*P < 0.05，**P < 0.01，***P < 0.001，****P < 0.0001；ns 表示差异无统计学意义）。"
+        f"以 α = {alpha_str} 为显著性检验水准（{stars_zh}）。"
     )
     methods_zh = "".join(p for p in methods_zh_parts if p)
 
     # --- Figure Legend (EN & ZH) ---
     special_en = _format_special_legend(analysis, table, "en")
     special_zh = _format_special_legend(analysis, table, "zh")
-    n_en = _format_n_clause(summaries, analysis, "en")
-    n_zh = _format_n_clause(summaries, analysis, "zh")
+    n_en = _format_n_clause(summaries, analysis, table=table, lang="en")
+    n_zh = _format_n_clause(summaries, analysis, table=table, lang="zh")
     comp_en = _format_comparisons(analysis, names, "en")
     comp_zh = _format_comparisons(analysis, names, "zh")
     stat_en = _headline_stat_clause(analysis, "en")
     stat_zh = _headline_stat_clause(analysis, "zh")
-    grp_en = _format_group_summaries(summaries, nonparam, "en")
-    grp_zh = _format_group_summaries(summaries, nonparam, "zh")
+    grp_en = _format_group_summaries(summaries, nonparam, error_bars=err_mode, lang="en")
+    grp_zh = _format_group_summaries(summaries, nonparam, error_bars=err_mode, lang="zh")
 
     if special_en:
         legend_en_parts = [special_en]
@@ -523,7 +585,7 @@ def format_methods_and_legend(analysis, table=None, graph=None):
             legend_en_parts.append(f"Overall test: {stat_en}.")
         if comp_en:
             legend_en_parts.append(f"Key comparisons: {comp_en}.")
-        legend_en_parts.append("*P < 0.05, **P < 0.01, ***P < 0.001, ****P < 0.0001; ns, not significant.")
+        legend_en_parts.append(f"{stars_en}.")
         legend_en = " ".join(legend_en_parts)
 
         legend_zh_parts = [
@@ -535,7 +597,7 @@ def format_methods_and_legend(analysis, table=None, graph=None):
             legend_zh_parts.append(f"总体检验：{stat_zh}。")
         if comp_zh:
             legend_zh_parts.append(f"关键组间比较：{comp_zh}。")
-        legend_zh_parts.append("*P < 0.05，**P < 0.01，***P < 0.001，****P < 0.0001；ns 表示差异无统计学意义。")
+        legend_zh_parts.append(f"{stars_zh}。")
         legend_zh = "".join(legend_zh_parts)
 
     return {
