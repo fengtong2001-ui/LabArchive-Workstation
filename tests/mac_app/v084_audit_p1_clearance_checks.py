@@ -162,7 +162,7 @@ def run_all() -> dict:
         p_n1 = tmp / "Synth_N1_24h.xlsx"
         write_xlsx_sheets(p_n1, {"24h": _make_plate_sheet(0.10, {1: [1.10, 1.20], 2: [0.85]})})
         parsed_n1 = parse_spreadsheet_file(p_n1)
-        sess_n1 = default_cck8_session()
+        sess_n1 = dict(default_cck8_session(), independentWells=True)
         sess_n1["mode"] = "proliferation"
         sess_n1["sources"] = [parsed_n1]
         sess_n1["activeSourceId"] = parsed_n1["sourceId"]
@@ -185,7 +185,7 @@ def run_all() -> dict:
         write_xlsx_sheets(p_q2, {"24h": _make_plate_sheet(0.10, {1: [1.10, 1.15, 1.12], 2: [0.60, 0.65, 0.62]})})
         parsed_q2 = parse_spreadsheet_file(p_q2)
         for qmode in ("viability", "proliferation"):
-            sess_q2 = default_cck8_session()
+            sess_q2 = dict(default_cck8_session(), independentWells=True)
             sess_q2["mode"] = qmode
             sess_q2["sources"] = [parsed_q2]
             sess_q2["activeSourceId"] = parsed_q2["sourceId"]

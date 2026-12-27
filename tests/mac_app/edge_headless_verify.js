@@ -25,7 +25,7 @@ const MIME = {
   '.svg': 'image/svg+xml',
 };
 
-function makeWbStripPng(w = 800, h = 220, equal = false) {
+function makeWbStripPng(w = 800, h = 220, equal = false, target = false) {
   const raw = Buffer.alloc((w + 1) * h);
   const centers = [160, 320, 480, 640];
   for (let y = 0; y < h; y++) {
@@ -36,7 +36,7 @@ function makeWbStripPng(w = 800, h = 220, equal = false) {
         const dx = Math.abs(x - centers[i]);
         const dy = Math.abs(y - 110);
         if (dx < 34 && dy < 20) {
-          v -= Math.round((110 + i * 12) * (1 - dx / 40) * (1 - dy / 26));
+          v -= Math.round((target ? [90, 114, 158, 167][i] : 110 + i * 12) * (1 - dx / 40) * (1 - dy / 26));
         }
       }
       if (equal) {
@@ -195,7 +195,7 @@ class CDPClient {
   close() { try { this.ws?.close(); } catch (_) {} }
 }
 
-async function runEdgeVerify(appPath = DEFAULT_APP) {
+async function runEdgeVerify(appPath = DEFAULT_APP, scenario = null) {
   if (!fs.existsSync(EDGE_PATH)) throw new Error('Microsoft Edge not found at ' + EDGE_PATH);
   const resources = path.join(appPath, 'Contents/Resources');
   const webRoot = path.join(resources, 'Web');
@@ -439,7 +439,12 @@ window.webkit = {
     created.result.files.push({ path: 'images/align.png', extension: '.png', bytes: 100 });
     created.result.files.push({ path: 'images/edge_wb.png', extension: '.png', bytes: 100 });
 
+    // A deskewed copy of the denominator produces constant ratios. Give the
+    // Welch summary test independent target intensities with nonzero variance.
+    fs.writeFileSync(path.join(rootDir, 'images/TargetA.png'), makeWbStripPng(800,220,false,true));
+    created.result.files.push({path:'images/TargetA.png',extension:'.png',bytes:100});
     await openEdgeSession(1360, 960);
+    if (scenario) return await scenario({cdp, callBridge, created, rootDir, checks, assertCheck, saveShot, bridgeErrors, rpcTimings, sleep});
     if (process.env.CLOUD_SHOTS === '1') {
       await cdp.eval('window.__edgeHook.startup.catch(()=>{})');
       await cdp.eval('window.__edgeHook.acceptProject(null)');
@@ -911,7 +916,7 @@ window.webkit = {
       await h.nbUpdateStrip('blot-1-internal-1', { quantMethod: 'uniform_box', autoDetectBoxes: true });
       const b = h.ensureNotebook().blots[0];
       b.lanes.forEach((l, i) => { l.group = i < 2 ? '对照组' : '实验组'; l.included = true; });
-      await h.nbOpenStripImage('blot-1-target-1', 'images/edge_wb.png', { initialEmpty: false });
+      await h.nbOpenStripImage('blot-1-target-1', 'images/TargetA.png', { initialEmpty: false });
       b.strips[0].proteinName = 'GAPDH';
       b.strips[1].proteinName = 'TargetA';
       h.render();
@@ -2083,12 +2088,15 @@ window.webkit = {
       const lines = [...(svg?.querySelectorAll('[data-role="pair-line"]') || [])];
       const foot = document.querySelector('#foot-metric')?.textContent || '';
       return {
-        ptNonWhite: pts.length >= 6 && pts.every(p => (p.getAttribute('fill') || '').toUpperCase() !== '#FFFFFF' && (p.getAttribute('fill') || '') !== 'none'),
+        // Print groups alternate solid circles and open squares. Both must carry visible ink.
+        ptVisible: pts.length === 8 && pts.slice(0,4).every(p => p.tagName==='circle' && p.getAttribute('fill')==='#000000') &&
+          pts.slice(4).every(p => p.tagName==='rect' && p.getAttribute('fill')==='#FFFFFF' &&
+            p.getAttribute('stroke')==='#333333' && Number(p.getAttribute('stroke-width'))>=1.4),
         lineNonWhite: lines.length >= 3 && lines.every(l => (l.getAttribute('stroke') || '').toUpperCase() !== '#FFFFFF'),
         footUnlinked: foot === '未关联统计分析' && !foot.includes('0.0213'),
       };
     })()`);
-    assertCheck(v61Pair.ptNonWhite && v61Pair.lineNonWhite && v61Pair.footUnlinked,
+    assertCheck(v61Pair.ptVisible && v61Pair.lineNonWhite && v61Pair.footUnlinked,
       'V0.6.1 before_after points & pair lines visible + unlinked footer', JSON.stringify(v61Pair));
     await saveShot('v061-02a-beforeafter-visible.png');
 

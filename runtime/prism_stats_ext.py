@@ -35,6 +35,50 @@ def pair(a,b,d,stat,df,raw,adj,method,alpha):
 
 
 def compute(t,a):
+    import warnings
+    from runtime.prism_workspace import unavailable_source
+    if unavailable_source(t):
+        raise ValueError(unavailable_source(t))
+    source = t.get("source") or {}
+    sampling = source.get("sampling") or {}
+    if (sampling.get("unit")=="sample" or source.get("samplingUnit")=="sample") and a["test"]!="four_pl":
+        if any(len(g["values"])<2 for g in groups(t).values()):
+            raise ValueError("独立样本不足 2，仅作描述，不输出推断 P 值")
+        if t["kind"]=="grouped" and any(
+                sum(pos[0]==row for pos in g["points"])<2 for g in groups(t).values()
+                for row in range(1, t["rowCount"]+1)):
+            raise ValueError("部分时间点独立样本不足 2，仅作描述")
+    pair = source.get("wbPair") or {}
+    if not pair:
+        return _compute(t, a)
+    fold = pair.get("normalizationMode")=="fold_change_per_blot"
+    guidance = "同胶观测应按配对或区组设计，建议用原始比值做 SciPy 配对 t 检验或 statsmodels 区组分析。"
+    if fold:
+        guidance += "按胶归一化共享分母，处理组可用 SciPy 单样本 t 检验与 1 比较。"
+    constant = [g["name"] for g in groups(t).values() if g["values"] and np.ptp(g["values"]) == 0]
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", RuntimeWarning)
+        try:
+            _compute(t, a)
+        except ValueError as exc:
+            if not constant:
+                raise
+            from runtime.prism_workspace import invalidate
+            invalidate(a, t, str(exc))
+    precision = any("precision loss" in str(w.message).lower() for w in caught)
+    notes = [guidance]
+    if constant:
+        notes.append("零方差组 " + "、".join(constant) + ("。单个对照除以自身恒为 1。" if fold else ""))
+    if precision:
+        notes.append("SciPy 报告精度损失（Precision loss），结果可能不可靠。")
+    if precision or constant and a["test"] in ("ttest_independent","ttest_welch","one_way_anova","welch_anova"):
+        a.update(status="warning", values={}, comparisons=[], summaryTable=[], resultVersion=None, resultDigest=None,
+                 headline=dict(summary="仅作描述，暂停推断", pValue=None, pFormatted="—", stars=None, tone="ns"))
+    a["notices"] = list(dict.fromkeys(notes + list(a.get("notices") or [])))
+    a["diagnostics"] = a["notices"]
+
+
+def _compute(t,a):
     test,p=a['test'],a['params']
     alpha=p.get("alpha",.05)
     if not 0<alpha<1:

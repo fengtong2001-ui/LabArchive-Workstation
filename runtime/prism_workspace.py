@@ -125,6 +125,30 @@ def columns(layout):
     return [(c["id"], c["name"], c["id"], c["name"]) for c in layout["columns"]]
 
 
+CHART_NAMES = dict(bar_scatter="柱状散点图", bar_only="柱状图", grouped_bar_scatter="分组柱状图",
+                   grouped_line="分组折线图", contingency_bar="列联柱状图", xy_line_fit="XY 曲线图",
+                   scatter_mean="均值散点图", box_whisker="箱线图", violin="小提琴图", before_after="配对图")
+
+
+def short_name(name):
+    return name if len(name)<=22 else name[:12]+"…"+name[-6:]
+
+
+def sync_graph_names(state, graph, table):
+    style = graph["style"]
+    kind = style["chartType"]
+    label = short_name(table["name"])+" · "+CHART_NAMES.get(kind, kind)
+    peers = [g for g in state["graphs"] if g["graphId"]!=graph["graphId"]]
+    if graph.get("nameMode")=="auto":
+        graph["name"] = _unique_name(peers, label)
+    if graph.get("titleMode")=="auto":
+        style["title"] = _unique_name([g["style"] for g in peers], label, "title")
+
+
+def analysis_label(table, test):
+    return TEST_LABELS.get(test,test)+" · "+short_name(table["name"])
+
+
 def create(p):
     k = p.get("kind")
     if k not in KINDS:
@@ -164,7 +188,7 @@ def create(p):
                 or not v.strip() or len(v)>80 for i,v in labels.items()):
             raise ValueError("无效的列联表行名")
         labels = {str(i):v.strip() for i,v in labels.items()}
-    return dict(tableId=args[0], name=name, kind=k, layout=table.snapshot(), rowCount=count,
+    return dict(tableId=args[0], name=name, nameMode="auto" if p.get("autoName") or not p.get("name") else "manual", kind=k, layout=table.snapshot(), rowCount=count,
                 entryFormat=fmt, **({"rowLabels":labels} if labels else {}),
                 source=dict(kind="manual"), diagnostics=[], updatedAt=now_iso())
 
@@ -210,6 +234,22 @@ def finish(t):
     t["diagnostics"]=["文本不参与数值计算"] if t["textCount"] else []
 
 
+def unavailable_source(t):
+    source = (t or {}).get("source") or {}
+    if any(m.get("truncated") or m.get("unavailable") or m.get("formulaMissing")
+           for m in [source, *(source.get("importedFiles") or [])] if isinstance(m, dict)):
+        return "来源截断或公式缓存不完整，已禁止分析与论文绑定，请完整重导"
+    # Old "separate" imports recorded only the retained length. At either historical
+    # boundary there is no way to establish that the last row or column was read.
+    for m in source.get("importedFiles") or []:
+        if isinstance(m,dict) and (m.get("originalRows") is None or m.get("originalCols") is None):
+            if int(m.get("rowCount") or 0) >= 3999 or len((t or {}).get("columns") or []) >= 64:
+                return "旧导入达到历史截断边界，无法核实原始范围，请完整重导"
+    if (t or {}).get("tableId") and source.get("kind") == "cck8" and not source.get("importedFiles"):
+        return "旧孔板表缺少原始范围与摘要，请从完整数据重新送表"
+    return None
+
+
 def refresh_binding(state):
     """Only the selected, current result may supply a live value. Never trust cached P."""
     from runtime.prism_stats_ext import stars
@@ -226,7 +266,7 @@ def refresh_binding(state):
         b.update(tableId=a.get("tableId"), inputDigest=a.get("inputDigest"))
         pv = (a.get("values") or {}).get("pValue")
         t = next((t for t in state["tables"] if t["tableId"] == b["tableId"]), None)
-        if (t and a.get("status") == "ok" and a.get("resultVersion")
+        if (t and not unavailable_source(t) and a.get("status") == "ok" and a.get("resultVersion")
                 and b["inputDigest"] == t["inputDigest"] and isinstance(pv, (int, float))
                 and not isinstance(pv, bool) and 0 <= pv <= 1):
             b.update(pValue=pv, resultVersion=a["resultVersion"], stars=stars(pv, a["params"].get("alpha", .05)), stale=False)
@@ -242,6 +282,12 @@ def invalidate(a, t, diagnostic, status="error"):
 def restore(state):
     """Rebuild missing derived fields from source data, or explicitly invalidate."""
     from runtime.prism_stats_ext import compute
+    # A legacy custom name may look exactly like a template. Preserve it when intent is unknown.
+    for collection in ("tables","analyses","graphs"):
+        for item in state[collection]:
+            item.setdefault("nameMode","manual")
+            if collection=="graphs":
+                item.setdefault("titleMode","manual")
     for t in state["tables"]:
         finish(t)
     for a in state["analyses"]:
@@ -459,6 +505,12 @@ class Workspace:
                         s["graphs"] = [deepcopy(g) if g["graphId"] in slot_gids else g for g in self.state["graphs"]]
             else:
                 s = deepcopy(self.state)
+            if m=="prism.table.import_image" and p.get("previewMigration"):
+                table=sync(s,p,rows,out)
+                return dict(migration=out.get("migration"),tableName=table["name"],
+                            workspaceVersion=self.state["workspaceVersion"])
+            if m=="prism.table.import_image" and p.get("expectedWorkspaceVersion") not in (None,self.state["workspaceVersion"]):
+                raise ValueError("工作台已变更，请重新确认扩表")
             obj,change=mutate(s,k,op,p,rows,out,self.root)
             out[k]=obj
             s["activeSelection"]=dict(group=k,id=obj[k+"Id"] if obj else None)
@@ -544,6 +596,7 @@ def structure(t,op,q):
     if t.get("entryFormat")=="mean_sd_n" and op in ("insert_row","add_rows","remove_row","rename_row"):
         raise ValueError("汇总表的 Mean、SD、N 行固定，请调整数据列")
     if op=="rename_table":
+        t["nameMode"]="manual"
         t["name"]=l["name"]=name
     elif op=="rename_row":
         row, label = q.get("rowIndex"), q.get("label")
@@ -752,6 +805,46 @@ def _infer_wb_quant_method(row):
     return str(row.get("method") or "").strip()
 
 
+def _wb_binding(s, p, source, matches):
+    """Select one live binding. Independent copies never become write targets."""
+    slots = p.get("wbSlots")
+    if slots:
+        source["wbSlots"] = slots
+    if not p.get("replaceExisting", True):
+        source["wbSnapshot"] = True
+        return None
+    candidates = []
+    for table in s["tables"]:
+        prior = table.get("source") or {}
+        if prior.get("wbSnapshot") or (not prior.get("wbBound") and "副本" in table["name"]):
+            continue
+        bound = prior.get("wbSlots")
+        if slots and bound and slots != bound:
+            continue
+        if matches(table, bool(bound and slots == bound)):
+            candidates.append(table)
+    source["wbBound"] = True
+    # Prefer established bindings over historical clones, then the notebook's validated hint.
+    t = max(candidates, key=lambda x: (bool(x["source"].get("wbBound")),
+            x["tableId"] == p.get("targetTableId"), x["source"].get("syncedAt") or ""), default=None)
+    if not t:
+        return None
+    if not slots and t["source"].get("wbSlots"):
+        source["wbSlots"] = t["source"]["wbSlots"]
+    # Detached edits cannot be merged safely when the unit or lane order changes.
+    if t.get("wbEdited") or any(not c.get("sourceRef") for col in t["layout"]["cells"].values()
+                                for c in col.values()):
+        snapshot = deepcopy(t)
+        name = _unique_name(s["tables"], t["name"][:60] + " · 手改副本")
+        snapshot.update(tableId=uid("table"), name=name, nameMode="manual", analysisIds=[], graphIds=[])
+        snapshot["source"]["wbSnapshot"] = True
+        snapshot["layout"].update(tableId=snapshot["tableId"], name=name)
+        finish(snapshot)
+        s["tables"].append(snapshot)
+        t.pop("wbEdited", None)
+    return t
+
+
 def _sync_wb_pair(s,p,rows,out):
     from runtime.wb_pairing import pair_normalize_wb
     wp=dict(p.get("wbPair") or {})
@@ -778,30 +871,34 @@ def _sync_wb_pair(s,p,rows,out):
         source["quantMethod"]=eff_method
     suffix="相对表达量" if metric=="foldChange" else "内参比值"
     default_name=f"{target_name} / {internal_name}（{suffix}）"
-    target_id=p.get("targetTableId")
     def _norm_blots(raw):
         return sorted({str(b).strip() for b in (raw or []) if str(b).strip()})
     def _norm_opt(val):
         s_val=str(val or "").strip()
         return s_val or None
-    def _matches(v):
+    def _matches(v, same_slots):
         vs=v.get("source") or {}
         vp=vs.get("wbPair") or {}
         if not vp:
             return False
         return (v.get("kind")=="column" and vs.get("kind")=="image" and
                 vp.get("targetProtein")==target_name and vp.get("internalProtein")==internal_name and
-                _norm_blots(vp.get("blotIds"))==blot_ids and vp.get("normalizationMode")==norm_mode and
+                _norm_blots(vp.get("blotIds"))==blot_ids and vs.get("mode")=="wb" and
                 _norm_opt(vp.get("channel") or vs.get("channel"))==eff_channel and
-                _norm_opt(vp.get("quantMethod") or vs.get("quantMethod"))==eff_method)
-    t=find(s["tables"],"tableId",target_id) if target_id else next(
-        (v for v in s["tables"] if _matches(v) and p.get("replaceExisting",True)),None)
-    if t and (t["kind"]!="column" or t["source"]["kind"]!="image"):
-        raise ValueError("invalid_sync_target")
-    if t and not _matches(t):
-        # Explicit targetTableId points to a different blot/channel/method/protein/normMode
-        # or mismatched metadata presence: isolate into matching or new table instead of overwriting!
-        t=next((v for v in s["tables"] if _matches(v) and p.get("replaceExisting",True)),None)
+                (same_slots or _norm_opt(vp.get("quantMethod") or vs.get("quantMethod"))==eff_method))
+    t = _wb_binding(s, p, source, _matches)
+    if t:
+        previous = t["source"]
+        old_default = f"{target_name} / {internal_name}（" + ("相对表达量" if previous.get("metric") == "foldChange" else "内参比值") + "）"
+        auto_name = t.get("nameMode")=="auto"
+        if auto_name and default_name != old_default:
+            t["name"] = _unique_name(s["tables"], default_name)
+        for graph in s["graphs"]:
+            if graph["tableId"] != t["tableId"]:
+                continue
+            style = graph["style"]
+            if style.get("yLabel") in ("", previous.get("unit")):
+                style["yLabel"] = paired["unit"]
     data={}
     for item in paired["pairs"]:
         if item.get("excluded"):
@@ -813,6 +910,7 @@ def _sync_wb_pair(s,p,rows,out):
     new=create(dict(kind="column",name=table_name,groups=[dict(name=n) for n in data]))
     if not t:
         t=new
+        t["nameMode"]="auto"
         s["tables"].append(t)
     old=t["layout"]
     excluded_map={v["sourceRef"]["rowId"]:v.get("excludedReason") for col in old["cells"].values() for v in col.values()
@@ -844,6 +942,141 @@ def _sync_wb_pair(s,p,rows,out):
     return t
 
 
+def _image_binding(state, params, source, selected, kind):
+    # Identity excludes measured values. Geometry, sample assignments and scope are binding inputs.
+    keys = ("rowId", "imageFile", "originalSha256", "roiId", "roiType", "rotationDeg", "method",
+            "thresholdRange", "group", "sample", "timepoint", "channel", "unit", "batch", "batchId",
+            "parameters", "params", "parameterVersion")
+    members = [{k: r.get(k) for k in keys if r.get(k) is not None}
+               for r in sorted(selected, key=lambda r: r["rowId"])]
+    independent = params.get("independentFields") is True
+    source.update(unit=selected[0].get("unit"), channel=selected[0].get("channel") or None,
+                  samplingUnit="record" if independent or source["mode"]=="wound" else "sample",
+                  members=members, scope="subset" if params.get("rowIds") else "all",
+                  parameters=params.get("parameters") or params.get("params") or {})
+    source["bindingKey"] = digest([kind, source])
+    source["binding"] = "live" if params.get("replaceExisting", True) else "snapshot"
+    target = params.get("targetTableId")
+    candidates = [t for t in state["tables"] if t["kind"] == kind and t["source"].get("binding") == "live"
+                  and t["source"].get("bindingKey") == source["bindingKey"]
+                  and all(t["source"].get(k) == v for k,v in source.items())]
+    if not candidates and source["mode"]=="wound" and kind=="grouped" and source["scope"]=="all":
+        # Only extend an intact set of records. A subset, changed ROI or unrelated series cannot match.
+        for old in state["tables"]:
+            prev = old["source"]
+            if old["kind"] not in ("column","grouped") or prev.get("binding")!="live":
+                continue
+            if not all(prev.get(k)==v for k,v in source.items() if k not in ("members","bindingKey")):
+                continue
+            before = prev.get("members") or []
+            old_times = {r.get("timepoint") for r in before}
+            if before and [r for r in members if r.get("timepoint") in old_times]==before and len(before)<len(members):
+                candidates.append(old)
+    if target:
+        candidates = [t for t in candidates if t["tableId"] == target]
+        if not candidates or source["binding"] != "live":
+            raise ValueError("invalid_sync_target · 非活动绑定或来源、单位、参数或范围不同")
+    if len(candidates) > 1:
+        raise ValueError("多个来源绑定，请明确指定目标表")
+    if not candidates or source["binding"] != "live":
+        return None
+    table = candidates[0]
+    _protect_edits(state,table)
+    return table
+
+
+def _protect_edits(state, table):
+    if table.pop("sourceEdited",False) or table.pop("imageEdited", False):
+        table.pop("imageEdited",None)
+        snapshot = deepcopy(table)
+        name = _unique_name(state["tables"], table["name"][:60]+" · 手改副本")
+        snapshot.update(tableId=uid("table"), name=name, nameMode="manual", analysisIds=[], graphIds=[])
+        snapshot["source"].update(binding="snapshot", readOnly=True)
+        snapshot["layout"].update(tableId=snapshot["tableId"], name=name)
+        finish(snapshot)
+        state["tables"].append(snapshot)
+
+
+def _import_sheet(state,p,out):
+    files = p["sourceMeta"]
+    kind = p["kind"]
+    strategy = p.get("importStrategy")
+    binding = "snapshot" if p.get("saveAsNew") else "live"
+    mapping = p.get("mapping") or [f.get("mappedTime") for f in files]
+    key = digest([kind,strategy,p.get("sourceKind"),[f["sourceKey"] for f in files],mapping])
+    candidates = [t for t in state["tables"] if binding=="live" and t["source"].get("binding")=="live"
+                  and t["source"].get("bindingKey")==key]
+    if len(candidates)>1:
+        raise ValueError("多个活动来源，请先核对绑定")
+    prior = candidates[0] if candidates else None
+    out["reused"] = bool(prior)
+    if prior and p.get("skipDuplicate"):
+        out["skipped"] = True
+        return prior
+    if prior:
+        _protect_edits(state,prior)
+    source = dict(kind=p.get("sourceKind","spreadsheet"),importStrategy=strategy,importedFiles=files,
+                  sampling=p.get("sampling"),unit=p.get("unit"),mapping=mapping,binding=binding,
+                  bindingKey=key,syncedAt=now_iso(),duplicatesSkipped=p.get("duplicatesSkipped",0),
+                  updateCount=(prior["source"].get("updateCount",0)+1 if prior else 0))
+    base = p["name"][:60]+(" · 独立快照" if binding=="snapshot" else "")
+    name = prior["name"] if prior else _unique_name(state["tables"],base)
+    groups = []
+    for item in p.get("ySeries") or p.get("groups") or []:
+        label = str(item["name"]).strip()[:60] or "组"
+        titles = {g["name"].casefold() for g in groups}
+        candidate = label
+        i = 2
+        while candidate.casefold() in titles:
+            candidate = f"{label} ({i})"
+            i += 1
+        groups.append(dict(name=candidate, subcolumns=item.get("subcolumns")))
+    incoming = create(dict(kind=kind,name=name,autoName=not p.get("explicitName"),groups=groups,
+                           xColumn=dict(name=p.get("xTitle") or "X"),yColumns=[dict(name=g["name"]) for g in groups]))
+    layout = incoming["layout"]
+    reasons = {}
+    if prior:
+        layout["tableId"] = prior["tableId"]
+        for cid, col in prior["layout"]["cells"].items():
+            for row,cell in col.items():
+                if cell["excluded"]:
+                    reasons[cid+":"+row] = cell.get("excludedReason")
+    labels = p.get("rowLabels") or {}
+    if kind=="grouped":
+        values = [subs.items() for group in p["groupedCells"] for subs in group]
+        count = len(labels)
+    else:
+        vectors = p["columnValues"] if kind=="column" else [p["xValues"]]+[ys["values"] for ys in p["ySeries"]]
+        count = max(map(len,vectors))
+        values = [enumerate(v,1) for v in vectors]
+    if len(values)!=len(columns(layout)):
+        raise ValueError("导入映射与列数不一致")
+    for (cid,*_), items in zip(columns(layout),values):
+        layout["cells"][cid] = {str(r):dict(value=float(v),excluded=cid+":"+str(r) in reasons)
+                                for r,v in items if v is not None and math.isfinite(float(v))}
+    layout["rows"] = list(range(1,count+1))
+    t = prior or incoming
+    t.update(layout=layout,source=source,rowCount=max(1,count),rowLabels=labels,reasons=reasons,refs={})
+    if not prior:
+        state["tables"].append(t)
+    return t
+
+
+def _by_sample(data):
+    from runtime.authoritative_stats import summary
+    for series in data.values():
+        for timepoint, records in series.items():
+            buckets = {}
+            for r in records:
+                sample = str(r.get("sample") or "").strip() or "未标注"
+                buckets.setdefault(sample, []).append(r)
+            series[timepoint] = [
+                dict(group[0], primaryValue=summary([r["primaryValue"] for r in group])["mean"],
+                     rowIds=sorted(r["rowId"] for r in group), rowId=min(r["rowId"] for r in group))
+                for group in buckets.values()
+            ]
+
+
 def sync(s,p,rows,out):
     if p.get("wbPair"):
         return _sync_wb_pair(s,p,rows,out)
@@ -860,6 +1093,8 @@ def sync(s,p,rows,out):
         if (r.get("mode")!=mode or not r.get("group")
             or any(source[k] and str(source[k])!=str(r.get(k)) for k in ("timepoint","channel"))
             or (p.get("rowIds") and r.get("rowId") not in p["rowIds"])):
+            continue
+        if mode=="wound" and metric=="healingRatePct" and str(r.get("timepoint")).strip().lower() in ("0","0h","0 h"):
             continue
         if r.get("primaryMetric")==metric:
             val=r.get("primaryValue")
@@ -916,12 +1151,36 @@ def sync(s,p,rows,out):
     kind=p.get("tableKind") or "auto"
     if kind=="auto":
         kind="grouped" if mode=="wound" and len(times)>1 else "column"
-    target=p.get("targetTableId")
-    def _matches_sync(v):
+    slots={}
+    if mode=="wound" and len(times)>1 and kind!="xy":
+        if kind!="grouped":
+            raise ValueError("多时间点划痕应选择分组表，或筛选单一时间点")
+        baselines=set()
+        for r in rows:
+            if (r.get("mode")=="wound" and str(r.get("timepoint")).strip()=="0h"
+                and str(r.get("included")).lower() not in ("false","0","no","否","excluded")):
+                key=(str(r.get("group")).strip(),str(r.get("sample")).strip())
+                if key in baselines and key[0] in data:
+                    raise ValueError("ambiguous_wound_sample · 0 h 基准重复，请核对样本/视野")
+                baselines.add(key)
+        for group, observations in data.items():
+            slots[group]=[]
+            for tp in times:
+                observed=set()
+                for record in observations.get(tp,[]):
+                    sample=str(record.get("sample") if record.get("sample") is not None else "").strip()
+                    if not sample or not tp.strip() or sample.casefold() in observed:
+                        raise ValueError("ambiguous_wound_sample · 请补全组别、时间和唯一的样本/视野编号，排除重复记录")
+                    observed.add(sample.casefold())
+                    if sample not in slots[group]:
+                        if sample.casefold() in {x.casefold() for x in slots[group]}:
+                            raise ValueError("ambiguous_wound_sample · 请统一样本/视野编号大小写")
+                        slots[group].append(sample)
+    def _matches_sync(v, same_slots=False):
         vs=v.get("source") or {}
         if v.get("kind")!=kind or vs.get("wbPair"):
             return False
-        if not all(vs.get(k)==val for k,val in source.items()):
+        if not all(vs.get(k)==val for k,val in source.items() if k not in ("wbSlots","wbBound") and not (same_slots and k=="quantMethod")):
             return False
         if mode=="wb":
             if (str(vs.get("targetProtein") or "").strip() or None)!=(str(source.get("targetProtein") or "").strip() or None):
@@ -930,46 +1189,49 @@ def sync(s,p,rows,out):
                 return False
             if (str(vs.get("channel") or "").strip() or None)!=(str(source.get("channel") or "").strip() or None):
                 return False
-            if (str(vs.get("quantMethod") or "").strip() or None)!=(str(source.get("quantMethod") or "").strip() or None):
+            if not same_slots and (str(vs.get("quantMethod") or "").strip() or None)!=(str(source.get("quantMethod") or "").strip() or None):
                 return False
         return True
-    t=find(s["tables"],"tableId",target) if target else next((v for v in s["tables"] if
-        _matches_sync(v) and p.get("replaceExisting",True)),None)
-    if t and (t["kind"]!=kind or t["source"]["kind"]!="image"):
-        raise ValueError("invalid_sync_target")
-    if t and mode=="wb":
-        prev_src=t.get("source") or {}
-        prev_tp=str(prev_src.get("targetProtein") or "").strip() or None
-        curr_tp=str(source.get("targetProtein") or "").strip() or None
-        if curr_tp and prev_tp and prev_tp!=curr_tp:
-            raise ValueError("invalid_sync_target · 目标表属于另一蛋白，已拒绝覆盖")
-        prev_blots=sorted({str(b).strip() for b in (prev_src.get("blotIds") or []) if str(b).strip()})
-        curr_blots=sorted({str(b).strip() for b in (source.get("blotIds") or []) if str(b).strip()})
-        prev_ch=str(prev_src.get("channel") or "").strip() or None
-        curr_ch=str(source.get("channel") or "").strip() or None
-        prev_qm=str(prev_src.get("quantMethod") or "").strip() or None
-        curr_qm=str(source.get("quantMethod") or "").strip() or None
-        if (
-            bool(prev_src.get("wbPair"))
-            or prev_tp!=curr_tp
-            or prev_blots!=curr_blots
-            or prev_ch!=curr_ch
-            or prev_qm!=curr_qm
-        ):
-            # Membrane / channel / quantMethod / pairing / metadata presence changed:
-            # isolate into a matching or brand-new table instead of overwriting!
-            t=next((v for v in s["tables"] if _matches_sync(v) and p.get("replaceExisting",True)),None)
+    if mode == "wb":
+        t = _wb_binding(s, p, source, _matches_sync)
+    else:
+        if "rowIds" in p and (not p["rowIds"] or set(p["rowIds"]) != {r["rowId"] for r in selected}):
+            raise ValueError("invalid_sync_scope · 来源行缺失或不属于本次选择")
+        t = _image_binding(s, p, source, selected, kind)
+        if source["samplingUnit"] == "sample":
+            _by_sample(data)
     sizes={name:max(map(len,d.values())) for name,d in data.items()}
+    if slots:
+        for group, samples in slots.items():
+            prior_slots = (t or {}).get("source",{}).get("sampleSlots",{}).get(group,[])
+            slots[group] = prior_slots+[x for x in samples if x not in prior_slots]
+            sizes[group] = len(slots[group])
+        source["sampleSlots"]=slots
+        source["designNote"]="0 h 为基准，按组与样本/视野对齐。独立组按设计选双因素分析，同一样本随访请用重复测量或混合模型。"
+        if t and t["kind"]=="column":
+            graphs=[g for g in s["graphs"] if g["tableId"]==t["tableId"]]
+            figures=[f for f in s["figures"] if any(z.get("graphId") in t["graphIds"] for z in f["slots"])]
+            source["migration"]=dict(tableId=t["tableId"],fromKind="column",analysisIds=t["analysisIds"],
+                                      graphIds=t["graphIds"],figureIds=[f["figureId"] for f in figures])
+            for graph in graphs:
+                graph["style"]["chartType"]="grouped_bar_scatter"
+            for a in s["analyses"]:
+                if a["tableId"]==t["tableId"]:
+                    a["needsDesign"]=True
+            out["migration"]=source["migration"]
+        elif t and t["source"].get("migration"):
+            source["migration"]=t["source"]["migration"]
     if t:
         table_name=t["name"]
     elif mode=="wb" and source.get("targetProtein"):
         table_name=_unique_name(s["tables"],f"{source['targetProtein']}（WB 定量）","name")
     else:
         table_name=_human_sync_name(s["tables"],mode,metric,source.get("timepoint"))
-    new=create(dict(kind=kind,name=table_name,groups=[dict(name=n,subcolumns=["Rep "+str(i+1) for i in range(sizes[n])]) for n in data],
+    new=create(dict(kind=kind,name=table_name,groups=[dict(name=n,subcolumns=slots.get(n) or ["Rep "+str(i+1) for i in range(sizes[n])]) for n in data],
                     yColumns=[dict(name=n) for n in data]))
     if not t:
         t=new
+        t["nameMode"]="auto"
         s["tables"].append(t)
     old=t["layout"]
     excluded={v["sourceRef"]["rowId"]:v.get("excludedReason") for col in old["cells"].values() for v in col.values()
@@ -977,9 +1239,9 @@ def sync(s,p,rows,out):
     l=new["layout"]
     l.update(name=t["name"],tableId=t["tableId"],cells={})
     attr,key={"column":("columns","id"),"grouped":("groups","groupId"),"xy":("ySeries","seriesId")}[kind]
-    prior={g["name"]:g for g in old[attr]}
+    prior={g["name"]:g for g in old.get(attr,[])}
     for original,stable_id in t.get("sourceGroupIds",{}).items():
-        prior[original]=next((g for g in old[attr] if g[key]==stable_id),{})
+        prior[original]=next((g for g in old.get(attr,[]) if g[key]==stable_id),{})
     for g in l[attr]:
         prev=prior.get(g["name"],{})
         g[key]=prev.get(key) or t.get("sourceGroupIds",{}).get(g["name"]) or uid("group")
@@ -992,11 +1254,15 @@ def sync(s,p,rows,out):
     if len(set(t["sourceGroupIds"].values()))!=len(l[attr]):
         raise ValueError("ambiguous_source_group")
     l["cells"]={c[0]:{} for c in columns(l)}
-    t.update(layout=l,source=dict(source,syncedAt=datetime.datetime.now(datetime.timezone.utc).isoformat(),unit=selected[0].get("unit")),
+    t.update(kind=kind,layout=l,source=dict(source,syncedAt=datetime.datetime.now(datetime.timezone.utc).isoformat(),unit=selected[0].get("unit")),
              refs={},reasons={},rowLabels={},rowCount=0)
     def put(cid,i,r):
         pos=cid+":"+str(i)
         ref={k:r.get(k) for k in ("rowId","imageFile","roiId","row")}
+        if slots:
+            ref.update(sample=r.get("sample"),timepoint=r.get("timepoint"))
+        if r.get("rowIds"):
+            ref.update(rowIds=r["rowIds"], sample=r.get("sample"))
         t["refs"][pos]=ref
         t["reasons"][pos]=excluded.get(r["rowId"])
         l["cells"][cid][str(i)]=dict(value=r["primaryValue"],excluded=r["rowId"] in excluded)
@@ -1009,6 +1275,8 @@ def sync(s,p,rows,out):
         for g in l[attr]:
             for i,r in enumerate(data[g["name"]].get(time,[])):
                 if kind=="grouped":
+                    if slots:
+                        i=slots[g["name"]].index(str(r["sample"]).strip())
                     put(g["subcolumns"][i]["subcolumnId"],j,r)
                 else:
                     put(g[key],len(l["cells"][g[key]])+1 if kind=="column" else t["rowCount"]+i+1,r)
@@ -1022,7 +1290,12 @@ def update(s,k,op,p,rows,out,root):
     from runtime.prism_stats_ext import compute
     tables,analyses=s["tables"],s["analyses"]
     if k=="table":
-        t=sync(s,p,rows,out) if op=="import_image" else find(tables,"tableId",p["tableId"])
+        if op=="import_sheet":
+            t=_import_sheet(s,p,out)
+            if out.get("skipped"):
+                return t,False
+        else:
+            t=sync(s,p,rows,out) if op=="import_image" else find(tables,"tableId",p["tableId"])
         linked=[a for a in analyses if a["tableId"]==t["tableId"]]
         if p.get("op")=="delete_table":
             if linked or t.get("graphIds"):
@@ -1037,6 +1310,11 @@ def update(s,k,op,p,rows,out,root):
         if p.get("op")=="duplicate_table":
             dup=deepcopy(t)
             dup["tableId"]=uid("table")
+            if dup["source"].get("mode")=="wb":
+                dup["source"]["wbSnapshot"]=True
+            elif dup["source"].get("kind")=="image" or dup["source"].get("binding"):
+                dup["source"].update(binding="snapshot", readOnly=False)
+            dup["nameMode"]="manual"
             dup["name"]=_unique_name(tables,t["name"]+" 副本","name")
             dup["layout"]["tableId"]=dup["tableId"]
             dup["layout"]["name"]=dup["name"]
@@ -1047,11 +1325,24 @@ def update(s,k,op,p,rows,out,root):
             tables.append(dup)
             out.update(updatedAnalyses=[],affectedAnalysisIds=[])
             return dup,True
-        if op!="import_image":
+        if op not in ("import_image","import_sheet"):
+            if t["source"].get("readOnly"):
+                raise ValueError("只读手改副本，请先复制再编辑")
+            if t["source"].get("binding") == "live" and (op in ("edit","paste") or
+                    op=="structure" and p.get("op")!="rename_table" or op=="exclude" and p.get("action")=="clear"):
+                t["sourceEdited"] = True
             edit(t,op,p,out)
+            if t["source"].get("mode")=="wb" and (op in ("paste", "edit") or
+                    op=="exclude" and p.get("action")=="clear" or op=="structure" and p.get("op")!="rename_table"):
+                t["wbEdited"]=True
         t["updatedAt"]=now_iso()
         finish(t)
         for a in linked:
+            if a.get("nameMode")=="auto":
+                a["name"]=analysis_label(t,a["test"])
+            if a.get("needsDesign"):
+                invalidate(a,t,"已扩展为多时间分组表，原检验暂停。"+t["source"]["designNote"],"stale")
+                continue
             try:
                 if not p.get("recomputeLinked",True):
                     raise ValueError("数据已变，请重算")
@@ -1069,7 +1360,7 @@ def update(s,k,op,p,rows,out,root):
             new_name=p.get("name","")
             if not isinstance(new_name,str) or not new_name.strip() or len(new_name)>80:
                 raise ValueError("invalid_table_name")
-            a["name"]=new_name.strip()
+            a.update(name=new_name.strip(),nameMode="manual")
             a["updatedAt"]=now_iso()
             return a,True
         if action=="duplicate":
@@ -1077,6 +1368,7 @@ def update(s,k,op,p,rows,out,root):
                 raise ValueError("analysis_not_found")
             dup=deepcopy(a)
             dup["analysisId"]=uid("analysis")
+            dup["nameMode"]="manual"
             dup["name"]=_unique_name(analyses,a["name"]+" 副本","name")
             dup["isPaperSource"]=False
             dup["updatedAt"]=now_iso()
@@ -1100,6 +1392,8 @@ def update(s,k,op,p,rows,out,root):
         if op=="select_for_paper":
             if not a or a.get("status")!="ok" or a["values"].get("pValue") is None:
                 raise ValueError("no_p_value_in_analysis · 没有可绑定的 P 值")
+            if unavailable_source(find(tables, "tableId", a["tableId"])):
+                raise ValueError("来源不完整，禁止论文绑定")
             s["paperBinding"]=dict(analysisId=a["analysisId"],label=p.get("fieldLabel") or "P")
         else:
             t=find(tables,"tableId",p["tableId"])
@@ -1109,7 +1403,9 @@ def update(s,k,op,p,rows,out,root):
                 analyses.append(a)
             if a["tableId"]!=t["tableId"]:
                 raise ValueError("analysis_table_mismatch")
-            default_a_name=f"{TEST_LABELS.get(p['test'], p['test'])} · {t['name']}"
+            if is_new_analysis:
+                a["nameMode"]="manual" if p.get("name") else "auto"
+            default_a_name=analysis_label(t,p["test"])
             if p.get("preserveAutoManaged"):
                 next_auto=a.get("autoManaged") is True
                 eff_test=p["test"]
@@ -1132,8 +1428,16 @@ def update(s,k,op,p,rows,out,root):
                 eff_test=p["test"]
                 eff_params=p.get("params") or {}
                 eff_name=p.get("name") or default_a_name
+            if a.get("nameMode")=="auto":
+                eff_name=analysis_label(t,eff_test)
+            elif not is_new_analysis:
+                eff_name=a["name"]
             a.update(name=eff_name,test=eff_test,params=eff_params,
                      autoManaged=next_auto,updatedAt=now_iso())
+            if a.get("needsDesign"):
+                if a["test"]!="two_way_anova":
+                    raise ValueError(t["source"]["designNote"])
+                a.pop("needsDesign")
             compute(t,a)
             out["createdGraph"]=None
             if p.get("autoCreateGraph"):
@@ -1154,6 +1458,8 @@ def update(s,k,op,p,rows,out,root):
         from runtime.prism_svg import draw
         for g in s["graphs"]:
             if g["tableId"]==t["tableId"]:
+                if not skip_draw:
+                    sync_graph_names(s,g,t)
                 a_link = next((a for a in s["analyses"] if a["analysisId"] == g.get("analysisId")), None)
                 g.update(svgSha256=None,inputDigest=t["inputDigest"],dataVersion=t["documentVersion"],
                          resultVersion=a_link.get("resultVersion") if a_link else None,dirty=skip_draw)

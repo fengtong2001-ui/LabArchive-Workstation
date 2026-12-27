@@ -183,7 +183,7 @@ final class PythonBridge {
         proc.environment = [
             "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
             "LANG": ProcessInfo.processInfo.environment["LANG"] ?? "en_US.UTF-8",
-            "PYTHONDONTWRITEBYTECODE": "1"
+            "PYTHONDONTWRITEBYTECODE": "1", "LABARCHIVE_SESSION_REQUIRED": "1"
         ]
         for key in ["LABARCHIVE_UPDATER_TEST_BASE_URL", "LABARCHIVE_UPDATER_PREFS_PATH"] {
             proc.environment?[key] = ProcessInfo.processInfo.environment[key]
@@ -509,10 +509,13 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
     private var currentProjectPath: String?
     private var currentSaveStage: String = "clean"
     private var pendingWrites: Int = 0
+    private var projectLease: [String: Any] = [:]
+    private var switching = false
+    private var closeReady = false
     private var pdfExporters: [UUID: OffscreenPdfExporter] = [:]
 
     private static let writeMethods: Set<String> = [
-        "grid.edit", "prism.table.create", "prism.table.import_image", "prism.table.paste",
+        "project.flush", "prism.graph.render", "grid.edit", "prism.table.create", "prism.table.import_image", "prism.table.paste",
         "prism.table.edit", "prism.table.exclude", "prism.table.structure",
         "prism.analysis.run", "prism.analysis.select_for_paper",
         "prism.graph.update_style", "prism.graph.export_svg", "prism.figure.create", "prism.figure.update", "prism.figure.export_svg",
@@ -667,7 +670,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
         let allowed: Set<String> = [
             "updater.status", "updater.prefs", "updater.check", "updater.verify_and_stage", "updater.apply",
             "cloud.detect", "cloud.status", "cloud.hydrate", "cloud.migrate", "cloud.webdav.test", "cloud.webdav.configure", "cloud.webdav.preview", "cloud.webdav.sync",
-            "ping", "project.summary", "project.files", "project.reload_current", "project.import_image_bytes", "grid.open", "grid.view", "grid.edit",
+            "ping", "project.summary", "project.flush", "project.files", "project.reload_current", "project.import_image_bytes", "grid.open", "grid.view", "grid.edit",
             "prism.selection_stats",
             "wb.notebook.compute",
             "prism.workspace",
@@ -846,7 +849,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
             "dataBase64": pngData.base64EncodedString(),
             "filenameHint": filenameHint
         ]
-        bridge.request(id: id, method: "project.import_image_bytes", params: params, timeoutSeconds: 45) { [weak self] response in
+        bridge.request(id: id, method: "project.import_image_bytes", params: params.merging(projectLease) { _, v in v }, timeoutSeconds: 45) { [weak self] response in
             DispatchQueue.main.async {
                 guard let self = self, !self.disposed else { return }
                 self.pendingWrites = max(0, self.pendingWrites - 1)
@@ -923,6 +926,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
                         DispatchQueue.main.async {
                             guard let self = self else { return }
                             self.recovering = false
+                            self.trackProjectState(response: resp)
                             if let data = jsonData(resp), let json = String(data: data, encoding: .utf8) {
                                 self.webView.evaluateJavaScript(
                                     "window.__runtimeRecovered && window.__runtimeRecovered(\(json));",
@@ -962,7 +966,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
             return
         }
         pendingWrites += 1
-        bridge.request(id: "drop-import", method: "project.import_images", params: ["paths": paths]) {
+        bridge.request(id: "drop-import", method: "project.import_images", params: projectLease.merging(["paths": paths]) { _, v in v }) {
             [weak self] response in
             DispatchQueue.main.async {
                 guard let self = self else { return }
@@ -987,7 +991,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
             return
         }
         pendingWrites += 1
-        bridge.request(id: "drop-data-import", method: "data.import_files", params: ["paths": paths, "expandSheets": true]) {
+        bridge.request(id: "drop-data-import", method: "data.import_files", params: projectLease.merging(["paths": paths, "expandSheets": true]) { _, v in v }) {
             [weak self] response in
             DispatchQueue.main.async {
                 guard let self = self else { return }
@@ -1002,6 +1006,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
     }
 
     private func chooseDataFilesForImport(id: Any, params: [String: Any]) {
+        let lease = projectLease
         let panel = NSOpenPanel()
         panel.title = "导入多个 Excel / CSV / TSV 数据文件"
         panel.prompt = "导入数据"
@@ -1035,6 +1040,9 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
             let mode = params["mode"] as? String ?? "data"
             let rpcMethod = mode == "prism" ? "table.import_spreadsheets" : "data.import_files"
             var rpcParams: [String: Any] = ["paths": paths, "expandSheets": params["expandSheets"] as? Bool ?? true]
+            for key in ["batchId", "duplicatePolicy", "saveAsNew"] {
+                if let value = params[key] { rpcParams[key] = value }
+            }
             if mode == "prism" {
                 rpcParams["strategy"] = params["strategy"] as? String ?? "separate"
                 if let name = params["tableName"] as? String, !name.isEmpty { rpcParams["tableName"] = name }
@@ -1045,7 +1053,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
                 rpcParams["addToCck8"] = params["addToCck8"] as? Bool ?? false
             }
             self.pendingWrites += 1
-            self.bridge.request(id: id, method: rpcMethod, params: rpcParams) { [weak self] response in
+            self.bridge.request(id: id, method: rpcMethod, params: rpcParams.merging(lease) { _, id in id }) { [weak self] response in
                 DispatchQueue.main.async {
                     if let self = self {
                         self.pendingWrites = max(0, self.pendingWrites - 1)
@@ -1105,6 +1113,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
     }
 
     private func chooseImagesForImport(id: Any) {
+        let lease = projectLease
         let panel = NSOpenPanel()
         panel.title = "导入实验图片"
         panel.prompt = "导入图片"
@@ -1130,7 +1139,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
                 return
             }
             self.pendingWrites += 1
-            self.bridge.request(id: id, method: "project.import_images", params: ["paths": paths]) {
+            self.bridge.request(id: id, method: "project.import_images", params: lease.merging(["paths": paths]) { _, v in v }) {
                 [weak self] response in
                 DispatchQueue.main.async {
                     guard let self = self else { return }
@@ -1146,6 +1155,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
     }
 
     private func chooseDocxForImport(id: Any) {
+        let lease = projectLease
         let panel = NSOpenPanel()
         panel.title = "导入标准 Word 论文（.docx）"
         panel.prompt = "导入论文"
@@ -1165,7 +1175,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
                 return
             }
             self.pendingWrites += 1
-            self.bridge.request(id: id, method: "project.import_docx", params: ["path": url.path]) {
+            self.bridge.request(id: id, method: "project.import_docx", params: lease.merging(["path": url.path]) { _, v in v }) {
                 [weak self] response in
                 DispatchQueue.main.async {
                     if let self = self {
@@ -1320,39 +1330,23 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
     }
 
     private func flushWebBeforeProjectSwitch(then proceed: @escaping () -> Void) {
-        let runFlush = { [weak self] in
-            guard let self = self, !self.disposed else { return }
-            guard self.currentProjectPath != nil else {
-                proceed()
-                return
-            }
-            let body = "return window.__flushBeforeProjectSwitch ? await window.__flushBeforeProjectSwitch() : { ok: true };"
-            self.webView.callAsyncJavaScript(body, arguments: [:], in: nil, in: .page) { [weak self] result in
-                DispatchQueue.main.async {
-                    guard let self = self, !self.disposed else { return }
-                    switch result {
-                    case .success(let value):
-                        if let dict = value as? [String: Any], (dict["ok"] as? Bool) == true {
-                            proceed()
-                        } else if value is NSNull {
-                            proceed()
-                        } else {
-                            // Abort project switch: dirty WB save failed; web toast already notifies the user.
-                            let hasError = (value as? [String: Any])?["error"] as? String
-                            if hasError == nil {
-                                self.evalToast("切换前保存失败，已保留当前项目改动待重试")
-                            }
-                        }
-                    case .failure:
-                        self.evalToast("切换项目前保存检查失败，已保留当前项目改动待重试")
-                    }
+        guard !disposed, !switching else { return }
+        switching = true
+        guard currentProjectPath != nil else { proceed(); return }
+        let body = "return window.__flushBeforeProjectSwitch ? await window.__prepareNativeSwitch() : {ok:false};"
+        webView.callAsyncJavaScript(body, arguments: [:], in: nil, in: .page) { [weak self] result in
+            DispatchQueue.main.async {
+                guard let self = self, !self.disposed else { return }
+                guard case .success(let value) = result,
+                      let report = value as? [String: Any], report["ok"] as? Bool == true,
+                      self.pendingWrites == 0 else {
+                    self.switching = false
+                    self.webView.evaluateJavaScript("document.body.inert=false", completionHandler: nil)
+                    self.evalToast("保存尚未完成，保留当前项目和输入，请重试")
+                    return
                 }
+                proceed()
             }
-        }
-        if Thread.isMainThread {
-            runFlush()
-        } else {
-            DispatchQueue.main.async(execute: runFlush)
         }
     }
 
@@ -1367,6 +1361,9 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
 
     private func trackProjectState(response: [String: Any]) {
         guard (response["ok"] as? Bool) == true, let result = response["result"] as? [String: Any] else { return }
+        if let pid = result["projectId"] as? String, let sid = result["projectSessionId"] as? String {
+            projectLease = ["projectId": pid, "projectSessionId": sid]
+        }
         if let p = result["projectPath"] as? String, !p.isEmpty {
             currentProjectPath = p
             rememberRecentProject(path: p)
@@ -1379,6 +1376,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
     }
 
     private func deliver(id: Any, response: [String: Any], projectOpened: Bool = false) {
+        if projectOpened { switching = false }
         trackProjectState(response: response)
         guard !disposed, let data = jsonData(response),
               let json = String(data: data, encoding: .utf8) else { return }
@@ -1435,26 +1433,21 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
-        if ProcessInfo.processInfo.environment["LABARCHIVE_ALLOW_MULTI_INSTANCE"] == "1" {
-            return true
-        }
+        if closeReady || disposed { return true }
         if currentProjectPath != nil && currentSaveStage == "conflict" {
             let alert = NSAlert()
             alert.messageText = "检测到外部文件冲突"
             alert.informativeText = "项目磁盘原件已被外部修改，建议先另存安全副本或重载原件。确定仍要关闭窗口吗？"
             alert.addButton(withTitle: "继续关闭")
             alert.addButton(withTitle: "取消")
-            return alert.runModal() == .alertFirstButtonReturn
+            guard alert.runModal() == .alertFirstButtonReturn else { return false }
         }
-        if currentProjectPath != nil && pendingWrites > 0 {
-            let alert = NSAlert()
-            alert.messageText = "仍有正在落盘的写入操作"
-            alert.informativeText = "当前有 \(pendingWrites) 项修改正在写入项目目录，建议稍候片刻。确定立即关闭窗口吗？"
-            alert.addButton(withTitle: "继续关闭")
-            alert.addButton(withTitle: "取消")
-            return alert.runModal() == .alertFirstButtonReturn
+        guard currentProjectPath != nil else { return true }
+        flushWebBeforeProjectSwitch { [weak self, weak sender] in
+            self?.closeReady = true
+            sender?.performClose(nil)
         }
-        return true
+        return false
     }
 
     func dispose() {
@@ -1633,6 +1626,13 @@ final class AppController: NSObject, NSApplicationDelegate {
     @objc private func zoomInMenu() { host?.adjustZoom(delta: 0.1) }
     @objc private func zoomOutMenu() { host?.adjustZoom(delta: -0.1) }
     @objc private func zoomResetMenu() { host?.adjustZoom(delta: nil, reset: true) }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if let window = mainWindow, let host = host, !host.windowShouldClose(window) {
+            return .terminateCancel
+        }
+        return .terminateNow
+    }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
     func applicationWillTerminate(_ notification: Notification) {

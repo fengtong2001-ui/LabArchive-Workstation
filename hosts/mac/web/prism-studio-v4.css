@@ -4328,3 +4328,36 @@ html[data-theme="dark"] .p8-strat-opt strong {
 html[data-theme="dark"] .tw-hsb-range-row > span {
   color: #cbd5e1;
 }
+
+/* Chart-specific controls share the compact inspector's spacing and contrast. */
+.prism-workbench .prism-inspector .plot-block {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 4px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+.plot-block > strong { font-size: 12px; font-weight: 600; }
+.plot-note { margin: 0; line-height: 1.65; font-size: 12px; }
+.prism-workbench .plot-color .ps4-color-controls { flex-wrap: nowrap; gap: 5px; }
+.prism-workbench .prism-inspector .plot-block :is(select,input) { min-width: 0; max-width: 100%; }
+.prism-workbench .prism-inspector .ps62-insp-tab { padding-inline: 2px; white-space: nowrap; }
+.prism-paper-canvas [data-series-id], .prism-paper-canvas [data-role="point"] { cursor: pointer; }
+
+/* Plot-specific palette samples use a paper background in both application themes. */
+.p4-popover.is-palette-pop { width: 326px; max-height: min(500px, calc(100vh - 20px)); }
+.is-palette-pop .p4-pop-pal-list { min-height: 0; max-height: 385px; }
+.is-palette-pop .p4-pop-pal-list > * { flex: none; }
+.is-palette-pop .prism-palette-row { display: flex; align-items: center; gap: 3px; }
+.is-palette-pop .prism-palette-opt { min-width: 0; height: auto; min-height: 35px !important; }
+.is-palette-pop .ps62-pal-label { white-space: normal; overflow-wrap: anywhere; flex-shrink: 1; text-align: left; }
+.is-palette-pop .prism-palette-act { flex: none; }
+.p59-sample { flex: 0 1 112px; width: 112px; min-width: 76px; height: 22px; background: white; border-radius: 4px; }
+.p4-pal-trigger .p59-sample { width: 76px; height: 17px; }
+.p4-popover .prism-swatch-dot,.p4-pal-trigger .prism-swatch-dot { border-radius: 2px; border: 1px solid #89919b; }
+.prism-swatch-dot.p59-hatch { background-image: repeating-linear-gradient(135deg, transparent 0 2px, #151515 2px 3px); }
+.prism-workbench .prism-inspector .ps4-color-controls {
+  flex-wrap: wrap; gap: 4px; justify-content: flex-end; max-width: calc(100% - 60px);
+}
+.prism-workbench .ps4-hex-dot { border-color: #9098a4; }
+.ps4-ctx-palette-row { flex-wrap: wrap; }

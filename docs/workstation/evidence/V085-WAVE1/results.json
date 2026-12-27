@@ -1,0 +1,417 @@
+{
+  "build": 60,
+  "version": "0.8.5",
+  "date": "2026-12-27",
+  "fixtures": "isolated synthetic data only",
+  "python": {
+    "checks": [
+      "P0-01 full Welch 0",
+      "full provenance",
+      "P0-01 full Welch 1",
+      "full provenance",
+      "separate n5000",
+      "legacy separate ambiguous boundary",
+      "legacy truncated stale",
+      "no truncated legend",
+      "no truncated binding",
+      "P1-05 formula reference",
+      "persistent blocker A3",
+      "cache vs blank",
+      "blocked send A3",
+      "blocked merge A3",
+      "persistent blocker 截断",
+      "full oversized dimensions",
+      "blocked send 截断",
+      "blocked merge 截断",
+      "openpyxl wrong dimensions",
+      "digest changed",
+      "P1-04 dual fit",
+      "two Prism curves",
+      "P1-02 grouped wells",
+      "no well pseudo-n",
+      "confirmed independent wells",
+      "P1-08 failed backup",
+      "no fake save",
+      "explicit recovery",
+      "P0-02 invalid geometry",
+      "P0-02 invalid geometry",
+      "P0-02 invalid geometry",
+      "P0-02 invalid geometry",
+      "ImageJ triangle 27880",
+      "undo polygon",
+      "reopen polygon",
+      "P0-05 stale image version",
+      "P0-04 resync wound",
+      "manual protection wound",
+      "read-only wound",
+      "independent copies wound",
+      "reject snapshot wound",
+      "parameter conflict wound",
+      "subset wound",
+      "sample mean transwell",
+      "field pseudo-n transwell",
+      "confirmed fields transwell",
+      "P0-04 resync transwell",
+      "manual protection transwell",
+      "read-only transwell",
+      "independent copies transwell",
+      "reject snapshot transwell",
+      "parameter conflict transwell",
+      "subset transwell",
+      "sample mean if_ihc",
+      "field pseudo-n if_ihc",
+      "confirmed fields if_ihc",
+      "P0-04 resync if_ihc",
+      "manual protection if_ihc",
+      "read-only if_ihc",
+      "independent copies if_ihc",
+      "reject snapshot if_ihc",
+      "parameter conflict if_ihc",
+      "subset if_ihc",
+      "ratio and pairing",
+      "P1-03 fold",
+      "P0-03 same ID new session",
+      "late prism.table.create",
+      "late wb_notebook.save",
+      "late cck8.update",
+      "late project.flush"
+    ],
+    "metrics": {
+      "wideP": 0.9999999999999584,
+      "fits": [
+        [
+          1.0000000000000002,
+          1.0
+        ],
+        [
+          100.0,
+          1.0
+        ]
+      ]
+    },
+    "passed": true
+  },
+  "edge": {
+    "pass": true,
+    "checks": [
+      "IF original",
+      "P0-05 rotation invalidates old geometry",
+      "IF saved equals live",
+      "failed mask locked",
+      "pending visible",
+      "P0-05 HSB refresh",
+      "P0-05 wound refresh",
+      "rectangle cleared",
+      "polygon only",
+      "ImageJ contour and record ID",
+      "P0-02 ImageJ triangle",
+      "reverse switch",
+      "undo tool switch",
+      "P1-01 scatter_mean sd",
+      "P1-01 scatter_mean sem",
+      "drawn scatter_mean",
+      "P1-01 scatter_mean none",
+      "P1-01 scatter_mean ci95",
+      "P1-01 scatter_mean mixed",
+      "P1-01 violin sd",
+      "P1-01 box_whisker sd",
+      "drawn box_whisker",
+      "P1-04 groups",
+      "wait in-flight plate",
+      "plate durable",
+      "two fitted series",
+      "P1-08 corrupt lock 0",
+      "P1-08 corrupt lock 1",
+      "reset history",
+      "P1-05 formula guard",
+      "P0-03 active table cell",
+      "strict host rejects missing lease",
+      "P0-03 failed save retains title",
+      "retry durable",
+      "figure 0",
+      "flush 0",
+      "WB draft durable 0",
+      "same graph ID isolated 0",
+      "figure 180",
+      "flush 180",
+      "WB draft durable 180",
+      "same graph ID isolated 180",
+      "figure 220",
+      "flush 220",
+      "WB draft durable 220",
+      "same graph ID isolated 220",
+      "figure 350",
+      "flush 350",
+      "WB draft durable 350",
+      "same graph ID isolated 350",
+      "full data despite preview",
+      "P0-01 packaged Welch",
+      "no page exceptions"
+    ],
+    "pct": 45.608151532502134
+  },
+  "before": {
+    "welchN": 3999,
+    "welchP": 2.003302970517662e-107,
+    "triangleAreaPx": 15755,
+    "maskPct": 84.76674071723262,
+    "recordPct": 45.608151532502134,
+    "pooledIC50": 13.447792903459774,
+    "pooledR2": 0.7149910932863317
+  },
+  "supplemental": {
+    "errorBarSvgLengths": {
+      "sd": 77.45966692414834,
+      "sem": 38.72983346207411,
+      "ci95": 123.25561540565272,
+      "none": null
+    },
+    "sampleMeans": [
+      11.666666666666666,
+      26.666666666666668
+    ],
+    "reopenedWBWarningVisible": true
+  },
+  "fullSuite": {
+    "exit": 0,
+    "result": "PASS",
+    "assertions": 7118,
+    "edgeChecks": {
+      "updaterEdge": 13,
+      "v080HubCck8Edge": 11,
+      "v083Wave1AuditEdge": 10,
+      "v084Wave2AuditEdge": 24,
+      "v085": 27,
+      "charts": 258,
+      "palette": 88,
+      "wave1": 53,
+      "core": 131
+    },
+    "warmMedianMsAndLimit": {
+      "open8": [
+        28.333,
+        100
+      ],
+      "peak8": [
+        5.365,
+        50
+      ],
+      "open16": [
+        25.705,
+        150
+      ],
+      "detect16": [
+        52.369,
+        150
+      ],
+      "peak16": [
+        6.057,
+        50
+      ],
+      "add": [
+        1.84,
+        25
+      ],
+      "move": [
+        1.841,
+        25
+      ],
+      "delete": [
+        1.812,
+        25
+      ],
+      "equal": [
+        1.896,
+        25
+      ],
+      "reset": [
+        1.95,
+        25
+      ],
+      "baseline": [
+        1.948,
+        25
+      ],
+      "sensitivity": [
+        1.966,
+        25
+      ],
+      "peakRotate": [
+        63.718,
+        150
+      ],
+      "sync6": [
+        17.593,
+        60
+      ],
+      "send6": [
+        24.806,
+        120
+      ],
+      "image.open": [
+        12.793,
+        180
+      ],
+      "image.rotate": [
+        24.86,
+        180
+      ],
+      "image.profile": [
+        3.099,
+        150
+      ],
+      "image.recompute": [
+        3.076,
+        25
+      ],
+      "paste500": [
+        13.328,
+        30
+      ],
+      "project.open": [
+        10.229,
+        100
+      ],
+      "document.open": [
+        1.165,
+        50
+      ],
+      "document.insert_text": [
+        0.533,
+        50
+      ],
+      "history.undo": [
+        0.482,
+        30
+      ],
+      "history.redo": [
+        0.476,
+        30
+      ],
+      "document.upgrade_frozen": [
+        1.644,
+        50
+      ],
+      "references.open": [
+        0.868,
+        50
+      ],
+      "references.merge": [
+        0.344,
+        50
+      ],
+      "files.commit": [
+        2.676,
+        80
+      ],
+      "table.edit": [
+        0.707,
+        30
+      ],
+      "table.exclude": [
+        0.695,
+        30
+      ],
+      "table.structure": [
+        0.707,
+        30
+      ],
+      "analysis.run": [
+        2.977,
+        80
+      ],
+      "graph.render": [
+        4.094,
+        60
+      ],
+      "graph.update_style": [
+        4.371,
+        60
+      ],
+      "graph.export_svg": [
+        2.122,
+        60
+      ],
+      "export.save_asset": [
+        6.727,
+        80
+      ],
+      "measure.wb": [
+        13.676,
+        180
+      ],
+      "measure.wound": [
+        14.059,
+        180
+      ],
+      "measure.transwell": [
+        7.022,
+        180
+      ],
+      "measure.if_ihc": [
+        17.913,
+        180
+      ],
+      "image.measure_batch": [
+        32.924,
+        80
+      ]
+    },
+    "baseline": {
+      "protectedFileCount": 302,
+      "manifestFileCount": 362,
+      "skippedLegacyRoots": [
+        "mac"
+      ],
+      "changed": [],
+      "missing": [],
+      "baselineSource": "MAC-APP-01/00-preflight.json"
+    },
+    "stress": {
+      "p1_19_stress_parse_s": 1.072,
+      "p1_19_stress_payload_bytes": 593199,
+      "p1_19_stress_payload_mib": 0.566
+    },
+    "limitations": [
+      "headless only, no visible WKWebView or hardware IME checks",
+      "scientific Python runtime, no external Prism comparison",
+      "no print review, publication layout and extreme numeric tails require independent review",
+      "external image slot exercised with synthetic data only, no real images"
+    ],
+    "build": 60,
+    "codeSign": 0
+  },
+  "sourceSha256": {
+    "tests/mac_app/edge_v085_charts_verify.js": "2e3c3fb0c305cf4cce029168d2b032ad6def49d05fe5febf18cacf548e807dfb",
+    "tests/mac_app/edge_v085_palette_verify.js": "3c5c3a0faa87c95c914464bd86808352545b2a2061d570bba250a101e619b666",
+    "tests/mac_app/edge_v085_wave1_verify.js": "9ef3f15a8b90ae1454a6745242aac0dbf1998e9c2253a724ed1fed5d32c7f128",
+    "tests/mac_app/v085_wave1_checks.py": "c8953ae4e56955caafe892ec5dc33fe1a510babe52bf7149ce77997cb85f744a",
+    "hosts/mac/HostApp.swift": "a1f2c362ea7aa422acb24d7c56c74b35b9a88e3dfa6d1bdaec9a3ab5bd556185",
+    "hosts/mac/build-app.sh": "f87a833880104869a7a8bdf25c0b2c8928fd76d250bcae742cc7ed3ad4578670",
+    "hosts/mac/web/app.js": "ef5cd0f77b357b95727354d8e5d4f6354e3fa34677510b55e9037ade49891fd5",
+    "hosts/mac/web/cck8.js": "31ff8615a2d615c7303411a698d95841a166ad517914940887e2f05aea6082f8",
+    "hosts/mac/web/prism.js": "f30b9bbde93905b9d9f8ca54996fd4c3cea8208beb9f09a0a8c242bf30d9753f",
+    "runtime/app_updater.py": "2a6d53a8036dcf0aa3d9c14c8a5f1bbdd0fa2680609deefd744fac62176bb517",
+    "runtime/cck8_multisource.py": "a2d1e24c3e190803c725de48f96763f91e0e30acd914ae87954555b47cf7ee23",
+    "runtime/mac_bridge.py": "c8e7aa2975d1e3d7fd30b8f73bee3adb4b5e50d9385d782d77eb500c5914e2ff",
+    "runtime/prism_methods.py": "9256519206656ff3235f1f132110e9ca79531f6ca287af817895a653a7e13c07",
+    "runtime/prism_stats_ext.py": "49900cdb325acbe02c85a21de94c2c040a54544fba46bacbe5c585a11734f1ff",
+    "runtime/prism_svg.py": "ab277e83260291d35c49d0b67a035f990e6efce63832d7430a307679f47321b0",
+    "runtime/prism_workspace.py": "1b0e11b6c31449c24daae3319b2c152dc8f9c68af39ee66a53624c638f35368a",
+    "tests/mac_app/run_tests.py": "c443b97518bb1383f2416c9b3a563caffb3263be54c2094dc9c91b15360319a5",
+    "tests/mac_app/v080_cck8_multisource_checks.py": "18f77286294c08e203040f090cf1c4cc0627e327de2021af467b5f976fcc3d09",
+    "tests/mac_app/v082_reallab_format_checks.py": "c948d509a8c017845f527578c4c558a950b1ab5ae23ae1eee7b6de3e42584412",
+    "tests/mac_app/v084_audit_p1_clearance_checks.py": "0aefadec8031f377bc758ff61342e2dc275f6a8827e8e0b07402509dc963febf"
+  },
+  "screenSha256": {
+    "01_if_ihc_rotated_mask_sync.png": "78f245de0cbbfe37b97e33066fc07238be5e5f1887092e2b935ee863de582685",
+    "02_prism_legend_sem_box_sync.png": "b39aafa86318fe69728033c7dcb18263f4101a639104f142010f58e4c3530850",
+    "02b_sem.png": "7ba458018f23ac67a9f3401473823c8ae813e98de49f7e658426ddb48d539c42",
+    "02c_box.png": "041e8be772f84bb57a599f02b908ad00d92444788b44793c01236556888de8c8",
+    "02d_box_legend.png": "0b729faa41108ee6355f1524bfe69f1124aac6eae8a5c6b946fadaac50399c23",
+    "03_cck8_multi_drug_ic50.png": "6396958e58eec91332709702f7127b39f21df915ab61894754257180f7f7c179",
+    "03a_plate.png": "9d0c384c3b316e879f300250089cac86caac0c4f7149a7cae8a1753d75c7b1e1",
+    "04_cck8_corrupt_banner.png": "2627d2c30018f529d6c0413b6c25c0cf0ad397e497595105a99f9d21d5c3d646",
+    "05_excel_formula_or_truncate_guard.png": "0c937b74480edcd8767b2731ffdc09dc56a711f79f25ca00991c4e791f382a38"
+  }
+}

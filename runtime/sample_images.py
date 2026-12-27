@@ -42,4 +42,30 @@ def transwell_sample(spots, width=96, height=72):
     return encode_png(width, height, bytes(pixels), 3)
 
 
-__all__ = ["encode_png", "scratch_sample", "transwell_sample"]
+def wb_sample(angle, kind="normal", seed=5):
+    """Synthetic 840 x 480 gray plane and true band centers in pixel-edge coordinates."""
+    import numpy as np
+    from scipy import ndimage
+    if kind == "noise":
+        return np.random.default_rng(seed).integers(30,230,(480,840),dtype="u1").tobytes(), []
+    y,x=np.mgrid[:480,:840]
+    a=np.deg2rad(angle)
+    u=(x-420)*np.cos(a)+(y-240)*np.sin(a)
+    v=(y-240)*np.cos(a)-(x-420)*np.sin(a)
+    offsets=np.array([-280,-174,-54,64,172,280])
+    img=np.full(x.shape,225.)
+    if kind=="dark":
+        img[(abs(u)>357)|(abs(v)>84)]=10
+    for i,t in enumerate(offsets):
+        amplitude=([123,36,175,88,50,149] if kind!="weak" else [13,18,16,25,19,23])[i]
+        img[(abs(u-t)<=26)&(abs(v)<7)]-=amplitude
+    if kind=="marker":
+        for yy in (-64,-32,33,64):
+            img[(abs(u+338)<12)&(abs(v-yy)<4)]-=175
+        img[(abs(u+54)<22)&(abs(v+44)<5)]-=155
+    img=ndimage.gaussian_filter(img,2)+np.random.default_rng(seed).normal(0,2,img.shape)
+    truth=np.column_stack((420.5+offsets*np.cos(a),240.5+offsets*np.sin(a)))
+    return np.clip(np.rint(img),0,255).astype('u1').tobytes(), truth.tolist()
+
+
+__all__ = ["wb_sample", "encode_png", "scratch_sample", "transwell_sample"]

@@ -1,6 +1,6 @@
 """Multi-source Excel/CSV/TSV parser and CCK-8 authoritative computation engine.
 
-All parsing uses openpyxl (with stdlib OOXML fallback) and stdlib csv;
+All parsing uses openpyxl (paired formula and value streams) and stdlib csv;
 all statistics and 4PL IC50 curve fitting use NumPy / SciPy via authoritative libraries.
 Source files are always treated as read-only inputs.
 """
@@ -9,11 +9,11 @@ from __future__ import annotations
 import csv
 import datetime
 import hashlib
-import io
+from contextlib import closing
+from itertools import zip_longest
 import math
 import re
 import secrets
-import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -33,9 +33,11 @@ except Exception:  # pragma: no cover
 
 SUPPORTED_DATA_EXTS = (".xlsx", ".xlsm", ".csv", ".tsv", ".txt")
 CCK8_SESSION_SCHEMA_VERSION = 1
-MAX_ROWS = 4000
-MAX_COLS = 64
-TRUNCATION_WARNING_TEXT = f"数据超过 {MAX_ROWS} 行 / {MAX_COLS} 列已截断，请分表或缩小范围"
+MAX_ROWS = 100_000
+MAX_COLS = 512
+MAX_CELLS = 256_000
+TRUNCATION_WARNING_TEXT = ("数据已截断，禁止分析。单表上限为 100000 行、512 列，"
+                           "且矩形区域最多 256000 格（例如 4000 行 × 64 列），请分表后重导。")
 PLATE_ROWS = ("A", "B", "C", "D", "E", "F", "G", "H")
 PLATE_COLS = tuple(range(1, 13))
 DEFAULT_CCK8_GROUPS = [
@@ -211,247 +213,112 @@ def timepoint_sort_key(label: str, fallback_idx: int = 0) -> tuple[int, float, i
     return (2, float(fallback_idx), fallback_idx, s)
 
 
-def _col_letters_to_index(letters: str) -> int:
-    idx = 0
-    for ch in letters.upper():
-        idx = idx * 26 + (ord(ch) - ord("A") + 1)
-    return idx - 1
+def _digest_file(path):
+    if path.stat().st_size > 50 * 1024 * 1024:
+        raise ValueError("文件超过 50 MB 上限")
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1 << 18), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
-def _read_xlsx_fallback(path: Path, max_rows: int = MAX_ROWS, max_cols: int = MAX_COLS,
-                        only_sheet: str | None = None) -> list[tuple[str, list[list[Any]], dict[str, Any]]]:
-    """Stdlib zipfile + ElementTree OOXML reader fallback with truncation tracking."""
-    ns_main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
-    ns_rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
-    sheets_out: list[tuple[str, list[list[Any]], dict[str, Any]]] = []
-    with zipfile.ZipFile(path, "r") as zf:
-        shared: list[str] = []
-        if "xl/sharedStrings.xml" in zf.namelist():
-            root_ss = ET.fromstring(zf.read("xl/sharedStrings.xml"))
-            for si in root_ss.findall(f"{{{ns_main}}}si"):
-                parts = [t.text or "" for t in si.iter(f"{{{ns_main}}}t")]
-                shared.append("".join(parts))
-        rels: dict[str, str] = {}
-        if "xl/_rels/workbook.xml.rels" in zf.namelist():
-            root_r = ET.fromstring(zf.read("xl/_rels/workbook.xml.rels"))
-            for rel in root_r:
-                rid = rel.attrib.get("Id")
-                target = rel.attrib.get("Target", "")
-                if rid and target:
-                    target = target.lstrip("/")
-                    if not target.startswith("xl/"):
-                        target = "xl/" + target
-                    rels[rid] = target
-        sheet_entries: list[tuple[str, str]] = []
-        if "xl/workbook.xml" in zf.namelist():
-            root_wb = ET.fromstring(zf.read("xl/workbook.xml"))
-            for sh in root_wb.iter(f"{{{ns_main}}}sheet"):
-                name = sh.attrib.get("name") or "Sheet1"
-                rid = sh.attrib.get(f"{{{ns_rel}}}id") or ""
-                target = rels.get(rid) or ""
-                if target in zf.namelist():
-                    sheet_entries.append((name, target))
-        if not sheet_entries:
-            for nm in sorted(zf.namelist()):
-                if nm.startswith("xl/worksheets/sheet") and nm.endswith(".xml"):
-                    sheet_entries.append((Path(nm).stem, nm))
-        if only_sheet is not None:
-            sheet_entries = [entry for entry in sheet_entries if entry[0] == only_sheet]
-        for name, target in sheet_entries:
-            root_sh = ET.fromstring(zf.read(target))
-            rows_map: dict[int, dict[int, Any]] = {}
-            max_r, max_c = 0, 0
-            orig_r, orig_c = 0, 0
-            truncated = False
-            seq_row = -1
-            for row_el in root_sh.iter(f"{{{ns_main}}}row"):
-                r_attr = row_el.attrib.get("r")
-                if r_attr and r_attr.isdigit():
-                    seq_row = int(r_attr) - 1
-                else:
-                    seq_row += 1
-                seq_col = -1
-                for c_el in row_el.findall(f"{{{ns_main}}}c"):
-                    ref = c_el.attrib.get("r", "")
-                    m = _CELL_REF_RE.match(ref)
-                    if m:
-                        col_i = _col_letters_to_index(m.group(1))
-                        row_i = int(m.group(2)) - 1
-                        seq_col = col_i
-                    else:
-                        seq_col += 1
-                        col_i = seq_col
-                        row_i = seq_row
-                    if row_i < 0 or col_i < 0:
-                        continue
-                    orig_r = max(orig_r, row_i + 1)
-                    orig_c = max(orig_c, col_i + 1)
-                    if row_i >= max_rows or col_i >= max_cols:
-                        truncated = True
-                        continue
-                    ctype = c_el.attrib.get("t", "")
-                    val: Any = None
-                    if ctype == "inlineStr":
-                        is_el = c_el.find(f"{{{ns_main}}}is")
-                        if is_el is not None:
-                            val = "".join(t.text or "" for t in is_el.iter(f"{{{ns_main}}}t"))
-                    else:
-                        v_el = c_el.find(f"{{{ns_main}}}v")
-                        if v_el is not None and v_el.text is not None:
-                            raw_v = v_el.text
-                            if ctype == "s":
-                                try:
-                                    val = shared[int(raw_v)]
-                                except (ValueError, IndexError):
-                                    val = raw_v
-                            elif ctype == "b":
-                                val = raw_v == "1"
-                            elif ctype in ("str", "e"):
-                                val = raw_v
-                            else:
-                                f = _to_float(raw_v)
-                                val = f if f is not None else raw_v
-                    if val is not None and val != "":
-                        rows_map.setdefault(row_i, {})[col_i] = val
-                        max_r = max(max_r, row_i + 1)
-                        max_c = max(max_c, col_i + 1)
-            grid = [[rows_map.get(r, {}).get(c) for c in range(max_c)] for r in range(max_r)]
-            meta = {"truncated": truncated, "originalRows": max(orig_r, max_r), "originalCols": max(orig_c, max_c)}
-            sheets_out.append((name, grid, meta))
-    return sheets_out
+def _bounded_grid(stream, max_rows, max_cols):
+    # Continue scanning beyond the allocation limit to report the true extent.
+    rows, height, width = [], 0, 0
+    truncated = False
+    for i, row in enumerate(stream, 1):
+        end = len(row)
+        while end and (row[end-1] is None or not str(row[end-1]).strip()):
+            end -= 1
+        if not end:
+            continue
+        height, width = i, max(width, end)
+        if height > max_rows or width > max_cols or height * width > MAX_CELLS:
+            truncated = True
+            continue
+        rows.extend([] for _ in range(i-1-len(rows)))
+        rows.append(list(row[:end]))
+    return rows, dict(originalRows=height, originalCols=width, truncated=truncated)
 
 
-def _read_xlsx_sheets(path: Path, max_rows: int = MAX_ROWS, max_cols: int = MAX_COLS,
-                      only_sheet: str | None = None) -> tuple[list[tuple[str, list[list[Any]], dict[str, Any]]], str]:
-    if openpyxl is not None:
+def _read_xlsx_sheets(path, max_rows=MAX_ROWS, max_cols=MAX_COLS, only_sheet=None):
+    if openpyxl is None:
+        raise ValueError("需要 openpyxl，已阻止分析")
+    with zipfile.ZipFile(path) as archive:
+        if sum(x.file_size for x in archive.infolist()) > 128 * 1024**2:
+            raise ValueError("工作簿展开后超过 128 MB，已阻止分析")
+    out = []
+    with closing(openpyxl.load_workbook(path, read_only=True, data_only=True)) as values, \
+         closing(openpyxl.load_workbook(path, read_only=True, data_only=False)) as formulas:
+        total = 0
+        for name in values.sheetnames:
+            if only_sheet is not None and name != only_sheet:
+                continue
+            ws, fs = values[name], formulas[name]
+            ws.reset_dimensions()
+            fs.reset_dimensions()
+            missing = []
+            missing_count = 0
+            def paired_rows():
+                nonlocal missing_count
+                for row, raw in zip_longest(ws.iter_rows(values_only=True), fs.iter_rows()):
+                    if row is None or raw is None or len(row) != len(raw):
+                        raise ValueError(f"工作表「{name}」的公式与数据范围不一致")
+                    vals = list(row)
+                    for j, cell in enumerate(raw):
+                        if cell.data_type == "f" and (row[j] is None or row[j] in openpyxl.cell.cell.ERROR_CODES):
+                            missing_count += 1
+                            if len(missing) < 32:
+                                missing.append(cell.coordinate)
+                            vals[j] = cell.value  # preserve extent even for formula-only rows
+                    yield vals
+            rows, meta = _bounded_grid(paired_rows(), max_rows, max_cols)
+            total += len(rows) * max(map(len, rows), default=0)
+            if total > 1_000_000:
+                raise ValueError("工作簿总区域超过 100 万格，请拆分后重导")
+            if missing:
+                meta["formulaMissing"] = missing_count
+                meta["unavailable"] = (f"工作表「{name}」有 {missing_count} 个公式缺少计算缓存（"
+                                       + "、".join(missing[:32]) + (" 等" if missing_count>32 else "")
+                                       + "）。已阻止分析，请用 Excel/WPS 重新计算并保存计算值后重导。")
+            out.append((name, rows, meta))
+    return out, f"openpyxl {OPENPYXL_VERSION}"
+
+
+def _read_delimited_sheet(path, max_rows=MAX_ROWS, max_cols=MAX_COLS):
+    for enc in ("utf-8-sig", "gb18030"):
         try:
-            file_bytes = path.stat().st_size if path.is_file() else 0
-            use_read_only = file_bytes >= 20 * 1024 * 1024
-            wb = openpyxl.load_workbook(str(path), data_only=True, read_only=use_read_only)
-            try:
-                out: list[tuple[str, list[list[Any]], dict[str, Any]]] = []
-                if only_sheet is not None:
-                    if only_sheet not in wb.sheetnames:
-                        return [], f"openpyxl {OPENPYXL_VERSION}"
-                    names_to_read = [only_sheet]
+            with path.open("r", encoding=enc, newline="") as stream:
+                lines = [s for s in stream.read(65536).splitlines() if s.strip()][:25]
+                sample = "\n".join(lines)
+                delim = ","
+                if path.suffix.lower() == ".tsv" or sample.count("\t") > sample.count(","):
+                    delim = "\t"
+                elif lines and sample.count(";") >= len(lines):
+                    delim = ";"
                 else:
-                    names_to_read = list(wb.sheetnames)
-                for name in names_to_read:
-                    ws = wb[name]
-                    if use_read_only:
-                        ws.reset_dimensions()
-                    rows: list[list[Any]] = []
-                    orig_rows = 0
-                    orig_cols = 0
-                    truncated = False
-                    for r_idx, row in enumerate(ws.iter_rows(values_only=True)):
-                        # Compute last non-empty column in this raw row
-                        raw_len = len(row)
-                        while raw_len > 0 and (row[raw_len - 1] is None or str(row[raw_len - 1]).strip() == ""):
-                            raw_len -= 1
-                        if raw_len > 0:
-                            orig_rows = r_idx + 1
-                            if raw_len > orig_cols:
-                                orig_cols = raw_len
-                            if raw_len > max_cols:
-                                truncated = True
-                        if r_idx >= max_rows:
-                            if raw_len > 0:
-                                truncated = True
-                            continue
-                        vals = list(row[:max_cols])
-                        while vals and vals[-1] is None:
-                            vals.pop()
-                        rows.append(vals)
-                    while rows and not any(v is not None and str(v).strip() != "" for v in rows[-1]):
-                        rows.pop()
-                    meta = {
-                        "truncated": truncated,
-                        "originalRows": max(orig_rows, len(rows)),
-                        "originalCols": orig_cols,
-                    }
-                    out.append((str(name), rows, meta))
-                if any(rows for _n, rows, _m in out):
-                    return out, f"openpyxl {OPENPYXL_VERSION}"
-            finally:
-                wb.close()
-        except Exception:
-            pass
-    fb = _read_xlsx_fallback(path, max_rows=max_rows, max_cols=max_cols, only_sheet=only_sheet)
-    return fb, "stdlib-ooxml"
-
-
-def _decode_text_bytes(raw: bytes) -> str:
-    for enc in ("utf-8-sig", "utf-8", "gb18030", "gbk", "latin-1"):
-        try:
-            return raw.decode(enc)
+                    try:
+                        delim = csv.Sniffer().sniff(sample, delimiters=",\t;").delimiter
+                    except csv.Error:
+                        pass
+                stream.seek(0)
+                rows, meta = _bounded_grid(csv.reader(stream, delimiter=delim, strict=True), max_rows, max_cols)
+                meta["europeanDecimal"] = delim == ";"
+                return [(path.stem or "Sheet1", rows, meta)], f"csv(delim={repr(delim)})"
         except UnicodeDecodeError:
             continue
-    return raw.decode("utf-8", errors="replace")
+    raise ValueError("文件编码损坏或无法识别，请另存为 UTF-8")
 
 
-def _read_delimited_sheet(path: Path, max_rows: int = MAX_ROWS, max_cols: int = MAX_COLS) -> tuple[list[tuple[str, list[list[Any]], dict[str, Any]]], str]:
-    raw = path.read_bytes()
-    text = _decode_text_bytes(raw)
-    lines = [ln for ln in text.splitlines() if ln.strip()]
-    delim = "\t" if path.suffix.lower() == ".tsv" else ","
-    if lines:
-        sample = "\n".join(lines[:25])
-        tab_c = sample.count("\t")
-        comma_c = sample.count(",")
-        semi_c = sample.count(";")
-        if path.suffix.lower() != ".tsv":
-            if tab_c > comma_c and tab_c >= len(lines[:25]):
-                delim = "\t"
-            elif semi_c > 0 and semi_c >= len(lines[:25]):
-                # Semicolon-delimited CSV (common in European locales where ',' is the decimal mark!)
-                delim = ";"
-            else:
-                try:
-                    dialect = csv.Sniffer().sniff(sample, delimiters=",\t;")
-                    delim = dialect.delimiter
-                except Exception:
-                    delim = "\t" if tab_c > comma_c else ","
-    european_decimal = delim == ";"
-    rows: list[list[Any]] = []
-    orig_rows = 0
-    orig_cols = 0
-    truncated = False
-    reader = csv.reader(io.StringIO(text), delimiter=delim)
-    for r_idx, row in enumerate(reader):
-        raw_len = len(row)
-        while raw_len > 0 and not row[raw_len - 1].strip():
-            raw_len -= 1
-        if raw_len > 0:
-            orig_rows = r_idx + 1
-            if raw_len > orig_cols:
-                orig_cols = raw_len
-            if raw_len > max_cols:
-                truncated = True
-        if r_idx >= max_rows:
-            if raw_len > 0:
-                truncated = True
-            continue
-        cleaned = []
-        for cell in row[:max_cols]:
-            s = cell.strip()
-            if not s:
-                cleaned.append(None)
-            else:
-                f = _to_float(s, european_decimal=european_decimal)
-                cleaned.append(f if f is not None else s)
-        while cleaned and cleaned[-1] is None:
-            cleaned.pop()
-        rows.append(cleaned)
-    while rows and not any(v is not None and str(v).strip() != "" for v in rows[-1]):
-        rows.pop()
-    meta = {
-        "truncated": truncated,
-        "originalRows": max(orig_rows, len(rows)),
-        "originalCols": orig_cols,
-        "europeanDecimal": european_decimal,
-    }
-    return [(path.stem or "Sheet1", rows, meta)], f"csv(delim={repr(delim)})"
+def _blocked(source):
+    sheet = _active_sheet_of(source) or {}
+    for item in (source, sheet):
+        if item.get("unavailable"):
+            return str(item["unavailable"])
+        if item.get("truncated"):
+            return TRUNCATION_WARNING_TEXT
+    return None
 
 
 def _cell_at(grid: list[list[Any]], r: int, c: int) -> Any:
@@ -686,6 +553,7 @@ def _sheet_summary(sh: dict[str, Any]) -> dict[str, Any]:
         "colCount": int(sh.get("colCount") if sh.get("colCount") is not None else tab.get("colCount", 0)),
         "validWellCount": int(sh.get("validWellCount") if sh.get("validWellCount") is not None else plate.get("validWellCount", 0)),
         "fullRowCount": int(sh.get("fullRowCount") if sh.get("fullRowCount") is not None else (sh.get("rowCount") if sh.get("rowCount") is not None else tab.get("rowCount", 0))),
+        "unavailable": sh.get("unavailable"), "formulaMissing": sh.get("formulaMissing", 0),
         "truncated": bool(sh.get("truncated", False)),
         "originalRows": sh.get("originalRows"),
         "originalCols": sh.get("originalCols"),
@@ -771,6 +639,7 @@ def compact_source_for_ipc(source: dict[str, Any], preview_rows: int = 40) -> di
             "fullRowCount": full_row_count,
             "colCount": compact_tab["colCount"],
             "validWellCount": int((sh.get("plate96") or {}).get("validWellCount", 0)),
+            "unavailable": sh.get("unavailable"), "formulaMissing": sh.get("formulaMissing", 0),
             "truncated": bool(sh.get("truncated", False)),
             "originalRows": sh.get("originalRows"),
             "originalCols": sh.get("originalCols"),
@@ -829,7 +698,9 @@ def hydrate_source_sheet(source: dict[str, Any], project_root: Path | None, shee
     target_name = sheet_name or source.get("activeSheet")
     sheets = source.get("sheets") or []
     match = next((s for s in sheets if s.get("name") == target_name), sheets[0] if sheets else None)
-    if not _sheet_needs_hydration(match):
+    if _blocked(source):
+        return source
+    if not _sheet_needs_hydration(match) and not (project_root and source.get("relPath")):
         return source
 
     fname = str(source.get("filename") or source.get("relPath") or source.get("sourceId") or "unknown")
@@ -844,13 +715,14 @@ def hydrate_source_sheet(source: dict[str, Any], project_root: Path | None, shee
         raise ValueError(f"source_reload_failed · 原始数据文件缺失或路径无效（{rel}），已拒绝基于预览子集继续计算")
 
     expected_sha = str(source.get("sourceSha256") or source.get("sha256") or "").strip()
+    if not expected_sha or any(source.get(k) not in (None,"",expected_sha) for k in ("sourceSha256","sha256")):
+        raise ValueError("source_reload_failed · 缺少完整来源摘要或摘要冲突，请重新导入")
     cache_key = (str(disk_path), expected_sha)
     cached_sheets = _wb_cache.get(cache_key) if _wb_cache is not None else None
 
     try:
         if cached_sheets is None:
-            raw_bytes = disk_path.read_bytes()
-            actual_sha = _sha256_bytes(raw_bytes)
+            actual_sha = _digest_file(disk_path)
             if expected_sha and actual_sha != expected_sha:
                 raise ValueError(
                     f"source_reload_failed · 原始数据文件 {fname} 摘要已变更（期望 {expected_sha[:12]}，实际 {actual_sha[:12]}），已拒绝基于预览子集计算"
@@ -872,6 +744,8 @@ def hydrate_source_sheet(source: dict[str, Any], project_root: Path | None, shee
             else:
                 raise ValueError(f"source_reload_failed · 不支持的源文件格式（{ext}）：{fname}")
 
+            if actual_sha != _digest_file(disk_path):
+                raise ValueError("回读期间文件发生变化")
         if not cached_sheets:
             raise ValueError(f"source_reload_failed · 源文件 {fname} 中未读取到有效工作表")
         if target_name and target_name in cached_sheets:
@@ -882,9 +756,15 @@ def hydrate_source_sheet(source: dict[str, Any], project_root: Path | None, shee
         else:
             raise ValueError(f"source_reload_failed · 源文件 {fname} 中未找到工作表「{target_name}」")
 
+        if match and any(match.get(k) is not None and match[k] != s_meta.get(k) for k in ("originalRows","originalCols")):
+            raise ValueError("回读行列数与导入记录不符")
+        if s_meta.get("truncated") or s_meta.get("unavailable"):
+            raise ValueError(s_meta.get("unavailable") or TRUNCATION_WARNING_TEXT)
         plate = detect_plate96(grid)
         tab = parse_tabular(grid, european_decimal=bool(s_meta.get("europeanDecimal", False)))
         tab["fullRowCount"] = tab["rowCount"]
+        if match and any(match.get(k) is not None and match[k] != tab[k] for k in ("rowCount","colCount")):
+            raise ValueError("数据行列数与导入记录不符，请重新导入")
         tp = infer_timepoint(source.get("filename") or disk_path.name, s_name)
         warns = [TRUNCATION_WARNING_TEXT] if s_meta.get("truncated") else []
         loaded_sh = {
@@ -926,6 +806,7 @@ def parse_spreadsheet_file(path: Path, rel_path: str = "", filename: str | None 
     """Parse an .xlsx/.xlsm/.csv/.tsv/.txt file into structured sheet objects (plate96 + tabular)."""
     p = Path(path)
     fname = filename or p.name
+    file_sha = _digest_file(p)
     ext = p.suffix.lower()
     if ext in (".xlsx", ".xlsm"):
         raw_sheets, parser_name = _read_xlsx_sheets(p)
@@ -950,6 +831,9 @@ def parse_spreadsheet_file(path: Path, rel_path: str = "", filename: str | None 
         orig_r = int(s_meta.get("originalRows", len(grid)))
         orig_c = int(s_meta.get("originalCols", tab["colCount"]))
         sh_warnings = [TRUNCATION_WARNING_TEXT] if is_trunc else []
+        if s_meta.get("unavailable"):
+            sh_warnings.append(s_meta["unavailable"])
+            file_warnings.extend(sh_warnings)
         if is_trunc:
             any_truncated = True
             if TRUNCATION_WARNING_TEXT not in file_warnings:
@@ -967,6 +851,8 @@ def parse_spreadsheet_file(path: Path, rel_path: str = "", filename: str | None 
             "fullRowCount": tab["rowCount"],
             "colCount": tab["colCount"],
             "validWellCount": int((plate or {}).get("validWellCount", 0)),
+            "formulaMissing": s_meta.get("formulaMissing", 0),
+            "unavailable": sh_warnings[0] if sh_warnings else None,
             "truncated": is_trunc,
             "originalRows": orig_r,
             "originalCols": orig_c,
@@ -978,15 +864,15 @@ def parse_spreadsheet_file(path: Path, rel_path: str = "", filename: str | None 
     # Prefer first plate96 sheet if any exists, else first non-empty sheet
     active_sheet = next((s["name"] for s in sheets if s["detectedKind"] == "plate96"), sheets[0]["name"])
     active_obj = next(s for s in sheets if s["name"] == active_sheet)
-    raw_bytes = p.read_bytes()
-    file_sha = _sha256_bytes(raw_bytes)
+    if file_sha != _digest_file(p):
+        raise ValueError("导入期间文件发生变化，请重新导入")
     return {
         "sourceId": _uid("src"),
         "filename": fname,
         "relPath": rel_path or fname,
         "sha256": file_sha,
         "sourceSha256": file_sha,
-        "bytes": len(raw_bytes),
+        "bytes": p.stat().st_size,
         "format": fmt,
         "parser": parser_name,
         "importedAt": _now_iso(),
@@ -995,6 +881,7 @@ def parse_spreadsheet_file(path: Path, rel_path: str = "", filename: str | None 
         "detectedKind": active_obj["detectedKind"],
         "timepoint": active_obj["inferredTimepoint"] or infer_timepoint(fname, ""),
         "replicateLabel": Path(fname).stem,
+        "unavailable": file_warnings[0] if file_warnings else None,
         "truncated": any_truncated,
         "originalRows": max_orig_rows,
         "originalCols": max_orig_cols,
@@ -1037,6 +924,7 @@ def expand_multisheet_sources(parsed_source: dict[str, Any]) -> list[dict[str, A
             "originalRows": sh.get("originalRows", parsed_source.get("originalRows")),
             "originalCols": sh.get("originalCols", parsed_source.get("originalCols")),
             "warnings": list(sh.get("warnings") or []),
+            "unavailable": sh.get("unavailable"),
             "sheetExpanded": True,
         })
     return expanded
@@ -1055,6 +943,8 @@ def default_cck8_session() -> dict[str, Any]:
         "groups": [dict(g) for g in DEFAULT_CCK8_GROUPS],
         "sharedWells": {},
         "perSourceWells": {},
+        "wellSamples": {},
+        "independentWells": False,
         "tableMapping": {
             "orientation": "wide",
             "groupCol": 0,
@@ -1169,7 +1059,7 @@ def _fit_4pl_scipy(xs: list[float], ys: list[float]) -> dict[str, Any]:
         return _fail("fit_not_converged", "4PL 拟合未收敛，请检查剂量跨度与响应曲线", len(pairs))
 
 
-def _extract_source_group_values(source: dict[str, Any], session: dict[str, Any]) -> tuple[dict[str, list[float]], float, int, list[str]]:
+def _extract_source_group_values(source: dict[str, Any], session: dict[str, Any], hierarchy) -> tuple[dict[str, list[float]], float, int, list[str]]:
     """Return (raw_net_by_group_id, blank_mean, blank_n, warnings) for one source."""
     warnings: list[str] = []
     sheet = _active_sheet_of(source)
@@ -1185,6 +1075,9 @@ def _extract_source_group_values(source: dict[str, Any], session: dict[str, Any]
         assign = session.get("sharedWells") or {} if session.get("shareLayout", True) else (session.get("perSourceWells") or {}).get(source["sourceId"], {})
         blank_vals: list[float] = []
         raw_by_gid: dict[str, list[float]] = {g["id"]: [] for g in groups if g.get("role") != "blank"}
+        labels = (session.get("wellSamples") or {}).get(source["sourceId"], {})
+        independent = session.get("independentWells") is True
+        samples = {}
         for well_id, gid in assign.items():
             if well_id not in wells:
                 continue
@@ -1194,7 +1087,15 @@ def _extract_source_group_values(source: dict[str, Any], session: dict[str, Any]
             if gid in blank_ids:
                 blank_vals.append(val)
             elif gid in raw_by_gid:
-                raw_by_gid[gid].append(val)
+                sample = well_id if independent else str(labels.get(well_id) or "").strip() or "未分配"
+                samples.setdefault((gid, sample), []).append((well_id, val))
+        for (gid, sample), reps in samples.items():
+            hierarchy.append(dict(sourceId=source["sourceId"], sheet=source["activeSheet"],
+                                  timepoint=source.get("timepoint"), groupId=gid, sample=sample,
+                                  wells=[well for well, _ in reps]))
+            raw_by_gid[gid].append(float(np.mean([v for _, v in reps])))
+        if samples and not independent:
+            warnings.append("按生物样本汇总技术复孔，未标注孔在每组内合为一个样本。每组 n ≥ 2 才做推断。")
         blank_mean = float(np.mean(blank_vals)) if blank_vals else 0.0
         if not blank_vals:
             warnings.append(f"{source.get('timepoint') or source['filename']} 未指定空白孔，默认 Blank = 0")
@@ -1252,11 +1153,37 @@ def _extract_source_group_values(source: dict[str, Any], session: dict[str, Any]
     return {f"tab:{k}": v for k, v in net_by_key.items()}, blank_mean, len(blank_vals), warnings
 
 
-def compute_cck8(session: dict[str, Any], project_root: Path | None = None) -> dict[str, Any]:
+def source_key(src):
+    digest = src.get("sha256") or src.get("sourceSha256")
+    if not digest:
+        # Legacy in-memory fixtures lack a verified backing file. Never coalesce unrelated data.
+        digest = src.get("sourceId") or _uid("legacy")
+    sheet = "" if src.get("format") in ("csv","tsv","txt") else src.get("activeSheet")
+    return (digest, sheet, str(src.get("batchId") or "").strip())
+
+
+def unique_sources(incoming, options=None, previous=()):
+    options = options or {}
+    seen = {}
+    skipped = 0
+    for index, src in enumerate([*previous, *incoming]):
+        if index >= len(previous) and options.get("batchId"):
+            src = dict(src, batchId=str(options["batchId"]).strip())
+        key = source_key(src)
+        if key in seen:
+            skipped += 1
+            continue
+        seen[key] = src
+    return list(seen.values()), skipped
+
+
+def compute_cck8(session: dict[str, Any], project_root: Path | None = None, *, fresh=()) -> dict[str, Any]:
     """Authoritative NumPy/SciPy computation for CCK-8 viability, multi-timepoint proliferation, and 4PL IC50."""
     raw_sources = list(session.get("sources") or [])
     wb_cache: dict[tuple[str, str], dict[str, tuple[list[list[Any]], dict[str, Any]]]] = {}
-    sources = [hydrate_source_sheet(s, project_root, _wb_cache=wb_cache) for s in raw_sources]
+    raw_sources, _ = unique_sources(raw_sources)
+    sources = [s if any(s is f for f in fresh) else hydrate_source_sheet(s, project_root, _wb_cache=wb_cache)
+               for s in raw_sources]
     mode = str(session.get("mode") or "proliferation")
     metric = str(session.get("metric") or ("viability_pct" if mode in ("viability", "ic50") else "net_od"))
     groups = list(session.get("groups") or DEFAULT_CCK8_GROUPS)
@@ -1270,6 +1197,11 @@ def compute_cck8(session: dict[str, Any], project_root: Path | None = None) -> d
         "versions": dict(VERSIONS, openpyxl=OPENPYXL_VERSION),
     }
 
+    blockers = list(dict.fromkeys(_blocked(s) for s in sources if _blocked(s)))
+    if blockers:
+        return dict(ok=False, ready=False, mode=mode, metric=metric, unit="", groups=[], matrix={},
+                    timepoints=[], plateSummaries=[], warnings=blockers, blockingWarnings=blockers,
+                    stats=None, ic50Fit=None, engineProvenance=provenance)
     if not sources:
         return {
             "ok": True,
@@ -1302,8 +1234,9 @@ def compute_cck8(session: dict[str, Any], project_root: Path | None = None) -> d
     per_source_net: list[tuple[dict[str, Any], str, str, dict[str, list[float]], float, int]] = []
     used_tp_labels: dict[str, int] = {}
 
+    hierarchy = []
     for idx, src in enumerate(sorted_sources):
-        net_map, blank_mean, blank_n, w = _extract_source_group_values(src, session)
+        net_map, blank_mean, blank_n, w = _extract_source_group_values(src, session, hierarchy)
         for sw in (src.get("warnings") or []):
             if sw and sw not in all_warnings:
                 all_warnings.append(str(sw))
@@ -1398,6 +1331,7 @@ def compute_cck8(session: dict[str, Any], project_root: Path | None = None) -> d
     matrix: dict[str, dict[str, dict[str, Any]]] = {g["id"]: {} for g in active_groups}
     quick_stats = None
     ic50_fit = None
+    fits = []
     ic50_tp = None
     baseline_tp = None
     unit = "OD450"
@@ -1508,32 +1442,46 @@ def compute_cck8(session: dict[str, Any], project_root: Path | None = None) -> d
             if valid_plate_count == 0:
                 is_ready = False
 
-        xs_fit: list[float] = []
-        ys_fit: list[float] = []
+        strata = {}
+        units = set()
         for g in active_groups:
             vals = pooled_by_gid.get(g["id"]) or []
             if not vals:
                 continue
-            s_obj = _summarize_vals(vals)
-            s_obj["dose"] = g.get("dose")
-            matrix[g["id"]][ic50_tp] = s_obj
+            matrix[g["id"]][ic50_tp] = dict(_summarize_vals(vals), dose=g.get("dose"))
             d = _to_float(g.get("dose"))
-            if d is not None and d > 0:
-                for yv in vals:
-                    xs_fit.append(d)
-                    ys_fit.append(yv)
+            if g.get("role") != "treatment" or d is None or d <= 0:
+                continue
+            drug = str(g.get("drug") or g.get("treatment") or "").strip()
+            units.add(str(g.get("doseUnit") or "μM").strip())
+            strata.setdefault(drug, []).extend((d, y) for y in vals)
+        if len(units) > 1:
+            blocking_warnings.append("浓度单位不同，请统一换算后再拟合")
+            is_ready = False
+        if "" in strata:
+            all_warnings.append("未标注药物，当前按单药拟合。多药请逐组填写药物名。")
+            if len(strata) > 1:
+                blocking_warnings.append("部分剂量组缺少药物标识，请补齐再拟合")
+                is_ready = False
         timepoints = [ic50_tp]
-        ic50_fit = _fit_4pl_scipy(xs_fit, ys_fit)
-        if not ic50_fit.get("ok"):
-            msg = ic50_fit.get("message") or "4PL IC50 拟合未通过，请检查浓度梯度与响应曲线"
-            all_warnings.append(msg)
-            if ic50_fit.get("reason") == "flat_response":
-                blocking_warnings.append(msg)
-        elif ic50_fit.get("extrapolated"):
-            dr = ic50_fit.get("doseRange") or [0, 0]
-            all_warnings.append(
-                f"拟合 IC50 ({ic50_fit['ic50']:.3g}) 超出实测浓度范围 [{dr[0]:g}, {dr[1]:g}]，属于外推值，请谨慎解读"
-            )
+        for drug, points in strata.items() if is_ready else []:
+            points.sort(key=lambda point: point[0])
+            xs, ys = map(list, zip(*points))
+            fit = _fit_4pl_scipy(xs, ys)
+            fits.append(dict(fit, drug=drug or "单药", doseUnit=next(iter(units)), timepoint=ic50_tp))
+            if not fit.get("ok"):
+                msg = f"{drug or '单药'} · " + (fit.get("message") or "4PL IC50 拟合未通过")
+                all_warnings.append(msg)
+                if fit.get("reason") == "flat_response":
+                    blocking_warnings.append(msg)
+            elif fit.get("extrapolated"):
+                all_warnings.append(f"{drug or '单药'} 拟合 IC50 超出实测浓度范围，属于外推值")
+        if len(fits) == 1:
+            ic50_fit = fits[0]
+        if not strata:
+            blocking_warnings.append("请为处理组设置正浓度")
+            is_ready = False
+        all_warnings.extend(msg for msg in blocking_warnings if msg not in all_warnings)
 
     else:
         # Proliferation across all timepoints
@@ -1612,7 +1560,7 @@ def compute_cck8(session: dict[str, Any], project_root: Path | None = None) -> d
                 for g in active_groups
                 if last_tp in matrix[g["id"]] and len(matrix[g["id"]][last_tp].get("values") or []) >= 2
             ]
-            if len(last_groups) >= 2:
+            if len(last_groups) == len(active_groups) and len(last_groups) >= 2:
                 try:
                     if len(last_groups) == 2:
                         t_res = ttest(last_groups[0]["values"], last_groups[1]["values"], equal=False)
@@ -1633,14 +1581,17 @@ def compute_cck8(session: dict[str, Any], project_root: Path | None = None) -> d
         "warnings": all_warnings,
         "blockingWarnings": blocking_warnings,
         "plateSummaries": plate_summaries,
-        "groups": [{"id": g["id"], "name": g["name"], "role": g.get("role"), "color": g.get("color"), "dose": g.get("dose")} for g in active_groups],
+        "groups": [{"id": g["id"], "name": g["name"], "role": g.get("role"), "color": g.get("color"), "dose": g.get("dose"),
+                    "doseUnit": g.get("doseUnit") or "μM", "drug": str(g.get("drug") or g.get("treatment") or "").strip() or "单药"} for g in active_groups],
         "timepoints": timepoints,
         "availableTimepoints": available_tps,
         "ic50Timepoint": ic50_tp,
         "baselineTimepoint": baseline_tp,
         "matrix": matrix,
         "stats": quick_stats,
-        "ic50Fit": ic50_fit,
+        "ic50Fit": ic50_fit, "ic50Fits": fits,
+        "sampleHierarchy": hierarchy,
+        "samplingUnit": ("well" if session.get("independentWells") is True else "sample") if hierarchy else "tableRow",
         "engineProvenance": provenance,
     }
 
@@ -1648,6 +1599,8 @@ def compute_cck8(session: dict[str, Any], project_root: Path | None = None) -> d
 def build_cck8_prism_payload(session: dict[str, Any], computed: dict[str, Any], table_name: str | None = None,
                              table_kind: str = "auto", chart_style: str | None = None) -> dict[str, Any]:
     """Convert computed CCK-8 results into Prism table creation + cells + recommended analysis + graph style."""
+    if any(_blocked(src) for src in session.get("sources", [])):
+        raise ValueError("cck8_not_ready · 来源已截断或不可用，请完整重新导入")
     if not computed.get("ready"):
         blockers = computed.get("blockingWarnings") or computed.get("warnings") or []
         detail = blockers[0] if blockers else "请先导入酶标仪数据并分配孔位后再生成 Prism 表图"
@@ -1690,33 +1643,36 @@ def build_cck8_prism_payload(session: dict[str, Any], computed: dict[str, Any], 
             raise ValueError("cck8_ic50_insufficient_doses · 4PL IC50 曲线至少需要 4 个正浓度梯度组")
         if computed.get("ic50Fit") and computed["ic50Fit"].get("reason") == "flat_response":
             raise ValueError("cck8_ic50_flat_response · 响应曲线平坦（变异接近零），无法拟合 4PL IC50")
-        dose_groups.sort(key=lambda g: float(g["dose"]))
-        max_reps = max(len(matrix[g["id"]][tp_key]["values"]) for g in dose_groups)
+        fits = computed.get("ic50Fits") or []
+        if not fits or any(f.get("reason") in ("flat_response","insufficient_doses","insufficient_points") for f in fits):
+            raise ValueError("4PL 曲线数据不足或响应平坦，请检查各药物")
         name = table_name or f"CCK-8 药物浓度梯度 IC50 · {tp_key}"
-        x_vals = [float(g["dose"]) for g in dose_groups]
-        y_series = []
-        if max_reps == 1:
-            y_series.append({"name": f"Cell Viability ({tp_key}, %)", "values": [matrix[g["id"]][tp_key]["values"][0] for g in dose_groups]})
-        else:
-            x_expanded: list[float] = []
-            y_expanded: list[float] = []
-            for g in dose_groups:
-                d = float(g["dose"])
-                for v in matrix[g["id"]][tp_key]["values"]:
-                    x_expanded.append(d)
-                    y_expanded.append(float(v))
-            x_vals = x_expanded
-            y_series.append({"name": f"Cell Viability ({tp_key}, %)", "values": y_expanded})
+        # Align by (dose, replicate index), preserving gaps for unequal grids.
+        series, keys = {}, set()
+        for g in sorted(dose_groups, key=lambda g: float(g["dose"])):
+            if g["role"] != "treatment":
+                continue
+            d = float(g["dose"])
+            col = series.setdefault(g["drug"], {})
+            for v in matrix[g["id"]][tp_key]["values"]:
+                col.setdefault(d, []).append(v)
+                keys.add((d, len(col[d])-1))
+        order = sorted(keys)
+        x_vals = [d for d, _ in order]
+        y_series = [{"name": f"{drug} · {tp_key}",
+                     "values": [col[d][i] if i < len(col.get(d, [])) else None for d, i in order]}
+                    for drug, col in series.items()]
+        axis = "Concentration (" + fits[0]["doseUnit"] + ")"
         return {
             "kind": "xy",
             "name": name,
             "unit": "%",
-            "xTitle": "Concentration",
+            "xTitle": axis,
             "xValues": x_vals,
             "ySeries": y_series,
             "recommendedTest": "four_pl",
             "analysisParams": {"logX": True},
-            "graphStyle": {"chartType": "xy_line_fit", "xLabel": "Concentration", "yLabel": "Cell Viability (%)", "title": name},
+            "graphStyle": {"chartType": "xy_line_fit", "xLabel": axis, "xAxis": {"logScale": True}, "yLabel": "Cell Viability (%)", "title": name},
         }
 
     # Proliferation (multi-timepoint)
@@ -1855,8 +1811,10 @@ def merge_spreadsheets_for_prism(parsed_sources: list[dict[str, Any]], strategy:
 
     wb_cache: dict[tuple[str, str], dict[str, tuple[list[list[Any]], dict[str, Any]]]] = {}
     entries: list[dict[str, Any]] = []
-    for idx, raw_src in enumerate(flat_sources):
+    for idx, raw_src in enumerate(unique_sources(flat_sources)[0]):
         src = hydrate_source_sheet(raw_src, project_root, _wb_cache=wb_cache)
+        if _blocked(src):
+            raise ValueError(_blocked(src))
         sheet = _active_sheet_of(src)
         if not sheet:
             continue
@@ -1875,9 +1833,12 @@ def merge_spreadsheets_for_prism(parsed_sources: list[dict[str, Any]], strategy:
         tp = str(src.get("timepoint") or "").strip() or Path(src.get("filename") or f"File{idx + 1}").stem
         entries.append({
             "filename": src.get("filename") or f"File {idx + 1}",
+            "sourceKey": list(source_key(src)), "parser": src.get("parser"),
+            "mappedTime": src.get("timepoint") if src.get("timepointLocked") else None,
             "stem": Path(src.get("filename") or f"File{idx + 1}").stem,
             "sha256": src.get("sha256") or "",
             "sheet": sheet.get("name") or "Sheet1",
+            "originalRows": sheet.get("originalRows"), "originalCols": sheet.get("originalCols"),
             "sheetExpanded": bool(src.get("sheetExpanded", False)),
             "timepoint": tp,
             "headers": headers,
@@ -1892,11 +1853,12 @@ def merge_spreadsheets_for_prism(parsed_sources: list[dict[str, Any]], strategy:
 
     def _entry_meta(e: dict[str, Any]) -> dict[str, Any]:
         return {
-            "filename": e["filename"],
+            "filename": e["filename"], "sourceKey":e["sourceKey"], "parser":e["parser"], "mappedTime":e["mappedTime"],
             "sha256": e["sha256"],
             "sheet": e["sheet"],
             "timepoint": e["timepoint"],
-            "rowCount": len(e["rows"]),
+            "rowCount": len(e["rows"]), "truncated": False, "unavailable": None,
+            "originalRows": e["originalRows"], "originalCols": e["originalCols"],
         }
 
     if strategy == "timepoint_merge":

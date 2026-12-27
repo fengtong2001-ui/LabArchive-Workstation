@@ -35,6 +35,17 @@
       error: '',
     };
     const UNDO_LIMIT = 40;
+    let writes=Promise.resolve(), failed=null;
+    async function flushDrafts(){
+      if(ui.locked)return;
+      const retry=failed;
+      const field=document.activeElement;
+      if(field?.closest?.('#cck8-workspace') && field.tagName==='INPUT')field.blur?.();
+      await stopPainting();
+      if(retry && retry===failed)await patch(retry.params,retry.opts);
+      await writes;
+      if(failed)throw failed.error;
+    }
 
     function cloneJson(v) {
       return v == null ? v : JSON.parse(JSON.stringify(v));
@@ -49,6 +60,7 @@
         ic50Timepoint: s.ic50Timepoint ?? null,
         shareLayout: s.shareLayout !== false,
         groups: cloneJson(s.groups || []),
+        independentWells:s.independentWells===true, wellSamples:cloneJson(s.wellSamples||{}),
         sharedWells: cloneJson(s.sharedWells || {}),
         perSourceWells: cloneJson(s.perSourceWells || {}),
         tableMapping: cloneJson(s.tableMapping || {}),
@@ -68,11 +80,11 @@
       ui.redoStack = [];
     }
 
-    function canUndo() { return ui.undoStack.length > 0; }
-    function canRedo() { return ui.redoStack.length > 0; }
+    function canUndo() { return !ui.locked && ui.undoStack.length > 0; }
+    function canRedo() { return !ui.locked && ui.redoStack.length > 0; }
 
     async function undo() {
-      if (!ui.undoStack.length || !ui.session) return false;
+      if (ui.locked || !ui.undoStack.length || !ui.session) return false;
       const curSnap = snapshotSession(ui.session);
       const prevSnap = ui.undoStack.pop();
       if (curSnap) ui.redoStack.push(curSnap);
@@ -81,7 +93,7 @@
     }
 
     async function redo() {
-      if (!ui.redoStack.length || !ui.session) return false;
+      if (ui.locked || !ui.redoStack.length || !ui.session) return false;
       const curSnap = snapshotSession(ui.session);
       const nextSnap = ui.redoStack.pop();
       if (curSnap) ui.undoStack.push(curSnap);
@@ -185,9 +197,12 @@
       try {
         const res = await ctx.call('cck8.state', projectId ? { projectId } : {});
         if (projKey && currentProjectKey() !== projKey) return;
+        if(ui.locked && !res.warningCode){failed=null;ui.undoStack=[];ui.redoStack=[];}
+        ui.locked=res.warningCode==='cck8_session_corrupt';
+        ui.backupFailed=!!res.backupFailed;
         ui.session = res.session;
         ui.computed = res.computed;
-        if (res.warning) ctx.toast?.(res.warning);
+        if (res.warning && !ui.locked) ctx.toast?.(res.warning);
         if (ui.session?.groups?.length && !ui.session.groups.some(g => g.id === ui.brushId) && ui.brushId !== '__erase__') {
           ui.brushId = ui.session.groups.find(g => g.role === 'control')?.id || ui.session.groups[0].id;
         }
@@ -201,7 +216,28 @@
       renderPreservingUi();
     }
 
-    async function patch(params, opts = {}) {
+    function patch(params, opts = {}) {
+      const key=currentProjectKey();
+      if(ui.locked && !params.resetAll)return Promise.reject(Error('损坏会话已锁定'));
+      const next=writes.then(async()=>{
+        if(key!==currentProjectKey())throw Error('项目会话已结束');
+        try {
+          const res=await applyPatch(params,opts);
+          if(key===currentProjectKey())failed=null;
+          return res;
+        } catch(error) {
+          if(key===currentProjectKey()){
+            failed={params,opts,error};
+            ctx.toast?.('孔板未保存 · '+error.message);
+          }
+          throw error;
+        }
+      });
+      writes=next.catch(()=>{});
+      return next;
+    }
+
+    async function applyPatch(params, opts) {
       const projKey = currentProjectKey();
       const projectId = currentProjectId();
       ui.error = '';
@@ -209,6 +245,12 @@
       const reqParams = projectId ? Object.assign({}, params, { projectId }) : params;
       const res = await ctx.call('cck8.update', reqParams);
       if (projKey && currentProjectKey() !== projKey) return res;
+      if(res.saved===false || res.warningCode==='cck8_session_corrupt'){
+        ui.locked=true;ui.backupFailed=!!res.backupFailed;
+        renderPreservingUi();
+        throw Error('原会话尚未恢复，已锁定编辑');
+      }
+      if(res.recovered){ui.locked=false;ui.undoStack=[];ui.redoStack=[];opts={...opts,skipUndo:true};}
       ui.session = res.session;
       ui.computed = res.computed;
       if (beforeSnap && !opts.skipUndo) {
@@ -229,7 +271,7 @@
             ui.computed = out.cck8.computed;
             if (out.project) ctx.onProjectUpdated?.(out.project);
             renderPreservingUi();
-            ctx.toast(`已导入 ${out.sources?.length || 0} 份酶标仪数据源`);
+            ctx.toast(out.duplicatesSkipped?`同批次已跳过 ${out.duplicatesSkipped} 份重复来源`:`已导入 ${out.sources?.length || 0} 份酶标仪数据源`);
           }
           return;
         } catch (err) {
@@ -261,6 +303,7 @@
         }
         encoded.push({ name: f.name, contentBase64: btoa(bin) });
       }
+      if (projKey!==currentProjectKey() || ui.locked) return;
       const reqPayload = { files: encoded, addToCck8: true, expandSheets: true };
       if (projectId) reqPayload.projectId = projectId;
       const out = await ctx.call('data.import_files', reqPayload);
@@ -271,7 +314,7 @@
       }
       if (out?.project) ctx.onProjectUpdated?.(out.project);
       renderPreservingUi();
-      ctx.toast(`已导入 ${out?.sources?.length || encoded.length} 份数据源`);
+      ctx.toast(out.duplicatesSkipped?`同批次已跳过 ${out.duplicatesSkipped} 份重复来源`:`已导入 ${out?.sources?.length || encoded.length} 份数据源`);
     }
 
     async function handleDroppedData(resp) {
@@ -280,7 +323,7 @@
       const res = await patch({ addSources: resp.result.sources });
       if (projKey && currentProjectKey() !== projKey) return res;
       if (resp.result.project) ctx.onProjectUpdated?.(resp.result.project);
-      ctx.toast(`已拖入 ${resp.result.sources.length} 份 CCK-8 数据源`);
+      ctx.toast(`已按批次判重 · 当前 ${ui.session.sources.length} 份 CCK-8 数据源`);
       return res;
     }
 
@@ -369,18 +412,21 @@
       await patch({ groups });
     }
 
-    async function sendToPrism() {
-      if (ui.sending) return;
+    async function sendToPrism(policy) {
+      if (ui.sending || ui.locked) return;
       const projKey = currentProjectKey();
+      await flushDrafts();
+      if (projKey!==currentProjectKey())return;
       const projectId = currentProjectId();
       ui.sending = true;
       renderPreservingUi();
       try {
-        const reqPayload = { chartStyle: ui.session?.chartStyle || 'line' };
+        const reqPayload = { chartStyle: ui.session?.chartStyle || 'line', duplicatePolicy:policy, saveAsNew:policy==='snapshot' };
         if (projectId) reqPayload.projectId = projectId;
         const out = await ctx.call('cck8.send_to_prism', reqPayload);
         if (projKey && currentProjectKey() !== projKey) return;
         await ctx.openPrismResult(out);
+
       } catch (err) {
         if (!projKey || currentProjectKey() === projKey) ctx.showError?.(err);
       } finally {
@@ -395,6 +441,14 @@
       if (!s) {
         return `<div class="work-content cck8-stage"><section class="work-card" style="padding:28px;text-align:center"><p class="work-muted">${ui.loading ? '正在加载 CCK-8 工作台…' : esc(ui.error || '正在初始化…')}</p></section></div>`;
       }
+      if(ui.locked)return `<div class="work-content cck8-stage" id="cck8-workspace">
+        <div class="cck8-top-bar"><button class="btn btn-sm" data-scene-go="hub">← 实验大厅</button>
+        <h2 class="cck8-title">CCK-8 孔板</h2><strong role="alert">会话损坏 · 编辑已锁定</strong></div>
+        <section class="work-card" style="padding:32px;max-width:680px;margin:8vh auto;line-height:1.8">
+        <h2>无法读取孔板会话</h2><p>原文件保持不变。分组、孔位、统计和送表均已暂停。</p>
+        <p>${ui.backupFailed?'备份失败。请检查剩余空间与目录写权限后重试。':'已保留原文件的逐字节备份。可恢复有效文件后重新读取，或从空孔板重新开始。'}</p>
+        <button class="btn" data-cck8-reload>重新读取</button>
+        <button class="btn btn-primary" data-cck8-recover ${ui.backupFailed?'disabled':''}>保留备份并重建空孔板</button></section></div>`;
       const sources = s.sources || [];
       const curSrc = activeSource();
       const curSheet = activeSheet(curSrc);
@@ -447,7 +501,7 @@
             ${groups.map(g => {
               const active = ui.brushId === g.id;
               const doseInput = s.mode === 'ic50' && g.role === 'treatment'
-                ? `<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="cck8-dose-in" data-cck8-dose-grp="${esc(g.id)}" value="${esc(g.dose ?? '')}" placeholder="μM" title="浓度 (μM)" aria-label="${esc(g.name)} 浓度">`
+                ? `<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="cck8-dose-in" style="width:74px" placeholder="药物名" title="药物或处理名称，同名剂量共同拟合" data-cck8-drug="${esc(g.id)}" value="${esc(g.drug||'')}"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="cck8-dose-in" data-cck8-dose-grp="${esc(g.id)}" value="${esc(g.dose ?? '')}" placeholder="μM" title="浓度 (μM)" aria-label="${esc(g.name)} 浓度">`
                 : '';
               return `<div class="cck8-brush-wrap ${active ? 'is-active' : ''}">
                 <button type="button" class="cck8-brush-btn ${active ? 'is-active' : ''}" data-cck8-brush="${esc(g.id)}">
@@ -557,7 +611,9 @@
         }).join('');
 
         let statsPill = '';
-        if (s.mode === 'ic50' && comp.ic50Fit) {
+        if (s.mode==='ic50' && comp.ic50Fits?.length>1) {
+          statsPill=comp.ic50Fits.map(f=>`<div class="cck8-stat-card"><strong>${esc(f.drug)} · ${esc(f.timepoint)} · SciPy 4PL</strong><span>${f.ok?'IC50 = '+fmtNum(f.ic50,3)+' '+esc(f.doseUnit)+' · R² = '+fmtNum(f.rSquared,4):esc(f.message)}</span></div>`).join('');
+        } else if (s.mode === 'ic50' && comp.ic50Fit) {
           if (comp.ic50Fit.ok) {
             const extrap = comp.ic50Fit.extrapolated ? ' · ⚠ 外推' : '';
             statsPill = `<div class="cck8-stat-card"><strong>SciPy 4PL IC50 (${esc(comp.ic50Timepoint || '')})</strong><span class="mono">IC50 = ${fmtNum(comp.ic50Fit.ic50, 3)} · R² = ${fmtNum(comp.ic50Fit.rSquared, 4)} · Hill = ${fmtNum(comp.ic50Fit.hillSlope, 2)}${extrap}</span></div>`;
@@ -601,13 +657,19 @@
           <aside class="work-card cck8-result-card">
             <div class="cck8-res-hd">
               <h3 class="work-title" style="margin:0;font-size:13.5px">权威计算结果</h3>
-              <span class="work-muted" style="font-size:11px">${sources.length} 个数据源</span>
+              <span class="work-muted" style="font-size:11px">${sources.length} 个数据源${s.duplicatesSkipped?` · 同内容已跳过 ${s.duplicatesSkipped} 次`: ''}</span>
             </div>
             ${metricSelector}
+            ${curSheet?.plate96?`<div style="padding:6px 12px;font-size:12px"><label><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="checkbox" id="cck8-independent" ${s.independentWells?'checked':''}> 确认各孔为独立样本</label>
+              ${s.independentWells?'':`<details><summary>按样本汇总复孔 · 设置本板样本编号</summary>
+              <label>每孔一个编号，同编号取均值。例 B1=S1 B2=S1 B3=S2
+              <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%" id="cck8-samples" value="${esc(Object.entries(s.wellSamples?.[curSrc.sourceId]||{}).map(([k,v])=>k+'='+v).join(' '))}"></label></details>`}</div>`:''}
             ${warningsHtml}
             ${resultBody}
             <div class="cck8-res-ft">
               <div class="cck8-prov">引擎溯源：${esc(comp?.engineProvenance?.parser || 'openpyxl')} · ${esc(comp?.engineProvenance?.compute || 'NumPy + SciPy')}</div>
+              <label class="cck8-prov">同批次 · 同内容自动判重
+                <select id="cck8-send-policy" class="work-select"><option value="update">原位更新 · 手改保留副本</option><option value="skip">跳过重复</option><option value="snapshot">另存独立快照</option></select></label>
               <button type="button" class="btn btn-primary cck8-send-btn" id="btn-cck8-send-prism" data-cck8-send="1" title="${esc(sendDisabledTitle)}" ${canSend ? '' : 'disabled'}>${ui.sending ? '正在生成 Prism 图表…' : '一键生成 Prism 数据表与科研图 →'}</button>
             </div>
           </aside>
@@ -622,6 +684,9 @@
       stageEl.addEventListener('click', async e => {
         const t = e.target;
         if (!t || !t.closest('#cck8-workspace')) return;
+        if(t.closest('[data-cck8-reload]'))return load();
+        if(t.closest('[data-cck8-recover]'))return patch({resetAll:true},{skipUndo:true}).catch(()=>{});
+        if(ui.locked)return;
         const imp = t.closest('[data-cck8-import]');
         if (imp) { e.preventDefault(); await importViaNative(); return; }
 
@@ -653,7 +718,7 @@
         const preset = t.closest('[data-cck8-preset]');
         if (preset) { await applyQuickPreset(preset.dataset.cck8Preset); return; }
         if (t.closest('[data-cck8-reset-wells]')) { await patch({ resetWells: true }); return; }
-        if (t.closest('[data-cck8-send]')) { await sendToPrism(); return; }
+        if (t.closest('[data-cck8-send]')) { await sendToPrism(document.getElementById('cck8-send-policy')?.value); return; }
 
         const colHd = t.closest('[data-cck8-paint-col]');
         if (colHd) {
@@ -772,6 +837,17 @@
           await patch({ updateSource: { sourceId: t.dataset.cck8SheetSrc, activeSheet: t.value } });
           return;
         }
+        if(t.id==='cck8-independent')return patch({independentWells:t.checked});
+        if(t.id==='cck8-samples'){
+          const samples={};
+          for(const item of t.value.trim().split(/\s+/).filter(Boolean)){
+            const match=item.match(/^([A-H](?:[1-9]|1[0-2]))=([^=]+)$/i);
+            if(!match)return ctx.toast('请按 B1=S1 B2=S1 填写样本编号');
+            samples[match[1].toUpperCase()]=match[2];
+          }
+          return patch({wellSamples:{...ui.session.wellSamples,[activeSource().sourceId]:samples}});
+        }
+        if(t.dataset.cck8Drug)return patch({groups:ui.session.groups.map(g=>g.id===t.dataset.cck8Drug?{...g,drug:t.value.trim()}:g)});
         if (t.dataset.cck8DoseGrp) {
           const gid = t.dataset.cck8DoseGrp;
           const v = Number(t.value);
@@ -782,7 +858,7 @@
     }
 
     return {
-      load,
+      load, flushDrafts,
       patch,
       renderHtml,
       bind,
@@ -795,8 +871,9 @@
       canUndo,
       canRedo,
       historyHint: () => ({ undo: ui.undoStack.length, redo: ui.redoStack.length }),
-      getState: () => ({ session: ui.session, computed: ui.computed }),
+      getState: () => ({ session: ui.session, computed: ui.computed, locked:ui.locked }),
       reset: () => {
+        ui.locked=false; failed=null;
         ui.session = null; ui.computed = null; ui.error = '';
         ui.undoStack = []; ui.redoStack = [];
         ui.painting = false; ui.paintPointerId = null; ui.paintBeforeSnap = null; ui.paintDirty = false;

@@ -308,7 +308,7 @@ def main() -> int:
             ]
             upd = rt.cck8_update({
                 "mode": "proliferation", "metric": "net_od", "chartStyle": "line",
-                "groups": groups, "shareLayout": True, "sharedWells": shared_wells,
+                "groups": groups, "independentWells": True, "shareLayout": True, "sharedWells": shared_wells,
             })
             comp = upd["computed"]
             check(comp["ready"] and comp["timepoints"] == ["24h", "48h", "72h"],

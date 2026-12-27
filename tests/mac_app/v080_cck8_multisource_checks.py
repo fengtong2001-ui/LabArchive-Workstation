@@ -101,7 +101,7 @@ def main() -> int:
                 shared_wells[f"B{c}"] = "ctrl"
                 shared_wells[f"C{c}"] = "grp-1"
                 shared_wells[f"D{c}"] = "grp-2"
-            upd = rt.cck8_update({"mode": "proliferation", "metric": "net_od", "shareLayout": True, "sharedWells": shared_wells})
+            upd = rt.cck8_update({"mode": "proliferation", "metric": "net_od", "independentWells": True, "shareLayout": True, "sharedWells": shared_wells})
             comp = upd["computed"]
             check(comp["ready"] and comp["timepoints"] == ["0h", "24h", "48h", "72h"],
                   "V080-PY-05 proliferation computed across all 4 timepoints", str(comp["timepoints"]))
@@ -251,7 +251,7 @@ def main() -> int:
                     ["/usr/bin/plutil", "-convert", "json", "-o", "-", str(APP / "Contents/Info.plist")], text=True))
                 ver_tuple = tuple(int(x) for x in plist["CFBundleShortVersionString"].split("."))
                 check(ver_tuple >= (0, 8, 0) and int(plist["CFBundleVersion"]) >= 50
-                      and prov.get("task") in ("V0.8.0-EXPERIMENT-HUB-AND-CCK8-MULTISOURCE", "V0.8.1-IMAGEJ-HIGHRES-OOM-FIX", "V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY", "V0.8.3-AUDIT-P0-CLEARANCE", "V0.8.4-AUDIT-P1-CLEARANCE")
+                      and prov.get("task") in ("V0.8.0-EXPERIMENT-HUB-AND-CCK8-MULTISOURCE", "V0.8.1-IMAGEJ-HIGHRES-OOM-FIX", "V0.8.2-REALLAB-CCK8-TRANSWELL-PARITY", "V0.8.3-AUDIT-P0-CLEARANCE", "V0.8.4-AUDIT-P1-CLEARANCE", "V0.8.5-WB-PRISM")
                       and (APP / "Contents/Resources/AppRuntime/runtime/cck8_multisource.py").is_file()
                       and (APP / "Contents/Resources/Web/cck8.js").is_file(),
                       "V080-PY-21 sealed app bundle >=0.8.0/50 packages cck8_multisource.py & cck8.js")

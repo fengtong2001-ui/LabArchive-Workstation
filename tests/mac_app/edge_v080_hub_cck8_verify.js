@@ -555,6 +555,17 @@ async function main() {
       'V080-E08 CCK-8「一键生成 Prism 数据表与科研图」renders clean multi-timepoint Prism SVG chart',
       JSON.stringify(prismChartCheck)
     );
+    await cdp.eval(`document.querySelector('[data-pcmd="inspTab"][data-arg="series"]').click()`);
+    await waitFor("!!document.getElementById('p-cs.lineWidth')", 4000, 'proliferation line inspector');
+    const seriesCheck=await cdp.eval(`(()=>{
+      const el=document.getElementById('p-cs.lineWidth');
+      const valid=document.getElementById('p-series-select').options.length===4&&
+        !!document.getElementById('p-cs.errorBars')&&!document.querySelector('.prism-inspector').textContent.includes('柱');
+      el.value='2.9';el.dispatchEvent(new Event('change',{bubbles:true}));return valid;
+    })()`);
+    await waitFor(`document.querySelectorAll('[data-role="grouped-line"][stroke-width="2.9"]').length===4`,
+      4000, 'four CCK-8 line widths');
+    assertCheck(seriesCheck,'V085 CCK-8 four timepoints to editable line series, no bar controls');
     await saveShot('v080-05-cck8-to-prism-chart.png');
 
     // =========================================================================

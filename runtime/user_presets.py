@@ -26,7 +26,7 @@ GROUP_COLOR_POOL = [
 HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 TEMPLATE_SKIP_KEYS = frozenset({
     "title", "xLabel", "yLabel", "groupOrder", "hiddenGroups", "groupDividers",
-    "seriesOverrides", "sigOverrides", "significanceVisibility", "chartType",
+    "seriesOverrides", "plotStyles", "sigOverrides", "significanceVisibility", "chartType",
     "previewTheme",
 })
 
@@ -76,6 +76,11 @@ def sanitize_template_style(raw_style):
                 xa["logScale"] = v["logScale"]
             if xa:
                 clean["xAxis"] = xa
+            continue
+        if k == "localColors":
+            if isinstance(v, list) and 1 <= len(v) <= 12 and all(
+                    isinstance(c, str) and HEX_RE.fullmatch(c) for c in v):
+                clean[k] = [c.upper() for c in v]
             continue
         if k == "referenceLines":
             if isinstance(v, list):

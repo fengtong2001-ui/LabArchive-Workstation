@@ -1,5 +1,17 @@
 # 交接日志
 
+## 2026-12-27　V085-WAVE1，0.8.5 构建 60，待复核
+
+承接未提交的 57–59，修复导入截断、公式缓存、图像几何、项目切换写入、重送副本和统计口径等 11 项。合成专项通过 70 项 Python 与 53 项无头 Edge 检查。见[决策、验收与回退](evidence/V085-WAVE1/README.md)和[专项结果](evidence/V085-WAVE1/results.json)。下一步复核原生菜单、关闭和真实仪器数据。未发布，当前 WIN-01 不变。
+
+## 2026-12-27　V085-PALETTE，0.8.5 构建 59，待复核
+
+承接本地 57、58。6 个非柱状图型按用途预览与换色，4 个柱图型保留独立预设。新增 Python 和无头 Edge 专项，覆盖自定义与模板、一次撤销、印刷图例、暗色及导出。见[兼容决策、验收与回退](evidence/V085-PALETTE/README.md)。独立打包，未发布。下一步复核原生 WKWebView PDF 与纸面输出。当前 WIN-01 不变。
+
+## 2026-12-26　V085-WB-PRISM，0.8.5 构建 57，待复核
+
+完成 WB 聚焦后全图拖动、内联旋转和 SciPy 稳健估角。Prism 按来源更新，单独保护副本及手改值。见[决策、合成复验与回退](evidence/V085-WB-PRISM/README.md)。新增 Python 及无头 Edge 专项纳入总测。复核者下一步请在可见宿主抽验触控板与长名称，并用人工标注核对低置信度样本。未提交或发布，当前 WIN-01 不变。
+
 ## 2026-12-24　V0.6.3-GITHUB-AUTO-UPDATE 构建 42，待复核
 
 完成 Phase 2/2 GitHub 自动更新前端 UI（极简顶栏 `更新` / 红点 `● v0.7.0` 入口且 1180×760 与 1280×800 零溢出、启动延迟静默检查离线零打扰、`⌘K` 入口、毛玻璃右侧滑出「软件更新」抽屉含防 XSS 纯 `textContent` 日志渲染、三段式进度条与取消、离线/失败中文提示、跳过与自动检查偏好持久化及静态底栏 `前往 GitHub 发布页`），移除抽屉内层重复 `backdrop-filter` 避免 Edge 嵌套合成器崩溃，补齐 `CDPClient` 断开/超时保护并拆分 `edge_v063_updater_verify.js` 独立运行，严格深度签名 `0.6.3` 构建 `42`。`updater_checks`、`edge_v063_updater_verify`（13/13）、`prism_v062_checks`、`prism_p0_checks`、`export_fix_checks`、`imagej_v2_checks`、`cloud_sync_checks`、`authoritative_checks` 全 `0`，`run_tests` PARTIAL（`2`，跳过私图与隔离剪贴板）、6,868 Python 断言、131+13 项无头 Edge、42 项耗时红线、362 基线零改动与 `check_deps`（0 违规）全绿；见[证据与 3 张纯合成截图](evidence/V0.6.3-GITHUB-AUTO-UPDATE/README.md)。未访问真实外网、未 commit/push/release。当前 WIN-01 不变。

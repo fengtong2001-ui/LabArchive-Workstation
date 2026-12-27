@@ -60,10 +60,15 @@
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  function request(method, params = {}) {
-    return new Promise((resolve, reject) => {
+  let projectLease = Object.freeze({});
+  const inFlight = new Set(), wbEdits = new Set();
+  function request(method, params = {}, lease = projectLease) {
+    if (lease !== projectLease) return Promise.reject(Error('项目会话已结束'));
+    if (lease.projectSessionId && !/^(host|updater|presets)\./.test(method)) params = {...lease, ...params};
+    if (['image.roi','image.particles','measurement.point'].includes(method)) params={imageGeometry:geometry(),...params};
+    const operation = new Promise((resolve, reject) => {
       const id = ++state.rpcSeq;
-      state.pending.set(id, { resolve, reject });
+      state.pending.set(id, { resolve, reject, lease });
       try {
         window.webkit.messageHandlers.labarchive.postMessage({ id, method, params });
       } catch (error) {
@@ -71,17 +76,25 @@
         reject(error);
       }
     });
+    if (!method.startsWith('host.') && !method.startsWith('updater.')) {
+      inFlight.add(operation);
+      const release=()=>inFlight.delete(operation);
+      operation.then(release, release);
+    }
+    return operation;
   }
   window.__labReply = (id, response) => {
     const slot = state.pending.get(id);
     if (!slot) return;
     state.pending.delete(id);
+    if (slot.lease !== projectLease) return slot.reject(Error("项目已切换，旧回包已失效"));
     if (response && response.ok) slot.resolve(response.result);
     else slot.reject(Object.assign(new Error(response?.error?.message || '本地服务请求失败'),
       { code: response?.error?.code, reason: response?.error?.reason,
         details: response?.error?.details, recoverable: response?.error?.recoverable }));
   };
   window.__projectOpened = result => {
+    if (document.body) document.body.inert=false;
     if (!result?.ok) return showError(result?.error);
     acceptProject(result.result);
   };
@@ -116,15 +129,16 @@
     }
     if (name === 'save-draft' || name === 'sync-save') {
       if (!state.project) return toast('请先打开或新建项目文件夹');
+      if(state.scene==='cck8'&&cck8?.getState?.().locked)return toast('会话损坏，无法保存孔板');
       (async () => {
-        const wbRes = await flushPendingWbSave();
+        const wbRes = await window.__flushBeforeProjectSwitch();
         if (wbRes && wbRes.ok === false) {
           toast(`保存失败：${wbRes.error || '写入未完成'}，改动已保留待重试`);
           return;
         }
         if ((state.project?.saveStage || 'clean') === 'clean') return toast('所有改动已自动存盘');
         try {
-          await action('save-draft');
+          if (projectLease.projectSessionId) toast('已保存项目草稿'); else await action('save-draft');
         } catch (err) {
           toast(`保存失败：${err?.message || '草稿保存未完成'}，改动已保留待重试`);
         }
@@ -452,10 +466,10 @@
       renderWelcome();
       return;
     }
-    if (state.wbNotebook && Array.isArray(state.wbNotebook.blots)) {
-      const loadedIds = state.wbNotebook.blots.flatMap(b => (b.strips || []).filter(s => s.path).map(s => s.slotId));
-      if (loadedIds.length) request('wb_slot.close', { all: true }).catch(() => {});
-    }
+    projectLease = Object.freeze({projectId:project.projectId, projectSessionId:project.projectSessionId});
+    for (const pending of nbRotPending.values()) clearTimeout(pending.timer);
+    nbRotPending.clear();
+    nbSlotReqSeq.clear();
     deleting = new Set();
     prism.reset();
     cck8?.reset?.();
@@ -468,6 +482,7 @@
     state.wbNotebookRedo = [];
     state.quant.thresholdMask = null;
     state.quant.transwellMeta = null;
+    state.quant.independentFields=false;
     state.quant.pendingImportSlotId = null;
     state.modeImageMap = { wb: null, wound: null, transwell: null, if_ihc: null };
     state.quant.roiUndoStack = [];
@@ -699,7 +714,10 @@
       const ss = state.project?.saveStage || 'clean';
       const saving = Boolean(nbSaveTimer || nbSaveInFlight || state.wbNotebook?.syncStatus === 'saving');
       const saveErr = state.wbNotebook?.syncStatus === 'error';
-      if (saving) {
+      if(state.scene==='cck8' && cck8?.getState?.().locked){
+        $('auto-save-hint').textContent='● 孔板已锁定';
+        $('auto-save-hint').title='会话损坏，已暂停编辑';
+      } else if (saving) {
         $('auto-save-hint').textContent = '保存中…';
         $('auto-save-hint').title = '正在保存修改到项目目录…';
       } else if (saveErr) {
@@ -1156,6 +1174,7 @@
     q.scanning = false;
     q.rotationDeg = target;
     q.alignGrid = target !== 0;
+    ++maskReqSeq;
     const job = rotationJob ||= { seq: 0, confirmed: state.image };
     job.seq++;
     showRotation();
@@ -1176,7 +1195,7 @@
       if (job.wait) await job.wait;
       if (job !== rotationJob || seq !== job.seq) continue;
       try {
-        const image = await request('image.set_display', {rotationDeg: q.rotationDeg, padColor: q.padColor});
+        const image = await request('image.set_display', {rotationDeg: q.rotationDeg, padColor: q.padColor, imageGeometry:geometryFor(job.confirmed)});
         if (job !== rotationJob) return;
         if (!image.previewDataURL) throw new Error(image.previewError?.message || '预览不可用');
         job.confirmed = image;
@@ -1197,19 +1216,33 @@
         q.bandMetadata = {};
         q.referencePeak = null;
       }
+      const oldView=spatialView();
       state.image = job.confirmed;
       if (changed && $('wb-image')) {
         $('wb-image').src = state.image.previewDataURL;
         applyImageZoom();
+        restoreSpatialView(oldView);
       }
       q.rotationDeg = Number(state.image.previewRotation || 0);
       if (changed) {
+        ++maskReqSeq; ++imageEpoch;
+        clearTimeout(maskDebounceTimer); maskDebounceTimer=null;
+        Object.assign(q,{thresholdMask:null,transwellStainResult:null,transwellMeta:null,maskKey:null,
+          polygonClosed:false,roiUndoStack:[],scaleLine:null,maskStatus:null});
         profileMetadata();
         q.profile = null;
         q.points = [];
         state.roi = state.dragging = null;
         state.transwellMarkers = [];
         state.lastMeasurement = null;
+      }
+      if(changed){
+        snapshotModeImage();
+        if(needsMask()){
+          maskStatus('pending');
+          if(q.mode==='transwell')await refreshTranswellStainArea({force:true});
+          else await refreshThresholdMask({force:true});
+        }
       }
       showRotation();
       const epoch = imageEpoch;
@@ -1712,12 +1745,21 @@
     return { axis, roi: r, start, span, end: start + span };
   }
   function nbStripImgXSpan(strip) {
-    const r = strip?.profile?.roi || strip?.cropRoi || { x: 0, width: Number(strip?.sourceWidth || strip?.profile?.width || strip?.previewWidth || 1) };
+    const r = nbFullBox(strip) ? nbGetRoi(strip) : strip?.profile?.roi || strip?.cropRoi || { x: 0, width: Number(strip?.sourceWidth || strip?.profile?.width || strip?.previewWidth || 1) };
     return { x0: Number(r.x || 0), w: Math.max(1, Number(r.width || 1) - 1) };
+  }
+  function nbCenterFocus(vp) {
+    const world = vp?.querySelector?.('[data-nb-card-world]');
+    if (!world || !vp.dataset.focusX) return;
+    const r = world.getBoundingClientRect(), v = vp.getBoundingClientRect();
+    vp.scrollLeft += r.left + r.width * Number(vp.dataset.focusX) - v.left - v.width/2;
+    vp.scrollTop += r.top + r.height * Number(vp.dataset.focusY) - v.top - v.height/2;
+    vp.dataset.positioned = '1';
   }
   function nbAlignBubblesToImage() {
     if (typeof document === 'undefined' || !document.querySelectorAll) return;
     document.querySelectorAll('[data-nb-canvas]').forEach(canvas => {
+      if (canvas.dataset?.focusX && !canvas.dataset.positioned) nbCenterFocus(canvas);
       const img = canvas.querySelector('img');
       const layer = canvas.querySelector('.wb-nb-bubble-layer');
       if (!img || !layer) return;
@@ -1942,7 +1984,7 @@
             firstLaneMarker: !!s.firstLaneMarker,
             laneOffset: Number(s.laneOffset || 0),
             rotationDeg: Number(s.rotationDeg || 0),
-            cropRoi: s.cropRoi ? { ...s.cropRoi } : null,
+            cropRoi: s.cropRoi ? { ...s.cropRoi } : null, autoCropped: !!s.autoCropped, padColor:s.padColor,
             boundaries: qm === 'profile_peak' && Array.isArray(s.profile?.boundaries) ? [...s.profile.boundaries] : null,
             selectedBoxNum: s.selectedBoxNum != null ? Number(s.selectedBoxNum) : null,
           };
@@ -2002,7 +2044,8 @@
           if (rotChanged || qmChanged || roiChanged || boxChanged || bndChanged) {
             const patch = { quantMethod: sSnap.quantMethod };
             if (rotChanged) patch.rotationDeg = sSnap.rotationDeg;
-            if (roiChanged) patch.cropRoi = sSnap.cropRoi;
+            if (rotChanged) patch.padColor = sSnap.padColor;
+            if (roiChanged) { patch.cropRoi = sSnap.cropRoi; patch._autoCrop = !!sSnap.autoCropped; }
             if (sSnap.quantMethod === 'uniform_box') {
               patch.customBoxes = sSnap.customBoxes || [];
               patch.boxW = sSnap.boxW;
@@ -2305,6 +2348,7 @@
     };
   }
   async function nbRestoreStrips(projectId) {
+    const opened=projectLease;
     const nb = state.wbNotebook;
     if (!nb || !state.project || state.project.projectId !== projectId) return;
     const missing = [];
@@ -2341,14 +2385,17 @@
           }
           if ('cropRoi' in strip && strip.cropRoi !== undefined) {
             openParams.cropRoi = strip.cropRoi;
-            if (strip.autoCropped) openParams._autoCrop = true;
+            if (strip.autoCropped) {
+              openParams._autoCrop = true;
+              openParams.boxKind = strip.boxKind;
+            }
           }
           if (strip._savedManualSplits && Array.isArray(strip._savedBoundaries) && strip._savedBoundaries.length >= 2) {
             openParams.boundaries = strip._savedBoundaries;
             openParams.keepEmptySegments = !!strip._keepEmptySegments;
           }
           const out = await request('wb_slot.open', openParams);
-          if (!state.project || state.project.projectId !== projectId) return;
+          if (opened!==projectLease || !state.project || state.project.projectId !== projectId) return;
           Object.assign(strip, {
             path: out.path, imageFile: out.imageFile, originalSha256: out.originalSha256,
             channel: out.channel, rotationDeg: out.rotationDeg, padColor: out.padColor,
@@ -2431,7 +2478,10 @@
     if (!el || !state.project) return;
     const ss = state.project?.saveStage || 'clean';
     const saving = Boolean(nbSaveTimer || nbSaveInFlight || state.wbNotebook?.syncStatus === 'saving');
-    if (saving) {
+    if(state.scene==='cck8' && cck8?.getState?.().locked){
+      el.textContent='● 孔板已锁定';
+      el.title='会话损坏，已暂停编辑';
+    } else if (saving) {
       el.textContent = '保存中…';
       el.title = '正在保存修改到项目目录…';
     } else if (state.wbNotebook?.syncStatus === 'error') {
@@ -2442,7 +2492,8 @@
       el.title = ss === 'conflict' ? '发现外部改动，请注意备份' : (ss === 'readonly' ? '当前项目为只读模式' : '结果已自动保存');
     }
   }
-  async function nbExecuteSave(revision, projectId) {
+  async function nbExecuteSave(revision, projectId, lease=projectLease) {
+    if (lease!==projectLease || revision!==nbSaveRevision) return {ok:true, superseded:true};
     const nb = ensureNotebook();
     const current = () => revision === nbSaveRevision && projectId === state.project?.projectId;
     function status(value) {
@@ -2457,14 +2508,14 @@
     const payload = nbSyncPayload(blot);
     const p = (async () => {
       try {
-        await request('wb_notebook.save', { wbNotebook: nbSerialize() });
+        await request('wb_notebook.save', { wbNotebook: nbSerialize() }, lease);
         if (!current()) return { ok: true, superseded: true };
         if (!payload.strips.length) {
           nb.dirty = false;
           status('saved');
           return { ok: true };
         }
-        const out = await request('wb_slot.sync_blot', payload);
+        const out = await request('wb_slot.sync_blot', payload, lease);
         if (!current()) return { ok: true, superseded: true };
         nb.dirty = false;
         status('saved');
@@ -2511,14 +2562,46 @@
     }
     return { ok: true };
   }
-  window.__flushBeforeProjectSwitch = async () => {
-    if (!state.project) return { ok: true, error: null };
-    const res = await flushPendingWbSave();
-    const ok = !(res && res.ok === false);
-    if (!ok) {
-      toast(`切换前保存失败：${res?.error || '写入未完成'}，改动已保留待重试`);
+  let barrier = null;
+  async function drainProject(lease) {
+    if (!state.project) return {ok:true};
+    try {
+      if (composing) throw Error('请先完成输入法组字');
+      for (const [id,pending] of nbRotPending) {
+        clearTimeout(pending.timer);
+        nbRotPending.delete(id);
+        if(await nbUpdateStrip(id,{rotationDeg:pending.targetDeg})===false){
+          nbRotPending.set(id,pending);
+          throw Error('条带旋转未保存');
+        }
+      }
+      for (;;) {
+        if (lease!==projectLease) throw Error('项目已切换');
+        if((await Promise.all([...wbEdits])).includes(false))throw Error('条带更新未完成');
+        await prism.flushDrafts?.();
+        await cck8?.flushDrafts?.();
+        const wb=await flushPendingWbSave();
+        if (wb?.ok===false) throw Error(wb.error||'WB 保存失败');
+        if (inFlight.size) { await Promise.all([...inFlight]); continue; }
+        if (nbSaveTimer || nbSaveInFlight || wbEdits.size) continue;
+        break;
+      }
+      if (lease.projectSessionId) {
+        const out=await request('project.flush',{},lease);
+        if (out.projectSaveStage) state.project.saveStage=out.projectSaveStage;
+      }
+      return {ok:true,error:null};
+    } catch (error) {
+      toast('保存失败，改动已保留待重试 · '+error.message);
+      return {ok:false,error:error.message};
     }
-    return { ok, error: ok ? null : (res?.error || '保存失败') };
+  }
+  window.__flushBeforeProjectSwitch = () => barrier ||= drainProject(projectLease).finally(()=>{barrier=null;});
+  window.__prepareNativeSwitch = async () => {
+    if (document.body) document.body.inert=true;
+    const result=await window.__flushBeforeProjectSwitch();
+    if (!result.ok && document.body) document.body.inert=false;
+    return result;
   };
   async function switchProjectWithFlush(openFn) {
     const res = await window.__flushBeforeProjectSwitch();
@@ -2527,6 +2610,7 @@
   }
   function nbScheduleSave() {
     const nb = ensureNotebook();
+    const lease = projectLease;
     const revision = ++nbSaveRevision;
     const projectId = state.project?.projectId;
     const current = () => revision === nbSaveRevision && projectId === state.project?.projectId;
@@ -2539,7 +2623,7 @@
     if (nbSaveTimer) clearTimeout(nbSaveTimer);
     nbSaveTimer = setTimeout(() => {
       nbSaveTimer = null;
-      nbExecuteSave(revision, projectId);
+      nbExecuteSave(revision, projectId, lease);
     }, 320);
     nbUpdateAutoSaveHint();
   }
@@ -2599,7 +2683,14 @@
     if (!nbPatchStripCard(slotId)) nbPreserveScroll(renderWbNotebook);
     else nbPatchResults();
   }
-  async function nbUpdateStrip(slotId, patch) {
+  function nbUpdateStrip(slotId, patch) {
+    const task=applyStripUpdate(slotId,patch);
+    wbEdits.add(task);
+    const done=()=>wbEdits.delete(task);
+    task.then(done,done);
+    return task;
+  }
+  async function applyStripUpdate(slotId, patch) {
     const hit = nbFindStrip(slotId);
     if (!hit || !hit.strip.path) return;
     const { blot, strip } = hit;
@@ -2620,7 +2711,7 @@
       if (!nbPatchStripCard(slotId)) nbPreserveScroll(renderWbNotebook);
       else nbPatchResults();
       toast('条带更新失败，已恢复上次结果，请重试');
-      return;
+      return false;
     }
     // Drop stale out-of-order responses so rapid deletes/edits never resurrect old boxes.
     if (!current()) return;
@@ -2645,7 +2736,7 @@
         if (!nbPatchStripCard(slotId)) nbPreserveScroll(renderWbNotebook);
         else nbPatchResults();
         toast('条带预览解码失败，已保留上次结果，请重试');
-        return;
+        return false;
       }
     }
     const commitSwap = () => {
@@ -2683,18 +2774,24 @@
       if ('bgMethod' in patch) strip.bgMethod = patch.bgMethod;
       if ('rollingBallRadius' in patch) strip.rollingBallRadius = Math.max(0, Math.min(500, Number(patch.rollingBallRadius || 0)));
       else if (out.profile?.rollingBallRadius != null) strip.rollingBallRadius = Number(out.profile.rollingBallRadius);
-      if ('customBoxes' in patch) strip.customBoxes = patch.customBoxes;
+      if ('customBoxes' in patch) strip.customBoxes = out.profile?.bands?.map(b => ({cx:b.cx,cy:b.cy})) || patch.customBoxes;
       if ('firstLaneMarker' in patch) strip.firstLaneMarker = !!patch.firstLaneMarker;
       if (patch.resetBoxes || patch.autoDetectBoxes) { strip.customBoxes = null; strip.boxW = null; strip.boxH = null; strip.selectedBoxNum = null; }
       if (Array.isArray(patch.customBoxes) && patch.customBoxes.length === 0) {
         strip.boxW = null; strip.boxH = null; strip.selectedBoxNum = null; strip.markerBandNumbers = [];
-      } else if (patch.rotationDeg != null && out.profile?.quantMethod === 'uniform_box' && Array.isArray(out.profile.bands)) {
+      } else if ((patch.rotationDeg != null || patch.autoStraighten || patch.autoDetectBoxes) && out.profile?.quantMethod === 'uniform_box' && Array.isArray(out.profile.bands)) {
         if (out.profile.bands.length === 0) { strip.customBoxes = []; strip.boxW = null; strip.boxH = null; }
         else { strip.customBoxes = out.profile.bands.map(b => ({ cx: b.cx, cy: b.cy })); }
       }
       if (out.profile?.quantMethod === 'uniform_box' && Array.isArray(out.profile.bands) && out.profile.bands.length > 0) {
         strip.boxW = out.profile.boxW || strip.boxW;
         strip.boxH = out.profile.boxH || strip.boxH;
+      }
+      if (patch.autoStraighten || patch.autoDetectBoxes) {
+        const info = out.profile?.alignment?.parameters;
+        if (info?.reason === 'inconsistent_redetection') toast('旋转后条带不一致，已保留原角度，请手动核对');
+        else if (info?.reason) toast('未找到可信的倾角，已保留当前角度');
+        else if (!info?.correctionDeg) toast('条带接近水平，已保留当前角度');
       }
       if (patch.quantMethod === 'profile_peak' && !('cropRoi' in patch) && !patch.peakRedrawDone && !patch.equalSplitCount && !('boundaries' in patch)) {
         if (!strip.peakRoiConfirmed && !strip._peakRestored) {
@@ -2750,6 +2847,7 @@
           sourceSha256: s.originalSha256 || s.sourceSha256 || s.profile?.originalSha256 || s.profile?.sourceSha256 || '',
           channel: s.channel || s.profile?.channel || '',
           quantMethod: s.profile?.quantMethod || s.quantMethod || 'uniform_box',
+          bgMethod: s.profile?.bgMethod, bgBandPx: s.profile?.bgBandPx,
           rollingBallRadius: normNum(s.rollingBallRadius ?? s.profile?.rollingBallRadius),
           invertLut: !!(s.invertLut ?? s.profile?.invertLut),
           rotationDeg: normNum(s.rotationDeg ?? s.profile?.rotationDeg),
@@ -2867,7 +2965,7 @@
         targets: targetSpecs, saveAsNew,
       });
       if (!out.ok) return toast('未能生成 Prism 图表，请检查条带对齐情况');
-      nb.sentState = {
+      if (!saveAsNew) nb.sentState = {
         digest: nbDataDigest(res),
         firstTableId: out.firstTableId || null,
         firstGraphId: out.firstGraphId || null,
@@ -3019,7 +3117,7 @@
     return strip?.profile?.quantMethod === 'profile_peak' && !!strip.peakDrawMode && !!strip.peakFullRedraw && !!strip.fullPreviewDataURL;
   }
   function nbCardImgSrc(strip) {
-    return nbPeakShowsFull(strip) ? strip.fullPreviewDataURL : strip.previewDataURL;
+    return nbFullBox(strip) || nbPeakShowsFull(strip) ? strip.fullPreviewDataURL : strip.previewDataURL;
   }
   function nbCardDisplayRoi(strip) {
     if (nbPeakShowsFull(strip)) {
@@ -3042,7 +3140,12 @@
     ).join('');
     return `<div class="wb-nb-peak-roi-box" data-nb-peak-roi="${sid}">${handles}<span class="wb-nb-peak-pill" data-nb-peak-pill="${sid}" hidden></span></div>`;
   }
+  // Auto focus changes only the viewport. Manual crop still defines the analysis extent.
+  function nbFullBox(s) {
+    return s?.profile?.quantMethod === 'uniform_box' && s.autoCropped && s.cropRoi && s.fullPreviewDataURL;
+  }
   function nbGetRoi(strip) {
+    if (nbFullBox(strip)) return {x:0, y:0, width:strip.sourceWidth, height:strip.sourceHeight};
     const p = strip?.profile || {};
     const r = p.roi || strip?.cropRoi;
     if (r && r.width > 0 && r.height > 0) return { x: Number(r.x || 0), y: Number(r.y || 0), width: Number(r.width), height: Number(r.height) };
@@ -3082,8 +3185,8 @@
       if (Number(b.number) === Number(origBox.number)) {
         return { number: b.number, cx: dragCx, cy: dragCy, x: dragX0, y: dragY0, width: newW, height: newH };
       }
-      const nx = Math.max(rx, Math.min(rx + rw - newW, Number(b.cx) - newW / 2));
-      const ny = Math.max(ry, Math.min(ry + rh - newH, Number(b.cy) - newH / 2));
+      const nx = Math.max(rx, Math.min(rx + rw - newW, Math.round(Number(b.cx) - newW / 2)));
+      const ny = Math.max(ry, Math.min(ry + rh - newH, Math.round(Number(b.cy) - newH / 2)));
       return { number: b.number, cx: nx + newW / 2, cy: ny + newH / 2, x: nx, y: ny, width: newW, height: newH };
     });
     return { boxW: newW, boxH: newH, boxes };
@@ -3100,6 +3203,10 @@
     const s = hit.strip;
     const z1 = Math.max(1, Math.min(6, Math.round(Number(nextZoom || 1) * 100) / 100));
     let anchor = null;
+    if (nbFullBox(s) && anchorX == null) {
+      const viewport = document.querySelector?.(`[data-nb-card-viewport="${slotId}"]`);
+      if (viewport) { anchorX = viewport.clientWidth/2; anchorY = viewport.clientHeight/2; }
+    }
     if (anchorX != null && anchorY != null && typeof document !== 'undefined') {
       const vp = document.querySelector?.(`[data-nb-card-viewport="${slotId}"]`);
       const world = document.querySelector?.(`[data-nb-card-world="${slotId}"]`);
@@ -3134,7 +3241,13 @@
       world.style.height = `${nextH}px`;
       world.style.transform = '';
       if (vp) {
-        if (z <= 1.001) { vp.scrollLeft = 0; vp.scrollTop = 0; }
+        if (z <= 1.001 && vp.dataset?.focusX) nbCenterFocus(vp);
+        else if (z <= 1.001) { vp.scrollLeft = 0; vp.scrollTop = 0; }
+        else if (anchor && vp.dataset?.focusX) {
+          const r = world.getBoundingClientRect(), v = vp.getBoundingClientRect();
+          vp.scrollLeft += r.left + r.width*anchor.relX - v.left - anchor.vx;
+          vp.scrollTop += r.top + r.height*anchor.relY - v.top - anchor.vy;
+        }
         else if (anchor && vp.clientWidth > 0 && vp.clientHeight > 0) {
           const padL = nextW < vp.clientWidth ? (vp.clientWidth - nextW) / 2 : 0;
           const padT = nextH < vp.clientHeight ? (vp.clientHeight - nextH) / 2 : 0;
@@ -3171,8 +3284,6 @@
         img.style.transform = rotCss;
       }
     }
-    const lbl = document.querySelector?.(`[data-nb-rot-label="${slotId}"]`);
-    if (lbl) lbl.textContent = `${deg.toFixed(1)}°`;
     const inp = document.querySelector?.(`[data-nb-rot-input="${slotId}"]`);
     if (inp && document.activeElement !== inp) inp.value = String(deg);
   }
@@ -3477,6 +3588,7 @@
   function pushRoiUndo() {
     if (!Array.isArray(state.quant.roiUndoStack)) state.quant.roiUndoStack = [];
     state.quant.roiUndoStack.push({
+      woundMethod:state.quant.woundMethod,
       roi: state.roi ? { ...state.roi } : null,
       points: (state.quant.points || []).map(p => ({ ...p })),
       polygonClosed: !!state.quant.polygonClosed,
@@ -3829,6 +3941,7 @@
   }
   function nbPatchStripCard(slotId) {
     if (state.scene !== 'wb' || state.quant.mode !== 'wb' || state.quant.wbLayout === 'legacy') return false;
+    if (nbBoxDrag?.slotId === slotId || nbRightPan?.vp?.dataset?.nbCardViewport === slotId) return true;
     const oldEl = $('stage')?.querySelector?.(`[data-nb-strip="${slotId}"]`);
     if (!oldEl || typeof oldEl.replaceWith !== 'function' || typeof document.createElement !== 'function') return false;
     const nb = ensureNotebook(), blot = nbActiveBlot();
@@ -3867,7 +3980,12 @@
     const toggles = document.querySelectorAll?.('[data-auto-crop-toggle]') || [];
     Array.from(toggles).forEach((el, i) => { el.id = i ? 'nb-auto-crop-toggle-' + i : 'nb-auto-crop-toggle'; });
     const newCardVp = nextEl.querySelector?.(`[data-nb-card-viewport="${slotId}"]`);
-    if (newCardVp && (savedCardSL || savedCardST)) { newCardVp.scrollLeft = savedCardSL; newCardVp.scrollTop = savedCardST; }
+    if (newCardVp && oldCardVp && oldCardVp.dataset.focusX === newCardVp.dataset.focusX &&
+        oldCardVp.dataset.focusY === newCardVp.dataset.focusY && oldCardVp.dataset.baseW === newCardVp.dataset.baseW) {
+      newCardVp.scrollLeft = savedCardSL;
+      newCardVp.scrollTop = savedCardST;
+      newCardVp.dataset.positioned = '1';
+    }
     const newRoiVp = nextEl.querySelector?.(`[data-roi-viewport="${slotId}"]`);
     if (newRoiVp && (savedRoiSL || savedRoiST)) { newRoiVp.scrollLeft = savedRoiSL; newRoiVp.scrollTop = savedRoiST; }
     nbAlignBubblesToImage();
@@ -3886,9 +4004,7 @@
     const rowByLane = new Map((res.rows || []).filter(r => r.blotId === blot.name && r.targetProtein === (strip.proteinName || strip.imageFile || '目的蛋白').trim()).map(r => [Number(r.laneIndex), r]));
     const canRemove = !isInternal || loaded;
     const isRenaming = ensureNotebook().renamingSlotId === strip.slotId;
-    const nameHtml = isRenaming
-      ? `<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input wb-nb-rename-input" id="nb-rename-input" data-nb-rename="${slotId}" value="${esc(strip.proteinName)}">`
-      : `<span class="wb-nb-prot-name" data-nb-dbl-rename="${slotId}" title="双击改名">${esc(strip.proteinName || (isInternal ? '未命名内参' : '未命名目的蛋白'))}</span>`;
+    const renameInput = `<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input wb-nb-rename-input" id="nb-rename-input" data-nb-rename="${slotId}" value="${esc(strip.proteinName)}">`;
     const fileOpts = `<option value="">从项目选择条带图…</option>${images.map(f => `<option value="${esc(f.path)}">${esc(f.path.split('/').pop())}</option>`).join('')}`;
     if (!loaded) {
       return `<div class="wb-nb-strip ${isInternal ? 'is-internal' : 'is-target'}" data-nb-strip="${slotId}">
@@ -3939,15 +4055,19 @@
     const markerCnt = allBands.length - tBands.length;
     const markerBadge = markerCnt > 0 ? `<span class="pill p-neutral">忽略 ${markerCnt} Marker</span>` : '';
     const satCnt = Number(strip.profile?.saturatedBandCount || 0);
-    const satStripBadge = satCnt > 0 ? `<span class="wb-nb-sat-badge">⚠️ ${satCnt} 道过曝</span>` : '';
+    const satStripBadge = satCnt > 0 ? `<span class="wb-nb-sat-badge" title="${esc(allBands.filter(b=>b.saturatedWarning).map(b=>`#${b.number} 饱和 ${(b.saturatedPct*100).toFixed(1)}%`).join(' · '))}">⚠ ${satCnt} 道过曝</span>` : '';
     const laneGoal = Math.max(1, blot.lanes.length || tBands.length || 6);
     const activeDrawerTab = ['geom', 'bg', 'visual', 'crop'].includes(strip.drawerTab) ? strip.drawerTab : 'geom';
     const markerPills = allBands.map(b =>
       `<button type="button" class="wb-nb-marker-pill ${b.isMarker ? 'is-active' : ''}" data-nb-marker="${slotId}|${b.number}">${b.isMarker ? `M (#${b.number})` : `L${b.laneIndex}`}</button>`
     ).join('');
-    const suggRot = Number(strip.profile?.suggestedRotationDeg || 0);
-    const autoStraightBtn = Math.abs(suggRot) >= 0.3
-      ? `<button type="button" class="btn btn-xs wb-nb-straighten-btn" data-nb-auto-straighten="${slotId}|${suggRot}">一键自动拉直（${suggRot > 0 ? '+' : ''}${suggRot.toFixed(1)}°）</button>` : '';
+    const rotationTools = `<span class="wb-inline-angle" role="group" aria-label="旋转角度">
+      <button type="button" data-nb-rot="${slotId}|-0.5" title="逆时针 0.5°">−</button>
+      <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" type="number" step="0.1" min="-360" max="360" data-nb-rot-input="${slotId}" aria-label="旋转角度（度）" value="${Number(strip.rotationDeg || 0)}"><span>°</span>
+      <button type="button" data-nb-rot="${slotId}|0.5" title="顺时针 0.5°">+</button>
+      <button type="button" data-nb-auto-straighten="${slotId}" title="一键自动拉直，低置信度保留原角度">自动摆正</button>
+      <button type="button" data-nb-rot="${slotId}|0" title="角度归零">归零</button>
+    </span>`;
     const visB = Number(strip.visualBrightness ?? 1.0), visC = Number(strip.visualContrast ?? 1.0), visInv = !!strip.visualInvert;
     const visFilter = nbVisualFilterStyle(strip);
     const rbRadius = Math.max(0, Math.min(500, Number(strip.profile?.rollingBallRadius ?? strip.rollingBallRadius ?? 0)));
@@ -3989,12 +4109,8 @@
       ? `${visualBar}
         <div class="wb-nb-marker-bar"><span>点此忽略蛋白 Marker（其余自动从 L1 顺排）：</span>${markerPills}</div>`
       : `<div class="wb-nb-drawer-bar">
-          <span class="work-muted" style="font-size:11.5px">旋转</span>
-          <button type="button" class="btn btn-xs" data-nb-rot="${slotId}|-0.5">−0.5°</button>
-          <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" type="number" step="any" min="-360" max="360" style="width:62px;height:24px" data-nb-rot-input="${slotId}" value="${esc(strip.rotationDeg)}">
-          <button type="button" class="btn btn-xs" data-nb-rot="${slotId}|0.5">+0.5°</button>
-          <button type="button" class="btn btn-xs" data-nb-rot="${slotId}|0">0°</button>
-          ${autoStraightBtn}
+          ${cropBadge}${bitBadge}${rbBadge}${markerBadge}${quickChips}
+          <button type="button" class="btn btn-xs" data-nb-edit-name="${slotId}">改名</button>
           ${modeSeg}
           <button type="button" class="btn btn-xs" data-nb-auto-crop="${slotId}">自动定位</button>
         </div>
@@ -4031,7 +4147,7 @@
     const cZoom = Math.max(1, Math.min(6, Number(strip.cardZoom || 1)));
     const isPeakDrawing = qMethod === 'profile_peak' && !!strip.peakDrawMode;
     const cardHintText = qMethod === 'uniform_box'
-      ? (allBands.length === 0 ? '左键拉第 1 框定大小 · 右键拖画布 · 右键菜单可自动找条带/切换测量方式' : `左键盖章加框（${strip.profile?.boxW || ''}×${strip.profile?.boxH || ''} px）· 拖角改大小 · 右键拖画布/右键菜单`)
+      ? (allBands.length === 0 ? '左键拉第 1 框定大小 · 右键拖画布 · 右键菜单可自动找条带/切换测量方式' : `单击加框 · Option 拖整排 · 拖角改大小 · 右键拖画布/右键菜单`)
       : (isPeakDrawing
           ? '按住左键在条带上直接拉出一个大方框（框住要测的一排条带），松手即生成波峰曲线与分割线'
           : '拖绿色框边角调测区 · 点空白加分割线 · 拖线微调 · 右键拖画布/重画大方框');
@@ -4047,12 +4163,14 @@
       ? `<div class="wb-nb-empty-box-note"><span>当前 0 框 · 在上方图片第 1 条带上按住左键拉出第 1 个框（或右键选择「自动找条带」/「切换测量方式」）。</span></div>`
       : (isPeakDrawing ? `<div class="wb-nb-empty-box-note"><span>请先在上方条带上拉出波峰测区大方框（松手后立即更新本条带的波峰数值与曲线）。</span></div>` : '');
     const roiInfo = nbCardDisplayRoi(strip);
-    const roiAspect = roiInfo.width / Math.max(1, roiInfo.height);
+    const focus = nbFullBox(strip) ? strip.cropRoi : null;
+    const fit = focus || roiInfo;
+    const roiAspect = fit.width / Math.max(1, fit.height);
     const maxCardH = strip.expanded
       ? (qMethod === 'profile_peak' ? 240 : 196)
       : (qMethod === 'profile_peak' ? 160 : (roiAspect >= 4.5 ? 88 : 138));
     const minCardH = qMethod === 'profile_peak' ? 84 : 56;
-    const cardScale = Math.min(820 / Math.max(1, roiInfo.width), maxCardH / Math.max(1, roiInfo.height));
+    const cardScale = Math.min(820 / Math.max(1, fit.width), maxCardH / Math.max(1, fit.height));
     const cardDispW = Math.max(160, Math.round(roiInfo.width * cardScale));
     const cardDispH = Math.max(minCardH, Math.round(roiInfo.height * cardScale));
     const cardWorldW = Math.max(1, Math.round(cardDispW * cZoom));
@@ -4060,19 +4178,23 @@
     const bandStrip = `<div class="wb-nb-band-strip"><div class="wb-nb-bubble-layer">${bubbles}</div></div>`;
     const cardInnerHtml = qMethod === 'uniform_box'
       ? `<div class="wb-nb-strip-img-stage" data-nb-img-stage="${slotId}">
-          <img id="nb-img-${slotId}" draggable="false" src="${strip.previewDataURL}" style="${visFilter}" alt="${esc(strip.proteinName || strip.imageFile)}">${cardBoxOverlay}
+          <img id="nb-img-${slotId}" draggable="false" src="${nbCardImgSrc(strip)}" style="${visFilter}" alt="${esc(strip.proteinName || strip.imageFile)}">${cardBoxOverlay}
         </div>${bubbles ? bandStrip : ''}`
       : `<div class="wb-nb-strip-stage is-in-viewport ${strip.cropRoi && !isPeakDrawing ? '' : 'is-tight'}" data-nb-img-stage="${slotId}" style="position:relative">
           <img id="nb-img-${slotId}" draggable="false" src="${nbCardImgSrc(strip)}" style="${visFilter}" alt="${esc(strip.proteinName || strip.imageFile)}">${isPeakDrawing ? '' : nbStripOverlayHtml(strip)}${nbPeakRoiBoxHtml(strip)}
         </div>${isPeakDrawing ? '' : bandStrip}`;
-    const cardCanvasHtml = `<div class="wb-nb-card-viewport ${qMethod === 'profile_peak' ? 'is-peak-viewport' : ''} ${spaceHeld ? 'is-space-pan' : ''}" data-nb-card-viewport="${slotId}" data-nb-canvas="${slotId}" data-base-w="${cardDispW}" data-base-h="${cardDispH}">
+    const detail = [strip.imageFile, `${tBands.length} 道`, strip.cropRoi ? (NB_BOX_LABELS[strip.boxKind] || '已框选') : '全图',
+      qMethod === 'uniform_box' ? (allBands.length ? `等宽框 ${strip.profile.boxW}×${strip.profile.boxH} px` : '0 框') : '波峰切分',
+      `${strip.bitDepth || 8}-bit`, '点名称换图，更多精修可改名', '按住 Option 拖动整排框'].join(' · ');
+    const cardCanvasHtml = `<div class="wb-nb-card-viewport ${qMethod === 'profile_peak' ? 'is-peak-viewport' : ''} ${spaceHeld ? 'is-space-pan' : ''}" ${focus ? `data-focus-x="${(focus.x+focus.width/2)/roiInfo.width}" data-focus-y="${(focus.y+focus.height/2)/roiInfo.height}"` : ''} data-nb-card-viewport="${slotId}" data-nb-canvas="${slotId}" data-base-w="${cardDispW}" data-base-h="${cardDispH}">
         <div class="wb-nb-card-world" data-nb-card-world="${slotId}" data-base-w="${cardDispW}" data-base-h="${cardDispH}" style="width:${cardWorldW}px;height:${cardWorldH}px">${cardInnerHtml}</div>
       </div>${(qMethod === 'profile_peak' && !isPeakDrawing) ? `<div class="wb-nb-peak-inline-curve"><div class="wb-nb-split-toolbar"><span class="wb-nb-split-hint">点主图或曲线空白处加线 · 拖线微调 · 顶部×/右键/双击/Delete 删线 · 右键主图重画大方框</span><div class="wb-nb-split-actions"><button type="button" class="btn btn-xs" data-nb-equal-split="${slotId}|${laneGoal}">一键按当前 ${laneGoal} 孔均分</button><button type="button" class="btn btn-xs" data-nb-reset-splits="${slotId}">恢复自动分割</button></div></div>${nbStripProfileSvg(strip)}</div>` : ''}`;
     return `<div class="wb-nb-strip ${isInternal ? 'is-internal' : 'is-target'} ${mismatch ? 'is-mismatch' : ''} ${strip.expanded ? 'is-expanded' : ''}" data-nb-strip="${slotId}">
-      <div class="wb-nb-strip-hd">
-        <div class="wb-nb-strip-meta"><span class="wb-nb-role-tag">${roleTag}</span>${nameHtml}${cropBadge}${bitBadge}${rbBadge}${markerBadge}${satStripBadge}${quickChips}
-          <span class="work-muted" style="font-size:11.5px"><button type="button" class="wb-nb-file-trigger" data-nb-open-picker="${slotId}" title="点击更换图片（悬停预览缩略图）">${esc(strip.imageFile)} ▾</button> · ${tBands.length} 道 · <span data-nb-rot-label="${slotId}">${Number(strip.rotationDeg || 0).toFixed(1)}°</span> · ${qMethod === 'uniform_box' ? (allBands.length ? `等宽框 ${strip.profile?.boxW || ''}×${strip.profile?.boxH || ''}` : '0 框') : '波峰切分'}</span></div>
-        <div class="wb-nb-strip-actions">${denomSelect}${hdrZoomGroup}
+      <div class="wb-nb-strip-hd wb-slim">
+        <div class="wb-nb-strip-meta"><span class="wb-nb-role-tag" title="${roleTag}">${isInternal ? '内参' : '目的'}</span>
+          ${isRenaming ? renameInput : `<button class="wb-nb-prot-name wb-nb-file-trigger" type="button" data-nb-open-picker="${slotId}" title="${esc(detail)}">${esc(strip.proteinName || (isInternal ? '内参蛋白' : '目的蛋白'))} ▾</button>`}
+          ${satStripBadge}</div>
+        <div class="wb-nb-strip-actions">${rotationTools}${denomSelect}${hdrZoomGroup}
           <button type="button" class="btn btn-sm" data-nb-toggle-drawer="${slotId}">${strip.expanded ? '收起精修' : '更多精修 ▾'}</button>
           ${canRemove ? `<button type="button" class="btn btn-xs" data-nb-remove-strip="${slotId}" title="移除此条带">×</button>` : ''}</div>
       </div>
@@ -4227,6 +4349,55 @@
         <button type="button" class="btn btn-primary" id="btn-import-wb-pair" data-action="import-wb-pair" ${p.ok ? '' : 'disabled'}>导入 Prism 工作台</button>
       </div></div></div>`;
   }
+  function geometry() {return geometryFor(state.image);}
+  function geometryFor(i) {
+    return i?.imageVersion ? {version:i.imageVersion,sha:i.originalSha256,channel:i.channel,angle:i.previewRotation} : undefined;
+  }
+  function maskKey() {
+    const p=quantParams();
+    return JSON.stringify([imageEpoch,geometry(),currentRoiPayload(),p.mode,p.woundMethod,p.transwellMethod,
+      p.thresholdLow,p.thresholdHigh,p.hueMin,p.hueMax,p.satMin,p.satMax,p.briMin,p.briMax,p.medianRadius,p.minArea,
+      p.darkObjects,p.watershed,p.minSize,p.maxSize,p.minCircularity,p.maxCircularity]);
+  }
+  function needsMask() {
+    const q=state.quant;
+    return q.mode==='if_ihc'||q.mode==='wound'&&q.woundMethod==='threshold'||q.mode==='transwell'&&q.transwellSubMode==='stain_area';
+  }
+  function maskStatus(status) {
+    const q=state.quant;
+    q.maskStatus=status;
+    if (status!=='ready') {
+      q.maskKey=null;
+      q.thresholdMask=q.transwellStainResult=null;
+    } else q.maskKey=maskKey();
+    const btn=document.querySelector?.('[data-action="quant-measure"]');
+    if(btn)btn.disabled=!!rotationJob||!!openingImage||needsMask()&&status!=='ready';
+    patchLiveMaskDom();
+  }
+  async function closePolygon() {
+    const q=state.quant, points=q.points, version=maskKey();
+    if(points.length<3)return;
+    try {
+      const response=await call('image.roi',{kind:'polygon',points:points.map(p=>[p.x,p.y])});
+      if(q.points!==points||maskKey()!==version||rotationJob)return;
+      q.points=response.roi.points.map(([x,y])=>({x,y}));
+      q.polygonRoiId=response.roi.roiId;
+      q.polygonClosed=true;
+      snapshotModeImage();
+    }catch(_){if(q.points===points)q.polygonClosed=false;}
+  }
+  function changeWoundTool(method) {
+    const q=state.quant;
+    if (q.woundMethod!==method) {
+      pushRoiUndo();
+      state.roi=state.dragging=null;
+      q.points=[];q.polygonClosed=false;
+      ++maskReqSeq;clearTimeout(maskDebounceTimer);
+      q.thresholdMask=null;q.maskKey=null;q.maskStatus=null;
+    }
+    q.woundMethod=method;q.tool=method==='polygon'?'polygon':'rect';
+    snapshotModeImage();
+  }
   let maskReqSeq = 0;
   let maskDebounceTimer = null;
   function currentRoiPayload() {
@@ -4304,7 +4475,8 @@
     const q = state.quant;
     if (!state.project || !state.image?.previewDataURL) return null;
     if (q.mode !== 'transwell' || (q.transwellSubMode !== 'stain_area' && !opts.force)) return null;
-    const seq = ++maskReqSeq;
+    const seq = ++maskReqSeq, version=maskKey();
+    maskStatus('pending');
     const imgPathAtCall = state.image.path;
     const payload = {
       hueMin: Number($('tw-hsb-hmin')?.value ?? q.hsbHueMin ?? 170),
@@ -4322,18 +4494,21 @@
       ...currentRoiPayload(),
     };
     try {
-      const res = await request('image.transwell_stain_area', payload);
-      if (seq !== maskReqSeq || state.quant.mode !== 'transwell' || state.image?.path !== imgPathAtCall) return null;
-      if (!res || typeof res !== 'object') return null;
+      const res = await request('image.transwell_stain_area', {...payload,imageGeometry:geometry()});
+      if (seq !== maskReqSeq || version!==maskKey() || state.quant.mode !== 'transwell' || state.image?.path !== imgPathAtCall) return null;
+      if (!res?.maskDataURL) throw Error('无染色掩膜');
       const prevRgb = q.transwellStainResult?.originalRgbDataURL || null;
       q.transwellStainResult = { ...res, originalRgbDataURL: res.originalRgbDataURL || prevRgb };
-      patchLiveMaskDom();
+      maskStatus('ready');
       return q.transwellStainResult;
     } catch (_) {
+      if(seq===maskReqSeq && version===maskKey())maskStatus('failed');
       return null;
     }
   }
   function scheduleTranswellStainRefresh(delayMs = 180) {
+    ++maskReqSeq;
+    maskStatus('pending');
     if (maskDebounceTimer) { clearTimeout(maskDebounceTimer); maskDebounceTimer = null; }
     if (typeof setTimeout !== 'function') return;
     maskDebounceTimer = setTimeout(() => {
@@ -4346,7 +4521,8 @@
     if (!state.project || !state.image?.previewDataURL) return null;
     if (!['wound', 'if_ihc', 'transwell'].includes(q.mode)) return null;
     if (q.mode === 'wound' && q.woundMethod !== 'threshold' && !opts.force) return null;
-    const seq = ++maskReqSeq;
+    const seq = ++maskReqSeq, version=maskKey();
+    maskStatus('pending');
     const modeAtCall = q.mode;
     const imgPathAtCall = state.image.path;
     const maxVal = state.image?.summary?.bitDepth === 16 ? 65535 : 255;
@@ -4368,9 +4544,9 @@
       payload.high = Number.isFinite(high) ? high : maxVal;
     }
     try {
-      const res = await request('image.threshold_mask', payload);
-      if (seq !== maskReqSeq || state.quant.mode !== modeAtCall || state.image?.path !== imgPathAtCall) return null;
-      if (!res || typeof res !== 'object' || !res.maskDataURL) return null;
+      const res = await request('image.threshold_mask', {...payload,imageGeometry:geometry()});
+      if (seq !== maskReqSeq || version!==maskKey() || state.quant.mode !== modeAtCall || state.image?.path !== imgPathAtCall) return null;
+      if (!res?.maskDataURL) throw Error('无掩膜');
       const prevRgb = q.thresholdMask?.originalRgbDataURL || null;
       q.thresholdMask = { ...res, originalRgbDataURL: res.originalRgbDataURL || prevRgb };
       if (autoOtsu) {
@@ -4379,13 +4555,16 @@
         if ($('quant-low')) $('quant-low').value = String(q.thresholdLow);
         if ($('quant-high')) $('quant-high').value = String(q.thresholdHigh);
       }
-      patchLiveMaskDom();
+      maskStatus('ready');
       return q.thresholdMask;
     } catch (_) {
+      if(seq===maskReqSeq && version===maskKey())maskStatus('failed');
       return null;
     }
   }
   function scheduleThresholdMaskRefresh(delayMs = 180) {
+    ++maskReqSeq;
+    maskStatus('pending');
     if (maskDebounceTimer) { clearTimeout(maskDebounceTimer); maskDebounceTimer = null; }
     if (typeof setTimeout !== 'function') return;
     maskDebounceTimer = setTimeout(() => {
@@ -4518,8 +4697,39 @@
     const canSend = rows.length > 0 && !q.sendingNonWb;
     const sendLabel = q.sendingNonWb ? '正在送入 Prism…' : '一键送入 Prism 作图统计 →';
     return `<div class="w1-live-hd"><span>首屏实时结果</span><span class="w1-live-badge">${esc(badge)}</span></div>
+      ${needsMask() && q.maskStatus!=='ready' ? '<strong role="status">'+(q.maskStatus==='failed'?'ImageJ 重算失败，请重调阈值，已暂停记录':'ImageJ 正在重算掩膜…')+'</strong>' : ''}
       <div class="w1-live-grid">${itemsHtml}</div>
+      ${['transwell','if_ihc'].includes(q.mode)?`<label class="work-muted">默认按样本取均值 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" type="checkbox" id="independent-fields" ${q.independentFields?'checked':''}>确认各视野独立</label>`:''}
       <button type="button" class="btn btn-primary btn-sm w1-send-prism-btn" id="btn-nonwb-send-prism" data-action="quant-send-prism" ${canSend ? '' : 'disabled'} title="${rows.length ? '按当前模式主指标同步生成 Prism 数据表、运行统计检验并出图' : '请先完成至少 1 条测量记录'}">${sendLabel}</button>`;
+  }
+  async function confirmWoundMigration(req) {
+    if(req.mode!=='wound'||req.saveAsNew||req.timepoint||!['auto','grouped',undefined].includes(req.tableKind))return true;
+    const lease=state.project.projectSessionId;
+    const preview=await call('prism.table.import_image',{...req,previewMigration:true});
+    if(lease!==state.project?.projectSessionId)return false;
+    const m=preview.migration;
+    if(!m)return true;
+    const dialog=document.createElement('dialog');
+    dialog.id='wound-migration';
+    dialog.className='work-card';
+    dialog.style.cssText='max-width:470px;padding:22px;line-height:1.65;color:var(--text);background:var(--panel);margin:auto';
+    dialog.innerHTML=`<form method="dialog"><h3>将「${esc(preview.tableName)}」扩为多时间分组表？</h3>
+      <p>0 h 仅作基准。每组按样本/视野编号对齐，缺测留空。</p>
+      <p>原表和 ${m.graphIds.length} 张图保留原编号，${m.figureIds.length} 个拼版继续引用。原有 ${m.analysisIds.length} 项分析暂停，旧 P 值清空。请按独立组或重复测量设计重新选择检验。</p>
+      <div class="work-actions"><button class="btn" value="cancel">取消</button>
+      <button class="btn" value="snapshot">另存独立快照</button>
+      <button class="btn btn-primary" value="extend">原位扩展</button></div></form>`;
+    document.body.appendChild(dialog);
+    const choice=await new Promise(resolve=>{
+      dialog.addEventListener('close',()=>resolve(dialog.returnValue),{once:true});
+      dialog.showModal();
+    });
+    dialog.remove();
+    if(lease!==state.project?.projectSessionId||!['extend','snapshot'].includes(choice))return false;
+    req.expectedWorkspaceVersion=preview.workspaceVersion;
+    if(choice==='snapshot'){req.saveAsNew=true;req.replaceExisting=false;}
+    else req.targetTableId=m.tableId;
+    return true;
   }
   async function sendNonWbToPrism(opts = {}) {
     const q = state.quant;
@@ -4530,13 +4740,14 @@
       : (q.mode === 'transwell'
         ? (q.transwellSubMode === 'stain_area' ? 'stain_area_pct' : 'cellCount')
         : (q.ifPrimaryMetric || 'positiveAreaPct'));
-    const req = { mode: q.mode, metric, saveAsNew: !!opts.saveAsNew };
+    const req = { mode: q.mode, metric, independentFields:q.independentFields===true, saveAsNew: !!opts.saveAsNew };
     if (q.mode === 'if_ihc' && (state.image?.channel || q.channel)) {
       req.channel = state.image?.channel || q.channel;
     }
     q.sendingNonWb = true;
     patchLiveMaskDom();
     try {
+      if(!await confirmWoundMigration(req))return;
       const out = await call('image.send_to_prism', req);
       state.scene = 'data';
       state.project = await call('project.summary').catch(() => state.project);
@@ -4580,14 +4791,34 @@
     }
     return `<h3 class="work-title">实时指标</h3>${metricCards}${wbBlotSummaryHtml()}<h3 class="work-title result-table-title">测量结果表 · 直连第 2 步</h3><p class="work-muted">${esc(state.project.roles?.grayRecords || 'gray_records.xlsx')} · 记录先进入项目草稿；第 2 步按相同主指标计算统计。</p>${quantRowsHtml(rows)}`;
   }
-  function renderWB(keepToolbar = false) {
+  function spatialView() {
+    const viewport=$('canvas-viewport'), frame=$('image-frame');
+    if(!viewport?.dataset?.spatialFile || !frame)return null;
+    return {file:viewport.dataset.spatialFile,angle:viewport.dataset.angle,
+      left:viewport.scrollLeft,top:viewport.scrollTop,
+      width:viewport.clientWidth,height:viewport.clientHeight,
+      cx:(viewport.scrollLeft+viewport.clientWidth/2-frame.offsetLeft)/frame.offsetWidth,
+      cy:(viewport.scrollTop+viewport.clientHeight/2-frame.offsetTop)/frame.offsetHeight};
+  }
+  function restoreSpatialView(view) {
+    const vp=$('canvas-viewport'), frame=$('image-frame');
+    if(!vp?.dataset||!frame||state.quant.mode==='wb')return;
+    vp.dataset.spatialFile=JSON.stringify([state.project?.projectSessionId,state.image?.path,state.image?.originalSha256]);
+    vp.dataset.angle=String(state.image?.previewRotation||0);
+    vp.style.overflowAnchor='none';
+    if(!view||view.file!==vp.dataset.spatialFile)return;
+    const stable=view.angle===vp.dataset.angle && vp.clientWidth===view.width && vp.clientHeight===view.height;
+    vp.scrollLeft=stable?view.left:frame.offsetLeft+view.cx*frame.offsetWidth-vp.clientWidth/2;
+    vp.scrollTop=stable?view.top:frame.offsetTop+view.cy*frame.offsetHeight-vp.clientHeight/2;
+  }
+  function renderWB(keepToolbar = false, overlaysOnly = false) {
     if (keepToolbar) cancelDrag();
     if (state.quant.wbLayout !== 'legacy' && state.quant.mode === 'wb') return renderWbNotebook();
     const images = selectFiles(['.png', '.tif', '.tiff', '.jpg', '.jpeg']);
     const image = state.image, geometry = imagePreviewGeometry(), q = state.quant;
     const points = q.points || [], displayPoints = points.map(p => sourcePointToDisplay(p.x, p.y));
     const shownRoi = sourceRectToDisplay(state.roi);
-    const polygon = displayPoints.length >= 2 ? `<svg class="quant-overlay-svg" viewBox="0 ${0} ${geometry.width || 1} ${geometry.height || 1}" preserveAspectRatio="none"><polyline class="roi-polyline-draft" points="${displayPoints.map(p => `${p.x},${p.y}`).join(' ')}"/>${displayPoints.length >= 3 ? `<polygon class="roi-polygon" points="${displayPoints.map(p => `${p.x},${p.y}`).join(' ')}"/>` : ''}</svg>` : '';
+    const polygon = displayPoints.length >= 2 ? `<svg class="quant-overlay-svg" viewBox="0 ${0} ${geometry.width || 1} ${geometry.height || 1}" preserveAspectRatio="none"><polyline class="roi-polyline-draft" points="${displayPoints.map(p => `${p.x},${p.y}`).join(' ')}"/>${q.polygonClosed && displayPoints.length >= 3 ? `<polygon class="roi-polygon" points="${displayPoints.map(p => `${p.x},${p.y}`).join(' ')}"/>` : ''}</svg>` : '';
     const rectOverlay = `<div class="roi-overlay" id="roi-overlay" style="display:${shownRoi ? 'block' : 'none'};left:${geometry.width && shownRoi ? shownRoi.x / geometry.width * 100 : 0}%;top:${geometry.height && shownRoi ? shownRoi.y / geometry.height * 100 : 0}%;width:${geometry.width && shownRoi ? shownRoi.width / geometry.width * 100 : 0}%;height:${geometry.height && shownRoi ? shownRoi.height / geometry.height * 100 : 0}%">${q.mode !== 'wb' && shownRoi ? ['nw','n','ne','e','se','s','sw','w'].map(h => `<span class="roi-handle" data-roi-handle="${h}" aria-label="调整测区大小"></span>`).join('') : ''}</div>`;
     const highlight = '<div class="peak-highlight" id="peak-highlight" style="display:none"></div>';
     const markers = (q.mode === 'transwell' && q.transwellSubMode === 'stain_area') ? '' : state.transwellMarkers.map(marker => { const p = sourcePointToDisplay(marker.x, marker.y); return `<span class="cell-marker ${marker.kind === 'manual-add' ? 'is-manual' : ''} ${marker.excluded ? 'is-deleted' : ''}" style="left:${geometry.width ? p.x / geometry.width * 100 : 0}%;top:${geometry.height ? p.y / geometry.height * 100 : 0}%">${marker.excluded ? '×' : marker.kind === 'manual-add' ? '+' : ''}</span>`; }).join('');
@@ -4639,10 +4870,29 @@
         </div>
       </div>`;
     })();
+    const view=spatialView();
+    if(overlaysOnly && q.mode!=='wb' && view && $('image-frame')?.isConnected) {
+      const frame=$('image-frame');
+      for(const node of [...frame.children]){
+        if(!['wb-image','threshold-mask-img'].includes(node.id))node.remove();
+      }
+      frame.insertAdjacentHTML('beforeend',rectOverlay+highlight+polygon+markers+scaleLineSvg);
+      $('scale-line-popover')?.remove();
+      if(scalePopoverHtml)$('canvas-viewport').parentElement.insertAdjacentHTML('beforeend',scalePopoverHtml);
+      if($('btn-roi-undo'))$('btn-roi-undo').disabled=!q.roiUndoStack?.length;
+      if($('btn-roi-reset'))$('btn-roi-reset').disabled=!state.roi&&!points.length;
+      const results=document.querySelector('.is-spatial-result');
+      if(results)results.innerHTML=measurementResults();
+      const cue=document.querySelector('.ps5-roi-cue-inline span:last-child');
+      if(cue)cue.textContent=(shownRoi?'测区 '+shownRoi.width+'×'+shownRoi.height+' px':'未框选时按整图或多边形测算')+' · '+Number(q.rotationDeg).toFixed(1)+'°';
+      patchLiveMaskDom();
+      restoreSpatialView(view);
+      return;
+    }
     const previewFilterStyle = nonWbPreviewFilterStyle();
     const rotOn = Math.abs(Number(q.rotationDeg || 0)) > 1e-6;
     const zoomPctLabel = q.zoomScale && Math.abs(Number(q.zoomScale) - 1) > 0.02 ? `缩放 ${Math.round(Number(q.zoomScale) * 100)}%` : '缩放';
-    const preview = image?.previewDataURL ? `<div class="img-canvas-mat"><div class="canvas-hud"><div class="canvas-tools">
+    const preview = image?.previewDataURL ? `<div class="img-canvas-mat" style="position:relative"><div class="canvas-hud"><div class="canvas-tools">
       <button class="tool-btn ${q.tool === 'rect' ? 'is-active' : ''}" data-quant-tool="rect">▭ 选框</button>
       <button class="tool-btn ${q.tool === 'polygon' ? 'is-active' : ''}" data-quant-tool="polygon">⌁ 多边形</button>
       ${q.mode === 'transwell' && q.transwellSubMode !== 'stain_area' ? `<button class="tool-btn ${q.tool === 'add-point' ? 'is-active' : ''}" data-quant-tool="add-point">+ 补点</button><button class="tool-btn ${q.tool === 'del-point' ? 'is-active' : ''}" data-quant-tool="del-point">× 删误判</button>` : ''}
@@ -4676,7 +4926,7 @@
         </div>
       </div>
       <span class="canvas-status" id="rotation-status">原图只读 · ${esc(image.channel || q.channel)}</span></div>
-      <div class="canvas-viewport" id="canvas-viewport" style="position:relative"><div class="image-frame ${q.alignGrid ? 'show-align-grid' : ''}" id="image-frame" data-tool="${esc(q.tool)}"><img id="wb-image" draggable="false" src="${imgDisplaySrc}" style="${previewFilterStyle}" alt="${esc(image.path || '项目图像')}">${maskOverlay}${rectOverlay}${highlight}${polygon}${markers}${scaleLineSvg}</div>${scalePopoverHtml}</div></div>` : (q.mode !== 'wb' ? modeEmptyCard : `<div class="img-canvas-mat"><div class="canvas-viewport"><div class="error-line">${esc(image?.previewError?.message || '选择项目内 PNG、TIFF 或 JPG 图像；原图只读。')}</div></div></div>`);
+      <div class="canvas-viewport" id="canvas-viewport" style="position:relative"><div class="image-frame ${q.alignGrid ? 'show-align-grid' : ''}" id="image-frame" data-tool="${esc(q.tool)}"><img id="wb-image" draggable="false" src="${imgDisplaySrc}" style="${previewFilterStyle}" alt="${esc(image.path || '项目图像')}">${maskOverlay}${rectOverlay}${highlight}${polygon}${markers}${scaleLineSvg}</div></div>${scalePopoverHtml}</div>` : (q.mode !== 'wb' ? modeEmptyCard : `<div class="img-canvas-mat"><div class="canvas-viewport"><div class="error-line">${esc(image?.previewError?.message || '选择项目内 PNG、TIFF 或 JPG 图像；原图只读。')}</div></div></div>`);
     const modeTabLabels = { wb: 'WB', wound: '划痕', transwell: 'Transwell', if_ihc: 'IF-IHC' };
     const modeTabs = Object.keys(modeTabLabels).map(mode => `<button class="mode-btn ${q.mode === mode ? 'is-active' : ''}" data-quant-mode="${mode}">${modeTabLabels[mode]}</button>`).join('');
     const wbMode = `<div class="mode-seg wb-mode-tabs"><button class="mode-btn ${q.wbMode === 'batch' ? 'is-active' : ''}" data-wb-measure-mode="batch">波峰批量测多条带</button><button class="mode-btn ${q.wbMode === 'single' ? 'is-active' : ''}" data-wb-measure-mode="single">单框精测</button><button class="mode-btn" type="button" data-action="nb-back-notebook">← 返回一页式记录本</button></div>`;
@@ -4792,7 +5042,7 @@
       ${advTriggerBar}
       ${advPopoversHtml}
       <div class="work-actions" style="margin-top:8px;flex-wrap:wrap">
-        <button class="btn btn-primary btn-sm" data-action="quant-measure" ${image?.previewDataURL ? '' : 'disabled'}>${q.mode === 'wound' ? '计算划痕面积与愈合率' : q.mode === 'transwell' ? (q.transwellSubMode === 'stain_area' ? '保存结晶紫面积 %' : '保存当前视野计数') : '测量 ROI 并追加记录'}</button>
+        <button class="btn btn-primary btn-sm" data-action="quant-measure" ${image?.previewDataURL && (!needsMask() || q.maskStatus==='ready') ? '' : 'disabled'}>${q.mode === 'wound' ? '计算划痕面积与愈合率' : q.mode === 'transwell' ? (q.transwellSubMode === 'stain_area' ? '保存结晶紫面积 %' : '保存当前视野计数') : '测量 ROI 并追加记录'}</button>
         ${q.mode === 'transwell' && q.transwellSubMode === 'stain_area' ? '<button class="btn btn-sm" id="btn-tw-hsb-refresh" data-action="tw-hsb-refresh" ' + (image?.previewDataURL ? '' : 'disabled') + '>刷新 HSB 掩膜</button>' : (q.mode === 'transwell' ? '<button class="btn btn-sm" data-action="quant-auto-count" ' + (image?.previewDataURL ? '' : 'disabled') + '>ImageJ 一键数细胞</button>' : '')}
       </div>
       <div class="w1-live-card" id="w1-live-card">${nonWbLiveCardInnerHtml()}</div>
@@ -4818,7 +5068,7 @@
       <div class="quant-meta-bar"><label class="meta-field">图像 ${fileSelect('wb-image-select', images, image?.path || '', 'image-select', nonWb ? '— 请选择图片 —' : '')}</label><button class="btn btn-sm" data-action="import-images">导入图片…</button><label class="meta-field">分组 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-group" value="${esc(q.group)}"></label><label class="meta-field">样本/视野 <input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="work-input" id="quant-sample" value="${esc(q.sample)}"></label>${timepointField}<label class="meta-field">通道 <select id="quant-channel" class="work-select">${options(['gray','r','g','b'], q.channel, {gray:'灰阶',r:'R',g:'G',b:'B'})}</select></label></div>${wbBlotBar}
       <div class="image-layout${nonWb ? ' is-side-by-side' : ''}"><section class="work-card image-work-card${nonWb ? ' is-spatial-slim' : ''}">${nonWb ? '' : `<div class="work-row"><div><h2 class="work-title">${modeLabels[q.mode]}</h2><p class="work-muted">${esc(image?.path || '尚未选择')} · 原图 SHA-256 ${esc(image?.originalSha256 || '—')}</p></div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${wbMode}</div></div>`}${preview}
         ${spatialSingleCue}
-        ${q.mode === 'wb' && q.wbMode === 'single' ? `<div class="quant-param-grid">${params}</div><div class="work-actions"><button class="btn btn-primary" data-action="quant-measure" ${image?.previewDataURL ? '' : 'disabled'}>单框精测并追加记录</button></div>` : ''}
+        ${q.mode === 'wb' && q.wbMode === 'single' ? `<div class="quant-param-grid">${params}</div><div class="work-actions"><button class="btn btn-primary" data-action="quant-measure" ${image?.previewDataURL && (!needsMask() || q.maskStatus==='ready') ? '' : 'disabled'}>单框精测并追加记录</button></div>` : ''}
         ${nonWb ? '' : `<div class="status-line">拖动画布创建大选框；当前图像为从原图一次性派生的 ${Number(q.rotationDeg).toFixed(1)}° 预览。${esc(image?.precisionLimit || '')}</div>`}</section>
       ${nonWb ? `<div class="spatial-right-pane" id="spatial-right-pane">${sideParamsPanel}<section class="work-card result-work-card is-spatial-result">${measurementResults()}</section></div>` : `${sideParamsPanel}${profileControls}<section class="work-card result-work-card">${measurementResults()}</section>`}</div>${wbConflictModalHtml()}${wbPairModalHtml()}</div>`;
     // Keep the live stepper and any text being typed during the RPC.
@@ -4837,6 +5087,7 @@
       if (stage.firstElementChild) stage.firstElementChild.scrollTop = top;
     }
     setupImageDrag();
+    restoreSpatialView(view);
     showRotation();
     updatePeakHighlight(inBatchMode() ? q.activePeak : null);
     syncWriteButton();
@@ -4859,7 +5110,7 @@
       }).join('')}</tr>`).join('')}
       </tbody></table></div>`;
   }
-  const prism = window.createPrism({state, beginDrag, call, esc, $, render, showError, errorText, configureStats, toast, onShellChange: updateShell});
+  const prism = window.createPrism({state, beginDrag, call, confirmWoundMigration, esc, $, render, showError, errorText, configureStats, toast, onShellChange: updateShell});
   const cck8 = typeof window.createCck8Controller === 'function' ? window.createCck8Controller({
     call,
     request,
@@ -4867,7 +5118,7 @@
     toast,
     showError,
     isNative: () => Boolean(typeof window !== 'undefined' && window.webkit?.messageHandlers?.labarchive),
-    getProjectKey: () => state.project?.projectPath || state.project?.projectId || '',
+    getProjectKey: () => state.project?.projectSessionId || state.project?.projectPath || state.project?.projectId || '',
     getProjectId: () => state.project?.projectId || '',
     onProjectUpdated: proj => { if (proj?.projectId) { state.project = proj; state.files = proj.files || state.files; } },
     openPrismResult: async out => {
@@ -4879,7 +5130,7 @@
         const detail = out.partialError || out.graphError || out.analysisError || '请检查表格数据后重试';
         toast(`已建数据表，但统计/绘图失败：${detail}`);
       } else {
-        toast(`已生成 Prism 数据表与图表：${out.tableName || 'CCK-8'}`);
+        toast(`${out.skipped?'已跳过重复来源':out.reused?'已原位更新 Prism 表图':'已生成 Prism 数据表与图表'}：${out.tableName || 'CCK-8'}`);
       }
     },
   }) : null;
@@ -5007,8 +5258,8 @@
     releaseDrawerFocus(bg, opts.restoreFocus !== false);
   }
   const updaterState = {
-    currentVersion: '0.8.4',
-    build: '54',
+    currentVersion: '0.8.5',
+    build: '58',
     prefs: { autoCheckOnLaunch: true, skippedVersion: '', lastCheckedAt: null, lastKnownVersion: '' },
     lastCheck: null,
     phase: 'idle', // idle | checking | available | current | downloading | verifying | installing | offline | error
@@ -5568,6 +5819,9 @@
             await request('cloud.webdav.configure',{forget:true});
             message = '已移除配置与本机凭据';
           } else if (op === 'preview' || op === 'sync') {
+            const flush=await window.__flushBeforeProjectSwitch();
+            if (!flush.ok) throw Error(flush.error);
+            if (op==='sync') document.body.inert=true;
             const result = op === 'preview' ? await request('cloud.webdav.preview',{mode:mode.value})
               : await request('cloud.webdav.sync',{mode:mode.value,token});
             const labels = {push:'上传',pull:'下载',conflict:'另存冲突副本',skip:'跳过'};
@@ -5594,11 +5848,12 @@
               message = '同步完成。\n' + lines;
             }
           }
+          document.body.inert=false;
           await cloudStatus(panel);
           const nextOut = panel.querySelector('pre');
           if (nextOut) nextOut.textContent = message;
         } catch (error) { reset(); if (out) out.textContent = sanitizeCloudErrorMessage(error); }
-        finally { panel.inert = false; }
+        finally { panel.inert = false;document.body.inert=false; }
       };
     } catch (error) {
       badge.classList?.toggle('is-warn', true);
@@ -5634,6 +5889,11 @@
     const img = $('wb-image');
     if (!frame || !img) return;
     applyImageZoom();
+    const refreshOverlay=()=>{
+      if(!frame.isConnected || state.scene!=='wb')return;
+      if(state.quant.mode==='wb')render();
+      else renderWB(false,true);
+    };
     const imagePoint = event => {
       const rect = img.getBoundingClientRect();
       const geometry = imagePreviewGeometry();
@@ -5730,7 +5990,7 @@
         const len = Math.hypot(x2 - x1, y2 - y1);
         if (len < 3) {
           state.quant.scaleLine = null;
-          render();
+          refreshOverlay();
           toast('请拖动至少 3 px 以量取显微镜标尺');
           return;
         }
@@ -5739,8 +5999,8 @@
           knownLength: state.quant.scaleLine?.knownLength ?? 100,
           unit: state.quant.scaleLine?.unit || 'um',
         };
-        render();
-        setTimeout(() => $('scale-known-length')?.focus?.(), 20);
+        refreshOverlay();
+        setTimeout(() => $('scale-known-length')?.focus?.({preventScroll:true}), 20);
         return;
       }
       if (drag.resizeHandle) {
@@ -5752,7 +6012,7 @@
           if (epoch !== imageEpoch || rotationJob) return;
           state.roi = drag.nextRoi;
           snapshotModeImage();
-          render();
+          refreshOverlay();
           if (state.quant.mode === 'if_ihc' || (state.quant.mode === 'wound' && state.quant.woundMethod === 'threshold')) {
             scheduleThresholdMaskRefresh(60);
           } else if (state.quant.mode === 'transwell' && state.quant.transwellSubMode === 'stain_area') {
@@ -5780,7 +6040,11 @@
       pushRoiUndo();
       try { await call('image.roi', roi);
         if (epoch !== imageEpoch || rotationJob) return;
-        state.roi = roi; snapshotModeImage(); render(); await refreshProfile(); render();
+        state.roi = roi;
+        if(needsMask())maskStatus('pending');
+        snapshotModeImage();
+        if(state.quant.mode==='wb'){render(); await refreshProfile(); render();}
+        else refreshOverlay();
         if (state.quant.mode === 'if_ihc' || (state.quant.mode === 'wound' && state.quant.woundMethod === 'threshold')) {
           scheduleThresholdMaskRefresh(60);
         } else if (state.quant.mode === 'transwell' && state.quant.transwellSubMode === 'stain_area') {
@@ -5790,20 +6054,20 @@
     });
     frame.addEventListener('click', async event => {
       if (rotationJob || openingImage) return;
-      if (state.quant.mode === 'wound' && (state.quant.tool === 'polygon' || state.quant.woundMethod === 'polygon')) {
+      if (state.quant.mode === 'wound' && state.quant.tool === 'polygon') {
         const point = imagePoint(event);
         if (!point) return;
         const prior = state.quant.points || [];
         if (prior.length >= 3 && Math.hypot(point.x - prior[0].x, point.y - prior[0].y) <= 3) {
-          state.quant.polygonClosed = true;
-          try { await call('image.roi', { kind: 'polygon', points: prior.map(p => [p.x, p.y]) }); } catch (_) {}
+          await closePolygon();
         } else {
           pushRoiUndo();
+          state.quant.polygonRoiId=null;
           state.quant.points = [...prior, { x: point.x, y: point.y }];
           state.quant.polygonClosed = false;
           snapshotModeImage();
         }
-        render();
+        refreshOverlay();
         return;
       }
       if (state.quant.mode === 'transwell' && ['add-point', 'del-point'].includes(state.quant.tool)) {
@@ -5812,7 +6076,9 @@
         if (!point) return;
         const actionName = state.quant.tool === 'del-point' || event.button === 2 ? 'delete' : 'add';
         try {
+          const version=maskKey();
           const out = await call('measurement.point', { action: actionName, x: point.x, y: point.y });
+          if(version!==maskKey() || rotationJob)return;
           state.transwellMarkers = out.markers || [];
           state.quant.transwellMeta = {
             ...(state.quant.transwellMeta || {}),
@@ -5825,7 +6091,7 @@
             densityPerMm2: out.densityPerMm2,
             densityPer10kPx: out.densityPer10kPx,
           };
-          render();
+          refreshOverlay();
         } catch (_) {}
       }
     });
@@ -5833,9 +6099,8 @@
       if (rotationJob || openingImage) return;
       if (state.quant.mode !== 'wound' || state.quant.points.length < 3) return;
       event.preventDefault();
-      state.quant.polygonClosed = true;
-      try { await call('image.roi', { kind: 'polygon', points: state.quant.points.map(p => [p.x, p.y]) }); } catch (_) {}
-      render();
+      await closePolygon();
+      refreshOverlay();
     });
     frame.addEventListener('contextmenu', async event => {
       if (rotationJob || openingImage) return;
@@ -5844,9 +6109,11 @@
       const point = imagePoint(event);
       if (!point) return;
       try {
+        const version=maskKey();
         const out = await call('measurement.point', { action: 'delete', x: point.x, y: point.y });
+        if(version!==maskKey() || rotationJob)return;
         state.transwellMarkers = out.markers || [];
-        render();
+        refreshOverlay();
       } catch (_) {}
     });
   }
@@ -5943,7 +6210,7 @@
   }
   function quantParams() {
     const q = state.quant;
-    const params = { mode: q.mode, group: $('quant-group')?.value || q.group,
+    const params = { imageGeometry:geometry(), mode: q.mode, group: $('quant-group')?.value || q.group,
       sample: $('quant-sample')?.value || q.sample,
       timepoint: q.mode === 'wound' ? ($('quant-timepoint')?.value || q.timepoint) : '',
       thresholdLow: Number($('quant-low')?.value ?? q.thresholdLow),
@@ -5954,7 +6221,10 @@
       referenceValue: $('quant-reference')?.value ?? q.referenceValue };
     if (q.mode === 'wound') {
       params.woundMethod = $('quant-wound-method')?.value || q.woundMethod;
-      if (params.woundMethod === 'polygon') params.points = q.points.map(p => [p.x, p.y]);
+      if (params.woundMethod === 'polygon') {
+        params.kind='polygon';params.roiId=q.polygonRoiId;params.polygonClosed=q.polygonClosed===true;
+        params.points=q.points.map(p=>[p.x,p.y]);
+      }
     } else if (q.mode === 'transwell' && q.transwellSubMode === 'stain_area') {
       params.transwellMethod = 'stain_area_pct';
       params.metric = 'stain_area_pct';
@@ -5984,7 +6254,7 @@
       params.width = state.image?.summary?.width || 1;
       params.height = state.image?.summary?.height || 1;
       params.kind = 'rectangle';
-    } else if (state.roi && q.mode !== 'transwell') {
+    } else if (state.roi && q.mode !== 'transwell' && !params.points) {
       Object.assign(params, state.roi, { kind: 'rectangle' });
     }
     return params;
@@ -6014,6 +6284,12 @@
       const stack = state.quant.roiUndoStack || [];
       if (!stack.length) return;
       const prev = stack.pop();
+      if (prev.woundMethod && state.quant.mode==='wound') {
+        ++maskReqSeq;
+        state.quant.woundMethod=prev.woundMethod;
+        state.quant.tool=prev.woundMethod==='polygon'?'polygon':'rect';
+        state.quant.thresholdMask=null;
+      }
       state.roi = prev.roi ? { ...prev.roi } : null;
       state.quant.points = (prev.points || []).map(p => ({ ...p }));
       state.quant.polygonClosed = !!prev.polygonClosed;
@@ -6242,8 +6518,14 @@
     if (action === 'clear-reference') { setReference(null); if (state.scene === 'wb' && state.quant.profile) render(); return; }
     if (action === 'quant-measure') {
       if (rotationJob || openingImage) return toast('请等待图像更新完成');
+      if (needsMask() && (state.quant.maskStatus!=='ready'||state.quant.maskKey!==maskKey())) {
+        toast('请等待 ImageJ 重算，失败时请重新调整阈值');return;
+      }
       const p = quantParams();
+      if(p.points&&!p.polygonClosed)return toast('请点击首点闭合多边形');
+      const version=maskKey();
       const out = await call('image.measure', p);
+      if(version!==maskKey())return;
       state.lastMeasurement = out.measurement || {};
       state.wbGrid = out.grid;
       state.stats = out.stats;
@@ -6296,13 +6578,15 @@
     if (action === 'quant-auto-count') {
       if (rotationJob || openingImage) return;
       const p = quantParams();
+      const version=maskKey();
       const out = await call('image.particles', {
-        low: p.thresholdLow, high: p.thresholdHigh,
+        low: p.thresholdLow, high: p.thresholdHigh, darkObjects:p.darkObjects,
         minSize: p.minSize, maxSize: p.maxSize,
         watershed: p.watershed, excludeEdges: p.excludeEdges,
         minCircularity: p.minCircularity, maxCircularity: p.maxCircularity,
         ...(p.roi ? { roi: p.roi } : { fullImage: true }),
       });
+      if(version!==maskKey() || rotationJob)return;
       state.transwellMarkers = out.markers || [];
       state.quant.transwellMeta = {
         automaticCount: out.automaticCount,
@@ -6337,8 +6621,7 @@
       if (rotationJob || openingImage || !state.image?.previewDataURL) return;
       const q = state.quant;
       if (q.mode === 'wound') {
-        q.woundMethod = 'threshold';
-        q.tool = 'rect';
+        changeWoundTool('threshold');
         q.showThresholdMask = true;
         render();
         const mask = await refreshThresholdMask({ autoOtsu: true, force: true });
@@ -6347,13 +6630,15 @@
       }
       if (q.mode === 'transwell') {
         const p = quantParams();
-        const out = await call('image.particles', {
+        const version=maskKey();
+      const out = await call('image.particles', {
           autoOtsu: true, darkObjects: !q.transwellBrightCells,
           minSize: p.minSize, maxSize: p.maxSize,
           watershed: p.watershed, excludeEdges: p.excludeEdges,
           minCircularity: p.minCircularity, maxCircularity: p.maxCircularity,
           ...(p.roi ? { roi: p.roi } : { fullImage: true }),
         });
+        if(version!==maskKey() || rotationJob)return;
         if (out.low != null) q.thresholdLow = Math.round(Number(out.low));
         if (out.high != null) q.thresholdHigh = Math.round(Number(out.high));
         state.transwellMarkers = out.markers || [];
@@ -6495,6 +6780,10 @@
           } else render();
         }
       }
+      return;
+    }
+    if (action === 'save-draft' && projectLease.projectSessionId) {
+      if ((await window.__flushBeforeProjectSwitch()).ok) toast('已保存项目草稿');
       return;
     }
     if (action === 'save-draft') { const res = await call('files.save_draft'); state.project = await call('project.summary'); render(); toast(`已保存 ${res.files.length} 个工作站草稿`); return; }
@@ -6716,8 +7005,7 @@
         editBandInput(el, !composing);
       }
       else if (el.id === 'quant-wound-method') {
-        state.quant.woundMethod = el.value;
-        state.quant.tool = el.value === 'polygon' ? 'polygon' : 'rect';
+        changeWoundTool(el.value);
         render();
         if (el.value === 'threshold') refreshThresholdMask({ force: true }).catch(() => {});
       }
@@ -7045,16 +7333,15 @@
     }
     const nbAutoStr = event.target.closest('[data-nb-auto-straighten]');
     if (nbAutoStr) {
-      const [sid, rawDeg] = nbAutoStr.dataset.nbAutoStraighten.split('|');
-      const hit = nbFindStrip(sid), d = Number(rawDeg || 0);
-      if (hit && Number.isFinite(d)) {
-        nbPushUndo('auto-straighten');
-        const base = nbRotPending.get(sid)?.targetDeg ?? Number(hit.strip.rotationDeg || 0);
-        const nextA = Math.round((base + d) * 100) / 100;
-        nbScheduleRotate(sid, nextA, 180);
-      }
+      const sid = nbAutoStr.dataset.nbAutoStraighten;
+      clearTimeout(nbRotPending.get(sid)?.timer);
+      nbRotPending.delete(sid);
+      nbPushUndo('auto-straighten');
+      await nbUpdateStrip(sid, { autoStraighten: true });
       return;
     }
+    const editName = event.target.closest?.('[data-nb-edit-name]');
+    if (editName) { ensureNotebook().renamingSlotId = editName.dataset.nbEditName; render(); return; }
     const svgCopyBtn = event.target.closest?.('[data-nb-svg-copy]');
     if (svgCopyBtn) {
       nbCloseCtxMenu();
@@ -7372,7 +7659,13 @@
       closeStep1Pop(false);
       const prevMode = state.quant.mode;
       const nextMode = mode.dataset.quantMode;
-      if (prevMode !== nextMode) snapshotModeImage(prevMode);
+      if (prevMode !== nextMode) {
+        snapshotModeImage(prevMode);
+        state.quant.independentFields=false;
+      }
+      ++maskReqSeq; clearTimeout(maskDebounceTimer);
+      state.quant.transwellStainResult=null;
+      state.quant.maskKey=state.quant.maskStatus=null;
       state.quant.mode = nextMode;
       state.quant.thresholdMask = null;
       profileMetadata(); state.quant.profile = null; state.quant.profileRequestSeq++; state.quant.scanning = false;
@@ -7380,6 +7673,18 @@
         restoreModeImage('wb');
       } else {
         restoreModeImage(nextMode);
+        if(state.image && prevMode!==nextMode){
+          const old=state.image, epoch=++imageEpoch;
+          try {
+            const next=await call('image.open',{path:old.path,channel:old.channel,
+              rotationDeg:old.previewRotation,padColor:old.padColor});
+            if(epoch!==imageEpoch||state.quant.mode!==nextMode)return;
+            if(old.originalSha256!==next.originalSha256){
+              state.roi=null;state.quant.points=[];state.quant.polygonClosed=false;state.quant.roiUndoStack=[];
+            }
+            state.image=next;state.transwellMarkers=[];state.quant.transwellMeta=null;
+          }catch(_){if(epoch===imageEpoch)state.image=null;}
+        }
       }
       state.quant.tool = nextMode === 'wound' ? (state.quant.woundMethod === 'threshold' ? 'rect' : 'polygon') : 'rect';
       render();
@@ -7393,6 +7698,7 @@
       }
       return;
     }
+    if (event.target.id==='independent-fields') {state.quant.independentFields=event.target.checked;return;}
     const tool = event.target.closest('[data-quant-tool]'); if (tool) {
       const nextTool = tool.dataset.quantTool;
       if (nextTool === 'scale-line') closeStep1Pop(false);
@@ -7403,7 +7709,7 @@
         toast('请在左图显微镜标尺上按住左键拖出一条直线');
       }
       if (state.quant.mode === 'wound' && (state.quant.tool === 'polygon' || state.quant.tool === 'rect')) {
-        state.quant.woundMethod = state.quant.tool === 'polygon' ? 'polygon' : 'threshold';
+        changeWoundTool(state.quant.tool === 'polygon' ? 'polygon' : 'threshold');
       }
       render();
       if (state.quant.mode === 'wound' && state.quant.woundMethod === 'threshold' && state.image?.previewDataURL) {
@@ -8011,7 +8317,7 @@
       }
       return;
     }
-    // 2. Drag inside box (moves ONLY this single box; Shift+drag rigid moveAll removed).
+    // Alt/Option translates the whole row, with one shared image-bound delta.
     const boxHit = event.target.closest?.('[data-nb-box-drag]');
     if (boxHit && !event.target.closest?.('[data-nb-box-del]') && event.button === 0) {
       const sid = boxHit.dataset.nbSlot, num = Number(boxHit.dataset.nbBoxDrag);
@@ -8036,7 +8342,7 @@
       })) {
         const pt0 = nbBoxStagePoint(ov, hit.strip, event.clientX, event.clientY);
         nbBoxDrag = {
-          mode: 'moveOne', pointerId: event.pointerId, slotId: sid, ov, num,
+          mode: 'moveOne', all: event.altKey, pointerId: event.pointerId, slotId: sid, ov, num,
           startPt: pt0, bgPx: Number(hit.strip.profile?.bgBandPx || hit.strip.bgBandPx || 8),
           origBoxes: boxBands.map(b => ({ number: b.number, cx: Number(b.cx), cy: Number(b.cy), x: Number(b.box.x), y: Number(b.box.y), width: Number(b.box.width), height: Number(b.box.height) })),
           lastBoxes: null, moved: false,
@@ -8077,14 +8383,16 @@
           if (!d) return;
           nbHideStampGhost(d.ov, d.slotId);
           const h2 = nbFindStrip(d.slotId);
-          if (completed && h2?.strip?.profile) {
+          if (completed && !d.panned && h2?.strip?.profile) {
             nbPushUndo('stamp-box');
             const next = [...(h2.strip.profile.bands || []).map(b => ({ cx: b.cx, cy: b.cy })), { cx: d.cx, cy: d.cy }].sort((a, b) => a.cx - b.cx);
             nbApplyOptimisticBoxes(d.slotId, next, d.bw, d.bh);
             void nbUpdateStrip(d.slotId, { quantMethod: 'uniform_box', boxW: d.bw, boxH: d.bh, customBoxes: next });
           }
         })) {
-          nbBoxDrag = { mode: 'stamp', pointerId: event.pointerId, slotId: sid, ov: boxOv, bw, bh, bgPx, cx: pt0.x, cy: pt0.y };
+          const vp = boxOv.closest?.('[data-nb-card-viewport]');
+          nbBoxDrag = { mode: 'stamp', pan: nbFullBox(hit.strip) && vp, startX:event.clientX, startY:event.clientY,
+            sl:vp?.scrollLeft, st:vp?.scrollTop, pointerId: event.pointerId, slotId: sid, ov: boxOv, bw, bh, bgPx, cx: pt0.x, cy: pt0.y };
           nbPaintStampGhost(boxOv, hit.strip, pt0.x, pt0.y, bw, bh, bgPx, `L${curBands.length + 1}`);
         }
       }
@@ -8280,6 +8588,13 @@
         d.curBox = { x: x0, y: y0, width: wPx, height: hPx };
         if (wPx >= 2 && hPx >= 2) nbPaintStampGhost(d.ov, hit.strip, x0 + wPx / 2, y0 + hPx / 2, Math.max(2, wPx), Math.max(2, hPx), d.bgPx, `${wPx} × ${hPx} px`);
       } else if (d.mode === 'stamp') {
+        if (d.pan && (d.panned || Math.hypot(event.clientX-d.startX,event.clientY-d.startY) >= 4)) {
+          d.panned = true;
+          nbHideStampGhost(d.ov,d.slotId);
+          d.pan.scrollLeft = d.sl + d.startX-event.clientX;
+          d.pan.scrollTop = d.st + d.startY-event.clientY;
+          return;
+        }
         d.cx = pt.x; d.cy = pt.y;
         nbPaintStampGhost(d.ov, hit.strip, pt.x, pt.y, d.bw, d.bh, d.bgPx, `L${(hit.strip.profile?.bands?.length || 0) + 1}`);
       } else if (d.mode === 'resize') {
@@ -8297,10 +8612,16 @@
           }
         }
       } else if (d.mode === 'moveOne') {
-        const dx = pt.x - d.startPt.x, dy = pt.y - d.startPt.y;
+        let dx = Math.round(pt.x - d.startPt.x), dy = Math.round(pt.y - d.startPt.y);
+        if (d.all) {
+          for (const b of d.origBoxes) {
+            dx = Math.max(roi.x-b.x, Math.min(roi.x+roi.width-b.width-b.x, dx));
+            dy = Math.max(roi.y-b.y, Math.min(roi.y+roi.height-b.height-b.y, dy));
+          }
+        }
         if (Math.abs(dx) >= 0.5 || Math.abs(dy) >= 0.5) d.moved = true;
         d.lastBoxes = d.origBoxes.map(b => {
-          if (Number(b.number) !== d.num) return b;
+          if (!d.all && Number(b.number) !== d.num) return b;
           const nx = Math.max(roi.x, Math.min(roi.x + roi.width - b.width, b.x + dx));
           const ny = Math.max(roi.y, Math.min(roi.y + roi.height - b.height, b.y + dy));
           return { ...b, x: nx, y: ny, cx: nx + b.width / 2, cy: ny + b.height / 2 };

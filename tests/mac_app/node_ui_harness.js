@@ -892,7 +892,11 @@ async function replayPrism(scriptPath,storage){
     check(docAfterBind.frozen.display===frozen&&(await send({id:-3,method:'stats.view'})).result.result.values.pValue===(await ws()).paperBinding.pValue,'backend paper sync preserved');
     await click('new','graph');
     check(html().includes('data-view="graph"') && (html().split('<div class="prism-view-body')[0].match(/pux-btn-primary/g)||[]).length===1,'graph single primary CTA');
-    await clickPop('chartType','chartType','box_whisker');await clickPop('palette','palette','science');await click('inspTab','series');await change('s.errorBars','sem');
+    await click('inspTab','series');await change('s.errorBars','sem');
+    check((await ws()).activeGraph.style.errorBars==='sem','SEM on mean bars');
+    await click('inspTab','overview');await clickPop('chartType','chartType','box_whisker');
+    await clickPop('palette','palette','science');await click('inspTab','series');
+    check(!html().includes('id="p-s.errorBars"')&&html().includes('id="p-cs.whiskers"'),'box uses whiskers and preserves SEM for switching back');
     const graph=(await ws()).activeGraph;
     check(html().includes('<svg')&&graph.style.chartType==='box_whisker'&&graph.style.palette==='science'&&graph.style.errorBars==='sem','chart type palette SEM');
     await click('inspTab','sig');

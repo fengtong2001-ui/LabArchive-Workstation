@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-23",
+  "updated": "2026-12-27",
   "current": "WIN-01",
   "handoff": "HANDOFF.md",
   "tasks": [
@@ -1833,6 +1833,59 @@
         "evidence/V0.6.3-GITHUB-AUTO-UPDATE/screenshots/v063-01-topbar-update-badge-1280.png",
         "evidence/V0.6.3-GITHUB-AUTO-UPDATE/screenshots/v063-02-updater-drawer-available.png",
         "evidence/V0.6.3-GITHUB-AUTO-UPDATE/screenshots/v063-03-updater-progress-state.png"
+      ],
+      "reviewer": ""
+    },
+    {
+      "id": "V085-WB-PRISM",
+      "phase": "Mac",
+      "title": "WB 聚焦与自动摆正、Prism 原位同步，构建 57",
+      "depends": [],
+      "role": "桌面端实现与隔离验证",
+      "scope": "WB 等宽框、ImageJ 旋转、Prism 绑定和侧栏，macOS 离线包与专项回归",
+      "accept": "同一绑定可重开、切换口径与重算，独立副本及不同来源隔离。验证倾角、全图拖动和实际灰度，严格编译签名及全套回归。",
+      "resume": "复核合成验证和真实样本未标注限制，实机抽验后再决定发布。",
+      "state": "REVIEW",
+      "owner": "Orca 施工会话 task_29774aaa4b98",
+      "blocker": "",
+      "evidence": [
+        "evidence/V085-WB-PRISM/README.md"
+      ],
+      "reviewer": ""
+    },
+    {
+      "id": "V085-PALETTE",
+      "phase": "Mac",
+      "title": "Prism 非柱状图配色、印刷与导出，构建 59",
+      "depends": [],
+      "role": "桌面端实现与隔离验证",
+      "scope": "Prism 配色入口、快捷色点、样式持久化与 SVG 渲染，macOS 隔离打包及回归",
+      "accept": "10 类图表按图型预览，印刷线型、节点与图例一致。整图换色可撤销，模板与旧项目重开，验证暗色对比及导出原色。",
+      "resume": "复核合成场景与黑白印刷规则，另在获授权宿主抽验原生 PDF、实体按键和纸面输出。",
+      "state": "REVIEW",
+      "owner": "Orca 施工会话 task_7750d577c679",
+      "blocker": "",
+      "evidence": [
+        "evidence/V085-PALETTE/README.md",
+        "evidence/V085-PALETTE/palette-results.json"
+      ],
+      "reviewer": ""
+    },
+    {
+      "id": "V085-WAVE1",
+      "phase": "Mac",
+      "title": "构建 60 · 导入完整性、项目写入与定量统计",
+      "depends": [],
+      "role": "桌面端实现与隔离验证",
+      "scope": "构建 59 审计 P0-01 至 05、P1-01 至 05 与 P1-08，限 macOS 离线包、运行时与专项验证",
+      "accept": "全表运算、单一几何、原会话落盘、快照保护、样本与药物分层、图注、损坏锁定逐项复验，编译及签名通过。",
+      "resume": "独立复核反例与合成证据，获授权后抽验 AppKit 切换与关闭、WKWebView、云同步及真实仪器工作簿。",
+      "state": "REVIEW",
+      "owner": "Orca 施工会话 task_f184d2c8091f",
+      "blocker": "",
+      "evidence": [
+        "evidence/V085-WAVE1/README.md",
+        "evidence/V085-WAVE1/results.json"
       ],
       "reviewer": ""
     }

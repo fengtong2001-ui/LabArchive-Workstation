@@ -2,7 +2,7 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-23。工程任务已验收 43/56。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-27。工程任务已验收 43/59。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
@@ -16,7 +16,7 @@
 
 通过条件　两平台独立跑 S1–S5；WinUI、安装、中文输入和路径均有实机证据
 
-其他可推进项　STAB-01、V050-CLOUD-SYNC、V061-PRISM-FIX、V062-PRISM-SCI-UPGRADE、V063-GITHUB-AUTO-UPDATE
+其他可推进项　STAB-01、V050-CLOUD-SYNC、V061-PRISM-FIX、V062-PRISM-SCI-UPGRADE、V063-GITHUB-AUTO-UPDATE、V085-WB-PRISM、V085-PALETTE、V085-WAVE1
 
 直接后续项（仍需核对全部依赖）　REL-01
 
@@ -80,6 +80,9 @@
 | Mac | V061-PRISM-FIX | V0.6.1-PRISM-FIX 构建 40 | 无 | REVIEW | 奶蛙（V0.6.1 Phase 2/2） |
 | Mac | V062-PRISM-SCI-UPGRADE | V0.6.2-PRISM-SCI-UPGRADE 构建 41 | 无 | REVIEW | 奶蛙（V0.6.2 Phase 2/2） |
 | Mac | V063-GITHUB-AUTO-UPDATE | V0.6.3-GITHUB-AUTO-UPDATE 构建 42 | 无 | REVIEW | 奶蛙（V0.6.3 Phase 2/2） |
+| Mac | V085-WB-PRISM | WB 聚焦与自动摆正、Prism 原位同步，构建 57 | 无 | REVIEW | Orca 施工会话 task_29774aaa4b98 |
+| Mac | V085-PALETTE | Prism 非柱状图配色、印刷与导出，构建 59 | 无 | REVIEW | Orca 施工会话 task_7750d577c679 |
+| Mac | V085-WAVE1 | 构建 60 · 导入完整性、项目写入与定量统计 | 无 | REVIEW | Orca 施工会话 task_f184d2c8091f |
 
 ## 交付和复验条件
 
@@ -634,3 +637,33 @@ updater_checks、edge_v063_updater_verify、prism_v062_checks、prism_p0_checks�
 范围　顶栏更新红点、启动静默检查、毛玻璃软件更新抽屉（防 XSS 日志、三段进度、离线温和提示、跳过与偏好开关、⌘K 入口）、升版重打包签名 0.6.3 构建 42 与 3 张纯合成无头 Edge 截图
 
 [evidence/V0.6.3-GITHUB-AUTO-UPDATE/README.md](evidence/V0.6.3-GITHUB-AUTO-UPDATE/README.md)　[evidence/V0.6.3-GITHUB-AUTO-UPDATE/01-run-tests.json](evidence/V0.6.3-GITHUB-AUTO-UPDATE/01-run-tests.json)　[evidence/V0.6.3-GITHUB-AUTO-UPDATE/01-run-tests.txt](evidence/V0.6.3-GITHUB-AUTO-UPDATE/01-run-tests.txt)　[evidence/V0.6.3-GITHUB-AUTO-UPDATE/screenshots/v063-01-topbar-update-badge-1280.png](evidence/V0.6.3-GITHUB-AUTO-UPDATE/screenshots/v063-01-topbar-update-badge-1280.png)　[evidence/V0.6.3-GITHUB-AUTO-UPDATE/screenshots/v063-02-updater-drawer-available.png](evidence/V0.6.3-GITHUB-AUTO-UPDATE/screenshots/v063-02-updater-drawer-available.png)　[evidence/V0.6.3-GITHUB-AUTO-UPDATE/screenshots/v063-03-updater-progress-state.png](evidence/V0.6.3-GITHUB-AUTO-UPDATE/screenshots/v063-03-updater-progress-state.png)
+
+### V085-WB-PRISM　WB 聚焦与自动摆正、Prism 原位同步，构建 57
+
+同一绑定可重开、切换口径与重算，独立副本及不同来源隔离。验证倾角、全图拖动和实际灰度，严格编译签名及全套回归。
+
+接续动作　复核合成验证和真实样本未标注限制，实机抽验后再决定发布。
+
+范围　WB 等宽框、ImageJ 旋转、Prism 绑定和侧栏，macOS 离线包与专项回归
+
+[evidence/V085-WB-PRISM/README.md](evidence/V085-WB-PRISM/README.md)
+
+### V085-PALETTE　Prism 非柱状图配色、印刷与导出，构建 59
+
+10 类图表按图型预览，印刷线型、节点与图例一致。整图换色可撤销，模板与旧项目重开，验证暗色对比及导出原色。
+
+接续动作　复核合成场景与黑白印刷规则，另在获授权宿主抽验原生 PDF、实体按键和纸面输出。
+
+范围　Prism 配色入口、快捷色点、样式持久化与 SVG 渲染，macOS 隔离打包及回归
+
+[evidence/V085-PALETTE/README.md](evidence/V085-PALETTE/README.md)　[evidence/V085-PALETTE/palette-results.json](evidence/V085-PALETTE/palette-results.json)
+
+### V085-WAVE1　构建 60 · 导入完整性、项目写入与定量统计
+
+全表运算、单一几何、原会话落盘、快照保护、样本与药物分层、图注、损坏锁定逐项复验，编译及签名通过。
+
+接续动作　独立复核反例与合成证据，获授权后抽验 AppKit 切换与关闭、WKWebView、云同步及真实仪器工作簿。
+
+范围　构建 59 审计 P0-01 至 05、P1-01 至 05 与 P1-08，限 macOS 离线包、运行时与专项验证
+
+[evidence/V085-WAVE1/README.md](evidence/V085-WAVE1/README.md)　[evidence/V085-WAVE1/results.json](evidence/V085-WAVE1/results.json)

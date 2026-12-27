@@ -298,7 +298,8 @@ def _format_n_clause(summaries, analysis, table=None, lang="en"):
     params = analysis.get("params") if isinstance(analysis.get("params"), dict) else {}
     obs_unit = str(params.get("observationUnit") or tbl_src.get("observationUnit") or "").strip().lower()
     src_kind = str(tbl_src.get("kind") or "").strip().lower()
-    is_bio = obs_unit == "biological"
+    sampling = (tbl_src.get("sampling") or {}).get("unit") or tbl_src.get("samplingUnit")
+    is_bio = obs_unit == "biological" or sampling == "sample"
     is_wells_or_fields = (not is_bio) and (obs_unit in ("technical", "well", "wells", "field", "fields") or src_kind in ("cck8", "image"))
     if _is_num(values.get("completePairs")):
         n_pairs = int(values["completePairs"])
@@ -314,6 +315,10 @@ def _format_n_clause(summaries, analysis, table=None, lang="en"):
     n_span = str(ns[0]) if len(set(ns)) == 1 else f"{min(ns)}–{max(ns)}"
     if is_bio:
         return (f"n = {n_span} biological replicates per group" if lang == "en" else f"每组 n = {n_span} 个生物学重复")
+    if sampling == "tableRow":
+        return f"n = {n_span} observations per group" if lang == "en" else f"每组 n = {n_span} 条观测"
+    if sampling in ("well","record") and tbl_src.get("mode")!="wound":
+        return f"n = {n_span} independent observations per group" if lang=="en" else f"每组 n = {n_span} 条已确认独立观测"
     if is_wells_or_fields:
         return (f"n = {n_span} replicate wells/observations per group" if lang == "en" else f"每组 n = {n_span} 个复孔/观测值")
     return (f"n = {n_span} per group" if lang == "en" else f"每组 n = {n_span}")
@@ -504,10 +509,62 @@ def _headline_stat_clause(analysis, lang="en"):
     return p_txt if v.get("pValue") is not None else ""
 
 
+def _plotted_text(table, graph, analysis, lang):
+    from copy import deepcopy
+    from runtime.prism_svg import draw, effective_overrides
+    style = graph.get("style") or {}
+    typ = style.get("chartType")
+    zh = lang == "zh"
+    labels = {"sd":"Mean ± SD", "sem":"Mean ± SEM", "none":"均数（无误差线）" if zh else "mean without error bars",
+              "ci95":"均数与 95% CI" if zh else "mean with 95% CI"}
+    plotted = []
+    if table and graph.get("graphId") and "layout" in table and "palette" in style:
+        draw(dict(tables=[table], analyses=[analysis]), deepcopy(graph), plotted=plotted)
+    else:
+        overrides = effective_overrides(style)
+        plotted = [(g, overrides.get(g.get("groupId"), {}), g.get("n",0)>=3 and bool(g.get("sd")))
+                   for g in analysis.get("groupSummaries", []) if g.get("groupId") not in (style.get("hiddenGroups") or [])]
+    details, descriptions = [], {}
+    for info, ov, density in plotted:
+        name = info.get("name","")
+        err = ov.get("errorBars", style.get("errorBars", "sd"))
+        if typ in ("box_whisker","violin"):
+            if typ == "box_whisker":
+                desc = "箱体为第 25–75 百分位数" if zh else "box spans Q1–Q3"
+                if ov.get("whiskers","range") == "range":
+                    desc += "，须线为最小至最大值" if zh else ", min–max whiskers"
+                else:
+                    desc += "，无须线" if zh else ", no whiskers"
+            elif density:
+                desc = "小提琴宽度为高斯核密度，内线为四分位距" if zh else "Gaussian kernel density with internal IQR"
+            else:
+                desc = "样本不足或零方差，未绘制核密度" if zh else "no density for sparse or constant data"
+            if ov.get("showMedian", True):
+                desc += ("，白点为中位数" if typ=="violin" and density else "，横线为中位数") if zh else ", median marked"
+            if ov.get("showMean"):
+                desc += "，菱形为均数" if zh else ", diamond marks the mean"
+            text = _format_group_summaries([info], True, lang=lang)
+        elif typ == "before_after":
+            desc = "连线表示配对观测" if zh else "lines connect paired observations"
+            text = ""
+        else:
+            desc = labels[err]
+            text = _format_group_summaries([info], False, err, lang)
+        descriptions.setdefault(desc, []).append(name)
+        if text:
+            details.append(text)
+    sep = "；" if zh else "; "
+    desc = sep.join(("、".join(names)+" "+d if len(descriptions)>1 else d) for d,names in descriptions.items())
+    return desc, sep.join(details), [g for g,_,_ in plotted]
+
+
 def format_methods_and_legend(analysis, table=None, graph=None):
     """Build bilingual (EN & ZH) publication-ready Methods & Figure Legend blocks."""
     if not isinstance(analysis, dict) or analysis.get("status") != "ok":
         raise ValueError("当前分析尚未完成计算，请先运行统计分析")
+    from runtime.prism_workspace import unavailable_source
+    if unavailable_source(table):
+        raise ValueError(unavailable_source(table))
     test = str(analysis.get("test") or "")
     params = analysis.get("params") if isinstance(analysis.get("params"), dict) else {}
     alpha = params.get("alpha", 0.05)
@@ -566,6 +623,13 @@ def format_methods_and_legend(analysis, table=None, graph=None):
     grp_en = _format_group_summaries(summaries, nonparam, error_bars=err_mode, lang="en")
     grp_zh = _format_group_summaries(summaries, nonparam, error_bars=err_mode, lang="zh")
 
+    if graph and not special_en:
+        summary_fmt_en, grp_en, plotted = _plotted_text(table, graph, analysis, "en")
+        summary_fmt_zh, grp_zh, _ = _plotted_text(table, graph, analysis, "zh")
+        n_en = _format_n_clause(plotted, analysis, table=table, lang="en")
+        n_zh = _format_n_clause(plotted, analysis, table=table, lang="zh")
+        methods_en += " Graph: " + summary_fmt_en + "."
+        methods_zh += "图中" + summary_fmt_zh + "。"
     if special_en:
         legend_en_parts = [special_en]
         if n_en:
@@ -589,7 +653,7 @@ def format_methods_and_legend(analysis, table=None, graph=None):
         legend_en = " ".join(legend_en_parts)
 
         legend_zh_parts = [
-            f"数据以{summary_fmt_zh}表示" + (f"（{n_zh}）。" if n_zh else "。")
+            (f"图中{summary_fmt_zh}" if graph else f"数据以{summary_fmt_zh}表示") + (f"（{n_zh}）。" if n_zh else "。")
         ]
         if grp_zh:
             legend_zh_parts.append(f"各组统计：{grp_zh}。")

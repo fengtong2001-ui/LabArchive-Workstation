@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline integration and package verification for V0.8.4-AUDIT-P1-CLEARANCE (v0.8.4).
+"""Offline integration and package verification for V0.8.5-WB-PRISM (v0.8.5).
 
 All document fixtures and mutations are confined to TemporaryDirectory roots.
 The test launches the packaged Python bridge directly, never launches the .app GUI.
@@ -27,7 +27,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 APP = ROOT / "构建" / "mac-app" / "实验档案工作站.app"
 BRIDGE = APP / "Contents" / "Resources" / "AppRuntime" / "runtime" / "mac_bridge.py"
-EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "V0.8.4-AUDIT-P1-CLEARANCE"
+EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "V085-WAVE2"
 LEGACY_EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "MAC-APP-02"
 PROTECTED_BASELINE = LEGACY_EVIDENCE / "00-protected-baseline.json"
 PY_ASSERTION_COUNT = 0
@@ -721,10 +721,10 @@ def run_v26_scenarios(client, tmp_root):
     points24 = [[42, 0], [53, 0], [53, 63], [42, 63]]
     client.call("image.open", {"path": scratch0, "channel": "gray"})
     wound0 = client.call("image.measure", {"mode": "wound", "group": "wound-ctrl", "sample": "sample-1",
-                                            "timepoint": "0h", "woundMethod": "polygon", "points": points0})["measurement"]
+                                            "timepoint": "0h", "woundMethod": "polygon", "polygonClosed": True, "points": points0})["measurement"]
     client.call("image.open", {"path": scratch24, "channel": "gray"})
     wound24 = client.call("image.measure", {"mode": "wound", "group": "wound-ctrl", "sample": "sample-1",
-                                             "timepoint": "24h", "woundMethod": "polygon", "points": points24})["measurement"]
+                                             "timepoint": "24h", "woundMethod": "polygon", "polygonClosed": True, "points": points24})["measurement"]
     require(wound0["roi"]["kind"] == "polygon" and wound0["areaPx"] > wound24["areaPx"] > 0,
             "wound polygon ROIs were not measured with the expected shrinking area")
     require(wound24["baselineAreaPx"] == wound0["areaPx"] and 0 < wound24["healingRatePct"] < 100,
@@ -784,9 +784,9 @@ def run_v26_scenarios(client, tmp_root):
                                                "thresholdLow": 0, "thresholdHigh": 0})["measurement"]
     polygon = [[1, 1], [6, 2], [5, 6], [2, 5]]
     polygon_if = client.call("image.measure", {"mode": "if_ihc", "group": "shape", "sample": "polygon",
-                                               "points": polygon, "thresholdLow": 0, "thresholdHigh": 0})["measurement"]
+                                               "polygonClosed": True, "points": polygon, "thresholdLow": 0, "thresholdHigh": 0})["measurement"]
     polygon_all = client.call("image.measure", {"mode": "if_ihc", "group": "shape", "sample": "polygon-all",
-                                                "points": polygon, "thresholdLow": 0, "thresholdHigh": 255})["measurement"]
+                                                "polygonClosed": True, "points": polygon, "thresholdLow": 0, "thresholdHigh": 255})["measurement"]
     require(ellipse_if["roiType"] == "ellipse" and ellipse_if["positiveAreaPct"] == 100.0 and
             abs(ellipse_if["areaUm2"] - ellipse_if["areaPx"] * 0.25) < 1e-9 and
             polygon_if["roiType"] == "polygon" and polygon_if["positiveAreaPct"] == 100.0 and
@@ -3364,6 +3364,33 @@ def check_frontend_and_arch():
             "V0.8.4 Wave 2 Edge verification incomplete")
     edge_result["v084Wave2AuditEdge"] = v084_edge_result
 
+    wb_edge = subprocess.run([node, str(ROOT / "tests/mac_app/edge_v085_wb_prism_verify.js"), str(APP)],
+                             cwd=ROOT, capture_output=True, text=True, timeout=90)
+    require(wb_edge.returncode == 0, "V085 WB Edge failure: " + wb_edge.stderr)
+    edge_result["v085"] = json.loads(wb_edge.stdout)
+    require(edge_result["v085"]["pass"] and len(edge_result["v085"]["checks"]) >= 21, "incomplete WB Edge run")
+    charts = subprocess.run([node, str(ROOT / "tests/mac_app/edge_v085_charts_verify.js"), str(APP)],
+                            cwd=ROOT, capture_output=True, text=True, timeout=150)
+    require(charts.returncode == 0, "Chart Edge failure: " + charts.stderr)
+    edge_result["charts"] = json.loads(charts.stdout)
+    require(edge_result["charts"]["pass"] and edge_result["charts"]["types"] == 10 and
+            edge_result["charts"]["panes"] >= 88, "incomplete chart inspector traversal")
+    palette = subprocess.run([node, str(ROOT / "tests/mac_app/edge_v085_palette_verify.js"), str(APP)],
+                             cwd=ROOT, capture_output=True, text=True, timeout=180)
+    require(palette.returncode == 0, "Palette Edge failure: " + palette.stderr[-3000:])
+    edge_result["palette"] = json.loads(palette.stdout)
+    require(edge_result["palette"]["pass"] and edge_result["palette"]["types"] == 10 and
+            len(edge_result["palette"]["checks"]) >= 86, "incomplete Edge palette coverage")
+    wave = subprocess.run([node, str(ROOT/"tests/mac_app/edge_v085_wave1_verify.js"), str(APP)],
+                          cwd=ROOT, capture_output=True, text=True, timeout=150)
+    require(wave.returncode == 0, "Wave 1 Edge failure: "+wave.stderr[-3000:])
+    edge_result["wave1"] = json.loads(wave.stdout)
+    require(edge_result["wave1"]["pass"] and len(edge_result["wave1"]["checks"])>=40, "Wave 1 Edge coverage")
+    wave = subprocess.run([node, str(ROOT/"tests/mac_app/edge_v085_wave2_verify.js"), str(APP)],
+                          cwd=ROOT, capture_output=True, text=True, timeout=150)
+    require(wave.returncode == 0, "Wave 2 Edge failure: "+wave.stderr[-3000:])
+    edge_result["wave2"] = json.loads(wave.stdout)
+    require(edge_result["wave2"]["pass"] and len(edge_result["wave2"]["checks"])>=50, "Wave 2 Edge coverage")
     cb_result = {"result":"SKIPPED","reason":"clipboard excluded"}
     if os.environ.get("LABARCHIVE_TEST_ISOLATED_PASTEBOARD") == "1":
         # Isolated macOS NSPasteboard.withUniqueName() verification (never touches NSPasteboard.general!).
@@ -3548,7 +3575,7 @@ def check_packaged_resources():
             "packaged batch editor differs from source")
     plist = json.loads(subprocess.check_output(
         ["/usr/bin/plutil", "-convert", "json", "-o", "-", str(APP / "Contents/Info.plist")]))
-    require(plist["CFBundleShortVersionString"] == "0.8.4" and plist["CFBundleVersion"] == "56",
+    require(plist["CFBundleShortVersionString"] == "0.8.5" and plist["CFBundleVersion"] == "61",
             "wrong version or build number in sealed app")
     require(plist.get("CFBundleIconFile") == "AppIcon",
             "CFBundleIconFile must be AppIcon in Info.plist")
@@ -3556,11 +3583,11 @@ def check_packaged_resources():
             "CFBundleIconName must be AppIcon in Info.plist")
     plist_text = (APP / "Contents/Info.plist").read_text(encoding="utf-8")
     version_match = re.search(r"<key>CFBundleShortVersionString</key>\s*<string>([^<]+)</string>", plist_text)
-    require(version_match is not None and version_match.group(1) == "0.8.4",
-            "final app bundle version is not 0.8.4")
+    require(version_match is not None and version_match.group(1) == "0.8.5",
+            "final app bundle version is not 0.8.5")
     provenance = json.loads((resources / "build-provenance.json").read_text(encoding="utf-8"))
-    require(provenance.get("task") == "V0.8.4-AUDIT-P1-CLEARANCE" and provenance.get("ui") == "V0.8.4",
-            "final app provenance is not V0.8.4-AUDIT-P1-CLEARANCE/V0.8.4")
+    require(provenance.get("task") == "V0.8.5-WB-PRISM" and provenance.get("ui") == "V0.8.5",
+            "final app provenance is not V0.8.5-WB-PRISM/V0.8.5")
     return {"webAssets": ["app.html", "app.js", "app.css", "app-icon.png", "prism.js", "cck8.js", "prism-workbench.css", "prism-ux-v2.9.css", "prism-studio-v4.css", "unified-theme.css", "design-tokens.json"],
             "appIconIcnsBytes": icns.stat().st_size, "appIconMagic": "icns",
             "bundleIconFile": plist.get("CFBundleIconFile"), "webIconSize": [icon_w, icon_h],
@@ -3637,7 +3664,7 @@ def redact(text):
 def main():
     global PY_ASSERTION_COUNT
     PY_ASSERTION_COUNT = 0
-    evidence = {"task": "V0.8.4-AUDIT-P1-CLEARANCE", "python": subprocess.check_output(
+    evidence = {"task": "V0.8.5-WB-PRISM", "python": subprocess.check_output(
         ["/usr/bin/python3", "--version"], text=True).strip(), "checks": []}
     EVIDENCE.mkdir(parents=True, exist_ok=True)
     build = subprocess.run([str(ROOT / "hosts/mac/build-app.sh"), str(APP)], cwd=str(ROOT),
@@ -3694,6 +3721,32 @@ def main():
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     require(v083_audit_run.returncode == 0, "v083_audit_p0_clearance_checks.py failed: " + v083_audit_run.stdout[-3000:])
     evidence["v083AuditP0Clearance"] = {"exit": v083_audit_run.returncode, "result": json.loads(v083_audit_run.stdout)}
+    charts = subprocess.run([sys.executable, str(ROOT / "tests/mac_app/v085_charts_checks.py")],
+                            cwd=ROOT, capture_output=True, text=True, timeout=90)
+    require(charts.returncode == 0, "Chart backend failure: " + charts.stderr)
+    evidence["charts"] = json.loads(charts.stdout)
+    require(evidence["charts"]["types"] == 10 and evidence["charts"]["checks"] >= 79, "chart backend coverage")
+    palette = subprocess.run([sys.executable, str(ROOT / "tests/mac_app/v085_palette_checks.py")],
+                             cwd=ROOT, capture_output=True, text=True, timeout=120)
+    require(palette.returncode == 0, "Palette backend failure: " + palette.stderr[-3000:])
+    evidence["palette"] = json.loads(palette.stdout)
+    require(evidence["palette"]["types"] == 10 and evidence["palette"]["checks"] >= 528,
+            "incomplete palette backend coverage")
+    wb = subprocess.run([sys.executable, str(ROOT / "tests/mac_app/v085_wb_prism_checks.py")],
+                        cwd=ROOT, capture_output=True, text=True, timeout=90)
+    require(wb.returncode==0, "V085 WB checks failed: " + wb.stderr[-3000:])
+    evidence["v085"] = json.loads(wb.stdout)
+    require(evidence["v085"]["cases"]==36 and evidence["v085"]["hits"]==216, "WB detection coverage")
+    wave = subprocess.run([sys.executable, str(ROOT/"tests/mac_app/v085_wave1_checks.py")],
+                          cwd=ROOT, capture_output=True, text=True, timeout=150)
+    require(wave.returncode == 0, "Wave 1 backend failure: "+wave.stderr[-3000:])
+    evidence["wave1"] = json.loads(wave.stdout)
+    require(evidence["wave1"]["passed"] and len(evidence["wave1"]["checks"])>=60, "Wave 1 Python coverage")
+    wave = subprocess.run([sys.executable, str(ROOT/"tests/mac_app/v085_wave2_checks.py")],
+                          cwd=ROOT, capture_output=True, text=True, timeout=150)
+    require(wave.returncode == 0, "Wave 2 backend failure: "+wave.stderr[-3000:])
+    evidence["wave2"] = json.loads(wave.stdout)
+    require(evidence["wave2"]["passed"] and len(evidence["wave2"]["checks"])>=60, "Wave 2 Python coverage")
     v084_audit_run = subprocess.run(
         [sys.executable, str(ROOT / "tests/mac_app/v084_audit_p1_clearance_checks.py")],
         cwd=ROOT, env=dict(os.environ, PYTHONPATH=str(ROOT), PYTHONDONTWRITEBYTECODE="1"),
@@ -3740,19 +3793,22 @@ def main():
     evidence["baseline"] = baseline
     evidence["pythonAssertionCount"] = PY_ASSERTION_COUNT
     evidence["prismRoutes"]=15
-    evidence["addedRoutes"]=["prism.selection_stats","wb.notebook.compute"]
+    evidence["addedRoutes"]=["prism.selection_stats","wb.notebook.compute","project.flush"]
     from runtime.authoritative_stats import VERSIONS
     evidence["scientificLibraries"]=VERSIONS
     evidence["limitations"]=["headless only, no visible WKWebView or hardware IME checks",
         "scientific Python runtime, no external Prism comparison",
         "no print review, publication layout and extreme numeric tails require independent review"]
-    evidence["version"]="0.8.4"
-    evidence["buildNumber"]=56
+    evidence["version"]="0.8.5"
+    evidence["buildNumber"]=61
     require('"imagejNetIntDenReconciliation":' not in json.dumps(evidence),
             "private per-band WB reconciliation array leaked into public evidence JSON")
     if frontend["clipboardHarness"]["result"] != "PASS":
         evidence["limitations"].append("NSPasteboard excluded")
-    if not os.environ.get("MAC_APP_03_REAL_IMAGE"):
+    if os.environ.get("MAC_APP_EXTERNAL_FIXTURE_KIND") == "synthetic":
+        evidence["limitations"].append("external image slot exercised with synthetic data only, no real images")
+        backend["v27"]["realImage"]["status"] = "synthetic-read-only-copy"
+    elif not os.environ.get("MAC_APP_03_REAL_IMAGE"):
         evidence["limitations"].append("synthetic images only")
     status = "PASS" if (os.environ.get("MAC_APP_03_REAL_IMAGE") and
                         frontend["clipboardHarness"]["result"] == "PASS") else "PARTIAL"
@@ -3760,8 +3816,13 @@ def main():
     result_json = EVIDENCE / "01-run-tests.json"
     result_txt = EVIDENCE / "01-run-tests.txt"
     result_json.write_text(redact(json.dumps(evidence, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")
-    lines = ["V0.8.4-AUDIT-P1-CLEARANCE offline integration tests: " + status,
-             "Version 0.8.4 / build 56",
+    lines = ["V0.8.5-WB-PRISM offline integration tests: " + status,
+             "Version 0.8.5 / build 61",
+             "Wave 1: %d Python, %d Edge" % (len(evidence["wave1"]["checks"]), len(frontend["edgeHeadless"]["wave1"]["checks"])),
+             "Wave 2: %d Python, %d Edge" % (len(evidence["wave2"]["checks"]), len(frontend["edgeHeadless"]["wave2"]["checks"])),
+             "Palette: %d Python, %d Edge" % (evidence["palette"]["checks"], len(frontend["edgeHeadless"]["palette"]["checks"])),
+             "Inspector: %d Python, %d Edge" % (evidence["charts"]["checks"], len(frontend["edgeHeadless"]["charts"]["checks"])),
+             "V085 WB + Prism: %d Python, %d Edge" % (evidence["v085"]["checkCount"], len(frontend["edgeHeadless"]["v085"]["checks"])),
              "v084_audit_p1_clearance_checks.py: PASS (%d checks, exit %d)" % (evidence["v084AuditP1Clearance"]["result"]["checkCount"], evidence["v084AuditP1Clearance"]["exit"]),
              "V0.8.4 Wave 2 Audit P1 Clearance Edge UI: %d checks PASS" % len(frontend["edgeHeadless"]["v084Wave2AuditEdge"]["checks"]),
              "v083_audit_p0_clearance_checks.py: PASS (%d checks, exit %d)" % (evidence["v083AuditP0Clearance"]["result"]["checkCount"], evidence["v083AuditP0Clearance"]["exit"]),
@@ -3808,7 +3869,7 @@ def main():
              "V2.7 floating rotation, positive angle normalization, direct-source rerotation and original hash: PASS",
              "V2.7 Gel Lane Profile: 8 synthetic peaks, known trapezoid AUC, axis/polarity/baselines, empty/zero-reference: PASS",
              "V2.7 batch workbook rows, persisted undo/reopen, t-test, ANOVA, dynamic/frozen paper: PASS",
-             "Private image check " + backend["v27"]["realImage"]["status"],
+             "External image check " + backend["v27"]["realImage"]["status"],
              "MAC-APP-07: %d Node UI checks, presets isolated, custom palette export/fallback, WB optional ref, 2D Net IntDen IJ reconcile=%s" %
              (len(frontend["nodeBridgeSimulation"]["mac07"]["checks"]),
               str(backend["v27"]["realImage"].get("imagejNetIntDenReconciliationSummary", {"status": "NOT_TESTED"}))),
@@ -3876,11 +3937,11 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except Exception as exc:
         EVIDENCE.mkdir(parents=True, exist_ok=True)
-        failure = {"task": "V0.8.4-AUDIT-P1-CLEARANCE", "version": "0.8.4", "buildNumber": 56, "result": "FAIL", "error": redact(str(exc)),
+        failure = {"task": "V0.8.5-WB-PRISM", "version": "0.8.5", "buildNumber": 61, "result": "FAIL", "error": redact(str(exc)),
                    "traceback": redact(__import__("traceback").format_exc())}
         (EVIDENCE / "01-run-tests.json").write_text(
             json.dumps(failure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        (EVIDENCE / "01-run-tests.txt").write_text("V0.8.4-AUDIT-P1-CLEARANCE offline integration tests: FAIL\n" +
+        (EVIDENCE / "01-run-tests.txt").write_text("V0.8.5-WB-PRISM offline integration tests: FAIL\n" +
                                                     redact(str(exc)) + "\n", encoding="utf-8")
         print(json.dumps(failure, ensure_ascii=False, indent=2), file=sys.stderr)
         raise SystemExit(1) from None

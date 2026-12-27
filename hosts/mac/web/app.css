@@ -2948,3 +2948,39 @@ html[data-theme="dark"] .wb-nb-card-tools.is-peak-draw .wb-nb-card-hint {
 [data-theme="dark"] .spatial-result-summary strong {
   color: #f8fafc;
 }
+
+/* WB notebook. Keep measurement controls on one line and the photo plane scrollable. */
+.wb-nb-strip-hd.wb-slim, .wb-slim .wb-nb-strip-actions, .wb-slim .wb-nb-strip-meta {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  gap: 5px;
+}
+.wb-slim .wb-nb-prot-name { cursor: pointer; font-size: 13px; font-weight: 650; color: var(--ink); }
+.wb-slim .wb-nb-strip-actions { flex-shrink: 0; }
+.wb-slim select[data-nb-denom] { width: 138px; }
+.wb-inline-angle {
+  display: inline-flex; align-items: center; height: 26px; box-sizing: border-box;
+  border: 1px solid var(--bd-strong); border-radius: 7px; padding: 1px;
+  background: var(--panel); color: var(--ink-2); font-size: 12px;
+}
+.wb-inline-angle button {
+  font: inherit; background: transparent; color: var(--ink); border: 0;
+  cursor: pointer; height: 22px; padding: 0 6px; border-radius: 4px;
+}
+.wb-inline-angle button:hover { background: var(--accent-soft); }
+.wb-inline-angle [data-nb-auto-straighten] { color: var(--accent); font-weight: 650; border-left: 1px solid var(--bd); }
+.wb-inline-angle input.work-input {
+  appearance: textfield; border: none; background: var(--soft); color: var(--ink);
+  padding: 0 2px; height: 21px; width: 53px; font: 12px var(--font-mono); text-align: right;
+}
+.wb-inline-angle input::-webkit-inner-spin-button { appearance: none; }
+.wb-nb-card-viewport[data-focus-x] { overflow-anchor: none; }
+.wb-nb-card-viewport[data-focus-x] .wb-nb-band-strip { position: sticky; bottom: 5px; pointer-events: none; }
+#p-tree .wb-sync-dot { color: var(--accent); margin-left: 7px; font-weight: 500; font-size: 10px; }
+#p-tree .wb-source .ps5-tree-sub { white-space: nowrap; font-size: 11px; line-height: 16px; }
+#p-tree .wb-source .pux-kind-dot { display: none; }
+@media (max-width: 1220px) {
+  .wb-slim .wb-nb-strip-actions, .wb-slim .wb-nb-strip-meta { gap: 3px; }
+  .wb-slim .wb-nb-strip-actions .btn, .wb-inline-angle button { padding-inline: 4px; }
+  .wb-slim select[data-nb-denom] { width: 118px; }
+}

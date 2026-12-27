@@ -14,7 +14,8 @@ import math
 import statistics
 import numpy as np
 from scipy.signal import peak_widths
-from scipy.stats import linregress
+from scipy import ndimage
+from scipy.stats import linregress, median_abs_deviation, theilslopes
 from runtime.authoritative_stats import provenance
 from runtime.gel_profile import analyze_pixels, infer_roi_polarity, project_roi
 from runtime.image_channels import decode_gray_native, write_native_gray_png
@@ -185,6 +186,92 @@ def native_profile(width, height, pixels, *, bit_depth, polarity, **options):
     return result
 
 
+def _band_components(w, h, pixels, depth, roi, polarity, first_marker=False):
+    """SciPy measurements in native intensity space. Reject edge-connected housing."""
+    rx, ry, rw, rh = (roi[k] for k in ("x", "y", "width", "height"))
+    if min(rw, rh) < 8:
+        return None
+    plane = (np.frombuffer(pixels, dtype=np.uint8) if isinstance(pixels, (bytes, bytearray)) and depth == 8
+             else np.asarray(pixels))
+    # Bound temporary arrays on high-resolution acquisitions.
+    step = max(1, math.ceil(max(rw, rh) / 1800))
+    a = plane.reshape(h, w)[ry:ry+rh:step, rx:rx+rw:step].astype(np.float32)
+    if min(a.shape) < 8:
+        return None
+    if polarity == "dark_bands":
+        a = -a
+    smooth = ndimage.gaussian_filter(a, 1.2)
+    # Constant rotation padding is not a sample of sensor noise.
+    residuals = (a-smooth).ravel()
+    varying = residuals[residuals != 0]
+    noise = median_abs_deviation(varying if varying.size > residuals.size*.25 else residuals, scale="normal")
+    # A smooth illumination gradient across lanes must not join the last lanes
+    # into the image border. Only detrend when columns have similar backgrounds.
+    columns = np.median(smooth, axis=0)
+    if np.ptp(columns) > 4*noise:
+        trend = linregress(np.arange(columns.size), columns)
+        if abs(trend.rvalue) > .95:
+            smooth -= trend.slope * np.arange(columns.size)
+            rows = np.median(smooth, axis=1)
+            if np.ptp(rows) > 4*noise:
+                vertical = linregress(np.arange(rows.size), rows)
+                if abs(vertical.rvalue) > .95:
+                    smooth -= vertical.slope * np.arange(rows.size)[:, None]
+        elif np.ptp(columns) < .35*np.ptp(smooth):
+            smooth -= columns
+    background = np.median(smooth)
+    threshold = max(2.5 * noise, .025 * (np.percentile(smooth, 99.5)-background), 1.)
+    labels, count = ndimage.label(smooth > background + threshold)
+    if not 3 <= count <= 2048:
+        return None
+    objects = []
+    for idx, (ys, xs) in enumerate(ndimage.find_objects(labels), 1):
+        width, height = xs.stop-xs.start, ys.stop-ys.start
+        if (xs.start == 0 or xs.stop == a.shape[1]
+                or width < max(5, a.shape[1]/100) or width > .4*a.shape[1]
+                or height < 3 or height > width*1.6):
+            continue
+        mass = np.where(labels[ys, xs] == idx, smooth[ys, xs]-background, 0.)
+        if np.count_nonzero(mass) < .3 * width * height:
+            continue
+        cy, cx = ndimage.center_of_mass(mass)
+        # Half-prominence widths on projections exclude the blur halo.
+        widths = []
+        for axis in (0, 1):
+            p = np.pad(mass.sum(axis=axis), 1)
+            widths.append(peak_widths(p, [np.argmax(p)])[0][0] * step)
+        objects.append((rx+(xs.start+cx)*step+.5, ry+(ys.start+cy)*step+.5, *widths))
+    if not 3 <= len(objects) <= 96:
+        return None
+    points = np.asarray(sorted(objects))
+    sample = points[1:] if first_marker else points
+    # Narrow ladder fragments must not dominate the regression by their count.
+    typical_width = np.percentile(sample[:, 2], 70)
+    sample = sample[sample[:, 2] >= .58 * typical_width]
+    if len(sample) < 3 or np.ptp(sample[:, 0]) < rw*.25:
+        return None
+    slope = theilslopes(sample[:, 1], sample[:, 0]).slope
+    residual = sample[:, 1] - slope * sample[:, 0]
+    keep = np.abs(residual-np.median(residual)) <= max(2., np.median(sample[:, 3])*.45)
+    row = sample[keep]
+    if len(row) < max(3, .6*len(sample)) or np.ptp(row[:, 0]) < rw*.25:
+        return None
+    gaps = np.diff(row[:, 0])
+    if min(gaps) < .45*np.median(gaps) or max(gaps) > 1.85*np.median(gaps):
+        return None
+    fit = theilslopes(row[:, 1], row[:, 0], alpha=.90)
+    angle = round(float(np.rad2deg(np.arctan(fit.slope))), 2)
+    spread = float(np.rad2deg(np.arctan(fit.high_slope)-np.arctan(fit.low_slope)))
+    if not math.isfinite(spread) or spread > 2 or abs(angle) > 15.25:
+        return None
+    correction = -angle if abs(angle) >= .3 and fit.low_slope*fit.high_slope > 0 else 0.
+    if first_marker:
+        row = np.vstack((points[0], row))
+    return row, dict(tiltDeg=angle, correctionDeg=correction, intervalWidthDeg=round(spread, 3),
+                     candidates=len(points), accepted=len(row), sampleStep=step,
+                     threshold=float(threshold), minDegrees=.3, maxDegrees=15.25)
+
+
 def detect_uniform_boxes(w, h, pixels_native, pixels8=None, *, roi=None, polarity=None,
                          bit_depth=8, max_val=None, target_count=None,
                          box_w=None, box_h=None, bg_band_px=8, bg_method="ring_mean",
@@ -219,7 +306,17 @@ def detect_uniform_boxes(w, h, pixels_native, pixels8=None, *, roi=None, polarit
         baseline="local", reference_peak=None, target_count=target_count,
         trim_edges_pct=trim_pct, keep_empty_segments=False,
     )
-    if custom_boxes is not None and isinstance(custom_boxes, list):
+    components = None
+    if custom_boxes is None:
+        components = _band_components(w, h, pixels_native, bit_depth, use_roi, polarity, first_lane_marker)
+        if components and target_count and len(components[0]) != int(target_count):
+            components = None
+    if components:
+        row, diagnostics = components
+        raw_centers = row[:, :2].tolist()
+        est_fwhms = row[:, 3].tolist()
+        span_ws = (row[:, 2] * 1.4).tolist()
+    elif custom_boxes is not None and isinstance(custom_boxes, list):
         raw_centers = []
         est_fwhms = []
         span_ws = []
@@ -269,7 +366,7 @@ def detect_uniform_boxes(w, h, pixels_native, pixels8=None, *, roi=None, polarit
         else:
             med_fwhm = statistics.median(est_fwhms) if est_fwhms else 12.0
             min_enclose = int(round(med_fwhm * 1.35))
-            desired_h = max(min_enclose, min(int(round(med_fwhm * 2.5)), max(56, min_enclose)))
+            desired_h = max(min_enclose, min(int(round(med_fwhm * (1.65 if components else 2.5))), max(56, min_enclose)))
             max_fit_h = max(18, rh - 2) if rh > 24 else rh
             uni_h = _clamp(desired_h, 18, min(h, max_fit_h))
         if box_w is not None and int(box_w) > 0:
@@ -282,10 +379,13 @@ def detect_uniform_boxes(w, h, pixels_native, pixels8=None, *, roi=None, polarit
         uni_w = _clamp(int(round(box_w or 40)), 6, w)
         uni_h = _clamp(int(round(box_h or 26)), 6, h)
 
-    tilt_deg = _estimate_tilt_deg(raw_centers)
+    if not components:
+        diagnostics = dict(tiltDeg=_estimate_tilt_deg(raw_centers), correctionDeg=0.,
+                           reason="insufficient_consensus")
+    tilt_deg = diagnostics["tiltDeg"]
     # In image coordinates (+Y downward), positive slope means right side is lower;
     # rotating counter-clockwise (-tilt_deg) levels it horizontally.
-    suggested_rot = round(-tilt_deg, 2) if abs(tilt_deg) >= 0.3 else 0.0
+    suggested_rot = diagnostics["correctionDeg"]
 
     bands = []
     total_net = 0.0
@@ -336,11 +436,15 @@ def detect_uniform_boxes(w, h, pixels_native, pixels8=None, *, roi=None, polarit
 
     prov_method = ("ImageJ1.BackgroundSubtracter.rollingBallBackground/ImageJ1.ImageStatistics/scipy.signal.peak_widths/scipy.stats.linregress"
                    if rb > 0 else "ImageJ1.ImageStatistics/scipy.signal.peak_widths/scipy.stats.linregress")
+    if components:
+        prov_method = (prov_method + "/scipy.stats.theilslopes" +
+                       "/scipy.ndimage.gaussian_filter/label/find_objects/center_of_mass/scipy.stats.median_abs_deviation")
     out = dict(base_profile)
     out.update({
         "engineProvenance": provenance(prov_method, imageJ=ij.call("version"), bitDepth=bit_depth,
             bgMethod=("rolling_ball" if rb > 0 else bg_method), bgBandPx=bg_px, rollingBallRadius=rb,
-            boxW=uni_w, boxH=uni_h, polarity=polarity),
+            boxW=uni_w, boxH=uni_h, polarity=polarity, detection=diagnostics),
+        "detection": diagnostics,
         "quantMethod": "uniform_box",
         "bitDepth": bit_depth,
         "maxVal": max_val,
