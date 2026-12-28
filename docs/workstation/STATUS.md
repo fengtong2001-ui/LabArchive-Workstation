@@ -2,7 +2,7 @@
 
 由 check.py 生成，修改 tasks.json 后运行 --sync。
 
-更新于 2026-12-27。工程任务已验收 43/59。对标目录含 104 条，不表示通过数量。
+更新于 2026-12-28。工程任务已验收 43/61。对标目录含 104 条，不表示通过数量。
 
 [最新交接](HANDOFF.md)　[规划书](PLAN.md)　[初次复验](evidence/README.md)　[任务原表](tasks.json)
 
@@ -16,7 +16,7 @@
 
 通过条件　两平台独立跑 S1–S5；WinUI、安装、中文输入和路径均有实机证据
 
-其他可推进项　STAB-01、V050-CLOUD-SYNC、V061-PRISM-FIX、V062-PRISM-SCI-UPGRADE、V063-GITHUB-AUTO-UPDATE、V085-WB-PRISM、V085-PALETTE、V085-WAVE1
+其他可推进项　STAB-01、V050-CLOUD-SYNC、V061-PRISM-FIX、V062-PRISM-SCI-UPGRADE、V063-GITHUB-AUTO-UPDATE、V085-WB-PRISM、V085-PALETTE、V085-WAVE1、V085-WAVE2、V086-P2
 
 直接后续项（仍需核对全部依赖）　REL-01
 
@@ -83,6 +83,8 @@
 | Mac | V085-WB-PRISM | WB 聚焦与自动摆正、Prism 原位同步，构建 57 | 无 | REVIEW | Orca 施工会话 task_29774aaa4b98 |
 | Mac | V085-PALETTE | Prism 非柱状图配色、印刷与导出，构建 59 | 无 | REVIEW | Orca 施工会话 task_7750d577c679 |
 | Mac | V085-WAVE1 | 构建 60 · 导入完整性、项目写入与定量统计 | 无 | REVIEW | Orca 施工会话 task_f184d2c8091f |
+| Mac | V085-WAVE2 | 构建 61 · 来源判重、时间点对齐、独立命名与视野保持 | 无 | REVIEW | Orca 施工会话 task_e3272b98c338 |
+| Mac | V086-P2 | 构建 62 · Prism 交互、选区历史、依赖清理与大表性能 | 无 | REVIEW | Orca 施工会话 task_74025aacfce9 |
 
 ## 交付和复验条件
 
@@ -667,3 +669,23 @@ updater_checks、edge_v063_updater_verify、prism_v062_checks、prism_p0_checks�
 范围　构建 59 审计 P0-01 至 05、P1-01 至 05 与 P1-08，限 macOS 离线包、运行时与专项验证
 
 [evidence/V085-WAVE1/README.md](evidence/V085-WAVE1/README.md)　[evidence/V085-WAVE1/results.json](evidence/V085-WAVE1/results.json)
+
+### V085-WAVE2　构建 61 · 来源判重、时间点对齐、独立命名与视野保持
+
+复验来源重送、快照与重开，划痕扩表保留引用并清空旧 P，自动与手动名分离，非 WB 落笔后视野保持。严格编译、签名和全量回归通过。
+
+接续动作　独立复核合成证据及保护路径差异，另获授权后抽验原生文件面板、触控板和真实仪器数据。
+
+范围　构建 59 审计 P1-06、07、09、10，限 macOS 离线包、运行时、测试与证据
+
+[evidence/V085-WAVE2/README.md](evidence/V085-WAVE2/README.md)　[evidence/V085-WAVE2/results.json](evidence/V085-WAVE2/results.json)
+
+### V086-P2　构建 62 · Prism 交互、选区历史、依赖清理与大表性能
+
+括号、结果列、拼版和参考线逐项复验。非 WB 选区与点位独立历史。清理无级联，陈旧批次拒绝。长表数据格少于 1500，取消不提交。表头左上角在窄屏明暗主题纵横滚动时保持命中全选表头。严格编译、签名与全量回归通过。
+
+接续动作　独立复核七项合成证据与中断期间的仓内成品变化。按需另验原生面板、WKWebView 输出和真实仪器样本。
+
+范围　构建 59 审计 P2-01 至 07，macOS 宿主、Web、运行时、契约、测试与脱敏证据
+
+[evidence/V086-P2/README.md](evidence/V086-P2/README.md)　[evidence/V086-P2/results.json](evidence/V086-P2/results.json)

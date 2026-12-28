@@ -60,9 +60,13 @@
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  let activeWork=null;
   let projectLease = Object.freeze({});
   const inFlight = new Set(), wbEdits = new Set();
   function request(method, params = {}, lease = projectLease) {
+    if(activeWork&&!params.prepareCommit&&method!=='operation.finish'&&!/^(host|updater|presets)\./.test(method)){
+      return activeWork.done.then(()=>request(method,params,lease));
+    }
     if (lease !== projectLease) return Promise.reject(Error('项目会话已结束'));
     if (lease.projectSessionId && !/^(host|updater|presets)\./.test(method)) params = {...lease, ...params};
     if (['image.roi','image.particles','measurement.point'].includes(method)) params={imageGeometry:geometry(),...params};
@@ -97,6 +101,13 @@
     if (document.body) document.body.inert=false;
     if (!result?.ok) return showError(result?.error);
     acceptProject(result.result);
+  };
+  window.__beginDataDrop = async params=>{
+    if(params.projectSessionId!==projectLease.projectSessionId)return;
+    try{
+      const result=await call('data.import_files',params);
+      await window.__dataFilesDropped({ok:true,result});
+    }catch(error){if(error.reason!=='user_cancelled')showError(error);}
   };
   window.__dataFilesDropped = async response => {
     if (!response?.ok) return showError(response?.error);
@@ -364,8 +375,50 @@
         ${actions.includes('reload') ? '<button class="btn btn-sm" data-action="reload-original">放弃草稿并重载原件</button>' : ''}`;
     }
   }
+
+  function workLabel(method,p){
+    if(!projectLease.projectSessionId)return '';
+    if(method==='image.open'||method==='wb_slot.open')return 'ImageJ 解码与预览';
+    if(method==='image.measure'||method==='image.measure_batch')return 'ImageJ 测量';
+    if((method==='data.import_files'&&!p?.addToCck8)||method==='table.import_spreadsheets'||(method==='host.importDataFiles'&&p?.mode==='prism'))return '读取并校验工作簿';
+    if(p?.refit)return '重新拟合关联曲线';
+    if(method==='prism.analysis.run'&&!p?.action)return '统计分析与拟合';
+    return '';
+  }
+  async function prepareWork(method,params,label){
+    if(activeWork)throw Error('已有任务进行中，请勿重复提交');
+    const lease=projectLease,scene=state.scene,epoch=imageEpoch;
+    const version=method==='image.measure'?maskKey():null;
+    const box=document.createElement('div');
+    box.id='local-operation';box.setAttribute('role','status');
+    box.innerHTML='<span></span><button type="button" class="btn btn-sm">取消</button>';
+    const message=box.querySelector('span'),button=box.querySelector('button');
+    let release;
+    const job=activeWork={cancel:false,committing:false,done:new Promise(resolve=>{release=resolve;})};
+    message.textContent=label+'…';
+    button.onclick=()=>{
+      if(job.committing)return;
+      job.cancel=true;button.disabled=true;message.textContent='已请求取消，等待当前计算结束…';
+    };
+    const display=setTimeout(()=>{if(activeWork===job)document.body.appendChild(box);},120);
+    try{
+      const ready=await request(method,{...params,prepareCommit:true},lease);
+      if(!ready?.pendingTicket)return ready;
+      const stale=scene!==state.scene||lease!==projectLease||
+        (method.startsWith('image.')&&(epoch!==imageEpoch||(version!==null&&version!==maskKey())));
+      job.committing=!(job.cancel||stale);
+      button.disabled=true;
+      message.textContent=job.committing?(method==='image.open'?'正在切换图像…':'正在写入并刷新，不能取消…'):'正在丢弃计算结果…';
+      const result=await request('operation.finish',{ticket:ready.pendingTicket,commit:job.committing},lease);
+      if(!job.committing)throw Object.assign(Error('已取消，未提交结果'),{reason:'user_cancelled'});
+      return result;
+    }finally{
+      clearTimeout(display);box.remove();activeWork=null;release();
+    }
+  }
   async function call(method, params) {
-    try { return await request(method, params); }
+    const label=workLabel(method,params);
+    try { return label?await prepareWork(method,params,label):await request(method, params); }
     catch (error) { showError(error); throw error; }
   }
   function native(method, params = {}) {
@@ -485,7 +538,7 @@
     state.quant.independentFields=false;
     state.quant.pendingImportSlotId = null;
     state.modeImageMap = { wb: null, wound: null, transwell: null, if_ihc: null };
-    state.quant.roiUndoStack = [];
+    state.quant.roiUndoStack = [];state.quant.roiRedoStack = [];
     ++nbSaveRevision;
     if (nbSaveTimer) { clearTimeout(nbSaveTimer); nbSaveTimer = null; }
     state.project = project;
@@ -769,6 +822,10 @@
     const histTip = state.scene === 'data' && prism.historyHint ? prism.historyHint() : wbHistTip;
     if ($('btn-undo')) $('btn-undo').title = histTip ? `撤销当前修改 (⌘Z) · 可撤销 ${histTip.undo} 步` : '撤销当前修改 (⌘Z)';
     if ($('btn-redo')) $('btn-redo').title = histTip ? `重做 (⇧⌘Z) · 可重做 ${histTip.redo} 步` : '重做 (⇧⌘Z)';
+    if(state.scene==='wb'&&state.quant.mode!=='wb'){
+      if($('btn-undo'))$('btn-undo').title='撤销项目记录 (⌘Z)，选区和点位请用参数栏';
+      if($('btn-redo'))$('btn-redo').title='重做项目记录 (⇧⌘Z)';
+    }
     const prismOn = state.scene === 'data' && prism.active?.();
     const dataFoot = prismOn ? (prism.activeSummary?.() || '数据与作图工作区') : '';
     const hs = state.project?.hubStats || {};
@@ -1061,10 +1118,10 @@
     return { width, height, sourceWidth: width, sourceHeight: height, rotation: 0,
       rotationDeg: Number(state.image?.previewRotation || 0) };
   }
-  function resetImageContext() {
+  function resetImageContext(invalidate=true) {
     cancelDrag();
     anchor = null;
-    imageEpoch++;
+    if(invalidate)imageEpoch++;
     rotationJob = null;
     openingImage = false;
     state.dragging = null;
@@ -1228,7 +1285,7 @@
         ++maskReqSeq; ++imageEpoch;
         clearTimeout(maskDebounceTimer); maskDebounceTimer=null;
         Object.assign(q,{thresholdMask:null,transwellStainResult:null,transwellMeta:null,maskKey:null,
-          polygonClosed:false,roiUndoStack:[],scaleLine:null,maskStatus:null});
+          polygonClosed:false,roiUndoStack:[],roiRedoStack:[],pointUndo:false,pointRedo:false,hasCount:false,scaleLine:null,maskStatus:null});
         profileMetadata();
         q.profile = null;
         q.points = [];
@@ -2567,6 +2624,8 @@
     if (!state.project) return {ok:true};
     try {
       if (composing) throw Error('请先完成输入法组字');
+      await activeWork?.done;
+      await spatialQueue;
       for (const [id,pending] of nbRotPending) {
         clearTimeout(pending.timer);
         nbRotPending.delete(id);
@@ -2630,6 +2689,7 @@
   async function nbOpenStripImage(slotId, relPath, extraOpts = {}) {
     const hit = nbFindStrip(slotId);
     if (!hit || !relPath) return;
+    if(activeWork)throw Error('已有任务进行中，请稍后重试');
     const { blot, strip } = hit;
     const seq = (nbSlotReqSeq.get(slotId) || 0) + 1;
     nbSlotReqSeq.set(slotId, seq);
@@ -3562,9 +3622,11 @@
       rotationDeg: Number(state.quant.rotationDeg || 0),
       channel: state.quant.channel || 'gray',
       roiUndoStack: [...(state.quant.roiUndoStack || [])],
+      roiRedoStack: [...(state.quant.roiRedoStack || [])],
     } : null;
   }
   function restoreModeImage(mode) {
+    state.quant.pointUndo=state.quant.pointRedo=state.quant.hasCount=false;
     const saved = state.modeImageMap?.[mode] || null;
     if (saved && saved.image && state.files.some(f => f.path === saved.path)) {
       state.image = saved.image;
@@ -3575,6 +3637,7 @@
       state.quant.rotationDeg = Number(saved.rotationDeg || 0);
       state.quant.channel = saved.channel || 'gray';
       state.quant.roiUndoStack = [...(saved.roiUndoStack || [])];
+      state.quant.roiRedoStack = [...(saved.roiRedoStack || [])];
     } else {
       state.image = null;
       state.roi = null;
@@ -3582,18 +3645,86 @@
       state.quant.polygonClosed = false;
       state.transwellMarkers = [];
       state.quant.rotationDeg = 0;
-      state.quant.roiUndoStack = [];
+      state.quant.roiUndoStack = [];state.quant.roiRedoStack = [];
     }
   }
-  function pushRoiUndo() {
-    if (!Array.isArray(state.quant.roiUndoStack)) state.quant.roiUndoStack = [];
-    state.quant.roiUndoStack.push({
-      woundMethod:state.quant.woundMethod,
-      roi: state.roi ? { ...state.roi } : null,
-      points: (state.quant.points || []).map(p => ({ ...p })),
-      polygonClosed: !!state.quant.polygonClosed,
+  function roiSnapshot(){
+    const q=state.quant;
+    return {woundMethod:q.woundMethod,roi:state.roi?{...state.roi}:null,
+      points:(q.points||[]).map(p=>({...p})),polygonClosed:!!q.polygonClosed};
+  }
+  function pushRoiUndo(){
+    const q=state.quant;
+    q.roiUndoStack=[...(q.roiUndoStack||[]),roiSnapshot()].slice(-20);
+    q.roiRedoStack=[];
+  }
+  async function editPoint(action,params={}){
+    const version=maskKey(),q=state.quant;
+    const out=await call('measurement.point',{action,...params,roi:state.roi});
+    if(version!==maskKey()||rotationJob||q.mode!=='transwell')return;
+    state.transwellMarkers=out.markers;
+    q.pointUndo=out.canUndo;q.pointRedo=out.canRedo;
+    q.transwellMeta={...q.transwellMeta,...out};
+    state.lastMeasurement=null;
+    snapshotModeImage();renderWB(false,true);
+  }
+  async function refreshRegion(){
+    const q=state.quant;
+    state.lastMeasurement=null;
+    snapshotModeImage();renderWB(false,true);
+    if(q.mode==='transwell'&&q.transwellSubMode!=='stain_area'){
+      if(q.hasCount)await action('quant-auto-count');
+      else if(q.transwellMeta)await editPoint('refresh');
+    }else if(needsMask()){
+      if(q.mode==='transwell')scheduleTranswellStainRefresh(40);
+      else scheduleThresholdMaskRefresh(40);
+    }
+  }
+  async function applyRegion(next,history){
+    const q=state.quant,version=maskKey();
+    let polygon=null;
+    if(next.roi)await call('image.roi',next.roi);
+    else if(next.polygonClosed)polygon=await call('image.roi',{kind:'polygon',points:next.points.map(p=>[p.x,p.y])});
+    if(version!==maskKey()||rotationJob||openingImage)return;
+    if(history){
+      const src=history==='undo'?'roiUndoStack':'roiRedoStack',dst=history==='undo'?'roiRedoStack':'roiUndoStack';
+      q[dst]=[...(q[dst]||[]),roiSnapshot()].slice(-20);
+      q[src].pop();
+    }else pushRoiUndo();
+    const changedTool=q.mode==='wound'&&q.woundMethod!==next.woundMethod;
+    if(changedTool){q.woundMethod=next.woundMethod;q.tool=q.woundMethod==='polygon'?'polygon':'rect';}
+    state.roi=next.roi;q.points=next.points;q.polygonClosed=next.polygonClosed;
+    q.polygonRoiId=polygon?.roi.roiId||null;
+    if(changedTool){++maskReqSeq;q.thresholdMask=null;render();}
+    await refreshRegion();
+  }
+  let spatialQueue=Promise.resolve();
+  function spatialEdit(fn){
+    const epoch=imageEpoch,mode=state.quant.mode;
+    const work=spatialQueue.then(()=>{
+      if(epoch===imageEpoch&&state.image&&state.scene==='wb'&&state.quant.mode===mode&&mode!=='wb'&&!rotationJob&&!openingImage)return fn();
     });
-    if (state.quant.roiUndoStack.length > 20) state.quant.roiUndoStack.shift();
+    spatialQueue=work.catch(showError);
+    return work;
+  }
+  function moveRegion(dx,dy){
+    const q=state.quant,{width,height}=imagePreviewGeometry();
+    const step=(x,d,limit)=>Math.max(0,Math.min(limit,x+d));
+    if(q.mode==='transwell'&&['add-point','del-point'].includes(q.tool)){
+      const m=state.transwellMarkers.filter(p=>p.kind==='manual-add').at(-1);
+      if(m)return editPoint('move',{pointId:m.id,x:step(m.x,dx,width-1),y:step(m.y,dy,height-1)});
+      return;
+    }
+    const next=roiSnapshot(),r=next.roi,pts=next.points;
+    if(r){r.x=step(r.x,dx,width-r.width);r.y=step(r.y,dy,height-r.height);}
+    else if(pts.length){
+      for(const p of pts){
+        dx=Math.max(-p.x,Math.min(dx,width-1-p.x));
+        dy=Math.max(-p.y,Math.min(dy,height-1-p.y));
+      }
+      for(const p of pts){p.x+=dx;p.y+=dy;}
+    }
+    if(JSON.stringify(next)!==JSON.stringify(roiSnapshot()))return applyRegion(next);
   }
   function nbOpenImgPicker(slotId, anchorEl) {
     if (typeof document === 'undefined' || !document.createElement) return false;
@@ -4880,6 +5011,9 @@
       $('scale-line-popover')?.remove();
       if(scalePopoverHtml)$('canvas-viewport').parentElement.insertAdjacentHTML('beforeend',scalePopoverHtml);
       if($('btn-roi-undo'))$('btn-roi-undo').disabled=!q.roiUndoStack?.length;
+      if($('btn-roi-redo'))$('btn-roi-redo').disabled=!q.roiRedoStack?.length;
+      if($('btn-point-undo'))$('btn-point-undo').disabled=!q.pointUndo;
+      if($('btn-point-redo'))$('btn-point-redo').disabled=!q.pointRedo;
       if($('btn-roi-reset'))$('btn-roi-reset').disabled=!state.roi&&!points.length;
       const results=document.querySelector('.is-spatial-result');
       if(results)results.innerHTML=measurementResults();
@@ -5033,10 +5167,15 @@
       <div class="ps5-roi-actions-bar">
         <strong style="font-size:13px">${esc(modeFullLabels[q.mode] || q.mode)}参数</strong>
         <div style="display:flex;gap:6px">
-          <button type="button" class="btn btn-sm" id="btn-roi-undo" data-action="roi-undo" ${roiUndoLen ? '' : 'disabled'}>撤销 ROI</button>
+          <button type="button" class="btn btn-sm" id="btn-roi-undo" data-action="roi-undo" ${roiUndoLen ? '' : 'disabled'}>撤销选区</button>
+          <button type="button" class="btn btn-sm" id="btn-roi-redo" data-action="roi-redo" ${q.roiRedoStack?.length?'':'disabled'}>重做选区</button>
           <button type="button" class="btn btn-sm" id="btn-roi-reset" data-action="roi-reset" ${hasRoiOrPts ? '' : 'disabled'}>重置测区</button>
         </div>
       </div>
+      ${q.mode==='transwell'&&q.transwellSubMode!=='stain_area'?`<div class="p62-point-controls">
+        <button class="btn btn-sm" id="btn-point-undo" data-action="point-undo" ${q.pointUndo?'':'disabled'}>撤销点位</button>
+        <button class="btn btn-sm" id="btn-point-redo" data-action="point-redo" ${q.pointRedo?'':'disabled'}>重做点位</button></div>`:''}
+      <p class="p62-hint">方向键微调${q.mode==='transwell'&&['add-point','del-point'].includes(q.tool)?'最后一个手动点':'选区'} 1 px，按住 ⇧ 移动 10 px。⌘Z 撤销项目记录。</p>
       ${twSubmodeSeg}
       <div class="quant-param-grid">${params}</div>
       ${advTriggerBar}
@@ -5258,8 +5397,8 @@
     releaseDrawerFocus(bg, opts.restoreFocus !== false);
   }
   const updaterState = {
-    currentVersion: '0.8.5',
-    build: '58',
+    currentVersion: '0.8.6',
+    build: '62',
     prefs: { autoCheckOnLaunch: true, skippedVersion: '', lastCheckedAt: null, lastKnownVersion: '' },
     lastCheck: null,
     phase: 'idle', // idle | checking | available | current | downloading | verifying | installing | offline | error
@@ -6005,21 +6144,7 @@
       }
       if (drag.resizeHandle) {
         if (!drag.nextRoi || openingImage || rotationJob) return;
-        const epoch = imageEpoch;
-        pushRoiUndo();
-        try {
-          await call('image.roi', drag.nextRoi);
-          if (epoch !== imageEpoch || rotationJob) return;
-          state.roi = drag.nextRoi;
-          snapshotModeImage();
-          refreshOverlay();
-          if (state.quant.mode === 'if_ihc' || (state.quant.mode === 'wound' && state.quant.woundMethod === 'threshold')) {
-            scheduleThresholdMaskRefresh(60);
-          } else if (state.quant.mode === 'transwell' && state.quant.transwellSubMode === 'stain_area') {
-            scheduleTranswellStainRefresh(60);
-          }
-        } catch (_) {}
-        return;
+        return spatialEdit(()=>applyRegion({...roiSnapshot(),roi:drag.nextRoi}));
       }
       const r = drag.rect;
       const geometry = imagePreviewGeometry();
@@ -6037,20 +6162,14 @@
       const roi = displayRectToSource(displayX0, displayY0, displayX1, displayY1);
       const epoch = imageEpoch;
       if (openingImage || rotationJob) return;
-      pushRoiUndo();
-      try { await call('image.roi', roi);
-        if (epoch !== imageEpoch || rotationJob) return;
-        state.roi = roi;
-        if(needsMask())maskStatus('pending');
+      if(state.quant.mode!=='wb')return spatialEdit(()=>applyRegion({...roiSnapshot(),roi}));
+      try {
+        await call('image.roi',roi);
+        if(epoch!==imageEpoch||rotationJob)return;
+        state.roi=roi;
         snapshotModeImage();
-        if(state.quant.mode==='wb'){render(); await refreshProfile(); render();}
-        else refreshOverlay();
-        if (state.quant.mode === 'if_ihc' || (state.quant.mode === 'wound' && state.quant.woundMethod === 'threshold')) {
-          scheduleThresholdMaskRefresh(60);
-        } else if (state.quant.mode === 'transwell' && state.quant.transwellSubMode === 'stain_area') {
-          scheduleTranswellStainRefresh(60);
-        } }
-      catch (_) {}
+        render();await refreshProfile();render();
+      }catch(error){showError(error);}
     });
     frame.addEventListener('click', async event => {
       if (rotationJob || openingImage) return;
@@ -6075,24 +6194,7 @@
         const point = imagePoint(event);
         if (!point) return;
         const actionName = state.quant.tool === 'del-point' || event.button === 2 ? 'delete' : 'add';
-        try {
-          const version=maskKey();
-          const out = await call('measurement.point', { action: actionName, x: point.x, y: point.y });
-          if(version!==maskKey() || rotationJob)return;
-          state.transwellMarkers = out.markers || [];
-          state.quant.transwellMeta = {
-            ...(state.quant.transwellMeta || {}),
-            automaticCount: out.automaticCount,
-            manualAddCount: out.manualAddCount,
-            manualDeleteCount: out.manualDeleteCount,
-            netCount: out.netCount,
-            detectedAreaPx: out.detectedAreaPx,
-            roiAreaPx: out.roiAreaPx,
-            densityPerMm2: out.densityPerMm2,
-            densityPer10kPx: out.densityPer10kPx,
-          };
-          refreshOverlay();
-        } catch (_) {}
+        await spatialEdit(()=>editPoint(actionName,point)).catch(()=>{});
       }
     });
     frame.addEventListener('dblclick', async event => {
@@ -6108,13 +6210,7 @@
       event.preventDefault();
       const point = imagePoint(event);
       if (!point) return;
-      try {
-        const version=maskKey();
-        const out = await call('measurement.point', { action: 'delete', x: point.x, y: point.y });
-        if(version!==maskKey() || rotationJob)return;
-        state.transwellMarkers = out.markers || [];
-        refreshOverlay();
-      } catch (_) {}
+      await spatialEdit(()=>editPoint('delete',point)).catch(()=>{});
     });
   }
   function paintScaleLinePreview(x1, y1, x2, y2) {
@@ -6152,11 +6248,11 @@
     overlay.style.display = 'block';
   }
   async function openImage(path, channel = state.quant.channel) {
+    if(activeWork)throw Error('已有任务进行中，请稍后重试');
     const q = state.quant, sameFile = state.image?.path === path;
     const angle = sameFile ? q.rotationDeg : 0;
     const previous = state.image;
     if (sameFile) profileMetadata();
-    else resetImageContext();
     const epoch = ++imageEpoch;
     rotationJob = null;
     q.profileRequestSeq++;
@@ -6166,6 +6262,7 @@
     try {
       const image = await call('image.open', {path, channel, rotationDeg: angle, padColor: q.padColor});
       if (epoch !== imageEpoch) return;
+      if(!sameFile)resetImageContext(false);
       if (image.originalSha256 !== previous?.originalSha256) {
         q.bandMetadata = {};
         q.activePeak = null;
@@ -6183,7 +6280,7 @@
       q.points = [];
       q.polygonClosed = false;
       state.transwellMarkers = [];
-      q.roiUndoStack = [];
+      q.roiUndoStack = [];q.roiRedoStack=[];q.pointUndo=q.pointRedo=q.hasCount=false;
       q.thresholdMask = null;
       q.transwellMeta = null;
       q.transwellStainResult = null;
@@ -6280,42 +6377,13 @@
     }
     if (action === 'host-demo') return switchProjectWithFlush(() => native('host.newDemo'));
     if (action === 'import-images') return native('host.importImages');
-    if (action === 'roi-undo') {
-      const stack = state.quant.roiUndoStack || [];
-      if (!stack.length) return;
-      const prev = stack.pop();
-      if (prev.woundMethod && state.quant.mode==='wound') {
-        ++maskReqSeq;
-        state.quant.woundMethod=prev.woundMethod;
-        state.quant.tool=prev.woundMethod==='polygon'?'polygon':'rect';
-        state.quant.thresholdMask=null;
-      }
-      state.roi = prev.roi ? { ...prev.roi } : null;
-      state.quant.points = (prev.points || []).map(p => ({ ...p }));
-      state.quant.polygonClosed = !!prev.polygonClosed;
-      if (state.roi && state.image) {
-        try { await call('image.roi', state.roi); } catch (_) {}
-      }
-      snapshotModeImage();
-      render();
-      if (state.quant.mode === 'if_ihc' || (state.quant.mode === 'wound' && state.quant.woundMethod === 'threshold')) {
-        scheduleThresholdMaskRefresh(60);
-      }
-      return;
-    }
-    if (action === 'roi-reset') {
-      if (!state.roi && !(state.quant.points || []).length) return;
-      pushRoiUndo();
-      state.roi = null;
-      state.quant.points = [];
-      state.quant.polygonClosed = false;
-      snapshotModeImage();
-      render();
-      if (state.quant.mode === 'if_ihc' || (state.quant.mode === 'wound' && state.quant.woundMethod === 'threshold')) {
-        scheduleThresholdMaskRefresh(60);
-      }
-      return;
-    }
+    if(['point-undo','point-redo'].includes(action)&&state.quant.mode==='transwell')
+      return spatialEdit(()=>editPoint(action.slice(6)));
+    if(['roi-undo','roi-redo','roi-reset'].includes(action))return spatialEdit(()=>{
+      if(action==='roi-reset')return applyRegion({...roiSnapshot(),roi:null,points:[],polygonClosed:false});
+      const next=(action==='roi-undo'?state.quant.roiUndoStack:state.quant.roiRedoStack)?.at(-1);
+      if(next)return applyRegion(next,action.slice(4));
+    });
     if (action === 'zoom-in') {
       const current = Number(state.quant.zoomScale) > 0 ? state.quant.zoomScale : state.quant.fitScale;
       state.quant.zoomScale = Math.min(8, Math.max(.05, current * 1.25));
@@ -6517,6 +6585,7 @@
     if (action === 'toggle-more-groups') { state.quant.moreGroupsOpen = !state.quant.moreGroupsOpen; render(); return; }
     if (action === 'clear-reference') { setReference(null); if (state.scene === 'wb' && state.quant.profile) render(); return; }
     if (action === 'quant-measure') {
+      await spatialQueue;
       if (rotationJob || openingImage) return toast('请等待图像更新完成');
       if (needsMask() && (state.quant.maskStatus!=='ready'||state.quant.maskKey!==maskKey())) {
         toast('请等待 ImageJ 重算，失败时请重新调整阈值');return;
@@ -6544,6 +6613,9 @@
           originalRgbDataURL: out.originalRgbDataURL || state.quant.transwellStainResult?.originalRgbDataURL,
         };
       } else if (p.mode === 'transwell') {
+        state.quant.hasCount=out.hasCount;
+        state.quant.pointUndo=out.canUndo;
+        state.quant.pointRedo=out.canRedo;
         state.quant.transwellMeta = {
           ...(state.quant.transwellMeta || {}),
           automaticCount: out.automaticCount,
@@ -6588,6 +6660,7 @@
       });
       if(version!==maskKey() || rotationJob)return;
       state.transwellMarkers = out.markers || [];
+      state.quant.pointUndo=state.quant.pointRedo=false;state.quant.hasCount=true;
       state.quant.transwellMeta = {
         automaticCount: out.automaticCount,
         manualAddCount: 0,
@@ -6642,6 +6715,7 @@
         if (out.low != null) q.thresholdLow = Math.round(Number(out.low));
         if (out.high != null) q.thresholdHigh = Math.round(Number(out.high));
         state.transwellMarkers = out.markers || [];
+        state.quant.pointUndo=state.quant.pointRedo=false;state.quant.hasCount=true;
         state.quant.transwellMeta = {
           automaticCount: out.automaticCount, manualAddCount: 0, manualDeleteCount: 0,
           netCount: out.netCount, detectedAreaPx: out.detectedAreaPx ?? out.totalAreaPx,
@@ -7680,7 +7754,7 @@
               rotationDeg:old.previewRotation,padColor:old.padColor});
             if(epoch!==imageEpoch||state.quant.mode!==nextMode)return;
             if(old.originalSha256!==next.originalSha256){
-              state.roi=null;state.quant.points=[];state.quant.polygonClosed=false;state.quant.roiUndoStack=[];
+              state.roi=null;state.quant.points=[];state.quant.polygonClosed=false;state.quant.roiUndoStack=[];state.quant.roiRedoStack=[];
             }
             state.image=next;state.transwellMarkers=[];state.quant.transwellMeta=null;
           }catch(_){if(epoch===imageEpoch)state.image=null;}
@@ -7848,6 +7922,13 @@
       event.preventDefault();
       const kind = event.shiftKey ? 'redo' : 'undo';
       runAppHistory(kind).catch(() => {});
+    }
+    if(state.scene==='wb'&&state.quant.mode!=='wb'&&state.image&&!state.dragging&&!event.defaultPrevented&&
+       !event.ctrlKey&&!event.metaKey&&!event.altKey&&!event.target?.closest?.('input,textarea,select,[contenteditable],[role=dialog]')&&
+       ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)&&state.quant.tool!=='scale-line'){
+      const step=event.shiftKey?10:1;
+      const [dx,dy]={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[event.key];
+      event.preventDefault();spatialEdit(()=>moveRegion(dx,dy));return;
     }
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)
         && state.scene === 'wb' && state.quant.mode === 'wb' && state.quant.wbLayout !== 'legacy') {
@@ -8801,7 +8882,7 @@
     setTimeout(() => { updaterSilentLaunchCheck().catch(() => {}); }, 2500);
   }
   if (typeof window.__MAC_APP_TEST_HOOK__ === 'function') {
-    window.__MAC_APP_TEST_HOOK__({ state, startup, refreshProject, refreshActiveScene, action,
+    window.__MAC_APP_TEST_HOOK__({ state, call, startup, refreshProject, refreshActiveScene, action,
       acceptProject, setTheme, render, configureStats, openImage, quantParams,
       refreshProfile, editProfileBoundaries, rotateImage,
       inferProteinFromFilename, formatWbPairTsv, refreshWbPairPreview,

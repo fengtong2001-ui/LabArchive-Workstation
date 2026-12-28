@@ -21,6 +21,7 @@ import math
 import shutil
 import tempfile
 import time
+import threading
 import traceback
 import uuid
 from collections import OrderedDict
@@ -115,8 +116,28 @@ class RuntimeErrorResponse(Exception):
                         "actions": actions or ["none"]}
 
 
+class _PendingCommit:
+    """Suspend the original call just before publication. Only one owner at a time."""
+    def __init__(self):
+        self.ticket = secrets.token_hex(16)
+        self.ready = threading.Event()
+        self.decision = threading.Event()
+        self.commit = False
+        self.reached = False
+        self.error = self.value = None
+
+    def checkpoint(self):
+        if self.reached:
+            return
+        self.reached = True
+        self.ready.set()
+        if not self.decision.wait(45) or not self.commit:
+            raise RuntimeErrorResponse("run_cancelled", "已取消，未写入项目", "user_cancelled")
+
+
 class MacRuntime:
     def __init__(self):
+        self._pending_commit = None
         self.project_root = None
         self.project_id = None
         self.project_session_id = None
@@ -160,6 +181,7 @@ class MacRuntime:
         self.image_threshold_result = None
         self.transwell_particles = []
         self.transwell_manual = []
+        self._point_undo, self._point_redo = [], []
         self._transwell_manual_seq = 0
         self._transwell_delete_seq = 0
         self._transwell_last_params_sig = None
@@ -459,6 +481,7 @@ class MacRuntime:
         self.image_threshold_result = None
         self.transwell_particles = []
         self.transwell_manual = []
+        self._point_undo, self._point_redo = [], []
         self._transwell_manual_seq = 0
         self._transwell_delete_seq = 0
         self._transwell_last_params_sig = None
@@ -1662,6 +1685,7 @@ class MacRuntime:
             if not candidate.get("ok"):
                 raise RuntimeErrorResponse("validation_failed", "旋转预览生成失败", "preview_failed")
             preview_png = self._display_preview_png(candidate["display"])
+            self._before_commit()
             if self.image is not None:
                 self.image.close_image()
                 self.image = None
@@ -1702,6 +1726,7 @@ class MacRuntime:
             self.image_profile_sequence += 1
             self.transwell_particles = []
             self.transwell_manual = []
+            self._point_undo, self._point_redo = [], []
             self._transwell_manual_seq = 0
             self._transwell_delete_seq = 0
             self._transwell_last_params_sig = None
@@ -1746,6 +1771,9 @@ class MacRuntime:
             self.image_rel = rel or previous_rel
             response = self._open_image_at_rotation(target_rotation, target_pad, channel, profile, previous_calibration)
             self.image_threshold_result = None
+        except RuntimeErrorResponse:
+            self.image_rel = previous_rel
+            raise
         except ImageConversionError as exc:
             self.image_rel = previous_rel
             raise RuntimeErrorResponse("unsupported_capability", str(exc), exc.reason, exc.details,
@@ -2068,6 +2096,7 @@ class MacRuntime:
                     "proteinName": protein_name or None,
                     "blotId": blot_id or None}
             pending.append(data)
+        self._before_commit()
         saved_rows = self._append_rows(pending, replaced_row_ids)
         self._mark_grid_draft("wb")
         self.image_batch_undo_rows = [item["rowId"] for item in saved_rows]
@@ -2590,6 +2619,7 @@ class MacRuntime:
                 if "polarity" not in opts:
                     loaded["polarity"] = infer_roi_polarity(loaded["width"], loaded["height"], loaded["pixels"])
         result = self._wb_slot_analyze(loaded, opts)
+        self._before_commit()
         self.wb_slots[slot_id] = loaded
         return result
 
@@ -3191,7 +3221,7 @@ class MacRuntime:
             deleted = {p.get("particleIndex") for p in self.transwell_manual if p.get("kind") == "auto-delete"}
             added = [p for p in self.transwell_manual if p.get("kind") == "manual-add"]
             net_count = max(0, len(self.transwell_particles) - len(deleted) + len(added))
-            detected_area_px = sum(float(p.get("Area") or 0.0) for i, p in enumerate(self.transwell_particles) if i not in deleted)
+            detected_area_px = float(auth.np.sum([p.get("Area") or 0.0 for i,p in enumerate(self.transwell_particles) if i not in deleted], dtype=float))
             roi_area_px = int((self.transwell_meta or {}).get("roiAreaPx") or (self.image.width * self.image.height))
             density_mm2, density_10k = self._transwell_density(net_count, roi_area_px)
             out.update({
@@ -3466,6 +3496,7 @@ class MacRuntime:
                                        "particle_analysis_failed", {"imagejResult": particles})
         self.transwell_particles = list(particles.get("particles") or [])
         self.transwell_manual = []
+        self._point_undo, self._point_redo = [], []
         self._transwell_last_params_sig = self._transwell_params_signature(ij_params)
         roi_area_px = int(particles.get("roiAreaPx") or (self.image.width * self.image.height))
         total_area_px = float(particles.get("totalAreaPx") or 0.0)
@@ -3587,15 +3618,32 @@ class MacRuntime:
         self.transwell_stain_result = out
         return out
 
-    def measurement_manual_point(self, action, x, y, radius=10):
-        if action not in ("add", "delete"):
-            raise RuntimeErrorResponse("validation_failed", "手动点操作必须为 add 或 delete", "invalid_point_action")
-        x, y = float(x), float(y)
-        if action == "add":
+    def measurement_manual_point(self, action, x=None, y=None, radius=10, point_id=None, roi=None):
+        if not self.image:
+            raise RuntimeErrorResponse("not_found", "请先打开图像", "image_not_open")
+        prior = copy.deepcopy(self.transwell_manual)
+        if action in ("undo", "redo"):
+            src, dst = (self._point_undo, self._point_redo) if action=="undo" else (self._point_redo, self._point_undo)
+            if not src:
+                raise RuntimeErrorResponse("validation_failed", "当前图像没有可恢复的点位", "no_point_history")
+            dst.append(prior)
+            self.transwell_manual = src.pop()
+        elif action in ("add", "delete", "move"):
+            x, y = float(x), float(y)
+            if not (0 <= x < self.image.width and 0 <= y < self.image.height):
+                raise RuntimeErrorResponse("validation_failed", "点位超出图像", "point_out_of_bounds")
+        elif action != "refresh":
+            raise RuntimeErrorResponse("validation_failed", "未知点位操作", "invalid_point_action")
+        if action == "move":
+            point = next((m for m in self.transwell_manual if m["id"] == point_id and m["kind"] == "manual-add"), None)
+            if not point:
+                raise RuntimeErrorResponse("not_found", "手动点位已改变", "point_not_found")
+            point.update(x=x, y=y)
+        elif action == "add":
             point = {"id": self._next_transwell_point_id("manual"), "x": x, "y": y,
                      "kind": "manual-add", "excluded": False}
             self.transwell_manual.append(point)
-        else:
+        elif action == "delete":
             candidates = []
             for index, point in enumerate(self.transwell_particles):
                 if index not in {p.get("particleIndex") for p in self.transwell_manual if p.get("kind") == "auto-delete"}:
@@ -3614,13 +3662,20 @@ class MacRuntime:
                 self.transwell_manual.append({"id": self._next_transwell_point_id("delete"),
                                               "particleIndex": nearest[2], "kind": "auto-delete",
                                               "x": x, "y": y})
+        if action in ("move","add","delete") and prior != self.transwell_manual:
+            self._point_undo = (self._point_undo + [prior])[-20:]
+            self._point_redo = []
+        if self._transwell_last_params_sig is None:
+            area = int(roi["width"])*int(roi["height"]) if roi else self.image.width*self.image.height
+            self.transwell_meta = dict(roiAreaPx=area, roiApplied=bool(roi))
         deleted_auto = {p.get("particleIndex") for p in self.transwell_manual if p.get("kind") == "auto-delete"}
         added = [p for p in self.transwell_manual if p.get("kind") == "manual-add"]
         net_count = max(0, len(self.transwell_particles) - len(deleted_auto) + len(added))
-        detected_area = sum(float(p.get("Area") or 0.0) for i, p in enumerate(self.transwell_particles) if i not in deleted_auto)
+        detected_area = float(auth.np.sum([p.get("Area") or 0.0 for i,p in enumerate(self.transwell_particles) if i not in deleted_auto], dtype=float))
         roi_area = int((self.transwell_meta or {}).get("roiAreaPx") or (self.image.width * self.image.height if self.image else 0))
         density_mm2, density_10k = self._transwell_density(net_count, roi_area)
-        return {"automaticCount": len(self.transwell_particles), "manualAddCount": len(added),
+        return {"canUndo": bool(self._point_undo), "canRedo": bool(self._point_redo),
+                "automaticCount": len(self.transwell_particles), "manualAddCount": len(added),
                 "manualDeleteCount": len(deleted_auto),
                 "netCount": net_count,
                 "detectedAreaPx": detected_area,
@@ -3685,6 +3740,7 @@ class MacRuntime:
         return {"row": row, "rowId": row_id}
 
     def _append_measurement(self, data, **options):
+        self._before_commit()
         saved = self._append_rows([data], **options)[0]
         self._mark_grid_draft("wb")
         return dict(saved, grid=self.grid_view("wb"))
@@ -3891,6 +3947,8 @@ class MacRuntime:
                 self.stats_source, self.stats_mode, self.stats_metric, self.stats_timepoint = "image", "transwell", "cellCount", None
             self._stats_sync(run=True); self._document_publish_current(); self._save_workspace_state()
             return {"measurement": data, "count": count, "automaticCount": automatic,
+                    "hasCount": self._transwell_last_params_sig is not None,
+                    "canUndo": bool(self._point_undo), "canRedo": bool(self._point_redo),
                     "manualAddCount": len(added), "manualDeleteCount": len(deleted),
                     "detectedAreaPx": detected_area_px, "detectedAreaUm2": area_um2,
                     "areaUm2": area_um2, "roiAreaPx": roi_area_px, "roiAreaUm2": roi_area_um2,
@@ -4265,7 +4323,13 @@ class MacRuntime:
         return session
 
     def _import_data_files_internal(self, paths=None, files=None, expand_sheets=True):
-        """Copy Excel/CSV/TSV files into data/imports/ (read-only originals) and parse them."""
+        """Keep candidate files private until all selected sheets have parsed."""
+        if self._pending_commit:
+            with tempfile.TemporaryDirectory(prefix="prism-stage-") as temp:
+                return self._parse_imports(paths, files, expand_sheets, Path(temp))
+        return self._parse_imports(paths, files, expand_sheets, None)
+
+    def _parse_imports(self, paths, files, expand_sheets, staging):
         from runtime.cck8_multisource import (
             SUPPORTED_DATA_EXTS,
             expand_multisheet_sources,
@@ -4283,7 +4347,9 @@ class MacRuntime:
         imports_dir = self._project_child("data/imports", allow_missing=True)
         if imports_dir.exists() and not imports_dir.is_dir():
             raise RuntimeErrorResponse("permission_denied", "项目 data/imports 路径不是目录", "not_a_directory")
-        imports_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+        staged = {}
+        if staging is None:
+            imports_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
 
         imported_meta = []
         per_file_results = []
@@ -4303,26 +4369,34 @@ class MacRuntime:
             stem = re.sub(r"[^0-9A-Za-z\u4e00-\u9fff._-]+", "_", stem).strip("._-") or "spreadsheet"
             name = stem + suffix
             fingerprint = _sha(payload_bytes)
-            identical = next((f for f in imports_dir.iterdir() if f.suffix.lower()==suffix
+            identical = next((f for f in (imports_dir.iterdir() if imports_dir.exists() else []) if f.suffix.lower()==suffix
                               and not f.is_symlink() and f.is_file() and f.stat().st_size==len(payload_bytes)
                               and _sha(f.read_bytes())==fingerprint), None)
-            ordinal = 2
-            while not identical and (name in reserved or (imports_dir / name).exists()):
-                name = f"{stem}-{ordinal}{suffix}"
-                ordinal += 1
-            rel = "data/imports/" + (identical.name if identical else name)
-            if not identical:
-                self._write_new(rel, payload_bytes)
+            key = (suffix, fingerprint)
+            if key in staged:
+                name = staged[key].name
+            elif identical:
+                name = identical.name
+            else:
+                ordinal = 2
+                while name in reserved or (imports_dir / name).exists():
+                    name = f"{stem}-{ordinal}{suffix}"
+                    ordinal += 1
             reserved.add(name)
-            dest_path = self._project_child(rel)
+            rel = "data/imports/" + name
+            if staging is not None and not identical:
+                if key not in staged:
+                    candidate = staging / name
+                    candidate.write_bytes(payload_bytes)
+                    staged[key] = candidate
+                dest_path = staged[key]
+            else:
+                dest_path = self._project_child(rel) if identical else self._write_new(rel, payload_bytes)
             try:
                 parsed = parse_spreadsheet_file(dest_path, rel_path=rel, filename=safe_base)
             except Exception as exc:
-                try:
-                    if not identical:
-                        dest_path.unlink()
-                except OSError:
-                    pass
+                if not identical and staging is None:
+                    dest_path.unlink(missing_ok=True)
                 per_file_results.append({
                     "filename": safe_base, "path": rel, "ok": False, "error": str(exc),
                 })
@@ -4367,6 +4441,10 @@ class MacRuntime:
                 raise RuntimeErrorResponse("invalid_request", f"缺少文件 {fname} 的内容", "missing_file_payload")
             _stage_bytes(fname, raw_b)
 
+        if staging is not None:
+            self._before_commit()
+            for candidate in staged.values():
+                self._write_new("data/imports/" + candidate.name, candidate.read_bytes())
         self._scan_files()
         for item in imported_meta:
             try:
@@ -4866,6 +4944,7 @@ class MacRuntime:
         auto_graph = bool(params.get("autoGraph", True))
         for payload in payloads:
             payload["duplicatesSkipped"]=skipped
+        self._before_commit()
         created = [self._materialize_prism_payload(p, params, auto_analyze=auto_analyze, auto_graph=auto_graph) for p in payloads]
         first = created[0]
         active_grp = "graph" if (params.get("openGraph") and first.get("graphId")) else "table"
@@ -5427,18 +5506,72 @@ class MacRuntime:
         except ValueError as exc:
             raise RuntimeErrorResponse("validation_failed", str(exc), "invalid_analysis_state", recoverable=True) from None
 
+    def _before_commit(self):
+        if self._pending_commit:
+            self._pending_commit.checkpoint()
+
+    def _prepare_commit(self, method, invoke):
+        gate = self._pending_commit = _PendingCommit()
+        def compute():
+            # Only the suspended thread may access mutable project state.
+            prior = {k:v for k,v in vars(self).items() if k.startswith(("transwell_", "_transwell_", "_point_"))}
+            # ImageSession keeps an in-memory list of ROIs and measurements.
+            # Keep provisional entries private until the user accepts publication.
+            image = self.image
+            try:
+                if method == "image.measure" and image:
+                    candidate = copy.copy(image)
+                    for key in ("rois","roi_order","results","history"):
+                        setattr(candidate,key,copy.copy(getattr(image,key)))
+                    self.image = candidate
+                gate.value = invoke()
+            except Exception as exc:
+                if not gate.commit and method == "image.measure":
+                    self.image = image
+                    vars(self).update(prior)
+                gate.error = exc
+            finally:
+                gate.ready.set()
+
+        gate.thread = threading.Thread(target=compute, name="workstation-compute", daemon=True)
+        gate.thread.start()
+        gate.ready.wait()
+        if not gate.reached:
+            return self._finish_commit({"ticket":gate.ticket, "commit":True})
+        return {"pendingTicket":gate.ticket}
+
+    def _finish_commit(self, params):
+        gate = self._pending_commit
+        if not gate or gate.ticket != params.get("ticket"):
+            raise RuntimeErrorResponse("conflict", "任务已结束或失效", "stale_operation")
+        gate.commit = params.get("commit") is True
+        gate.decision.set()
+        gate.thread.join()
+        self._pending_commit = None
+        if not gate.commit:
+            return {"cancelled":True}
+        if gate.error:
+            raise gate.error
+        return gate.value
+
     def close(self):
+        if self._pending_commit:
+            self._finish_commit(dict(ticket=self._pending_commit.ticket, commit=False))
         self._close_sessions()
         return {"closed": True}
 
     def prism_call(self, method, params):
         self._require_project()
         self._check_project_id(params)
+        if method.startswith("prism.cleanup."):
+            if params.get("projectId") != self.project_id or params.get("projectSessionId") != self.project_session_id:
+                raise RuntimeErrorResponse("conflict", "请重新确认当前项目", "stale_project_session")
+            params = dict(params, _sent=(self.wb_notebook_state or {}).get("sentState") or {})
         writing = method in ("prism.figure.export_svg", "prism.graph.export_svg") and params.get("writeToProject", True)
         try:
             if writing:
                 self._exports_dir()
-            result = self.workbench.call(method, params, self._measurement_rows())
+            result = self.workbench.call(method, params, self._measurement_rows(), before_commit=self._before_commit)
         except (ValueError, KeyError, IndexError, TypeError, ArithmeticError, OSError) as exc:
             if writing and isinstance(exc, OSError):
                 raise self._export_error(exc) from None
@@ -5483,6 +5616,12 @@ class MacRuntime:
         if self.project_id and scoped and ("projectSessionId" in params or os.environ.get("LABARCHIVE_SESSION_REQUIRED")=="1"):
             if params.get("projectId") != self.project_id or params.get("projectSessionId") != self.project_session_id:
                 raise RuntimeErrorResponse("validation_failed", "请求来自旧项目会话，已拒绝写入", "stale_project_session")
+        if method=="operation.finish" and (not self.project_session_id or params.get("projectSessionId")!=self.project_session_id):
+            raise RuntimeErrorResponse("conflict", "请求来自旧项目会话", "stale_project_session")
+        if self._pending_commit and method not in ("operation.finish","runtime.close"):
+            if self._pending_commit.thread.is_alive():
+                raise RuntimeErrorResponse("conflict", "请等待当前任务完成", "operation_pending")
+            self._pending_commit = None
         if method in ("image.threshold_mask","image.transwell_stain_area","image.particles","image.set_display",
                       "image.roi","measurement.point"):
             self._check_geometry(params)
@@ -5520,6 +5659,9 @@ class MacRuntime:
                                                    params.get("value", ""), params.get("valueType")),
             "prism.selection_stats": lambda: auth.selection_stats(params.get("values", [])),
             "wb.notebook.compute": lambda: auth.notebook(params.get("rows", []), params.get("controlGroup", ""), params.get("useFold", False)),
+            "operation.finish": lambda: self._finish_commit(params),
+            "prism.cleanup.preview": lambda: self.prism_call(method, params),
+            "prism.cleanup.apply": lambda: self.prism_call(method, params),
             "prism.workspace": lambda: self.prism_call(method, params),
             "prism.table.create": lambda: self.prism_call(method, params),
             "prism.table.import_image": lambda: self.prism_call(method, params),
@@ -5601,7 +5743,8 @@ class MacRuntime:
                                                                   clear=bool(params.get("clear", False))),
             "measurement.point": lambda: self.measurement_manual_point(params.get("action"),
                                                                          params.get("x"), params.get("y"),
-                                                                         params.get("radius", 10)),
+                                                                         params.get("radius", 10),
+                                                                         params.get("pointId"), params.get("roi")),
             "measurement.delete": lambda: self.measurement_delete(params.get("rowId"), params.get("projectId")),
             "document.view": self.document_view,
             "document.open": lambda: self.document_open(params.get("path")),
@@ -5626,7 +5769,15 @@ class MacRuntime:
         if method not in routes:
             raise RuntimeErrorResponse("not_found", "未注册的本地 RPC 方法", "unknown_method",
                                        {"method": method})
-        value = routes[method]()
+        if params.get("prepareCommit") is True and method in (
+                "image.open","wb_slot.open","image.measure","image.measure_batch","table.import_spreadsheets",
+                "data.import_files","prism.analysis.run","prism.table.edit","prism.table.exclude",
+                "prism.table.paste","prism.table.structure"):
+            if not self.project_session_id or params.get("projectSessionId") != self.project_session_id:
+                raise RuntimeErrorResponse("conflict", "请刷新项目", "stale_project_session")
+            value = self._prepare_commit(method, routes[method])
+        else:
+            value = routes[method]()
         return _json_safe(value)
 
 

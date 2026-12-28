@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline integration and package verification for V0.8.5-WB-PRISM (v0.8.5).
+"""Offline integration and package verification for V0.8.6-P2 (v0.8.6).
 
 All document fixtures and mutations are confined to TemporaryDirectory roots.
 The test launches the packaged Python bridge directly, never launches the .app GUI.
@@ -27,7 +27,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 APP = ROOT / "构建" / "mac-app" / "实验档案工作站.app"
 BRIDGE = APP / "Contents" / "Resources" / "AppRuntime" / "runtime" / "mac_bridge.py"
-EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "V085-WAVE2"
+EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "V086-P2"
 LEGACY_EVIDENCE = ROOT / "docs" / "workstation" / "evidence" / "MAC-APP-02"
 PROTECTED_BASELINE = LEGACY_EVIDENCE / "00-protected-baseline.json"
 PY_ASSERTION_COUNT = 0
@@ -3391,6 +3391,14 @@ def check_frontend_and_arch():
     require(wave.returncode == 0, "Wave 2 Edge failure: "+wave.stderr[-3000:])
     edge_result["wave2"] = json.loads(wave.stdout)
     require(edge_result["wave2"]["pass"] and len(edge_result["wave2"]["checks"])>=50, "Wave 2 Edge coverage")
+    p2 = subprocess.run([node, str(ROOT/"tests/mac_app/edge_v086_p2_verify.js"), str(APP)],
+                        cwd=ROOT, capture_output=True, text=True, timeout=180)
+    require(p2.returncode == 0, "P2 Edge failure: "+p2.stderr[-3000:])
+    ui_p2 = edge_result["v086P2"] = json.loads(p2.stdout)
+    require(ui_p2["pass"] and len(ui_p2["checks"]) >= 110, "P2 Edge coverage")
+    for kind in ("table","long"):
+        sample = ui_p2["metrics"][kind]
+        require(all(s["cells"] < 1500 for s in [sample["info"], *sample["scroll"]]), "P2 DOM budget")
     cb_result = {"result":"SKIPPED","reason":"clipboard excluded"}
     if os.environ.get("LABARCHIVE_TEST_ISOLATED_PASTEBOARD") == "1":
         # Isolated macOS NSPasteboard.withUniqueName() verification (never touches NSPasteboard.general!).
@@ -3453,7 +3461,7 @@ def check_frontend_and_arch():
         return set(re.findall(r"prism\.[a-z_]+(?:\.[a-z_]+)?",source))
     require("wb.notebook.compute" in route_names and "wb.notebook.compute" in allowed_match.group(1)
             and "wb.notebook.compute" in js, "missing WB scientific RPC")
-    require(len(routes)==15 and routes | {"prism.selection_stats"}==prism_names(allowed_match.group(1))==prism_names(prismjs.read_text())==
+    require(len(routes)==17 and routes | {"prism.selection_stats"}==prism_names(allowed_match.group(1))==prism_names(prismjs.read_text())==
             {r for r in route_names if r.startswith("prism.")},"Prism JSON/Swift/Python/JS route mismatch")
     require(sha(spec/"prism-workbench.css")==sha(prismjs.with_name("prism-workbench.css")) and
             sha(ROOT/"docs/workstation/ui/v2.9-prism-ux/prism-ux-v2.9.css")==sha(prismjs.with_name("prism-ux-v2.9.css")) and
@@ -3495,7 +3503,7 @@ def check_frontend_and_arch():
         ratio = (hi + .05) / (lo + .05)
         require(ratio >= minimum, "low contrast on " + fg + "/" + bg)
         contrast.append({"pair": [colors[fg],colors[bg]], "ratio":round(ratio,2), "threshold":minimum})
-    return {"selectionAndInputs":policy, "hudContrast":contrast, "nodeCheck": "PASS", "inlineScriptCount": len(inline),
+    return {"prismContractCount":len(routes), "selectionAndInputs":policy, "hudContrast":contrast, "nodeCheck": "PASS", "inlineScriptCount": len(inline),
             "nodeBridgeSimulation": ui_replay_result,
             "edgeHeadless": edge_result,
             "clipboardHarness": cb_result,
@@ -3575,7 +3583,7 @@ def check_packaged_resources():
             "packaged batch editor differs from source")
     plist = json.loads(subprocess.check_output(
         ["/usr/bin/plutil", "-convert", "json", "-o", "-", str(APP / "Contents/Info.plist")]))
-    require(plist["CFBundleShortVersionString"] == "0.8.5" and plist["CFBundleVersion"] == "61",
+    require(plist["CFBundleShortVersionString"] == "0.8.6" and plist["CFBundleVersion"] == "62",
             "wrong version or build number in sealed app")
     require(plist.get("CFBundleIconFile") == "AppIcon",
             "CFBundleIconFile must be AppIcon in Info.plist")
@@ -3583,11 +3591,11 @@ def check_packaged_resources():
             "CFBundleIconName must be AppIcon in Info.plist")
     plist_text = (APP / "Contents/Info.plist").read_text(encoding="utf-8")
     version_match = re.search(r"<key>CFBundleShortVersionString</key>\s*<string>([^<]+)</string>", plist_text)
-    require(version_match is not None and version_match.group(1) == "0.8.5",
-            "final app bundle version is not 0.8.5")
+    require(version_match is not None and version_match.group(1) == "0.8.6",
+            "final app bundle version is not 0.8.6")
     provenance = json.loads((resources / "build-provenance.json").read_text(encoding="utf-8"))
-    require(provenance.get("task") == "V0.8.5-WB-PRISM" and provenance.get("ui") == "V0.8.5",
-            "final app provenance is not V0.8.5-WB-PRISM/V0.8.5")
+    require(provenance.get("task") == "V0.8.6-P2" and provenance.get("ui") == "V0.8.6",
+            "final app provenance is not V0.8.6-P2/V0.8.6")
     return {"webAssets": ["app.html", "app.js", "app.css", "app-icon.png", "prism.js", "cck8.js", "prism-workbench.css", "prism-ux-v2.9.css", "prism-studio-v4.css", "unified-theme.css", "design-tokens.json"],
             "appIconIcnsBytes": icns.stat().st_size, "appIconMagic": "icns",
             "bundleIconFile": plist.get("CFBundleIconFile"), "webIconSize": [icon_w, icon_h],
@@ -3664,7 +3672,7 @@ def redact(text):
 def main():
     global PY_ASSERTION_COUNT
     PY_ASSERTION_COUNT = 0
-    evidence = {"task": "V0.8.5-WB-PRISM", "python": subprocess.check_output(
+    evidence = {"task": "V0.8.6-P2", "python": subprocess.check_output(
         ["/usr/bin/python3", "--version"], text=True).strip(), "checks": []}
     EVIDENCE.mkdir(parents=True, exist_ok=True)
     build = subprocess.run([str(ROOT / "hosts/mac/build-app.sh"), str(APP)], cwd=str(ROOT),
@@ -3747,6 +3755,11 @@ def main():
     require(wave.returncode == 0, "Wave 2 backend failure: "+wave.stderr[-3000:])
     evidence["wave2"] = json.loads(wave.stdout)
     require(evidence["wave2"]["passed"] and len(evidence["wave2"]["checks"])>=60, "Wave 2 Python coverage")
+    p2 = subprocess.run([sys.executable, str(ROOT/"tests/mac_app/v086_p2_checks.py")],
+                        cwd=ROOT, capture_output=True, text=True, timeout=150)
+    require(p2.returncode == 0, "P2 backend failure: "+p2.stderr[-3000:])
+    evidence["v086P2"] = json.loads(p2.stdout)
+    require(evidence["v086P2"]["passed"] and len(evidence["v086P2"]["checks"])>=80, "P2 Python coverage")
     v084_audit_run = subprocess.run(
         [sys.executable, str(ROOT / "tests/mac_app/v084_audit_p1_clearance_checks.py")],
         cwd=ROOT, env=dict(os.environ, PYTHONPATH=str(ROOT), PYTHONDONTWRITEBYTECODE="1"),
@@ -3792,15 +3805,15 @@ def main():
     baseline = check_baseline_unchanged()
     evidence["baseline"] = baseline
     evidence["pythonAssertionCount"] = PY_ASSERTION_COUNT
-    evidence["prismRoutes"]=15
-    evidence["addedRoutes"]=["prism.selection_stats","wb.notebook.compute","project.flush"]
+    evidence["prismRoutes"]=frontend["prismContractCount"]
+    evidence["addedRoutes"]=["prism.cleanup.preview","prism.cleanup.apply","operation.finish","prism.selection_stats","wb.notebook.compute","project.flush"]
     from runtime.authoritative_stats import VERSIONS
     evidence["scientificLibraries"]=VERSIONS
     evidence["limitations"]=["headless only, no visible WKWebView or hardware IME checks",
         "scientific Python runtime, no external Prism comparison",
         "no print review, publication layout and extreme numeric tails require independent review"]
-    evidence["version"]="0.8.5"
-    evidence["buildNumber"]=61
+    evidence["version"]="0.8.6"
+    evidence["buildNumber"]=62
     require('"imagejNetIntDenReconciliation":' not in json.dumps(evidence),
             "private per-band WB reconciliation array leaked into public evidence JSON")
     if frontend["clipboardHarness"]["result"] != "PASS":
@@ -3816,8 +3829,9 @@ def main():
     result_json = EVIDENCE / "01-run-tests.json"
     result_txt = EVIDENCE / "01-run-tests.txt"
     result_json.write_text(redact(json.dumps(evidence, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")
-    lines = ["V0.8.5-WB-PRISM offline integration tests: " + status,
-             "Version 0.8.5 / build 61",
+    lines = ["V0.8.6-P2 offline integration tests: " + status,
+             "Version 0.8.6 / build 62",
+             "P2: %d Python, %d Edge" % (len(evidence["v086P2"]["checks"]), len(frontend["edgeHeadless"]["v086P2"]["checks"])),
              "Wave 1: %d Python, %d Edge" % (len(evidence["wave1"]["checks"]), len(frontend["edgeHeadless"]["wave1"]["checks"])),
              "Wave 2: %d Python, %d Edge" % (len(evidence["wave2"]["checks"]), len(frontend["edgeHeadless"]["wave2"]["checks"])),
              "Palette: %d Python, %d Edge" % (evidence["palette"]["checks"], len(frontend["edgeHeadless"]["palette"]["checks"])),
@@ -3937,11 +3951,11 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except Exception as exc:
         EVIDENCE.mkdir(parents=True, exist_ok=True)
-        failure = {"task": "V0.8.5-WB-PRISM", "version": "0.8.5", "buildNumber": 61, "result": "FAIL", "error": redact(str(exc)),
+        failure = {"task": "V0.8.6-P2", "version": "0.8.6", "buildNumber": 62, "result": "FAIL", "error": redact(str(exc)),
                    "traceback": redact(__import__("traceback").format_exc())}
         (EVIDENCE / "01-run-tests.json").write_text(
             json.dumps(failure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        (EVIDENCE / "01-run-tests.txt").write_text("V0.8.5-WB-PRISM offline integration tests: FAIL\n" +
+        (EVIDENCE / "01-run-tests.txt").write_text("V0.8.6-P2 offline integration tests: FAIL\n" +
                                                     redact(str(exc)) + "\n", encoding="utf-8")
         print(json.dumps(failure, ensure_ascii=False, indent=2), file=sys.stderr)
         raise SystemExit(1) from None

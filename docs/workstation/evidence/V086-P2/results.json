@@ -1,0 +1,1451 @@
+{
+  "task": "V086-P2",
+  "date": "2026-12-28",
+  "source": "d08c57355c76f02ca810d394fc4a09b2e173b6c2",
+  "version": "0.8.6",
+  "build": 62,
+  "scope": "macOS arm64, synthetic isolated projects, Edge 159.0.4402.72 headless=new, 1180x780, DPR 2",
+  "result": "PASS",
+  "pythonAssertions": 7129,
+  "edgeChecks": {
+    "core": 131,
+    "updaterEdge": 13,
+    "v080HubCck8Edge": 11,
+    "v083Wave1AuditEdge": 10,
+    "v084Wave2AuditEdge": 24,
+    "v085": 27,
+    "charts": 258,
+    "palette": 88,
+    "wave1": 53,
+    "wave2": 73,
+    "v086P2": 131
+  },
+  "edgeTotal": 819,
+  "wave1Python": 70,
+  "wave2Python": 77,
+  "contractCount": 17,
+  "p2Python": [
+    "01 horizontal axis",
+    "01 clamp 160",
+    "01 clamp -16",
+    "01 clamp 0",
+    "02 row metadata",
+    "02 isolated",
+    "02 stacked",
+    "02 values",
+    "02 legend",
+    "02 row metadata",
+    "02 isolated",
+    "02 stacked",
+    "02 values",
+    "02 legend",
+    "03 single entry",
+    "03 shrink protection",
+    "03 legacy delete guard",
+    "04 reasons graph.render",
+    "04 drawn graph.render",
+    "04 reasons graph.export_svg",
+    "04 drawn graph.export_svg",
+    "image.open reached write boundary",
+    "07 duplicate blocked",
+    "discard",
+    "no ticket replay",
+    "07 decode not adopted",
+    "wb_slot.open reached write boundary",
+    "discard",
+    "no ticket replay",
+    "07 WB decode discarded",
+    "05 undo",
+    "05 redo",
+    "05 undo",
+    "05 new branch",
+    "05 bounds",
+    "05 new image",
+    "image.measure reached write boundary",
+    "discard",
+    "no ticket replay",
+    "07 no measured row",
+    "prism.analysis.run reached write boundary",
+    "discard",
+    "no ticket replay",
+    "07 fit not applied",
+    "07 regression ready",
+    "prism.table.edit reached write boundary",
+    "discard",
+    "no ticket replay",
+    "07 linked refit cancelled with edit",
+    "data.import_files reached write boundary",
+    "discard",
+    "no ticket replay",
+    "table.import_spreadsheets reached write boundary",
+    "discard",
+    "no ticket replay",
+    "07 no imported files",
+    "table.import_spreadsheets reached write boundary",
+    "06 independent and orphan",
+    "06 full tree",
+    "06 protected table",
+    "06 protected analysis",
+    "06 protected graph",
+    "06 protected graph",
+    "06 wrong project",
+    "06 stale project",
+    "06 missing lease",
+    "06 mixed atomic",
+    "06 new reference without workspace version change",
+    "06 version changed",
+    "06 atomic rename error",
+    "06 rollback",
+    "06 commit",
+    "03 reopen",
+    "06 reopen",
+    "06 binding preserved",
+    "table.import_spreadsheets reached write boundary",
+    "07 same batch deduplicated table",
+    "07 same batch deduplicated file",
+    "07 all values",
+    "07 NumPy"
+  ],
+  "p2Edge": [
+    "01 horizontal handle",
+    "01 same x",
+    "01 command undo redo",
+    "01 right click P hide restore",
+    "01 label stays on page",
+    "01 three groups",
+    "01 vertical drag",
+    "02 input true",
+    "02 single result true",
+    "02 available color [\"#2B4C7E\",\"#B84231\",\"#0E7C6B\",\"#5B4B8A\",\"#9E6A1A\",\"#4A6074\",\"#FFFFFF\",\"#000000\"]",
+    "02 rows isolated true",
+    "02 legend selection",
+    "02 paper true",
+    "identical backend and PDF source",
+    "same paper SVG to PNG and PDF",
+    "identical saved SVG source",
+    "vector PDF without image fallback",
+    "high resolution PNG width 2008",
+    "PNG #0E7C6B pixels 320262",
+    "PDF #0E7C6B pixels 35968",
+    "all formats",
+    "600 dpi",
+    "SVG file color",
+    "02 input false",
+    "02 single result false",
+    "02 available color [\"#2B4C7E\",\"#B84231\",\"#0E7C6B\",\"#5B4B8A\",\"#9E6A1A\",\"#4A6074\",\"#FFFFFF\",\"#000000\"]",
+    "02 rows isolated false",
+    "02 legend selection",
+    "02 paper false",
+    "identical backend and PDF source",
+    "same paper SVG to PNG and PDF",
+    "identical saved SVG source",
+    "vector PDF without image fallback",
+    "high resolution PNG width 2008",
+    "PNG #0E7C6B pixels 282110",
+    "PDF #0E7C6B pixels 31752",
+    "all formats",
+    "600 dpi",
+    "SVG file color",
+    "03 placeholder",
+    "03 one undo",
+    "03 undo redo",
+    "03 keyboard empty and cancel",
+    "03 legacy swap",
+    "04 filters log,log,drawn,range,break",
+    "04 svg",
+    "04 fits",
+    "04 light fits",
+    "04 locate",
+    "04 remove",
+    "no exceptions 1",
+    "06 tree",
+    "06 default",
+    "06 source filter",
+    "06 time filter",
+    "06 cancel",
+    "06 stale UI atomic",
+    "06 confirm",
+    "06 undo",
+    "05 wound redo invalidated",
+    "05 wound input focus",
+    "05 polygon history with ImageJ",
+    "05 wound view preserved",
+    "05 wound tools",
+    "05 transwell redo invalidated",
+    "05 transwell input focus",
+    "05 point branch",
+    "05 point delete history",
+    "05 ImageJ particle refresh",
+    "05 HSB refreshed",
+    "05 transwell view preserved",
+    "05 transwell tools",
+    "05 if_ihc redo invalidated",
+    "05 if_ihc input focus",
+    "05 clamp without extra undo",
+    "05 if_ihc view preserved",
+    "05 if_ihc tools",
+    "05 cross image",
+    "07 no duplicate image.open",
+    "07 cancel image.open",
+    "07 no duplicate image.measure",
+    "07 cancel image.measure",
+    "07 no duplicate prism.analysis.run",
+    "07 cancel prism.analysis.run",
+    "07 no duplicate table.import_spreadsheets",
+    "07 cancel table.import_spreadsheets",
+    "07 late result discarded on scene change",
+    "07 fit retry",
+    "07 failure cleanup",
+    "no exceptions 2",
+    "no exceptions 3",
+    "07 height end",
+    "07 DOM 136/466",
+    "07 DOM 196/662",
+    "07 DOM 132/452",
+    "07 DOM 136/466",
+    "07 middle wheel",
+    "07 sticky corner at 92000",
+    "07 final value",
+    "07 3..110 x2 mean 57",
+    "07 restore across windows",
+    "07 double click edit",
+    "07 retained offscreen input",
+    "07 typed edit",
+    "07 arrows",
+    "07 enter tab",
+    "07 paste 555",
+    "07 paste command undo",
+    "07 sticky corner dark/0/0",
+    "07 sticky corner dark/0.5/0",
+    "07 sticky corner dark/1/0",
+    "07 sticky corner dark/0/0.5",
+    "07 sticky corner dark/0.5/0.5",
+    "07 sticky corner dark/1/0.5",
+    "07 sticky corner dark/0/1",
+    "07 sticky corner dark/0.5/1",
+    "07 sticky corner dark/1/1",
+    "07 sticky corner light/0/0",
+    "07 sticky corner light/0.5/0",
+    "07 sticky corner light/1/0",
+    "07 sticky corner light/0/0.5",
+    "07 sticky corner light/0.5/0.5",
+    "07 sticky corner light/1/0.5",
+    "07 sticky corner light/0/1",
+    "07 sticky corner light/0.5/1",
+    "07 sticky corner light/1/1",
+    "07 6100 end and DOM",
+    "07 flush",
+    "07 reopen",
+    "07 values survived",
+    "07 no exceptions"
+  ],
+  "p2Metrics": {
+    "bracket": [
+      6,
+      141,
+      1
+    ],
+    "drag": {
+      "start": [
+        722.556396484375,
+        364.0902099609375,
+        0
+      ],
+      "live": [
+        736.631591796875,
+        364.0902099609375,
+        0
+      ],
+      "end": [
+        736.631591796875,
+        364.0902099609375,
+        18
+      ]
+    },
+    "refs": [
+      "log",
+      "log",
+      "drawn",
+      "range",
+      "break"
+    ],
+    "stages": [
+      "ImageJ 解码与预览…",
+      "ImageJ 测量…",
+      "统计分析与拟合…",
+      "读取并校验工作簿…"
+    ],
+    "table": {
+      "n": 4000,
+      "create": 403.2598340000004,
+      "first": 215.5,
+      "again": 148.20000004768372,
+      "info": {
+        "cells": 136,
+        "nodes": 466,
+        "height": 136062,
+        "top": 0,
+        "first": "1:0",
+        "last": "34:3"
+      },
+      "scroll": [
+        {
+          "ms": 30.200000047683716,
+          "cells": 196,
+          "nodes": 662,
+          "height": 136062,
+          "top": 67700,
+          "first": "1977:0",
+          "last": "2025:3"
+        },
+        {
+          "ms": 30.100000023841858,
+          "cells": 132,
+          "nodes": 452,
+          "height": 136062,
+          "top": 135399,
+          "first": "3968:0",
+          "last": "4000:3"
+        },
+        {
+          "ms": 36.800000071525574,
+          "cells": 136,
+          "nodes": 466,
+          "height": 136062,
+          "top": 0,
+          "first": "1:0",
+          "last": "34:3"
+        }
+      ]
+    },
+    "mid": {
+      "cells": 196,
+      "nodes": 662,
+      "height": 136062,
+      "top": 92000,
+      "first": "2691:0",
+      "last": "2739:3"
+    },
+    "corner": {
+      "theme": "dark",
+      "width": 1180,
+      "top": 92000,
+      "left": 0,
+      "maxX": 0,
+      "maxY": 135399,
+      "dx": 0,
+      "dy": 0,
+      "position": "sticky",
+      "background": "rgb(32, 38, 48)",
+      "hit": "prism-rn-hd is-select-all",
+      "covered": true
+    },
+    "narrowCorners": [
+      {
+        "theme": "dark",
+        "width": 720,
+        "top": 0,
+        "left": 0,
+        "maxX": 70,
+        "maxY": 135399,
+        "dx": 0,
+        "dy": 0,
+        "position": "sticky",
+        "background": "rgb(32, 38, 48)",
+        "hit": "prism-rn-hd is-select-all",
+        "covered": true
+      },
+      {
+        "theme": "dark",
+        "width": 720,
+        "top": 0,
+        "left": 35,
+        "maxX": 70,
+        "maxY": 135399,
+        "dx": 0,
+        "dy": 0,
+        "position": "sticky",
+        "background": "rgb(32, 38, 48)",
+        "hit": "prism-rn-hd is-select-all",
+        "covered": true
+      },
+      {
+        "theme": "dark",
+        "width": 720,
+        "top": 0,
+        "left": 70,
+        "maxX": 70,
+        "maxY": 135399,
+        "dx": 0,
+        "dy": 0,
+        "position": "sticky",
+        "background": "rgb(32, 38, 48)",
+        "hit": "prism-rn-hd is-select-all",
+        "covered": true
+      },
+      {
+        "theme": "dark",
+        "width": 720,
+        "top": 67700,
+        "left": 0,
+        "maxX": 70,
+        "maxY": 135399,
+        "dx": 0,
+        "dy": 0,
+        "position": "sticky",
+        "background": "rgb(32, 38, 48)",
+        "hit": "prism-rn-hd is-select-all",
+        "covered": true
+      },
+      {
+        "theme": "dark",
+        "width": 720,
+        "top": 67700,
+        "left": 35,
+        "maxX": 70,
+        "maxY": 135399,
+        "dx": 0,
+        "dy": 0,
+        "position": "sticky",
+        "background": "rgb(32, 38, 48)",
+        "hit": "prism-rn-hd is-select-all",
+        "covered": true
+      },
+      {
+        "theme": "dark",
+        "width": 720,
+        "top": 67700,
+        "left": 70,
+        "maxX": 70,
+        "maxY": 135399,
+        "dx": 0,
+        "dy": 0,
+        "position": "sticky",
+        "background": "rgb(32, 38, 48)",
+        "hit": "prism-rn-hd is-select-all",
+        "covered": true
+      },
+      {
+        "theme": "dark",
+        "width": 720,
+        "top": 135399,
+        "left": 0,
+        "maxX": 70,
+        "maxY": 135399,
+        "dx": 0,
+        "dy": 0,
+        "position": "sticky",
+        "background": "rgb(32, 38, 48)",
+        "hit": "prism-rn-hd is-select-all",
+        "covered": true
+      },
+      {
+        "theme": "dark",
+        "width": 720,
+        "top": 135399,
+        "left": 35,
+        "maxX": 70,
+        "maxY": 135399,
+        "dx": 0,
+        "dy": 0,
+        "position": "sticky",
+        "background": "rgb(32, 38, 48)",
+        "hit": "prism-rn-hd is-select-all",
+        "covered": true
+      },
+      {
+        "theme": "dark",
+        "width": 720,
+        "top": 135399,
+        "left": 70,
+        "maxX": 70,
+        "maxY": 135399,
+        "dx": 0,
+        "dy": 0,
+        "position": "sticky",
+        "background": "rgb(32, 38, 48)",
+        "hit": "prism-rn-hd is-select-all",
+        "covered": true
+      },
+      {
+        "theme": "light",
+        "width": 720,
+        "top": 0,
+        "left": 0,
+        "maxX": 70,
+        "maxY": 135399,
+        "dx": 0,
+        "dy": 0,
+        "position": "sticky",
+        "background": "rgb(238, 241, 246)",
+        "hit": "prism-rn-hd is-select-all",
+        "covered": true
+      },
+      {
+        "theme": "light",
+        "width": 720,
+        "top": 0,
+        "left": 35,
+        "maxX": 70,
+        "maxY": 135399,
+        "dx": 0,
+        "dy": 0,
+        "position": "sticky",
+        "background": "rgb(238, 241, 246)",
+        "hit": "prism-rn-hd is-select-all",
+        "covered": true
+      },
+      {
+        "theme": "light",
+        "width": 720,
+        "top": 0,
+        "left": 70,
+        "maxX": 70,
+        "maxY": 135399,
+        "dx": 0,
+        "dy": 0,
+        "position": "sticky",
+        "background": "rgb(238, 241, 246)",
+        "hit": "prism-rn-hd is-select-all",
+        "covered": true
+      },
+      {
+        "theme": "light",
+        "width": 720,
+        "top": 67700,
+        "left": 0,
+        "maxX": 70,
+        "maxY": 135399,
+        "dx": 0,
+        "dy": 0,
+        "position": "sticky",
+        "background": "rgb(238, 241, 246)",
+        "hit": "prism-rn-hd is-select-all",
+        "covered": true
+      },
+      {
+        "theme": "light",
+        "width": 720,
+        "top": 67700,
+        "left": 35,
+        "maxX": 70,
+        "maxY": 135399,
+        "dx": 0,
+        "dy": 0,
+        "position": "sticky",
+        "background": "rgb(238, 241, 246)",
+        "hit": "prism-rn-hd is-select-all",
+        "covered": true
+      },
+      {
+        "theme": "light",
+        "width": 720,
+        "top": 67700,
+        "left": 70,
+        "maxX": 70,
+        "maxY": 135399,
+        "dx": 0,
+        "dy": 0,
+        "position": "sticky",
+        "background": "rgb(238, 241, 246)",
+        "hit": "prism-rn-hd is-select-all",
+        "covered": true
+      },
+      {
+        "theme": "light",
+        "width": 720,
+        "top": 135399,
+        "left": 0,
+        "maxX": 70,
+        "maxY": 135399,
+        "dx": 0,
+        "dy": 0,
+        "position": "sticky",
+        "background": "rgb(238, 241, 246)",
+        "hit": "prism-rn-hd is-select-all",
+        "covered": true
+      },
+      {
+        "theme": "light",
+        "width": 720,
+        "top": 135399,
+        "left": 35,
+        "maxX": 70,
+        "maxY": 135399,
+        "dx": 0,
+        "dy": 0,
+        "position": "sticky",
+        "background": "rgb(238, 241, 246)",
+        "hit": "prism-rn-hd is-select-all",
+        "covered": true
+      },
+      {
+        "theme": "light",
+        "width": 720,
+        "top": 135399,
+        "left": 70,
+        "maxX": 70,
+        "maxY": 135399,
+        "dx": 0,
+        "dy": 0,
+        "position": "sticky",
+        "background": "rgb(238, 241, 246)",
+        "hit": "prism-rn-hd is-select-all",
+        "covered": true
+      }
+    ],
+    "long": {
+      "n": 6100,
+      "create": 1084.9662910000043,
+      "first": 346.2000000476837,
+      "again": 335.89999997615814,
+      "info": {
+        "cells": 136,
+        "nodes": 466,
+        "height": 207462,
+        "top": 0,
+        "first": "1:0",
+        "last": "34:3"
+      },
+      "scroll": [
+        {
+          "ms": 29.600000023841858,
+          "cells": 196,
+          "nodes": 662,
+          "height": 207462,
+          "top": 103400,
+          "first": "3027:0",
+          "last": "3075:3"
+        },
+        {
+          "ms": 33,
+          "cells": 132,
+          "nodes": 452,
+          "height": 207462,
+          "top": 206799,
+          "first": "6068:0",
+          "last": "6100:3"
+        },
+        {
+          "ms": 34.699999928474426,
+          "cells": 136,
+          "nodes": 466,
+          "height": 207462,
+          "top": 0,
+          "first": "1:0",
+          "last": "34:3"
+        }
+      ]
+    }
+  },
+  "measurementOrder": [
+    "createAndPaste",
+    "firstRefreshToTwoFrames",
+    "repeatRefreshToTwoFrames",
+    "middle",
+    "end",
+    "return"
+  ],
+  "domOrder": [
+    "first",
+    "middle",
+    "end",
+    "return"
+  ],
+  "paired": {
+    "4000x4-61": {
+      "medianMs": [
+        422.1,
+        490.4,
+        673.5,
+        48.8,
+        41.7,
+        61.4
+      ],
+      "samplesMs": [
+        [
+          447.3,
+          490.4,
+          686.8,
+          47.2,
+          38.2,
+          61.4
+        ],
+        [
+          415.8,
+          490.2,
+          673.5,
+          49.1,
+          45.5,
+          61.3
+        ],
+        [
+          422.1,
+          496.2,
+          666.6,
+          48.8,
+          41.7,
+          63.7
+        ]
+      ],
+      "dom": [
+        {
+          "cells": 16000,
+          "nodes": 52022,
+          "top": 0,
+          "height": 136062,
+          "first": "1:0",
+          "last": "4000:3"
+        },
+        {
+          "cells": 16000,
+          "nodes": 52022,
+          "top": 67700,
+          "height": 136062,
+          "first": "1:0",
+          "last": "4000:3"
+        },
+        {
+          "cells": 16000,
+          "nodes": 52022,
+          "top": 135399,
+          "height": 136062,
+          "first": "1:0",
+          "last": "4000:3"
+        },
+        {
+          "cells": 16000,
+          "nodes": 52022,
+          "top": 0,
+          "height": 136062,
+          "first": "1:0",
+          "last": "4000:3"
+        }
+      ]
+    },
+    "4000x4-62": {
+      "medianMs": [
+        415.7,
+        195.3,
+        148.3,
+        32.8,
+        32.5,
+        33.7
+      ],
+      "samplesMs": [
+        [
+          412.1,
+          192.0,
+          146.0,
+          33.8,
+          31.5,
+          34.7
+        ],
+        [
+          415.7,
+          195.3,
+          148.3,
+          32.8,
+          32.5,
+          33.7
+        ],
+        [
+          416.3,
+          196.7,
+          153.8,
+          30.3,
+          34.5,
+          33.1
+        ]
+      ],
+      "dom": [
+        {
+          "cells": 136,
+          "nodes": 466,
+          "top": 0,
+          "height": 136062,
+          "first": "1:0",
+          "last": "34:3"
+        },
+        {
+          "cells": 196,
+          "nodes": 662,
+          "top": 67700,
+          "height": 136062,
+          "first": "1977:0",
+          "last": "2025:3"
+        },
+        {
+          "cells": 132,
+          "nodes": 452,
+          "top": 135399,
+          "height": 136062,
+          "first": "3968:0",
+          "last": "4000:3"
+        },
+        {
+          "cells": 136,
+          "nodes": 466,
+          "top": 0,
+          "height": 136062,
+          "first": "1:0",
+          "last": "34:3"
+        }
+      ]
+    },
+    "6100x4-61": {
+      "medianMs": [
+        1065.2,
+        1023.9,
+        1114.8,
+        73.4,
+        61.7,
+        84.2
+      ],
+      "samplesMs": [
+        [
+          1081.6,
+          1023.9,
+          1116.4,
+          71.9,
+          59.8,
+          86.1
+        ],
+        [
+          1065.2,
+          1070.7,
+          1093.8,
+          74.5,
+          73.0,
+          83.8
+        ],
+        [
+          1037.3,
+          1014.4,
+          1114.8,
+          73.4,
+          61.7,
+          84.2
+        ]
+      ],
+      "dom": [
+        {
+          "cells": 24400,
+          "nodes": 79322,
+          "top": 0,
+          "height": 207462,
+          "first": "1:0",
+          "last": "6100:3"
+        },
+        {
+          "cells": 24400,
+          "nodes": 79322,
+          "top": 103400,
+          "height": 207462,
+          "first": "1:0",
+          "last": "6100:3"
+        },
+        {
+          "cells": 24400,
+          "nodes": 79322,
+          "top": 206799,
+          "height": 207462,
+          "first": "1:0",
+          "last": "6100:3"
+        },
+        {
+          "cells": 24400,
+          "nodes": 79322,
+          "top": 0,
+          "height": 207462,
+          "first": "1:0",
+          "last": "6100:3"
+        }
+      ]
+    },
+    "6100x4-62": {
+      "medianMs": [
+        1006.3,
+        304.9,
+        317.2,
+        32.6,
+        32.5,
+        32.0
+      ],
+      "samplesMs": [
+        [
+          1005.0,
+          309.8,
+          313.7,
+          32.5,
+          33.7,
+          32.0
+        ],
+        [
+          1007.2,
+          304.9,
+          317.2,
+          32.6,
+          32.5,
+          30.0
+        ],
+        [
+          1006.3,
+          302.6,
+          320.8,
+          33.1,
+          28.9,
+          34.4
+        ]
+      ],
+      "dom": [
+        {
+          "cells": 136,
+          "nodes": 466,
+          "top": 0,
+          "height": 207462,
+          "first": "1:0",
+          "last": "34:3"
+        },
+        {
+          "cells": 196,
+          "nodes": 662,
+          "top": 103400,
+          "height": 207462,
+          "first": "3027:0",
+          "last": "3075:3"
+        },
+        {
+          "cells": 132,
+          "nodes": 452,
+          "top": 206799,
+          "height": 207462,
+          "first": "6068:0",
+          "last": "6100:3"
+        },
+        {
+          "cells": 136,
+          "nodes": 466,
+          "top": 0,
+          "height": 207462,
+          "first": "1:0",
+          "last": "34:3"
+        }
+      ]
+    }
+  },
+  "warmMedianMsAndLimit": {
+    "open8": [
+      31.695,
+      100
+    ],
+    "peak8": [
+      5.343,
+      50
+    ],
+    "open16": [
+      27.131,
+      150
+    ],
+    "detect16": [
+      52.545,
+      150
+    ],
+    "peak16": [
+      5.72,
+      50
+    ],
+    "add": [
+      1.787,
+      25
+    ],
+    "move": [
+      1.818,
+      25
+    ],
+    "delete": [
+      1.772,
+      25
+    ],
+    "equal": [
+      1.848,
+      25
+    ],
+    "reset": [
+      1.888,
+      25
+    ],
+    "baseline": [
+      1.938,
+      25
+    ],
+    "sensitivity": [
+      1.878,
+      25
+    ],
+    "peakRotate": [
+      64.076,
+      150
+    ],
+    "sync6": [
+      17.511,
+      60
+    ],
+    "send6": [
+      24.785,
+      120
+    ],
+    "image.open": [
+      16.302,
+      180
+    ],
+    "image.rotate": [
+      25.202,
+      180
+    ],
+    "image.profile": [
+      3.048,
+      150
+    ],
+    "image.recompute": [
+      2.972,
+      25
+    ],
+    "paste500": [
+      13.186,
+      30
+    ],
+    "project.open": [
+      9.978,
+      100
+    ],
+    "document.open": [
+      1.146,
+      50
+    ],
+    "document.insert_text": [
+      0.526,
+      50
+    ],
+    "history.undo": [
+      0.485,
+      30
+    ],
+    "history.redo": [
+      0.48,
+      30
+    ],
+    "document.upgrade_frozen": [
+      1.627,
+      50
+    ],
+    "references.open": [
+      0.812,
+      50
+    ],
+    "references.merge": [
+      0.335,
+      50
+    ],
+    "files.commit": [
+      2.671,
+      80
+    ],
+    "table.edit": [
+      0.696,
+      30
+    ],
+    "table.exclude": [
+      0.701,
+      30
+    ],
+    "table.structure": [
+      0.692,
+      30
+    ],
+    "analysis.run": [
+      2.959,
+      80
+    ],
+    "graph.render": [
+      4.093,
+      60
+    ],
+    "graph.update_style": [
+      4.425,
+      60
+    ],
+    "graph.export_svg": [
+      2.146,
+      60
+    ],
+    "export.save_asset": [
+      6.52,
+      80
+    ],
+    "measure.wb": [
+      14.023,
+      180
+    ],
+    "measure.wound": [
+      13.711,
+      180
+    ],
+    "measure.transwell": [
+      6.843,
+      180
+    ],
+    "measure.if_ihc": [
+      16.512,
+      180
+    ],
+    "image.measure_batch": [
+      32.584,
+      80
+    ]
+  },
+  "sha256": {
+    "hosts/mac/HostApp.swift": "adff952abaed889c2b70ca9e182b3d25da052d0db3bf46b635370a0a04a5eb83",
+    "hosts/mac/build-app.sh": "fe674135aaf85b51e1a6d0d75382d986d82997ec8ec5134ec18c51aadef24600",
+    "hosts/mac/web/prism.js": "93aa17ab45dae16d7b0d54cb1115d205d5250a309f3cfc7a374c4286b4775afd",
+    "hosts/mac/web/prism-studio-v4.css": "a82f669504a83eaf789ce558db7956e41ffb1180dada60d0e12e19bf838dc90c",
+    "hosts/mac/web/app.css": "3ce433bb92babcf2214b02b332d3e20fefa38ec5741a0c467c5e8b21b0b41416",
+    "hosts/mac/web/app.html": "8d439f5df8706493c73d9b56243b172fbcfb2766c388f4a2c2769b986550ad1c",
+    "hosts/mac/web/app.js": "52684810fba364864161654be6023e27462cfb20f214aafa126099c4581c4f36",
+    "runtime/app_updater.py": "891279a247900b1c35ccce1a3ea5878a2d4848479886225d0787fda5b0f383ad",
+    "runtime/prism_svg.py": "a557644782580f454393267d74e4393df8e3b69935bf0a559fa3ad1228a4ec4a",
+    "runtime/prism_workspace.py": "eb1ef7efad911e6f0536b7009f6bb6e6a87dd87c1e01244a4d6c91d09131fb38",
+    "runtime/mac_bridge.py": "9a77e3013aa0da148c66f99e33ee61dbcab284f3ba74659a9deb46ef7a1e1306",
+    "tests/mac_app/edge_v086_p2_verify.js": "a374126d7deb2406da54a698afb5765be5568a69ad80af5245f50c1db47dfcca",
+    "tests/mac_app/prism_p0_checks.py": "db62fd4b97fb32df8e280cedabbe6f93808a7edc88ea560e5a63c741f31d9d2b",
+    "tests/mac_app/v080_cck8_multisource_checks.py": "59c5f365b3bc80622810fcdb4969084b5d9862048753cf75a7e8669dd983dc3d",
+    "tests/mac_app/run_tests.py": "82b478158ce4c7becf29c177b1be9dd743420230989ee622ae72a9b0c4f2b964",
+    "tests/mac_app/updater_checks.py": "e169b3ac39633e16c1918c02e8d8d48b148c34b3f807c9ecb0a2d1255914153e",
+    "tests/mac_app/v086_p2_checks.py": "d820099d516ba466aa91f8addd1212b659fab549c6dd64a0c2f1ae02547efc29",
+    "docs/workstation/ui/v2.8-prism/rpc-contract.json": "2fa12452e44b5b97fcbca2b4c883ade3b2b06b69486e5a5683de0bcfb2044b9d"
+  },
+  "suiteEvidenceSHA256": "c785ad258a1378a27023f6fb976e3b811f3abf35b8d1d70b5361ba4586f1c8fa",
+  "screenshots": {
+    "01_horiz_bracket_and_contingency.png": "4a1550bff79dd5b9697b36e995bac8db604aab0c01cdf3c5c8e1646ecde2c593",
+    "02_contingency_outcome_select.png": "3db2d7c994b3635852d7e0acf0bfb250e1ba9b78ac10ee6969a0fdc3602f519e",
+    "03_figure_drag_reorder.png": "9077fded98878fde9fc104962e5f85e78d49133d2188b353f21231f3a78c6256",
+    "04_refline_filter_reason.png": "8c5eb83234d74685a158ba810b9f3be5fe3e78a9cbf96593b80e363ffae98d14",
+    "05_batch_cleanup_dependency_tree.png": "49dff3d792a86c343361d323d8a3f2ef877defd8869e19d5cbcbbef82e77450f",
+    "06_virtual_table_4000_dark.png": "bf71c9e140ae4039a7c55d7d7acd1407521a0f97d19ce943b441a87d2fe3a110"
+  },
+  "caveats": [
+    "Headless CDP input. Isolated paste event and named pasteboard. No real source data.",
+    "PDF via Edge printToPDF. Native panel, hardware input, app window and physical printing untested.",
+    "Paired runs repeated with the final sticky-corner build. Two-frame timings include layout and RPC as documented.",
+    "Root build and an additional preview app changed during interruption. Neither was replaced by this worker."
+  ],
+  "cornerRegression": {
+    "sameBuildBefore": [
+      {
+        "theme": "dark",
+        "width": 1180,
+        "top": 92000,
+        "left": 0,
+        "maxX": 0,
+        "dx": 0,
+        "dy": -92000,
+        "position": "relative",
+        "background": "rgb(32, 38, 48)",
+        "hit": "prism-rn ",
+        "row": "2706",
+        "covered": false
+      },
+      {
+        "theme": "dark",
+        "width": 720,
+        "top": 0,
+        "left": 0,
+        "maxX": 70,
+        "dx": 0,
+        "dy": 0,
+        "position": "relative",
+        "background": "rgb(32, 38, 48)",
+        "hit": "prism-rn-hd is-select-all",
+        "covered": true
+      },
+      {
+        "theme": "dark",
+        "width": 720,
+        "top": 0,
+        "left": 35,
+        "maxX": 70,
+        "dx": -35,
+        "dy": 0,
+        "position": "relative",
+        "background": "rgb(32, 38, 48)",
+        "hit": "pux-editable-th is-col-sel ps62-draggable-th",
+        "covered": false
+      },
+      {
+        "theme": "dark",
+        "width": 720,
+        "top": 0,
+        "left": 70,
+        "maxX": 70,
+        "dx": -70,
+        "dy": 0,
+        "position": "relative",
+        "background": "rgb(32, 38, 48)",
+        "hit": "pux-editable-th is-col-sel ps62-draggable-th",
+        "covered": false
+      },
+      {
+        "theme": "dark",
+        "width": 720,
+        "top": 67700,
+        "left": 0,
+        "maxX": 70,
+        "dx": 0,
+        "dy": -67700,
+        "position": "relative",
+        "background": "rgb(32, 38, 48)",
+        "hit": "prism-rn ",
+        "row": "1991",
+        "covered": false
+      },
+      {
+        "theme": "dark",
+        "width": 720,
+        "top": 67700,
+        "left": 35,
+        "maxX": 70,
+        "dx": -35,
+        "dy": -67700,
+        "position": "relative",
+        "background": "rgb(32, 38, 48)",
+        "hit": "pux-editable-th is-col-sel ps62-draggable-th",
+        "covered": false
+      },
+      {
+        "theme": "dark",
+        "width": 720,
+        "top": 67700,
+        "left": 70,
+        "maxX": 70,
+        "dx": -70,
+        "dy": -67700,
+        "position": "relative",
+        "background": "rgb(32, 38, 48)",
+        "hit": "pux-editable-th is-col-sel ps62-draggable-th",
+        "covered": false
+      },
+      {
+        "theme": "dark",
+        "width": 720,
+        "top": 135399,
+        "left": 0,
+        "maxX": 70,
+        "dx": 0,
+        "dy": -135399,
+        "position": "relative",
+        "background": "rgb(32, 38, 48)",
+        "hit": "prism-rn ",
+        "row": "3982",
+        "covered": false
+      },
+      {
+        "theme": "dark",
+        "width": 720,
+        "top": 135399,
+        "left": 35,
+        "maxX": 70,
+        "dx": -35,
+        "dy": -135399,
+        "position": "relative",
+        "background": "rgb(32, 38, 48)",
+        "hit": "pux-editable-th is-col-sel ps62-draggable-th",
+        "covered": false
+      },
+      {
+        "theme": "dark",
+        "width": 720,
+        "top": 135399,
+        "left": 70,
+        "maxX": 70,
+        "dx": -70,
+        "dy": -135399,
+        "position": "relative",
+        "background": "rgb(32, 38, 48)",
+        "hit": "pux-editable-th is-col-sel ps62-draggable-th",
+        "covered": false
+      },
+      {
+        "theme": "light",
+        "width": 720,
+        "top": 0,
+        "left": 0,
+        "maxX": 70,
+        "dx": 0,
+        "dy": 0,
+        "position": "relative",
+        "background": "rgb(238, 241, 246)",
+        "hit": "prism-rn-hd is-select-all",
+        "covered": true
+      },
+      {
+        "theme": "light",
+        "width": 720,
+        "top": 0,
+        "left": 35,
+        "maxX": 70,
+        "dx": -35,
+        "dy": 0,
+        "position": "relative",
+        "background": "rgb(238, 241, 246)",
+        "hit": "pux-editable-th is-col-sel ps62-draggable-th",
+        "covered": false
+      },
+      {
+        "theme": "light",
+        "width": 720,
+        "top": 0,
+        "left": 70,
+        "maxX": 70,
+        "dx": -70,
+        "dy": 0,
+        "position": "relative",
+        "background": "rgb(238, 241, 246)",
+        "hit": "pux-editable-th is-col-sel ps62-draggable-th",
+        "covered": false
+      },
+      {
+        "theme": "light",
+        "width": 720,
+        "top": 67700,
+        "left": 0,
+        "maxX": 70,
+        "dx": 0,
+        "dy": -67700,
+        "position": "relative",
+        "background": "rgb(238, 241, 246)",
+        "hit": "prism-rn ",
+        "row": "1991",
+        "covered": false
+      },
+      {
+        "theme": "light",
+        "width": 720,
+        "top": 67700,
+        "left": 35,
+        "maxX": 70,
+        "dx": -35,
+        "dy": -67700,
+        "position": "relative",
+        "background": "rgb(238, 241, 246)",
+        "hit": "pux-editable-th is-col-sel ps62-draggable-th",
+        "covered": false
+      },
+      {
+        "theme": "light",
+        "width": 720,
+        "top": 67700,
+        "left": 70,
+        "maxX": 70,
+        "dx": -70,
+        "dy": -67700,
+        "position": "relative",
+        "background": "rgb(238, 241, 246)",
+        "hit": "pux-editable-th is-col-sel ps62-draggable-th",
+        "covered": false
+      },
+      {
+        "theme": "light",
+        "width": 720,
+        "top": 135399,
+        "left": 0,
+        "maxX": 70,
+        "dx": 0,
+        "dy": -135399,
+        "position": "relative",
+        "background": "rgb(238, 241, 246)",
+        "hit": "prism-rn ",
+        "row": "3982",
+        "covered": false
+      },
+      {
+        "theme": "light",
+        "width": 720,
+        "top": 135399,
+        "left": 35,
+        "maxX": 70,
+        "dx": -35,
+        "dy": -135399,
+        "position": "relative",
+        "background": "rgb(238, 241, 246)",
+        "hit": "pux-editable-th is-col-sel ps62-draggable-th",
+        "covered": false
+      },
+      {
+        "theme": "light",
+        "width": 720,
+        "top": 135399,
+        "left": 70,
+        "maxX": 70,
+        "dx": -70,
+        "dy": -135399,
+        "position": "relative",
+        "background": "rgb(238, 241, 246)",
+        "hit": "pux-editable-th is-col-sel ps62-draggable-th",
+        "covered": false
+      }
+    ],
+    "afterNinePointGridPasses": 19,
+    "offsetSweep": [
+      {
+        "out": {
+          "theme": "light",
+          "max": 70,
+          "hits": 4862,
+          "failed": 0,
+          "end": [
+            70,
+            92033
+          ]
+        },
+        "hit": {
+          "theme": "light",
+          "width": 720,
+          "top": 92484,
+          "left": 25,
+          "maxX": 70,
+          "dx": 0,
+          "dy": 0,
+          "position": "sticky",
+          "background": "rgb(238, 241, 246)",
+          "hit": "prism-rn-hd is-select-all",
+          "covered": true
+        }
+      },
+      {
+        "out": {
+          "theme": "dark",
+          "max": 70,
+          "hits": 4862,
+          "failed": 0,
+          "end": [
+            70,
+            92033
+          ]
+        },
+        "hit": {
+          "theme": "dark",
+          "width": 720,
+          "top": 92484,
+          "left": 25,
+          "maxX": 70,
+          "dx": 0,
+          "dy": 0,
+          "position": "sticky",
+          "background": "rgb(32, 38, 48)",
+          "hit": "prism-rn-hd is-select-all",
+          "covered": true
+        }
+      }
+    ]
+  }
+}

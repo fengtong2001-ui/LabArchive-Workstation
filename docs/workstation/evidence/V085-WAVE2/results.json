@@ -1,0 +1,623 @@
+{
+  "task": "V085-WAVE2",
+  "date": "2026-12-28",
+  "source": "d08c57355c76f02ca810d394fc4a09b2e173b6c2",
+  "version": "0.8.5",
+  "build": 61,
+  "result": "PASS",
+  "level": "isolated synthetic and packaged Edge headless, no visible native app",
+  "pythonAssertions": 7122,
+  "edgeChecks": {
+    "core": 131,
+    "updaterEdge": 13,
+    "v080HubCck8Edge": 11,
+    "v083Wave1AuditEdge": 10,
+    "v084Wave2AuditEdge": 24,
+    "v085": 27,
+    "charts": 258,
+    "palette": 88,
+    "wave1": 53,
+    "wave2": 73
+  },
+  "edgeTotal": 688,
+  "wave1Python": 70,
+  "wave2Python": {
+    "passed": true,
+    "checks": [
+      "06 same file and renamed",
+      "single backing asset",
+      "drop dedup",
+      "send linked",
+      "skip live",
+      "reuse triple",
+      "keep style",
+      "custom recompute",
+      "retain exclusion",
+      "restore source",
+      "protect edited data",
+      "read only",
+      "independent snapshot",
+      "reopen original",
+      "delete and retry",
+      "separate linked",
+      "skip live",
+      "reuse triple",
+      "keep style",
+      "custom recompute",
+      "retain exclusion",
+      "restore source",
+      "protect edited data",
+      "read only",
+      "independent snapshot",
+      "reopen original",
+      "delete and retry",
+      "isolate use",
+      "isolate batch",
+      "isolate mapping",
+      "CSV send reuse",
+      "CSV separate",
+      "CSV row_append",
+      "CSV timepoint_merge",
+      "two sheets",
+      "two sheets and batches",
+      "formula still blocked",
+      "retry graph",
+      "09 auto box_whisker",
+      "09 auto violin",
+      "09 auto scatter_mean",
+      "09 auto before_after",
+      "auto source",
+      "undo names",
+      "manual method",
+      "manual reopen legacy=False",
+      "manual reopen legacy=True",
+      "07 baseline only",
+      "24 h reuse",
+      "24 h bound",
+      "migration links",
+      "0h excluded",
+      "sample slots",
+      "no old P",
+      "linked chart",
+      "migration links",
+      "0h excluded",
+      "sample slots",
+      "no old P",
+      "linked chart",
+      "migration links",
+      "0h excluded",
+      "sample slots",
+      "no old P",
+      "linked chart",
+      "ambiguous sample",
+      "ambiguous sample",
+      "atomic rejection",
+      "10 rotated source",
+      "10 wound pixel bounds",
+      "10 transwell pixel bounds",
+      "10 if_ihc pixel bounds",
+      "point x",
+      "point x",
+      "delete point",
+      "delete point",
+      "stale rotation"
+    ],
+    "metrics": {
+      "sources": [
+        1,
+        1,
+        1
+      ],
+      "wound": [
+        [
+          20.0,
+          25.0,
+          30.0,
+          30.0,
+          35.0,
+          40.0
+        ],
+        [
+          40.0,
+          45.0,
+          50.0,
+          50.0,
+          null,
+          60.0
+        ]
+      ]
+    }
+  },
+  "wave2Edge": {
+    "pass": true,
+    "checks": [
+      "wound new file reset, zoom ×3",
+      "wound wheel X",
+      "wound rect async",
+      "wound ImageJ ROI",
+      "wound local ROI",
+      "wound ROI actions",
+      "wound polygon tool",
+      "wound polygon point",
+      "wound polygon point",
+      "wound polygon point",
+      "wound polygon point",
+      "polygon pixel match",
+      "wound scale tool",
+      "wound scale focus",
+      "wound scale pixels",
+      "wound full redraw",
+      "transwell new file reset, zoom ×3",
+      "transwell wheel X",
+      "transwell rect async",
+      "transwell ImageJ ROI",
+      "transwell local ROI",
+      "transwell ROI actions",
+      "manual add pixel 0",
+      "transwell add point",
+      "manual add pixel 1",
+      "transwell add point",
+      "manual del pixel 0",
+      "transwell del point",
+      "manual del pixel 1",
+      "transwell del point",
+      "transwell scale tool",
+      "transwell scale focus",
+      "transwell scale pixels",
+      "transwell full redraw",
+      "if_ihc new file reset, zoom ×3",
+      "if_ihc wheel X",
+      "if_ihc rect async",
+      "if_ihc ImageJ ROI",
+      "if_ihc local ROI",
+      "if_ihc ROI actions",
+      "IF mask and record",
+      "if_ihc measure",
+      "if_ihc scale tool",
+      "if_ihc scale focus",
+      "if_ihc scale pixels",
+      "if_ihc full redraw",
+      "06 trial.xlsx",
+      "06 trial.xlsx",
+      "06 copy.xlsx",
+      "06 retained IDs",
+      "dedup visible",
+      "06 CSV reopen",
+      "09 box_whisker",
+      "09 violin",
+      "09 scatter_mean",
+      "09 before_after",
+      "09 persisted Manual-Graph",
+      "09 persisted NewTitle",
+      "09 persisted 活力比较 · 箱线图",
+      "09 persisted mine",
+      "migration preview cancel",
+      "migration decision cancel",
+      "migration preview extend",
+      "migration decision extend",
+      "07 linked 0",
+      "07 stable samples 0",
+      "07 no old P 0",
+      "07 linked 1",
+      "07 stable samples 1",
+      "07 no old P 1",
+      "migration details",
+      "linked figure guidance",
+      "no page exceptions"
+    ],
+    "metrics": {
+      "wound": {
+        "before": [
+          45,
+          145
+        ],
+        "after": [
+          45,
+          145
+        ],
+        "roi": {
+          "x": 115,
+          "y": 162,
+          "width": 71,
+          "height": 54
+        }
+      },
+      "transwell": {
+        "before": [
+          45,
+          145
+        ],
+        "after": [
+          45,
+          145
+        ],
+        "roi": {
+          "x": 115,
+          "y": 162,
+          "width": 71,
+          "height": 54
+        }
+      },
+      "if_ihc": {
+        "before": [
+          45,
+          145
+        ],
+        "after": [
+          45,
+          145
+        ],
+        "roi": {
+          "x": 115,
+          "y": 162,
+          "width": 71,
+          "height": 54
+        }
+      },
+      "aligned": [
+        40,
+        45,
+        50,
+        50,
+        null,
+        60
+      ]
+    }
+  },
+  "figureProbe": {
+    "passed": true,
+    "checks": [
+      "07 baseline only",
+      "24 h reuse",
+      "24 h bound",
+      "migration links",
+      "figure slot",
+      "export grouped graph",
+      "figure metadata",
+      "0h excluded",
+      "sample slots",
+      "no old P",
+      "linked chart",
+      "migration links",
+      "figure slot",
+      "export grouped graph",
+      "figure metadata",
+      "0h excluded",
+      "sample slots",
+      "no old P",
+      "linked chart",
+      "migration links",
+      "figure slot",
+      "export grouped graph",
+      "figure metadata",
+      "0h excluded",
+      "sample slots",
+      "no old P",
+      "linked chart",
+      "ambiguous sample",
+      "ambiguous sample",
+      "atomic rejection"
+    ],
+    "metrics": {
+      "wound": [
+        [
+          20.0,
+          25.0,
+          30.0,
+          30.0,
+          35.0,
+          40.0
+        ],
+        [
+          40.0,
+          45.0,
+          50.0,
+          50.0,
+          null,
+          60.0
+        ]
+      ]
+    }
+  },
+  "multiSheetProbe": [
+    "timepoint_merge ids",
+    "timepoint_merge rename reopen",
+    "timepoint_merge QC restored",
+    "timepoint_merge style",
+    "timepoint_merge snapshot",
+    "row_append ids",
+    "row_append rename reopen",
+    "row_append QC restored",
+    "row_append style",
+    "row_append snapshot",
+    "separate ids",
+    "separate rename reopen",
+    "separate QC restored",
+    "separate style",
+    "separate snapshot"
+  ],
+  "contrast": {
+    "60": {
+      "point": [
+        0,
+        88,
+        162
+      ],
+      "manual": [
+        "NewTitle",
+        "NewTitle",
+        "配对 t 检验 · 活力比较"
+      ],
+      "auto": "体外活力实验体外活力实验体外活力实验体外活力实验体外活力实验体外活力实验体外活力实验体外活力实验体外活力实验 · 柱状散点图"
+    },
+    "61": {
+      "point": [
+        145,
+        88,
+        162
+      ],
+      "manual": [
+        "Manual-Graph",
+        "NewTitle",
+        "mine"
+      ],
+      "auto": "活力比较 · 箱线图"
+    }
+  },
+  "libraries": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "statsmodels": "0.14.6",
+    "scikit-posthocs": "0.19.0",
+    "openpyxl": "3.1.5",
+    "ImageJ": "1.54p"
+  },
+  "baseline": {
+    "protectedFileCount": 302,
+    "manifestFileCount": 362,
+    "skippedLegacyRoots": [
+      "mac"
+    ],
+    "changed": [],
+    "missing": [],
+    "baselineSource": "MAC-APP-01/00-preflight.json"
+  },
+  "warmMedianMsAndLimit": {
+    "open8": [
+      27.614,
+      100
+    ],
+    "peak8": [
+      5.348,
+      50
+    ],
+    "open16": [
+      26.564,
+      150
+    ],
+    "detect16": [
+      51.819,
+      150
+    ],
+    "peak16": [
+      5.715,
+      50
+    ],
+    "add": [
+      1.826,
+      25
+    ],
+    "move": [
+      1.748,
+      25
+    ],
+    "delete": [
+      1.822,
+      25
+    ],
+    "equal": [
+      1.879,
+      25
+    ],
+    "reset": [
+      1.948,
+      25
+    ],
+    "baseline": [
+      1.925,
+      25
+    ],
+    "sensitivity": [
+      1.874,
+      25
+    ],
+    "peakRotate": [
+      63.402,
+      150
+    ],
+    "sync6": [
+      17.149,
+      60
+    ],
+    "send6": [
+      24.615,
+      120
+    ],
+    "image.open": [
+      16.703,
+      180
+    ],
+    "image.rotate": [
+      27.573,
+      180
+    ],
+    "image.profile": [
+      3.049,
+      150
+    ],
+    "image.recompute": [
+      2.933,
+      25
+    ],
+    "paste500": [
+      13.297,
+      30
+    ],
+    "project.open": [
+      10.005,
+      100
+    ],
+    "document.open": [
+      1.128,
+      50
+    ],
+    "document.insert_text": [
+      0.548,
+      50
+    ],
+    "history.undo": [
+      0.47,
+      30
+    ],
+    "history.redo": [
+      0.466,
+      30
+    ],
+    "document.upgrade_frozen": [
+      1.659,
+      50
+    ],
+    "references.open": [
+      0.809,
+      50
+    ],
+    "references.merge": [
+      0.328,
+      50
+    ],
+    "files.commit": [
+      2.628,
+      80
+    ],
+    "table.edit": [
+      0.707,
+      30
+    ],
+    "table.exclude": [
+      0.694,
+      30
+    ],
+    "table.structure": [
+      0.704,
+      30
+    ],
+    "analysis.run": [
+      2.763,
+      80
+    ],
+    "graph.render": [
+      3.915,
+      60
+    ],
+    "graph.update_style": [
+      4.3,
+      60
+    ],
+    "graph.export_svg": [
+      2.1,
+      60
+    ],
+    "export.save_asset": [
+      6.393,
+      80
+    ],
+    "measure.wb": [
+      13.639,
+      180
+    ],
+    "measure.wound": [
+      13.542,
+      180
+    ],
+    "measure.transwell": [
+      6.764,
+      180
+    ],
+    "measure.if_ihc": [
+      16.901,
+      180
+    ],
+    "image.measure_batch": [
+      32.796,
+      80
+    ]
+  },
+  "limitations": [
+    "headless only, no visible WKWebView or hardware IME checks",
+    "scientific Python runtime, no external Prism comparison",
+    "no print review, publication layout and extreme numeric tails require independent review",
+    "external image slot exercised with synthetic data only, no real images"
+  ],
+  "rootAppCheck": "v0.6 unchanged. During interruption v0.8 fingerprint changed and preview absent. Only isolated builds tested.",
+  "screenshots": {
+    "01_sidebar_auto_and_manual_names.png": {
+      "sha256": "15d2c153bc5205ea1b6bc0097e17a1409675a5d1df7d40475e27c9b67d1ba007",
+      "pixels": [
+        3120,
+        2100
+      ]
+    },
+    "02_cck8_excel_dedup_in_place.png": {
+      "sha256": "9e2fa8a4732c9151f68f314d67c755eb69cf7f0693ab489bc669ee3b4e710589",
+      "pixels": [
+        3120,
+        2100
+      ]
+    },
+    "03_wound_timepoint_sample_align.png": {
+      "sha256": "dee5943f918cd3464c071968a511a7b1120a5ffea450f16eb222e3691d612618",
+      "pixels": [
+        3120,
+        2100
+      ]
+    },
+    "03b_wound_linked_graph.png": {
+      "sha256": "6244ea413f721d10c27b1ac587a6d65bbb64e2e4634a58b874366a2c3d7536c1",
+      "pixels": [
+        3120,
+        2100
+      ]
+    },
+    "04_nonwb_scroll_preserved_dark.png": {
+      "sha256": "c17c1966b6a9c2bd8619b41400131dd49fd2b1778c79a6e0f20c89441fea4a4e",
+      "pixels": [
+        2360,
+        1560
+      ]
+    }
+  },
+  "inputs": {
+    "hosts/mac/HostApp.swift": "3933d5d5520881dc68346137fd25cbc5dba603d65c143a61914f72a990d6cd04",
+    "hosts/mac/build-app.sh": "8b6c951b7bbb7d15e9d90827341231b5e5d7e71e2ab403bd3a4df505f2cc336a",
+    "hosts/mac/web/app.js": "7909c64cadcf50feb87cd6642a56bdb8f1cfea4c13cdcc509d85d6fc6b349a92",
+    "hosts/mac/web/cck8.js": "4f7133c5097c80b055c2d7afaf0b967cb557826f3b343b659503ada43bc20cc1",
+    "hosts/mac/web/prism.js": "5290625780ebf2a2a03901475c15d4b4938852271c8f9d2834dde9472f0c3bbc",
+    "runtime/app_updater.py": "b6d9c797cc5f7abc1e19f09b209b1ee852ad2f797b9aee5e6e68c38886849080",
+    "runtime/cck8_multisource.py": "a57843d6f88773f57cdbcf816550a38789c56c8421f2743ca1b6ca26ebe49113",
+    "runtime/mac_bridge.py": "483c77d86b8ef3eacfc780f23f62993ff95b7ee0c6c7c09498b358a4e3d17dd0",
+    "runtime/prism_svg.py": "a961a1d03dceef1c40cc65d9749af6afcbcf6225624102addebc156632131106",
+    "runtime/prism_workspace.py": "ea8d1216d9894c71c09782d12ba4eab0cf5314c60447542b5391e4577f47bbc6",
+    "tests/mac_app/edge_v085_wave2_verify.js": "4649a4ff16c9631ccc6c401bb9c3138511e1693c2cb978da558a27cc8ddcb192",
+    "tests/mac_app/run_tests.py": "cf5a72bbf659d2c0311997eabf9f244bed1802d507a2c295e643267d2a2fef09",
+    "tests/mac_app/v085_wave1_checks.py": "d9d1d462837ab751cad7c1157856c26bf3bc51ca0e4936a954e3689449b5aa06",
+    "tests/mac_app/v085_wave2_checks.py": "1a3c033978fc6de45767c546b5217bd11fac1d2959f6e8d7e3859ddf6f755761"
+  },
+  "buildChecks": {
+    "swiftWarningsAsErrors": true,
+    "javacRelease": 21,
+    "javacLintAllWerror": true,
+    "strictDeepSignature": true,
+    "verifiedResources": 261,
+    "architectureViolations": 0
+  }
+}

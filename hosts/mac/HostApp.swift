@@ -515,7 +515,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
     private var pdfExporters: [UUID: OffscreenPdfExporter] = [:]
 
     private static let writeMethods: Set<String> = [
-        "project.flush", "prism.graph.render", "grid.edit", "prism.table.create", "prism.table.import_image", "prism.table.paste",
+        "project.flush", "operation.finish", "prism.cleanup.apply", "prism.graph.render", "grid.edit", "prism.table.create", "prism.table.import_image", "prism.table.paste",
         "prism.table.edit", "prism.table.exclude", "prism.table.structure",
         "prism.analysis.run", "prism.analysis.select_for_paper",
         "prism.graph.update_style", "prism.graph.export_svg", "prism.figure.create", "prism.figure.update", "prism.figure.export_svg",
@@ -673,7 +673,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
             "ping", "project.summary", "project.flush", "project.files", "project.reload_current", "project.import_image_bytes", "grid.open", "grid.view", "grid.edit",
             "prism.selection_stats",
             "wb.notebook.compute",
-            "prism.workspace",
+            "operation.finish", "prism.workspace", "prism.cleanup.preview", "prism.cleanup.apply",
             "prism.table.create",
             "prism.table.import_image",
             "prism.table.paste",
@@ -990,19 +990,11 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
             alert.runModal()
             return
         }
-        pendingWrites += 1
-        bridge.request(id: "drop-data-import", method: "data.import_files", params: projectLease.merging(["paths": paths, "expandSheets": true]) { _, v in v }) {
-            [weak self] response in
-            DispatchQueue.main.async {
-                guard let self = self else { return }
-                self.pendingWrites = max(0, self.pendingWrites - 1)
-                guard !self.disposed,
-                      let data = jsonData(response), let json = String(data: data, encoding: .utf8) else { return }
-                self.trackProjectState(response: response)
-                self.webView.evaluateJavaScript("window.__dataFilesDropped && window.__dataFilesDropped(\(json));",
-                                                completionHandler: nil)
-            }
-        }
+        // Use the same cancellable preparation path as the Prism import panel.
+        let input = projectLease.merging(["paths": paths, "expandSheets": true]) { _, v in v }
+        guard let data = jsonData(input), let json = String(data: data, encoding: .utf8) else { return }
+        webView.evaluateJavaScript("window.__beginDataDrop && window.__beginDataDrop(\(json)); void 0",
+                                   completionHandler: nil)
     }
 
     private func chooseDataFilesForImport(id: Any, params: [String: Any]) {
@@ -1044,6 +1036,7 @@ final class WorkstationWindow: NSObject, NSWindowDelegate, WKNavigationDelegate,
                 if let value = params[key] { rpcParams[key] = value }
             }
             if mode == "prism" {
+                rpcParams["prepareCommit"] = params["prepareCommit"] as? Bool ?? false
                 rpcParams["strategy"] = params["strategy"] as? String ?? "separate"
                 if let name = params["tableName"] as? String, !name.isEmpty { rpcParams["tableName"] = name }
                 rpcParams["autoAnalyze"] = params["autoAnalyze"] as? Bool ?? true

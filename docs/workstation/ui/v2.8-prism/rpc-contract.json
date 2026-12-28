@@ -236,6 +236,22 @@
   },
   "methods": [
     {
+      "method": "prism.cleanup.preview",
+      "summary": "按反向引用列出可清理的对象、拼版槽位、发送记录、独立快照和论文绑定",
+      "undoable": false,
+      "implementation": "runtime.prism_workspace",
+      "params": {"projectId":"string","projectSessionId":"string"},
+      "result": "{version, fingerprint, items: [{id, kind, name, source, updated, snapshot, refs, links, safe}]}"
+    },
+    {
+      "method": "prism.cleanup.apply",
+      "summary": "复核清单并一次删除无引用项，选择过期或包含被引用项时整批拒绝",
+      "undoable": true,
+      "implementation": "runtime.prism_workspace",
+      "params": {"projectId":"string","projectSessionId":"string","version":"string","fingerprint":"string","ids":"string[]"},
+      "result": "{removed, workspace, paperBinding}"
+    },
+    {
       "method": "prism.workspace",
       "summary": "读取完整 Prism 三栏工作台状态、目录树、当前激活对象、论文绑定及引擎能力清单",
       "undoable": false,

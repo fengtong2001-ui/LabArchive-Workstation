@@ -43,7 +43,7 @@ server.serve_forever()
 """
 
 
-def mock_archive(version="0.8.6", bad=None):
+def mock_archive(version="0.8.7", bad=None):
     data = io.BytesIO()
     with zipfile.ZipFile(data, "w") as z:
         prefix = "实验.app/Contents/"
@@ -88,7 +88,7 @@ class Checks(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
         self.runtime = MacRuntime()
-        self.release = dict(tag_name="v0.8.6", assets=[
+        self.release = dict(tag_name="v0.8.7", assets=[
             dict(name=name, browser_download_url=self.base + "/" + name)
             for name in ("macOS.zip", "SHA256SUMS.txt", "windows.zip")])
         self.latest.write_text(json.dumps(self.release))
@@ -113,15 +113,15 @@ class Checks(unittest.TestCase):
         for tag in ("0.6.3-rc1", "v1", "01.2", "v0.6.4/.."):
             with self.assertRaises(u.UpdateError):
                 u.semver(tag)
-        for tag, newer in [("v0.6", False), ("0.8.5", False), ("v0.8.6", True), ("v0.9", True), ("v1.0.0", True)]:
+        for tag, newer in [("v0.6", False), ("0.8.5", False), ("v0.8.6", False), ("v0.8.7", True), ("v0.9", True), ("v1.0.0", True)]:
             result = self.call("check", release=dict(self.release, tag_name=tag))
             self.assertEqual(result["updateAvailable"], newer)
         for key in ("draft", "prerelease"):
             self.assertTrue(self.call("check", release={key: True})["ignored"])
-        self.call("prefs", skippedVersion="0.8.6", autoCheckOnLaunch=False)
+        self.call("prefs", skippedVersion="0.8.7", autoCheckOnLaunch=False)
         self.assertTrue(self.call("check")["skipped"])
         self.assertFalse(u.Updater().preferences()["autoCheckOnLaunch"])
-        self.assertEqual(self.call("status")["prefs"]["lastKnownVersion"], "0.8.6")
+        self.assertEqual(self.call("status")["prefs"]["lastKnownVersion"], "0.8.7")
 
     def test_install(self):
         for index in range(3):

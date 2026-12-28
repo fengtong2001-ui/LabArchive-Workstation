@@ -200,7 +200,7 @@ STYLE = dict(
     showConfidenceBand=True,
     showCiBand=True,
     showFitSummary=True,
-    stackedPercent=False,
+    stackedPercent=False, stackedFrequency=False,
     significanceVisibility={},
     sigOverrides={},
     bracketStyle="stars",
@@ -633,7 +633,7 @@ def validate(st, kind):
         raise ValueError("invalid_minorTickCount")
     if not isinstance(st["barBaseline"], (int, float)) or isinstance(st["barBaseline"], bool) or not math.isfinite(st["barBaseline"]):
         raise ValueError("invalid_barBaseline")
-    for k in ("controlWhiteBar", "titleVisible", "titleBold", "axisLabelBold", "tickBold", "legendBold", "showGrid", "legendOn", "showNs", "showFittedCurve", "showConfidenceBand","showCiBand","showFitSummary","stackedPercent","transparentBg"):
+    for k in ("controlWhiteBar", "titleVisible", "titleBold", "axisLabelBold", "tickBold", "legendBold", "showGrid", "legendOn", "showNs", "showFittedCurve", "showConfidenceBand","showCiBand","showFitSummary","stackedPercent","stackedFrequency","transparentBg"):
         if not isinstance(st[k], bool):
             raise ValueError("invalid_" + k)
     if st["dataLabelMode"] not in DATA_LABEL_MODES:
@@ -1273,14 +1273,15 @@ def draw(s, graph, preview_theme=None, plotted=None):
     typ = st["chartType"]
     xy = typ == "xy_line_fit"
     counts = t["kind"]=="contingency"
-    stacked = counts and st["stackedPercent"]
+    percent = counts and st["stackedPercent"]
+    stacked = percent or (counts and st["stackedFrequency"])
     aggregate = t.get("entryFormat")=="mean_sd_n"
     if aggregate:
         notices.append("汇总数据没有个体点，仅显示均值和误差棒")
         if typ not in ("bar_only","bar_scatter","scatter_mean"):
             raise ValueError("该图型需要个体数据")
     if counts:
-        st=dict(st,yLabel=st["yLabel"] or ("百分比 (%)" if stacked else "频数"))
+        st=dict(st,yLabel=st["yLabel"] or ("百分比 (%)" if percent else "频数"))
     grouped_line = (typ == "grouped_line") and (t["kind"] == "grouped")
     grouped = counts or typ == "grouped_bar_scatter"
     box = typ == "box_whisker"
@@ -1336,8 +1337,8 @@ def draw(s, graph, preview_theme=None, plotted=None):
     if counts and any((r,1) not in g["points"] for r in rows for g in data_ordered.values()):
         raise ValueError("列联表请填完整，零频数请输入 0")
     if counts and stacked:
-        totals={r:sum(g["points"].get((r,1),0) for g in data_ordered.values()) for r in rows}
-        if not all(totals.values()):
+        totals={r:float(np.sum([g["points"].get((r,1),0) for g in data_ordered.values()])) for r in rows}
+        if percent and not all(totals.values()):
             raise ValueError("百分比图各行合计须大于零")
     series = []
     extent = []
@@ -1376,7 +1377,7 @@ def draw(s, graph, preview_theme=None, plotted=None):
             buckets={i:[info["mean"]]}
         marks = []
         for key, vals in sorted(buckets.items()):
-            if stacked:
+            if percent:
                 vals=[100*vals[0]/totals[rows[key]]]
             if not aggregate:
                 info = summary(vals)
@@ -1433,7 +1434,7 @@ def draw(s, graph, preview_theme=None, plotted=None):
         labels=[t.get("rowLabels",{}).get(str(r),"行 "+str(r)) for r in rows]
         orig_pos={gid:i for i,gid in enumerate(ids)}
         if stacked:
-            extent=[0,100]
+            extent=[0,100 if percent else max(totals.values())]
     elif grouped_line:
         ids = ["row:" + str(r) for r in rows]
         labels = [t.get("rowLabels", {}).get(str(r), "行 " + str(r)) for r in rows]
@@ -1855,7 +1856,8 @@ def draw(s, graph, preview_theme=None, plotted=None):
             g_attrs = {"data_group_id": ids[gi], "data_group_name": labels[gi], "data_group_index": gi,
                        "data_palette_index": orig_pos[ids[gi]] % len(palette["colors"])} if (not xy and 0 <= gi < len(ids)) else {}
             if counts:
-                g_attrs.update(data_outcome_id=gkey,data_value=d["mean"])
+                g_attrs.update(data_outcome_id=gkey, data_outcome_name=name, data_value=d["mean"],
+                               data_palette_index=i % len(palette["colors"]))
             elif grouped:
                 group_ov = overrides.get(ids[gi],{})
                 if group_ov:
@@ -2039,6 +2041,8 @@ def draw(s, graph, preview_theme=None, plotted=None):
         for r_idx, rl in enumerate(ref_lines):
             r_axis = rl["axis"]
             r_val = float(rl["value"])
+            def skip(reason):
+                ref_group.set("data-filter-" + str(r_idx), reason)
             r_col = rl["color"]
             if is_dark and r_col.upper() in ("#64748B", INK, "#000000", "#475569"):
                 r_col = "#94A3B8"
@@ -2047,10 +2051,13 @@ def draw(s, graph, preview_theme=None, plotted=None):
             r_lbl = rl.get("label", "")
             if r_axis == "y":
                 if log_active and r_val <= 0:
+                    skip("log")
                     continue
                 if broken_info and broken_info["bf"] < r_val < broken_info["bt"]:
+                    skip("break")
                     continue
                 if not (axis_info["low"] - 1e-9 <= r_val <= axis_info["high"] + 1e-9):
+                    skip("range")
                     continue
                 pos = val_map(r_val)
                 if horiz:
@@ -2072,9 +2079,11 @@ def draw(s, graph, preview_theme=None, plotted=None):
             elif r_axis == "x" and xy and x_fn is not None and x_axis_meta is not None:
                 x_mn, x_mx, x_is_log, x_tf = x_axis_meta
                 if x_is_log and r_val <= 0:
+                    skip("log")
                     continue
                 tv = x_tf(r_val)
                 if not (x_mn - 1e-9 <= tv <= x_mx + 1e-9):
+                    skip("range")
                     continue
                 px = x_fn(r_val)
                 line(ref_group, px, top, px, bottom, r_col, r_w, data_role="ref-line",
@@ -2082,6 +2091,9 @@ def draw(s, graph, preview_theme=None, plotted=None):
                 if r_lbl:
                     text(ref_group, px + 4, top + 12, r_lbl, 10.5, "start", fill=r_col,
                          font_weight="600", data_role="ref-line-label")
+
+            else:
+                skip("axis")
 
     # Legend rendering with resolved swatch fill, pattern & border.
     if show_legend and series:
@@ -2187,10 +2199,16 @@ def draw(s, graph, preview_theme=None, plotted=None):
                      data_group_index=tgt, data_pair_key=pair_key, data_sig_dy=f"{pair_dy:g}")
         elif horiz:
             for i, j, level, label, row, pair_key, pair_dy in bars_sig:
-                xx = x1 + 14 + level * 22 + pair_dy
+                base_x = x1 + 14 + level * 22
+                # Keep both the path and its label on paper even for saved offsets.
+                low = max(-160, math.ceil(8 - base_x))
+                high = min(160, math.floor(width - base_x - 12 - _estimate_text_w(label, 12)))
+                pair_dy = min(high, max(low, pair_dy))
+                xx = base_x + pair_dy
                 y_a, y_b = center(i), center(j)
                 node(sig_group, "path", d=f"M{xx - 6} {y_a}H{xx}V{y_b}h-6", stroke=eff_eb_color, stroke_width=1.25,
-                     fill="none", data_layer=level, data_pair_key=pair_key, data_sig_dy=f"{pair_dy:g}")
+                     fill="none", data_layer=level, data_role="sig-bracket-path", data_axis="x",
+                     data_min=low, data_max=high, data_pair_key=pair_key, data_sig_dy=f"{pair_dy:g}")
                 text(sig_group, xx + 6, (y_a + y_b) / 2 + 4, label, 11.5, "start", fill=eff_eb_color,
                      font_weight="bold", data_pair_key=pair_key, data_sig_dy=f"{pair_dy:g}")
         else:
@@ -2199,12 +2217,15 @@ def draw(s, graph, preview_theme=None, plotted=None):
             min_allowed_off = 24.0 - (base_brk_y - max_level * 22)
             eff_sig_off = max(sig_off, min_allowed_off)
             for i, j, level, label, row, pair_key, pair_dy in bars_sig:
-                yy = max(16.0, base_brk_y - level * 22 + eff_sig_off + pair_dy)
+                base_y = base_brk_y - level * 22 + eff_sig_off
+                low, high = max(-160, math.ceil(16 - base_y)), min(160, math.floor(height - 8 - base_y))
+                pair_dy = min(high, max(low, pair_dy))
+                yy = base_y + pair_dy
                 shift = (rows.index(row) - (len(series)-1)/2)*slot if row is not None else 0
                 left, right = center(i)+shift, center(j)+shift
                 node(sig_group, "path", d=f"M{left} {yy + 6}V{yy}H{right}v6", stroke=eff_sig_ink, stroke_width=1.25,
-                     fill="none", data_layer=level, data_role="sig-bracket-path",
-                     data_pair_key=pair_key, data_sig_dy=f"{pair_dy:g}", style="cursor:ns-resize")
+                     fill="none", data_layer=level, data_role="sig-bracket-path", data_axis="y",
+                     data_min=low, data_max=high, data_pair_key=pair_key, data_sig_dy=f"{pair_dy:g}", style="cursor:ns-resize")
                 text(sig_group, (left + right) / 2, yy - 4, label, 12.5, fill=eff_sig_ink, font_weight="600",
                      data_role="sig-bracket-label", data_pair_key=pair_key, data_sig_dy=f"{pair_dy:g}",
                      style="cursor:ns-resize")

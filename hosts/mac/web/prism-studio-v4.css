@@ -4361,3 +4361,47 @@ html[data-theme="dark"] .tw-hsb-range-row > span {
 }
 .prism-workbench .ps4-hex-dot { border-color: #9098a4; }
 .ps4-ctx-palette-row { flex-wrap: wrap; }
+
+/* Spatial controls are outside the export SVG. */
+.prism-direct-handle.is-sig-single-bracket.is-horizontal {
+  width: 14px; transform: translateX(-7px); cursor: ew-resize;
+  background: linear-gradient(90deg,transparent 5px,#3985ed42 5px 9px,transparent 9px);
+}
+[data-panel] { cursor: grab; touch-action: none; }
+[data-panel]:focus-visible, [data-panel].is-destination {
+  outline: 2px solid var(--accent,#347ee9); outline-offset: -2px;
+}
+[data-panel].is-moving { opacity: .52; cursor: grabbing; }
+[data-panel].is-destination { background: #3985ed20; }
+.p62-ref-list { max-height: 170px; overflow: auto; padding: 0 10px; }
+.p62-ref {
+  display: grid; grid-template-columns: minmax(0,1fr) auto 22px; align-items: center;
+  gap: 4px; font-size: 11px; border-bottom: 1px solid var(--bd); padding: 4px 0;
+}
+.p62-ref button { color: inherit; font: inherit; background: none; border: 0; padding: 3px; cursor: pointer; overflow-wrap: anywhere; }
+.p62-ref button:first-child { text-align: left; }
+.p62-ref i { display: inline-block; }
+.p62-ref button:hover { color: var(--accent); }
+.p62-ref span { color: var(--ink-2); }
+.p62-ref[data-ref-reason="drawn"] span { color: var(--accent); }
+#p-scroll { overflow-anchor: none; }
+.prism-grid .p62-space td { border: 0; padding: 0; }
+
+.prism-modal:has(.p62-clean) { width: min(690px,92vw); }
+.p62-filters { display: flex; align-items: center; gap: 12px; }
+.p62-filters select { max-width: 158px; }
+.p62-clean p, .p62-tree small { color: var(--ink-2); font-size: 12px; }
+.p62-tree { max-height: 48vh; overflow: auto; }
+.p62-tree section { border-top: 1px solid var(--bd); padding: 10px 4px; overflow-wrap: anywhere; }
+.p62-tree label { font-weight: 600; }
+.p62-tree small { float: right; margin-left: 4px; }
+.p62-tree ul { margin: 4px 0 0 13px; padding-left: 18px; border-left: 1px solid var(--bd); }
+.p62-tree ul:empty { display: none; }
+.p62-tree li { margin-top: 5px; font-size: 12px; }
+
+.ps5-roi-actions-bar { flex-wrap: wrap; margin-bottom: 6px; padding-bottom: 6px; }
+.ps5-roi-actions-bar button, .p62-point-controls button { font-size: 11px; padding: 4px 7px; }
+.p62-point-controls { display: flex; gap: 6px; }
+.p62-hint { margin: 6px 0 10px; line-height: 1.5; font-size: 11px; color: var(--ink-2); }
+#p-scroll thead { position: relative; z-index: 16; }
+#p-scroll .prism-rn-hd { background-color: var(--soft); }

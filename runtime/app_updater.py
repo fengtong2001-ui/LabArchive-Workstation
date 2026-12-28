@@ -146,8 +146,8 @@ class Updater:
             self.cache = self.prefs.parent / "Updates"
         self.target = next((p for p in Path(__file__).resolve().parents if p.suffix == ".app"), None)
         info = plistlib.loads((self.target / "Contents/Info.plist").read_bytes()) if self.target else {}
-        self.version = info.get("CFBundleShortVersionString", "0.8.5")
-        self.build = info.get("CFBundleVersion", "61")
+        self.version = info.get("CFBundleShortVersionString", "0.8.6")
+        self.build = info.get("CFBundleVersion", "62")
         self.last = self.stage = None
         self.state = "idle"
 

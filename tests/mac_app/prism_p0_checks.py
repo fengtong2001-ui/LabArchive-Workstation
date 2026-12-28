@@ -210,7 +210,7 @@ class Prism(unittest.TestCase):
         routes = re.findall(r'"(prism\.[a-z_.]+)": lambda: self.prism_call',(Path(__file__).resolve().parents[2]/"runtime/mac_bridge.py").read_text())
         contract = Path(__file__).resolve().parents[2]/"docs/workstation/ui/v2.8-prism/rpc-contract.json"
         self.assertEqual(set(routes),{m["method"] for m in json.loads(contract.read_text())["methods"]})
-        self.assertEqual(len(routes),15)
+        self.assertEqual(len(routes),17)
         p = dict(projectId="isolated",format="pdf",svg='<svg viewBox="0 0 50 50"><rect width="5" height="6"/></svg>')
         for patch in ({},{"pdfBase64":""},{"pdfBase64":"!!!"},{"dataBase64":""},{"pdfBase64":"YWJj"}):
             with self.assertRaisesRegex(RuntimeErrorResponse,"PDF 导出失败") as exc:

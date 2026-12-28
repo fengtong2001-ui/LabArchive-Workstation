@@ -970,7 +970,7 @@ html[data-theme="dark"] .wb-nb-preview-box { background: var(--soft); }
 }
 .prism-workbench .prism-grid thead th.prism-rn-hd.is-select-all {
   cursor: pointer;
-  position: relative;
+  position: sticky;
 }
 .prism-workbench .prism-grid thead th.prism-rn-hd.is-select-all::after {
   content: "";
@@ -2983,4 +2983,11 @@ html[data-theme="dark"] .wb-nb-card-tools.is-peak-draw .wb-nb-card-hint {
   .wb-slim .wb-nb-strip-actions, .wb-slim .wb-nb-strip-meta { gap: 3px; }
   .wb-slim .wb-nb-strip-actions .btn, .wb-inline-angle button { padding-inline: 4px; }
   .wb-slim select[data-nb-denom] { width: 118px; }
+}
+
+#local-operation {
+  position: fixed; bottom: 36px; left: 50%; transform: translateX(-50%); z-index: 5000;
+  display: flex; gap: 14px; align-items: center; background: var(--panel); color: var(--ink);
+  padding: 9px 14px; border: 1px solid var(--bd); border-radius: 10px;
+  box-shadow: 0 6px 24px #0002; font-size: 13px;
 }

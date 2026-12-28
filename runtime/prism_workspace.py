@@ -385,6 +385,56 @@ def _apply_table_delta(state, delta):
     return s
 
 
+def cleanup_plan(state, sent):
+    """Derive edges from live objects, never trust cached graphIds or a client tree."""
+    nodes = {}
+    tables = {t["tableId"]: t for t in state["tables"]}
+    for kind in ("table", "analysis", "graph"):
+        for obj in state[KEY[kind]]:
+            key = obj[kind+"Id"]
+            source = tables[obj["tableId"]]["source"]
+            frozen = bool(source.get("wbSnapshot") or source.get("binding") == "snapshot")
+            nodes[key] = dict(id=key, kind=kind, name=obj.get("name") or obj.get("title") or key,
+                              source=source.get("mode") or source.get("kind") or "manual",
+                              updated=obj.get("updatedAt"), snapshot=frozen, refs=[], links=[])
+            if kind != "table":
+                nodes[obj["tableId"]]["refs"].append(key)
+            if kind == "graph" and obj.get("analysisId"):
+                nodes[obj["analysisId"]]["refs"].append(key)
+    for fig in state["figures"]:
+        for slot in fig["slots"]:
+            if slot["graphId"]:
+                nodes[slot["graphId"]]["links"].append("拼版 · " + fig["title"] + " / " + slot["label"])
+    bound = state["paperBinding"].get("analysisId")
+    if bound in nodes:
+        nodes[bound]["links"].append("论文绑定")
+    for kind in ("table", "analysis", "graph"):
+        ids = set(sent.get(kind+"Ids") or [])
+        ids.add(sent.get("first"+kind.title()+"Id"))
+        ids.update(v.get(kind+"Id") for v in (sent.get("targetsMap") or {}).values())
+        for key in ids.intersection(nodes):
+            nodes[key]["links"].append("WB 发送记录")
+    for item in nodes.values():
+        item["safe"] = not (item["refs"] or item["links"])
+    return dict(version=state["workspaceVersion"], items=list(nodes.values()))
+
+
+def cleanup_apply(state, params, plan):
+    keys = params.get("ids")
+    if params.get("version") != plan["version"] or params.get("fingerprint") != digest(plan):
+        raise ValueError("清理清单已过期，请重新查看依赖")
+    safe = {item["id"] for item in plan["items"] if item["safe"]}
+    if not isinstance(keys,list) or not keys or len(keys)!=len(set(keys)) or not set(keys)<=safe:
+        raise ValueError("选择为空、无效或仍有引用，整批未删除")
+    removed = set(keys)
+    for kind in ("table", "analysis", "graph"):
+        state[KEY[kind]] = [x for x in state[KEY[kind]] if x[kind+"Id"] not in removed]
+    for table in state["tables"]:
+        for kind in ("analysis", "graph"):
+            table[kind+"Ids"] = [x[kind+"Id"] for x in state[KEY[kind]] if x["tableId"] == table["tableId"]]
+    state["activeSelection"] = dict(group="table", id=next((t["tableId"] for t in state["tables"]), None))
+
+
 class Workspace:
     def __init__(self,root):
         self.root=root
@@ -445,13 +495,20 @@ class Workspace:
                     groupSummaries=a["groupSummaries"], unverifiedExternal=a["unverifiedExternal"],
                     unverifiedNote=a["unverifiedNote"])
 
-    def call(self,m,p,rows):
+    def call(self,m,p,rows,*,before_commit=None):
         out={}
         change=True
         delta_tid=None
         delta_before=None
         full_before=None
-        if m in ("undo","redo"):
+        if m in ("prism.cleanup.preview", "prism.cleanup.apply"):
+            plan = cleanup_plan(self.state, p.get("_sent") or {})
+            if m == "prism.cleanup.preview":
+                return dict(plan, fingerprint=digest(plan))
+            s = deepcopy(self.state)
+            cleanup_apply(s, p, plan)
+            out["removed"] = len(p["ids"])
+        elif m in ("undo","redo"):
             src,dst=(self.undo,self.redo) if m=="undo" else (self.redo,self.undo)
             if not src:
                 raise ValueError("no_history")
@@ -520,6 +577,10 @@ class Workspace:
             s["saveStage"]="draft"
             out["publish"]=s["paperBinding"]!=self.state["paperBinding"]
             hot_edit = m in ("prism.table.edit", "prism.table.exclude")
+            if m not in ("undo","redo") and delta_tid is None:
+                full_before = _pack(self.state)
+            if before_commit:
+                before_commit()
             self.save(s, sync_disk=not hot_edit)
             if m in ("undo","redo"):
                 src.pop()
@@ -529,7 +590,6 @@ class Workspace:
                 if delta_tid is not None and delta_before is not None:
                     entry = ("table_delta", delta_tid, delta_before, action)
                 else:
-                    full_before = _pack(self.state)
                     entry = ("full", None, full_before, action)
                 self.undo=(self.undo+[entry])[-30:]
                 self.redo=[]
